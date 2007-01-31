@@ -420,6 +420,7 @@ QString analogBus();
 QString truePeakLimiter();
 QString magicMaster();
 QString shimmerReverb();
+QString deEsser();
 } // namespace RackEffectType
 
 //! What a Performance Panel element shows. Saved in projects: never rename.

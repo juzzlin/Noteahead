@@ -733,6 +733,11 @@ QString shimmerReverb()
 {
     return "ShimmerReverb";
 }
+
+QString deEsser()
+{
+    return "DeEsser";
+}
 } // namespace RackEffectType
 
 namespace PanelElementType {

@@ -33,6 +33,7 @@
 #include "../../plugins/effects/compressor/compressor.hpp"
 #include "../../plugins/effects/compressor_76/compressor_76.hpp"
 #include "../../plugins/effects/compressor_vca/compressor_vca.hpp"
+#include "../../plugins/effects/de_esser/de_esser.hpp"
 #include "../../plugins/effects/endless_reverb/endless_reverb.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric_presets.hpp"
@@ -1455,6 +1456,29 @@ void EffectRackControllerTest::test_availableEffects_shouldOfferTheCompressorVca
 
     context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyMode(), static_cast<float>(CompressorVca::ReleaseMode::Manual));
     QCOMPARE(context.controller.effectParametersSummary(0), QString { "(4:1, 10ms, 0.3s, thr=-18.0dB)" });
+}
+
+void EffectRackControllerTest::test_availableEffects_shouldOfferTheDeEsser()
+{
+    auto context = createContext();
+    const auto type = QString::fromStdString(DeEsser::typeIdString());
+    QStringList types;
+    for (auto && entry : context.controller.availableEffects()) {
+        types << entry.toMap()["typeId"].toString();
+    }
+    QVERIFY2(types.contains(type), qPrintable(types.join(", ")));
+
+    context.controller.setIsInsertRack(true);
+    context.controller.setEffect(0, type);
+    QCOMPARE(context.controller.effectType(0), Constants::RackEffectType::deEsser());
+    QCOMPARE(context.controller.effectDisplayName(type), QString { "De-Esser" });
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(Split-Band, 6.0 kHz, max 8.0 dB, thr=-18.0 dB)" });
+
+    context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyFilterType(), static_cast<float>(DeEsser::FilterType::Bell));
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(Bell, 6.0 kHz, Q=2.0, max 8.0 dB, thr=-18.0 dB)" });
+
+    context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyFilterType(), static_cast<float>(DeEsser::FilterType::Wideband));
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(Wideband, 6.0 kHz, max 8.0 dB, thr=-18.0 dB)" });
 }
 
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheRoomMics()

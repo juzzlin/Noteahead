@@ -46,6 +46,7 @@ private slots:
     void test_availableEffects_shouldOfferTheShimmerReverb();
     void test_availableEffects_shouldOfferTheCompressor76();
     void test_availableEffects_shouldOfferTheCompressorVca();
+    void test_availableEffects_shouldOfferTheDeEsser();
     void test_availableEffects_shouldOfferTheReverb224();
     void test_availableEffects_shouldOfferTheRoomMics();
     void test_availableEffects_shouldOfferTheResonanceTamer();

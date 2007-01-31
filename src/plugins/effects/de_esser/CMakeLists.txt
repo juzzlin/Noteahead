@@ -1,0 +1,14 @@
+noteahead_add_effect(
+    DOMAIN_SOURCES
+        de_esser.cpp
+        de_esser.hpp
+        de_esser_presets.cpp
+        de_esser_presets.hpp
+        de_esser_registration.cpp
+    VIEW_SOURCES
+        de_esser_dialog_model.cpp
+        de_esser_dialog_model.hpp
+        de_esser_view_registration.cpp
+    QML_FILES
+        DeEsserDialog.qml
+)

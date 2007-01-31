@@ -14,6 +14,7 @@ set(HEADER_FILES
     dsp/cem3320_filter.hpp
     dsp/compressor_core.hpp
     dsp/dc_blocker.hpp
+    dsp/de_esser_core.hpp
     dsp/delay_line.hpp
     dsp/divide_down_generator.hpp
     dsp/diode_ladder_filter.hpp
@@ -194,6 +195,7 @@ set(SOURCE_FILES
     dsp/cem3320_filter.cpp
     dsp/compressor_core.cpp
     dsp/dc_blocker.cpp
+    dsp/de_esser_core.cpp
     dsp/delay_line.cpp
     dsp/diode_ladder_filter.cpp
     dsp/dither.cpp

@@ -100,6 +100,7 @@
 #include "../../plugins/effects/compressor_76/compressor_76.hpp"
 #include "../../plugins/effects/compressor_vca/compressor_vca.hpp"
 #include "../../plugins/effects/crossfeed/crossfeed.hpp"
+#include "../../plugins/effects/de_esser/de_esser.hpp"
 #include "../../plugins/effects/delay/delay.hpp"
 #include "../../plugins/effects/dimension/dimension.hpp"
 #include "../../plugins/effects/doubler/doubler.hpp"
@@ -6388,6 +6389,55 @@ void XmlSerializationTest::test_toXmlFromXml_compressorVcaEffect_shouldLoadCorre
     const auto restored = std::dynamic_pointer_cast<CompressorVca>(deviceServiceIn.insertEffectRack().effect(0));
     QVERIFY(restored);
     QCOMPARE(restored->typeId(), CompressorVca::typeIdString());
+    for (auto && [key, value] : values) {
+        const auto p = restored->parameter(key.toStdString());
+        QVERIFY2(p, qPrintable(key));
+        QVERIFY2(std::abs(p->get().value() - value) < 0.001f, qPrintable(key + ": " + QString::number(p->get().value())));
+    }
+}
+
+void XmlSerializationTest::test_toXmlFromXml_deEsserEffect_shouldLoadCorrectly()
+{
+    EffectFactory::init();
+
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    namespace C = Constants::NahdXml;
+    const std::vector<std::pair<QString, float>> values {
+        { C::xmlKeyFilterType(), static_cast<float>(DeEsser::FilterType::Bell) },
+        { C::xmlKeyMode(), static_cast<float>(DeEsser::DetectorMode::Absolute) },
+        { C::xmlKeyStereoMode(), static_cast<float>(DeEsser::StereoMode::Mid) },
+        { C::xmlKeyListen(), static_cast<float>(DeEsser::ListenMode::Delta) },
+        { C::xmlKeyFrequency(), 0.64f },
+        { C::xmlKeyQ(), 0.42f },
+        { C::xmlKeyThreshold(), 0.55f },
+        { C::xmlKeyRange(), 0.45f },
+        { C::xmlKeyRatio(), 0.35f },
+        { C::xmlKeyAttack(), 0.25f },
+        { C::xmlKeyRelease(), 0.50f },
+    };
+    auto deEsser = std::make_shared<DeEsser>();
+    for (auto && [key, value] : values) {
+        if (auto p = deEsser->parameter(key.toStdString()); p) {
+            p->get().setValue(value);
+        }
+    }
+    deviceServiceOut.insertEffectRack().setEffect(0, deEsser);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+    const auto xml = editorServiceOut.toXml();
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<DeEsser>(deviceServiceIn.insertEffectRack().effect(0));
+    QVERIFY(restored);
+    QCOMPARE(restored->typeId(), DeEsser::typeIdString());
     for (auto && [key, value] : values) {
         const auto p = restored->parameter(key.toStdString());
         QVERIFY2(p, qPrintable(key));
