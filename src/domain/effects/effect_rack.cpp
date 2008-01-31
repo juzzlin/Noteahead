@@ -327,8 +327,16 @@ std::vector<size_t> EffectRack::sidechainDependencies() const
 
 void EffectRack::sidechainDependencies(std::vector<size_t> & out) const
 {
-    std::lock_guard<std::recursive_mutex> lock { m_mutex };
     out.clear();
+    appendSidechainDependencies(out);
+}
+
+void EffectRack::appendSidechainDependencies(std::vector<size_t> & out) const
+{
+    if (!m_enabled.load()) {
+        return;
+    }
+    std::lock_guard<std::recursive_mutex> lock { m_mutex };
     for (const auto & effect : m_effects) {
         if (effect && effect->enabled()) {
             if (const auto sourceIndex = effect->sidechainSourceDeviceIndex(); sourceIndex) {

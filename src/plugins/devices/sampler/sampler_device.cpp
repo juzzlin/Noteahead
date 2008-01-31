@@ -1013,13 +1013,21 @@ void SamplerDevice::processAudio(AudioContext & context)
         }
     }
 
+    // Ensure every pad carrying an insert rack runs its block even when silent so sidechains,
+    // spectrum taps, dynamics release envelopes, and tails keep advancing.
+    for (auto && sample : m_samples) {
+        if (sample && sample->effectRack && sample->effectRack->hasEffects()) {
+            padBufferFor(sample.get());
+        }
+    }
+
     // Apply each pad's insert rack to its sub-mix and fold it into the main buffer with device gain.
     for (size_t k = 0; k < padCount; k++) {
         auto & [sample, padBuffer] = m_padBuffers[k];
         if (sample->effectRack && sample->effectRack->hasEffects()) {
             auto & rack = *sample->effectRack;
             rack.setBpm(static_cast<float>(context.bpm));
-            AudioContext padContext { std::span<double>(padBuffer.data(), bufferSize), context.frameCount, context.sampleRate, context.bpm, {}, context.oversampleFactor, context.offline };
+            AudioContext padContext { std::span<double>(padBuffer.data(), bufferSize), context.frameCount, context.sampleRate, context.bpm, context.deviceOutputBuffers, context.oversampleFactor, context.offline, context.startFrame };
             rack.processInPlace(padContext);
         }
 
@@ -1081,6 +1089,31 @@ bool SamplerDevice::hasActiveAudio() const
     return false;
 }
 
+bool SamplerDevice::insertEffectsSettled() const
+{
+    if (!Device::insertEffectsSettled()) {
+        return false;
+    }
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    for (const auto & sample : m_samples) {
+        if (sample && sample->effectRack && sample->effectRack->hasEffects() && !sample->effectRack->isSettled()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void SamplerDevice::sidechainDependencies(std::vector<size_t> & out) const
+{
+    Device::sidechainDependencies(out);
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    for (const auto & sample : m_samples) {
+        if (sample && sample->effectRack && sample->effectRack->hasEffects()) {
+            sample->effectRack->appendSidechainDependencies(out);
+        }
+    }
+}
+
 void SamplerDevice::reset()
 {
     {
@@ -1136,7 +1169,7 @@ void SamplerDevice::primeAudio(AudioContext & context)
         if (sample && sample->effectRack && sample->effectRack->hasEffects()) {
             std::fill(context.buffer.begin(), context.buffer.end(), 0.0);
             sample->effectRack->setBpm(static_cast<float>(context.bpm));
-            AudioContext sampleContext { context.buffer, context.frameCount, context.sampleRate, context.bpm, context.deviceOutputBuffers, 1, context.offline, context.startFrame };
+            AudioContext sampleContext { context.buffer, context.frameCount, context.sampleRate, context.bpm, context.deviceOutputBuffers, context.oversampleFactor, context.offline, context.startFrame };
             sampleContext.priming = context.priming;
             sample->effectRack->processInPlace(sampleContext);
         }

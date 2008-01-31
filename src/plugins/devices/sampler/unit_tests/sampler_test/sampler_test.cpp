@@ -21,6 +21,7 @@
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
+#include "../../../../effects/dynamic_eq/dynamic_eq.hpp"
 #include "../../../../effects/reverb/reverb.hpp"
 #include "../../sampler_device.hpp"
 
@@ -34,6 +35,7 @@
 #include <cmath>
 #include <limits>
 #include <numbers>
+#include <ranges>
 
 namespace noteahead {
 
@@ -2781,6 +2783,80 @@ void SamplerTest::test_modulationWheel_pads_shouldOpenTheFilterUnderTheKnob()
 
     sampler->processMidiCc(static_cast<uint8_t>(MidiCcMapping::Controller::ResetAllControllers), 127, 0);
     QVERIFY(std::abs(cutoff() - 0.3f) < 1.0e-5f);
+}
+
+void SamplerTest::test_padDynamicEq_externalSidechainAndSpectrum_shouldWork()
+{
+    namespace C = Constants::NahdXml;
+
+    auto sampler = makeMonoSampler();
+    const auto dynEq { std::make_shared<DynamicEq>() };
+    const auto setParam = [&dynEq](const QString & key, float value) {
+        if (const auto p { dynEq->parameter(key.toStdString()) }; p) {
+            p->get().update(value);
+        }
+    };
+    setParam(C::xmlKeyFilterType(), static_cast<float>(DynamicEq::BandType::Bell));
+    setParam(C::xmlKeyFrequency(), DynamicEq::frequencyPosition(2000.0));
+    setParam(C::xmlKeyRange(), static_cast<float>((-12.0 / DynamicEq::MaxRangeDb + 1.0) * 0.5));
+    setParam(C::xmlKeyThreshold(), (-30.0f + 60.0f) / 60.0f);
+    setParam(C::xmlKeyRatio(), (10.0f - 1.0f) / 19.0f);
+    setParam(C::xmlKeyAttack(), 0.0f);
+    setParam(C::xmlKeyRelease(), 0.25f);
+    setParam(C::xmlKeyDetectorSource(), 1.0f); // External
+    setParam(C::xmlKeyDetectorFilter(), 1.0f); // Wide
+    setParam(C::xmlKeySideChainSourceDevice(), 0.0f);
+    dynEq->sync();
+
+    sampler->sampleEffectRack(60).setEffect(0, dynEq);
+    const auto deps { sampler->sidechainDependencies() };
+    QVERIFY(std::ranges::find(deps, size_t { 0 }) != deps.end());
+
+    dynEq->spectrumTaps().setEnabled(true, true);
+    QVERIFY(!sampler->insertEffectsSettled());
+
+    constexpr uint32_t Sr { 48000 };
+    constexpr uint32_t BlockFrames { 512 };
+    std::vector<double> mixBuffer(BlockFrames * 2, 0.0);
+    std::vector<double> scBuffer(BlockFrames * 2, 0.0);
+    std::array<std::span<const double>, 1> deviceOutputs { std::span<const double> { scBuffer.data(), scBuffer.size() } };
+
+    // Sounding pad with silent external sidechain must not self-trigger
+    sampler->processMidiNoteOn(60, 127);
+    for (int block { 0 }; block < 4; block++) {
+        std::fill(mixBuffer.begin(), mixBuffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { mixBuffer.data(), mixBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, 1, false, static_cast<uint64_t>(block) * BlockFrames };
+        sampler->processAudio(ctx);
+    }
+    QVERIFY(dynEq->currentGainDb() > -0.1f);
+    sampler->resetAudio();
+
+    // Silent pad must still run its rack when external sidechain arrives
+    for (uint32_t i { 0 }; i < BlockFrames; i++) {
+        const double s { 0.5 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / static_cast<double>(Sr)) };
+        scBuffer[i * 2] = s;
+        scBuffer[i * 2 + 1] = s;
+    }
+    for (int block { 0 }; block < 8; block++) {
+        std::fill(mixBuffer.begin(), mixBuffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { mixBuffer.data(), mixBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, 1, false, static_cast<uint64_t>(block) * BlockFrames };
+        sampler->processAudio(ctx);
+    }
+    QVERIFY(dynEq->currentGainDb() < -3.0f);
+    const auto * postCore { dynEq->spectrumTaps().core(SpectrumTaps::Tap::Post) };
+    QVERIFY(postCore != nullptr);
+    QVERIFY(std::ranges::any_of(postCore->bandMagnitudesDb(), [](float db) { return db > -90.0f; }));
+
+    // Silent sidechain must release back to 0 dB even with sounding pad
+    dynEq->spectrumTaps().setEnabled(false, false);
+    std::fill(scBuffer.begin(), scBuffer.end(), 0.0);
+    for (int block { 0 }; block < 40; block++) {
+        std::fill(mixBuffer.begin(), mixBuffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { mixBuffer.data(), mixBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, 1, false, 0 };
+        sampler->processAudio(ctx);
+    }
+    QVERIFY(dynEq->currentGainDb() > -0.1f);
+    QVERIFY(sampler->insertEffectsSettled());
 }
 
 } // namespace noteahead

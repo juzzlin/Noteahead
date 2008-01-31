@@ -263,45 +263,32 @@ void DrumPadDevice::processAudio(AudioContext & context)
         }
     }
 
-    // Snapshot each voice's insert-rack effects for per-sample processing at the oversampled rate.
-    // Only rebuilt when the rack's structure version changes, avoiding per-block mutex locks.
+    // Track which voices own insert effects and keep per-voice rack tempo synced.
     for (int v = 0; v < NumVoices; v++) {
         auto & voice = m_voices.at(v);
         const uint64_t version = voice.effectRack.version();
         const bool rackChanged = version != voice.lastRackVersion;
         if (rackChanged) {
-            m_voiceRackEffects.at(v).clear();
-            if (voice.effectRack.hasEffects()) {
-                voice.effectRack.effects(m_rackEffectScratch);
-                for (auto & effect : m_rackEffectScratch) {
-                    m_voiceRackEffects.at(v).push_back(effect);
-                }
-            }
+            voice.hasRack = voice.effectRack.hasEffects();
             voice.lastRackVersion = version;
         }
-        if ((rackChanged || rateChanged || bpmChanged) && !m_voiceRackEffects.at(v).empty()) {
-            for (auto & effect : m_voiceRackEffects.at(v)) {
-                if (rackChanged || rateChanged) {
-                    effect->setSampleRate(oversampledRate);
-                }
-                if (rackChanged || bpmChanged) {
-                    effect->setBpm(blockBpm);
-                }
-            }
+        if ((rackChanged || bpmChanged) && voice.hasRack) {
+            voice.effectRack.setBpm(blockBpm);
         }
     }
     m_lastOversampledRate = oversampledRate;
     m_lastOversampleFactor = oversampleFactor;
     m_lastBpm = blockBpm;
 
+    const size_t baseBufferSize = static_cast<size_t>(context.frameCount) * 2;
     const size_t oversampledSize = static_cast<size_t>(context.frameCount) * oversampleFactor * 2;
     if (m_oversampledBuffer.size() < oversampledSize) {
         m_oversampledBuffer.resize(oversampledSize);
     }
     std::fill(m_oversampledBuffer.begin(), m_oversampledBuffer.begin() + oversampledSize, 0.0f);
 
-    // One scratch buffer per bus, but only while something is routed there: a kit that sends
-    // nowhere neither allocates nor clears anything.
+    // One scratch buffer per bus, but only while something is routed there from a direct
+    // non-rack voice: rack voices run at base rate and feed send buses directly post-rack.
     const size_t sendBusCount = hasSendSources() ? context.sendBuses.size() : 0;
     if (m_sendOversampledBuffers.size() != sendBusCount) {
         m_sendOversampledBuffers.resize(sendBusCount);
@@ -312,7 +299,7 @@ void DrumPadDevice::processAudio(AudioContext & context)
         bool routed = false;
         for (int v = 0; v < NumVoices; v++) {
             const auto & voice = m_voices.at(v);
-            if (bus < voice.sends.size() && voice.sends.at(bus) > 0.0f) {
+            if (!voice.hasRack && bus < voice.sends.size() && voice.sends.at(bus) > 0.0f) {
                 routed = true;
                 break;
             }
@@ -334,97 +321,116 @@ void DrumPadDevice::processAudio(AudioContext & context)
     }
     auto & oversampledBuffer = m_oversampledBuffer;
     const float globalGain = linearGainInternal();
-
-    for (int v = 0; v < NumVoices; v++) {
-        auto & voice = m_voices.at(v);
-        if (!voice.strike.isPending() && (!voice.engine->isActive() || !voice.ampEnvelope.isActive())) {
-            continue;
-        }
-
-        const bool useLpf = voice.lpfCutoff < 0.999f;
-        const bool useLpf2 = voice.steepLpf && useLpf;
-        const bool useHpf = voice.hpfCutoff > 0.001f;
-        const bool useHpf2 = voice.steepHpf && useHpf;
-        auto & rackEffects = m_voiceRackEffects.at(v);
-        const bool hasRack = !rackEffects.empty();
-        const size_t maxBus = std::min(m_sendOversampledBuffers.size(), voice.sends.size());
-        bool hasAnySend = false;
-        for (size_t bus = 0; bus < maxBus; bus++) {
-            if (voice.sends.at(bus) > 0.0f) {
-                hasAnySend = true;
-                break;
-            }
-        }
-
-        for (uint32_t i = 0; i < context.frameCount; i++) {
-            for (uint8_t os = 0; os < oversampleFactor; os++) {
-                voice.strike.advance(*voice.engine, voice.ampEnvelope);
-                if (!voice.engine->isActive() || !voice.ampEnvelope.isActive()) {
-                    continue;
-                }
-                if (!os) {
-                    voice.renderedFrames++;
-                }
-
-                float sample = voice.engine->nextSample();
-                double l = sample;
-                double r = sample;
-
-                if (useLpf) {
-                    voice.lpf->process(l, r);
-                }
-                if (useLpf2) {
-                    voice.lpfStage2->process(l, r);
-                }
-                if (useHpf) {
-                    voice.hpf->process(l, r);
-                }
-                if (useHpf2) {
-                    voice.hpfStage2->process(l, r);
-                }
-
-                const double amp = voice.ampEnvelope.nextSample();
-                l *= amp;
-                r *= amp;
-
-                voice.volumeEffect->process(l, r);
-                voice.panningEffect->process(l, r);
-
-                if (hasRack) {
-                    for (auto & effect : rackEffects) {
-                        effect->process(l, r);
-                    }
-                }
-
-                const size_t outIdx = (static_cast<size_t>(i) * oversampleFactor + os) * 2;
-                if (hasAnySend) {
-                    for (size_t bus = 0; bus < maxBus; bus++) {
-                        const double level = static_cast<double>(voice.sends.at(bus));
-                        if (level > 0.0) {
-                            auto & sendBuffer = m_sendOversampledBuffers.at(bus);
-                            sendBuffer[outIdx] += static_cast<float>(l * level);
-                            sendBuffer[outIdx + 1] += static_cast<float>(r * level);
-                        }
-                    }
-                }
-
-                oversampledBuffer[outIdx] += static_cast<float>(l);
-                oversampledBuffer[outIdx + 1] += static_cast<float>(r);
-            }
-        }
-    }
-
     const double panAngle = static_cast<double>(panInternal()) * std::numbers::pi * 0.5;
     const float panL = static_cast<float>(std::cos(panAngle));
     const float panR = static_cast<float>(std::sin(panAngle));
-
-    Utils::Dsp::fastTanhBlock(oversampledBuffer.data(), oversampledSize, globalGain);
+    const double tapGain = sendTap() == SendTap::PostFader ? faderGain() : 1.0;
 
     constexpr uint32_t ChunkFrames { 64 };
     std::array<float, ChunkFrames * 4> highBufL {};
     std::array<float, ChunkFrames * 4> highBufR {};
     std::array<float, ChunkFrames> outBufL {};
     std::array<float, ChunkFrames> outBufR {};
+    bool hasAnyRackVoice = false;
+
+    for (int v = 0; v < NumVoices; v++) {
+        auto & voice = m_voices.at(v);
+        const bool voiceActive = voice.strike.isPending() || (voice.engine->isActive() && voice.ampEnvelope.isActive());
+
+        if (!voice.hasRack) {
+            if (!voiceActive) {
+                continue;
+            }
+            renderVoiceOversampled(voice, oversampledBuffer, &m_sendOversampledBuffers, context.frameCount, oversampleFactor);
+            continue;
+        }
+
+        // Voices with insert racks still run when silent so sidechains, spectrum taps, tails, and
+        // dynamic releases keep advancing. Racks run block-wise at base rate so sidechain buffers match.
+        if (m_voiceOversampledBuffer.size() < oversampledSize) {
+            m_voiceOversampledBuffer.resize(oversampledSize);
+        }
+        std::fill(m_voiceOversampledBuffer.begin(), m_voiceOversampledBuffer.begin() + oversampledSize, 0.0f);
+        if (voiceActive) {
+            renderVoiceOversampled(voice, m_voiceOversampledBuffer, nullptr, context.frameCount, oversampleFactor);
+        }
+
+        if (m_voiceBaseBuffer.size() < baseBufferSize) {
+            m_voiceBaseBuffer.resize(baseBufferSize);
+        }
+        if (oversampleFactor == 1) {
+            for (size_t k = 0; k < baseBufferSize; k++) {
+                m_voiceBaseBuffer[k] = static_cast<double>(m_voiceOversampledBuffer[k]);
+            }
+        } else {
+            uint32_t frameOffset = 0;
+            while (frameOffset < context.frameCount) {
+                const uint32_t chunk = std::min(ChunkFrames, context.frameCount - frameOffset);
+                const uint32_t osCount = chunk * oversampleFactor;
+                const float * __restrict src = m_voiceOversampledBuffer.data() + static_cast<size_t>(frameOffset) * oversampleFactor * 2;
+                for (uint32_t j = 0; j < osCount; j++) {
+                    highBufL[j] = src[j * 2];
+                    highBufR[j] = src[j * 2 + 1];
+                }
+                voice.decimatorL.processBlock(highBufL.data(), outBufL.data(), chunk, oversampleFactor);
+                voice.decimatorR.processBlock(highBufR.data(), outBufR.data(), chunk, oversampleFactor);
+                double * __restrict dst = m_voiceBaseBuffer.data() + static_cast<size_t>(frameOffset) * 2;
+                for (uint32_t j = 0; j < chunk; j++) {
+                    dst[j * 2] = static_cast<double>(outBufL[j]);
+                    dst[j * 2 + 1] = static_cast<double>(outBufR[j]);
+                }
+                frameOffset += chunk;
+            }
+        }
+
+        AudioContext voiceContext {
+            std::span<double>(m_voiceBaseBuffer.data(), baseBufferSize),
+            context.frameCount,
+            context.sampleRate,
+            context.bpm,
+            context.deviceOutputBuffers,
+            oversampleFactor,
+            context.offline,
+            context.startFrame
+        };
+        voice.effectRack.processInPlace(voiceContext);
+
+        for (size_t bus = 0; bus < sendBusCount && bus < voice.sends.size(); bus++) {
+            const double level = static_cast<double>(voice.sends.at(bus));
+            if (level <= 0.0) {
+                continue;
+            }
+            const auto target = context.sendBuses[bus];
+            if (context.sendBusOffset >= target.size()) {
+                continue;
+            }
+            const size_t maxFrames = std::min<size_t>(context.frameCount, (target.size() - context.sendBusOffset) / 2);
+            double * __restrict dst = target.data() + context.sendBusOffset;
+            for (size_t j = 0; j < maxFrames; j++) {
+                dst[j * 2] += m_voiceBaseBuffer[j * 2] * level * panL * tapGain;
+                dst[j * 2 + 1] += m_voiceBaseBuffer[j * 2 + 1] * level * panR * tapGain;
+            }
+        }
+
+        if (oversampleFactor == 1) {
+            for (size_t k = 0; k < baseBufferSize; k++) {
+                oversampledBuffer[k] += static_cast<float>(m_voiceBaseBuffer[k]);
+            }
+        } else {
+            if (!hasAnyRackVoice) {
+                if (m_rackVoicesMixBuffer.size() < baseBufferSize) {
+                    m_rackVoicesMixBuffer.resize(baseBufferSize);
+                }
+                std::fill(m_rackVoicesMixBuffer.begin(), m_rackVoicesMixBuffer.begin() + baseBufferSize, 0.0f);
+                hasAnyRackVoice = true;
+            }
+            for (size_t k = 0; k < baseBufferSize; k++) {
+                m_rackVoicesMixBuffer[k] += static_cast<float>(m_voiceBaseBuffer[k]);
+            }
+        }
+    }
+
+    Utils::Dsp::fastTanhBlock(oversampledBuffer.data(), oversampledSize, globalGain);
 
     uint32_t frameOffset = 0;
     while (frameOffset < context.frameCount) {
@@ -445,7 +451,83 @@ void DrumPadDevice::processAudio(AudioContext & context)
         frameOffset += chunk;
     }
 
+    if (oversampleFactor > 1 && hasAnyRackVoice) {
+        Utils::Dsp::fastTanhBlock(m_rackVoicesMixBuffer.data(), baseBufferSize, globalGain);
+        double * __restrict dst = context.buffer.data();
+        for (uint32_t j = 0; j < context.frameCount; j++) {
+            dst[j * 2] += static_cast<double>(m_rackVoicesMixBuffer[j * 2]) * panL;
+            dst[j * 2 + 1] += static_cast<double>(m_rackVoicesMixBuffer[j * 2 + 1]) * panR;
+        }
+    }
+
     addSendContributions(context, oversampleFactor, panL, panR);
+}
+
+void DrumPadDevice::renderVoiceOversampled(Voice & voice, std::vector<float> & targetBuffer, std::vector<std::vector<float>> * sendBuffers, uint32_t frameCount, uint8_t oversampleFactor)
+{
+    const bool useLpf = voice.lpfCutoff < 0.999f;
+    const bool useLpf2 = voice.steepLpf && useLpf;
+    const bool useHpf = voice.hpfCutoff > 0.001f;
+    const bool useHpf2 = voice.steepHpf && useHpf;
+    const size_t maxBus = sendBuffers ? std::min(sendBuffers->size(), voice.sends.size()) : 0;
+    bool hasAnySend = false;
+    for (size_t bus = 0; bus < maxBus; bus++) {
+        if (voice.sends.at(bus) > 0.0f) {
+            hasAnySend = true;
+            break;
+        }
+    }
+
+    for (uint32_t i = 0; i < frameCount; i++) {
+        for (uint8_t os = 0; os < oversampleFactor; os++) {
+            voice.strike.advance(*voice.engine, voice.ampEnvelope);
+            if (!voice.engine->isActive() || !voice.ampEnvelope.isActive()) {
+                continue;
+            }
+            if (!os) {
+                voice.renderedFrames++;
+            }
+
+            float sample = voice.engine->nextSample();
+            double l = sample;
+            double r = sample;
+
+            if (useLpf) {
+                voice.lpf->process(l, r);
+            }
+            if (useLpf2) {
+                voice.lpfStage2->process(l, r);
+            }
+            if (useHpf) {
+                voice.hpf->process(l, r);
+            }
+            if (useHpf2) {
+                voice.hpfStage2->process(l, r);
+            }
+
+            const double amp = voice.ampEnvelope.nextSample();
+            l *= amp;
+            r *= amp;
+
+            voice.volumeEffect->process(l, r);
+            voice.panningEffect->process(l, r);
+
+            const size_t outIdx = (static_cast<size_t>(i) * oversampleFactor + os) * 2;
+            if (hasAnySend) {
+                for (size_t bus = 0; bus < maxBus; bus++) {
+                    const double level = static_cast<double>(voice.sends.at(bus));
+                    if (level > 0.0) {
+                        auto & sendBuffer = sendBuffers->at(bus);
+                        sendBuffer[outIdx] += static_cast<float>(l * level);
+                        sendBuffer[outIdx + 1] += static_cast<float>(r * level);
+                    }
+                }
+            }
+
+            targetBuffer[outIdx] += static_cast<float>(l);
+            targetBuffer[outIdx + 1] += static_cast<float>(r);
+        }
+    }
 }
 
 void DrumPadDevice::addSendContributions(AudioContext & context, uint8_t oversampleFactor, double panL, double panR)
@@ -506,6 +588,31 @@ bool DrumPadDevice::hasActiveAudio() const
     return false;
 }
 
+bool DrumPadDevice::insertEffectsSettled() const
+{
+    if (!Device::insertEffectsSettled()) {
+        return false;
+    }
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    for (const auto & voice : m_voices) {
+        if (voice.effectRack.hasEffects() && !voice.effectRack.isSettled()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void DrumPadDevice::sidechainDependencies(std::vector<size_t> & out) const
+{
+    Device::sidechainDependencies(out);
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    for (const auto & voice : m_voices) {
+        if (voice.effectRack.hasEffects()) {
+            voice.effectRack.appendSidechainDependencies(out);
+        }
+    }
+}
+
 void DrumPadDevice::reset()
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
@@ -521,6 +628,8 @@ void DrumPadDevice::resetDeviceAudio()
         voice.ampEnvelope.reset();
         voice.strike.reset();
         voice.effectRack.reset();
+        voice.decimatorL.reset();
+        voice.decimatorR.reset();
         for (auto && filter : { voice.lpf.get(), voice.lpfStage2.get() }) {
             if (filter) {
                 filter->reset();
@@ -547,13 +656,12 @@ void DrumPadDevice::primeAudio(AudioContext & context)
 {
     Device::primeAudio(context);
     const uint8_t oversampleFactor = clampOversampleFactor(context.oversampleFactor);
-    const uint32_t oversampledRate = context.sampleRate * oversampleFactor;
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
     for (auto && voice : m_voices) {
         if (voice.effectRack.hasEffects()) {
             std::fill(context.buffer.begin(), context.buffer.end(), 0.0);
             voice.effectRack.setBpm(static_cast<float>(context.bpm));
-            AudioContext voiceContext { context.buffer, context.frameCount, oversampledRate, context.bpm, context.deviceOutputBuffers, 1, context.offline, context.startFrame };
+            AudioContext voiceContext { context.buffer, context.frameCount, context.sampleRate, context.bpm, context.deviceOutputBuffers, oversampleFactor, context.offline, context.startFrame };
             voiceContext.priming = context.priming;
             voice.effectRack.processInPlace(voiceContext);
         }

@@ -82,6 +82,8 @@ public:
     //! Allocation-free variant: fills out (cleared first) with the sidechain source device indices.
     //! Used on the audio thread where allocating every callback must be avoided.
     void sidechainDependencies(std::vector<size_t> & out) const;
+    //! Appends this rack's enabled sidechain source device indices to @p out without clearing it.
+    void appendSidechainDependencies(std::vector<size_t> & out) const;
     void reset();
     void setBpm(float bpm);
     void clear();

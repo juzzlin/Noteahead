@@ -79,6 +79,9 @@ public:
 
     void processAudio(AudioContext & context) override;
     bool hasActiveAudio() const override;
+    bool insertEffectsSettled() const override;
+    using Device::sidechainDependencies;
+    void sidechainDependencies(std::vector<size_t> & out) const override;
 
     void reset() override;
     void resetDeviceAudio() override;

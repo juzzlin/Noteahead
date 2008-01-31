@@ -16,11 +16,13 @@
 #include "drum_synth_909_test.hpp"
 
 #include "../../../../../common/constants.hpp"
+#include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/drum/metal_909_engine.hpp"
 #include "../../../../../domain/dsp/drum/snare_909_engine.hpp"
 #include "../../../../../domain/dsp/drum/tom_909_engine.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
+#include "../../../../effects/dynamic_eq/dynamic_eq.hpp"
 #include "../../drum_synth_909_device.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
@@ -32,6 +34,7 @@
 #include <cmath>
 #include <complex>
 #include <numbers>
+#include <ranges>
 #include <vector>
 
 namespace noteahead {
@@ -535,6 +538,107 @@ void DrumSynth909Test::test_filtersAndSends_shouldRenderDeterministically()
         QVERIFY(std::abs(out1[i] - out2[i]) < 1.0e-12);
         QVERIFY(std::abs(send1[i] - send2[i]) < 1.0e-12);
     }
+}
+
+void DrumSynth909Test::test_voiceDynamicEq_externalSidechainAndSpectrum_shouldReactToSidechainAndPopulateSpectrum()
+{
+    namespace C = Constants::NahdXml;
+
+    DrumSynth909Device device { "909" };
+    const int chh { static_cast<int>(DrumSynthV2::VoiceIndex::ClosedHiHat) };
+    const auto dynEq { std::make_shared<DynamicEq>() };
+    const auto setParam = [&dynEq](const QString & key, float value) {
+        if (const auto p { dynEq->parameter(key.toStdString()) }; p) {
+            p->get().update(value);
+        }
+    };
+    setParam(C::xmlKeyFilterType(), static_cast<float>(DynamicEq::BandType::Bell));
+    setParam(C::xmlKeyFrequency(), DynamicEq::frequencyPosition(6000.0));
+    setParam(C::xmlKeyRange(), static_cast<float>((-12.0 / DynamicEq::MaxRangeDb + 1.0) * 0.5));
+    setParam(C::xmlKeyThreshold(), (-30.0f + 60.0f) / 60.0f);
+    setParam(C::xmlKeyRatio(), (10.0f - 1.0f) / 19.0f);
+    setParam(C::xmlKeyAttack(), 0.0f);
+    setParam(C::xmlKeyRelease(), 0.25f);
+    setParam(C::xmlKeyDetectorSource(), 1.0f); // External
+    setParam(C::xmlKeyDetectorFilter(), 1.0f); // Wide
+    setParam(C::xmlKeySideChainSourceDevice(), 0.0f);
+    dynEq->sync();
+
+    device.voiceEffectRack(chh).setEffect(0, dynEq);
+    const auto deps { device.sidechainDependencies() };
+    QVERIFY(std::ranges::find(deps, size_t { 0 }) != deps.end());
+
+    dynEq->spectrumTaps().setEnabled(true, true);
+    QVERIFY(!device.insertEffectsSettled());
+
+    constexpr uint32_t Sr { 48000 };
+    constexpr uint32_t BlockFrames { 512 };
+    std::vector<double> chhBuffer(BlockFrames * 2, 0.0);
+    std::vector<double> scBuffer(BlockFrames * 2, 0.0);
+    std::array<std::span<const double>, 1> deviceOutputs { std::span<const double> { scBuffer.data(), scBuffer.size() } };
+
+    // 1. Silent external sidechain must NOT fall back to Self even at 4x oversampling
+    device.processMidiNoteOn(device.voiceNote(chh), 120);
+    for (int block { 0 }; block < 4; block++) {
+        std::fill(chhBuffer.begin(), chhBuffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { chhBuffer.data(), chhBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, 4, false, static_cast<uint64_t>(block) * BlockFrames };
+        device.renderBlock(ctx);
+    }
+    QVERIFY2(dynEq->currentGainDb() > -0.1f, qPrintable(QString { "Unexpected self-trigger gain=%1" }.arg(dynEq->currentGainDb())));
+
+    // 2. Loud external sidechain activates DynamicEq and feeds both Pre & Post spectrum taps (1x & 4x)
+    for (const uint8_t factor : { uint8_t { 1 }, uint8_t { 4 } }) {
+        device.reset();
+        for (uint32_t i { 0 }; i < BlockFrames; i++) {
+            const double s { 0.5 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / static_cast<double>(Sr)) };
+            scBuffer[i * 2] = s;
+            scBuffer[i * 2 + 1] = s;
+        }
+        device.processMidiNoteOn(device.voiceNote(chh), 120);
+        for (int block { 0 }; block < 8; block++) {
+            std::fill(chhBuffer.begin(), chhBuffer.end(), 0.0);
+            AudioContext ctx { std::span<double> { chhBuffer.data(), chhBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, factor, false, static_cast<uint64_t>(block) * BlockFrames };
+            device.renderBlock(ctx);
+        }
+        QVERIFY2(dynEq->currentGainDb() < -3.0f, qPrintable(QString { "Sidechain failed at %1x: gain=%2" }.arg(factor).arg(dynEq->currentGainDb())));
+        const auto * preCore { dynEq->spectrumTaps().core(SpectrumTaps::Tap::Pre) };
+        const auto * postCore { dynEq->spectrumTaps().core(SpectrumTaps::Tap::Post) };
+        QVERIFY(preCore != nullptr && postCore != nullptr);
+        const auto preMags { preCore->bandMagnitudesDb() };
+        const auto postMags { postCore->bandMagnitudesDb() };
+        QVERIFY(std::ranges::any_of(preMags, [](float db) { return db > -90.0f; }));
+        QVERIFY(std::ranges::any_of(postMags, [](float db) { return db > -90.0f; }));
+    }
+
+    // 3. Mid-block scheduled event must slice deviceOutputBuffers cleanly across split pieces
+    device.reset();
+    std::fill(scBuffer.begin(), scBuffer.begin() + 256 * 2, 0.0);
+    for (uint32_t i { 128 }; i < 256; i++) {
+        const double s { 0.8 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / static_cast<double>(Sr)) };
+        scBuffer[i * 2] = s;
+        scBuffer[i * 2 + 1] = s;
+    }
+    std::array<std::span<const double>, 1> splitOutputs { std::span<const double> { scBuffer.data(), 256 * 2 } };
+    std::vector<double> splitChh(256 * 2, 0.0);
+    Device::ScheduledEvent noteOnEvent {};
+    noteOnEvent.type = Device::ScheduledEvent::Type::NoteOn;
+    noteOnEvent.frame = 128;
+    noteOnEvent.note = device.voiceNote(chh);
+    noteOnEvent.velocity = 120;
+    device.scheduleMidiEvent(noteOnEvent);
+    AudioContext splitCtx { std::span<double> { splitChh.data(), splitChh.size() }, 256, Sr, 120.0, splitOutputs, 1, false, 0 };
+    device.renderBlock(splitCtx);
+    QVERIFY2(dynEq->currentGainDb() < -0.5f, qPrintable(QString { "Sliced sidechain failed on mid-block event: gain=%1" }.arg(dynEq->currentGainDb())));
+
+    // 4. Disabling spectrum taps and feeding silence allows voice rack to settle
+    dynEq->spectrumTaps().setEnabled(false, false);
+    std::fill(scBuffer.begin(), scBuffer.end(), 0.0);
+    for (int block { 0 }; block < 40; block++) {
+        std::fill(chhBuffer.begin(), chhBuffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { chhBuffer.data(), chhBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, 1, false, 0 };
+        device.renderBlock(ctx);
+    }
+    QVERIFY(device.insertEffectsSettled());
 }
 
 } // namespace noteahead

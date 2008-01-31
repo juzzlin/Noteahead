@@ -65,6 +65,9 @@ public:
 
     void processAudio(AudioContext & context) override;
     bool hasActiveAudio() const override;
+    bool insertEffectsSettled() const override;
+    using Device::sidechainDependencies;
+    void sidechainDependencies(std::vector<size_t> & out) const override;
 
     void reset() override;
     void resetDeviceAudio() override;
@@ -196,6 +199,9 @@ private:
         std::shared_ptr<Volume> volumeEffect;
         std::shared_ptr<Panning> panningEffect;
         EffectRack effectRack;
+        Decimator decimatorL;
+        Decimator decimatorR;
+        bool hasRack { false };
 
         uint8_t midiNote { 0 };
         float level { 1.0f };
@@ -221,6 +227,9 @@ private:
     //! Scratch buffer for the oversampled mix, kept as a member so no allocation happens on the
     //! audio thread. It only ever grows.
     std::vector<float> m_oversampledBuffer;
+    std::vector<float> m_voiceOversampledBuffer;
+    std::vector<double> m_voiceBaseBuffer;
+    std::vector<float> m_rackVoicesMixBuffer;
 
     //! The same, one per send bus, for the voices routed to it. Only the buses actually used are
     //! filled and decimated, so a kit that sends nowhere pays nothing at all.
@@ -233,12 +242,7 @@ private:
     //! Adds the voices routed to a bus into that bus, decimating what was accumulated at the
     //! oversampled rate. See Device::sendSourceCount().
     void addSendContributions(AudioContext & context, uint8_t oversampleFactor, double panL, double panR);
-
-    //! Per-voice snapshot of the enabled insert-rack effects, rebuilt every block but kept between
-    //! blocks so that refilling it costs nothing: this runs on the audio thread, which must not
-    //! allocate. m_rackEffectScratch is the staging the rack is read into.
-    std::array<std::vector<EffectRack::EffectS>, DrumSynthV2::NumVoices> m_voiceRackEffects;
-    std::vector<EffectRack::EffectS> m_rackEffectScratch;
+    void renderVoiceOversampled(Voice & voice, std::vector<float> & targetBuffer, std::vector<std::vector<float>> * sendBuffers, uint32_t frameCount, uint8_t oversampleFactor);
 
     Decimator m_downsamplerL;
     Decimator m_downsamplerR;

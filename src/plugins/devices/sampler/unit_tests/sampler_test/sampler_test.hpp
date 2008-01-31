@@ -173,6 +173,7 @@ private slots:
     void test_processMidiNoteOn_retrigger_shouldFadeTheSoundingVoiceOut();
     void test_processMidiNoteOn_retrigger_fullVoicePool_shouldStillSound();
     void test_audibleLength_shouldFollowTheTrimsAndTheTuning();
+    void test_padDynamicEq_externalSidechainAndSpectrum_shouldWork();
 };
 
 } // namespace noteahead

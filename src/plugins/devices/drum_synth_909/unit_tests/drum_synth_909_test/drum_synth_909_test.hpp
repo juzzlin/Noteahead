@@ -43,6 +43,7 @@ private slots:
     void test_xmlSerialization_shouldRestoreTheSound();
     void test_kick_authenticDecay_shouldShortenAndPreserveLegacyXml();
     void test_filtersAndSends_shouldRenderDeterministically();
+    void test_voiceDynamicEq_externalSidechainAndSpectrum_shouldReactToSidechainAndPopulateSpectrum();
 };
 
 } // namespace noteahead

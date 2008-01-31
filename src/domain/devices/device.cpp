@@ -1075,6 +1075,16 @@ void Device::renderBlock(AudioContext & context)
         // The send buses are not sliced with the buffer -- they belong to the whole block -- so a
         // device writing into them is told where this piece sits inside them.
         piece.sendBusOffset = context.sendBusOffset + static_cast<size_t>(rendered) * 2;
+        if ((rendered > 0 || until < context.frameCount) && !context.deviceOutputBuffers.empty()) {
+            const size_t offset { static_cast<size_t>(rendered) * 2 };
+            const size_t len { static_cast<size_t>(piece.frameCount) * 2 };
+            m_pieceDeviceOutputBuffers.resize(context.deviceOutputBuffers.size());
+            for (size_t i { 0 }; i < context.deviceOutputBuffers.size(); i++) {
+                const auto src { context.deviceOutputBuffers[i] };
+                m_pieceDeviceOutputBuffers[i] = src.size() >= offset + len ? src.subspan(offset, len) : std::span<const double> {};
+            }
+            piece.deviceOutputBuffers = m_pieceDeviceOutputBuffers;
+        }
         processAudio(piece);
 
         rendered = until;
@@ -1342,7 +1352,9 @@ std::vector<size_t> Device::claimedOutputSlots() const
 
 std::vector<size_t> Device::sidechainDependencies() const
 {
-    return m_insertEffectRack.sidechainDependencies();
+    std::vector<size_t> dependencies;
+    sidechainDependencies(dependencies);
+    return dependencies;
 }
 
 void Device::sidechainDependencies(std::vector<size_t> & out) const

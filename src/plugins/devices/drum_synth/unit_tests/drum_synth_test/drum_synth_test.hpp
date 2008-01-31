@@ -56,6 +56,7 @@ private slots:
     void test_resetAllControllers_shouldRestoreAuthoredVoiceValue();
     void test_drumSynthDevice_toms_shouldHaveDifferentDefaultTunes();
     void test_tomEngine_tunes_shouldSoundDifferent();
+    void test_voiceDynamicEq_externalSidechainAndSpectrum_shouldWork();
 };
 
 } // namespace noteahead

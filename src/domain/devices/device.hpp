@@ -391,7 +391,7 @@ public:
 
     //! Whether the insert rack has nothing left to release. A device that has gone silent is only
     //! safe to stop processing once this holds: see Effect::isSettled().
-    bool insertEffectsSettled() const;
+    virtual bool insertEffectsSettled() const;
 
     //! Every effect rack this device owns: the insert rack, then any it keeps per voice or per pad.
     //! What lets the project reach each effect in it without knowing which devices keep extra racks.
@@ -785,6 +785,7 @@ private:
     std::array<std::atomic<uint64_t>, 2> m_triggeredNoteMask {};
 
     MidiMappingList m_midiMappings;
+    std::vector<std::span<const double>> m_pieceDeviceOutputBuffers;
 
     mutable std::recursive_mutex m_mutex;
 };

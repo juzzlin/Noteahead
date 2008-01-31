@@ -15,6 +15,7 @@
 
 #include "drum_synth_test.hpp"
 #include "../../../../../common/constants.hpp"
+#include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/drum/clap_engine.hpp"
 #include "../../../../../domain/dsp/drum/crash_engine.hpp"
 #include "../../../../../domain/dsp/drum/hihat_engine.hpp"
@@ -24,6 +25,7 @@
 #include "../../../../../domain/dsp/drum/tom_engine.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
+#include "../../../../effects/dynamic_eq/dynamic_eq.hpp"
 #include "../../drum_synth_constants.hpp"
 #include "../../drum_synth_device.hpp"
 #include "repro_kick_pop.cpp"
@@ -31,8 +33,9 @@
 #include <QTest>
 
 #include <algorithm>
-
 #include <cmath>
+#include <numbers>
+#include <ranges>
 
 namespace noteahead {
 
@@ -513,6 +516,81 @@ void DrumSynthTest::test_tomEngine_tunes_shouldSoundDifferent()
     const float sample2 { engine.nextSample() };
 
     QVERIFY(sample1 != sample2);
+}
+
+void DrumSynthTest::test_voiceDynamicEq_externalSidechainAndSpectrum_shouldWork()
+{
+    namespace C = Constants::NahdXml;
+
+    DrumSynthDevice device { "DrumSynth" };
+    const int chh { 2 }; // ClosedHiHat
+    const auto dynEq { std::make_shared<DynamicEq>() };
+    const auto setParam = [&dynEq](const QString & key, float value) {
+        if (const auto p { dynEq->parameter(key.toStdString()) }; p) {
+            p->get().update(value);
+        }
+    };
+    setParam(C::xmlKeyFilterType(), static_cast<float>(DynamicEq::BandType::Bell));
+    setParam(C::xmlKeyFrequency(), DynamicEq::frequencyPosition(6000.0));
+    setParam(C::xmlKeyRange(), static_cast<float>((-12.0 / DynamicEq::MaxRangeDb + 1.0) * 0.5));
+    setParam(C::xmlKeyThreshold(), (-30.0f + 60.0f) / 60.0f);
+    setParam(C::xmlKeyRatio(), (10.0f - 1.0f) / 19.0f);
+    setParam(C::xmlKeyAttack(), 0.0f);
+    setParam(C::xmlKeyRelease(), 0.25f);
+    setParam(C::xmlKeyDetectorSource(), 1.0f); // External
+    setParam(C::xmlKeyDetectorFilter(), 1.0f); // Wide
+    setParam(C::xmlKeySideChainSourceDevice(), 0.0f);
+    dynEq->sync();
+
+    device.voiceEffectRack(chh).setEffect(0, dynEq);
+    const auto deps { device.sidechainDependencies() };
+    QVERIFY(std::ranges::find(deps, size_t { 0 }) != deps.end());
+
+    dynEq->spectrumTaps().setEnabled(true, true);
+    QVERIFY(!device.insertEffectsSettled());
+
+    constexpr uint32_t Sr { 48000 };
+    constexpr uint32_t BlockFrames { 512 };
+    std::vector<double> chhBuffer(BlockFrames * 2, 0.0);
+    std::vector<double> scBuffer(BlockFrames * 2, 0.0);
+    std::array<std::span<const double>, 1> deviceOutputs { std::span<const double> { scBuffer.data(), scBuffer.size() } };
+
+    // Silent sidechain must not trigger via Self fallback
+    device.processMidiNoteOn(device.voiceNote(chh), 120);
+    for (int block { 0 }; block < 4; block++) {
+        std::fill(chhBuffer.begin(), chhBuffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { chhBuffer.data(), chhBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, 2, false, static_cast<uint64_t>(block) * BlockFrames };
+        device.processAudio(ctx);
+    }
+    QVERIFY(dynEq->currentGainDb() > -0.1f);
+
+    // Loud sidechain must trigger DynamicEq and populate Pre/Post spectrum taps
+    for (uint32_t i { 0 }; i < BlockFrames; i++) {
+        const double s { 0.5 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / static_cast<double>(Sr)) };
+        scBuffer[i * 2] = s;
+        scBuffer[i * 2 + 1] = s;
+    }
+    device.processMidiNoteOn(device.voiceNote(chh), 120);
+    for (int block { 0 }; block < 8; block++) {
+        std::fill(chhBuffer.begin(), chhBuffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { chhBuffer.data(), chhBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, 2, false, static_cast<uint64_t>(block) * BlockFrames };
+        device.processAudio(ctx);
+    }
+    QVERIFY(dynEq->currentGainDb() < -3.0f);
+    const auto * preCore { dynEq->spectrumTaps().core(SpectrumTaps::Tap::Pre) };
+    const auto * postCore { dynEq->spectrumTaps().core(SpectrumTaps::Tap::Post) };
+    QVERIFY(preCore != nullptr && postCore != nullptr);
+    QVERIFY(std::ranges::any_of(preCore->bandMagnitudesDb(), [](float db) { return db > -90.0f; }));
+    QVERIFY(std::ranges::any_of(postCore->bandMagnitudesDb(), [](float db) { return db > -90.0f; }));
+
+    dynEq->spectrumTaps().setEnabled(false, false);
+    std::fill(scBuffer.begin(), scBuffer.end(), 0.0);
+    for (int block { 0 }; block < 40; block++) {
+        std::fill(chhBuffer.begin(), chhBuffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { chhBuffer.data(), chhBuffer.size() }, BlockFrames, Sr, 120.0, deviceOutputs, 1, false, 0 };
+        device.processAudio(ctx);
+    }
+    QVERIFY(device.insertEffectsSettled());
 }
 
 } // namespace noteahead
