@@ -113,6 +113,10 @@ AnimatedDialog {
                     deviceRackController.revision;
                     return deviceRackController.deviceName(slotIndex);
                 }
+                readonly property bool isSubMixer: {
+                    deviceRackController.revision;
+                    return deviceRackController.isSubMixer(slotIndex);
+                }
                 readonly property string usageSummary: {
                     deviceRackController.revision;
                     return deviceRackController.usageSummary(slotIndex);
@@ -207,7 +211,9 @@ AnimatedDialog {
 
                     Text {
                         text: deviceType === "" ? "" : qsTr("Slot %1: %2").arg(slotIndex + 1).arg(displayName)
-                        color: "white"
+                        // A SubMixer sums other devices, so it stands out from the ones it carries;
+                        // a hovered row is drawn in the accent color, so its name goes back to white
+                        color: isSubMixer && !(deviceListView.hoveredIndex === index && root.activeFocus) ? themeService.accentColor : "white"
                         font.pointSize: 13
                         font.bold: deviceListView.hoveredIndex === index && root.activeFocus
                         // The buttons and meters on the row have fixed widths, so the name is what

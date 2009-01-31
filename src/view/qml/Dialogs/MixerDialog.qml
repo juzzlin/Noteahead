@@ -178,6 +178,10 @@ AnimatedDialog {
                             deviceRackController.revision;
                             return deviceRackController.deviceName(slotIndex);
                         }
+                        readonly property bool isSubMixer: {
+                            deviceRackController.revision;
+                            return deviceRackController.isSubMixer(slotIndex);
+                        }
                         readonly property string trackNames: {
                             deviceRackController.revision;
                             return deviceRackController.trackNames(slotIndex);
@@ -248,7 +252,8 @@ AnimatedDialog {
                                     Text {
                                         // What it is, not the port name the tracks route to
                                         text: qsTr("%1: %2").arg(slotIndex + 1).arg(strip.displayName)
-                                        color: nameArea.containsMouse ? themeService.accentColor : "white"
+                                        // A SubMixer sums other devices, so it stands out from the ones it carries
+                                        color: nameArea.containsMouse || strip.isSubMixer ? themeService.accentColor : "white"
                                         font.pointSize: 12
                                         font.bold: true
                                         elide: Text.ElideRight

@@ -34,6 +34,7 @@ private slots:
     void test_subMixerCandidates_shouldCarryTrackNames();
     void test_usageSummary_device_shouldReturnTrackNames();
     void test_usageSummary_subMixer_shouldReturnMemberTrackNames();
+    void test_isSubMixer_shouldBeTrueOnlyForSubMixers();
     void test_deviceGain_shouldDefaultToUnityAndRoundTrip();
 
     void test_deviceMuted_shouldReachTheDeviceAndRefresh();

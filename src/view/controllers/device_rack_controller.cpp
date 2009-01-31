@@ -18,8 +18,8 @@
 #include "../plugins/plugin_catalog.hpp"
 
 #include "../../application/service/device_service.hpp"
-#include "../../application/service/gallery_search.hpp"
 #include "../../application/service/editor_service.hpp"
+#include "../../application/service/gallery_search.hpp"
 #include "../../common/constants.hpp"
 #include "../../domain/devices/device_factory.hpp"
 #include "../../infra/audio/audio_engine.hpp"
@@ -322,6 +322,12 @@ QString DeviceRackController::deviceTypeName(int slotIndex) const
         return QString::fromStdString(device->typeName());
     }
     return "";
+}
+
+bool DeviceRackController::isSubMixer(int slotIndex) const
+{
+    const auto device = m_deviceService->device(static_cast<size_t>(slotIndex));
+    return device && device->typeId() == SubMixerDevice::typeIdString();
 }
 
 QString DeviceRackController::deviceName(int slotIndex) const

@@ -17,8 +17,8 @@
 
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
-#include "../../application/service/gallery_search.hpp"
 #include "../../application/service/gain_staging_service.hpp"
+#include "../../application/service/gallery_search.hpp"
 #include "../../application/service/settings_service.hpp"
 #include "../../common/constants.hpp"
 #include "../../domain/devices/device_factory.hpp"
@@ -342,6 +342,20 @@ void DeviceRackControllerTest::test_usageSummary_subMixer_shouldReturnMemberTrac
     QCOMPARE(controller.usageSummary(3), QString { "Pads" });
     // A nested SubMixer contributes the tracks of its own members.
     QCOMPARE(controller.usageSummary(4), QString { "Drums, Bass, Bass, doubled, Pads" });
+}
+
+void DeviceRackControllerTest::test_isSubMixer_shouldBeTrueOnlyForSubMixers()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    deviceService->setDevice(0, std::make_shared<MockDevice>("Device 1"));
+    deviceService->setDevice(1, std::make_shared<SubMixerDevice>("Sub"));
+
+    DeviceRackController controller { deviceService, {}, std::make_shared<MockEditorService>() };
+
+    QVERIFY(!controller.isSubMixer(0));
+    QVERIFY(controller.isSubMixer(1));
+    QVERIFY(!controller.isSubMixer(2));
 }
 
 void DeviceRackControllerTest::test_deviceGain_shouldDefaultToUnityAndRoundTrip()

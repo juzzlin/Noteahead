@@ -95,6 +95,8 @@ public:
     //! False for a device with no sound of its own, whose mixer strip, sends and inserts are hidden.
     Q_INVOKABLE bool deviceProducesAudio(int slotIndex) const;
     Q_INVOKABLE QString deviceTypeName(int slotIndex) const;
+    //! Whether the slot holds a SubMixer, whose name the rack and the mixer set apart.
+    Q_INVOKABLE bool isSubMixer(int slotIndex) const;
     Q_INVOKABLE QString deviceName(int slotIndex) const;
     Q_INVOKABLE QString trackNames(int slotIndex) const;
     //! What the Device Rack shows beside a device: the tracks it plays on, or for a SubMixer the
