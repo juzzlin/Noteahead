@@ -77,6 +77,10 @@ public:
     //! A knob of a layer, by its key without the prefix
     Q_INVOKABLE int layerKnob(int layer, const QString & key) const;
     Q_INVOKABLE void setLayerKnob(int layer, const QString & key, int value);
+    //! Nearest in-range MIDI note index in noteChoices for Body/Beater Tune, or -1 if off-pitch
+    Q_INVOKABLE int layerNoteIndex(int layer, const QString & key) const;
+    //! Initializes a layer's Tune / Beater Tune Hz parameter from a MIDI note
+    Q_INVOKABLE void setLayerNote(int layer, const QString & key, int midiNote);
     //! A switch: Chromatic, the LFO's Free Run, or a layer's On and Invert with layer >= 0
     Q_INVOKABLE bool isOn(int layer, const QString & key) const;
     Q_INVOKABLE void setOn(int layer, const QString & key, bool on);

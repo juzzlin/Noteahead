@@ -159,9 +159,15 @@ ColumnLayout {
                                         id: knobItem
                                         required property var modelData
                                         readonly property bool isFilter: modelData.key === NahdXml.lpfCutoff || modelData.key === NahdXml.hpfCutoff
+                                        readonly property var noteChoices: modelData.noteChoices || []
+                                        readonly property bool hasNoteChoices: noteChoices.length > 0
                                         readonly property int knobValue: {
                                             kickSynthEdmController.knobRevision;
                                             return kickSynthEdmController.layerKnob(root.layerIndex, modelData.key);
+                                        }
+                                        readonly property int matchedNoteIndex: {
+                                            kickSynthEdmController.knobRevision;
+                                            return hasNoteChoices ? kickSynthEdmController.layerNoteIndex(root.layerIndex, modelData.key) : -1;
                                         }
                                         Layout.fillWidth: true
                                         opacity: (root.layerEnabled && section.sectionOn) ? 1.0 : 0.45
@@ -179,6 +185,46 @@ ColumnLayout {
                                             ToolTip.visible: hovered && knobItem.modelData.toolTip !== ""
                                             ToolTip.delay: Constants.toolTipDelay
                                             ToolTip.text: knobItem.modelData.toolTip
+                                        }
+                                        RowLayout {
+                                            visible: knobItem.hasNoteChoices
+                                            Layout.fillWidth: true
+                                            Layout.bottomMargin: 4
+                                            spacing: 6
+
+                                            Label {
+                                                text: qsTr("Note")
+                                                font.pixelSize: 11
+                                                color: Theme.textSecondary
+                                                Layout.fillWidth: true
+                                            }
+                                            ComboBox {
+                                                id: noteCombo
+                                                model: knobItem.noteChoices
+                                                textRole: "label"
+                                                font.pixelSize: 11
+                                                implicitHeight: 26
+                                                topPadding: 1
+                                                bottomPadding: 1
+                                                Layout.preferredWidth: 84
+                                                displayText: currentIndex >= 0 && currentIndex < knobItem.noteChoices.length ? knobItem.noteChoices[currentIndex].note : "—"
+                                                popup: ColumnsPopup {
+                                                    comboBox: noteCombo
+                                                }
+                                                Binding {
+                                                    target: noteCombo
+                                                    property: "currentIndex"
+                                                    value: knobItem.matchedNoteIndex
+                                                }
+                                                onActivated: idx => {
+                                                    if (idx >= 0 && idx < knobItem.noteChoices.length) {
+                                                        kickSynthEdmController.setLayerNote(root.layerIndex, knobItem.modelData.key, knobItem.noteChoices[idx].midiNote);
+                                                    }
+                                                }
+                                                ToolTip.visible: hovered
+                                                ToolTip.delay: Constants.toolTipDelay
+                                                ToolTip.text: qsTr("Sets the frequency in Hz to a musical note.")
+                                            }
                                         }
                                         FilterKnob {
                                             visible: knobItem.isFilter

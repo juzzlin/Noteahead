@@ -60,6 +60,7 @@ private slots:
     void test_preview_spectrum_shouldTapOnlyWhileShown();
     void test_preview_spectrum_mode_shouldStopTheWaveform();
     void test_device_copyLayer_shouldCopyAllParametersFromAToB();
+    void test_dialogModel_noteTuning_shouldInitializeHzAndMatchNearestNote();
 };
 
 } // namespace noteahead

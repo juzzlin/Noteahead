@@ -940,6 +940,107 @@ void KickSynthEdmTest::test_layer_sectionToggles_shouldMuteIndependentlyAndDeact
     QCOMPARE(peak(outAllOff), 0.0);
 }
 
+void KickSynthEdmTest::test_dialogModel_noteTuning_shouldInitializeHzAndMatchNearestNote()
+{
+    const auto device { std::make_shared<KickSynthEdmDevice>("Kick") };
+    KickSynthEdmDialogModel model { device };
+
+    const auto findParam = [](const QString & key) -> const KickSynthEdmDevice::LayerParameter * {
+        const auto & params { KickSynthEdmDevice::layerParameters() };
+        const auto it { std::ranges::find(params, key, &KickSynthEdmDevice::LayerParameter::key) };
+        return it != params.end() ? &(*it) : nullptr;
+    };
+    const auto * tuneParam { findParam(Xml::xmlKeyTune()) };
+    const auto * beaterTuneParam { findParam(Xml::xmlKeyBeaterTune()) };
+    const auto * decayParam { findParam(Xml::xmlKeyDecay()) };
+    QVERIFY(tuneParam != nullptr);
+    QVERIFY(beaterTuneParam != nullptr);
+    QVERIFY(decayParam != nullptr);
+
+    QVariantList bodyNotes {};
+    QVariantList beaterNotes {};
+    const auto sections = model.layerKnobs();
+    for (const auto & secVar : sections) {
+        for (const auto & knobVar : secVar.toList()) {
+            const auto map { knobVar.toMap() };
+            const auto key { map.value("key").toString() };
+            const auto notes = map.value("noteChoices").toList();
+            if (key == Xml::xmlKeyTune()) {
+                bodyNotes = notes;
+            } else if (key == Xml::xmlKeyBeaterTune()) {
+                beaterNotes = notes;
+            } else {
+                QVERIFY2(notes.isEmpty(), qPrintable(key));
+            }
+        }
+    }
+
+    QCOMPARE(bodyNotes.size(), 40);
+    QCOMPARE(bodyNotes.first().toMap().value("midiNote").toInt(), 16);
+    QCOMPARE(bodyNotes.first().toMap().value("note").toString(), QString { "E-1" });
+    QCOMPARE(bodyNotes.last().toMap().value("midiNote").toInt(), 55);
+    QCOMPARE(bodyNotes.last().toMap().value("note").toString(), QString { "G-4" });
+
+    QCOMPARE(beaterNotes.size(), 56);
+    QCOMPARE(beaterNotes.first().toMap().value("midiNote").toInt(), 40);
+    QCOMPARE(beaterNotes.first().toMap().value("note").toString(), QString { "E-3" });
+    QCOMPARE(beaterNotes.last().toMap().value("midiNote").toInt(), 95);
+    QCOMPARE(beaterNotes.last().toMap().value("note").toString(), QString { "B-7" });
+
+    // Default Init is 50 Hz Body and 300 Hz Beater, both far enough from any 12-TET pitch to read unmatched
+    QCOMPARE(model.layerNoteIndex(0, Xml::xmlKeyTune()), -1);
+    QCOMPARE(model.layerNoteIndex(0, Xml::xmlKeyBeaterTune()), -1);
+
+    // Initialize Body Tune to C-3 (MIDI 36, 65.406 Hz)
+    model.setLayerNote(0, Xml::xmlKeyTune(), 36);
+    const int c3Idx { model.layerNoteIndex(0, Xml::xmlKeyTune()) };
+    QVERIFY(c3Idx >= 0);
+    QCOMPARE(bodyNotes.at(c3Idx).toMap().value("midiNote").toInt(), 36);
+    QCOMPARE(bodyNotes.at(c3Idx).toMap().value("note").toString(), QString { "C-3" });
+
+    const double storedBodyHz { tuneParam->display.toUnits(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyTune())))) };
+    QVERIFY2(std::abs(storedBodyHz - 65.406) < 0.05, qPrintable(QString::number(storedBodyHz)));
+
+    setLayerKnob(*device, 0, Xml::xmlKeyDecay(), 1000.0);
+    const auto c3Hit { renderDevice(*device, 0.65) };
+    const double renderedHz { pitchHz(c3Hit, 0.25, 0.55) };
+    QVERIFY2(std::abs(renderedHz - 65.41) < 0.5, qPrintable(QString::number(renderedHz)));
+
+    // Initialize Beater Tune independently on Layer A (C-4 = MIDI 48) and Layer B (G-5 = MIDI 67)
+    model.setLayerNote(0, Xml::xmlKeyBeaterTune(), 48);
+    model.setLayerNote(1, Xml::xmlKeyBeaterTune(), 67);
+    const int beaterAIdx { model.layerNoteIndex(0, Xml::xmlKeyBeaterTune()) };
+    const int beaterBIdx { model.layerNoteIndex(1, Xml::xmlKeyBeaterTune()) };
+    QVERIFY(beaterAIdx >= 0 && beaterBIdx >= 0);
+    QCOMPARE(beaterNotes.at(beaterAIdx).toMap().value("midiNote").toInt(), 48);
+    QCOMPARE(beaterNotes.at(beaterBIdx).toMap().value("midiNote").toInt(), 67);
+
+    const double beaterAHz { beaterTuneParam->display.toUnits(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyBeaterTune())))) };
+    const double beaterBHz { beaterTuneParam->display.toUnits(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyBeaterTune())))) };
+    QVERIFY2(std::abs(beaterAHz - 130.813) < 0.1, qPrintable(QString::number(beaterAHz)));
+    QVERIFY2(std::abs(beaterBHz - 391.995) < 0.2, qPrintable(QString::number(beaterBHz)));
+
+    // Nudging Body Tune halfway between C-3 and C#3 clears the note indicator
+    const double midpointHz { 440.0 * std::exp2((36.5 - 69.0) / 12.0) };
+    const int midpointUiValue { static_cast<int>(std::round(tuneParam->display.toPosition(midpointHz) * Constants::uiInternalScaling())) };
+    model.setLayerKnob(0, Xml::xmlKeyTune(), midpointUiValue);
+    QCOMPARE(model.layerNoteIndex(0, Xml::xmlKeyTune()), -1);
+
+    // Invalid inputs are ignored safely without disturbing stored values
+    const float decayBefore { device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyDecay()))) };
+    const float bodyBefore { device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyTune()))) };
+    model.setLayerNote(-1, Xml::xmlKeyTune(), 36);
+    model.setLayerNote(2, Xml::xmlKeyTune(), 36);
+    model.setLayerNote(0, Xml::xmlKeyDecay(), 36);
+    model.setLayerNote(0, Xml::xmlKeyTune(), -1);
+    model.setLayerNote(0, Xml::xmlKeyTune(), 128);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyDecay()))), decayBefore);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyTune()))), bodyBefore);
+    QCOMPARE(model.layerNoteIndex(-1, Xml::xmlKeyTune()), -1);
+    QCOMPARE(model.layerNoteIndex(2, Xml::xmlKeyTune()), -1);
+    QCOMPARE(model.layerNoteIndex(0, Xml::xmlKeyDecay()), -1);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(kick_synth_edm_test, noteahead::KickSynthEdmTest)

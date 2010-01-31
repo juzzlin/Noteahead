@@ -9,7 +9,7 @@ New features:
   - Split-Band (LR4), Bell, and Wideband attenuation modes with Relative (level-independent) and Absolute detectors
   - Linked, Dual Mono, Mid, and Side stereo routing, Sidechain and Delta auditioning, live attenuation curve, gain-reduction trace, and 12 presets
 
-* Kick Synth EDM: Copy from A / Copy from B buttons to duplicate parameters between Layer A and Layer B, plus per-section On/Off toggles (Body, Beater, Click, Output)
+* Kick Synth EDM: Copy from A / Copy from B buttons to duplicate parameters between Layer A and Layer B, per-section On/Off toggles (Body, Beater, Click, Output), and tune-by-note selectors for Body and Beater
 
 * Magic Master: Input Trim (+/-18 dB) auto-set during Analyze Song to normalize mix input to -16 LUFS (with -1 dBFS peak headroom cap)
 
