@@ -172,42 +172,36 @@ ColumnLayout {
                                         Layout.fillWidth: true
                                         opacity: (root.layerEnabled && section.sectionOn) ? 1.0 : 0.45
 
-                                        Knob {
-                                            visible: !knobItem.isFilter
-                                            label: knobItem.modelData.label
-                                            mapping: knobItem.modelData.mapping
-                                            mapMin: knobItem.modelData.min
-                                            mapMax: knobItem.modelData.max
-                                            suffix: knobItem.modelData.unit
-                                            value: knobItem.knobValue
-                                            onMoved: v => kickSynthEdmController.setLayerKnob(root.layerIndex, knobItem.modelData.key, v)
-                                            Layout.fillWidth: true
-                                            ToolTip.visible: hovered && knobItem.modelData.toolTip !== ""
-                                            ToolTip.delay: Constants.toolTipDelay
-                                            ToolTip.text: knobItem.modelData.toolTip
-                                        }
                                         RowLayout {
-                                            visible: knobItem.hasNoteChoices
+                                            visible: !knobItem.isFilter
                                             Layout.fillWidth: true
-                                            Layout.bottomMargin: 4
                                             spacing: 6
 
-                                            Label {
-                                                text: qsTr("Note")
-                                                font.pixelSize: 11
-                                                color: Theme.textSecondary
+                                            Knob {
+                                                label: knobItem.modelData.label
+                                                mapping: knobItem.modelData.mapping
+                                                mapMin: knobItem.modelData.min
+                                                mapMax: knobItem.modelData.max
+                                                suffix: knobItem.modelData.unit
+                                                value: knobItem.knobValue
+                                                onMoved: v => kickSynthEdmController.setLayerKnob(root.layerIndex, knobItem.modelData.key, v)
                                                 Layout.fillWidth: true
+                                                ToolTip.visible: hovered && knobItem.modelData.toolTip !== ""
+                                                ToolTip.delay: Constants.toolTipDelay
+                                                ToolTip.text: knobItem.modelData.toolTip
                                             }
                                             ComboBox {
                                                 id: noteCombo
+                                                visible: knobItem.hasNoteChoices
                                                 model: knobItem.noteChoices
                                                 textRole: "label"
                                                 font.pixelSize: 11
                                                 implicitHeight: 26
                                                 topPadding: 1
                                                 bottomPadding: 1
-                                                Layout.preferredWidth: 84
-                                                displayText: currentIndex >= 0 && currentIndex < knobItem.noteChoices.length ? knobItem.noteChoices[currentIndex].note : "—"
+                                                Layout.preferredWidth: 70
+                                                Layout.alignment: Qt.AlignVCenter
+                                                displayText: currentIndex >= 0 && currentIndex < knobItem.noteChoices.length ? knobItem.noteChoices[currentIndex].note : qsTr("Note")
                                                 popup: ColumnsPopup {
                                                     comboBox: noteCombo
                                                 }
