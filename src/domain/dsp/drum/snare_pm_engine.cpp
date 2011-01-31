@@ -52,6 +52,14 @@ double exponentialDecayPerSample(double tau, double sampleRate)
     return std::exp(-1.0 / (std::max(tau, 1.0e-6) * sampleRate));
 }
 
+//! Peak-normalizes a difference-of-exponentials contact pulse exp(-t/tauDecay) - exp(-t/tauAttack).
+double contactPulsePeakNorm(double tauAttack, double tauDecay)
+{
+    const double r { tauAttack / tauDecay };
+    const double peak { std::pow(r, r / (1.0 - r)) - std::pow(r, 1.0 / (1.0 - r)) };
+    return peak > 1.0e-9 ? 1.0 / peak : 1.0;
+}
+
 double hzToNormalizedCutoff(double hz, double sampleRate)
 {
     const double maxFreq = std::min(20000.0, sampleRate * 0.49);
@@ -210,15 +218,26 @@ void SnarePmEngine::updateRates()
     m_buzzEnvDecayRate = exponentialDecayPerSample(buzzTau, sr);
 
     const double hardness = static_cast<double>(std::clamp(m_hardness, 0.0f, 1.0f));
+    // Physical stick-head contact rise (0.6 ms hard .. 2.2 ms soft)
+    const double strikeRiseSeconds { 0.0006 + (1.0 - hardness) * 0.0016 };
+    m_strikeStep = 1.0 / std::max(1.0, strikeRiseSeconds * sr);
+
     const double clickFilterHz = 1200.0 + hardness * 3800.0;
     m_clickFilter.setSampleRate(sr);
     m_clickFilter.setCutoff(hzToNormalizedCutoff(clickFilterHz, sr));
 
     const double clickHz = 1400.0 + hardness * 2000.0;
     m_clickPhaseIncrement = 2.0 * std::numbers::pi * clickHz / sr;
-    const double clickTime = 0.0020 + (1.0 - hardness) * 0.0045;
-    m_clickDecayRate = exponentialDecayPerSample(clickTime / T60ToTau, sr);
-    m_clickWoodDecayRate = exponentialDecayPerSample((clickTime * 0.45) / T60ToTau, sr);
+    const double clickAttackTau { 0.00035 + (1.0 - hardness) * 0.00055 };
+    const double clickDecayTau { 0.0011 + (1.0 - hardness) * 0.0017 };
+    m_clickAttackRate = exponentialDecayPerSample(clickAttackTau, sr);
+    m_clickDecayRate = exponentialDecayPerSample(clickDecayTau, sr);
+    m_clickNorm = contactPulsePeakNorm(clickAttackTau, clickDecayTau);
+
+    const double woodDecayTau { clickDecayTau * 0.65 };
+    m_clickWoodAttackRate = m_clickAttackRate;
+    m_clickWoodDecayRate = exponentialDecayPerSample(woodDecayTau, sr);
+    m_clickWoodNorm = contactPulsePeakNorm(clickAttackTau, woodDecayTau);
 
     m_tailDamping = exponentialDecayPerSample(RetriggerFadeSeconds / T60ToTau, sr);
 
@@ -295,9 +314,12 @@ void SnarePmEngine::trigger(float velocity)
     m_snareEnv = 1.0;
     m_buzzEnv = 1.0;
 
-    // Click transient reset
-    m_clickSample = 1.0;
-    m_clickWoodEnv = 1.0;
+    // Click contact pulse & stick onset reset
+    m_strikeProgress = 0.0;
+    m_clickAttackEnv = 1.0;
+    m_clickDecayEnv = 1.0;
+    m_clickWoodAttackEnv = 1.0;
+    m_clickWoodDecayEnv = 1.0;
     m_clickPhase = 0.0;
 
     m_punchEnv = 1.0;
@@ -312,10 +334,12 @@ void SnarePmEngine::trigger(float velocity)
 
 void SnarePmEngine::triggerModes(float velocity)
 {
-    static constexpr std::array<double, TotalModes> modePhases {
-        0.0, 0.75, 1.40, 2.15, 0.55, 1.95, 2.60, 0.95,
-        2.35, 3.05, 1.85, 0.40, 2.75, 1.15,
-        0.0, 1.25, 2.10, 0.65
+    // Modes start at zero displacement (im = 0) with alternating Bessel velocity signs so overtones
+    // do not sum constructively into a single-sample displacement step on sample 0.
+    static constexpr std::array<double, TotalModes> modeSigns {
+        1.0, -1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0,
+        1.0, -1.0, 1.0, -1.0, 1.0, -1.0,
+        1.0, -1.0, 1.0, -1.0
     };
 
     const double vel = static_cast<double>(velocity);
@@ -325,8 +349,8 @@ void SnarePmEngine::triggerModes(float velocity)
         m_modes[i].tailRe += m_modes[i].re;
         m_modes[i].tailIm += m_modes[i].im;
         const double amp = (m_modes[i].ratio > 1.2 ? upperVelScale : vel) * m_modes[i].amplitude;
-        m_modes[i].re = amp * std::cos(modePhases[i]);
-        m_modes[i].im = amp * std::sin(modePhases[i]);
+        m_modes[i].re = amp * modeSigns[i];
+        m_modes[i].im = 0.0;
     }
 }
 
@@ -351,13 +375,18 @@ void SnarePmEngine::nextSample(float & left, float & right)
         updateRates();
     }
 
+    const double strikeRise { m_strikeProgress < 1.0 ? 0.5 * (1.0 - std::cos(std::numbers::pi * m_strikeProgress)) : 1.0 };
+    m_strikeProgress = std::min(1.0, m_strikeProgress + m_strikeStep);
+
     // Dynamic pitch deflection from strike impact (scales nonlinearly with velocity)
     const double pitchRatio = std::exp2(m_pitchEnv * (static_cast<double>(m_pitchDepth) * m_velPitchScale / 12.0));
     const double baseFreq = static_cast<double>(m_tune) * pitchRatio;
 
     // Membrane modal synthesis
     double batterHead = 0.0;
+    double batterTail = 0.0;
     double bottomHead = 0.0;
+    double bottomTail = 0.0;
     double totalEnergy = 0.0;
 
     for (int i = 0; i < TotalModes; i++) {
@@ -384,11 +413,14 @@ void SnarePmEngine::nextSample(float & left, float & right)
             m_modes[i].tailIm = 0.0;
         }
 
-        const double modeOut = m_modes[i].im + m_modes[i].tailIm;
+        const double newModeOut { m_modes[i].im * strikeRise };
+        const double tailModeOut { m_modes[i].tailIm };
         if (i < BatterModes) {
-            batterHead += modeOut;
+            batterHead += newModeOut;
+            batterTail += tailModeOut;
         } else {
-            bottomHead += modeOut;
+            bottomHead += newModeOut;
+            bottomTail += tailModeOut;
         }
 
         totalEnergy += std::abs(m_modes[i].re) + std::abs(m_modes[i].im) + std::abs(m_modes[i].tailRe) + std::abs(m_modes[i].tailIm);
@@ -396,20 +428,24 @@ void SnarePmEngine::nextSample(float & left, float & right)
 
     const double noiseDensity = std::sqrt(baseSampleRate() / 44100.0);
 
-    // Stick strike click transient (broadband stick-tip impact + brief wooden body resonance)
+    // Stick strike click transient (Hertzian contact pulse + brief wooden body resonance)
     if (m_noiseBankClick.needsBaseSample()) {
         m_noiseBankClick.setBaseSample(m_dist(m_rngClick));
     }
     const double rawClickNoise = static_cast<double>(m_noiseBankClick.nextSample()) * noiseDensity;
-    const double clickNoise = m_clickFilter.process(rawClickNoise) * m_clickSample;
-    const double clickWood = std::sin(m_clickPhase) * m_clickWoodEnv;
-    const double click = (clickNoise * 2.1 + clickWood * 0.55) * (static_cast<double>(m_click) * 2.0) * m_velStrikeScale;
+    const double clickEnv { std::max(0.0, m_clickDecayEnv - m_clickAttackEnv) * m_clickNorm };
+    const double clickWoodEnv { std::max(0.0, m_clickWoodDecayEnv - m_clickWoodAttackEnv) * m_clickWoodNorm };
+    const double clickNoise = m_clickFilter.process(rawClickNoise) * clickEnv;
+    const double clickWood = std::sin(m_clickPhase) * clickWoodEnv;
+    const double click = (clickNoise * 1.6 + clickWood * 0.45) * (static_cast<double>(m_click) * 1.8) * m_velStrikeScale;
     m_clickPhase += m_clickPhaseIncrement;
     if (m_clickPhase > 2.0 * std::numbers::pi) {
         m_clickPhase -= 2.0 * std::numbers::pi;
     }
-    m_clickSample *= m_clickDecayRate;
-    m_clickWoodEnv *= m_clickWoodDecayRate;
+    m_clickAttackEnv *= m_clickAttackRate;
+    m_clickDecayEnv *= m_clickDecayRate;
+    m_clickWoodAttackEnv *= m_clickWoodAttackRate;
+    m_clickWoodDecayEnv *= m_clickWoodDecayRate;
 
     // Stick crack: band-limited noise, centred with the head
     double crack = 0.0;
@@ -418,13 +454,13 @@ void SnarePmEngine::nextSample(float & left, float & right)
             m_noiseBankCrack.setBaseSample(m_dist(m_rngCrack));
         }
         const double noise = static_cast<double>(m_noiseBankCrack.nextSample()) * noiseDensity;
-        crack = m_crackLp.process(m_crackHp.process(noise)) * m_crackEnv * static_cast<double>(m_crack) * CrackGain * m_velStrikeScale;
+        crack = m_crackLp.process(m_crackHp.process(noise)) * m_crackEnv * strikeRise * static_cast<double>(m_crack) * CrackGain * m_velStrikeScale;
         m_crackEnv *= m_crackRatio;
         m_crackRatio *= m_crackRatioStep;
     }
 
     // Shell cavity resonance
-    const double shellInput = batterHead * 0.7 + click * 0.3;
+    const double shellInput = (batterHead + batterTail) * 0.7 + click * 0.3;
     const double shellBody = m_shellResonator.process(shellInput);
 
     // Snare wire rattle & non-linear contact chatter coupled via acoustic shell-transit delay
@@ -437,7 +473,7 @@ void SnarePmEngine::nextSample(float & left, float & right)
 
     const size_t delaySize = m_bottomDelayBuf.size();
     const double delayedBottom = m_bottomDelayBuf[(m_bottomDelayPos + delaySize - m_bottomDelaySamples) % delaySize];
-    m_bottomDelayBuf[m_bottomDelayPos] = bottomHead;
+    m_bottomDelayBuf[m_bottomDelayPos] = bottomHead + bottomTail;
     m_bottomDelayPos = (m_bottomDelayPos + 1) % delaySize;
 
     const double absBottom = std::abs(delayedBottom);
@@ -449,7 +485,8 @@ void SnarePmEngine::nextSample(float & left, float & right)
     const double rattleMod = 1.0 + buzzAmount * 0.55 * std::tanh(excursion * 2.5);
     const double contactBuzz = (excursion * 0.45 + m_bottomEnv * 0.35) * buzzAmount;
     const double buzzTail = m_buzzEnv * (buzzAmount * 0.85);
-    const double wireExcitation = (m_snareEnv * rattleMod + contactBuzz + buzzTail) * m_velWireScale;
+    const double snareStart { m_snareEnv * strikeRise };
+    const double wireExcitation = (snareStart * rattleMod + contactBuzz + buzzTail * strikeRise) * m_velWireScale;
 
     const double rawNoiseL = static_cast<double>(m_noiseBankL.nextSample()) * noiseDensity;
     const double rawNoiseR = static_cast<double>(m_noiseBankR.nextSample()) * noiseDensity;
@@ -485,7 +522,7 @@ void SnarePmEngine::nextSample(float & left, float & right)
         m_punchEnv *= m_punchDecayRate;
     }
 
-    const double headSignal = batterHead + bottomHead * 0.35 + shellBody * (static_cast<double>(m_body) * 1.5) + click + crack;
+    const double headSignal = (batterHead + batterTail) + (bottomHead + bottomTail) * 0.35 + shellBody * (static_cast<double>(m_body) * 1.5) + click + crack;
 
     // Pan Spread: stereo decorrelation of snare wires and rattle
     const double wireMid = (wireL + wireR) * 0.5;
@@ -512,7 +549,7 @@ void SnarePmEngine::nextSample(float & left, float & right)
     right = static_cast<float>(outR);
 
     // Energy tracking for voice active state
-    totalEnergy += m_snareEnv + m_buzzEnv * buzzAmount + m_clickSample + m_clickWoodEnv + (m_crack > 0.0f ? m_crackEnv : 0.0);
+    totalEnergy += m_snareEnv + m_buzzEnv * buzzAmount + m_clickDecayEnv + m_clickWoodDecayEnv + (m_crack > 0.0f ? m_crackEnv : 0.0);
     if (totalEnergy < AmplitudeThreshold) {
         m_active = false;
         reset();
@@ -536,8 +573,11 @@ void SnarePmEngine::reset()
     m_pitchEnv = 0.0;
     m_snareEnv = 0.0;
     m_buzzEnv = 0.0;
-    m_clickSample = 0.0;
-    m_clickWoodEnv = 0.0;
+    m_strikeProgress = 1.0;
+    m_clickAttackEnv = 0.0;
+    m_clickDecayEnv = 0.0;
+    m_clickWoodAttackEnv = 0.0;
+    m_clickWoodDecayEnv = 0.0;
     m_clickPhase = 0.0;
     m_crackEnv = 0.0;
     m_wideExcitation = 0.0;

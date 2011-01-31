@@ -501,6 +501,75 @@ void SnarePmEngineTest::test_click_shouldBeBroadbandNotPureTone()
     QVERIFY2(std::abs(lowMid - highMid) < 12.0, qPrintable(QString::number(lowMid - highMid)));
 }
 
+void SnarePmEngineTest::test_strikeOnset_shouldHaveNoSingleSampleStepClick()
+{
+    for (const float clickLevel : { 0.0f, 0.4f }) {
+        for (const float punchLevel : { 0.2f, 0.8f }) {
+            auto engine { makeEngine() };
+            engine.setTune(100.0f);
+            engine.setTone(1.0f);
+            engine.setPosition(0.2f);
+            engine.setHardness(0.5f);
+            engine.setBody(0.3f);
+            engine.setClick(clickLevel);
+            engine.setPunch(punchLevel);
+
+            const auto hit { renderMono(engine, static_cast<int>(seconds(0.05))) };
+            QVERIFY2(std::abs(hit.at(0)) < 0.01,
+                     qPrintable(QString { "click=%1 punch=%2 sample0=%3" }.arg(clickLevel).arg(punchLevel).arg(hit.at(0))));
+
+            const size_t halfMsSamples { static_cast<size_t>(seconds(0.0005)) };
+            const size_t oneMsSamples { static_cast<size_t>(seconds(0.001)) };
+            const size_t tenMsSamples { static_cast<size_t>(seconds(0.010)) };
+            const size_t twentyMsSamples { static_cast<size_t>(seconds(0.020)) };
+
+            double peakAll { 0.0 };
+            for (const double s : hit) {
+                peakAll = std::max(peakAll, std::abs(s));
+            }
+            QVERIFY(peakAll > 0.05);
+
+            double maxDelta { 0.0 };
+            for (size_t i { 1 }; i < tenMsSamples; i++) {
+                maxDelta = std::max(maxDelta, std::abs(hit.at(i) - hit.at(i - 1)));
+            }
+            QVERIFY2(maxDelta < peakAll * 0.35,
+                     qPrintable(QString { "click=%1 punch=%2 maxDelta=%3 peakAll=%4" }.arg(clickLevel).arg(punchLevel).arg(maxDelta).arg(peakAll)));
+
+            double peakHalfMs { 0.0 };
+            for (size_t i { 0 }; i < halfMsSamples; i++) {
+                peakHalfMs = std::max(peakHalfMs, std::abs(hit.at(i)));
+            }
+            double peakBody { 0.0 };
+            for (size_t i { oneMsSamples }; i < twentyMsSamples; i++) {
+                peakBody = std::max(peakBody, std::abs(hit.at(i)));
+            }
+            QVERIFY2(peakBody > peakHalfMs,
+                     qPrintable(QString { "click=%1 punch=%2 peakBody=%3 peakHalfMs=%4" }.arg(clickLevel).arg(punchLevel).arg(peakBody).arg(peakHalfMs)));
+        }
+    }
+}
+
+void SnarePmEngineTest::test_retrigger_shouldNotDipRingingTail()
+{
+    auto engine { makeEngine() };
+    engine.setDecay(0.4f);
+    engine.setSnappy(0.0f);
+    engine.setClick(0.0f);
+    engine.trigger(1.0f);
+
+    const size_t preSamples { static_cast<size_t>(seconds(0.020)) };
+    float lastBefore { 0.0f };
+    for (size_t i { 0 }; i < preSamples; i++) {
+        lastBefore = engine.nextSample();
+    }
+
+    engine.trigger(1.0f);
+    const float firstAfter { engine.nextSample() };
+    QVERIFY2(std::abs(firstAfter - lastBefore) < 0.25f,
+             qPrintable(QString { "before=%1 after=%2" }.arg(lastBefore).arg(firstAfter)));
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(snare_pm_engine_test, noteahead::SnarePmEngineTest)

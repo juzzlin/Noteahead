@@ -159,13 +159,21 @@ private:
     // Shell body resonator
     CascadedSvf m_shellResonator {};
 
-    // Stick impact click state
-    double m_clickSample { 0.0 };
-    double m_clickWoodEnv { 0.0 };
+    // Stick strike & body onset state
+    double m_strikeProgress { 1.0 };
+    double m_strikeStep { 1.0 };
+    double m_clickAttackEnv { 0.0 };
+    double m_clickDecayEnv { 0.0 };
+    double m_clickAttackRate { 1.0 };
+    double m_clickDecayRate { 1.0 };
+    double m_clickNorm { 1.0 };
+    double m_clickWoodAttackEnv { 0.0 };
+    double m_clickWoodDecayEnv { 0.0 };
+    double m_clickWoodAttackRate { 1.0 };
+    double m_clickWoodDecayRate { 1.0 };
+    double m_clickWoodNorm { 1.0 };
     double m_clickPhase { 0.0 };
     double m_clickPhaseIncrement { 0.0 };
-    double m_clickDecayRate { 1.0 };
-    double m_clickWoodDecayRate { 1.0 };
     CascadedSvf m_clickFilter {};
 
     // Wide snare wire band

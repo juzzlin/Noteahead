@@ -44,6 +44,8 @@ private slots:
     void test_wires_shouldRollOffAboveEightKilohertz();
     void test_velocity_shouldBrightenHardHitsComparedToGhostNotes();
     void test_click_shouldBeBroadbandNotPureTone();
+    void test_strikeOnset_shouldHaveNoSingleSampleStepClick();
+    void test_retrigger_shouldNotDipRingingTail();
 };
 
 } // namespace noteahead
