@@ -126,6 +126,8 @@ New features:
 
 * .nahd files open in Noteahead from the file manager when installed from the Debian package
 
+* Wavetable Synth: waveform previews beside the Oscillator 1 and 2 headings, as in the Synth
+
 Bug fixes:
 
 * Snare Synth: eliminated the single-sample modal/click step pop in favor of a physical stick-contact onset so hits deliver natural body punch without a sharp click

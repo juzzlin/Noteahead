@@ -769,8 +769,28 @@ void WavetableSynthDialogModel::loadFactoryPreset(int index)
     }
 }
 
+int WavetableSynthDialogModel::oscillatorPreviewRevision() const
+{
+    return m_oscillatorPreviewRevision;
+}
+
+QList<qreal> WavetableSynthDialogModel::oscillatorPreview(int oscillator, int points) const
+{
+    QList<qreal> preview;
+    if (m_synth && oscillator >= 0 && points > 0) {
+        for (auto && value : m_synth->oscillatorPreview(static_cast<size_t>(oscillator), static_cast<size_t>(points))) {
+            preview.append(static_cast<qreal>(value));
+        }
+    }
+    return preview;
+}
+
 void WavetableSynthDialogModel::requestSettings()
 {
+    // Every control change comes through here, and Position, the table or a preset reshape the
+    // previews
+    m_oscillatorPreviewRevision++;
+    emit oscillatorPreviewChanged();
     emit osc1PosChanged();
     emit osc1OctaveChanged();
     emit osc1PitchChanged();

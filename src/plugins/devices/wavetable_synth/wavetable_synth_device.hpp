@@ -265,6 +265,11 @@ public:
     //! a set there would hold the audio thread off for as long as it takes.
     static void prepareWavetable(int index);
 
+    //! Two cycles of oscillator @p oscillator (0 or 1) at its Position, as @p points values from -1
+    //! to 1, played by the very oscillator a voice uses. Modulation is left out: the picture is where
+    //! the knob is. Empty for an oscillator out of range or fewer than two points.
+    std::vector<float> oscillatorPreview(size_t oscillator, size_t points) const;
+
 private:
     struct Voice
     {

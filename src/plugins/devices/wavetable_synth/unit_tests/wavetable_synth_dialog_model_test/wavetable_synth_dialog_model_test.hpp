@@ -47,6 +47,8 @@ private slots:
 
     void test_sustain_properties_shouldEmitSignals();
     void test_curve_properties_shouldEmitSignals();
+    void test_oscillatorPreview_positionChange_shouldNotifyPreview();
+    void test_oscillatorPreview_wavetableChange_shouldReshapeThePicture();
 };
 
 } // namespace noteahead

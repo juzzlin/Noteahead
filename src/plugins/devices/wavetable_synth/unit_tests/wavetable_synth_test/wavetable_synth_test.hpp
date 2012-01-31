@@ -113,6 +113,10 @@ private slots:
     void test_lfoLed_idleFreeRun_shouldKeepShowingTheLfo();
     void test_polyMode_repeatedHeldNote_shouldNotStackVoices();
     void test_oscillator_mipCacheAndSilentAdvance_shouldMatchDirectLookup();
+    void test_oscillatorPreview_shouldFillThePointsWithinRange();
+    void test_oscillatorPreview_position_shouldReshapeThePicture();
+    void test_oscillatorPreview_oscillator2_shouldFollowItsOwnPosition();
+    void test_oscillatorPreview_outOfRange_shouldBeEmpty();
 };
 
 } // namespace noteahead

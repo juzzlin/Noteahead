@@ -31,6 +31,9 @@ class WavetableSynthDialogModel : public DeviceDialogModel
     Q_OBJECT
 
     // Osc 1
+    //! Moves whenever an oscillator preview may have changed, for a binding to depend on.
+    Q_PROPERTY(int oscillatorPreviewRevision READ oscillatorPreviewRevision NOTIFY oscillatorPreviewChanged)
+
     Q_PROPERTY(int osc1Pos READ osc1Pos WRITE setOsc1Pos NOTIFY osc1PosChanged)
     Q_PROPERTY(int osc1Octave READ osc1Octave WRITE setOsc1Octave NOTIFY osc1OctaveChanged)
     Q_PROPERTY(int osc1Pitch READ osc1Pitch WRITE setOsc1Pitch NOTIFY osc1PitchChanged)
@@ -255,6 +258,10 @@ public:
 
     Q_INVOKABLE void requestSettings() override;
 
+    int oscillatorPreviewRevision() const;
+    //! Two cycles of oscillator @p oscillator (0 or 1) as @p points values from -1 to 1.
+    Q_INVOKABLE QList<qreal> oscillatorPreview(int oscillator, int points) const;
+
     QStringList factoryPresetNames() const override;
     void loadFactoryPreset(int index) override;
 
@@ -316,10 +323,12 @@ signals:
     void pitchBendRangeChanged();
     void wavetableIndexChanged();
     void wavetableNamesChanged();
+    void oscillatorPreviewChanged();
 
 private:
     std::shared_ptr<WavetableSynthDevice> m_synth;
     std::shared_ptr<DeviceService> m_deviceService;
+    int m_oscillatorPreviewRevision { 0 };
 };
 
 } // namespace noteahead

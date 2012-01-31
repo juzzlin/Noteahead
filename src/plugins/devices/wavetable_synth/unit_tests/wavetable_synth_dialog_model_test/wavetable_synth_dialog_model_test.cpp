@@ -334,6 +334,39 @@ void WavetableSynthDialogModelTest::test_parametersChanged_shouldRefreshTheDialo
     QVERIFY(spy.count() >= 1);
 }
 
+void WavetableSynthDialogModelTest::test_oscillatorPreview_positionChange_shouldNotifyPreview()
+{
+    const auto synth = std::make_shared<WavetableSynthDevice>("Test Synth");
+    WavetableSynthDialogModel controller { synth };
+    QSignalSpy spy { &controller, &WavetableSynthDialogModel::oscillatorPreviewChanged };
+    const auto revision = controller.oscillatorPreviewRevision();
+    const auto before = controller.oscillatorPreview(0, 64);
+
+    controller.setOsc1Pos(10000);
+
+    QVERIFY(spy.count() >= 1);
+    QVERIFY(controller.oscillatorPreviewRevision() != revision);
+    const auto after = controller.oscillatorPreview(0, 64);
+    QCOMPARE(after.size(), 64);
+    QVERIFY(after != before);
+}
+
+void WavetableSynthDialogModelTest::test_oscillatorPreview_wavetableChange_shouldReshapeThePicture()
+{
+    const auto synth = std::make_shared<WavetableSynthDevice>("Test Synth");
+    WavetableSynthDialogModel controller { synth };
+    // Pulse Width: the first two sets both start from a sine, so at Position 0 they look the same
+    const int pulseWidth = 2;
+    QVERIFY(controller.wavetableNames().size() > pulseWidth);
+    const auto before = controller.oscillatorPreview(0, 64);
+    QSignalSpy spy { &controller, &WavetableSynthDialogModel::oscillatorPreviewChanged };
+
+    controller.setWavetableIndex(pulseWidth);
+
+    QVERIFY(spy.count() >= 1);
+    QVERIFY(controller.oscillatorPreview(0, 64) != before);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(wavetable_synth_dialog_model_test, noteahead::WavetableSynthDialogModelTest)

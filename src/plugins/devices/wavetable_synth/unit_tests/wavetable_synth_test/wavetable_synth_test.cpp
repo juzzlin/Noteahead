@@ -1912,6 +1912,55 @@ void WavetableSynthTest::test_oscillator_mipCacheAndSilentAdvance_shouldMatchDir
     checkSamples(128, false);
 }
 
+void WavetableSynthTest::test_oscillatorPreview_shouldFillThePointsWithinRange()
+{
+    const WavetableSynthDevice synth { "Test" };
+
+    const auto preview = synth.oscillatorPreview(0, 200);
+
+    QCOMPARE(preview.size(), size_t { 200 });
+    QVERIFY(std::ranges::all_of(preview, [](float value) { return value >= -1.0f && value <= 1.0f; }));
+    // A waveform, not a flat line
+    const auto [low, high] = std::ranges::minmax(preview);
+    QVERIFY(high - low > 0.5f);
+}
+
+void WavetableSynthTest::test_oscillatorPreview_position_shouldReshapeThePicture()
+{
+    WavetableSynthDevice synth { "Test" };
+    synth.setOsc1Pos(0.0f);
+    const auto start = synth.oscillatorPreview(0, 200);
+
+    synth.setOsc1Pos(1.0f);
+    const auto end = synth.oscillatorPreview(0, 200);
+
+    QCOMPARE(end.size(), start.size());
+    double difference = 0.0;
+    for (size_t i = 0; i < start.size(); i++) {
+        difference = std::max(difference, static_cast<double>(std::abs(end.at(i) - start.at(i))));
+    }
+    QVERIFY2(difference > 0.1, qPrintable(QString::number(difference)));
+}
+
+void WavetableSynthTest::test_oscillatorPreview_oscillator2_shouldFollowItsOwnPosition()
+{
+    WavetableSynthDevice synth { "Test" };
+    synth.setOsc1Pos(0.3f);
+    synth.setOsc2Pos(0.8f);
+    QVERIFY(synth.oscillatorPreview(0, 200) != synth.oscillatorPreview(1, 200));
+
+    synth.setOsc2Pos(0.3f);
+    QCOMPARE(synth.oscillatorPreview(1, 200), synth.oscillatorPreview(0, 200));
+}
+
+void WavetableSynthTest::test_oscillatorPreview_outOfRange_shouldBeEmpty()
+{
+    const WavetableSynthDevice synth { "Test" };
+
+    QVERIFY(synth.oscillatorPreview(2, 200).empty());
+    QVERIFY(synth.oscillatorPreview(0, 1).empty());
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(wavetable_synth_test, noteahead::WavetableSynthTest)

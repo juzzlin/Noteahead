@@ -1759,6 +1759,51 @@ int WavetableSynthDevice::wavetableIndex() const
     return m_wavetableIndex;
 }
 
+std::vector<float> WavetableSynthDevice::oscillatorPreview(size_t oscillator, size_t points) const
+{
+    if (oscillator > 1 || points < 2) {
+        return {};
+    }
+
+    // Everything the picture depends on, read up front: the audio thread may move the controls
+    int wavetableIndex = 0;
+    double position = 0.0;
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        wavetableIndex = std::clamp(m_wavetableIndex, 0, static_cast<int>(Wavetable::setNames().size()) - 1);
+        // Where the knob shows it, so that the picture and the knob agree under automation
+        position = static_cast<double>(oscillator == 0 ? osc1Pos() : osc2Pos());
+    }
+
+    // Played at C3 at four times the rate, as the Synth's previews are: low enough that the table
+    // keeps all its harmonics, and an edge is a few points rather than a smear across one
+    constexpr double previewNote = 130.81;
+    const double sampleRate = Constants::defaultSampleRate() * 4.0;
+    WavetableOscillator osc;
+    osc.setSampleRate(sampleRate);
+    osc.setWavetable(sharedWavetable(wavetableIndex));
+    osc.setFrequency(previewNote);
+    osc.snapPosition();
+    osc.setPosition(std::clamp(position, 0.0, 1.0));
+    osc.sync(0.0);
+
+    const auto cycleSamples = static_cast<size_t>(std::ceil(sampleRate / previewNote));
+    std::vector<double> window(2 * cycleSamples);
+    for (auto && value : window) {
+        value = osc.nextSample();
+    }
+
+    std::vector<float> preview(points);
+    for (size_t i = 0; i < points; i++) {
+        const double at = static_cast<double>(i) / static_cast<double>(points - 1) * static_cast<double>(window.size() - 1);
+        const auto index = static_cast<size_t>(at);
+        const double fraction = at - static_cast<double>(index);
+        const double next = window.at(std::min(index + 1, window.size() - 1));
+        preview.at(i) = static_cast<float>(std::clamp(window.at(index) + (next - window.at(index)) * fraction, -1.0, 1.0));
+    }
+    return preview;
+}
+
 void WavetableSynthDevice::setWavetableIndex(int index)
 {
     setDiscreteParameterValue(Constants::NahdXml::xmlKeyWavetableIndex().toStdString(), index);
