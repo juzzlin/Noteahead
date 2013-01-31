@@ -123,6 +123,22 @@ Device::AutomatableParameterList Device::automatableParameters() const
     return list;
 }
 
+bool Device::hasAutomatableParameter(const std::string & key) const
+{
+    {
+        std::lock_guard<std::recursive_mutex> lock { m_mutex };
+        const auto renamed { parameter(key) ? std::nullopt : renamedParameterName(key) };
+        const auto & name { renamed.value_or(key) };
+        if (const auto p { parameter(name) }; p && p->get().type() == Parameter::Type::Continuous) {
+            return true;
+        }
+    }
+    const auto list { automatableParameters() };
+    return std::ranges::any_of(list, [&key](const auto & item) {
+        return item.key == key;
+    });
+}
+
 bool Device::applyParameterAutomation(const std::string & key, ParameterAutomation::Mode mode, double value)
 {
     {

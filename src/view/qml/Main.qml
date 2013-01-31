@@ -1147,6 +1147,18 @@ ApplicationWindow {
             mixingOverviewDialog.close();
             applicationService.requestAudioRenderDialog();
         });
+        mixingOverviewController.parameterAutomationsOpenRequested.connect(() => {
+            mixingOverviewDialog.close();
+            UiService.requestEditParameterAutomationsDialog();
+        });
+        mixingOverviewController.midiCcAutomationsOpenRequested.connect(() => {
+            mixingOverviewDialog.close();
+            UiService.requestEditMidiCcAutomationsDialog();
+        });
+        mixingOverviewController.pitchBendAutomationsOpenRequested.connect(() => {
+            mixingOverviewDialog.close();
+            UiService.requestEditPitchBendAutomationsDialog();
+        });
         UiService.columnSettingsDialogRequested.connect((trackIndex, columnIndex) => {
             midiCcAutomationsModel.linesPerBeat = editorService.linesPerBeat;
             columnSettingsDialog.setColumn(trackIndex, columnIndex);

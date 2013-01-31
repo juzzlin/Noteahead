@@ -27,8 +27,11 @@
 #include "../../common/constants.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../domain/devices/device.hpp"
+#include "../../domain/devices/modulation_source.hpp"
 #include "../../domain/dsp/svf_filter.hpp"
 #include "../../domain/effects/effect_rack.hpp"
+#include "../../domain/midi/midi_mapping.hpp"
+#include "../../domain/tracker/parameter.hpp"
 #include "../../domain/tracker/event.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/note_data.hpp"
@@ -123,9 +126,21 @@ public:
 
     bool hasActiveAudio() const override
     {
-        return true;
+        return producesAudioFlag;
     }
 
+    bool producesAudio() const override
+    {
+        return producesAudioFlag;
+    }
+
+    std::vector<MidiCcController> deviceMidiCcControllers() const override
+    {
+        return ccControllers;
+    }
+
+    bool producesAudioFlag { true };
+    std::vector<MidiCcController> ccControllers {};
     double toneFreqHz { 0.0 };
     double toneAmplitude { 0.0 };
     double rightPhaseSign { 1.0 };
@@ -136,6 +151,27 @@ private:
     double phase { 0.0 };
 };
 
+class StubModulatorDevice : public StubDevice, public ModulationSource
+{
+public:
+    StubModulatorDevice(std::string name, std::string typeName)
+      : StubDevice { std::move(name), std::move(typeName) }
+    {
+        producesAudioFlag = false;
+    }
+
+    void evaluate(uint64_t, uint32_t, double, double, std::vector<Step> &) override
+    {
+    }
+
+    std::vector<ParameterAutomation::Target> modulationTargets() const override
+    {
+        return targets;
+    }
+
+    std::vector<ParameterAutomation::Target> targets {};
+};
+
 struct Fixture
 {
     Fixture()
@@ -144,7 +180,8 @@ struct Fixture
       , editorService { std::make_shared<EditorService>() }
       , mixerService { std::make_shared<MixerService>() }
       , sideChainService { std::make_shared<SideChainService>() }
-      , service { std::make_shared<MixingOverviewService>(deviceService, editorService, mixerService, sideChainService) }
+      , automationService { std::make_shared<AutomationService>(std::make_shared<PropertyService>()) }
+      , service { std::make_shared<MixingOverviewService>(deviceService, editorService, mixerService, sideChainService, automationService) }
     {
         editorService->initialize();
     }
@@ -170,6 +207,7 @@ struct Fixture
     std::shared_ptr<EditorService> editorService;
     std::shared_ptr<MixerService> mixerService;
     std::shared_ptr<SideChainService> sideChainService;
+    std::shared_ptr<AutomationService> automationService;
     std::shared_ptr<MixingOverviewService> service;
 };
 
@@ -1366,6 +1404,154 @@ void MixingOverviewServiceTest::test_controller_scanAudio_shouldRunQueuedWorkerA
 
     controller.clearAudioScan();
     QVERIFY(!controller.hasAudioScan());
+}
+
+void MixingOverviewServiceTest::test_parameterAutomation_missingTarget_shouldWarnAndSkipValidOrDisabled()
+{
+    Fixture fx;
+    const auto dev { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    dev->addParameter(Parameter { "cutoff", 0.5f, 0, 1000, 500, 10 });
+    const auto gainEffect { std::make_shared<Gain>() };
+    dev->insertEffectRack().setEffect(0, gainEffect);
+    fx.bindTrack(0, dev->name(), 60);
+
+    // Valid device & effect automations must NOT warn
+    fx.automationService->addParameterAutomation(ParameterAutomation {
+      0, { 0, 0, 0 }, { ParameterAutomation::Target::Owner::Device, dev->uuid(), "cutoff" }, ParameterAutomation::Mode::Absolute, {}, {}, {}, true });
+    fx.automationService->addParameterAutomation(ParameterAutomation {
+      0, { 0, 0, 0 }, { ParameterAutomation::Target::Owner::Effect, gainEffect->id(), "gain" }, ParameterAutomation::Mode::Absolute, {}, {}, {}, true });
+
+    // Disabled orphaned automation must NOT warn
+    fx.automationService->addParameterAutomation(ParameterAutomation {
+      0, { 0, 0, 0 }, { ParameterAutomation::Target::Owner::Device, "disabled-gone-uuid", "cutoff" }, ParameterAutomation::Mode::Absolute, {}, {}, {}, false });
+
+    // 1. Removed device UUID (grouped: two lanes targeting the same missing UUID + parameter -> 1 card)
+    fx.automationService->addParameterAutomation(ParameterAutomation {
+      0, { 0, 0, 0 }, { ParameterAutomation::Target::Owner::Device, "removed-device-uuid", "resonance" }, ParameterAutomation::Mode::Absolute, {}, {}, {}, true });
+    fx.automationService->addParameterAutomation(ParameterAutomation {
+      0, { 1, 0, 0 }, { ParameterAutomation::Target::Owner::Device, "removed-device-uuid", "resonance" }, ParameterAutomation::Mode::Absolute, {}, {}, {}, true });
+
+    // 2. Removed effect ID
+    fx.automationService->addParameterAutomation(ParameterAutomation {
+      0, { 0, 0, 0 }, { ParameterAutomation::Target::Owner::Effect, "removed-effect-id", "mix" }, ParameterAutomation::Mode::Absolute, {}, {}, {}, true });
+
+    // 3. Valid device UUID but parameter key missing on swapped device
+    fx.automationService->addParameterAutomation(ParameterAutomation {
+      0, { 0, 0, 0 }, { ParameterAutomation::Target::Owner::Device, dev->uuid(), "nonexistent_param" }, ParameterAutomation::Mode::Absolute, {}, {}, {}, true });
+
+    const auto report { fx.service->analyze() };
+    std::vector<MixingOverviewService::Finding> paramFindings;
+    std::ranges::copy_if(report.findings, std::back_inserter(paramFindings), [](const auto & f) {
+        return f.ruleId == "parameter_automation_missing_target";
+    });
+    QCOMPARE(paramFindings.size(), size_t { 3 });
+    for (const auto & f : paramFindings) {
+        QCOMPARE(f.severity, MixingOverviewService::Severity::Warning);
+        QCOMPARE(f.category, MixingOverviewService::Category::Routing);
+        QCOMPARE(f.target.kind, MixingOverviewService::TargetKind::ParameterAutomations);
+    }
+    const auto groupedIt { std::ranges::find_if(paramFindings, [](const auto & f) {
+        return f.title.contains("resonance");
+    }) };
+    QVERIFY(groupedIt != paramFindings.end());
+    QVERIFY(groupedIt->detail.contains("2 enabled parameter automations"));
+}
+
+void MixingOverviewServiceTest::test_midiCcAndPitchBend_missingTarget_shouldWarnAndRespectMappingsAndExternalPorts()
+{
+    Fixture fx;
+    const auto dev { fx.addStub(0, "Noteahead Internal Device 1", Constants::synthDeviceName()) };
+    dev->ccControllers = { { 74, "Cutoff" } };
+    dev->setMidiMappings({ MidiMapping { MidiMapping::Kind::Cc, 75, "cutoff" } });
+
+    const auto song { fx.editorService->song() };
+    // Track 0: internal device at slot 0; Track 1: missing internal slot; Track 2: no port; Track 3: external MIDI port
+    song->setInstrument(0, std::make_shared<Instrument>(QString::fromStdString(dev->name())));
+    song->setInstrument(1, std::make_shared<Instrument>("Noteahead Internal Device 9"));
+    song->setInstrument(3, std::make_shared<Instrument>("ALSA MIDI Out"));
+
+    // Valid CC 74 (built-in), CC 75 (custom mapping), CC 121 (channel mode), external port CC 20, disabled CC 99 -> must NOT warn
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 0, 0 }, 74, {}, {}, true });
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 0, 0 }, 75, {}, {}, true });
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 0, 0 }, 121, {}, {}, true });
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 3, 0 }, 20, {}, {}, true });
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 2, 0 }, 99, {}, {}, false });
+
+    // Orphaned / unsupported CC automations: unsupported CC 71 on internal device, empty slot on Track 1, unassigned port on Track 2
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 0, 0 }, 71, {}, {}, true });
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 1, 0 }, 74, {}, {}, true });
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 2, 0 }, 74, {}, {}, true });
+
+    // Pitch bend: valid on Track 0 and Track 3; orphaned on Track 1 (empty internal slot) and Track 2 (no port); disabled on Track 2 ignored
+    fx.automationService->addPitchBendAutomation(PitchBendAutomation { 0, { 0, 0, 0 }, {}, {}, true });
+    fx.automationService->addPitchBendAutomation(PitchBendAutomation { 0, { 0, 3, 0 }, {}, {}, true });
+    fx.automationService->addPitchBendAutomation(PitchBendAutomation { 0, { 0, 1, 0 }, {}, {}, true });
+    fx.automationService->addPitchBendAutomation(PitchBendAutomation { 0, { 0, 2, 0 }, {}, {}, true });
+    fx.automationService->addPitchBendAutomation(PitchBendAutomation { 0, { 0, 2, 0 }, {}, {}, false });
+
+    const auto report { fx.service->analyze() };
+    const auto countRule = [&](const QString & ruleId) {
+        return static_cast<int>(std::ranges::count_if(report.findings, [&](const auto & f) {
+            return f.ruleId == ruleId && f.severity == MixingOverviewService::Severity::Warning && f.category == MixingOverviewService::Category::Routing;
+        }));
+    };
+    QCOMPARE(countRule("midi_cc_automation_missing_target"), 3);
+    QCOMPARE(countRule("pitch_bend_automation_missing_target"), 2);
+
+    const auto ccFinding = findRule(report, "midi_cc_automation_missing_target");
+    QCOMPARE(ccFinding.target.kind, MixingOverviewService::TargetKind::MidiCcAutomations);
+    const auto pbFinding = findRule(report, "pitch_bend_automation_missing_target");
+    QCOMPARE(pbFinding.target.kind, MixingOverviewService::TargetKind::PitchBendAutomations);
+}
+
+void MixingOverviewServiceTest::test_modulationSource_missingTarget_shouldWarnWithDeviceTarget()
+{
+    Fixture fx;
+    const auto targetDev { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    targetDev->addParameter(Parameter { "cutoff", 0.5f, 0, 1000, 500, 10 });
+
+    const auto modDev { std::make_shared<StubModulatorDevice>("LFO 1", Constants::lfoDeviceName().toStdString()) };
+    modDev->targets = {
+        { ParameterAutomation::Target::Owner::Device, targetDev->uuid(), "cutoff" }, // valid
+        { ParameterAutomation::Target::Owner::Device, "missing-uuid", "shape" }, // broken
+        { ParameterAutomation::Target::Owner::Device, "", "" }, // unassigned
+    };
+    fx.deviceService->setDevice(2, modDev);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "modulation_source_missing_target"));
+    const auto f = findRule(report, "modulation_source_missing_target");
+    QCOMPARE(f.severity, MixingOverviewService::Severity::Warning);
+    QCOMPARE(f.category, MixingOverviewService::Category::Routing);
+    QCOMPARE(f.target.kind, MixingOverviewService::TargetKind::Device);
+    QCOMPARE(f.target.deviceSlot, 2);
+}
+
+void MixingOverviewServiceTest::test_controller_openFindingTarget_shouldEmitAutomationDialogSignals()
+{
+    Fixture fx;
+    const auto dev { fx.addStub(0, "Noteahead Internal Device 1", Constants::synthDeviceName()) };
+    fx.editorService->song()->setInstrument(0, std::make_shared<Instrument>(QString::fromStdString(dev->name())));
+
+    fx.automationService->addParameterAutomation(ParameterAutomation {
+      0, { 0, 0, 0 }, { ParameterAutomation::Target::Owner::Device, "missing-uuid", "cutoff" }, ParameterAutomation::Mode::Absolute, {}, {}, {}, true });
+    fx.automationService->addMidiCcAutomation(MidiCcAutomation { 0, { 0, 0, 0 }, 71, {}, {}, true });
+    fx.automationService->addPitchBendAutomation(PitchBendAutomation { 0, { 0, 1, 0 }, {}, {}, true });
+
+    MixingOverviewController controller { fx.service };
+    controller.refresh();
+
+    QSignalSpy paramSpy { &controller, &MixingOverviewController::parameterAutomationsOpenRequested };
+    QSignalSpy ccSpy { &controller, &MixingOverviewController::midiCcAutomationsOpenRequested };
+    QSignalSpy pbSpy { &controller, &MixingOverviewController::pitchBendAutomationsOpenRequested };
+
+    const auto findings = controller.findings();
+    for (int i { 0 }; i < findings.size(); i++) {
+        controller.openFindingTarget(i);
+    }
+    QCOMPARE(paramSpy.count(), 1);
+    QCOMPARE(ccSpy.count(), 1);
+    QCOMPARE(pbSpy.count(), 1);
 }
 
 } // namespace noteahead

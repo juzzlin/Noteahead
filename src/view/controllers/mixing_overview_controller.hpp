@@ -94,6 +94,9 @@ signals:
     void masterEffectsOpenRequested();
     void sendEffectsOpenRequested();
     void renderDialogOpenRequested();
+    void parameterAutomationsOpenRequested();
+    void midiCcAutomationsOpenRequested();
+    void pitchBendAutomationsOpenRequested();
 
 private:
     void rebuildFilteredFindings();

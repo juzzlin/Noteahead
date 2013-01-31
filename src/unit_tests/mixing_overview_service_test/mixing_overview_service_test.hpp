@@ -54,6 +54,10 @@ private slots:
     void test_renderWorkerScanMixOverview_shouldMeasureRenderedSong();
     void test_controller_filteringAndNavigation_shouldWork();
     void test_controller_scanAudio_shouldRunQueuedWorkerAndUpdateReport();
+    void test_parameterAutomation_missingTarget_shouldWarnAndSkipValidOrDisabled();
+    void test_midiCcAndPitchBend_missingTarget_shouldWarnAndRespectMappingsAndExternalPorts();
+    void test_modulationSource_missingTarget_shouldWarnWithDeviceTarget();
+    void test_controller_openFindingTarget_shouldEmitAutomationDialogSignals();
 };
 
 } // namespace noteahead

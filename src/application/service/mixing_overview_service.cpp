@@ -18,12 +18,16 @@
 #include "../../common/constants.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../domain/devices/device.hpp"
+#include "../../domain/devices/modulation_source.hpp"
 #include "../../domain/dsp/svf_filter.hpp"
 #include "../../domain/effects/effect.hpp"
 #include "../../domain/effects/effect_rack.hpp"
 #include "../../domain/effects/master_calibration.hpp"
+#include "../../domain/tracker/parameter.hpp"
+#include "../../domain/tracker/parameter_automation.hpp"
 #include "../../domain/tracker/render_settings.hpp"
 #include "../../domain/tracker/song.hpp"
+#include "automation_service.hpp"
 #include "device_service.hpp"
 #include "editor_service.hpp"
 #include "mix_advice_formatter.hpp"
@@ -765,18 +769,123 @@ QString formatSectionTime(double seconds)
     return QString { "%1:%2" }.arg(mins).arg(secs, 2, 10, QChar { '0' });
 }
 
+bool isEffectParameterValid(const Effect & effect, const std::string & key)
+{
+    const auto p { effect.parameter(key) };
+    return p && p->get().type() == Parameter::Type::Continuous;
+}
+
+bool deviceSupportsMidiCc(const Device & device, uint8_t controller)
+{
+    if (controller >= 120) {
+        return true;
+    }
+    return std::ranges::any_of(device.availableMidiCcControllers(), [controller](const auto & c) {
+        return c.number == controller;
+    });
+}
+
+QString formatListSummary(const std::vector<QString> & items, size_t maxShown = 6)
+{
+    QStringList shown;
+    for (size_t i { 0 }; i < items.size() && i < maxShown; i++) {
+        shown << items[i];
+    }
+    if (items.size() > maxShown) {
+        return QString { "%1 +%2" }.arg(shown.join(", ")).arg(items.size() - maxShown);
+    }
+    return shown.join(", ");
+}
+
+QString formatPatternList(const std::set<size_t> & patterns)
+{
+    std::vector<QString> labels;
+    labels.reserve(patterns.size());
+    for (const size_t p : patterns) {
+        labels.push_back(QString::number(p));
+    }
+    return formatListSummary(labels);
+}
+
+QString formatTrackList(const std::set<QString> & tracks)
+{
+    return formatListSummary(std::vector<QString> { tracks.begin(), tracks.end() });
+}
+
+QString formatTrackLabel(const EditorService * editorService, size_t track)
+{
+    if (editorService) {
+        const auto name { editorService->trackName(track) };
+        if (!name.isEmpty()) {
+            return name;
+        }
+    }
+    return QObject::tr("Track %1").arg(track);
+}
+
+std::optional<QString> validateAutomationTarget(const DeviceService & deviceService,
+                                                const ParameterAutomation::Target & target,
+                                                bool allowMidiOwner)
+{
+    using Owner = ParameterAutomation::Target::Owner;
+    if (target.owner == Owner::Device) {
+        const auto dev { deviceService.findDevice(target.ownerId) };
+        if (!dev) {
+            return QObject::tr("Target device no longer exists (removed or replaced).");
+        }
+        if (!dev->hasAutomatableParameter(target.parameter)) {
+            return QObject::tr("Parameter \"%1\" does not exist on %2 (%3).")
+              .arg(QString::fromStdString(target.parameter), QString::fromStdString(dev->name()), QString::fromStdString(dev->typeName()));
+        }
+        return std::nullopt;
+    }
+    if (target.owner == Owner::Effect) {
+        const auto eff { deviceService.findEffect(target.ownerId) };
+        if (!eff) {
+            return QObject::tr("Target effect no longer exists (removed or its device was replaced).");
+        }
+        if (!isEffectParameterValid(*eff, target.parameter)) {
+            return QObject::tr("Parameter \"%1\" does not exist on effect %2.")
+              .arg(QString::fromStdString(target.parameter), QString::fromStdString(eff->type()));
+        }
+        return std::nullopt;
+    }
+    if (!allowMidiOwner) {
+        return QObject::tr("Parameter automation has an invalid MIDI owner target.");
+    }
+    const auto addr { target.midiAddress() };
+    if (!addr) {
+        return QObject::tr("MIDI modulation target \"%1\" is malformed.").arg(QString::fromStdString(target.parameter));
+    }
+    const auto port { QString::fromStdString(target.ownerId) };
+    if (deviceService.isInternalDevice(port)) {
+        const auto dev { deviceService.device(target.ownerId) };
+        if (!dev) {
+            return QObject::tr("Target internal device \"%1\" is no longer loaded.").arg(port);
+        }
+        if (addr->message == ParameterAutomation::Target::MidiMessage::Cc && !deviceSupportsMidiCc(*dev, addr->controller)) {
+            return QObject::tr("Device %1 (%2) does not handle MIDI CC %3.")
+              .arg(port, QString::fromStdString(dev->typeName()))
+              .arg(addr->controller);
+        }
+    }
+    return std::nullopt;
+}
+
 } // namespace
 
 MixingOverviewService::MixingOverviewService(DeviceServiceS deviceService,
                                              EditorServiceS editorService,
                                              MixerServiceS mixerService,
                                              SideChainServiceS sideChainService,
+                                             AutomationServiceS automationService,
                                              QObject * parent)
   : QObject { parent }
   , m_deviceService { std::move(deviceService) }
   , m_editorService { std::move(editorService) }
   , m_mixerService { std::move(mixerService) }
   , m_sideChainService { std::move(sideChainService) }
+  , m_automationService { std::move(automationService) }
 {
 }
 
@@ -805,6 +914,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     int totalHighRegisterHits { 0 };
     int totalSongNotes { 0 };
     double linesPerBeat { 4.0 };
+    std::set<size_t> activePatterns;
 
     if (song) {
         const auto overview { SongOverview::build(*song) };
@@ -829,6 +939,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             if (row.skipped) {
                 continue;
             }
+            activePatterns.insert(row.pattern);
             const auto patIt { overview.patterns.find(row.pattern) };
             if (patIt == overview.patterns.end()) {
                 continue;
@@ -1766,6 +1877,193 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     }
 
     report.master = std::move(master);
+
+    const auto appendUnusedPatternNote = [&](QString & detail, const std::set<size_t> & patterns) {
+        if (song && !patterns.empty() && std::ranges::none_of(patterns, [&](size_t p) { return activePatterns.contains(p); })) {
+            detail += " " + tr("Note: only appears in unused pattern(s) outside the play order.");
+        }
+    };
+
+    // Orphaned / targetless automation checks (e.g. after swapping/deleting a device or effect)
+    if (m_automationService) {
+        struct OrphanParamGroup
+        {
+            std::string parameter;
+            QString reason;
+            int count { 0 };
+            std::set<size_t> patterns;
+            std::set<QString> tracks;
+        };
+        using ParamGroupKey = std::tuple<int, std::string, std::string>;
+        std::map<ParamGroupKey, OrphanParamGroup> orphanParamGroups;
+
+        for (const auto & automation : m_automationService->parameterAutomations()) {
+            if (!automation.enabled()) {
+                continue;
+            }
+            const auto & t { automation.target() };
+            if (const auto reason { validateAutomationTarget(*m_deviceService, t, false) }; reason) {
+                const ParamGroupKey gk { static_cast<int>(t.owner), t.ownerId, t.parameter };
+                auto & g { orphanParamGroups[gk] };
+                g.parameter = t.parameter;
+                g.reason = *reason;
+                g.count++;
+                g.patterns.insert(automation.location().pattern());
+                g.tracks.insert(formatTrackLabel(m_editorService.get(), automation.location().track()));
+            }
+        }
+        for (const auto & [gk, g] : orphanParamGroups) {
+            const auto paramLabel { g.parameter.empty() ? tr("(unnamed)") : QString::fromStdString(g.parameter) };
+            QString detail { tr("%1 %2 targeting \"%3\" on %4 (pattern(s) %5). %6")
+                               .arg(g.count)
+                               .arg(g.count == 1 ? tr("enabled parameter automation is") : tr("enabled parameter automations are"))
+                               .arg(paramLabel, formatTrackList(g.tracks), formatPatternList(g.patterns), g.reason) };
+            appendUnusedPatternNote(detail, g.patterns);
+            addFinding({
+              "parameter_automation_missing_target",
+              Category::Routing,
+              Severity::Warning,
+              { TargetKind::ParameterAutomations, -1, -1, tr("Parameter Automations") },
+              tr("Parameter automation has no valid target (%1)").arg(paramLabel),
+              detail,
+              tr("Open Edit Parameter Automations to re-target or delete obsolete entries.")
+            });
+        }
+
+        if (m_editorService) {
+            struct OrphanCcGroup
+            {
+                QString trackLabel;
+                uint8_t controller { 0 };
+                QString reason;
+                int count { 0 };
+                std::set<size_t> patterns;
+            };
+            std::map<std::pair<size_t, uint8_t>, OrphanCcGroup> orphanCcGroups;
+
+            for (const auto & cc : m_automationService->midiCcAutomations()) {
+                if (!cc.enabled()) {
+                    continue;
+                }
+                const size_t trackIndex { cc.location().track() };
+                const auto port { m_editorService->instrumentPortName(static_cast<quint64>(trackIndex)) };
+                std::optional<QString> reason;
+                if (port.isEmpty()) {
+                    reason = tr("Track has no instrument port assigned.");
+                } else if (m_deviceService->isInternalDevice(port)) {
+                    const auto dev { m_deviceService->device(port.toStdString()) };
+                    if (!dev) {
+                        reason = tr("Target internal device \"%1\" is no longer loaded.").arg(port);
+                    } else if (!deviceSupportsMidiCc(*dev, cc.controller())) {
+                        reason = tr("Device %1 (%2) does not handle MIDI CC %3.")
+                                   .arg(port, QString::fromStdString(dev->typeName()))
+                                   .arg(cc.controller());
+                    }
+                }
+                if (reason) {
+                    auto & g { orphanCcGroups[{ trackIndex, cc.controller() }] };
+                    g.trackLabel = formatTrackLabel(m_editorService.get(), trackIndex);
+                    g.controller = cc.controller();
+                    g.reason = *reason;
+                    g.count++;
+                    g.patterns.insert(cc.location().pattern());
+                }
+            }
+            for (const auto & [key, g] : orphanCcGroups) {
+                QString detail { tr("%1 enabled CC %2 automation(s) on %3 (pattern(s) %4). %5")
+                                   .arg(g.count)
+                                   .arg(g.controller)
+                                   .arg(g.trackLabel, formatPatternList(g.patterns), g.reason) };
+                appendUnusedPatternNote(detail, g.patterns);
+                addFinding({
+                  "midi_cc_automation_missing_target",
+                  Category::Routing,
+                  Severity::Warning,
+                  { TargetKind::MidiCcAutomations, -1, -1, tr("MIDI CC Automations") },
+                  tr("MIDI CC %1 automation has no valid target on %2").arg(g.controller).arg(g.trackLabel),
+                  detail,
+                  tr("Open Edit MIDI CC Automations to update or remove obsolete CC lanes, or map CC %1 on the device.").arg(g.controller)
+                });
+            }
+
+            struct OrphanPitchBendGroup
+            {
+                QString trackLabel;
+                QString reason;
+                int count { 0 };
+                std::set<size_t> patterns;
+            };
+            std::map<size_t, OrphanPitchBendGroup> orphanPitchBendGroups;
+
+            for (const auto & pb : m_automationService->pitchBendAutomations()) {
+                if (!pb.enabled()) {
+                    continue;
+                }
+                const size_t trackIndex { pb.location().track() };
+                const auto port { m_editorService->instrumentPortName(static_cast<quint64>(trackIndex)) };
+                std::optional<QString> reason;
+                if (port.isEmpty()) {
+                    reason = tr("Track has no instrument port assigned.");
+                } else if (m_deviceService->isInternalDevice(port) && !m_deviceService->device(port.toStdString())) {
+                    reason = tr("Target internal device \"%1\" is no longer loaded.").arg(port);
+                }
+                if (reason) {
+                    auto & g { orphanPitchBendGroups[trackIndex] };
+                    g.trackLabel = formatTrackLabel(m_editorService.get(), trackIndex);
+                    g.reason = *reason;
+                    g.count++;
+                    g.patterns.insert(pb.location().pattern());
+                }
+            }
+            for (const auto & [trackIndex, g] : orphanPitchBendGroups) {
+                QString detail { tr("%1 enabled Pitch Bend automation(s) on %2 (pattern(s) %3). %4")
+                                   .arg(g.count)
+                                   .arg(g.trackLabel, formatPatternList(g.patterns), g.reason) };
+                appendUnusedPatternNote(detail, g.patterns);
+                addFinding({
+                  "pitch_bend_automation_missing_target",
+                  Category::Routing,
+                  Severity::Warning,
+                  { TargetKind::PitchBendAutomations, -1, -1, tr("Pitch Bend Automations") },
+                  tr("Pitch Bend automation has no target device on %1").arg(g.trackLabel),
+                  detail,
+                  tr("Assign an instrument port to %1 or remove unused lanes in Edit Pitch Bend Automations.").arg(g.trackLabel)
+                });
+            }
+        }
+    }
+
+    // Modulation sources (LFO, XY Pad): check all device slots including non-audio devices
+    for (int pos = 0; pos < slotCount; pos++) {
+        const int slot { static_cast<int>(m_deviceService->slotAt(static_cast<size_t>(pos))) };
+        const auto device { m_deviceService->device(static_cast<size_t>(slot)) };
+        const auto modSource { std::dynamic_pointer_cast<ModulationSource>(device) };
+        if (!modSource) {
+            continue;
+        }
+        QStringList brokenDescriptions;
+        for (const auto & t : modSource->modulationTargets()) {
+            if (t.ownerId.empty() && t.parameter.empty()) {
+                continue;
+            }
+            if (const auto reason { validateAutomationTarget(*m_deviceService, t, true) }; reason) {
+                const auto paramLabel { t.parameter.empty() ? tr("(unnamed)") : QString::fromStdString(t.parameter) };
+                brokenDescriptions << QString { "%1: %2" }.arg(paramLabel, *reason);
+            }
+        }
+        if (!brokenDescriptions.isEmpty()) {
+            const auto devLabel { QString { "%1 (%2)" }.arg(QString::fromStdString(device->name()), QString::fromStdString(device->typeName())) };
+            addFinding({
+              "modulation_source_missing_target",
+              Category::Routing,
+              Severity::Warning,
+              { TargetKind::Device, slot, -1, devLabel },
+              tr("%1 has %2 modulation target(s) without a valid destination").arg(devLabel).arg(brokenDescriptions.size()),
+              brokenDescriptions.join(" "),
+              tr("Open %1 and re-assign or clear the missing modulation target(s).").arg(devLabel)
+            });
+        }
+    }
 
     if (audioScan && audioScan->isValid) {
         report.audioScan = *audioScan;

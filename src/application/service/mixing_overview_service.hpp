@@ -30,6 +30,7 @@
 
 namespace noteahead {
 
+class AutomationService;
 class DeviceService;
 class EditorService;
 class MixerService;
@@ -72,11 +73,13 @@ public:
     using EditorServiceS = std::shared_ptr<EditorService>;
     using MixerServiceS = std::shared_ptr<MixerService>;
     using SideChainServiceS = std::shared_ptr<SideChainService>;
+    using AutomationServiceS = std::shared_ptr<AutomationService>;
 
     MixingOverviewService(DeviceServiceS deviceService,
                           EditorServiceS editorService,
                           MixerServiceS mixerService,
                           SideChainServiceS sideChainService,
+                          AutomationServiceS automationService = {},
                           QObject * parent = nullptr);
 
     enum class Category
@@ -102,7 +105,10 @@ public:
         SubMixer,
         MasterRack,
         SendRack,
-        RenderSettings
+        RenderSettings,
+        ParameterAutomations,
+        MidiCcAutomations,
+        PitchBendAutomations
     };
 
     struct Target
@@ -184,6 +190,7 @@ private:
     EditorServiceS m_editorService;
     MixerServiceS m_mixerService;
     SideChainServiceS m_sideChainService;
+    AutomationServiceS m_automationService;
 };
 
 } // namespace noteahead

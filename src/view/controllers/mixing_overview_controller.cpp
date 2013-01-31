@@ -272,6 +272,15 @@ void MixingOverviewController::openFindingTarget(int filteredIndex)
     case MixingOverviewService::TargetKind::RenderSettings:
         emit renderDialogOpenRequested();
         break;
+    case MixingOverviewService::TargetKind::ParameterAutomations:
+        emit parameterAutomationsOpenRequested();
+        break;
+    case MixingOverviewService::TargetKind::MidiCcAutomations:
+        emit midiCcAutomationsOpenRequested();
+        break;
+    case MixingOverviewService::TargetKind::PitchBendAutomations:
+        emit pitchBendAutomationsOpenRequested();
+        break;
     case MixingOverviewService::TargetKind::None:
         break;
     }

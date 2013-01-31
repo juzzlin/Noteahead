@@ -225,7 +225,7 @@ Application::Application(int & argc, char ** argv)
   , m_midiService { m_smokeTest ? std::make_shared<DummyMidiService>(m_deviceService) : std::make_shared<MidiService>(m_deviceService) }
   , m_mixerService { std::make_shared<MixerService>() }
   , m_sideChainService { std::make_shared<SideChainService>() }
-  , m_mixingOverviewService { std::make_shared<MixingOverviewService>(m_deviceService, m_editorService, m_mixerService, m_sideChainService) }
+  , m_mixingOverviewService { std::make_shared<MixingOverviewService>(m_deviceService, m_editorService, m_mixerService, m_sideChainService, m_automationService) }
   , m_mixingOverviewController { std::make_shared<MixingOverviewController>(m_mixingOverviewService) }
   , m_playerService { std::make_shared<PlayerService>(m_midiService, m_mixerService, m_automationService, m_settingsService, m_sideChainService, m_jackService) }
   , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService) }
