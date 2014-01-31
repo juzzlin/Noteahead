@@ -49,8 +49,10 @@ void WavetableSynthDevice::Voice::reset()
     active = false;
     osc1.sync(0.0);
     osc2.sync(0.0);
+    osc3.sync(0.0);
     osc1.snapPosition();
     osc2.snapPosition();
+    osc3.snapPosition();
     lpf.reset();
     hpf.reset();
     ampEg.reset();
@@ -82,8 +84,10 @@ void WavetableSynthDevice::Voice::trigger(uint8_t n, double freq, float p, float
     if (!active) {
         osc1.sync(startPhase);
         osc2.sync(startPhase);
+        osc3.sync(startPhase);
         osc1.snapPosition();
         osc2.snapPosition();
+        osc3.snapPosition();
         // For the same reason, and on the same condition, the envelopes start from nothing. A voice
         // is retired on its amp envelope alone, so its mod envelope stops being advanced wherever it
         // had got to; carrying that into the next note makes the note sweep from the wrong place.
@@ -158,6 +162,11 @@ WavetableSynthDevice::WavetableSynthDevice(std::string name)
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc2Pitch().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous, { "wavetableSynthOsc2Pitch" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc2Level().toStdString(), 0.0f, 0, 10000, 0, 100, Parameter::Type::Continuous, { "wavetableSynthOsc2Level" } });
 
+    addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Pos().toStdString(), 1.0f, 0, 10000, 10000, 100, Parameter::Type::Continuous });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Octave().toStdString(), 0.0f, -2, 2, 0, 1, Parameter::Type::Discrete });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Pitch().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Level().toStdString(), 0.0f, 0, 10000, 0, 100, Parameter::Type::Continuous });
+
     addParameter(Parameter { Constants::NahdXml::xmlKeyNoiseLevel().toStdString(), 0.0f, 0, 10000, 0, 100, Parameter::Type::Continuous, { "wavetableSynthNoiseLevel" } });
 
     addParameter(Parameter { Constants::NahdXml::xmlKeyLpfCutoff().toStdString(), 1.0f, 0, 10000, 10000, 100, Parameter::Type::Continuous, { "wavetableSynthLpfCutoff" } });
@@ -185,14 +194,14 @@ WavetableSynthDevice::WavetableSynthDevice(std::string name)
     addParameter(Parameter { Constants::NahdXml::xmlKeyModDecay().toStdString(), 0.2f, 0, 10000, 2000, 100, Parameter::Type::Continuous, { "wavetableSynthModDecay" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyModSustain().toStdString(), 0.0f, 0, 10000, 0, 100 }); // AD by default
     addParameter(Parameter { Constants::NahdXml::xmlKeyModIntensity().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous, { "wavetableSynthModIntensity" } });
-    addParameter(Parameter { Constants::NahdXml::xmlKeyModTarget().toStdString(), 0.0f, 0, 4, 0, 1, Parameter::Type::Discrete, { "wavetableSynthModTarget" } });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyModTarget().toStdString(), 0.0f, 0, 6, 0, 1, Parameter::Type::Discrete, { "wavetableSynthModTarget" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyModCurve().toStdString(), 0.0f, 0, 10000, 0, 100 });
 
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfoWaveform().toStdString(), 1.0f, 0, 4, 1, 1, Parameter::Type::Discrete, { "wavetableSynthLfoWaveform" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfoMode().toStdString(), 0.0f, 0, 2, 0, 1, Parameter::Type::Discrete, { "wavetableSynthLfoMode" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfoRate().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous, { "wavetableSynthLfoRate" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfoIntensity().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous, { "wavetableSynthLfoIntensity" } });
-    addParameter(Parameter { Constants::NahdXml::xmlKeyLfoTarget().toStdString(), 0.0f, 0, 6, 0, 1, Parameter::Type::Discrete, { "wavetableSynthLfoTarget" } });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyLfoTarget().toStdString(), 0.0f, 0, 7, 0, 1, Parameter::Type::Discrete, { "wavetableSynthLfoTarget" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfoDelay().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfoFade().toStdString(), 0.0f, 0, 10000, 0, 100 });
 
@@ -200,7 +209,7 @@ WavetableSynthDevice::WavetableSynthDevice(std::string name)
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfo2Mode().toStdString(), 0.0f, 0, 2, 0, 1, Parameter::Type::Discrete, { "wavetableSynthLfo2Mode" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfo2Rate().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous, { "wavetableSynthLfo2Rate" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfo2Intensity().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous, { "wavetableSynthLfo2Intensity" } });
-    addParameter(Parameter { Constants::NahdXml::xmlKeyLfo2Target().toStdString(), 0.0f, 0, 6, 0, 1, Parameter::Type::Discrete, { "wavetableSynthLfo2Target" } });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyLfo2Target().toStdString(), 0.0f, 0, 7, 0, 1, Parameter::Type::Discrete, { "wavetableSynthLfo2Target" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfo2Delay().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfo2Fade().toStdString(), 0.0f, 0, 10000, 0, 100 });
     // One: the rate as it always was
@@ -231,10 +240,13 @@ WavetableSynthDevice::WavetableSynthDevice(std::string name)
     DeviceParameterDisplay::bipolar(*this, Constants::NahdXml::xmlKeyModIntensity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod EG Intensity"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyOsc1Pos(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 1 Position"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyOsc2Pos(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 2 Position"));
+    DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyOsc3Pos(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 3 Position"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyOsc1Level(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 1 Level"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyOsc2Level(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 2 Level"));
+    DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyOsc3Level(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 3 Level"));
     DeviceParameterDisplay::cents(*this, Constants::NahdXml::xmlKeyOsc1Pitch(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 1 Pitch"), 1200.0);
     DeviceParameterDisplay::cents(*this, Constants::NahdXml::xmlKeyOsc2Pitch(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 2 Pitch"), 1200.0);
+    DeviceParameterDisplay::cents(*this, Constants::NahdXml::xmlKeyOsc3Pitch(), QT_TRANSLATE_NOOP("ParameterDisplay", "Osc 3 Pitch"), 1200.0);
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyNoiseLevel(), QT_TRANSLATE_NOOP("ParameterDisplay", "Noise Level"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyVoiceDepth(), QT_TRANSLATE_NOOP("ParameterDisplay", "Voice Depth"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyPanSpread(), QT_TRANSLATE_NOOP("ParameterDisplay", "Pan Spread"));
@@ -507,6 +519,7 @@ void WavetableSynthDevice::updateVoiceParameters(Voice & voice, uint32_t oversam
 
     voice.osc1.setSampleRate(oversampledRate);
     voice.osc2.setSampleRate(oversampledRate);
+    voice.osc3.setSampleRate(oversampledRate);
     voice.lpf.setSampleRate(oversampledRate);
     voice.hpf.setSampleRate(oversampledRate);
     voice.ampEg.setSampleRate(oversampledRate);
@@ -922,6 +935,8 @@ WavetableSynthDevice::ModulationValues WavetableSynthDevice::calculateModulation
         mods.osc1PosMod = mods.modEnvelope;
     } else if (m_modTarget == ModTarget::Osc2Pos) {
         mods.osc2PosMod = mods.modEnvelope;
+    } else if (m_modTarget == ModTarget::Osc3Pos) {
+        mods.osc3PosMod = mods.modEnvelope;
     }
 
     if (m_lfoTarget == LfoTarget::Cutoff) {
@@ -930,6 +945,8 @@ WavetableSynthDevice::ModulationValues WavetableSynthDevice::calculateModulation
         mods.osc1PosMod += mods.lfoValue;
     } else if (m_lfoTarget == LfoTarget::Osc2Pos) {
         mods.osc2PosMod += mods.lfoValue;
+    } else if (m_lfoTarget == LfoTarget::Osc3Pos) {
+        mods.osc3PosMod += mods.lfoValue;
     } else if (m_lfoTarget == LfoTarget::Volume) {
         mods.volumeMod += mods.lfoValue;
     } else if (m_lfoTarget == LfoTarget::Resonance) {
@@ -944,6 +961,8 @@ WavetableSynthDevice::ModulationValues WavetableSynthDevice::calculateModulation
         mods.osc1PosMod += mods.lfo2Value;
     } else if (m_lfo2Target == LfoTarget::Osc2Pos) {
         mods.osc2PosMod += mods.lfo2Value;
+    } else if (m_lfo2Target == LfoTarget::Osc3Pos) {
+        mods.osc3PosMod += mods.lfo2Value;
     } else if (m_lfo2Target == LfoTarget::Volume) {
         mods.volumeMod += mods.lfo2Value;
     } else if (m_lfo2Target == LfoTarget::Resonance) {
@@ -970,24 +989,30 @@ float WavetableSynthDevice::generateVoiceSample(Voice & voice, const ModulationV
 
     double osc1Freq = freq * m_osc1BasePitchRatio;
     double osc2Freq = freq * m_osc2BasePitchRatio;
+    double osc3Freq = freq * m_osc3BasePitchRatio;
 
     double osc1PitchMod = 0.0;
     double osc2PitchMod = 0.0;
+    double osc3PitchMod = 0.0;
 
     if (m_modTarget == ModTarget::Pitch1) {
         osc1PitchMod += mods.modEnvelope;
     } else if (m_modTarget == ModTarget::Pitch2) {
         osc2PitchMod += mods.modEnvelope;
+    } else if (m_modTarget == ModTarget::Pitch3) {
+        osc3PitchMod += mods.modEnvelope;
     }
 
     if (m_lfoTarget == LfoTarget::Pitch) {
         osc1PitchMod += mods.lfoValue;
         osc2PitchMod += mods.lfoValue;
+        osc3PitchMod += mods.lfoValue;
     }
 
     if (m_lfo2Target == LfoTarget::Pitch) {
         osc1PitchMod += mods.lfo2Value;
         osc2PitchMod += mods.lfo2Value;
+        osc3PitchMod += mods.lfo2Value;
     }
 
     if (osc1PitchMod != 0.0) {
@@ -995,6 +1020,9 @@ float WavetableSynthDevice::generateVoiceSample(Voice & voice, const ModulationV
     }
     if (osc2PitchMod != 0.0) {
         osc2Freq *= std::exp2(osc2PitchMod);
+    }
+    if (osc3PitchMod != 0.0) {
+        osc3Freq *= std::exp2(osc3PitchMod);
     }
 
     voice.osc1.setFrequency(osc1Freq);
@@ -1015,9 +1043,18 @@ float WavetableSynthDevice::generateVoiceSample(Voice & voice, const ModulationV
         voice.osc2.advanceSilent();
     }
 
+    voice.osc3.setFrequency(osc3Freq);
+    voice.osc3.setPosition(std::clamp(m_osc3Pos + mods.osc3PosMod, 0.0, 1.0));
+    float osc3Val = 0.0f;
+    if (m_osc3Level != 0.0f) {
+        osc3Val = static_cast<float>(voice.osc3.nextSample()) * m_osc3Level;
+    } else {
+        voice.osc3.advanceSilent();
+    }
+
     const float noise = m_noiseDist(m_rng) * m_noiseLevel * m_noiseOversampleGain;
 
-    const float mix = osc1Val + osc2Val + noise;
+    const float mix = osc1Val + osc2Val + osc3Val + noise;
 
     voice.lpf.setCutoff(std::clamp(m_lpfCutoff + static_cast<float>(mods.cutoffMod), 0.0f, 1.0f));
     voice.lpf.setResonance(std::clamp(m_lpfResonance + static_cast<float>(mods.resonanceMod), 0.0f, 1.0f));
@@ -1071,6 +1108,11 @@ void WavetableSynthDevice::syncParameters()
     updateDiscreteParam(Constants::NahdXml::xmlKeyOsc2Octave(), m_osc2Octave);
     updateParam(Constants::NahdXml::xmlKeyOsc2Pitch(), m_osc2Pitch);
     updateParam(Constants::NahdXml::xmlKeyOsc2Level(), m_osc2Level);
+
+    updateParam(Constants::NahdXml::xmlKeyOsc3Pos(), m_osc3Pos);
+    updateDiscreteParam(Constants::NahdXml::xmlKeyOsc3Octave(), m_osc3Octave);
+    updateParam(Constants::NahdXml::xmlKeyOsc3Pitch(), m_osc3Pitch);
+    updateParam(Constants::NahdXml::xmlKeyOsc3Level(), m_osc3Level);
 
     updateParam(Constants::NahdXml::xmlKeyNoiseLevel(), m_noiseLevel);
 
@@ -1143,9 +1185,13 @@ void WavetableSynthDevice::syncParameters()
     const double osc2PitchOffset = ParameterMapper::mapCubicCentered(m_osc2Pitch * 2.0 - 1.0, -1200, 1200);
     m_osc2BasePitchRatio = std::pow(2.0, (m_osc2Octave * 12.0 + osc2PitchOffset / 100.0) / 12.0);
 
+    const double osc3PitchOffset = ParameterMapper::mapCubicCentered(m_osc3Pitch * 2.0 - 1.0, -1200, 1200);
+    m_osc3BasePitchRatio = std::pow(2.0, (m_osc3Octave * 12.0 + osc3PitchOffset / 100.0) / 12.0);
+
     for (auto && voice : m_voices) {
         voice.osc1.setWavetable(currentWavetable);
         voice.osc2.setWavetable(currentWavetable);
+        voice.osc3.setWavetable(currentWavetable);
 
         voice.lfo.setWaveform(m_lfoWaveform);
         voice.lfo.setMode(m_lfoMode);
@@ -1315,6 +1361,47 @@ float WavetableSynthDevice::osc2Level() const
 void WavetableSynthDevice::setOsc2Level(float level)
 {
     setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc2Level().toStdString(), level);
+}
+
+// Accessors (Osc 3)
+float WavetableSynthDevice::osc3Pos() const
+{
+    return shownParameterValue(Constants::NahdXml::xmlKeyOsc3Pos(), m_osc3Pos);
+}
+
+void WavetableSynthDevice::setOsc3Pos(float pos)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc3Pos().toStdString(), pos);
+}
+
+int WavetableSynthDevice::osc3Octave() const
+{
+    return m_osc3Octave;
+}
+
+void WavetableSynthDevice::setOsc3Octave(int octave)
+{
+    setDiscreteParameterValue(Constants::NahdXml::xmlKeyOsc3Octave().toStdString(), octave);
+}
+
+float WavetableSynthDevice::osc3Pitch() const
+{
+    return shownParameterValue(Constants::NahdXml::xmlKeyOsc3Pitch(), m_osc3Pitch);
+}
+
+void WavetableSynthDevice::setOsc3Pitch(float pitch)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc3Pitch().toStdString(), pitch);
+}
+
+float WavetableSynthDevice::osc3Level() const
+{
+    return shownParameterValue(Constants::NahdXml::xmlKeyOsc3Level(), m_osc3Level);
+}
+
+void WavetableSynthDevice::setOsc3Level(float level)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc3Level().toStdString(), level);
 }
 
 // Noise
@@ -1761,7 +1848,7 @@ int WavetableSynthDevice::wavetableIndex() const
 
 std::vector<float> WavetableSynthDevice::oscillatorPreview(size_t oscillator, size_t points) const
 {
-    if (oscillator > 1 || points < 2) {
+    if (oscillator > 2 || points < 2) {
         return {};
     }
 
@@ -1772,7 +1859,13 @@ std::vector<float> WavetableSynthDevice::oscillatorPreview(size_t oscillator, si
         const std::lock_guard<std::recursive_mutex> lock { mutex() };
         wavetableIndex = std::clamp(m_wavetableIndex, 0, static_cast<int>(Wavetable::setNames().size()) - 1);
         // Where the knob shows it, so that the picture and the knob agree under automation
-        position = static_cast<double>(oscillator == 0 ? osc1Pos() : osc2Pos());
+        if (oscillator == 0) {
+            position = static_cast<double>(osc1Pos());
+        } else if (oscillator == 1) {
+            position = static_cast<double>(osc2Pos());
+        } else {
+            position = static_cast<double>(osc3Pos());
+        }
     }
 
     // Played at C3 at four times the rate, as the Synth's previews are: low enough that the table
@@ -1834,11 +1927,13 @@ std::vector<std::string> WavetableSynthDevice::modulationPriority() const
         NahdXml::xmlKeyLpfResonance().toStdString(),
         NahdXml::xmlKeyOsc1Pos().toStdString(),
         NahdXml::xmlKeyOsc2Pos().toStdString(),
+        NahdXml::xmlKeyOsc3Pos().toStdString(),
         NahdXml::xmlKeyModIntensity().toStdString(),
         NahdXml::xmlKeyLfoRate().toStdString(),
         NahdXml::xmlKeyLfoIntensity().toStdString(),
         NahdXml::xmlKeyOsc1Level().toStdString(),
         NahdXml::xmlKeyOsc2Level().toStdString(),
+        NahdXml::xmlKeyOsc3Level().toStdString(),
         NahdXml::xmlKeyNoiseLevel().toStdString(),
         NahdXml::xmlKeyHpfCutoff().toStdString()
     };

@@ -2967,6 +2967,26 @@ QString xmlKeyOsc2Level()
     return "osc2Level";
 }
 
+QString xmlKeyOsc3Pos()
+{
+    return "osc3Pos";
+}
+
+QString xmlKeyOsc3Octave()
+{
+    return "osc3Octave";
+}
+
+QString xmlKeyOsc3Pitch()
+{
+    return "osc3Pitch";
+}
+
+QString xmlKeyOsc3Level()
+{
+    return "osc3Level";
+}
+
 QString xmlKeyNoiseLevel()
 {
     return "noiseLevel";

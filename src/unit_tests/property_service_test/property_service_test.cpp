@@ -582,7 +582,7 @@ void PropertyServiceTest::test_automationTargets_everySynth_shouldOfferItsContro
     check(std::make_shared<BassSynthDevice>("Bass"), { C::xmlKeyLpfResonance(), C::xmlKeyEnvMod(), C::xmlKeyAccent(), C::xmlKeyPitch(), C::xmlKeyDistDrive() });
     check(std::make_shared<Kick808Device>("Kick"), { C::xmlKeyTune(), C::xmlKeyDecay(), C::xmlKeyPitchDepth() });
     check(std::make_shared<SnareSynthDevice>("Snare"), { C::xmlKeyTune(), C::xmlKeyDecay(), C::xmlKeySnappy(), C::xmlKeyPanSpread() });
-    check(std::make_shared<WavetableSynthDevice>("Wavetable"), { C::xmlKeyLpfResonance(), C::xmlKeyOsc1Pos(), C::xmlKeyOsc2Pos(), C::xmlKeyLfoRate(), C::xmlKeyLfo2Intensity(), C::xmlKeyModIntensity() });
+    check(std::make_shared<WavetableSynthDevice>("Wavetable"), { C::xmlKeyLpfResonance(), C::xmlKeyOsc1Pos(), C::xmlKeyOsc2Pos(), C::xmlKeyOsc3Pos(), C::xmlKeyLfoRate(), C::xmlKeyLfo2Intensity(), C::xmlKeyModIntensity() });
     check(std::make_shared<FmSynthDevice>("FM"), { C::xmlKeyLpfResonance(), C::xmlKeyFeedback(), C::xmlKeyOperatorLevel(1), C::xmlKeyOperatorDetune(3), C::xmlKeyLfoRate() });
     check(std::make_shared<PianoSynthDevice>("Piano"), { C::xmlKeyBrightness(), C::xmlKeyHardness() });
     check(std::make_shared<PianoSynthV2Device>("Piano V2"), { C::xmlKeyBrightness(), C::xmlKeyRichness(), C::xmlKeyStretch() });

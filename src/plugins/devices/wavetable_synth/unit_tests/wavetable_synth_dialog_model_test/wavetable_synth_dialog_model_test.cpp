@@ -130,6 +130,18 @@ void WavetableSynthDialogModelTest::test_lfoTarget_everyOfferedTarget_shouldReac
     }
 }
 
+void WavetableSynthDialogModelTest::test_modTarget_everyOfferedTarget_shouldReachTheDevice()
+{
+    const auto synth = std::make_shared<WavetableSynthDevice>("Test Synth");
+    WavetableSynthDialogModel controller { synth };
+
+    for (int target = 0; target < controller.modTargetNames().size(); target++) {
+        controller.setModTarget(target);
+        QCOMPARE(controller.modTarget(), target);
+        QCOMPARE(static_cast<int>(synth->modTarget()), target);
+    }
+}
+
 void WavetableSynthDialogModelTest::test_lfo2Target_everyOfferedTarget_shouldReachTheDevice()
 {
     const auto synth = std::make_shared<WavetableSynthDevice>("Test Synth");
@@ -365,6 +377,45 @@ void WavetableSynthDialogModelTest::test_oscillatorPreview_wavetableChange_shoul
 
     QVERIFY(spy.count() >= 1);
     QVERIFY(controller.oscillatorPreview(0, 64) != before);
+}
+
+void WavetableSynthDialogModelTest::test_osc3_properties_shouldUpdateDeviceAndNotifyPreview()
+{
+    const auto synth = std::make_shared<WavetableSynthDevice>("Test Synth");
+    WavetableSynthDialogModel controller { synth };
+
+    QCOMPARE(controller.osc3Pos(), static_cast<int>(Constants::uiInternalScaling()));
+    QCOMPARE(controller.osc3Octave(), 0);
+    QCOMPARE(controller.osc3Pitch(), static_cast<int>(std::round(0.5 * Constants::uiInternalScaling())));
+    QCOMPARE(controller.osc3Level(), 0);
+
+    QSignalSpy posSpy { &controller, &WavetableSynthDialogModel::osc3PosChanged };
+    QSignalSpy octaveSpy { &controller, &WavetableSynthDialogModel::osc3OctaveChanged };
+    QSignalSpy pitchSpy { &controller, &WavetableSynthDialogModel::osc3PitchChanged };
+    QSignalSpy levelSpy { &controller, &WavetableSynthDialogModel::osc3LevelChanged };
+    QSignalSpy previewSpy { &controller, &WavetableSynthDialogModel::oscillatorPreviewChanged };
+
+    const auto before = controller.oscillatorPreview(2, 64);
+
+    controller.setOsc3Pos(200);
+    controller.setOsc3Octave(-1);
+    controller.setOsc3Pitch(750);
+    controller.setOsc3Level(600);
+
+    QCOMPARE(controller.osc3Pos(), 200);
+    QCOMPARE(controller.osc3Octave(), -1);
+    QCOMPARE(controller.osc3Pitch(), 750);
+    QCOMPARE(controller.osc3Level(), 600);
+    QVERIFY(std::abs(synth->osc3Pos() - 0.2f) < 1.0e-6f);
+    QCOMPARE(synth->osc3Octave(), -1);
+    QVERIFY(std::abs(synth->osc3Pitch() - 0.75f) < 1.0e-6f);
+    QVERIFY(std::abs(synth->osc3Level() - 0.6f) < 1.0e-6f);
+    QVERIFY(posSpy.count() >= 1);
+    QVERIFY(octaveSpy.count() >= 1);
+    QVERIFY(pitchSpy.count() >= 1);
+    QVERIFY(levelSpy.count() >= 1);
+    QVERIFY(previewSpy.count() >= 1);
+    QVERIFY(controller.oscillatorPreview(2, 64) != before);
 }
 
 } // namespace noteahead

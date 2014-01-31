@@ -116,7 +116,15 @@ private slots:
     void test_oscillatorPreview_shouldFillThePointsWithinRange();
     void test_oscillatorPreview_position_shouldReshapeThePicture();
     void test_oscillatorPreview_oscillator2_shouldFollowItsOwnPosition();
+    void test_oscillatorPreview_oscillator3_shouldFollowItsOwnPosition();
     void test_oscillatorPreview_outOfRange_shouldBeEmpty();
+
+    void test_osc3_parameterSettingAndReset_shouldUpdateAndRestoreDefaults();
+    void test_osc3_serialization_shouldRoundTrip();
+    void test_osc3_projectWithoutIt_shouldLoadSilent();
+    void test_osc3_audio_shouldSoundWhenLevelIsRaised();
+    void test_osc3_modTargets_shouldModulatePitchAndPos();
+    void test_osc3_lfoTargets_shouldModulateOsc3PosAndPitch();
 };
 
 } // namespace noteahead

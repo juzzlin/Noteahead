@@ -45,6 +45,12 @@ class WavetableSynthDialogModel : public DeviceDialogModel
     Q_PROPERTY(int osc2Pitch READ osc2Pitch WRITE setOsc2Pitch NOTIFY osc2PitchChanged)
     Q_PROPERTY(int osc2Level READ osc2Level WRITE setOsc2Level NOTIFY osc2LevelChanged)
 
+    // Osc 3
+    Q_PROPERTY(int osc3Pos READ osc3Pos WRITE setOsc3Pos NOTIFY osc3PosChanged)
+    Q_PROPERTY(int osc3Octave READ osc3Octave WRITE setOsc3Octave NOTIFY osc3OctaveChanged)
+    Q_PROPERTY(int osc3Pitch READ osc3Pitch WRITE setOsc3Pitch NOTIFY osc3PitchChanged)
+    Q_PROPERTY(int osc3Level READ osc3Level WRITE setOsc3Level NOTIFY osc3LevelChanged)
+
     // Noise
     Q_PROPERTY(int noiseLevel READ noiseLevel WRITE setNoiseLevel NOTIFY noiseLevelChanged)
 
@@ -143,6 +149,16 @@ public:
     void setOsc2Pitch(int p);
     int osc2Level() const;
     void setOsc2Level(int lvl);
+
+    // Accessors (Osc 3)
+    int osc3Pos() const;
+    void setOsc3Pos(int pos);
+    int osc3Octave() const;
+    void setOsc3Octave(int oct);
+    int osc3Pitch() const;
+    void setOsc3Pitch(int p);
+    int osc3Level() const;
+    void setOsc3Level(int lvl);
 
     // Noise
     int noiseLevel() const;
@@ -259,7 +275,7 @@ public:
     Q_INVOKABLE void requestSettings() override;
 
     int oscillatorPreviewRevision() const;
-    //! Two cycles of oscillator @p oscillator (0 or 1) as @p points values from -1 to 1.
+    //! Two cycles of oscillator @p oscillator (0, 1, or 2) as @p points values from -1 to 1.
     Q_INVOKABLE QList<qreal> oscillatorPreview(int oscillator, int points) const;
 
     QStringList factoryPresetNames() const override;
@@ -279,6 +295,10 @@ signals:
     void osc2OctaveChanged();
     void osc2PitchChanged();
     void osc2LevelChanged();
+    void osc3PosChanged();
+    void osc3OctaveChanged();
+    void osc3PitchChanged();
+    void osc3LevelChanged();
     void noiseLevelChanged();
     void lpfCutoffChanged();
     void lpfResonanceChanged();

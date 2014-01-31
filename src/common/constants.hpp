@@ -936,6 +936,11 @@ QString xmlKeyOsc2Octave();
 QString xmlKeyOsc2Pitch();
 QString xmlKeyOsc2Level();
 
+QString xmlKeyOsc3Pos();
+QString xmlKeyOsc3Octave();
+QString xmlKeyOsc3Pitch();
+QString xmlKeyOsc3Level();
+
 QString xmlKeyNoiseLevel();
 QString xmlKeyNoiseModulation();
 QString xmlKeyNoiseTarget();

@@ -20,6 +20,7 @@ noteahead_add_device(
         WavetableSynthDialog_Noise.qml
         WavetableSynthDialog_Osc1.qml
         WavetableSynthDialog_Osc2.qml
+        WavetableSynthDialog_Osc3.qml
         WavetableSynthDialog_Presets.qml
         WavetableSynthDialog_Tab1.qml
         WavetableSynthDialog_Tab2.qml

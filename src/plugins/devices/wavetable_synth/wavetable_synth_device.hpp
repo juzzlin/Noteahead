@@ -39,15 +39,21 @@ class WavetableSynthDevice : public Device
 public:
     static constexpr int MaxVoices = 8;
 
+    //! Serialized as a raw ordinal, so this is append-only: inserting a value would silently change
+    //! projects saved before the change.
     enum class ModTarget
     {
         Cutoff,
         Pitch1,
         Pitch2,
         Osc1Pos,
-        Osc2Pos
+        Osc2Pos,
+        Pitch3,
+        Osc3Pos
     };
 
+    //! Serialized as a raw ordinal, so this is append-only: inserting a value would silently change
+    //! projects saved before the change.
     enum class LfoTarget
     {
         Pitch,
@@ -56,7 +62,8 @@ public:
         Osc2Pos,
         Volume,
         Resonance,
-        Pan
+        Pan,
+        Osc3Pos
     };
 
     //! Serialized as a raw ordinal, so this is append-only: inserting a value would silently change
@@ -167,6 +174,16 @@ public:
     float osc2Level() const;
     void setOsc2Level(float level);
 
+    // Parameter accessors (Osc 3)
+    float osc3Pos() const;
+    void setOsc3Pos(float pos);
+    int osc3Octave() const;
+    void setOsc3Octave(int octave);
+    float osc3Pitch() const;
+    void setOsc3Pitch(float pitch);
+    float osc3Level() const;
+    void setOsc3Level(float level);
+
     // Noise
     float noiseLevel() const;
     void setNoiseLevel(float level);
@@ -265,7 +282,7 @@ public:
     //! a set there would hold the audio thread off for as long as it takes.
     static void prepareWavetable(int index);
 
-    //! Two cycles of oscillator @p oscillator (0 or 1) at its Position, as @p points values from -1
+    //! Two cycles of oscillator @p oscillator (0, 1, or 2) at its Position, as @p points values from -1
     //! to 1, played by the very oscillator a voice uses. Modulation is left out: the picture is where
     //! the knob is. Empty for an oscillator out of range or fewer than two points.
     std::vector<float> oscillatorPreview(size_t oscillator, size_t points) const;
@@ -275,6 +292,7 @@ private:
     {
         WavetableOscillator osc1;
         WavetableOscillator osc2;
+        WavetableOscillator osc3;
         CascadedSvf lpf;
         CascadedSvf hpf;
         AdsrEnvelope ampEg;
@@ -330,6 +348,11 @@ private:
     int m_osc2Octave { 0 };
     float m_osc2Pitch { 0.5f };
     float m_osc2Level { 0.0f };
+
+    float m_osc3Pos { 1.0f };
+    int m_osc3Octave { 0 };
+    float m_osc3Pitch { 0.5f };
+    float m_osc3Level { 0.0f };
 
     float m_noiseLevel { 0.0f };
     //! Compensation for drawing one noise sample per clock at the oversampled rate.
@@ -399,6 +422,7 @@ private:
 
     double m_osc1BasePitchRatio { 1.0 };
     double m_osc2BasePitchRatio { 1.0 };
+    double m_osc3BasePitchRatio { 1.0 };
 
     void applyPreset(const std::map<std::string, float> & values);
     void handleNoteOn(uint8_t note, uint8_t velocity);
@@ -419,6 +443,7 @@ private:
         double cutoffMod { 0.0 };
         double osc1PosMod { 0.0 };
         double osc2PosMod { 0.0 };
+        double osc3PosMod { 0.0 };
         double resonanceMod { 0.0 };
         double panMod { 0.0 };
         double volumeMod { 0.0 };

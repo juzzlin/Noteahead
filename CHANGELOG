@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Wavetable Synth: added Oscillator 3 (off by default via Level = 0% for backwards compatibility), Mod EG / LFO 1 & 2 modulation targets (`Pitch 3`, `Osc 3 Pos`), live waveform preview, and 7 new 3-oscillator factory presets
+
 * De-Esser: zero-latency vocal and mix sibilance tamer
   - Split-Band (LR4), Bell, and Wideband attenuation modes with Relative (level-independent) and Absolute detectors
   - Linked, Dual Mono, Mid, and Side stereo routing, Sidechain and Delta auditioning, live attenuation curve, gain-reduction trace, and 12 presets

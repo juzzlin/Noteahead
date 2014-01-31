@@ -23,25 +23,30 @@ ScrollView {
     property real moduleWidth: 0
 
     GridLayout {
-        columns: 2
+        columns: 3
         columnSpacing: 20
         width: parent.width - 20
 
         WavetableSynthDialog_Osc1 {
-            Layout.preferredWidth: moduleWidth * 1.5
+            Layout.preferredWidth: moduleWidth
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
         }
         WavetableSynthDialog_Osc2 {
-            Layout.preferredWidth: moduleWidth * 1.5
+            Layout.preferredWidth: moduleWidth
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+        }
+        WavetableSynthDialog_Osc3 {
+            Layout.preferredWidth: moduleWidth
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
         }
         WavetableSynthDialog_Noise {
-            Layout.preferredWidth: moduleWidth * 1.5
+            Layout.preferredWidth: moduleWidth
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
-            Layout.columnSpan: 2
+            Layout.columnSpan: 3
             Layout.topMargin: 10
         }
     }

@@ -125,6 +125,10 @@ void WavetableSynthTest::test_defaultValues_shouldBeCorrect()
     QCOMPARE(synth.osc2Octave(), 0);
     QCOMPARE(synth.osc2Pitch(), 0.5f);
     QCOMPARE(synth.osc2Level(), 0.0f);
+    QCOMPARE(synth.osc3Pos(), 1.0f);
+    QCOMPARE(synth.osc3Octave(), 0);
+    QCOMPARE(synth.osc3Pitch(), 0.5f);
+    QCOMPARE(synth.osc3Level(), 0.0f);
     QCOMPARE(synth.noiseLevel(), 0.0f);
     QCOMPARE(synth.lpfCutoff(), 1.0f);
     QCOMPARE(synth.lpfResonance(), 0.0f);
@@ -1953,12 +1957,224 @@ void WavetableSynthTest::test_oscillatorPreview_oscillator2_shouldFollowItsOwnPo
     QCOMPARE(synth.oscillatorPreview(1, 200), synth.oscillatorPreview(0, 200));
 }
 
+void WavetableSynthTest::test_oscillatorPreview_oscillator3_shouldFollowItsOwnPosition()
+{
+    WavetableSynthDevice synth { "Test" };
+    synth.setOsc1Pos(0.3f);
+    synth.setOsc3Pos(0.8f);
+    QVERIFY(synth.oscillatorPreview(0, 200) != synth.oscillatorPreview(2, 200));
+
+    synth.setOsc3Pos(0.3f);
+    QCOMPARE(synth.oscillatorPreview(2, 200), synth.oscillatorPreview(0, 200));
+}
+
 void WavetableSynthTest::test_oscillatorPreview_outOfRange_shouldBeEmpty()
 {
     const WavetableSynthDevice synth { "Test" };
 
-    QVERIFY(synth.oscillatorPreview(2, 200).empty());
+    QVERIFY(synth.oscillatorPreview(3, 200).empty());
     QVERIFY(synth.oscillatorPreview(0, 1).empty());
+}
+
+void WavetableSynthTest::test_osc3_parameterSettingAndReset_shouldUpdateAndRestoreDefaults()
+{
+    WavetableSynthDevice synth { "Osc3" };
+    synth.setOsc3Pos(0.25f);
+    synth.setOsc3Octave(-2);
+    synth.setOsc3Pitch(0.75f);
+    synth.setOsc3Level(0.6f);
+
+    QCOMPARE(synth.osc3Pos(), 0.25f);
+    QCOMPARE(synth.osc3Octave(), -2);
+    QCOMPARE(synth.osc3Pitch(), 0.75f);
+    QCOMPARE(synth.osc3Level(), 0.6f);
+
+    synth.reset();
+    QCOMPARE(synth.osc3Pos(), 1.0f);
+    QCOMPARE(synth.osc3Octave(), 0);
+    QCOMPARE(synth.osc3Pitch(), 0.5f);
+    QCOMPARE(synth.osc3Level(), 0.0f);
+}
+
+void WavetableSynthTest::test_osc3_serialization_shouldRoundTrip()
+{
+    WavetableSynthDevice out { "Osc3" };
+    out.setOsc3Pos(0.35f);
+    out.setOsc3Octave(1);
+    out.setOsc3Pitch(0.65f);
+    out.setOsc3Level(0.8f);
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        out.serializeToXml(writer);
+    }
+
+    NahdXmlReader reader { xml };
+    while (reader.readNextStartElement() && reader.name() != Constants::NahdXml::xmlKeyDevice()) {
+    }
+    WavetableSynthDevice in { "Osc3" };
+    in.deserializeFromXml(reader);
+
+    QCOMPARE(in.osc3Pos(), 0.35f);
+    QCOMPARE(in.osc3Octave(), 1);
+    QCOMPARE(in.osc3Pitch(), 0.65f);
+    QCOMPARE(in.osc3Level(), 0.8f);
+}
+
+void WavetableSynthTest::test_osc3_projectWithoutIt_shouldLoadSilent()
+{
+    WavetableSynthDevice out { "Osc3" };
+    out.setOsc3Pos(0.2f);
+    out.setOsc3Octave(-1);
+    out.setOsc3Pitch(0.8f);
+    out.setOsc3Level(0.75f);
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        out.serializeToXml(writer);
+    }
+    // Strip osc3* keys to simulate a project saved before Oscillator 3 existed.
+    xml.remove(QRegularExpression { R"(<Parameter name="osc3[^"]*"[^>]*/>)" });
+    QVERIFY(!xml.contains("osc3"));
+
+    NahdXmlReader reader { xml };
+    while (reader.readNextStartElement() && reader.name() != Constants::NahdXml::xmlKeyDevice()) {
+    }
+    WavetableSynthDevice loaded { "Osc3" };
+    loaded.deserializeFromXml(reader);
+
+    QCOMPARE(loaded.osc3Pos(), 1.0f);
+    QCOMPARE(loaded.osc3Octave(), 0);
+    QCOMPARE(loaded.osc3Pitch(), 0.5f);
+    QCOMPARE(loaded.osc3Level(), 0.0f);
+
+    WavetableSynthDevice reference { "Ref" };
+    const auto render = [](WavetableSynthDevice & device) {
+        device.processMidiNoteOn(60, 100);
+        const uint32_t frames = 512;
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext context { std::span(buffer.data(), buffer.size()), frames, 48000 };
+        device.processAudio(context);
+        return buffer;
+    };
+    QCOMPARE(render(loaded), render(reference));
+}
+
+void WavetableSynthTest::test_osc3_audio_shouldSoundWhenLevelIsRaised()
+{
+    const auto renderOsc3 = [](float level, int octave, float pitch, float pos) {
+        WavetableSynthDevice synth { "Osc3" };
+        synth.setOsc1Level(0.0f);
+        synth.setOsc2Level(0.0f);
+        synth.setOsc3Level(level);
+        synth.setOsc3Octave(octave);
+        synth.setOsc3Pitch(pitch);
+        synth.setOsc3Pos(pos);
+        synth.setAmpAttack(0.0f);
+        synth.processMidiNoteOn(60, 100);
+
+        const uint32_t frames = 1024;
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext context { std::span(buffer.data(), buffer.size()), frames, 48000 };
+        synth.processAudio(context);
+        return buffer;
+    };
+
+    const auto maxAbs = [](const std::vector<double> & buffer) {
+        double peak = 0.0;
+        for (const double sample : buffer) {
+            peak = std::max(peak, std::abs(sample));
+        }
+        return peak;
+    };
+
+    const auto silent = renderOsc3(0.0f, 0, 0.5f, 1.0f);
+    QCOMPARE(maxAbs(silent), 0.0);
+
+    const auto base = renderOsc3(0.8f, 0, 0.5f, 0.0f);
+    QVERIFY(maxAbs(base) > 0.05);
+
+    const auto octaveUp = renderOsc3(0.8f, 1, 0.5f, 0.0f);
+    QVERIFY(largestDifference(base, octaveUp) > 0.05);
+
+    const auto detuned = renderOsc3(0.8f, 0, 0.7f, 0.0f);
+    QVERIFY(largestDifference(base, detuned) > 0.05);
+
+    const auto morphed = renderOsc3(0.8f, 0, 0.5f, 1.0f);
+    QVERIFY(largestDifference(base, morphed) > 0.05);
+}
+
+void WavetableSynthTest::test_osc3_modTargets_shouldModulatePitchAndPos()
+{
+    const auto renderModTarget = [](WavetableSynthDevice::ModTarget target, float intensity) {
+        WavetableSynthDevice synth { "Osc3Mod" };
+        synth.setOsc1Level(0.0f);
+        synth.setOsc2Level(0.0f);
+        synth.setOsc3Level(0.8f);
+        synth.setOsc3Pos(0.2f);
+        synth.setAmpAttack(0.0f);
+        synth.setModTarget(target);
+        synth.setModAttack(0.0f);
+        synth.setModDecay(0.2f);
+        synth.setModSustain(1.0f);
+        synth.setModInt(intensity);
+        synth.processMidiNoteOn(60, 100);
+
+        const uint32_t frames = 1024;
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext context { std::span(buffer.data(), buffer.size()), frames, 48000 };
+        synth.processAudio(context);
+        return buffer;
+    };
+
+    const auto dryPitch = renderModTarget(WavetableSynthDevice::ModTarget::Pitch3, 0.5f);
+    const auto modPitch = renderModTarget(WavetableSynthDevice::ModTarget::Pitch3, 0.9f);
+    QVERIFY(largestDifference(dryPitch, modPitch) > 0.05);
+
+    const auto dryPos = renderModTarget(WavetableSynthDevice::ModTarget::Osc3Pos, 0.5f);
+    const auto modPos = renderModTarget(WavetableSynthDevice::ModTarget::Osc3Pos, 0.9f);
+    QVERIFY(largestDifference(dryPos, modPos) > 0.05);
+}
+
+void WavetableSynthTest::test_osc3_lfoTargets_shouldModulateOsc3PosAndPitch()
+{
+    const auto renderLfo = [](bool useLfo2, WavetableSynthDevice::LfoTarget target, float intensity) {
+        WavetableSynthDevice synth { "Osc3Lfo" };
+        synth.setOsc1Level(0.0f);
+        synth.setOsc2Level(0.0f);
+        synth.setOsc3Level(0.8f);
+        synth.setOsc3Pos(0.5f);
+        synth.setAmpAttack(0.0f);
+        if (useLfo2) {
+            synth.setLfo2Waveform(Lfo::Waveform::Square);
+            synth.setLfo2Rate(0.8f);
+            synth.setLfo2Target(target);
+            synth.setLfo2Int(intensity);
+        } else {
+            synth.setLfoWaveform(Lfo::Waveform::Square);
+            synth.setLfoRate(0.8f);
+            synth.setLfoTarget(target);
+            synth.setLfoInt(intensity);
+        }
+        synth.processMidiNoteOn(60, 100);
+
+        const uint32_t frames = 2048;
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext context { std::span(buffer.data(), buffer.size()), frames, 48000 };
+        synth.processAudio(context);
+        return buffer;
+    };
+
+    QVERIFY(largestDifference(renderLfo(false, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.5f),
+                              renderLfo(false, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.9f)) > 0.05);
+    QVERIFY(largestDifference(renderLfo(true, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.5f),
+                              renderLfo(true, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.9f)) > 0.05);
+    QVERIFY(largestDifference(renderLfo(false, WavetableSynthDevice::LfoTarget::Pitch, 0.5f),
+                              renderLfo(false, WavetableSynthDevice::LfoTarget::Pitch, 0.9f)) > 0.05);
+    QVERIFY(largestDifference(renderLfo(true, WavetableSynthDevice::LfoTarget::Pitch, 0.5f),
+                              renderLfo(true, WavetableSynthDevice::LfoTarget::Pitch, 0.9f)) > 0.05);
 }
 
 } // namespace noteahead

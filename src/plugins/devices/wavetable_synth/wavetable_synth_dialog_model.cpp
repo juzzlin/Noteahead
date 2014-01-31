@@ -150,6 +150,55 @@ void WavetableSynthDialogModel::setOsc2Level(int lvl)
     }
 }
 
+// Accessors (Osc 3)
+int WavetableSynthDialogModel::osc3Pos() const
+{
+    return m_synth ? static_cast<int>(std::round(m_synth->osc3Pos() * Constants::uiInternalScaling())) : 0;
+}
+
+void WavetableSynthDialogModel::setOsc3Pos(int pos)
+{
+    if (m_synth) {
+        m_synth->setOsc3Pos(static_cast<float>(pos) / Constants::uiInternalScaling());
+    }
+}
+
+int WavetableSynthDialogModel::osc3Octave() const
+{
+    return m_synth ? m_synth->osc3Octave() : 0;
+}
+
+void WavetableSynthDialogModel::setOsc3Octave(int oct)
+{
+    if (m_synth) {
+        m_synth->setOsc3Octave(oct);
+    }
+}
+
+int WavetableSynthDialogModel::osc3Pitch() const
+{
+    return m_synth ? static_cast<int>(std::round(m_synth->osc3Pitch() * Constants::uiInternalScaling())) : 0;
+}
+
+void WavetableSynthDialogModel::setOsc3Pitch(int p)
+{
+    if (m_synth) {
+        m_synth->setOsc3Pitch(static_cast<float>(p) / Constants::uiInternalScaling());
+    }
+}
+
+int WavetableSynthDialogModel::osc3Level() const
+{
+    return m_synth ? static_cast<int>(std::round(m_synth->osc3Level() * Constants::uiInternalScaling())) : 0;
+}
+
+void WavetableSynthDialogModel::setOsc3Level(int lvl)
+{
+    if (m_synth) {
+        m_synth->setOsc3Level(static_cast<float>(lvl) / Constants::uiInternalScaling());
+    }
+}
+
 // Noise
 int WavetableSynthDialogModel::noiseLevel() const
 {
@@ -355,7 +404,7 @@ int WavetableSynthDialogModel::modTarget() const
 
 void WavetableSynthDialogModel::setModTarget(int t)
 {
-    if (m_synth) {
+    if (m_synth && t >= 0 && t < static_cast<int>(modTargetNames().size())) {
         m_synth->setModTarget(static_cast<WavetableSynthDevice::ModTarget>(t));
     }
 }
@@ -715,7 +764,7 @@ QStringList WavetableSynthDialogModel::octaveNames() const
 
 QStringList WavetableSynthDialogModel::modTargetNames() const
 {
-    return { tr("Cutoff"), tr("Pitch 1"), tr("Pitch 2"), tr("Osc 1 Pos"), tr("Osc 2 Pos") };
+    return { tr("Cutoff"), tr("Pitch 1"), tr("Pitch 2"), tr("Osc 1 Pos"), tr("Osc 2 Pos"), tr("Pitch 3"), tr("Osc 3 Pos") };
 }
 
 QStringList WavetableSynthDialogModel::lfoWaveformNames() const
@@ -734,7 +783,7 @@ QStringList WavetableSynthDialogModel::lfoModeNames() const
 
 QStringList WavetableSynthDialogModel::lfoTargetNames() const
 {
-    return { tr("Pitch"), tr("Cutoff"), tr("Osc 1 Pos"), tr("Osc 2 Pos"), tr("Volume"), tr("Resonance"), tr("Pan") };
+    return { tr("Pitch"), tr("Cutoff"), tr("Osc 1 Pos"), tr("Osc 2 Pos"), tr("Volume"), tr("Resonance"), tr("Pan"), tr("Osc 3 Pos") };
 }
 
 QStringList WavetableSynthDialogModel::lfo2WaveformNames() const
@@ -799,6 +848,10 @@ void WavetableSynthDialogModel::requestSettings()
     emit osc2OctaveChanged();
     emit osc2PitchChanged();
     emit osc2LevelChanged();
+    emit osc3PosChanged();
+    emit osc3OctaveChanged();
+    emit osc3PitchChanged();
+    emit osc3LevelChanged();
     emit noiseLevelChanged();
     emit lpfCutoffChanged();
     emit lpfResonanceChanged();

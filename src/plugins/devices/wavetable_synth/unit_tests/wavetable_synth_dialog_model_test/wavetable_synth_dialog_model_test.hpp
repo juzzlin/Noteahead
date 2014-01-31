@@ -39,8 +39,10 @@ private slots:
     void test_properties_shouldEmitSignals();
     void test_voiceModes();
     void test_voiceMode_everyOfferedMode_shouldReachTheDevice();
+    void test_modTarget_everyOfferedTarget_shouldReachTheDevice();
     void test_lfoTarget_everyOfferedTarget_shouldReachTheDevice();
     void test_lfo2Target_everyOfferedTarget_shouldReachTheDevice();
+    void test_osc3_properties_shouldUpdateDeviceAndNotifyPreview();
     void test_lfo2_properties_shouldUpdateDevice();
     void test_lfo2_properties_shouldEmitSignals();
     void test_lfoEngagementProperties_shouldRoundTripThroughTheDevice();
