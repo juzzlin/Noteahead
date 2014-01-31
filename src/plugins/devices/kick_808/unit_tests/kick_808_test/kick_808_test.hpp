@@ -59,6 +59,7 @@ private slots:
     void test_ampEnvelope_shouldShortenTheHit();
     void test_preview_render_shouldDrawTheHit();
     void test_preview_playhead_shouldFollowTheHit();
+    void test_dialogModel_noteTuning_shouldSetTuningToTheNote();
 };
 
 } // namespace noteahead

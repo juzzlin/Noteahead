@@ -84,6 +84,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Components/FittedMenu.qml
     ${QML_BASE_DIR}/Components/MenuItemDelegate.qml
     ${QML_BASE_DIR}/Components/MidiCcComboBox.qml
+    ${QML_BASE_DIR}/Components/NoteTuneSelector.qml
     ${QML_BASE_DIR}/Components/OctaveKnob.qml
     ${QML_BASE_DIR}/Components/Oscilloscope.qml
     ${QML_BASE_DIR}/Components/OutputMeter.qml

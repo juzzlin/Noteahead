@@ -744,6 +744,40 @@ void Kick808Test::test_preview_playhead_shouldFollowTheHit()
     QVERIFY2(std::abs(waveform->playbackPosition() - expected) < 0.01, qPrintable(QString::number(waveform->playbackPosition()) + " vs " + QString::number(expected)));
 }
 
+void Kick808Test::test_dialogModel_noteTuning_shouldSetTuningToTheNote()
+{
+    const auto device = std::make_shared<Kick808Device>("Kick");
+    device->setKeyTrack(false);
+    device->setDecay(1.0f);
+    device->setTone(0.0f);
+    Kick808DialogModel model { device };
+
+    // Two octaves either side of C-3
+    const auto choices = model.noteChoices();
+    QCOMPARE(choices.size(), 49);
+    QCOMPARE(choices.first().toMap().value("midiNote").toInt(), 12);
+    QCOMPARE(choices.last().toMap().value("midiNote").toInt(), 60);
+    QCOMPARE(choices.at(24).toMap().value("note").toString(), QString { "C-3" });
+
+    // Tuning at noon is C-3 itself
+    QCOMPARE(model.noteIndex(), 24);
+
+    // G-3 settles at 98 Hz once the pitch envelope is over, whatever note plays it
+    model.setNote(43);
+    QCOMPARE(choices.at(model.noteIndex()).toMap().value("midiNote").toInt(), 43);
+    device->processMidiNoteOn(60, 127);
+    const double frequency = estimateFrequency(renderMono(*device, SampleRate / 2), SampleRate / 5);
+    QVERIFY2(std::abs(frequency - 98.0) < 1.5, qPrintable(QString::number(frequency)));
+
+    // The note only set the knob: moving it off the note keeps the new value
+    model.setTune(model.tune() + 100);
+    QCOMPARE(model.noteIndex(), -1);
+    const float tuned = device->tune();
+    model.setNote(11);
+    model.setNote(61);
+    QCOMPARE(device->tune(), tuned);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(kick_808_test, noteahead::Kick808Test)

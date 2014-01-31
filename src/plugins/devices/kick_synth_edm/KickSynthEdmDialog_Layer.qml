@@ -190,34 +190,11 @@ ColumnLayout {
                                                 ToolTip.delay: Constants.toolTipDelay
                                                 ToolTip.text: knobItem.modelData.toolTip
                                             }
-                                            ComboBox {
-                                                id: noteCombo
+                                            NoteTuneSelector {
                                                 visible: knobItem.hasNoteChoices
-                                                model: knobItem.noteChoices
-                                                textRole: "label"
-                                                font.pixelSize: 11
-                                                implicitHeight: 26
-                                                topPadding: 1
-                                                bottomPadding: 1
-                                                Layout.preferredWidth: 70
-                                                Layout.alignment: Qt.AlignVCenter
-                                                displayText: currentIndex >= 0 && currentIndex < knobItem.noteChoices.length ? knobItem.noteChoices[currentIndex].note : qsTr("Note")
-                                                popup: ColumnsPopup {
-                                                    comboBox: noteCombo
-                                                }
-                                                Binding {
-                                                    target: noteCombo
-                                                    property: "currentIndex"
-                                                    value: knobItem.matchedNoteIndex
-                                                }
-                                                onActivated: idx => {
-                                                    if (idx >= 0 && idx < knobItem.noteChoices.length) {
-                                                        kickSynthEdmController.setLayerNote(root.layerIndex, knobItem.modelData.key, knobItem.noteChoices[idx].midiNote);
-                                                    }
-                                                }
-                                                ToolTip.visible: hovered
-                                                ToolTip.delay: Constants.toolTipDelay
-                                                ToolTip.text: qsTr("Sets the frequency in Hz to a musical note.")
+                                                choices: knobItem.noteChoices
+                                                matchedIndex: knobItem.matchedNoteIndex
+                                                onNoteSelected: midiNote => kickSynthEdmController.setLayerNote(root.layerIndex, knobItem.modelData.key, midiNote)
                                             }
                                         }
                                         FilterKnob {

@@ -32,15 +32,25 @@ ColumnLayout {
         Layout.topMargin: 10
     }
 
-    Knob {
-        label: qsTr("Tuning")
-        mapping: "value"
-        mapMin: 0
-        mapMax: 10
-        suffix: ""
-        value: kick808Controller.tune
-        onMoved: v => kick808Controller.tune = v
+    RowLayout {
         Layout.fillWidth: true
+        spacing: 6
+        Knob {
+            label: qsTr("Tuning")
+            mapping: "value"
+            mapMin: 0
+            mapMax: 10
+            suffix: ""
+            value: kick808Controller.tune
+            onMoved: v => kick808Controller.tune = v
+            Layout.fillWidth: true
+        }
+        NoteTuneSelector {
+            choices: kick808Controller.noteChoices
+            matchedIndex: kick808Controller.noteIndex
+            toolTipText: qsTr("Sets Tuning to a note, as heard at C-3. With Key Track on, the notes played move it from there.")
+            onNoteSelected: midiNote => kick808Controller.setNote(midiNote)
+        }
     }
     Knob {
         label: qsTr("Tone")

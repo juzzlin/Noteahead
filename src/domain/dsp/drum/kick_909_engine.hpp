@@ -19,6 +19,7 @@
 #include "drum_engine.hpp"
 
 #include <cstdint>
+#include <optional>
 
 namespace noteahead {
 
@@ -66,6 +67,11 @@ public:
 
     //! Where every Tune setting settles with Pitch and Pitch Depth at noon, as on an RD-9
     static constexpr double DefaultPitchHz { 83.0 };
+
+    //! Where the sweep ends with @p pitch and @p pitchDepth, in Hz, for a note ratio of 1
+    static double settledHz(float pitch, float pitchDepth);
+    //! The Pitch that ends the sweep at @p hz with @p pitchDepth, or nullopt when no Pitch reaches it
+    static std::optional<float> pitchForHz(double hz, float pitchDepth);
 
     //! The amplitude contour on its own, for the waveform preview: 1 at the start of the body.
     double bodyEnvelope(double seconds) const;

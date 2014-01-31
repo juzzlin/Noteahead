@@ -15,7 +15,7 @@
 
 #include "kick_synth_edm_dialog_model.hpp"
 
-#include "../../../application/note_converter.hpp"
+#include "../../../application/note_tuning.hpp"
 #include "../../../application/service/drum_hit_preview.hpp"
 #include "../../../common/constants.hpp"
 #include "../../../domain/dsp/lfo.hpp"
@@ -26,7 +26,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 #include <vector>
 
 namespace noteahead {
@@ -34,27 +33,10 @@ namespace noteahead {
 namespace {
 namespace Xml = Constants::NahdXml;
 constexpr int SectionCount { static_cast<int>(KickSynthEdmDevice::Section::Output) + 1 };
-constexpr double NoteMatchToleranceCents { 15.0 };
 
 bool supportsNoteTuning(const QString & key)
 {
     return key == Xml::xmlKeyTune() || key == Xml::xmlKeyBeaterTune();
-}
-
-double midiNoteToHz(int midiNote)
-{
-    return 440.0 * std::exp2((static_cast<double>(midiNote) - 69.0) / 12.0);
-}
-
-QString formatNoteHz(double hz)
-{
-    if (hz < 100.0) {
-        return QString { "%1 Hz" }.arg(hz, 0, 'f', 1);
-    }
-    if (hz < 1000.0) {
-        return QString { "%1 Hz" }.arg(std::round(hz));
-    }
-    return QString { "%1 kHz" }.arg(hz / 1000.0, 0, 'f', 2);
 }
 
 const KickSynthEdmDevice::LayerParameter * findLayerParameter(const QString & key)
@@ -64,31 +46,9 @@ const KickSynthEdmDevice::LayerParameter * findLayerParameter(const QString & ke
     return it != params.end() ? &(*it) : nullptr;
 }
 
-std::vector<int> inRangeMidiNotes(const ParameterDisplay & display)
+std::vector<int> notesInRange(const ParameterDisplay & display)
 {
-    std::vector<int> notes;
-    for (int midi { 0 }; midi <= 127; midi++) {
-        const double hz { midiNoteToHz(midi) };
-        if (hz >= display.min && hz <= display.max) {
-            notes.push_back(midi);
-        }
-    }
-    return notes;
-}
-
-QVariantList noteChoicesFor(const ParameterDisplay & display)
-{
-    QVariantList choices;
-    for (const int midi : inRangeMidiNotes(display)) {
-        const auto noteName { QString::fromStdString(NoteConverter::midiToString(static_cast<uint8_t>(midi))) };
-        const double hz { midiNoteToHz(midi) };
-        choices.push_back(QVariantMap {
-          { "midiNote", midi },
-          { "note", noteName },
-          { "label", QString { "%1 (%2)" }.arg(noteName, formatNoteHz(hz)) },
-        });
-    }
-    return choices;
+    return NoteTuning::notesInRange(display.min, display.max);
 }
 } // namespace
 
@@ -197,7 +157,7 @@ QVariantList KickSynthEdmDialogModel::layerKnobs() const
           { "max", display.max },
           { "unit", QString::fromStdString(display.unit) },
           { "toolTip", parameter.toolTip ? QCoreApplication::translate("KickSynthEdm", parameter.toolTip) : QString {} },
-          { "noteChoices", supportsNoteTuning(parameter.key) ? noteChoicesFor(display) : QVariantList {} },
+          { "noteChoices", supportsNoteTuning(parameter.key) ? NoteTuning::noteChoices(notesInRange(display)) : QVariantList {} },
         });
     }
     QVariantList knobs;
@@ -298,20 +258,8 @@ int KickSynthEdmDialogModel::layerNoteIndex(int layer, const QString & key) cons
         return -1;
     }
     const double currentHz { param->display.toUnits(m_device->knob(fullKey(layer, key))) };
-    if (currentHz <= 0.0) {
-        return -1;
-    }
-    const auto notes { inRangeMidiNotes(param->display) };
-    int bestIndex { -1 };
-    double bestCents { std::numeric_limits<double>::max() };
-    for (size_t i { 0 }; i < notes.size(); i++) {
-        const double cents { std::abs(1200.0 * std::log2(currentHz / midiNoteToHz(notes.at(i)))) };
-        if (cents < bestCents) {
-            bestCents = cents;
-            bestIndex = static_cast<int>(i);
-        }
-    }
-    return bestCents <= NoteMatchToleranceCents ? bestIndex : -1;
+    const auto index { NoteTuning::nearestNoteIndex(currentHz, notesInRange(param->display)) };
+    return index ? static_cast<int>(*index) : -1;
 }
 
 void KickSynthEdmDialogModel::setLayerNote(int layer, const QString & key, int midiNote)
@@ -323,7 +271,7 @@ void KickSynthEdmDialogModel::setLayerNote(int layer, const QString & key, int m
     if (!param) {
         return;
     }
-    const double hz { midiNoteToHz(midiNote) };
+    const double hz { NoteTuning::midiNoteToHz(midiNote) };
     const float position { static_cast<float>(param->display.toPosition(hz)) };
     m_device->setKnob(fullKey(layer, key), position);
 }

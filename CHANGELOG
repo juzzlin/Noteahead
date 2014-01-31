@@ -13,6 +13,8 @@ New features:
 
 * Kick Synth EDM: Copy from A / Copy from B buttons to duplicate parameters between Layer A and Layer B, per-section On/Off toggles (Body, Beater, Click, Output), and tune-by-note selectors for Body and Beater
 
+* Kick Synth 808 and Kick Synth 909: tune-by-note selectors beside Tuning (808) and Pitch (909)
+
 * Magic Master: Input Trim (+/-18 dB) auto-set during Analyze Song to normalize mix input to -16 LUFS (with -1 dBFS peak headroom cap)
 
 * Mixing Overview: static and optional 1x audio-backed audit of gain staging, EQ balance, dynamics, routing, stereo phase, and the master chain

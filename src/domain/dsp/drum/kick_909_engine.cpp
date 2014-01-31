@@ -205,6 +205,30 @@ void Kick909Engine::updateShape()
     m_driveNormalization = 1.0 / std::tanh(m_driveGain);
 }
 
+double Kick909Engine::settledHz(float pitch, float pitchDepth)
+{
+    return DefaultPitchHz * interpolate(RdKnobPoints, PitchDepthEnd, static_cast<double>(pitchDepth)) * interpolateGeometric(RdKnobPoints, PitchScale, static_cast<double>(pitch));
+}
+
+std::optional<float> Kick909Engine::pitchForHz(double hz, float pitchDepth)
+{
+    const double endHz = DefaultPitchHz * interpolate(RdKnobPoints, PitchDepthEnd, static_cast<double>(pitchDepth));
+    if (!(hz > 0.0) || !(endHz > 0.0)) {
+        return std::nullopt;
+    }
+    // PitchScale rises throughout, so each stretch between two measured settings inverts on its own
+    const double logScale = std::log(hz / endHz);
+    for (size_t i = 0; i + 1 < PitchScale.size(); i++) {
+        const double low = std::log(PitchScale.at(i));
+        const double high = std::log(PitchScale.at(i + 1));
+        if (logScale >= low - 1e-9 && logScale <= high + 1e-9) {
+            const double fraction = std::clamp((logScale - low) / (high - low), 0.0, 1.0);
+            return static_cast<float>(RdKnobPoints.at(i) + fraction * (RdKnobPoints.at(i + 1) - RdKnobPoints.at(i)));
+        }
+    }
+    return std::nullopt;
+}
+
 void Kick909Engine::setTune(float tune)
 {
     m_tune = std::clamp(tune, 0.0f, 1.0f);

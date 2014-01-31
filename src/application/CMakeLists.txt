@@ -23,6 +23,7 @@ set(HEADER_FILES
     models/song_settings_model.hpp
     models/track_settings_model.hpp
     note_converter.hpp
+    note_tuning.hpp
     position.hpp
     service/analysis_report_formatter.hpp
     service/application_service.hpp
@@ -102,6 +103,7 @@ set(SOURCE_FILES
     models/song_settings_model.cpp
     models/track_settings_model.cpp
     note_converter.cpp
+    note_tuning.cpp
     service/analysis_report_formatter.cpp
     service/application_service.cpp
     service/audio_analysis_service.cpp

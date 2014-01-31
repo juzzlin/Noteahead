@@ -45,6 +45,8 @@ private slots:
     void test_device_enhancedDecay_shouldSerializeAndPreserveLegacyXml();
     void test_preview_render_shouldDrawTheHit();
     void test_preview_playhead_shouldFollowTheHit();
+    void test_dialogModel_noteTuning_shouldEndTheSweepAtTheNote();
+    void test_engine_pitchForHz_shouldInvertSettledHz();
 };
 
 } // namespace noteahead

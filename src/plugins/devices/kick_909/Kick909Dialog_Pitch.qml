@@ -33,18 +33,29 @@ ColumnLayout {
         Layout.topMargin: 10
     }
 
-    Knob {
-        label: qsTr("Pitch")
-        mapping: "value"
-        mapMin: 0
-        mapMax: 10
-        suffix: ""
-        value: kick909Controller.pitch
-        onMoved: v => kick909Controller.pitch = v
+    RowLayout {
         Layout.fillWidth: true
-        ToolTip.visible: hovered
-        ToolTip.delay: Constants.toolTipDelay
-        ToolTip.text: qsTr("Moves the whole drum up or down, the sweep and where it ends alike: about a quarter as high at 0, two and a half times at 10.")
+        spacing: 6
+        Knob {
+            label: qsTr("Pitch")
+            mapping: "value"
+            mapMin: 0
+            mapMax: 10
+            suffix: ""
+            value: kick909Controller.pitch
+            onMoved: v => kick909Controller.pitch = v
+            Layout.fillWidth: true
+            ToolTip.visible: hovered
+            ToolTip.delay: Constants.toolTipDelay
+            ToolTip.text: qsTr("Moves the whole drum up or down, the sweep and where it ends alike: about a quarter as high at 0, two and a half times at 10.")
+        }
+        NoteTuneSelector {
+            choices: kick909Controller.noteChoices
+            matchedIndex: kick909Controller.noteIndex
+            enabled: choices.length > 0
+            toolTipText: choices.length > 0 ? qsTr("Sets Pitch to end the sweep at a note, as heard at C-3. With Chromatic on, the notes played move it from there.") : qsTr("At Pitch Depth 0 the sweep ends at 0 Hz, on no note.")
+            onNoteSelected: midiNote => kick909Controller.setNote(midiNote)
+        }
     }
     Knob {
         label: qsTr("Pitch Depth")

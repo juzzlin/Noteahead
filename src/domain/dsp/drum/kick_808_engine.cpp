@@ -149,6 +149,20 @@ double Kick808Engine::noteToFrequency(double note)
     return 440.0 * std::pow(2.0, (note - 69.0) / 12.0);
 }
 
+double Kick808Engine::settledHz(float tune, float note)
+{
+    return noteToFrequency(static_cast<double>(note) + (static_cast<double>(tune) - 0.5) * 2.0 * static_cast<double>(TuneRangeSemitones));
+}
+
+float Kick808Engine::tuneForHz(double hz, float note)
+{
+    if (!(hz > 0.0)) {
+        return 0.0f;
+    }
+    const double semitones = 69.0 + 12.0 * std::log2(hz / 440.0) - static_cast<double>(note);
+    return static_cast<float>(std::clamp(0.5 + semitones / (2.0 * static_cast<double>(TuneRangeSemitones)), 0.0, 1.0));
+}
+
 double Kick808Engine::targetFrequency() const
 {
     return noteToFrequency(static_cast<double>(m_targetNote));

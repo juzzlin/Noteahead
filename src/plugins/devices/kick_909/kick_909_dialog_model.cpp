@@ -19,14 +19,26 @@
 #include "kick_909_device.hpp"
 #include "kick_909_presets.hpp"
 
+#include "../../../application/note_tuning.hpp"
 #include "../../../application/service/drum_hit_preview.hpp"
+#include "../../../domain/dsp/drum/kick_909_engine.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace noteahead {
 
 namespace {
 namespace Xml = Constants::NahdXml;
+
+std::vector<int> pitchNotes(float pitchDepth)
+{
+    if (!(Kick909Engine::settledHz(0.0f, pitchDepth) > 0.0)) {
+        return {};
+    }
+    return NoteTuning::notesInRange(Kick909Engine::settledHz(0.0f, pitchDepth), Kick909Engine::settledHz(1.0f, pitchDepth));
+}
 } // namespace
 
 Kick909DialogModel::Kick909DialogModel(std::shared_ptr<Kick909Device> device, QObject * parent)
@@ -168,6 +180,35 @@ int Kick909DialogModel::pitch() const
 void Kick909DialogModel::setPitch(int value)
 {
     setKnob(Xml::xmlKeyPitch(), value);
+}
+
+QVariantList Kick909DialogModel::noteChoices() const
+{
+    return m_device ? NoteTuning::noteChoices(pitchNotes(m_device->knob(Xml::xmlKeyPitchDepth()))) : QVariantList {};
+}
+
+int Kick909DialogModel::noteIndex() const
+{
+    if (!m_device) {
+        return -1;
+    }
+    const float pitchDepth = m_device->knob(Xml::xmlKeyPitchDepth());
+    const auto index = NoteTuning::nearestNoteIndex(Kick909Engine::settledHz(m_device->knob(Xml::xmlKeyPitch()), pitchDepth), pitchNotes(pitchDepth));
+    return index ? static_cast<int>(*index) : -1;
+}
+
+void Kick909DialogModel::setNote(int midiNote)
+{
+    if (!m_device) {
+        return;
+    }
+    const float pitchDepth = m_device->knob(Xml::xmlKeyPitchDepth());
+    if (!std::ranges::binary_search(pitchNotes(pitchDepth), midiNote)) {
+        return;
+    }
+    if (const auto pitch = Kick909Engine::pitchForHz(NoteTuning::midiNoteToHz(midiNote), pitchDepth); pitch) {
+        m_device->setKnob(Xml::xmlKeyPitch(), *pitch);
+    }
 }
 
 int Kick909DialogModel::pitchDepth() const

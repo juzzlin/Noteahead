@@ -68,6 +68,11 @@ public:
     //! Tuning spans two octaves either side of the note
     static constexpr float TuneRangeSemitones { 24.0f };
 
+    //! Where a hit at @p note settles with Tuning at @p tune, in Hz, once the pitch envelope is over
+    static double settledHz(float tune, float note = ReferenceNote);
+    //! The Tuning that settles a hit at @p note at @p hz, held within the knob's range
+    static float tuneForHz(double hz, float note = ReferenceNote);
+
     //! The note the next trigger is played at, in MIDI note units. A device that tracks the
     //! keyboard sets it per note; a drum machine pad leaves it at ReferenceNote.
     void setNote(float note);

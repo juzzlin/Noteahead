@@ -37,6 +37,11 @@ class Kick909DialogModel : public DeviceDialogModel
     Q_PROPERTY(int decay READ decay WRITE setDecay NOTIFY knobsChanged)
     Q_PROPERTY(int pitch READ pitch WRITE setPitch NOTIFY knobsChanged)
     Q_PROPERTY(int pitchDepth READ pitchDepth WRITE setPitchDepth NOTIFY knobsChanged)
+    //! The notes Pitch can end the sweep at with the current Pitch Depth, as heard at C-3 (MIDI 36):
+    //! with Chromatic on, the notes played move it from there. Empty at Pitch Depth 0.
+    Q_PROPERTY(QVariantList noteChoices READ noteChoices NOTIFY knobsChanged)
+    //! The index in noteChoices where the sweep ends, or -1 when it is between notes
+    Q_PROPERTY(int noteIndex READ noteIndex NOTIFY knobsChanged)
     Q_PROPERTY(int drive READ drive WRITE setDrive NOTIFY knobsChanged)
     Q_PROPERTY(int ampAttack READ ampAttack WRITE setAmpAttack NOTIFY knobsChanged)
     Q_PROPERTY(int ampHold READ ampHold WRITE setAmpHold NOTIFY knobsChanged)
@@ -72,6 +77,11 @@ public:
     void setDecay(int value);
     int pitch() const;
     void setPitch(int value);
+    QVariantList noteChoices() const;
+    int noteIndex() const;
+    //! Sets Pitch to end the sweep at @p midiNote. Only the knob is set, so it can still be moved
+    //! off the note.
+    Q_INVOKABLE void setNote(int midiNote);
     int pitchDepth() const;
     void setPitchDepth(int value);
     int drive() const;

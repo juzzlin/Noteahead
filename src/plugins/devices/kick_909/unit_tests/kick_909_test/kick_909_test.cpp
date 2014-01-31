@@ -434,6 +434,58 @@ void Kick909Test::test_preview_playhead_shouldFollowTheHit()
     QVERIFY2(std::abs(waveform->playbackPosition() - expected) < 0.02, qPrintable(QString::number(waveform->playbackPosition()) + " vs " + QString::number(expected)));
 }
 
+void Kick909Test::test_dialogModel_noteTuning_shouldEndTheSweepAtTheNote()
+{
+    const auto device = std::make_shared<Kick909Device>("Kick");
+    device->setKnob(Xml::xmlKeyAttack(), 0.0f);
+    device->setKnob(Xml::xmlKeyDecay(), 1.0f);
+    Kick909DialogModel model { device };
+
+    // From a quarter of 83 Hz to two and a half times it with Pitch Depth at noon
+    const auto choices = model.noteChoices();
+    QCOMPARE(choices.size(), 40);
+    QCOMPARE(choices.first().toMap().value("midiNote").toInt(), 16);
+    QCOMPARE(choices.last().toMap().value("midiNote").toInt(), 55);
+
+    // G-3 is where the sweep ends: it is still a little above it while it sounds
+    model.setNote(43);
+    QCOMPARE(choices.at(model.noteIndex()).toMap().value("midiNote").toInt(), 43);
+    QVERIFY(std::abs(Kick909Engine::settledHz(device->knob(Xml::xmlKeyPitch()), 0.5f) - 98.0) < 0.01);
+    const auto hit = renderDevice(*device, 0.8);
+    const double frequency = pitchHz(hit, 0.35, 0.7);
+    QVERIFY2(frequency > 98.0 && frequency < 101.0, qPrintable(QString::number(frequency)));
+
+    // The note only set the knob: moving it off the note keeps the new value
+    model.setPitch(model.pitch() + 100);
+    QCOMPARE(model.noteIndex(), -1);
+    const float pitch = device->knob(Xml::xmlKeyPitch());
+    model.setNote(15);
+    model.setNote(56);
+    QCOMPARE(device->knob(Xml::xmlKeyPitch()), pitch);
+
+    // Pitch Depth moves where the notes are, and at 0 the sweep ends at 0 Hz, on none
+    model.setPitchDepth(Constants::uiInternalScaling());
+    QVERIFY(model.noteChoices().last().toMap().value("midiNote").toInt() > 55);
+    model.setPitchDepth(0);
+    QVERIFY(model.noteChoices().isEmpty());
+    QCOMPARE(model.noteIndex(), -1);
+    model.setNote(43);
+    QCOMPARE(device->knob(Xml::xmlKeyPitch()), pitch);
+}
+
+void Kick909Test::test_engine_pitchForHz_shouldInvertSettledHz()
+{
+    for (const float depth : { 0.2f, 0.5f, 1.0f }) {
+        for (const float pitch : { 0.0f, 0.1f, 0.35f, 0.5f, 0.65f, 0.9f, 1.0f }) {
+            const auto inverted = Kick909Engine::pitchForHz(Kick909Engine::settledHz(pitch, depth), depth);
+            QVERIFY(inverted);
+            QVERIFY2(std::abs(*inverted - pitch) < 1e-5f, qPrintable(QString::number(*inverted)));
+        }
+    }
+    QVERIFY(!Kick909Engine::pitchForHz(Kick909Engine::settledHz(1.0f, 0.5f) * 1.01, 0.5f));
+    QVERIFY(!Kick909Engine::pitchForHz(100.0, 0.0f));
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(kick_909_test, noteahead::Kick909Test)

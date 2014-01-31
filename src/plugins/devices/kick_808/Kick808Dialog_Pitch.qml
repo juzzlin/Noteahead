@@ -62,7 +62,7 @@ ColumnLayout {
     }
 
     Label {
-        text: qsTr("On, the pitch follows the note column and Glide slurs between notes. Off, it stays at a fixed C2. Tuning offsets either by up to two octaves.")
+        text: qsTr("On, the pitch follows the note column and Glide slurs between notes. Off, it stays at a fixed C-3. Tuning offsets either by up to two octaves.")
         font.pixelSize: 11
         color: Theme.textTertiary
         wrapMode: Text.WordWrap

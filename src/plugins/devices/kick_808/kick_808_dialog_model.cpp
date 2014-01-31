@@ -19,9 +19,13 @@
 #include "kick_808_device.hpp"
 #include "kick_808_presets.hpp"
 
+#include "../../../application/note_tuning.hpp"
 #include "../../../application/service/drum_hit_preview.hpp"
+#include "../../../domain/dsp/drum/kick_808_engine.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace noteahead {
 
@@ -96,6 +100,39 @@ void Kick808DialogModel::setTune(int value)
 {
     if (m_device) {
         m_device->setTune(static_cast<float>(value) / Constants::uiInternalScaling());
+    }
+}
+
+namespace {
+std::vector<int> tuningNotes()
+{
+    return NoteTuning::notesInRange(Kick808Engine::settledHz(0.0f) * 0.999, Kick808Engine::settledHz(1.0f) * 1.001);
+}
+
+bool isTuningNote(int midiNote)
+{
+    return std::ranges::binary_search(tuningNotes(), midiNote);
+}
+} // namespace
+
+QVariantList Kick808DialogModel::noteChoices() const
+{
+    return NoteTuning::noteChoices(tuningNotes());
+}
+
+int Kick808DialogModel::noteIndex() const
+{
+    if (!m_device) {
+        return -1;
+    }
+    const auto index = NoteTuning::nearestNoteIndex(Kick808Engine::settledHz(m_device->tune()), tuningNotes());
+    return index ? static_cast<int>(*index) : -1;
+}
+
+void Kick808DialogModel::setNote(int midiNote)
+{
+    if (m_device && isTuningNote(midiNote)) {
+        m_device->setTune(Kick808Engine::tuneForHz(NoteTuning::midiNoteToHz(midiNote)));
     }
 }
 

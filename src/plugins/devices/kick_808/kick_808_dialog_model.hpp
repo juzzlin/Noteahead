@@ -29,6 +29,11 @@ class Kick808DialogModel : public DeviceDialogModel
     Q_OBJECT
 
     Q_PROPERTY(int tune READ tune WRITE setTune NOTIFY tuneChanged)
+    //! The notes Tuning can be set to, as heard at C-3 (MIDI 36): with Key Track on, the notes played
+    //! move it from there
+    Q_PROPERTY(QVariantList noteChoices READ noteChoices CONSTANT)
+    //! The index in noteChoices that Tuning is on, or -1 when it is between notes
+    Q_PROPERTY(int noteIndex READ noteIndex NOTIFY tuneChanged)
     Q_PROPERTY(int tone READ tone WRITE setTone NOTIFY toneChanged)
     Q_PROPERTY(int decay READ decay WRITE setDecay NOTIFY decayChanged)
     Q_PROPERTY(int pitchDepth READ pitchDepth WRITE setPitchDepth NOTIFY pitchDepthChanged)
@@ -57,6 +62,10 @@ public:
 
     int tune() const;
     void setTune(int value);
+    QVariantList noteChoices() const;
+    int noteIndex() const;
+    //! Sets Tuning to @p midiNote. Only the knob is set, so it can still be moved off the note.
+    Q_INVOKABLE void setNote(int midiNote);
     int tone() const;
     void setTone(int value);
     int decay() const;
