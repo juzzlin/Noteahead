@@ -309,6 +309,11 @@ QString kickSynthEdmDeviceName()
     return "Noteahead KickSynthEDM";
 }
 
+QString kickSynthFmDeviceName()
+{
+    return "Noteahead KickSynthFM";
+}
+
 QString kick909DeviceName()
 {
     return "Noteahead Kick909";
@@ -2992,6 +2997,11 @@ QString xmlKeyNoiseLevel()
     return "noiseLevel";
 }
 
+QString xmlKeyNoiseEnabled()
+{
+    return "noiseEnabled";
+}
+
 QString xmlKeyNoiseModulation()
 {
     return "noiseModulation";
@@ -3235,6 +3245,11 @@ QString xmlKeyWavetableIndex()
 QString xmlKeyOperatorWaveform(size_t operatorIndex)
 {
     return QString { "op%1Waveform" }.arg(operatorIndex + 1);
+}
+
+QString xmlKeyOperatorEnabled(size_t operatorIndex)
+{
+    return QString { "op%1Enabled" }.arg(operatorIndex + 1);
 }
 
 QString xmlKeyOperatorRatio(size_t operatorIndex)

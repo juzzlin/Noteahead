@@ -1,0 +1,22 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        kick_synth_fm_device.cpp
+        kick_synth_fm_device.hpp
+        kick_synth_fm_presets.cpp
+        kick_synth_fm_presets.hpp
+        kick_synth_fm_registration.cpp
+    VIEW_SOURCES
+        kick_synth_fm_dialog_model.cpp
+        kick_synth_fm_dialog_model.hpp
+        kick_synth_fm_operator_controller.cpp
+        kick_synth_fm_operator_controller.hpp
+        kick_synth_fm_view_registration.cpp
+    QML_FILES
+        KickSynthFmDialog.qml
+        KickSynthFmDialog_AlgorithmDiagram.qml
+        KickSynthFmDialog_Global.qml
+        KickSynthFmDialog_Noise.qml
+        KickSynthFmDialog_Operator.qml
+        KickSynthFmDialog_Presets.qml
+        KickSynthFmDialog_Voice.qml
+)

@@ -29,6 +29,7 @@
 #include "../../plugins/devices/drum_synth_v2/drum_synth_v2_device.hpp"
 #include "../../plugins/devices/fm_synth/fm_synth_device.hpp"
 #include "../../plugins/devices/kick_808/kick_808_device.hpp"
+#include "../../plugins/devices/kick_synth_fm/kick_synth_fm_device.hpp"
 #include "../../plugins/devices/piano_synth/piano_synth_device.hpp"
 #include "../../plugins/devices/piano_synth_v2/piano_synth_v2_device.hpp"
 #include "../../plugins/devices/piano_synth_v3/piano_synth_v3_device.hpp"
@@ -581,6 +582,7 @@ void PropertyServiceTest::test_automationTargets_everySynth_shouldOfferItsContro
     namespace C = Constants::NahdXml;
     check(std::make_shared<BassSynthDevice>("Bass"), { C::xmlKeyLpfResonance(), C::xmlKeyEnvMod(), C::xmlKeyAccent(), C::xmlKeyPitch(), C::xmlKeyDistDrive() });
     check(std::make_shared<Kick808Device>("Kick"), { C::xmlKeyTune(), C::xmlKeyDecay(), C::xmlKeyPitchDepth() });
+    check(std::make_shared<KickSynthFmDevice>("Kick FM"), { C::xmlKeyFrequency(), C::xmlKeyPitchDepth(), C::xmlKeyDrive(), C::xmlKeyOperatorLevel(0) });
     check(std::make_shared<SnareSynthDevice>("Snare"), { C::xmlKeyTune(), C::xmlKeyDecay(), C::xmlKeySnappy(), C::xmlKeyPanSpread() });
     check(std::make_shared<WavetableSynthDevice>("Wavetable"), { C::xmlKeyLpfResonance(), C::xmlKeyOsc1Pos(), C::xmlKeyOsc2Pos(), C::xmlKeyOsc3Pos(), C::xmlKeyLfoRate(), C::xmlKeyLfo2Intensity(), C::xmlKeyModIntensity() });
     check(std::make_shared<FmSynthDevice>("FM"), { C::xmlKeyLpfResonance(), C::xmlKeyFeedback(), C::xmlKeyOperatorLevel(1), C::xmlKeyOperatorDetune(3), C::xmlKeyLfoRate() });

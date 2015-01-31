@@ -63,6 +63,7 @@
 #include "../../plugins/devices/kick_909/kick_909_device.hpp"
 #include "../../plugins/devices/kick_synth/kick_synth_device.hpp"
 #include "../../plugins/devices/kick_synth_edm/kick_synth_edm_device.hpp"
+#include "../../plugins/devices/kick_synth_fm/kick_synth_fm_device.hpp"
 #include "../../plugins/devices/lfo/lfo_device.hpp"
 #include "../../plugins/devices/noise_fx/noise_fx_device.hpp"
 #include "../../plugins/devices/piano_synth_acoustic/piano_synth_acoustic_device.hpp"
@@ -4612,6 +4613,58 @@ void XmlSerializationTest::test_toXmlFromXml_kickSynthEdmDevice_shouldLoadCorrec
     QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity()))), 1.0f);
     QCOMPARE(restored->discrete(Xml::xmlKeyDriveMode()), static_cast<int>(KickSynthEdmDevice::DriveMode::Fold));
     QCOMPARE(restored->discrete(Xml::xmlKeyLfoTarget()), static_cast<int>(KickSynthEdmDevice::LfoTarget::DecayB));
+}
+
+void XmlSerializationTest::test_toXmlFromXml_kickSynthFmDevice_shouldLoadCorrectly()
+{
+    namespace Xml = Constants::NahdXml;
+    DeviceFactory::init();
+
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    const std::vector<QString> knobs {
+        Xml::xmlKeyFrequency(),
+        Xml::xmlKeyFeedback(),
+        Xml::xmlKeyPitchDepth(),
+        Xml::xmlKeyOperatorLevel(1),
+        Xml::xmlKeyNoiseModulation(),
+        Xml::xmlKeyDrive(),
+    };
+    auto kick = std::make_shared<KickSynthFmDevice>("KickSynthFm");
+    for (size_t i = 0; i < knobs.size(); i++) {
+        kick->setKnob(knobs.at(i), 0.1f + 0.12f * static_cast<float>(i));
+    }
+    kick->setKnob(Xml::xmlKeyOperatorEnabled(2), 0.0f);
+    kick->setKnob(Xml::xmlKeyNoiseEnabled(), 0.0f);
+    kick->setKnob(Xml::xmlKeyChromaticMode(), 1.0f);
+    kick->setDiscrete(Xml::xmlKeyAlgorithm(), 3);
+    kick->setDiscrete(Xml::xmlKeyDriveMode(), static_cast<int>(KickSynthFmDevice::DriveMode::Tube));
+    deviceServiceOut.setDevice(1, kick);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+
+    const auto xml = editorServiceOut.toXml();
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<KickSynthFmDevice>(deviceServiceIn.device(size_t { 1 }));
+    QVERIFY(restored);
+    QCOMPARE(restored->typeId(), KickSynthFmDevice::typeIdString());
+    for (size_t i = 0; i < knobs.size(); i++) {
+        QVERIFY2(std::abs(restored->knob(knobs.at(i)) - (0.1f + 0.12f * static_cast<float>(i))) < 0.001f, knobs.at(i).toStdString().c_str());
+    }
+    QCOMPARE(restored->knob(Xml::xmlKeyOperatorEnabled(2)), 0.0f);
+    QCOMPARE(restored->knob(Xml::xmlKeyNoiseEnabled()), 0.0f);
+    QCOMPARE(restored->knob(Xml::xmlKeyChromaticMode()), 1.0f);
+    QCOMPARE(restored->discrete(Xml::xmlKeyAlgorithm()), 3);
+    QCOMPARE(restored->discrete(Xml::xmlKeyDriveMode()), static_cast<int>(KickSynthFmDevice::DriveMode::Tube));
 }
 
 void XmlSerializationTest::test_toXmlFromXml_stereoPercussionsDevice_shouldLoadCorrectly()

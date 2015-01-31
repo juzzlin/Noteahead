@@ -144,6 +144,7 @@ QString pianoSynthV3DeviceName();
 QString kick808DeviceName();
 QString kickSynthDeviceName();
 QString kickSynthEdmDeviceName();
+QString kickSynthFmDeviceName();
 QString kick909DeviceName();
 QString electricBassDeviceName();
 QString pianoSynthAcousticDeviceName();
@@ -942,6 +943,7 @@ QString xmlKeyOsc3Pitch();
 QString xmlKeyOsc3Level();
 
 QString xmlKeyNoiseLevel();
+QString xmlKeyNoiseEnabled();
 QString xmlKeyNoiseModulation();
 QString xmlKeyNoiseTarget();
 QString xmlKeyNoiseAttack();
@@ -1001,6 +1003,7 @@ QString xmlKeyWavetableIndex();
 //! FM operator parameters. @p operatorIndex is zero based; the keys count from one, the way the
 //! operators are numbered everywhere a user sees them.
 QString xmlKeyOperatorWaveform(size_t operatorIndex);
+QString xmlKeyOperatorEnabled(size_t operatorIndex);
 QString xmlKeyOperatorRatio(size_t operatorIndex);
 QString xmlKeyOperatorDetune(size_t operatorIndex);
 QString xmlKeyOperatorLevel(size_t operatorIndex);

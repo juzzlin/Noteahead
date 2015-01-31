@@ -47,7 +47,7 @@ bool isSubOr808Device(const QString & typeName)
 
 bool isKickOnlyDevice(const QString & typeName)
 {
-    return typeName == Constants::kick808DeviceName() || typeName == Constants::kick909DeviceName() || typeName == Constants::kickSynthDeviceName();
+    return typeName == Constants::kick808DeviceName() || typeName == Constants::kick909DeviceName() || typeName == Constants::kickSynthDeviceName() || typeName == Constants::kickSynthFmDeviceName();
 }
 
 bool isDrumKitDevice(const QString & typeName)
@@ -57,7 +57,7 @@ bool isDrumKitDevice(const QString & typeName)
 
 bool isPunchyKickDevice(const QString & typeName)
 {
-    return typeName == Constants::kick909DeviceName() || typeName == Constants::kickSynthDeviceName() || typeName == Constants::drumSynth909DeviceName() || typeName == Constants::drumSynthDeviceName() || typeName == Constants::drumSynthV2DeviceName() || typeName == Constants::fmDrumsDeviceName();
+    return typeName == Constants::kick909DeviceName() || typeName == Constants::kickSynthDeviceName() || typeName == Constants::kickSynthFmDeviceName() || typeName == Constants::drumSynth909DeviceName() || typeName == Constants::drumSynthDeviceName() || typeName == Constants::drumSynthV2DeviceName() || typeName == Constants::fmDrumsDeviceName();
 }
 
 bool isBrightOrFmDevice(const QString & typeName)

@@ -100,7 +100,8 @@ bool isKickDeviceType(const QString & typeName)
     return typeName == Constants::kick808DeviceName()
       || typeName == Constants::kick909DeviceName()
       || typeName == Constants::kickSynthDeviceName()
-      || typeName == Constants::kickSynthEdmDeviceName();
+      || typeName == Constants::kickSynthEdmDeviceName()
+      || typeName == Constants::kickSynthFmDeviceName();
 }
 
 bool isBassDeviceType(const QString & typeName)
