@@ -67,6 +67,7 @@ Noteahead is written in Qt/QML/C++20 on top of RtMidi back-end + RtAudio. It bui
   <tr>
     <td><img src="/screenshots/14.0.0/MagicMaster.png" width="100%"></td>
     <td><img src="/screenshots/14.0.0/Synth5.png" width="100%"></td>
+    <td><img src="/screenshots/14.0.0/WavetableSynth.png" width="100%"></td>
   </tr>
 </table>
 
