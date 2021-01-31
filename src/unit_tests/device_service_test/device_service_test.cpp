@@ -526,13 +526,13 @@ void DeviceServiceTest::test_addDevice_newDeviceDefaults_shouldSetChannelStrip()
     QCOMPARE(service.device(0)->sendTap(), Device::SendTap::PreFader);
 }
 
-void DeviceServiceTest::test_addDevice_noDefaultsSet_shouldKeepPreInsertsAndPostFader()
+void DeviceServiceTest::test_addDevice_noDefaultsSet_shouldUsePostInsertsAndPostFader()
 {
     DeviceService service { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
 
     service.addDevice(0, DeviceFactory::createDevice(SynthDevice::typeIdString(), "TestSynth"));
 
-    QCOMPARE(service.device(0)->faderPosition(), Device::FaderPosition::PreInserts);
+    QCOMPARE(service.device(0)->faderPosition(), Device::FaderPosition::PostInserts);
     QCOMPARE(service.device(0)->sendTap(), Device::SendTap::PostFader);
 }
 

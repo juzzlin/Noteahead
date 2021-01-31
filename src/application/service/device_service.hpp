@@ -60,10 +60,12 @@ public:
     using DeviceS = std::shared_ptr<Device>;
     void setDevice(size_t slotIndex, DeviceS device);
 
-    //! The channel strip a device added to an empty slot starts with. Set from the settings.
+    //! The channel strip a device added to an empty slot starts with. Set from the settings; these
+    //! are the settings' own defaults: the console order, inserts before the fader and the sends
+    //! after it.
     struct NewDeviceDefaults
     {
-        Device::FaderPosition faderPosition = Device::FaderPosition::PreInserts;
+        Device::FaderPosition faderPosition = Device::FaderPosition::PostInserts;
         Device::SendTap sendTap = Device::SendTap::PostFader;
     };
 

@@ -17,6 +17,7 @@
 
 #include "../../application/service/settings_service.hpp"
 #include "../../common/constants.hpp"
+#include "../../domain/devices/device.hpp"
 #include "../../infra/settings.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
@@ -238,13 +239,13 @@ void SettingsServiceTest::test_mixerOutputMeterView_unset_shouldDefaultToLevel()
     QCOMPARE(settingsService.mixerOutputMeterView(), Constants::defaultMixerOutputMeterView());
 }
 
-void SettingsServiceTest::test_newDeviceChannelStrip_unset_shouldDefaultToPreInsertsAndPostFader()
+void SettingsServiceTest::test_newDeviceChannelStrip_unset_shouldDefaultToPostInsertsAndPostFader()
 {
-    // What a device has always started with, so nothing changes until the user picks otherwise
+    // The console order: Gain, inserts, fader, and the sends after the fader
     SettingsService settingsService;
 
-    QCOMPARE(settingsService.newDeviceFaderPosition(), 0);
-    QCOMPARE(settingsService.newDeviceSendTap(), 0);
+    QCOMPARE(settingsService.newDeviceFaderPosition(), static_cast<int>(Device::FaderPosition::PostInserts));
+    QCOMPARE(settingsService.newDeviceSendTap(), static_cast<int>(Device::SendTap::PostFader));
 }
 
 void SettingsServiceTest::test_setters_shouldPersistAcrossInstances()

@@ -18,6 +18,7 @@
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../infra/midi/midi_output_queue.hpp"
 #include "../../infra/settings.hpp"
+#include "device_service.hpp"
 
 #include <QGuiApplication>
 #include <QScreen>
@@ -71,8 +72,8 @@ SettingsService::SettingsService()
   , m_playbackOversampleFactor { Settings::playbackOversampleFactor() }
   , m_gainStagingTargetDb { Settings::gainStagingTargetDb(Constants::defaultGainStagingTargetDb()) }
   , m_gainStagingSpeedPercent { Settings::gainStagingSpeedPercent(Constants::defaultGainStagingSpeedPercent()) }
-  , m_newDeviceFaderPosition { std::clamp(Settings::newDeviceFaderPosition(0), 0, 1) }
-  , m_newDeviceSendTap { std::clamp(Settings::newDeviceSendTap(0), 0, 1) }
+  , m_newDeviceFaderPosition { std::clamp(Settings::newDeviceFaderPosition(static_cast<int>(DeviceService::NewDeviceDefaults {}.faderPosition)), 0, 1) }
+  , m_newDeviceSendTap { std::clamp(Settings::newDeviceSendTap(static_cast<int>(DeviceService::NewDeviceDefaults {}.sendTap)), 0, 1) }
   , m_idleTimeoutMinutes { std::clamp(Settings::idleTimeoutMinutes(Constants::defaultIdleTimeoutMinutes()), Constants::minIdleTimeoutMinutes(), Constants::maxIdleTimeoutMinutes()) }
   , m_mixerOutputMeterView { Settings::mixerOutputMeterView(Constants::defaultMixerOutputMeterView()) }
   , m_automationDisplayMode { Settings::automationDisplayMode(Constants::defaultAutomationDisplayMode()) }

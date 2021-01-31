@@ -53,7 +53,7 @@ private slots:
     //! stored one.
     void test_mixerOutputMeterView_unset_shouldDefaultToLevel();
 
-    void test_newDeviceChannelStrip_unset_shouldDefaultToPreInsertsAndPostFader();
+    void test_newDeviceChannelStrip_unset_shouldDefaultToPostInsertsAndPostFader();
     void test_setters_shouldPersistAcrossInstances();
 };
 

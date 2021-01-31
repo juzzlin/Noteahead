@@ -177,6 +177,8 @@ Other:
 
 * Synth D: Cutoff and LFO Rate read out in Hz, and its own knobs have tooltips
 
+* Settings: new devices place the fader after the insert effects by default
+
 13.0.0
 ======
 

@@ -44,7 +44,7 @@ private slots:
     void test_deviceUuid_newDevices_shouldBeUnique();
     void test_replaceDevice_emptySlot_shouldUseNewDeviceDefaults();
     void test_addDevice_newDeviceDefaults_shouldSetChannelStrip();
-    void test_addDevice_noDefaultsSet_shouldKeepPreInsertsAndPostFader();
+    void test_addDevice_noDefaultsSet_shouldUsePostInsertsAndPostFader();
     void test_deserializeFromXml_projectWithoutChannelStrip_shouldIgnoreNewDeviceDefaults();
     void test_deserializeFromXml_savedChannelStrip_shouldWinOverNewDeviceDefaults();
     void test_replaceDevice_subMixerMember_shouldKeepMembership();
