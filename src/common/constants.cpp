@@ -2972,6 +2972,16 @@ QString xmlKeyOsc2Level()
     return "osc2Level";
 }
 
+QString xmlKeyOsc2Sync()
+{
+    return "osc2Sync";
+}
+
+QString xmlKeyOsc2Ring()
+{
+    return "osc2Ring";
+}
+
 QString xmlKeyOsc3Pos()
 {
     return "osc3Pos";
@@ -2990,6 +3000,16 @@ QString xmlKeyOsc3Pitch()
 QString xmlKeyOsc3Level()
 {
     return "osc3Level";
+}
+
+QString xmlKeyOsc3Sync()
+{
+    return "osc3Sync";
+}
+
+QString xmlKeyOsc3Ring()
+{
+    return "osc3Ring";
 }
 
 QString xmlKeyNoiseLevel()

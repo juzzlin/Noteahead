@@ -19993,6 +19993,57 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
         <source>Level</source>
         <translation>Nivel</translation>
     </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sinc.</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 1: Oscillator 2 restarts its cycle every time Oscillator 1 starts a new one</source>
+        <translation>Hard sync con el Oscilador 1: el Oscilador 2 reinicia su ciclo cada vez que el Oscilador 1 empieza uno nuevo</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 1: Oscillator 2 sounds as its product with Oscillator 1, at Oscillator 2&apos;s level</source>
+        <translation>Modulación en anillo con el Oscilador 1: el Oscilador 2 suena como su producto con el Oscilador 1, al nivel del Oscilador 2</translation>
+    </message>
+</context>
+<context>
+    <name>WavetableSynthDialog_Osc3</name>
+    <message>
+        <source>Oscillator 3</source>
+        <translation>Oscilador 3</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Posición</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Nivel</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sinc.</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 2: Oscillator 3 restarts its cycle every time Oscillator 2 starts a new one</source>
+        <translation>Hard sync con el Oscilador 2: el Oscilador 3 reinicia su ciclo cada vez que el Oscilador 2 empieza uno nuevo</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 2: Oscillator 3 sounds as its product with Oscillator 2, at Oscillator 3&apos;s level</source>
+        <translation>Modulación en anillo con el Oscilador 2: el Oscilador 3 suena como su producto con el Oscilador 2, al nivel del Oscilador 3</translation>
+    </message>
 </context>
 <context>
     <name>WavetableSynthDialog_Presets</name>

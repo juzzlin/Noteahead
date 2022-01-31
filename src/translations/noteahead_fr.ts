@@ -19993,6 +19993,57 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
         <source>Level</source>
         <translation>Niveau</translation>
     </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 1: Oscillator 2 restarts its cycle every time Oscillator 1 starts a new one</source>
+        <translation>Hard sync sur l&apos;Oscillateur 1 : l&apos;Oscillateur 2 recommence son cycle chaque fois que l&apos;Oscillateur 1 en commence un nouveau</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 1: Oscillator 2 sounds as its product with Oscillator 1, at Oscillator 2&apos;s level</source>
+        <translation>Modulation en anneau avec l&apos;Oscillateur 1 : l&apos;Oscillateur 2 sonne comme son produit avec l&apos;Oscillateur 1, au niveau de l&apos;Oscillateur 2</translation>
+    </message>
+</context>
+<context>
+    <name>WavetableSynthDialog_Osc3</name>
+    <message>
+        <source>Oscillator 3</source>
+        <translation>Oscillateur 3</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Hauteur</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Niveau</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 2: Oscillator 3 restarts its cycle every time Oscillator 2 starts a new one</source>
+        <translation>Hard sync sur l&apos;Oscillateur 2 : l&apos;Oscillateur 3 recommence son cycle chaque fois que l&apos;Oscillateur 2 en commence un nouveau</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 2: Oscillator 3 sounds as its product with Oscillator 2, at Oscillator 3&apos;s level</source>
+        <translation>Modulation en anneau avec l&apos;Oscillateur 2 : l&apos;Oscillateur 3 sonne comme son produit avec l&apos;Oscillateur 2, au niveau de l&apos;Oscillateur 3</translation>
+    </message>
 </context>
 <context>
     <name>WavetableSynthDialog_Presets</name>

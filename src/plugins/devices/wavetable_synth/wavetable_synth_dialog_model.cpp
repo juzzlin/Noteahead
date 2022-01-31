@@ -150,6 +150,30 @@ void WavetableSynthDialogModel::setOsc2Level(int lvl)
     }
 }
 
+bool WavetableSynthDialogModel::osc2Sync() const
+{
+    return m_synth ? m_synth->osc2Sync() : false;
+}
+
+void WavetableSynthDialogModel::setOsc2Sync(bool sync)
+{
+    if (m_synth) {
+        m_synth->setOsc2Sync(sync);
+    }
+}
+
+bool WavetableSynthDialogModel::osc2Ring() const
+{
+    return m_synth ? m_synth->osc2Ring() : false;
+}
+
+void WavetableSynthDialogModel::setOsc2Ring(bool ring)
+{
+    if (m_synth) {
+        m_synth->setOsc2Ring(ring);
+    }
+}
+
 // Accessors (Osc 3)
 int WavetableSynthDialogModel::osc3Pos() const
 {
@@ -196,6 +220,30 @@ void WavetableSynthDialogModel::setOsc3Level(int lvl)
 {
     if (m_synth) {
         m_synth->setOsc3Level(static_cast<float>(lvl) / Constants::uiInternalScaling());
+    }
+}
+
+bool WavetableSynthDialogModel::osc3Sync() const
+{
+    return m_synth ? m_synth->osc3Sync() : false;
+}
+
+void WavetableSynthDialogModel::setOsc3Sync(bool sync)
+{
+    if (m_synth) {
+        m_synth->setOsc3Sync(sync);
+    }
+}
+
+bool WavetableSynthDialogModel::osc3Ring() const
+{
+    return m_synth ? m_synth->osc3Ring() : false;
+}
+
+void WavetableSynthDialogModel::setOsc3Ring(bool ring)
+{
+    if (m_synth) {
+        m_synth->setOsc3Ring(ring);
     }
 }
 
@@ -848,10 +896,14 @@ void WavetableSynthDialogModel::requestSettings()
     emit osc2OctaveChanged();
     emit osc2PitchChanged();
     emit osc2LevelChanged();
+    emit osc2SyncChanged();
+    emit osc2RingChanged();
     emit osc3PosChanged();
     emit osc3OctaveChanged();
     emit osc3PitchChanged();
     emit osc3LevelChanged();
+    emit osc3SyncChanged();
+    emit osc3RingChanged();
     emit noiseLevelChanged();
     emit lpfCutoffChanged();
     emit lpfResonanceChanged();

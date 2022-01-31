@@ -2168,13 +2168,299 @@ void WavetableSynthTest::test_osc3_lfoTargets_shouldModulateOsc3PosAndPitch()
     };
 
     QVERIFY(largestDifference(renderLfo(false, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.5f),
-                              renderLfo(false, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.9f)) > 0.05);
+                              renderLfo(false, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.9f))
+            > 0.05);
     QVERIFY(largestDifference(renderLfo(true, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.5f),
-                              renderLfo(true, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.9f)) > 0.05);
+                              renderLfo(true, WavetableSynthDevice::LfoTarget::Osc3Pos, 0.9f))
+            > 0.05);
     QVERIFY(largestDifference(renderLfo(false, WavetableSynthDevice::LfoTarget::Pitch, 0.5f),
-                              renderLfo(false, WavetableSynthDevice::LfoTarget::Pitch, 0.9f)) > 0.05);
+                              renderLfo(false, WavetableSynthDevice::LfoTarget::Pitch, 0.9f))
+            > 0.05);
     QVERIFY(largestDifference(renderLfo(true, WavetableSynthDevice::LfoTarget::Pitch, 0.5f),
-                              renderLfo(true, WavetableSynthDevice::LfoTarget::Pitch, 0.9f)) > 0.05);
+                              renderLfo(true, WavetableSynthDevice::LfoTarget::Pitch, 0.9f))
+            > 0.05);
+}
+
+void WavetableSynthTest::test_oscSyncRing_defaultAndReset_shouldBeOff()
+{
+    WavetableSynthDevice synth { "SyncRing" };
+    QVERIFY(!synth.osc2Sync());
+    QVERIFY(!synth.osc2Ring());
+    QVERIFY(!synth.osc3Sync());
+    QVERIFY(!synth.osc3Ring());
+
+    synth.setOsc2Sync(true);
+    synth.setOsc2Ring(true);
+    synth.setOsc3Sync(true);
+    synth.setOsc3Ring(true);
+    QVERIFY(synth.osc2Sync());
+    QVERIFY(synth.osc2Ring());
+    QVERIFY(synth.osc3Sync());
+    QVERIFY(synth.osc3Ring());
+
+    synth.reset();
+    QVERIFY(!synth.osc2Sync());
+    QVERIFY(!synth.osc2Ring());
+    QVERIFY(!synth.osc3Sync());
+    QVERIFY(!synth.osc3Ring());
+}
+
+void WavetableSynthTest::test_oscSyncRing_serialization_shouldRoundTrip()
+{
+    WavetableSynthDevice out { "SyncRing" };
+    out.setOsc2Sync(true);
+    out.setOsc2Ring(true);
+    out.setOsc3Sync(true);
+    out.setOsc3Ring(true);
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        out.serializeToXml(writer);
+    }
+
+    NahdXmlReader reader { xml };
+    while (reader.readNextStartElement() && reader.name() != Constants::NahdXml::xmlKeyDevice()) {
+    }
+    WavetableSynthDevice in { "SyncRing" };
+    in.deserializeFromXml(reader);
+
+    QVERIFY(in.osc2Sync());
+    QVERIFY(in.osc2Ring());
+    QVERIFY(in.osc3Sync());
+    QVERIFY(in.osc3Ring());
+}
+
+void WavetableSynthTest::test_oscSyncRing_projectWithoutThem_shouldLoadOff()
+{
+    WavetableSynthDevice out { "SyncRing" };
+    out.setOsc2Sync(true);
+    out.setOsc2Ring(true);
+    out.setOsc3Sync(true);
+    out.setOsc3Ring(true);
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        out.serializeToXml(writer);
+    }
+    xml.remove(QRegularExpression { "<Parameter name=\"osc[23](Sync|Ring)\"[^>]*/>" });
+    QVERIFY(!xml.contains("osc2Sync"));
+    QVERIFY(!xml.contains("osc2Ring"));
+    QVERIFY(!xml.contains("osc3Sync"));
+    QVERIFY(!xml.contains("osc3Ring"));
+
+    NahdXmlReader reader { xml };
+    while (reader.readNextStartElement() && reader.name() != Constants::NahdXml::xmlKeyDevice()) {
+    }
+    WavetableSynthDevice loaded { "SyncRing" };
+    loaded.deserializeFromXml(reader);
+
+    QVERIFY(!loaded.osc2Sync());
+    QVERIFY(!loaded.osc2Ring());
+    QVERIFY(!loaded.osc3Sync());
+    QVERIFY(!loaded.osc3Ring());
+}
+
+void WavetableSynthTest::test_osc2Sync_audio_shouldSyncToOsc1EvenWhenOsc1Muted()
+{
+    const auto renderOsc2 = [](bool sync) {
+        WavetableSynthDevice synth { "Sync2" };
+        synth.setOsc1Level(0.0f);
+        synth.setOsc2Level(0.8f);
+        synth.setOsc2Pos(0.66f);
+        synth.setOsc2Pitch(0.8f);
+        synth.setOsc2Sync(sync);
+        synth.setAmpAttack(0.0f);
+        synth.setPhaseRandomness(0.0f);
+        synth.setLpfCutoff(1.0f);
+        synth.processMidiNoteOn(60, 100);
+
+        const uint32_t frames = 2048;
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext context { std::span(buffer.data(), buffer.size()), frames, 48000 };
+        synth.processAudio(context);
+        return buffer;
+    };
+
+    const auto freeRun = renderOsc2(false);
+    const auto synced = renderOsc2(true);
+    QVERIFY(largestDifference(freeRun, synced) > 0.05);
+
+    // Chained sync: Osc 3 synced to Osc 2 while Osc 1 and Osc 2 are both muted.
+    const auto renderOsc3 = [](bool sync3) {
+        WavetableSynthDevice synth { "Sync3" };
+        synth.setOsc1Level(0.0f);
+        synth.setOsc2Level(0.0f);
+        synth.setOsc3Level(0.8f);
+        synth.setOsc3Pos(0.66f);
+        synth.setOsc3Pitch(0.85f);
+        synth.setOsc2Pitch(0.65f);
+        synth.setOsc2Sync(true);
+        synth.setOsc3Sync(sync3);
+        synth.setAmpAttack(0.0f);
+        synth.setPhaseRandomness(0.0f);
+        synth.setLpfCutoff(1.0f);
+        synth.processMidiNoteOn(60, 100);
+
+        const uint32_t frames = 2048;
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext context { std::span(buffer.data(), buffer.size()), frames, 48000 };
+        synth.processAudio(context);
+        return buffer;
+    };
+
+    QVERIFY(largestDifference(renderOsc3(false), renderOsc3(true)) > 0.05);
+}
+
+void WavetableSynthTest::test_osc2Ring_audio_shouldMultiplyOsc2ByRawOsc1()
+{
+    const auto render = [](float osc1Level, float osc2Level, bool ring2) {
+        WavetableSynthDevice synth { "Ring2" };
+        synth.setOsc1Pos(0.0f);
+        synth.setOsc2Pos(0.0f);
+        synth.setOsc1Level(osc1Level);
+        synth.setOsc2Level(osc2Level);
+        synth.setOsc2Octave(1);
+        synth.setOsc2Ring(ring2);
+        synth.setAmpAttack(0.0f);
+        synth.setPhaseRandomness(0.0f);
+        synth.setLpfCutoff(1.0f);
+        synth.processMidiNoteOn(60, 100);
+
+        const uint32_t frames = 2048;
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext context { std::span(buffer.data(), buffer.size()), frames, 48000 };
+        synth.processAudio(context);
+        return buffer;
+    };
+
+    const auto plainOsc2 = render(0.0f, 0.8f, false);
+    const auto ringedMutedOsc1 = render(0.0f, 0.8f, true);
+    double peak = 0.0;
+    for (const double sample : ringedMutedOsc1) {
+        peak = std::max(peak, std::abs(sample));
+    }
+    QVERIFY(peak > 0.05);
+    QVERIFY(largestDifference(plainOsc2, ringedMutedOsc1) > 0.05);
+
+    // Raising Osc 1's Level adds plain Osc 1 to the mix without changing the ring product itself.
+    const auto onlyOsc1 = render(0.5f, 0.0f, false);
+    const auto bothWithRing = render(0.5f, 0.8f, true);
+    std::vector<double> isolatedRing(bothWithRing.size());
+    for (size_t i = 0; i < bothWithRing.size(); i++) {
+        isolatedRing.at(i) = bothWithRing.at(i) - onlyOsc1.at(i);
+    }
+    QVERIFY(largestDifference(isolatedRing, ringedMutedOsc1) < 1.0e-5);
+
+    // Osc 3 Ring with Osc 2 muted also multiplies by raw Osc 2.
+    const auto renderOsc3Ring = [](bool ring3) {
+        WavetableSynthDevice synth { "Ring3" };
+        synth.setOsc1Level(0.0f);
+        synth.setOsc2Level(0.0f);
+        synth.setOsc2Pos(0.0f);
+        synth.setOsc3Pos(0.0f);
+        synth.setOsc3Octave(1);
+        synth.setOsc3Level(0.8f);
+        synth.setOsc3Ring(ring3);
+        synth.setAmpAttack(0.0f);
+        synth.setPhaseRandomness(0.0f);
+        synth.setLpfCutoff(1.0f);
+        synth.processMidiNoteOn(60, 100);
+
+        const uint32_t frames = 2048;
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext context { std::span(buffer.data(), buffer.size()), frames, 48000 };
+        synth.processAudio(context);
+        return buffer;
+    };
+    QVERIFY(largestDifference(renderOsc3Ring(false), renderOsc3Ring(true)) > 0.05);
+}
+
+void WavetableSynthTest::test_oscillatorPreview_sync_shouldRepeatAtTheMasterCycle()
+{
+    const auto halvesDifference = [](const std::vector<float> & preview) {
+        const size_t half = preview.size() / 2;
+        double largest = 0.0;
+        for (size_t i = 2; i + 2 < half; i++) {
+            largest = std::max(largest, static_cast<double>(std::abs(preview.at(i) - preview.at(i + half))));
+        }
+        return largest;
+    };
+
+    const auto previewOsc2 = [](bool sync) {
+        WavetableSynthDevice synth { "PreviewSync" };
+        synth.setOsc2Pos(0.66f);
+        synth.setOsc2Pitch(0.8f);
+        synth.setOsc2Sync(sync);
+        return synth.oscillatorPreview(1, 401);
+    };
+    const auto synced2 = previewOsc2(true);
+    const auto free2 = previewOsc2(false);
+    // 401 points span 400 intervals, so index + 200 lands on the exact half-window (one Osc 1 cycle).
+    QVERIFY2(halvesDifference(synced2) < 0.05, qPrintable(QString::number(halvesDifference(synced2))));
+    double largest = 0.0;
+    for (size_t i = 0; i < synced2.size(); i++) {
+        largest = std::max(largest, static_cast<double>(std::abs(synced2.at(i) - free2.at(i))));
+    }
+    QVERIFY2(largest > 0.5, qPrintable(QString::number(largest)));
+
+    // Chained sync on Osc 3 repeats at Osc 1's cycle when Osc 2 is synced to Osc 1.
+    WavetableSynthDevice synth3 { "PreviewSync3" };
+    synth3.setOsc2Pitch(0.65f);
+    synth3.setOsc3Pos(0.66f);
+    synth3.setOsc3Pitch(0.85f);
+    synth3.setOsc2Sync(true);
+    synth3.setOsc3Sync(true);
+    const auto synced3 = synth3.oscillatorPreview(2, 401);
+    QVERIFY2(halvesDifference(synced3) < 0.05, qPrintable(QString::number(halvesDifference(synced3))));
+}
+
+void WavetableSynthTest::test_oscillatorPreview_ring_shouldBeTheProductOfTheOscillators()
+{
+    const auto makeSynth = [](bool ring, float osc1Level = 1.0f) {
+        auto synth = std::make_unique<WavetableSynthDevice>("PreviewRing");
+        synth->setOsc1Pos(0.0f);
+        synth->setOsc2Pos(0.0f);
+        synth->setOsc1Level(osc1Level);
+        synth->setOsc2Octave(1);
+        synth->setOsc2Sync(true);
+        synth->setOsc2Ring(ring);
+        return synth;
+    };
+
+    const auto osc1 = makeSynth(false)->oscillatorPreview(0, 400);
+    const auto osc2 = makeSynth(false)->oscillatorPreview(1, 400);
+    const auto ringed = makeSynth(true)->oscillatorPreview(1, 400);
+
+    double largest = 0.0;
+    for (size_t i = 0; i < ringed.size(); i++) {
+        largest = std::max(largest, static_cast<double>(std::abs(ringed.at(i) - osc1.at(i) * osc2.at(i))));
+    }
+    QVERIFY2(largest < 0.02, qPrintable(QString::number(largest)));
+
+    // Muting Osc 1 must not silence Osc 2's ring preview.
+    QCOMPARE(makeSynth(true, 0.0f)->oscillatorPreview(1, 400), ringed);
+
+    // Osc 3 Ring with Osc 2 produces Osc 3 * Osc 2 even when Osc 2 is muted.
+    const auto makeSynth3 = [](bool ring3) {
+        auto synth = std::make_unique<WavetableSynthDevice>("PreviewRing3");
+        synth->setOsc2Pos(0.0f);
+        synth->setOsc3Pos(0.0f);
+        synth->setOsc2Level(0.0f);
+        synth->setOsc3Octave(1);
+        synth->setOsc3Sync(true);
+        synth->setOsc3Ring(ring3);
+        return synth;
+    };
+    const auto p2 = makeSynth3(false)->oscillatorPreview(1, 400);
+    const auto p3 = makeSynth3(false)->oscillatorPreview(2, 400);
+    const auto ringed3 = makeSynth3(true)->oscillatorPreview(2, 400);
+    double largest3 = 0.0;
+    for (size_t i = 0; i < ringed3.size(); i++) {
+        largest3 = std::max(largest3, static_cast<double>(std::abs(ringed3.at(i) - p2.at(i) * p3.at(i))));
+    }
+    QVERIFY2(largest3 < 0.02, qPrintable(QString::number(largest3)));
 }
 
 } // namespace noteahead

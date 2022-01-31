@@ -936,11 +936,15 @@ QString xmlKeyOsc2Pos();
 QString xmlKeyOsc2Octave();
 QString xmlKeyOsc2Pitch();
 QString xmlKeyOsc2Level();
+QString xmlKeyOsc2Sync();
+QString xmlKeyOsc2Ring();
 
 QString xmlKeyOsc3Pos();
 QString xmlKeyOsc3Octave();
 QString xmlKeyOsc3Pitch();
 QString xmlKeyOsc3Level();
+QString xmlKeyOsc3Sync();
+QString xmlKeyOsc3Ring();
 
 QString xmlKeyNoiseLevel();
 QString xmlKeyNoiseEnabled();

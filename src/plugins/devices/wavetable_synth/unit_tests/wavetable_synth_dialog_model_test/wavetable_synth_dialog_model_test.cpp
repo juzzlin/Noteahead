@@ -418,6 +418,54 @@ void WavetableSynthDialogModelTest::test_osc3_properties_shouldUpdateDeviceAndNo
     QVERIFY(controller.oscillatorPreview(2, 64) != before);
 }
 
+void WavetableSynthDialogModelTest::test_oscSyncRing_properties_shouldUpdateDeviceAndNotifyPreview()
+{
+    const auto synth = std::make_shared<WavetableSynthDevice>("Test Synth");
+    WavetableSynthDialogModel controller { synth };
+
+    QVERIFY(!controller.osc2Sync());
+    QVERIFY(!controller.osc2Ring());
+    QVERIFY(!controller.osc3Sync());
+    QVERIFY(!controller.osc3Ring());
+
+    QSignalSpy sync2Spy { &controller, &WavetableSynthDialogModel::osc2SyncChanged };
+    QSignalSpy ring2Spy { &controller, &WavetableSynthDialogModel::osc2RingChanged };
+    QSignalSpy sync3Spy { &controller, &WavetableSynthDialogModel::osc3SyncChanged };
+    QSignalSpy ring3Spy { &controller, &WavetableSynthDialogModel::osc3RingChanged };
+    QSignalSpy previewSpy { &controller, &WavetableSynthDialogModel::oscillatorPreviewChanged };
+
+    controller.setOsc2Pitch(750);
+    const auto before2 = controller.oscillatorPreview(1, 64);
+    controller.setOsc2Sync(true);
+    QVERIFY(controller.osc2Sync());
+    QVERIFY(synth->osc2Sync());
+    QVERIFY(sync2Spy.count() >= 1);
+    QVERIFY(previewSpy.count() >= 1);
+    QVERIFY(controller.oscillatorPreview(1, 64) != before2);
+
+    const auto beforeRing2 = controller.oscillatorPreview(1, 64);
+    controller.setOsc2Ring(true);
+    QVERIFY(controller.osc2Ring());
+    QVERIFY(synth->osc2Ring());
+    QVERIFY(ring2Spy.count() >= 1);
+    QVERIFY(controller.oscillatorPreview(1, 64) != beforeRing2);
+
+    controller.setOsc3Pitch(800);
+    const auto before3 = controller.oscillatorPreview(2, 64);
+    controller.setOsc3Sync(true);
+    QVERIFY(controller.osc3Sync());
+    QVERIFY(synth->osc3Sync());
+    QVERIFY(sync3Spy.count() >= 1);
+    QVERIFY(controller.oscillatorPreview(2, 64) != before3);
+
+    const auto beforeRing3 = controller.oscillatorPreview(2, 64);
+    controller.setOsc3Ring(true);
+    QVERIFY(controller.osc3Ring());
+    QVERIFY(synth->osc3Ring());
+    QVERIFY(ring3Spy.count() >= 1);
+    QVERIFY(controller.oscillatorPreview(2, 64) != beforeRing3);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(wavetable_synth_dialog_model_test, noteahead::WavetableSynthDialogModelTest)

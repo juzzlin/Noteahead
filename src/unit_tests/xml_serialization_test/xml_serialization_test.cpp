@@ -1767,6 +1767,35 @@ void XmlSerializationTest::test_toXmlFromXml_synthDevice_vco2Ring_shouldRoundTri
     QVERIFY(synthIn->vco2Ring());
 }
 
+void XmlSerializationTest::test_toXmlFromXml_wavetableSynth_syncAndRing_shouldRoundTrip()
+{
+    DeviceFactory::init();
+
+    DeviceService deviceServiceOut { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    const auto synthOut = std::make_shared<WavetableSynthDevice>("Noteahead Internal Device 1");
+    synthOut->setOsc2Sync(true);
+    synthOut->setOsc2Ring(true);
+    synthOut->setOsc3Sync(true);
+    synthOut->setOsc3Ring(true);
+    deviceServiceOut.setDevice(0, synthOut);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+    const auto xml = editorServiceOut.toXml();
+
+    DeviceService deviceServiceIn { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+    editorServiceIn.fromXml(xml);
+
+    const auto synthIn = std::dynamic_pointer_cast<WavetableSynthDevice>(deviceServiceIn.device(0));
+    QVERIFY(synthIn);
+    QVERIFY(synthIn->osc2Sync());
+    QVERIFY(synthIn->osc2Ring());
+    QVERIFY(synthIn->osc3Sync());
+    QVERIFY(synthIn->osc3Ring());
+}
+
 void XmlSerializationTest::test_toXmlFromXml_synthDevice_vpm_shouldRoundTrip()
 {
     DeviceFactory::init();

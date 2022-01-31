@@ -1,5 +1,7 @@
 noteahead_add_device(
     DOMAIN_SOURCES
+        wavetable_oscillator_stage.cpp
+        wavetable_oscillator_stage.hpp
         wavetable_synth_device.cpp
         wavetable_synth_device.hpp
         wavetable_synth_presets.cpp

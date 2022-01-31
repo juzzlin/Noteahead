@@ -352,6 +352,27 @@ const std::vector<SynthPreset> & WavetableSynthPresets::presets()
                               { key(C::xmlKeyModIntensity()), depth(0.9) },
                             } },
 
+        // Sine carrier ring-modulated by a non-octave morphing oscillator for metallic bell overtones.
+        { "Ring Bell", {
+                         { key(C::xmlKeyWavetableIndex()), ClassicMorph },
+                         { key(C::xmlKeyOsc1Level()), 0.0f },
+                         { key(C::xmlKeyOsc1Pos()), 0.0f },
+                         { key(C::xmlKeyOsc2Level()), 0.85f },
+                         { key(C::xmlKeyOsc2Ring()), 1.0f },
+                         { key(C::xmlKeyOsc2Octave()), 1.0f },
+                         { key(C::xmlKeyOsc2Pitch()), cents(550.0) },
+                         { key(C::xmlKeyOsc2Pos()), 0.15f },
+                         { key(C::xmlKeyLpfCutoff()), cutoff(12000.0) },
+                         { key(C::xmlKeyAmpAttack()), attack(0.001) },
+                         { key(C::xmlKeyAmpDecay()), time(2.2) },
+                         { key(C::xmlKeyAmpSustain()), 0.0f },
+                         { key(C::xmlKeyAmpRelease()), time(1.5) },
+                         { key(C::xmlKeyModTarget()), choice(Mod::Osc2Pos) },
+                         { key(C::xmlKeyModAttack()), attack(0.001) },
+                         { key(C::xmlKeyModDecay()), time(0.7) },
+                         { key(C::xmlKeyModIntensity()), depth(0.6) },
+                       } },
+
         // Two detuned mono leads reinforced by a sub oscillator an octave below.
         { "Sub Lead", {
                         { key(C::xmlKeyWavetableIndex()), ResonantSweep },
@@ -402,6 +423,32 @@ const std::vector<SynthPreset> & WavetableSynthPresets::presets()
                              { key(C::xmlKeyVoiceDepth()), 0.45f },
                              { key(C::xmlKeyPortamento()), portamento(0.06) },
                            } },
+
+        // Hard-synced mono lead with the envelope sweeping Osc 2's pitch and an LFO morphing its table.
+        { "Sync Lead", {
+                         { key(C::xmlKeyWavetableIndex()), ClassicMorph },
+                         { key(C::xmlKeyOsc1Level()), 0.15f },
+                         { key(C::xmlKeyOsc1Pos()), Saw },
+                         { key(C::xmlKeyOsc2Level()), 0.75f },
+                         { key(C::xmlKeyOsc2Sync()), 1.0f },
+                         { key(C::xmlKeyOsc2Pitch()), cents(500.0) },
+                         { key(C::xmlKeyOsc2Pos()), Saw },
+                         { key(C::xmlKeyLpfCutoff()), cutoff(9000.0) },
+                         { key(C::xmlKeyAmpAttack()), attack(0.004) },
+                         { key(C::xmlKeyAmpDecay()), time(0.4) },
+                         { key(C::xmlKeyAmpSustain()), 0.85f },
+                         { key(C::xmlKeyAmpRelease()), time(0.25) },
+                         { key(C::xmlKeyModTarget()), choice(Mod::Pitch2) },
+                         { key(C::xmlKeyModAttack()), attack(0.002) },
+                         { key(C::xmlKeyModDecay()), time(0.35) },
+                         { key(C::xmlKeyModIntensity()), depth(0.95) },
+                         { key(C::xmlKeyLfoWaveform()), SineWave },
+                         { key(C::xmlKeyLfoTarget()), choice(LfoDest::Osc2Pos) },
+                         { key(C::xmlKeyLfoRate()), lfoRate(0.6) },
+                         { key(C::xmlKeyLfoIntensity()), depth(0.25) },
+                         { key(C::xmlKeyVoiceMode()), choice(Mode::Mono) },
+                         { key(C::xmlKeyPortamento()), portamento(0.03) },
+                       } },
 
         // Three detuned saws across two octaves pushing into a punchy brass filter envelope.
         { "Triple Saw Brass", {

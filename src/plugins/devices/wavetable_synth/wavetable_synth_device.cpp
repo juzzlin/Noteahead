@@ -16,6 +16,7 @@
 #include "wavetable_synth_device.hpp"
 
 #include "../../../domain/devices/device_parameter_display.hpp"
+#include "wavetable_oscillator_stage.hpp"
 #include "wavetable_synth_presets.hpp"
 #include <QtGlobal>
 
@@ -161,11 +162,15 @@ WavetableSynthDevice::WavetableSynthDevice(std::string name)
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc2Octave().toStdString(), 0.0f, -2, 2, 0, 1, Parameter::Type::Discrete, { "wavetableSynthOsc2Octave" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc2Pitch().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous, { "wavetableSynthOsc2Pitch" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc2Level().toStdString(), 0.0f, 0, 10000, 0, 100, Parameter::Type::Continuous, { "wavetableSynthOsc2Level" } });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyOsc2Sync().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyOsc2Ring().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
 
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Pos().toStdString(), 1.0f, 0, 10000, 10000, 100, Parameter::Type::Continuous });
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Octave().toStdString(), 0.0f, -2, 2, 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Pitch().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous });
     addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Level().toStdString(), 0.0f, 0, 10000, 0, 100, Parameter::Type::Continuous });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Sync().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyOsc3Ring().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
 
     addParameter(Parameter { Constants::NahdXml::xmlKeyNoiseLevel().toStdString(), 0.0f, 0, 10000, 0, 100, Parameter::Type::Continuous, { "wavetableSynthNoiseLevel" } });
 
@@ -1025,32 +1030,26 @@ float WavetableSynthDevice::generateVoiceSample(Voice & voice, const ModulationV
         osc3Freq *= std::exp2(osc3PitchMod);
     }
 
-    voice.osc1.setFrequency(osc1Freq);
-    voice.osc1.setPosition(std::clamp(m_osc1Pos + mods.osc1PosMod, 0.0, 1.0));
-    float osc1Val = 0.0f;
-    if (m_osc1Level != 0.0f) {
-        osc1Val = static_cast<float>(voice.osc1.nextSample()) * m_osc1Level;
-    } else {
-        voice.osc1.advanceSilent();
-    }
+    WavetableOscillatorStage::Settings settings;
+    settings.levels = { m_osc1Level, m_osc2Level, m_osc3Level };
+    settings.positions = {
+        std::clamp(static_cast<double>(m_osc1Pos) + mods.osc1PosMod, 0.0, 1.0),
+        std::clamp(static_cast<double>(m_osc2Pos) + mods.osc2PosMod, 0.0, 1.0),
+        std::clamp(static_cast<double>(m_osc3Pos) + mods.osc3PosMod, 0.0, 1.0)
+    };
+    settings.syncs = { false, m_osc2Sync, m_osc3Sync };
+    settings.rings = { false, m_osc2Ring, m_osc3Ring };
 
-    voice.osc2.setFrequency(osc2Freq);
-    voice.osc2.setPosition(std::clamp(m_osc2Pos + mods.osc2PosMod, 0.0, 1.0));
-    float osc2Val = 0.0f;
-    if (m_osc2Level != 0.0f) {
-        osc2Val = static_cast<float>(voice.osc2.nextSample()) * m_osc2Level;
-    } else {
-        voice.osc2.advanceSilent();
-    }
+    const auto values = WavetableOscillatorStage::process(
+      { voice.osc1, voice.osc2, voice.osc3 },
+      { osc1Freq, osc2Freq, osc3Freq },
+      WavetableOscillatorStage::needsSample(settings),
+      settings,
+      oversampledRate);
 
-    voice.osc3.setFrequency(osc3Freq);
-    voice.osc3.setPosition(std::clamp(m_osc3Pos + mods.osc3PosMod, 0.0, 1.0));
-    float osc3Val = 0.0f;
-    if (m_osc3Level != 0.0f) {
-        osc3Val = static_cast<float>(voice.osc3.nextSample()) * m_osc3Level;
-    } else {
-        voice.osc3.advanceSilent();
-    }
+    const float osc1Val = static_cast<float>(values.at(0)) * m_osc1Level;
+    const float osc2Val = static_cast<float>(values.at(1)) * m_osc2Level;
+    const float osc3Val = static_cast<float>(values.at(2)) * m_osc3Level;
 
     const float noise = m_noiseDist(m_rng) * m_noiseLevel * m_noiseOversampleGain;
 
@@ -1108,11 +1107,23 @@ void WavetableSynthDevice::syncParameters()
     updateDiscreteParam(Constants::NahdXml::xmlKeyOsc2Octave(), m_osc2Octave);
     updateParam(Constants::NahdXml::xmlKeyOsc2Pitch(), m_osc2Pitch);
     updateParam(Constants::NahdXml::xmlKeyOsc2Level(), m_osc2Level);
+    if (const auto p = parameter(Constants::NahdXml::xmlKeyOsc2Sync().toStdString()); p) {
+        m_osc2Sync = p->get().value() > 0.5f;
+    }
+    if (const auto p = parameter(Constants::NahdXml::xmlKeyOsc2Ring().toStdString()); p) {
+        m_osc2Ring = p->get().value() > 0.5f;
+    }
 
     updateParam(Constants::NahdXml::xmlKeyOsc3Pos(), m_osc3Pos);
     updateDiscreteParam(Constants::NahdXml::xmlKeyOsc3Octave(), m_osc3Octave);
     updateParam(Constants::NahdXml::xmlKeyOsc3Pitch(), m_osc3Pitch);
     updateParam(Constants::NahdXml::xmlKeyOsc3Level(), m_osc3Level);
+    if (const auto p = parameter(Constants::NahdXml::xmlKeyOsc3Sync().toStdString()); p) {
+        m_osc3Sync = p->get().value() > 0.5f;
+    }
+    if (const auto p = parameter(Constants::NahdXml::xmlKeyOsc3Ring().toStdString()); p) {
+        m_osc3Ring = p->get().value() > 0.5f;
+    }
 
     updateParam(Constants::NahdXml::xmlKeyNoiseLevel(), m_noiseLevel);
 
@@ -1363,6 +1374,26 @@ void WavetableSynthDevice::setOsc2Level(float level)
     setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc2Level().toStdString(), level);
 }
 
+bool WavetableSynthDevice::osc2Sync() const
+{
+    return m_osc2Sync;
+}
+
+void WavetableSynthDevice::setOsc2Sync(bool sync)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc2Sync().toStdString(), sync ? 1.0f : 0.0f);
+}
+
+bool WavetableSynthDevice::osc2Ring() const
+{
+    return m_osc2Ring;
+}
+
+void WavetableSynthDevice::setOsc2Ring(bool ring)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc2Ring().toStdString(), ring ? 1.0f : 0.0f);
+}
+
 // Accessors (Osc 3)
 float WavetableSynthDevice::osc3Pos() const
 {
@@ -1402,6 +1433,26 @@ float WavetableSynthDevice::osc3Level() const
 void WavetableSynthDevice::setOsc3Level(float level)
 {
     setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc3Level().toStdString(), level);
+}
+
+bool WavetableSynthDevice::osc3Sync() const
+{
+    return m_osc3Sync;
+}
+
+void WavetableSynthDevice::setOsc3Sync(bool sync)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc3Sync().toStdString(), sync ? 1.0f : 0.0f);
+}
+
+bool WavetableSynthDevice::osc3Ring() const
+{
+    return m_osc3Ring;
+}
+
+void WavetableSynthDevice::setOsc3Ring(bool ring)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyOsc3Ring().toStdString(), ring ? 1.0f : 0.0f);
 }
 
 // Noise
@@ -1848,42 +1899,59 @@ int WavetableSynthDevice::wavetableIndex() const
 
 std::vector<float> WavetableSynthDevice::oscillatorPreview(size_t oscillator, size_t points) const
 {
-    if (oscillator > 2 || points < 2) {
+    if (oscillator >= WavetableOscillatorStage::OscillatorCount || points < 2) {
         return {};
     }
 
     // Everything the picture depends on, read up front: the audio thread may move the controls
     int wavetableIndex = 0;
-    double position = 0.0;
+    WavetableOscillatorStage::Settings settings;
+    WavetableOscillatorStage::Values pitchRatios {};
     {
         const std::lock_guard<std::recursive_mutex> lock { mutex() };
         wavetableIndex = std::clamp(m_wavetableIndex, 0, static_cast<int>(Wavetable::setNames().size()) - 1);
         // Where the knob shows it, so that the picture and the knob agree under automation
-        if (oscillator == 0) {
-            position = static_cast<double>(osc1Pos());
-        } else if (oscillator == 1) {
-            position = static_cast<double>(osc2Pos());
-        } else {
-            position = static_cast<double>(osc3Pos());
-        }
+        settings.positions = {
+            std::clamp(static_cast<double>(osc1Pos()), 0.0, 1.0),
+            std::clamp(static_cast<double>(osc2Pos()), 0.0, 1.0),
+            std::clamp(static_cast<double>(osc3Pos()), 0.0, 1.0)
+        };
+        pitchRatios = { m_osc1BasePitchRatio, m_osc2BasePitchRatio, m_osc3BasePitchRatio };
+        settings.syncs = { false, m_osc2Sync, m_osc3Sync };
+        settings.rings = { false, m_osc2Ring, m_osc3Ring };
     }
+
+    settings.levels.at(oscillator) = 1.0;
+    const auto needsSample = WavetableOscillatorStage::needsSample(settings);
 
     // Played at C3 at four times the rate, as the Synth's previews are: low enough that the table
     // keeps all its harmonics, and an edge is a few points rather than a smear across one
     constexpr double previewNote = 130.81;
     const double sampleRate = Constants::defaultSampleRate() * 4.0;
-    WavetableOscillator osc;
-    osc.setSampleRate(sampleRate);
-    osc.setWavetable(sharedWavetable(wavetableIndex));
-    osc.setFrequency(previewNote);
-    osc.snapPosition();
-    osc.setPosition(std::clamp(position, 0.0, 1.0));
-    osc.sync(0.0);
+    const auto wavetable = sharedWavetable(wavetableIndex);
+    std::array<WavetableOscillator, WavetableOscillatorStage::OscillatorCount> oscillators;
+    WavetableOscillatorStage::Values frequencies {};
+    for (size_t i = 0; i < oscillators.size(); i++) {
+        oscillators.at(i).setSampleRate(sampleRate);
+        oscillators.at(i).setWavetable(wavetable);
+        frequencies.at(i) = previewNote * pitchRatios.at(i);
+        oscillators.at(i).setFrequency(frequencies.at(i));
+        oscillators.at(i).snapPosition();
+        oscillators.at(i).setPosition(settings.positions.at(i));
+        oscillators.at(i).sync(0.0);
+    }
 
-    const auto cycleSamples = static_cast<size_t>(std::ceil(sampleRate / previewNote));
+    // The oscillator whose cycle the coupled wave repeats at: down the chain for as long as each link holds
+    size_t period = oscillator;
+    while (period > 0 && (settings.syncs.at(period) || settings.rings.at(period))) {
+        period--;
+    }
+
+    const WavetableOscillatorStage::Oscillators stage { oscillators.at(0), oscillators.at(1), oscillators.at(2) };
+    const auto cycleSamples = std::max<size_t>(1, static_cast<size_t>(std::ceil(sampleRate / std::max(1.0, frequencies.at(period)))));
     std::vector<double> window(2 * cycleSamples);
     for (auto && value : window) {
-        value = osc.nextSample();
+        value = WavetableOscillatorStage::process(stage, frequencies, needsSample, settings, sampleRate).at(oscillator);
     }
 
     std::vector<float> preview(points);

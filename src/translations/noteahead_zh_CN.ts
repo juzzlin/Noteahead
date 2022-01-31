@@ -19991,6 +19991,57 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <source>Level</source>
         <translation>电平</translation>
     </message>
+    <message>
+        <source>Sync</source>
+        <translation>同步</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 1: Oscillator 2 restarts its cycle every time Oscillator 1 starts a new one</source>
+        <translation>硬同步到振荡器 1：每当振荡器 1 开始新的周期时，振荡器 2 都会重新开始其周期</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>环形</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 1: Oscillator 2 sounds as its product with Oscillator 1, at Oscillator 2&apos;s level</source>
+        <translation>与振荡器 1 环形调制：振荡器 2 以其与振荡器 1 的乘积发声，电平由振荡器 2 决定</translation>
+    </message>
+</context>
+<context>
+    <name>WavetableSynthDialog_Osc3</name>
+    <message>
+        <source>Oscillator 3</source>
+        <translation>振荡器 3</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>音高</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>同步</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 2: Oscillator 3 restarts its cycle every time Oscillator 2 starts a new one</source>
+        <translation>硬同步到振荡器 2：每当振荡器 2 开始新的周期时，振荡器 3 都会重新开始其周期</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>环形</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 2: Oscillator 3 sounds as its product with Oscillator 2, at Oscillator 3&apos;s level</source>
+        <translation>与振荡器 2 环形调制：振荡器 3 以其与振荡器 2 的乘积发声，电平由振荡器 3 决定</translation>
+    </message>
 </context>
 <context>
     <name>WavetableSynthDialog_Presets</name>

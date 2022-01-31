@@ -44,12 +44,16 @@ class WavetableSynthDialogModel : public DeviceDialogModel
     Q_PROPERTY(int osc2Octave READ osc2Octave WRITE setOsc2Octave NOTIFY osc2OctaveChanged)
     Q_PROPERTY(int osc2Pitch READ osc2Pitch WRITE setOsc2Pitch NOTIFY osc2PitchChanged)
     Q_PROPERTY(int osc2Level READ osc2Level WRITE setOsc2Level NOTIFY osc2LevelChanged)
+    Q_PROPERTY(bool osc2Sync READ osc2Sync WRITE setOsc2Sync NOTIFY osc2SyncChanged)
+    Q_PROPERTY(bool osc2Ring READ osc2Ring WRITE setOsc2Ring NOTIFY osc2RingChanged)
 
     // Osc 3
     Q_PROPERTY(int osc3Pos READ osc3Pos WRITE setOsc3Pos NOTIFY osc3PosChanged)
     Q_PROPERTY(int osc3Octave READ osc3Octave WRITE setOsc3Octave NOTIFY osc3OctaveChanged)
     Q_PROPERTY(int osc3Pitch READ osc3Pitch WRITE setOsc3Pitch NOTIFY osc3PitchChanged)
     Q_PROPERTY(int osc3Level READ osc3Level WRITE setOsc3Level NOTIFY osc3LevelChanged)
+    Q_PROPERTY(bool osc3Sync READ osc3Sync WRITE setOsc3Sync NOTIFY osc3SyncChanged)
+    Q_PROPERTY(bool osc3Ring READ osc3Ring WRITE setOsc3Ring NOTIFY osc3RingChanged)
 
     // Noise
     Q_PROPERTY(int noiseLevel READ noiseLevel WRITE setNoiseLevel NOTIFY noiseLevelChanged)
@@ -149,6 +153,10 @@ public:
     void setOsc2Pitch(int p);
     int osc2Level() const;
     void setOsc2Level(int lvl);
+    bool osc2Sync() const;
+    void setOsc2Sync(bool sync);
+    bool osc2Ring() const;
+    void setOsc2Ring(bool ring);
 
     // Accessors (Osc 3)
     int osc3Pos() const;
@@ -159,6 +167,10 @@ public:
     void setOsc3Pitch(int p);
     int osc3Level() const;
     void setOsc3Level(int lvl);
+    bool osc3Sync() const;
+    void setOsc3Sync(bool sync);
+    bool osc3Ring() const;
+    void setOsc3Ring(bool ring);
 
     // Noise
     int noiseLevel() const;
@@ -295,10 +307,14 @@ signals:
     void osc2OctaveChanged();
     void osc2PitchChanged();
     void osc2LevelChanged();
+    void osc2SyncChanged();
+    void osc2RingChanged();
     void osc3PosChanged();
     void osc3OctaveChanged();
     void osc3PitchChanged();
     void osc3LevelChanged();
+    void osc3SyncChanged();
+    void osc3RingChanged();
     void noiseLevelChanged();
     void lpfCutoffChanged();
     void lpfResonanceChanged();

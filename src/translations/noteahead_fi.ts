@@ -19993,6 +19993,57 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <source>Level</source>
         <translation>Taso</translation>
     </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 1: Oscillator 2 restarts its cycle every time Oscillator 1 starts a new one</source>
+        <translation>Hard sync Oskillaattori 1:een: Oskillaattori 2 aloittaa jaksonsa alusta aina, kun Oskillaattori 1 aloittaa uuden</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 1: Oscillator 2 sounds as its product with Oscillator 1, at Oscillator 2&apos;s level</source>
+        <translation>Rengasmodulaatio Oskillaattori 1:n kanssa: Oskillaattori 2 soi tulona Oskillaattori 1:n kanssa, Oskillaattori 2:n tasolla</translation>
+    </message>
+</context>
+<context>
+    <name>WavetableSynthDialog_Osc3</name>
+    <message>
+        <source>Oscillator 3</source>
+        <translation>Oskillaattori 3</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Sijainti</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Sävelkorkeus</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Taso</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 2: Oscillator 3 restarts its cycle every time Oscillator 2 starts a new one</source>
+        <translation>Hard sync Oskillaattori 2:een: Oskillaattori 3 aloittaa jaksonsa alusta aina, kun Oskillaattori 2 aloittaa uuden</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 2: Oscillator 3 sounds as its product with Oscillator 2, at Oscillator 3&apos;s level</source>
+        <translation>Rengasmodulaatio Oskillaattori 2:n kanssa: Oskillaattori 3 soi tulona Oskillaattori 2:n kanssa, Oskillaattori 3:n tasolla</translation>
+    </message>
 </context>
 <context>
     <name>WavetableSynthDialog_Presets</name>

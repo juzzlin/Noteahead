@@ -173,6 +173,10 @@ public:
     void setOsc2Pitch(float pitch);
     float osc2Level() const;
     void setOsc2Level(float level);
+    bool osc2Sync() const;
+    void setOsc2Sync(bool sync);
+    bool osc2Ring() const;
+    void setOsc2Ring(bool ring);
 
     // Parameter accessors (Osc 3)
     float osc3Pos() const;
@@ -183,6 +187,10 @@ public:
     void setOsc3Pitch(float pitch);
     float osc3Level() const;
     void setOsc3Level(float level);
+    bool osc3Sync() const;
+    void setOsc3Sync(bool sync);
+    bool osc3Ring() const;
+    void setOsc3Ring(bool ring);
 
     // Noise
     float noiseLevel() const;
@@ -282,9 +290,10 @@ public:
     //! a set there would hold the audio thread off for as long as it takes.
     static void prepareWavetable(int index);
 
-    //! Two cycles of oscillator @p oscillator (0, 1, or 2) at its Position, as @p points values from -1
-    //! to 1, played by the very oscillator a voice uses. Modulation is left out: the picture is where
-    //! the knob is. Empty for an oscillator out of range or fewer than two points.
+    //! Two cycles of oscillator @p oscillator (0, 1, or 2) at its Position, including any Sync
+    //! or Ring coupling, as @p points values from -1 to 1, played by the very oscillator a voice
+    //! uses. Modulation is left out: the picture is where the knob is. Empty for an oscillator out
+    //! of range or fewer than two points.
     std::vector<float> oscillatorPreview(size_t oscillator, size_t points) const;
 
 private:
@@ -348,11 +357,15 @@ private:
     int m_osc2Octave { 0 };
     float m_osc2Pitch { 0.5f };
     float m_osc2Level { 0.0f };
+    bool m_osc2Sync { false };
+    bool m_osc2Ring { false };
 
     float m_osc3Pos { 1.0f };
     int m_osc3Octave { 0 };
     float m_osc3Pitch { 0.5f };
     float m_osc3Level { 0.0f };
+    bool m_osc3Sync { false };
+    bool m_osc3Ring { false };
 
     float m_noiseLevel { 0.0f };
     //! Compensation for drawing one noise sample per clock at the oversampled rate.

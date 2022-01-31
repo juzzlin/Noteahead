@@ -19993,6 +19993,57 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <source>Level</source>
         <translation>Niveau</translation>
     </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 1: Oscillator 2 restarts its cycle every time Oscillator 1 starts a new one</source>
+        <translation>Hard sync naar Oscillator 1: Oscillator 2 begint zijn cyclus opnieuw telkens wanneer Oscillator 1 een nieuwe begint</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 1: Oscillator 2 sounds as its product with Oscillator 1, at Oscillator 2&apos;s level</source>
+        <translation>Ringmodulatie met Oscillator 1: Oscillator 2 klinkt als zijn product met Oscillator 1, op het niveau van Oscillator 2</translation>
+    </message>
+</context>
+<context>
+    <name>WavetableSynthDialog_Osc3</name>
+    <message>
+        <source>Oscillator 3</source>
+        <translation>Oscillator 3</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Positie</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Toonhoogte</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Niveau</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Hard sync to Oscillator 2: Oscillator 3 restarts its cycle every time Oscillator 2 starts a new one</source>
+        <translation>Hard sync naar Oscillator 2: Oscillator 3 begint zijn cyclus opnieuw telkens wanneer Oscillator 2 een nieuwe begint</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Ring modulation with Oscillator 2: Oscillator 3 sounds as its product with Oscillator 2, at Oscillator 3&apos;s level</source>
+        <translation>Ringmodulatie met Oscillator 2: Oscillator 3 klinkt als zijn product met Oscillator 2, op het niveau van Oscillator 3</translation>
+    </message>
 </context>
 <context>
     <name>WavetableSynthDialog_Presets</name>

@@ -125,6 +125,14 @@ private slots:
     void test_osc3_audio_shouldSoundWhenLevelIsRaised();
     void test_osc3_modTargets_shouldModulatePitchAndPos();
     void test_osc3_lfoTargets_shouldModulateOsc3PosAndPitch();
+
+    void test_oscSyncRing_defaultAndReset_shouldBeOff();
+    void test_oscSyncRing_serialization_shouldRoundTrip();
+    void test_oscSyncRing_projectWithoutThem_shouldLoadOff();
+    void test_osc2Sync_audio_shouldSyncToOsc1EvenWhenOsc1Muted();
+    void test_osc2Ring_audio_shouldMultiplyOsc2ByRawOsc1();
+    void test_oscillatorPreview_sync_shouldRepeatAtTheMasterCycle();
+    void test_oscillatorPreview_ring_shouldBeTheProductOfTheOscillators();
 };
 
 } // namespace noteahead

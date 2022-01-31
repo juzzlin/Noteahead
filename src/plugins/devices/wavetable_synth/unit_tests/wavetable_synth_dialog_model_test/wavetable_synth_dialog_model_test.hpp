@@ -51,6 +51,7 @@ private slots:
     void test_curve_properties_shouldEmitSignals();
     void test_oscillatorPreview_positionChange_shouldNotifyPreview();
     void test_oscillatorPreview_wavetableChange_shouldReshapeThePicture();
+    void test_oscSyncRing_properties_shouldUpdateDeviceAndNotifyPreview();
 };
 
 } // namespace noteahead

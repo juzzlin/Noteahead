@@ -70,4 +70,25 @@ ColumnLayout {
         onMoved: v => wavetableSynthController.osc2Level = v
         Layout.fillWidth: true
     }
+
+    RowLayout {
+        CheckBox {
+            text: qsTr("Sync")
+            checked: wavetableSynthController.osc2Sync
+            onToggled: wavetableSynthController.osc2Sync = checked
+            ToolTip.delay: Constants.toolTipDelay
+            ToolTip.timeout: Constants.toolTipTimeout
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Hard sync to Oscillator 1: Oscillator 2 restarts its cycle every time Oscillator 1 starts a new one")
+        }
+        CheckBox {
+            text: qsTr("Ring")
+            checked: wavetableSynthController.osc2Ring
+            onToggled: wavetableSynthController.osc2Ring = checked
+            ToolTip.delay: Constants.toolTipDelay
+            ToolTip.timeout: Constants.toolTipTimeout
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Ring modulation with Oscillator 1: Oscillator 2 sounds as its product with Oscillator 1, at Oscillator 2's level")
+        }
+    }
 }
