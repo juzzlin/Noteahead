@@ -7,6 +7,8 @@ New features:
 
 * Wavetable Synth: added hard sync and ring modulation for Oscillators 2 and 3, coupled waveform previews, and 2 new presets (`Ring Bell`, `Sync Lead`)
 
+* Snare Synth: added Octave knob (-2 to +2) in Global for shifting MIDI note pitch in Chromatic mode
+
 * Kick Synth FM: dedicated four-operator FM kick synthesizer extracted from Drum Synth FM with 20 factory presets
   - Kick-focused 20-300 Hz Tune knob with inline Tune-by-Note selector, live FM routing diagram, and per-operator / noise On/Off toggles
   - Oversampled Soft / Hard / Fold / Tube output drive, master LPF / HPF filters, and Chromatic mode anchored at C-3

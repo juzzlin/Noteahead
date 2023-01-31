@@ -474,6 +474,7 @@ void SnareSynthDialogModel::requestSettings()
     emit volumeChanged();
     emit gainChanged();
     emit panChanged();
+    emit octaveChanged();
 
     emit tuneChanged();
     emit toneChanged();

@@ -92,4 +92,8 @@ ColumnLayout {
         ToolTip.delay: Constants.toolTipDelay
         ToolTip.text: qsTr("Plays the drum like a sampler: an octave up is an octave higher and twice as short")
     }
+    OctaveKnob {
+        controller: snareSynthController
+        enabled: snareSynthController.chromatic
+    }
 }

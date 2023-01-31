@@ -62,17 +62,21 @@ void SnareSynthDialogModelTest::test_requestSettings_shouldNotifyGainFaderAndPan
     QSignalSpy gainSpy { &controller, &DeviceDialogModel::gainChanged };
     QSignalSpy volumeSpy { &controller, &DeviceDialogModel::volumeChanged };
     QSignalSpy panSpy { &controller, &DeviceDialogModel::panChanged };
+    QSignalSpy octaveSpy { &controller, &DeviceDialogModel::octaveChanged };
 
     controller.setGain(700);
     controller.setVolume(300);
     controller.setPan(200);
+    controller.setOctave(1);
 
     QVERIFY(gainSpy.count() > 0);
     QVERIFY(volumeSpy.count() > 0);
     QVERIFY(panSpy.count() > 0);
+    QVERIFY(octaveSpy.count() > 0);
     QCOMPARE(controller.gain(), 700);
     QCOMPARE(controller.volume(), 300);
     QCOMPARE(controller.pan(), 200);
+    QCOMPARE(controller.octave(), 1);
 }
 
 void SnareSynthDialogModelTest::test_properties_shouldReachTheDevice()

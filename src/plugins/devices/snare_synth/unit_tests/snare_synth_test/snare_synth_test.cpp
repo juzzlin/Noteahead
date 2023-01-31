@@ -191,14 +191,34 @@ void SnareSynthTest::test_chromatic_c3_shouldMatchOff()
     QCOMPARE(renderChromaticHit(36, true, 4096), renderChromaticHit(36, false, 4096));
 }
 
-void SnareSynthTest::test_chromatic_octave_shouldBeIgnored()
+void SnareSynthTest::test_chromatic_octave_shouldShiftNoteInChromaticMode()
 {
-    SnareSynthDevice shifted { "Shifted" };
-    shifted.setChromatic(true);
-    shifted.setOctave(2);
-    QCOMPARE(shifted.octave(), 0);
-    shifted.processMidiNoteOn(36, 100);
-    QCOMPARE(renderDeviceAudio(shifted, 4096), renderChromaticHit(36, false, 4096));
+    SnareSynthDevice octaveUp { "Octave Up" };
+    QVERIFY(octaveUp.supportsOctave());
+    octaveUp.setChromatic(true);
+    octaveUp.setOctave(1);
+    QCOMPARE(octaveUp.octave(), 1);
+    octaveUp.processMidiNoteOn(36, 100);
+    QCOMPARE(renderDeviceAudio(octaveUp, 4096), renderChromaticHit(48, true, 4096));
+
+    SnareSynthDevice octaveDown { "Octave Down" };
+    octaveDown.setChromatic(true);
+    octaveDown.setOctave(-1);
+    QCOMPARE(octaveDown.octave(), -1);
+    octaveDown.processMidiNoteOn(36, 100);
+    QCOMPARE(renderDeviceAudio(octaveDown, 4096), renderChromaticHit(24, true, 4096));
+
+    SnareSynthDevice nonChromatic { "Non-Chromatic" };
+    nonChromatic.setChromatic(false);
+    nonChromatic.setOctave(2);
+    QCOMPARE(nonChromatic.octave(), 2);
+    nonChromatic.processMidiNoteOn(36, 100);
+    QCOMPARE(renderDeviceAudio(nonChromatic, 4096), renderChromaticHit(36, false, 4096));
+
+    nonChromatic.setOctave(5);
+    QCOMPARE(nonChromatic.octave(), Device::MaxOctave);
+    nonChromatic.setOctave(-5);
+    QCOMPARE(nonChromatic.octave(), Device::MinOctave);
 }
 
 void SnareSynthTest::test_filters_lpf_and_hpf_shouldAttenuate()
@@ -354,6 +374,7 @@ void SnareSynthTest::test_serialization_shouldRestoreParameters()
     device.setDrive(0.3f);
     device.setPanSpread(0.8f);
     device.setChromatic(true);
+    device.setOctave(-1);
     device.setVelocitySensitivity(0.9f);
     device.setLpfCutoff(0.8f);
     device.setHpfCutoff(0.15f);
@@ -385,6 +406,7 @@ void SnareSynthTest::test_serialization_shouldRestoreParameters()
     QCOMPARE(restored.drive(), 0.3f);
     QCOMPARE(restored.panSpread(), 0.8f);
     QCOMPARE(restored.chromatic(), true);
+    QCOMPARE(restored.octave(), -1);
     QCOMPARE(restored.velocitySensitivity(), 0.9f);
     QCOMPARE(restored.lpfCutoff(), 0.8f);
     QCOMPARE(restored.hpfCutoff(), 0.15f);

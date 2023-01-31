@@ -199,11 +199,6 @@ float SnareSynthDevice::tuneFrequency() const
     return 100.0f + m_tune * 350.0f;
 }
 
-bool SnareSynthDevice::supportsOctave() const
-{
-    return false;
-}
-
 double SnareSynthDevice::speedRatio(uint8_t note) const
 {
     if (!m_chromatic) {

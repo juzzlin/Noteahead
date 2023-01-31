@@ -34,7 +34,7 @@ private slots:
     void test_chromatic_shouldScaleDecayWithNote();
     void test_chromatic_shouldScaleBrightnessWithNote();
     void test_chromatic_c3_shouldMatchOff();
-    void test_chromatic_octave_shouldBeIgnored();
+    void test_chromatic_octave_shouldShiftNoteInChromaticMode();
     void test_filters_lpf_and_hpf_shouldAttenuate();
     void test_snareBuzz_shouldAffectSustainRattle();
     void test_click_shouldAffectAttackTransient();

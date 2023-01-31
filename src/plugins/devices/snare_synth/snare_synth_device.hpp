@@ -56,9 +56,6 @@ public:
 
     static std::string typeIdString();
 
-    //! A note picks the speed in Chromatic mode and nothing otherwise, so there is no octave to
-    //! shift it by: one left saved would silently play every note faster.
-    bool supportsOctave() const override;
     void processDeviceMidiNoteOn(uint8_t note, uint8_t velocity) override;
     void processDeviceMidiNoteOff(uint8_t note) override;
     void processDeviceMidiCc(uint8_t controller, uint8_t value, uint8_t channel) override;
