@@ -2785,6 +2785,10 @@
         <translation>Lähdöt pitävät tasonsa riippumatta liu&apos;usta, joten laite muuttuu märemmäksi kun vedät sitä alas.</translation>
     </message>
     <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Ennen liukua otetut lähdöt otetaan insert-efektien jälkeen, joten liuku on niiden jälkeen.</translation>
+    </message>
+    <message>
         <source>Gain Staging</source>
         <translation>Vahvistustasot</translation>
     </message>
@@ -13968,6 +13972,10 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
         <translation>Lähdöt pitävät tasonsa riippumatta liu&apos;usta, joten laite muuttuu märemmäksi kun vedät sitä alas.</translation>
+    </message>
+    <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Ennen liukua otetut lähdöt otetaan insert-efektien jälkeen, joten liuku on niiden jälkeen.</translation>
     </message>
     <message>
         <source>Gain Staging</source>

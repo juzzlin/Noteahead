@@ -1322,13 +1322,8 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
 
         // 5. Routing & Hygiene checks
         if (owner && !a.muted && owner->chain.hasEnabledEqOrComp) {
-            const bool sendBypassesOwnInserts {
-                a.device->faderPosition() == Device::FaderPosition::PreInserts
-                && a.device->sendTap() == Device::SendTap::PreFader
-            };
-            const bool memberShapesOwnSend {
-                !sendBypassesOwnInserts && (a.chain.hasEnabledEqOrComp || a.effectiveHpfHz > 0.0)
-            };
+            // Either send tap is after the member's own inserts
+            const bool memberShapesOwnSend { a.chain.hasEnabledEqOrComp || a.effectiveHpfHz > 0.0 };
             if (!memberShapesOwnSend) {
                 bool sendsSomewhere { false };
                 for (size_t s = 0; s < a.device->reverbSendCount(); s++) {

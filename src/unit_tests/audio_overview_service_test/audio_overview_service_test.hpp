@@ -29,7 +29,7 @@ private slots:
     void test_chain_postInserts_shouldPutTheFaderAfterTheInserts();
 
     void test_sendTap_postFader_shouldLeaveFromTheEndOfTheChain();
-    void test_sendTap_preFader_shouldLeaveFromJustBeforeTheFader();
+    void test_sendTap_preFader_shouldLeaveAfterTheInsertsWhateverTheFaderPosition();
 
     void test_subMixerMember_shouldRouteThroughTheGroupAndKeepItsSends();
     void test_ranking_shouldPlaceGroupsRightOfMembersAndMasterLast();

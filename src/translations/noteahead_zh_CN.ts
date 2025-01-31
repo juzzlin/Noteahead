@@ -2784,6 +2784,10 @@
         <translation>无论推子如何变化，发送都保持自身电平，因此拉低设备时它会变得更「湿」。</translation>
     </message>
     <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>推子前发送取自插入效果的输出，因此推子位于插入效果之后。</translation>
+    </message>
+    <message>
         <source>Gain Staging</source>
         <translation>增益分级</translation>
     </message>
@@ -13966,6 +13970,10 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
         <translation>无论推子如何变化，发送都保持自身电平，因此拉低设备时它会变得更「湿」。</translation>
+    </message>
+    <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>推子前发送取自插入效果的输出，因此推子位于插入效果之后。</translation>
     </message>
     <message>
         <source>Gain Staging</source>

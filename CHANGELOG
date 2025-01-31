@@ -143,6 +143,8 @@ New features:
 
 Bug fixes:
 
+* Mixer: pre-fader sends no longer skip the device's insert effects when its fader sits before them
+
 * Snare Synth: eliminated the single-sample modal/click step pop in favor of a physical stick-contact onset so hits deliver natural body punch without a sharp click
 
 * Drum machines & Sampler: per-voice and per-pad insert racks now run block-wise at the base sample rate with external side-chain audio, live spectrum taps, side-chain dependency ordering, and idle settling support

@@ -1327,6 +1327,17 @@ void Device::setFaderPosition(FaderPosition position)
     setDiscreteParameterValue(Constants::NahdXml::xmlKeyFaderPosition().toStdString(), static_cast<int>(position));
 }
 
+Device::FaderPosition Device::effectiveFaderPosition(FaderPosition position, SendTap tap)
+{
+    return tap == SendTap::PreFader ? FaderPosition::PostInserts : position;
+}
+
+Device::FaderPosition Device::effectiveFaderPosition() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { m_mutex };
+    return effectiveFaderPosition(m_faderPosition, m_sendTap);
+}
+
 Device::SendTap Device::sendTap() const
 {
     const std::lock_guard<std::recursive_mutex> lock { m_mutex };

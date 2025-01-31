@@ -39,6 +39,7 @@ private slots:
     void test_sendBuses_partOfADevice_shouldAddToTheDeviceSend();
     void test_sendBuses_noSendEffects_shouldBeEmpty();
     void test_sendBuses_blockCutAtAnEvent_shouldWriteWhereThePieceSits();
+    void test_sendTap_preFaderPreInserts_shouldTapTheInsertOutput();
 };
 
 } // namespace noteahead

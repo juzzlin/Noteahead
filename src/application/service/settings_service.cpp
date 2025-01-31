@@ -610,6 +610,7 @@ void SettingsService::setNewDeviceFaderPosition(int position)
         m_newDeviceFaderPosition = position;
         Settings::setNewDeviceFaderPosition(position);
         emit newDeviceFaderPositionChanged();
+        emit newDeviceEffectiveFaderPositionChanged();
     }
 }
 
@@ -624,7 +625,19 @@ void SettingsService::setNewDeviceSendTap(int tap)
         m_newDeviceSendTap = tap;
         Settings::setNewDeviceSendTap(tap);
         emit newDeviceSendTapChanged();
+        emit newDeviceEffectiveFaderPositionChanged();
     }
+}
+
+int SettingsService::newDeviceEffectiveFaderPosition() const
+{
+    return static_cast<int>(Device::effectiveFaderPosition(static_cast<Device::FaderPosition>(m_newDeviceFaderPosition), static_cast<Device::SendTap>(m_newDeviceSendTap)));
+}
+
+bool SettingsService::newDeviceFaderPositionForced() const
+{
+    const auto tap = static_cast<Device::SendTap>(m_newDeviceSendTap);
+    return Device::effectiveFaderPosition(Device::FaderPosition::PreInserts, tap) == Device::effectiveFaderPosition(Device::FaderPosition::PostInserts, tap);
 }
 
 int SettingsService::idleTimeoutMinutes() const

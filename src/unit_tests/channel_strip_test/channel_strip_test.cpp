@@ -111,7 +111,7 @@ std::vector<double> renderRaw(Device & device)
     return samples;
 }
 
-//! Renders one buffer the way the audio engine does, honouring the device's fader position.
+//! Renders one buffer the way the audio engine does, honouring where the device's fader sits.
 std::vector<double> renderThroughStrip(Device & device)
 {
     for (int i = 0; i < WarmUpBuffers; i++) {
@@ -120,7 +120,7 @@ std::vector<double> renderThroughStrip(Device & device)
     std::vector<double> samples(static_cast<size_t>(FrameCount) * 2, 0.0);
     AudioContext context { std::span(samples.data(), samples.size()), FrameCount, SampleRate };
     device.processAudio(context);
-    if (device.faderPosition() == Device::FaderPosition::PreInserts) {
+    if (device.effectiveFaderPosition() == Device::FaderPosition::PreInserts) {
         device.applyFader(context);
         device.processInsertEffects(context);
     } else {
@@ -538,6 +538,33 @@ void ChannelStripTest::test_sendTap_postFader_shouldFollowFader()
     const double expected = peakLevel(loud) * ParameterMapper::mapFader(static_cast<double>(0.2f));
     QVERIFY2(std::abs(peakLevel(quiet) - expected) < 1.0e-12,
              qPrintable(QString { "expected %1, got %2" }.arg(expected).arg(peakLevel(quiet))));
+}
+
+void ChannelStripTest::test_effectiveFaderPosition_postFader_shouldFollowTheChoice()
+{
+    DeviceUnderTest device { "Fixture" };
+    device.setSendTap(Device::SendTap::PostFader);
+
+    device.setFaderPosition(Device::FaderPosition::PreInserts);
+    QCOMPARE(static_cast<int>(device.effectiveFaderPosition()), static_cast<int>(Device::FaderPosition::PreInserts));
+
+    device.setFaderPosition(Device::FaderPosition::PostInserts);
+    QCOMPARE(static_cast<int>(device.effectiveFaderPosition()), static_cast<int>(Device::FaderPosition::PostInserts));
+}
+
+void ChannelStripTest::test_effectiveFaderPosition_preFader_shouldBePostInsertsAndKeepTheChoice()
+{
+    // A pre-fader send taps the inserts' output, so the fader has to come after them; the choice is
+    // kept for when the sends go post-fader again
+    DeviceUnderTest device { "Fixture" };
+    device.setFaderPosition(Device::FaderPosition::PreInserts);
+    device.setSendTap(Device::SendTap::PreFader);
+
+    QCOMPARE(static_cast<int>(device.effectiveFaderPosition()), static_cast<int>(Device::FaderPosition::PostInserts));
+    QCOMPARE(static_cast<int>(device.faderPosition()), static_cast<int>(Device::FaderPosition::PreInserts));
+
+    device.setSendTap(Device::SendTap::PostFader);
+    QCOMPARE(static_cast<int>(device.effectiveFaderPosition()), static_cast<int>(Device::FaderPosition::PreInserts));
 }
 
 void ChannelStripTest::test_settings_shouldRoundTripThroughXml()

@@ -74,7 +74,7 @@ std::vector<AudioOverviewService::Cell> AudioOverviewService::buildChain(int slo
     };
 
     // The whole reason this is assembled rather than fixed. See processDeviceTask() in the engine.
-    if (device->faderPosition() == Device::FaderPosition::PreInserts) {
+    if (device->effectiveFaderPosition() == Device::FaderPosition::PreInserts) {
         chain.push_back({ CellKind::Fader, {}, {} });
         appendInserts();
     } else {
@@ -113,7 +113,7 @@ AudioOverviewService::Graph AudioOverviewService::build() const
         node.typeName = QString::fromStdString(device->typeName());
         node.trackNames = trackNames(slot);
         node.chain = buildChain(slot);
-        node.faderPostInserts = device->faderPosition() == Device::FaderPosition::PostInserts;
+        node.faderPostInserts = device->effectiveFaderPosition() == Device::FaderPosition::PostInserts;
         node.sendPreFader = device->sendTap() == Device::SendTap::PreFader;
         nodeBySlot[slot] = static_cast<int>(graph.nodes.size());
         graph.nodes.push_back(std::move(node));

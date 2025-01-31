@@ -199,12 +199,10 @@ void AudioOverviewServiceTest::test_sendTap_postFader_shouldLeaveFromTheEndOfThe
     QCOMPARE(send->tapCellIndex, static_cast<int>(node.chain.size()));
 }
 
-void AudioOverviewServiceTest::test_sendTap_preFader_shouldLeaveFromJustBeforeTheFader()
+void AudioOverviewServiceTest::test_sendTap_preFader_shouldLeaveAfterTheInsertsWhateverTheFaderPosition()
 {
-    // The subtlety this view exists to show: the capture happens immediately before the fader
-    // whichever side of the insert rack the fader sits, so the tap index is the fader's own -- but
-    // the fader sits in a different place, so a "pre-fader" send has been through the inserts in
-    // one arrangement and not in the other.
+    // A pre-fader send takes the inserts' output, so the fader is drawn after them even where it was
+    // chosen to sit before them, and the send leaves from just before it.
     const auto tapAndFaderFor = [](Device::FaderPosition position) {
         Fixture fixture;
         fixture.addSendEffect(0);
@@ -224,17 +222,11 @@ void AudioOverviewServiceTest::test_sendTap_preFader_shouldLeaveFromJustBeforeTh
         return std::pair { send->tapCellIndex, static_cast<int>(std::distance(node.chain.begin(), fader)) };
     };
 
-    const auto [preTap, preFader] = tapAndFaderFor(Device::FaderPosition::PreInserts);
-    QCOMPARE(preTap, preFader);
-    QCOMPARE(preFader, 2); // Source, Meter, Fader
-
-    const auto [postTap, postFader] = tapAndFaderFor(Device::FaderPosition::PostInserts);
-    QCOMPARE(postTap, postFader);
-    QCOMPARE(postFader, 3); // Source, Meter, Insert, Fader
-
-    // Same setting, different signal: with the fader after the inserts, the send has been through
-    // them by the time it is taken.
-    QVERIFY(postTap > preTap);
+    for (const auto position : { Device::FaderPosition::PreInserts, Device::FaderPosition::PostInserts }) {
+        const auto [tap, fader] = tapAndFaderFor(position);
+        QCOMPARE(tap, fader);
+        QCOMPARE(fader, 3); // Source, Meter, Insert, Fader
+    }
 }
 
 void AudioOverviewServiceTest::test_subMixerMember_shouldRouteThroughTheGroupAndKeepItsSends()

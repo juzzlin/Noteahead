@@ -46,9 +46,17 @@ AnimatedDialog {
     //! The mapping row waiting for a controller to be moved, or -1
     property int learningRow: -1
 
+    //! Whether the send tap puts the fader where it is, so that it cannot be chosen
+    property bool faderPositionForced: false
+
+    function refreshFaderPosition(): void {
+        root.faderPositionForced = deviceMixerController.isDeviceFaderPositionForced(root.slotIndex);
+        faderPositionCombo.currentIndex = deviceMixerController.deviceEffectiveFaderPosition(root.slotIndex);
+    }
+
     onOpened: {
         root.slotIndex = deviceRackController.slotOfDevice(root.deviceName);
-        faderPositionCombo.currentIndex = deviceMixerController.deviceFaderPosition(root.slotIndex);
+        root.refreshFaderPosition();
         sendTapCombo.currentIndex = deviceMixerController.deviceSendTap(root.slotIndex);
         gainStagingModeCombo.currentIndex = deviceMixerController.deviceGainStagingMode(root.slotIndex);
         gainStagingTrimSpinBox.value = Math.round(deviceMixerController.deviceGainStagingTrim(root.slotIndex) * 10);
@@ -146,13 +154,14 @@ AnimatedDialog {
                 ComboBox {
                     id: faderPositionCombo
                     model: [qsTr("Before insert effects"), qsTr("After insert effects")]
+                    enabled: !root.faderPositionForced
                     Layout.fillWidth: true
                     onActivated: deviceMixerController.setDeviceFaderPosition(root.slotIndex, currentIndex)
                 }
             }
 
             Label {
-                text: faderPositionCombo.currentIndex === 0 ? qsTr("The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.") : qsTr("The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.")
+                text: root.faderPositionForced ? qsTr("Pre-fader sends tap the insert effects' output, so the fader sits after them.") : faderPositionCombo.currentIndex === 0 ? qsTr("The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.") : qsTr("The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.")
                 font.pixelSize: 12
                 opacity: 0.7
                 Layout.fillWidth: true
@@ -178,7 +187,10 @@ AnimatedDialog {
                     id: sendTapCombo
                     model: [qsTr("Post-fader"), qsTr("Pre-fader")]
                     Layout.fillWidth: true
-                    onActivated: deviceMixerController.setDeviceSendTap(root.slotIndex, currentIndex)
+                    onActivated: {
+                        deviceMixerController.setDeviceSendTap(root.slotIndex, currentIndex);
+                        root.refreshFaderPosition();
+                    }
                 }
             }
 

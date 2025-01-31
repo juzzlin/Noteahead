@@ -63,6 +63,10 @@ class SettingsService : public QObject
     Q_PROPERTY(int gainStagingSpeedPercent READ gainStagingSpeedPercent WRITE setGainStagingSpeedPercent NOTIFY gainStagingSpeedPercentChanged)
     Q_PROPERTY(int newDeviceFaderPosition READ newDeviceFaderPosition WRITE setNewDeviceFaderPosition NOTIFY newDeviceFaderPositionChanged)
     Q_PROPERTY(int newDeviceSendTap READ newDeviceSendTap WRITE setNewDeviceSendTap NOTIFY newDeviceSendTapChanged)
+    //! Where the fader of a new device actually sits: after the inserts when its sends tap pre-fader
+    Q_PROPERTY(int newDeviceEffectiveFaderPosition READ newDeviceEffectiveFaderPosition NOTIFY newDeviceEffectiveFaderPositionChanged)
+    //! Whether the send tap puts the fader where it is, so that it cannot be chosen
+    Q_PROPERTY(bool newDeviceFaderPositionForced READ newDeviceFaderPositionForced NOTIFY newDeviceSendTapChanged)
     Q_PROPERTY(int idleTimeoutMinutes READ idleTimeoutMinutes WRITE setIdleTimeoutMinutes NOTIFY idleTimeoutMinutesChanged)
     //! Which reading the Mixer's OUT region shows, as a view id from OutputMeter.qml. Mixer-wide
     //! rather than per strip: a column of strips is only comparable when all of them show the same
@@ -203,6 +207,8 @@ public:
     //! Send tap a device added to an empty slot starts with, as a Device::SendTap ordinal.
     virtual Q_INVOKABLE int newDeviceSendTap() const;
     virtual Q_INVOKABLE void setNewDeviceSendTap(int tap);
+    int newDeviceEffectiveFaderPosition() const;
+    bool newDeviceFaderPositionForced() const;
 
     //! Minutes without input or playback after which the session timer stops counting.
     virtual Q_INVOKABLE int idleTimeoutMinutes() const;
@@ -250,6 +256,7 @@ signals:
     void gainStagingSpeedPercentChanged();
     void newDeviceFaderPositionChanged();
     void newDeviceSendTapChanged();
+    void newDeviceEffectiveFaderPositionChanged();
     void idleTimeoutMinutesChanged();
     void mixerOutputMeterViewChanged();
     void automationDisplayModeChanged();

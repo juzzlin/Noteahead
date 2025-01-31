@@ -81,8 +81,9 @@ class Device : public QObject, public ParameterContainer, public ParameterAutoma
 public:
     //! Where the fader sits relative to the insert effect rack.
     //!
-    //! PreInserts is how the device behaved before the channel strip existed and stays the default,
-    //! so projects saved back then load unchanged. PostInserts is the gain-staging arrangement: Gain
+    //! PreInserts is how the device behaved before the channel strip existed and stays the default
+    //! of a loaded device, so projects saved back then load unchanged. PostInserts is the gain-staging
+    //! arrangement, and what a device added from the gallery starts with by default: Gain
     //! trims the source into the inserts and the fader only balances what comes out of them, so
     //! riding it can no longer change how hard a compressor is driven.
     enum class FaderPosition
@@ -91,7 +92,8 @@ public:
         PostInserts = 1
     };
 
-    //! Where the effect sends tap the signal.
+    //! Where the effect sends tap the signal. PreFader taps the insert rack's output, which puts the
+    //! fader after the inserts whatever faderPosition() says. See effectiveFaderPosition().
     enum class SendTap
     {
         PostFader = 0,
@@ -355,7 +357,7 @@ public:
     //! Applies the fader in place over the whole buffer.
     //!
     //! Devices deliberately do not do this themselves: the engine calls it either side of the
-    //! insert rack depending on faderPosition(), which is the whole point of the setting.
+    //! insert rack depending on effectiveFaderPosition(), which is the whole point of the setting.
     //!
     //! Master pan is *not* part of this and stays inside each device. Synth, Wavetable Synth and
     //! Sampler fold it into per-voice panning — clamped together with voice spread and pan
@@ -367,8 +369,15 @@ public:
     //! has to follow the fader the engine will apply to the rest of it afterwards.
     double faderGain() const;
 
+    //! The fader position as chosen and saved. What the engine applies is effectiveFaderPosition().
     FaderPosition faderPosition() const;
     void setFaderPosition(FaderPosition position);
+
+    //! Where the fader actually sits: after the inserts whenever the sends tap pre-fader, since a
+    //! pre-fader send takes the inserts' output, as on a console, and only a fader after them leaves
+    //! a point between the two. The chosen position comes back when the sends go post-fader again.
+    static FaderPosition effectiveFaderPosition(FaderPosition position, SendTap tap);
+    FaderPosition effectiveFaderPosition() const;
 
     SendTap sendTap() const;
     void setSendTap(SendTap tap);

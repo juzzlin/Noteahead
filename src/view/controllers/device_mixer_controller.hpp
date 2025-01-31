@@ -64,6 +64,9 @@ public:
     //! Device::FaderPosition and Device::SendTap as ints, for the Device Settings dialog.
     Q_INVOKABLE int deviceFaderPosition(int slotIndex) const;
     Q_INVOKABLE void setDeviceFaderPosition(int slotIndex, int value);
+    //! Where the fader actually sits, and whether the send tap decides that rather than the choice.
+    Q_INVOKABLE int deviceEffectiveFaderPosition(int slotIndex) const;
+    Q_INVOKABLE bool isDeviceFaderPositionForced(int slotIndex) const;
     Q_INVOKABLE int deviceSendTap(int slotIndex) const;
     Q_INVOKABLE void setDeviceSendTap(int slotIndex, int value);
 

@@ -242,22 +242,18 @@ void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t worker
     }
 
     // Where the fader sits relative to the insert rack is per-device. Pre-inserts is how devices
-    // behaved before the setting existed and stays the default; post-inserts is the gain-staging
-    // arrangement, where riding the fader can no longer change how hard the inserts are driven.
+    // behaved before the setting existed; post-inserts is the gain-staging arrangement, where riding
+    // the fader can no longer change how hard the inserts are driven. A pre-fader send always puts
+    // the fader after the inserts, so that what it taps has been through them.
     const bool preFaderSend = device->sendTap() == Device::SendTap::PreFader && sendCount > 0;
-    const auto capturePreFader = [&] {
-        if (preFaderSend) {
-            std::copy(workBuffer.deviceBuffer.begin(), workBuffer.deviceBuffer.begin() + deviceContext.bufferSize, workBuffer.preFaderBuffer.begin());
-        }
-    };
-
-    if (device->faderPosition() == Device::FaderPosition::PreInserts) {
-        capturePreFader();
+    if (device->effectiveFaderPosition() == Device::FaderPosition::PreInserts) {
         device->applyFader(audioContext);
         device->processInsertEffects(audioContext);
     } else {
         device->processInsertEffects(audioContext);
-        capturePreFader();
+        if (preFaderSend) {
+            std::copy(workBuffer.deviceBuffer.begin(), workBuffer.deviceBuffer.begin() + deviceContext.bufferSize, workBuffer.preFaderBuffer.begin());
+        }
         device->applyFader(audioContext);
     }
 

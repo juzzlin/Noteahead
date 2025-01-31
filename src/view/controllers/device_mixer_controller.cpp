@@ -122,6 +122,22 @@ void DeviceMixerController::setDeviceFaderPosition(int slotIndex, int value)
     }
 }
 
+int DeviceMixerController::deviceEffectiveFaderPosition(int slotIndex) const
+{
+    const auto device = m_deviceService->device(static_cast<size_t>(slotIndex));
+    return device ? static_cast<int>(device->effectiveFaderPosition()) : static_cast<int>(Device::FaderPosition::PreInserts);
+}
+
+bool DeviceMixerController::isDeviceFaderPositionForced(int slotIndex) const
+{
+    const auto device = m_deviceService->device(static_cast<size_t>(slotIndex));
+    if (!device) {
+        return false;
+    }
+    const auto tap = device->sendTap();
+    return Device::effectiveFaderPosition(Device::FaderPosition::PreInserts, tap) == Device::effectiveFaderPosition(Device::FaderPosition::PostInserts, tap);
+}
+
 int DeviceMixerController::deviceSendTap(int slotIndex) const
 {
     const auto device = m_deviceService->device(static_cast<size_t>(slotIndex));

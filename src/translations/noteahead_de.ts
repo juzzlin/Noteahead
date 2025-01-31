@@ -2785,6 +2785,10 @@
         <translation>Die Sends behalten ihren Pegel, was der Fader auch tut, sodass das Gerät beim Herunterziehen halliger wird.</translation>
     </message>
     <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Pre-Fader-Sends greifen das Signal nach den Insert-Effekten ab, daher sitzt der Fader hinter ihnen.</translation>
+    </message>
+    <message>
         <source>Gain Staging</source>
         <translation>Gain-Staging</translation>
     </message>
@@ -13968,6 +13972,10 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
     <message>
         <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
         <translation>Die Sends behalten ihren Pegel, was der Fader auch tut, sodass das Gerät beim Herunterziehen halliger wird.</translation>
+    </message>
+    <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Pre-Fader-Sends greifen das Signal nach den Insert-Effekten ab, daher sitzt der Fader hinter ihnen.</translation>
     </message>
     <message>
         <source>Gain Staging</source>

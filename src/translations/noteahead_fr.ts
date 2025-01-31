@@ -2785,6 +2785,10 @@
         <translation>Les départs conservent leur niveau quoi que fasse le fader : le dispositif devient donc plus « wet » à mesure qu&apos;on le baisse.</translation>
     </message>
     <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Les départs pré-fader prennent la sortie des effets d&apos;insert : le fader se place donc après eux.</translation>
+    </message>
+    <message>
         <source>Gain Staging</source>
         <translation>Gain staging</translation>
     </message>
@@ -13968,6 +13972,10 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
     <message>
         <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
         <translation>Les départs conservent leur niveau quoi que fasse le fader : le dispositif devient donc plus « wet » à mesure qu&apos;on le baisse.</translation>
+    </message>
+    <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Les départs pré-fader prennent la sortie des effets d&apos;insert : le fader se place donc après eux.</translation>
     </message>
     <message>
         <source>Gain Staging</source>

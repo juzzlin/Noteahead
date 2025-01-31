@@ -53,7 +53,8 @@ SectionBox {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     model: [qsTr("Before insert effects"), qsTr("After insert effects")]
-                    currentIndex: settingsService.newDeviceFaderPosition
+                    currentIndex: settingsService.newDeviceEffectiveFaderPosition
+                    enabled: !settingsService.newDeviceFaderPositionForced
                     onActivated: index => settingsService.newDeviceFaderPosition = index
                     ToolTip.delay: Constants.toolTipDelay
                     ToolTip.timeout: Constants.toolTipTimeout
@@ -75,7 +76,7 @@ SectionBox {
                     ToolTip.delay: Constants.toolTipDelay
                     ToolTip.timeout: Constants.toolTipTimeout
                     ToolTip.visible: hovered
-                    ToolTip.text: sendTapComboBox.currentIndex === 0 ? qsTr("Sends follow the fader, so pulling the device down takes its reverb with it and the wet/dry ratio stays put.") : qsTr("Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.")
+                    ToolTip.text: sendTapComboBox.currentIndex === 0 ? qsTr("Sends follow the fader, so pulling the device down takes its reverb with it and the wet/dry ratio stays put.") : qsTr("Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.") + " " + qsTr("Pre-fader sends tap the insert effects' output, so the fader sits after them.")
                 }
             }
         }

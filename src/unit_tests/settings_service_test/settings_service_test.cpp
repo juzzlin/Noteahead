@@ -248,6 +248,22 @@ void SettingsServiceTest::test_newDeviceChannelStrip_unset_shouldDefaultToPostIn
     QCOMPARE(settingsService.newDeviceSendTap(), static_cast<int>(Device::SendTap::PostFader));
 }
 
+void SettingsServiceTest::test_newDeviceEffectiveFaderPosition_preFader_shouldBePostInserts()
+{
+    SettingsService settingsService;
+    QSignalSpy spy { &settingsService, &SettingsService::newDeviceEffectiveFaderPositionChanged };
+
+    settingsService.setNewDeviceFaderPosition(static_cast<int>(Device::FaderPosition::PreInserts));
+    QVERIFY(!settingsService.newDeviceFaderPositionForced());
+    QCOMPARE(settingsService.newDeviceEffectiveFaderPosition(), static_cast<int>(Device::FaderPosition::PreInserts));
+
+    settingsService.setNewDeviceSendTap(static_cast<int>(Device::SendTap::PreFader));
+    QVERIFY(settingsService.newDeviceFaderPositionForced());
+    QCOMPARE(settingsService.newDeviceEffectiveFaderPosition(), static_cast<int>(Device::FaderPosition::PostInserts));
+    QCOMPARE(settingsService.newDeviceFaderPosition(), static_cast<int>(Device::FaderPosition::PreInserts));
+    QCOMPARE(spy.count(), 2);
+}
+
 void SettingsServiceTest::test_setters_shouldPersistAcrossInstances()
 {
     {

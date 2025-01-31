@@ -2785,6 +2785,10 @@
         <translation>Los envíos mantienen su nivel haga lo que haga el fader, así que el dispositivo suena más húmedo a medida que lo bajas.</translation>
     </message>
     <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Los envíos pre-fader toman la salida de los efectos de inserción, así que el fader va después de ellos.</translation>
+    </message>
+    <message>
         <source>Gain Staging</source>
         <translation>Nivelación de ganancia</translation>
     </message>
@@ -13968,6 +13972,10 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
     <message>
         <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
         <translation>Los envíos mantienen su nivel haga lo que haga el fader, así que el dispositivo suena más húmedo a medida que lo bajas.</translation>
+    </message>
+    <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Los envíos pre-fader toman la salida de los efectos de inserción, así que el fader va después de ellos.</translation>
     </message>
     <message>
         <source>Gain Staging</source>

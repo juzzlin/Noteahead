@@ -894,6 +894,16 @@ void DeviceRackControllerTest::test_deviceSettings_shouldRoundTripThroughControl
 
     QCOMPARE(mixer.deviceFaderPosition(2), static_cast<int>(Device::FaderPosition::PostInserts));
     QCOMPARE(mixer.deviceSendTap(2), static_cast<int>(Device::SendTap::PreFader));
+
+    // A pre-fader send puts the fader after the inserts, and keeps the choice for later
+    mixer.setDeviceFaderPosition(2, static_cast<int>(Device::FaderPosition::PreInserts));
+    QVERIFY(mixer.isDeviceFaderPositionForced(2));
+    QCOMPARE(mixer.deviceEffectiveFaderPosition(2), static_cast<int>(Device::FaderPosition::PostInserts));
+    QCOMPARE(mixer.deviceFaderPosition(2), static_cast<int>(Device::FaderPosition::PreInserts));
+
+    mixer.setDeviceSendTap(2, static_cast<int>(Device::SendTap::PostFader));
+    QVERIFY(!mixer.isDeviceFaderPositionForced(2));
+    QCOMPARE(mixer.deviceEffectiveFaderPosition(2), static_cast<int>(Device::FaderPosition::PreInserts));
 }
 
 void DeviceRackControllerTest::test_deviceMidiMappings_shouldRoundTripThroughController()

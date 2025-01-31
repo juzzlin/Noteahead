@@ -551,14 +551,12 @@ void MixingOverviewServiceTest::test_sendBeforeSubMixerEq_shouldFlagInfo()
     dev->insertEffectRack().setEffect(0, std::make_shared<Eq8BandParametric>());
     QVERIFY(!hasRule(fx.service->analyze(), "send_before_submixer_eq"));
 
-    // PreInserts + PreFader bypasses dev's own inserts too, so it flags again
-    dev->setFaderPosition(Device::FaderPosition::PreInserts);
+    // A pre-fader send taps after dev's own inserts too, whatever the fader position
     dev->setSendTap(Device::SendTap::PreFader);
-    QVERIFY(hasRule(fx.service->analyze(), "send_before_submixer_eq"));
-
-    // PostInserts + PreFader keeps dev's inserts ahead of the send tap, clearing the note
-    dev->setFaderPosition(Device::FaderPosition::PostInserts);
-    QVERIFY(!hasRule(fx.service->analyze(), "send_before_submixer_eq"));
+    for (const auto position : { Device::FaderPosition::PreInserts, Device::FaderPosition::PostInserts }) {
+        dev->setFaderPosition(position);
+        QVERIFY(!hasRule(fx.service->analyze(), "send_before_submixer_eq"));
+    }
 }
 
 void MixingOverviewServiceTest::test_repeatedPitchPileup_shouldFlagInfo()

@@ -2785,6 +2785,10 @@
         <translation>Le mandate mantengono il loro livello qualunque cosa faccia il fader, quindi il dispositivo diventa più wet man mano che lo abbassi.</translation>
     </message>
     <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Le mandate pre-fader prelevano l&apos;uscita degli effetti insert, quindi il fader si trova dopo di essi.</translation>
+    </message>
+    <message>
         <source>Gain Staging</source>
         <translation>Gain staging</translation>
     </message>
@@ -13968,6 +13972,10 @@ I file audio compariranno accanto al file di progetto corrente.</translation>
     <message>
         <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
         <translation>Le mandate mantengono il loro livello qualunque cosa faccia il fader, quindi il dispositivo diventa più wet man mano che lo abbassi.</translation>
+    </message>
+    <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Le mandate pre-fader prelevano l&apos;uscita degli effetti insert, quindi il fader si trova dopo di essi.</translation>
     </message>
     <message>
         <source>Gain Staging</source>

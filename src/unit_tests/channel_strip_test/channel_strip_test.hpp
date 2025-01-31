@@ -43,6 +43,8 @@ private slots:
     void test_width_absentFromXml_shouldLoadAsFull();
     void test_sendTap_preFader_shouldIgnoreFader();
     void test_sendTap_postFader_shouldFollowFader();
+    void test_effectiveFaderPosition_postFader_shouldFollowTheChoice();
+    void test_effectiveFaderPosition_preFader_shouldBePostInsertsAndKeepTheChoice();
     void test_settings_shouldRoundTripThroughXml();
     void test_settings_absentFromXml_shouldLoadAsLegacy();
 };

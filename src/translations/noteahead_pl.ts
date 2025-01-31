@@ -2786,6 +2786,10 @@
         <translation>Wysyłki zachowują swój poziom niezależnie od suwaka, więc urządzenie staje się bardziej mokre w miarę jego ściszania.</translation>
     </message>
     <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Wysyłki pre-fader pobierają sygnał z wyjścia efektów insert, więc suwak znajduje się za nimi.</translation>
+    </message>
+    <message>
         <source>Gain Staging</source>
         <translation>Poziomy wzmocnienia</translation>
     </message>
@@ -13970,6 +13974,10 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
     <message>
         <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
         <translation>Wysyłki zachowują swój poziom niezależnie od suwaka, więc urządzenie staje się bardziej mokre w miarę jego ściszania.</translation>
+    </message>
+    <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Wysyłki pre-fader pobierają sygnał z wyjścia efektów insert, więc suwak znajduje się za nimi.</translation>
     </message>
     <message>
         <source>Gain Staging</source>

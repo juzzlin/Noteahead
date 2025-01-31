@@ -2785,6 +2785,10 @@
         <translation>De sends behouden hun niveau wat de fader ook doet, dus het apparaat wordt natter naarmate je het omlaag trekt.</translation>
     </message>
     <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Pre-fader-sends nemen de uitgang van de insert-effecten af, dus de fader zit erna.</translation>
+    </message>
+    <message>
         <source>Gain Staging</source>
         <translation>Gain staging</translation>
     </message>
@@ -13968,6 +13972,10 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     <message>
         <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
         <translation>De sends behouden hun niveau wat de fader ook doet, dus het apparaat wordt natter naarmate je het omlaag trekt.</translation>
+    </message>
+    <message>
+        <source>Pre-fader sends tap the insert effects&apos; output, so the fader sits after them.</source>
+        <translation>Pre-fader-sends nemen de uitgang van de insert-effecten af, dus de fader zit erna.</translation>
     </message>
     <message>
         <source>Gain Staging</source>

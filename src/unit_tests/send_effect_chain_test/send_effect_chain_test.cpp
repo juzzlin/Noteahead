@@ -273,6 +273,23 @@ void SendEffectChainTest::test_sendBuses_blockCutAtAnEvent_shouldWriteWhereThePi
     }
 }
 
+void SendEffectChainTest::test_sendTap_preFaderPreInserts_shouldTapTheInsertOutput()
+{
+    // A pre-fader send takes the inserts' output, as on a console, even where the fader was chosen
+    // to sit before them. With the fader down only the bus is heard: the 1.0 source through a 0.5
+    // insert, returned as it is by a Volume of 2.0.
+    SendFixture fixture;
+    fixture.device->insertEffectRack().setEffect(0, makeVolume(0.5f));
+    fixture.device->setFaderPosition(Device::FaderPosition::PreInserts);
+    fixture.device->setSendTap(Device::SendTap::PreFader);
+    fixture.device->setVolume(0.0f);
+    fixture.engine.sendEffectRack().setEffect(0, makeVolume(2.0f));
+
+    const double master = fixture.render();
+
+    QVERIFY2(std::abs(master - 0.5) < tolerance, qPrintable(QString { "master had %1" }.arg(master)));
+}
+
 void SendEffectChainTest::test_sendChain_empty_shouldMatchTheSendEffectAlone()
 {
     // The compatibility guard: a bus with nothing in its chain is a bus as it was before chains
