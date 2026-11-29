@@ -132,9 +132,13 @@ Preview render(const Device & device, const CopyFactory & createCopy, const Enve
     const auto heard = renderHit(*copy, note, sampleRate);
     preview.audibleSeconds = static_cast<double>(audibleFrames(heard)) / sampleRate;
 
-    // Then without the envelope, for the picture the overlay is drawn over
-    bypassEnvelope(*copy);
-    const auto bare = renderHit(*copy, note, sampleRate);
+    // Then without the envelope, for the picture the overlay is drawn over (reuse the heard pass when no bypass is needed)
+    std::vector<double> bypassed {};
+    if (bypassEnvelope) {
+        bypassEnvelope(*copy);
+        bypassed = renderHit(*copy, note, sampleRate);
+    }
+    const auto & bare { bypassEnvelope ? bypassed : heard };
     const auto frameCount = audibleFrames(bare);
     preview.durationSeconds = static_cast<double>(frameCount) / sampleRate;
     preview.peaks = toPeaks(bare, frameCount, peakCount);

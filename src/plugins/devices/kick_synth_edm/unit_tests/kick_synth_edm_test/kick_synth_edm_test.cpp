@@ -40,12 +40,12 @@ namespace Xml = Constants::NahdXml;
 
 constexpr double SampleRate = 44100.0;
 
-std::vector<double> render(KickEdmLayer & layer, double seconds, double velocity = 1.0, double transpose = 0.0)
+std::vector<double> render(KickEdmLayer & layer, double seconds, double velocity = 1.0, double transpose = 0.0, double sampleRate = SampleRate)
 {
-    layer.setSampleRate(SampleRate);
+    layer.setSampleRate(sampleRate);
     layer.trigger(velocity, transpose);
-    std::vector<double> out;
-    for (size_t i = 0; i < static_cast<size_t>(seconds * SampleRate); i++) {
+    std::vector<double> out {};
+    for (size_t i = 0; i < static_cast<size_t>(seconds * sampleRate); i++) {
         out.push_back(layer.nextSample());
     }
     return out;
@@ -84,7 +84,7 @@ double pitchHz(const std::vector<double> & x, double from, double to)
     return SampleRate * static_cast<double>(crossings.size() - 1) / (crossings.back() - crossings.front());
 }
 
-double bandEnergyDb(const std::vector<double> & signal, double lowHz, double highHz, double fromSeconds, double toSeconds)
+double bandEnergyDb(const std::vector<double> & signal, double lowHz, double highHz, double fromSeconds, double toSeconds, double sampleRate = SampleRate)
 {
     CascadedSvf highPass {};
     highPass.setMode(CascadedSvf::Mode::HighPass);
@@ -94,33 +94,33 @@ double bandEnergyDb(const std::vector<double> & signal, double lowHz, double hig
         return std::clamp(std::log2(hz / 20.0) / std::log2(1000.0), 0.0, 1.0);
     };
     for (auto * filter : { &highPass, &lowPass }) {
-        filter->setSampleRate(SampleRate);
+        filter->setSampleRate(sampleRate);
         filter->setOrder(4);
         filter->setResonance(0.29);
     }
     highPass.setCutoff(cutoff(lowHz));
     lowPass.setCutoff(cutoff(highHz));
-    double energy = 1.0e-20;
-    const auto from = static_cast<size_t>(fromSeconds * SampleRate);
-    const auto to = std::min(signal.size(), static_cast<size_t>(toSeconds * SampleRate));
+    double energy { 1.0e-20 };
+    const auto from { static_cast<size_t>(fromSeconds * sampleRate) };
+    const auto to { std::min(signal.size(), static_cast<size_t>(toSeconds * sampleRate)) };
     for (size_t i = 0; i < signal.size(); i++) {
-        const double filtered = lowPass.process(highPass.process(signal.at(i)));
+        const double filtered { lowPass.process(highPass.process(signal.at(i))) };
         if (i >= from && i < to) {
             energy += filtered * filtered;
         }
     }
-    return 10.0 * std::log10(energy);
+    return 10.0 * std::log10(energy / sampleRate);
 }
 
-std::vector<double> renderDevice(KickSynthEdmDevice & device, double seconds, uint8_t note = 36, uint8_t velocity = 127)
+std::vector<double> renderDevice(KickSynthEdmDevice & device, double seconds, uint8_t note = 36, uint8_t velocity = 127, uint8_t oversampleFactor = 2, double bpm = 120.0)
 {
     device.processDeviceMidiNoteOn(note, velocity);
-    const auto frames = static_cast<uint32_t>(seconds * SampleRate);
-    std::vector<double> left;
+    const auto frames { static_cast<uint32_t>(seconds * SampleRate) };
+    std::vector<double> left {};
     std::vector<double> block(512 * 2);
     for (uint32_t done = 0; done < frames; done += 512) {
         std::ranges::fill(block, 0.0);
-        AudioContext context { .buffer = block, .frameCount = 512, .sampleRate = static_cast<uint32_t>(SampleRate) };
+        AudioContext context { .buffer = block, .frameCount = 512, .sampleRate = static_cast<uint32_t>(SampleRate), .bpm = bpm, .oversampleFactor = oversampleFactor };
         device.processAudio(context);
         for (size_t i = 0; i < 512; i++) {
             left.push_back(block.at(i * 2));
@@ -193,6 +193,42 @@ void KickSynthEdmTest::test_layer_click_shouldAddHighs()
     settings.clickToneHz = 4000.0;
     clicking.setSettings(settings);
     QVERIFY(bandEnergyDb(render(clicking, 0.1), 2000.0, 10000.0, 0.0, 0.01) > bandEnergyDb(render(plain, 0.1), 2000.0, 10000.0, 0.0, 0.01) + 20.0);
+}
+
+void KickSynthEdmTest::test_layer_clickNoise_shouldBeSampleRateInvariant()
+{
+    auto settings { bodyOnly() };
+    settings.bodyLevel = 0.0;
+    settings.clickLevel = 1.0;
+    settings.clickNoise = 1.0;
+    settings.clickToneHz = 4000.0;
+    settings.clickLengthSeconds = 0.04;
+
+    KickEdmLayer lowRate {};
+    lowRate.setSettings(settings);
+    const auto at44k { render(lowRate, 0.1, 1.0, 0.0, 44100.0) };
+
+    KickEdmLayer highRate {};
+    highRate.setSettings(settings);
+    const auto at96k { render(highRate, 0.1, 1.0, 0.0, 96000.0) };
+
+    const double e44 { bandEnergyDb(at44k, 1000.0, 12000.0, 0.0, 0.06, 44100.0) };
+    const double e96 { bandEnergyDb(at96k, 1000.0, 12000.0, 0.0, 0.06, 96000.0) };
+    QVERIFY2(std::abs(e44 - e96) < 1.5, qPrintable(QString { "44k=%1 96k=%2" }.arg(e44).arg(e96)));
+}
+
+void KickSynthEdmTest::test_layer_zeroBodyLevel_shouldDeactivateAfterTransient()
+{
+    auto settings { bodyOnly() };
+    settings.bodyLevel = 0.0;
+    settings.decaySeconds = 2.0;
+    settings.clickLevel = 0.8;
+    settings.clickLengthSeconds = 0.01;
+
+    KickEdmLayer layer {};
+    layer.setSettings(settings);
+    render(layer, 0.2);
+    QVERIFY(!layer.isActive());
 }
 
 void KickSynthEdmTest::test_layer_retrigger_shouldNotJump()
@@ -299,6 +335,127 @@ void KickSynthEdmTest::test_device_driveModes_every_shouldStayBounded()
     }
 }
 
+void KickSynthEdmTest::test_device_tubeDrive_shouldBeSmoothThroughZero()
+{
+    KickSynthEdmDevice device { "Kick" };
+    device.setDiscrete(Xml::xmlKeyDriveMode(), static_cast<int>(KickSynthEdmDevice::DriveMode::Tube));
+    device.setKnob(Xml::xmlKeyDrive(), 0.7f);
+    setLayerKnob(device, 0, Xml::xmlKeyPitchDepth(), 0.0);
+    setLayerKnob(device, 0, Xml::xmlKeyDecay(), 3000.0);
+    setLayerKnob(device, 0, Xml::xmlKeyBodyLevel(), 4.0);
+    const auto out { renderDevice(device, 0.6) };
+
+    const size_t from { static_cast<size_t>(0.2 * SampleRate) };
+    const size_t to { static_cast<size_t>(0.5 * SampleRate) };
+    double maxPos { 0.0 };
+    double maxNeg { 0.0 };
+    for (size_t i = from; i < to && i < out.size(); i++) {
+        maxPos = std::max(maxPos, out.at(i));
+        maxNeg = std::max(maxNeg, -out.at(i));
+    }
+    QVERIFY(maxPos > 1.0e-3 && maxNeg > 1.0e-3);
+    const double ratio { std::max(maxPos, maxNeg) / std::min(maxPos, maxNeg) };
+    QVERIFY2(ratio < 1.1, qPrintable(QString::number(ratio)));
+}
+
+void KickSynthEdmTest::test_device_oversampling_shouldPreserveOffsetAndStayClean()
+{
+    for (const uint8_t factor : { uint8_t { 1 }, uint8_t { 2 }, uint8_t { 4 } }) {
+        KickSynthEdmDevice device { "Kick" };
+        device.setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyEnabled())), 0.0f);
+        device.setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyEnabled())), 1.0f);
+        setLayerKnob(device, 1, Xml::xmlKeyOffset(), 10.0);
+        device.setDiscrete(Xml::xmlKeyDriveMode(), static_cast<int>(KickSynthEdmDevice::DriveMode::Fold));
+        device.setKnob(Xml::xmlKeyDrive(), 0.8f);
+
+        const auto out { renderDevice(device, 0.25, 36, 127, factor) };
+        QVERIFY2(peak(out, 0, static_cast<size_t>(0.008 * SampleRate)) < 1.0e-4, qPrintable(QString::number(factor)));
+        QVERIFY2(peak(out, static_cast<size_t>(0.012 * SampleRate), static_cast<size_t>(0.06 * SampleRate)) > 0.2, qPrintable(QString::number(factor)));
+        QVERIFY2(peak(out) <= 1.2, qPrintable(QString::number(factor)));
+    }
+}
+
+void KickSynthEdmTest::test_device_raveKnock_randomLfo_shouldVaryAcrossHits()
+{
+    const auto & presets { KickSynthEdmPresets::presets() };
+    const auto it { std::ranges::find(presets, std::string { "Rave Knock" }, &SynthPreset::name) };
+    QVERIFY(it != presets.end());
+
+    KickSynthEdmDevice device { "Kick" };
+    device.loadPreset(static_cast<int>(std::distance(presets.begin(), it)));
+
+    std::vector<double> energies {};
+    const size_t hitFrames { static_cast<size_t>((60.0 / 128.0) * SampleRate) };
+    for (int hit = 0; hit < 4; hit++) {
+        device.processDeviceMidiNoteOn(36, 127);
+        double energy { 0.0 };
+        size_t done { 0 };
+        std::vector<double> block(512 * 2);
+        while (done < hitFrames) {
+            const uint32_t chunk { static_cast<uint32_t>(std::min<size_t>(512, hitFrames - done)) };
+            std::ranges::fill(block, 0.0);
+            AudioContext context { .buffer = block, .frameCount = chunk, .sampleRate = static_cast<uint32_t>(SampleRate), .bpm = 128.0 };
+            device.processAudio(context);
+            for (size_t i = 0; i < chunk; i++) {
+                energy += block.at(i * 2) * block.at(i * 2);
+            }
+            done += chunk;
+        }
+        energies.push_back(energy);
+    }
+
+    const auto [minIt, maxIt] { std::ranges::minmax_element(energies) };
+    QVERIFY2(*maxIt > *minIt * 1.01, qPrintable(QString { "min=%1 max=%2" }.arg(*minIt).arg(*maxIt)));
+}
+
+void KickSynthEdmTest::test_device_trap808_chromatic_shouldPlayConcertCAtRootNote()
+{
+    const auto & presets { KickSynthEdmPresets::presets() };
+    const auto it { std::ranges::find(presets, std::string { "Trap 808" }, &SynthPreset::name) };
+    QVERIFY(it != presets.end());
+
+    KickSynthEdmDevice device { "Kick" };
+    device.loadPreset(static_cast<int>(std::distance(presets.begin(), it)));
+    const auto c2 { renderDevice(device, 0.8, KickSynthEdmDevice::RootNote) };
+    device.resetDeviceAudio();
+    const auto c3 { renderDevice(device, 0.8, KickSynthEdmDevice::RootNote + 12) };
+
+    const double fRoot { pitchHz(c2, 0.35, 0.75) };
+    const double fOct { pitchHz(c3, 0.35, 0.75) };
+    QVERIFY2(std::abs(fRoot - 65.41) < 1.0, qPrintable(QString::number(fRoot)));
+    QVERIFY2(std::abs(fOct - 130.81) < 1.5, qPrintable(QString::number(fOct)));
+}
+
+void KickSynthEdmTest::test_device_bpmLfo_preset_shouldFollowTempo()
+{
+    const auto & presets { KickSynthEdmPresets::presets() };
+    const auto it { std::ranges::find(presets, std::string { "Warehouse Rumble" }, &SynthPreset::name) };
+    QVERIFY(it != presets.end());
+    const int presetIndex { static_cast<int>(std::distance(presets.begin(), it)) };
+
+    KickSynthEdmDevice slow { "Kick" };
+    slow.loadPreset(presetIndex);
+    const auto outSlow { renderDevice(slow, 0.6, 36, 127, 2, 80.0) };
+
+    KickSynthEdmDevice fast { "Kick" };
+    fast.loadPreset(presetIndex);
+    const auto outFast { renderDevice(fast, 0.6, 36, 127, 2, 160.0) };
+
+    double maxDiff { 0.0 };
+    for (size_t i = static_cast<size_t>(0.15 * SampleRate); i < outSlow.size(); i++) {
+        maxDiff = std::max(maxDiff, std::abs(outSlow.at(i) - outFast.at(i)));
+    }
+    QVERIFY2(maxDiff > 0.05, qPrintable(QString::number(maxDiff)));
+}
+
+void KickSynthEdmTest::test_device_midiCcControllers_shouldExposeVolumeAndPan()
+{
+    const KickSynthEdmDevice device { "Kick" };
+    const auto controllers { device.deviceMidiCcControllers() };
+    QVERIFY(std::ranges::any_of(controllers, [](const auto & c) { return c.name == "Pan"; }));
+    QVERIFY(std::ranges::any_of(controllers, [](const auto & c) { return c.number == 7; }));
+}
+
 void KickSynthEdmTest::test_device_lfo_tune_shouldMoveThePitch()
 {
     KickSynthEdmDevice still { "Kick" };
@@ -335,27 +492,50 @@ void KickSynthEdmTest::test_device_automatableParameters_shouldGroupTheLayers()
     QCOMPARE(list.back().groupName, std::string { "Layer B" });
 }
 
-void KickSynthEdmTest::test_presets_count_shouldBeTwentyAndInit()
+void KickSynthEdmTest::test_presets_count_shouldBeThirtyAndInit()
 {
     const auto & presets = KickSynthEdmPresets::presets();
-    QCOMPARE(presets.size(), size_t { 21 });
+    QCOMPARE(presets.size(), size_t { 31 });
     QCOMPARE(presets.front().name, std::string { "Init" });
+}
+
+void KickSynthEdmTest::test_presets_909ClickLength_shouldNotClampAt50Ms()
+{
+    const auto & presets { KickSynthEdmPresets::presets() };
+    const auto it { std::ranges::find(presets, std::string { "909 Short" }, &SynthPreset::name) };
+    QVERIFY(it != presets.end());
+
+    KickSynthEdmDevice device { "Kick" };
+    device.loadPreset(static_cast<int>(std::distance(presets.begin(), it)));
+    const auto pos { device.knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyClickLength()))) };
+    const auto & params { KickSynthEdmDevice::layerParameters() };
+    const auto paramIt { std::ranges::find(params, Xml::xmlKeyClickLength(), &KickSynthEdmDevice::LayerParameter::key) };
+    QVERIFY(paramIt != params.end());
+    const double ms { paramIt->display.toUnits(pos) };
+    QVERIFY2(std::abs(ms - 69.0) < 0.5, qPrintable(QString::number(ms)));
 }
 
 void KickSynthEdmTest::test_presets_every_shouldPeakNearInit()
 {
-    double initPeak = 0.0;
+    double initPeak { 0.0 };
+    QStringList allPeaks {};
+    QStringList outliers {};
     for (size_t i = 0; i < KickSynthEdmPresets::presets().size(); i++) {
         KickSynthEdmDevice device { "Kick" };
         device.loadPreset(static_cast<int>(i));
-        const double level = 20.0 * std::log10(peak(renderDevice(device, 1.0)));
+        const double level { 20.0 * std::log10(peak(renderDevice(device, 1.0))) };
         if (i == 0) {
             initPeak = level;
             // Where the other kicks put their own
             QVERIFY2(std::abs(level + 5.0) < 1.0, qPrintable(QString::number(level)));
         }
-        QVERIFY2(std::abs(level - initPeak) < 1.5, qPrintable(QString::fromStdString(KickSynthEdmPresets::presets().at(i).name) + ": " + QString::number(level - initPeak)));
+        const double diff { level - initPeak };
+        allPeaks << QString { "%1:%2" }.arg(QString::fromStdString(KickSynthEdmPresets::presets().at(i).name)).arg(diff, 0, 'f', 2);
+        if (std::abs(diff) >= 0.8) {
+            outliers << allPeaks.back();
+        }
     }
+    QVERIFY2(outliers.isEmpty(), qPrintable(outliers.join("; ") + " | ALL: " + allPeaks.join("; ")));
 }
 
 void KickSynthEdmTest::test_presets_every_shouldFallSilent()

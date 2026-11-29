@@ -155,9 +155,26 @@ private:
     double m_beaterRatio { 1.0 };
     double m_beaterSecondLevel { 0.0 };
     double m_clickDecayPerSample { 0.0 };
+    double m_noiseGain { 2.5 };
     double m_driveGain { 1.0 };
     double m_driveNormalisation { 1.0 };
     double m_fadeStep { 0.0 };
+    uint32_t m_filterTailSamples { 0 };
+
+    // Cached parameters so LFO modulation only updates what actually moved
+    double m_lastSampleRate { -1.0 };
+    double m_lastPitchTimeSeconds { -1.0 };
+    double m_lastPitchCurve { -1.0 };
+    double m_lastShape { -1.0 };
+    double m_lastBeaterDecaySeconds { -1.0 };
+    double m_lastBeaterSpread { -1.0 };
+    double m_lastClickLengthSeconds { -1.0 };
+    double m_lastClickToneHz { -1.0 };
+    double m_lastDrive { -1.0 };
+    double m_lastAttackSeconds { -1.0 };
+    double m_lastHoldSeconds { -1.0 };
+    double m_lastDecaySeconds { -1.0 };
+    double m_lastDecayCurve { -1.0 };
 };
 
 } // namespace noteahead

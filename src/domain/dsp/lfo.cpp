@@ -98,6 +98,12 @@ void Lfo::trigger()
     m_elapsedSamples = 0;
 }
 
+void Lfo::stepRandom()
+{
+    m_prevRandomValue = m_randomValue;
+    m_randomValue = m_dist(m_rng);
+}
+
 void Lfo::restartEnvelope()
 {
     if (m_mode == Mode::OneShot) {

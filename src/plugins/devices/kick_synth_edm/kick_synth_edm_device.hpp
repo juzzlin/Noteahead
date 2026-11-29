@@ -21,10 +21,12 @@
 #include "../../../domain/dsp/dc_blocker.hpp"
 #include "../../../domain/dsp/lfo.hpp"
 #include "../../../domain/dsp/true_stereo_panner.hpp"
+#include "../../../domain/dsp/upsampler.hpp"
 #include "../../../domain/tracker/parameter_display.hpp"
 #include "kick_edm_layer.hpp"
 
 #include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -168,6 +170,7 @@ private:
     KickEdmLayer::Settings layerSettings(size_t layer, const std::optional<std::pair<QString, float>> & modulation) const;
     void applyLfo(double lfoValue);
     void configureLfo(double bpm);
+    void updateDriveCache();
     double unitsOf(const std::string & key, std::optional<float> position = {}) const;
     float value(const std::string & key) const;
     double outputDrive(double input) const;
@@ -179,10 +182,27 @@ private:
 
     Lfo m_lfo {};
     LfoTarget m_lfoTarget { LfoTarget::Tune };
+    Lfo::Waveform m_lfoWaveform { Lfo::Waveform::Sine };
+    Lfo::Mode m_lfoMode { Lfo::Mode::Normal };
+    float m_lfoRate { 0.5f };
+    int m_lfoRateDivider { 1 };
     double m_lfoIntensity { 0.0 };
     bool m_lfoFreeRun { false };
     //! Samples left before the LFO is read again: it moves the knobs at control rate
     uint32_t m_lfoCountdown { 0 };
+
+    // Cached normalized knob positions so audio-thread LFO modulation allocates nothing
+    float m_baseDrivePos { 0.0f };
+    float m_baseLpfCutoffPos { 1.0f };
+    std::array<float, LayerCount> m_baseTunePos {};
+    std::array<float, LayerCount> m_basePitchDepthPos {};
+    std::array<float, LayerCount> m_baseShapePos {};
+    std::array<float, LayerCount> m_baseDecayPos {};
+    std::array<float, LayerCount> m_baseBeaterTunePos {};
+    std::array<float, LayerCount> m_baseLevelPos {};
+
+    Decimator m_decimator {};
+    uint8_t m_oversampleFactor { 2 };
 
     CascadedSvf m_lpf {};
     CascadedSvf m_hpf {};
@@ -190,6 +210,9 @@ private:
     float m_hpfCutoff { 0.0f };
     double m_drive { 0.0 };
     DriveMode m_driveMode { DriveMode::Soft };
+    double m_driveGain { 0.0 };
+    double m_driveNorm { 1.0 };
+    double m_tubeNegGain { 0.0 };
 
     TrueStereoPanner m_panner {};
     DcBlocker m_dcBlockerL {};

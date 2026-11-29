@@ -44,12 +44,24 @@ constexpr double OutputGain = 0.78;
 constexpr uint32_t LfoControlPeriod = 32;
 
 //! The output drive at the top of its travel, for each curve
-constexpr double MaxSoftDriveGain = 30.0;
-constexpr double MaxHardDriveGain = 16.0;
-constexpr double MaxFoldDriveGain = 6.0;
-//! The negative half of Tube clips this much later than the positive one
-constexpr double TubeNegativeShare = 0.4;
-constexpr double MinDriveGain = 1.0e-3;
+constexpr double MaxSoftDriveGain { 30.0 };
+constexpr double MaxHardDriveGain { 16.0 };
+constexpr double MaxFoldDriveGain { 6.0 };
+//! Asymmetric slope ratio for Tube negative half-cycles (matched slope at 0, C2 smooth)
+constexpr double TubeNegativeShare { 0.45 };
+constexpr double MinDriveGain { 1.0e-3 };
+constexpr double ButterworthResonance { 1.0 - 1.0 / std::numbers::sqrt2 };
+
+//! Layer pitch/filter mapping bounds shared between layerParameters() and zero-alloc applyLfo()
+constexpr double MinTuneHz { 20.0 };
+constexpr double MaxTuneHz { 200.0 };
+constexpr double MaxPitchDepthSemitones { 60.0 };
+constexpr double MinDecayMs { 20.0 };
+constexpr double MaxDecayMs { 4000.0 };
+constexpr double MinBeaterTuneHz { 80.0 };
+constexpr double MaxBeaterTuneHz { 2000.0 };
+constexpr double MinClickLengthMs { 0.5 };
+constexpr double MaxClickLengthMs { 100.0 };
 
 double percentOf(double units)
 {
@@ -59,12 +71,6 @@ double percentOf(double units)
 double secondsOf(double milliseconds)
 {
     return milliseconds / 1000.0;
-}
-
-//! tanh normalised to pass full scale at full scale
-double softClip(double input, double gain)
-{
-    return gain < MinDriveGain ? input : std::tanh(gain * input) / std::tanh(gain);
 }
 
 struct CcParameter
@@ -125,21 +131,21 @@ const std::vector<KickSynthEdmDevice::LayerParameter> & KickSynthEdmDevice::laye
         return Display { .mapping = mapping, .unit = "ms", .min = min, .max = max, .label = label };
     };
     static const std::vector<LayerParameter> parameters {
-        { Xml::xmlKeyTune(), Section::Body, { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = 20.0, .max = 200.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Tune") }, 50.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Tune") },
+        { Xml::xmlKeyTune(), Section::Body, { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = MinTuneHz, .max = MaxTuneHz, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Tune") }, 50.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Tune") },
         { Xml::xmlKeyShape(), Section::Body, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Shape")), 0.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Shape"), QT_TRANSLATE_NOOP("KickSynthEdm", "From a sine to almost a square: more overtones in the body, and a harder, louder kick.") },
         { Xml::xmlKeyPhase(), Section::Body, { .unit = "°", .max = 180.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Phase") }, 0.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Phase"), QT_TRANSLATE_NOOP("KickSynthEdm", "Where the body's wave starts. At 90° it starts at its peak, and that step is a click of its own.") },
-        { Xml::xmlKeyPitchDepth(), Section::Body, { .unit = "st", .max = 60.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch Depth") }, 24.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Pitch Depth"), QT_TRANSLATE_NOOP("KickSynthEdm", "How far above Tune the body starts, in semitones.") },
+        { Xml::xmlKeyPitchDepth(), Section::Body, { .unit = "st", .max = MaxPitchDepthSemitones, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch Depth") }, 24.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Pitch Depth"), QT_TRANSLATE_NOOP("KickSynthEdm", "How far above Tune the body starts, in semitones.") },
         { Xml::xmlKeyPitchDecay(), Section::Body, milliseconds(Display::Mapping::Exponential, 2.0, 500.0, QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch Time")), 80.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Pitch Time"), QT_TRANSLATE_NOOP("KickSynthEdm", "How long the body takes to fall from Pitch Depth to Tune.") },
         { Xml::xmlKeyPitchCurve(), Section::Body, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch Curve")), 60.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Pitch Curve"), QT_TRANSLATE_NOOP("KickSynthEdm", "How the fall bends: low is a straight glide, high drops most of the way at once, which punches.") },
         { Xml::xmlKeyBodyLevel(), Section::Body, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Body Level")), 100.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Level") },
 
         { Xml::xmlKeyAttack(), Section::Amp, milliseconds(Display::Mapping::Cubic, 0.0, 50.0, QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Attack")), 0.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Attack") },
         { Xml::xmlKeyHold(), Section::Amp, milliseconds(Display::Mapping::Cubic, 0.0, 1000.0, QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Hold")), 20.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Hold") },
-        { Xml::xmlKeyDecay(), Section::Amp, milliseconds(Display::Mapping::Exponential, 20.0, 4000.0, QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Decay")), 450.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Decay") },
+        { Xml::xmlKeyDecay(), Section::Amp, milliseconds(Display::Mapping::Exponential, MinDecayMs, MaxDecayMs, QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Decay")), 450.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Decay") },
         { Xml::xmlKeyCurve(), Section::Amp, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Curve")), 50.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Curve") },
 
         { Xml::xmlKeyBeaterLevel(), Section::Beater, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Beater Level")), 0.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Level") },
-        { Xml::xmlKeyBeaterTune(), Section::Beater, { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = 80.0, .max = 2000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Beater Tune") }, 300.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Tune"), QT_TRANSLATE_NOOP("KickSynthEdm", "The pitch of the knock: low knocks, high taps.") },
+        { Xml::xmlKeyBeaterTune(), Section::Beater, { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = MinBeaterTuneHz, .max = MaxBeaterTuneHz, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Beater Tune") }, 300.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Tune"), QT_TRANSLATE_NOOP("KickSynthEdm", "The pitch of the knock: low knocks, high taps.") },
         { Xml::xmlKeyBeaterDecay(), Section::Beater, milliseconds(Display::Mapping::Exponential, 5.0, 300.0, QT_TRANSLATE_NOOP("ParameterDisplay", "Beater Decay")), 40.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Decay") },
         { Xml::xmlKeyBeaterSpread(), Section::Beater, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Beater Spread")), 30.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Spread"), QT_TRANSLATE_NOOP("KickSynthEdm", "A second mode up to two octaves above the first: from a pure knock to a wooden one.") },
         { Xml::xmlKeyBeaterDrop(), Section::Beater, { .unit = "st", .max = 24.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Beater Drop") }, 0.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Drop"), QT_TRANSLATE_NOOP("KickSynthEdm", "How far above its pitch the knock starts, in semitones.") },
@@ -147,7 +153,7 @@ const std::vector<KickSynthEdmDevice::LayerParameter> & KickSynthEdmDevice::laye
         { Xml::xmlKeyClickLevel(), Section::Click, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Click Level")), 0.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Level") },
         { Xml::xmlKeyClickNoise(), Section::Click, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Click Noise")), 30.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Noise"), QT_TRANSLATE_NOOP("KickSynthEdm", "From a tick to a noise burst.") },
         { Xml::xmlKeyClickTone(), Section::Click, { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = 500.0, .max = 16000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Click Tone") }, 4000.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Tone"), QT_TRANSLATE_NOOP("KickSynthEdm", "The pitch of the tick, and the centre of the noise.") },
-        { Xml::xmlKeyClickLength(), Section::Click, milliseconds(Display::Mapping::Exponential, 0.5, 50.0, QT_TRANSLATE_NOOP("ParameterDisplay", "Click Length")), 6.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Length") },
+        { Xml::xmlKeyClickLength(), Section::Click, milliseconds(Display::Mapping::Exponential, MinClickLengthMs, MaxClickLengthMs, QT_TRANSLATE_NOOP("ParameterDisplay", "Click Length")), 6.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Length") },
 
         { Xml::xmlKeyDrive(), Section::Output, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Drive")), 0.0, QT_TRANSLATE_NOOP("KickSynthEdm", "Drive") },
         { Xml::xmlKeyLpfCutoff(), Section::Output, { .mapping = Display::Mapping::LogFrequency, .unit = "Hz", .min = 20.0, .max = 20000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "LPF Cutoff") }, 20000.0, QT_TRANSLATE_NOOP("KickSynthEdm", "LPF") },
@@ -207,7 +213,11 @@ KickSynthEdmDevice::KickSynthEdmDevice(std::string name)
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyVelocitySensitivity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity Sensitivity"));
 
     m_lpf.setMode(CascadedSvf::Mode::LowPass);
+    m_lpf.setOrder(2);
+    m_lpf.setResonance(ButterworthResonance);
     m_hpf.setMode(CascadedSvf::Mode::HighPass);
+    m_hpf.setOrder(2);
+    m_hpf.setResonance(ButterworthResonance);
 
     KickSynthEdmDevice::syncParameters();
 }
@@ -241,7 +251,11 @@ std::string KickSynthEdmDevice::typeId() const
 
 std::vector<MidiCcController> KickSynthEdmDevice::deviceMidiCcControllers() const
 {
-    std::vector<MidiCcController> controllers;
+    using namespace MidiCcMapping;
+    std::vector<MidiCcController> controllers {
+        faderMidiCcController(),
+        { static_cast<uint8_t>(Controller::PanMSB), "Pan" }
+    };
     for (auto && parameter : ccParameters()) {
         controllers.push_back({ parameter.controller, parameter.label });
     }
@@ -275,18 +289,22 @@ void KickSynthEdmDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
     m_transposeSemitones = m_chromatic ? std::clamp(static_cast<double>(static_cast<int>(note) - RootNote), -MaxChromaticSemitones, MaxChromaticSemitones) : 0.0;
-    const double raw = static_cast<double>(velocity) / 127.0;
-    const double sensitivity = static_cast<double>(m_velocitySensitivity);
-    const double level = (1.0 - sensitivity) + sensitivity * raw;
+    const double raw { static_cast<double>(velocity) / 127.0 };
+    const double sensitivity { static_cast<double>(m_velocitySensitivity) };
+    const double level { (1.0 - sensitivity) + sensitivity * raw };
+    const double stageRate { static_cast<double>(sampleRate()) * m_oversampleFactor };
     for (auto && layer : m_layers) {
         // Struck before the first block, a layer keeps the rate it was made with
-        if (sampleRate() > 0.0) {
-            layer.setSampleRate(static_cast<double>(sampleRate()));
+        if (stageRate > 0.0) {
+            layer.setSampleRate(stageRate);
         }
         layer.trigger(level, m_transposeSemitones);
     }
     if (!m_lfoFreeRun) {
         m_lfo.trigger();
+        if (m_lfoWaveform == Lfo::Waveform::Random) {
+            m_lfo.stepRandom();
+        }
         // Read at once, so that the hit starts where the LFO starts rather than where it was
         m_lfoCountdown = 0;
     }
@@ -339,106 +357,167 @@ void KickSynthEdmDevice::processMidiAllNotesOff()
     }
 }
 
+void KickSynthEdmDevice::updateDriveCache()
+{
+    const double drive { m_drive };
+    if (drive <= 0.0) {
+        m_driveGain = 0.0;
+        m_driveNorm = 1.0;
+        m_tubeNegGain = 0.0;
+        return;
+    }
+    switch (m_driveMode) {
+    case DriveMode::Hard:
+        m_driveGain = 1.0 + (MaxHardDriveGain - 1.0) * drive * drive;
+        m_driveNorm = 1.0;
+        m_tubeNegGain = 0.0;
+        break;
+    case DriveMode::Fold:
+        m_driveGain = 1.0 + (MaxFoldDriveGain - 1.0) * drive * drive;
+        m_driveNorm = 1.0;
+        m_tubeNegGain = 0.0;
+        break;
+    case DriveMode::Tube:
+        m_driveGain = MaxSoftDriveGain * drive * drive;
+        if (m_driveGain >= MinDriveGain) {
+            m_tubeNegGain = m_driveGain * TubeNegativeShare;
+            m_driveNorm = TubeNegativeShare / std::tanh(m_tubeNegGain);
+        } else {
+            m_tubeNegGain = 0.0;
+            m_driveNorm = 1.0;
+        }
+        break;
+    case DriveMode::Soft:
+    case DriveMode::Count:
+        m_driveGain = MaxSoftDriveGain * drive * drive;
+        m_driveNorm = m_driveGain >= MinDriveGain ? 1.0 / std::tanh(m_driveGain) : 1.0;
+        m_tubeNegGain = 0.0;
+        break;
+    }
+}
+
 double KickSynthEdmDevice::outputDrive(double input) const
 {
-    const double drive = m_drive;
-    if (drive <= 0.0) {
+    if (m_drive <= 0.0) {
         return input;
     }
     switch (m_driveMode) {
-    case DriveMode::Hard: {
-        // Ganged with the gain, so that only the top of the travel is a straight clip
-        const double gain = 1.0 + (MaxHardDriveGain - 1.0) * drive * drive;
-        return std::clamp(gain * input, -1.0, 1.0);
-    }
-    case DriveMode::Fold: {
-        // A triangle fold: a wire below full scale, and every time over it the wave turns back
-        const double gain = 1.0 + (MaxFoldDriveGain - 1.0) * drive * drive;
-        return 2.0 / std::numbers::pi * std::asin(std::sin(std::numbers::pi / 2.0 * gain * input));
-    }
-    case DriveMode::Tube: {
-        const double gain = MaxSoftDriveGain * drive * drive;
-        return input >= 0.0 ? softClip(input, gain) : softClip(input, gain * TubeNegativeShare);
-    }
+    case DriveMode::Hard:
+        return std::clamp(m_driveGain * input, -1.0, 1.0);
+    case DriveMode::Fold:
+        return 2.0 / std::numbers::pi * std::asin(std::sin(std::numbers::pi / 2.0 * m_driveGain * input));
+    case DriveMode::Tube:
+        if (m_driveGain < MinDriveGain) {
+            return input;
+        }
+        return input >= 0.0
+          ? std::tanh(m_driveGain * input) * m_driveNorm
+          : (std::tanh(m_tubeNegGain * input) / TubeNegativeShare) * m_driveNorm;
     case DriveMode::Soft:
     case DriveMode::Count:
         break;
     }
-    return softClip(input, MaxSoftDriveGain * drive * drive);
+    return m_driveGain < MinDriveGain ? input : std::tanh(m_driveGain * input) * m_driveNorm;
 }
 
 void KickSynthEdmDevice::configureLfo(double bpm)
 {
-    const auto rate = value(Xml::xmlKeyLfoRate().toStdString());
-    const auto mode = static_cast<Lfo::Mode>(discrete(Xml::xmlKeyLfoMode()));
-    m_lfo.setWaveform(static_cast<Lfo::Waveform>(discrete(Xml::xmlKeyLfoWaveform())));
-    m_lfo.setMode(mode);
-    // As the Synth sets its own: a quarter note at the top of the travel when synced
-    m_lfo.setFrequency(mode == Lfo::Mode::BPM ? (bpm / 60.0) * (0.25 / std::max(0.0001, static_cast<double>(rate))) : ParameterMapper::mapLfoFrequency(rate, 0.05, 20.0));
-    m_lfo.setRateDivider(std::clamp(discrete(Xml::xmlKeyLfoRateDivider()), 1, Lfo::MaxRateDivider));
+    m_lfo.setWaveform(m_lfoWaveform);
+    m_lfo.setMode(m_lfoMode);
+    // 1/1 (whole note) at the top of the travel (1.0) and 1/4 at 0.25 when synced to tempo
+    m_lfo.setFrequency(m_lfoMode == Lfo::Mode::BPM
+                         ? (bpm / 60.0) * (0.25 / std::max(0.0001, static_cast<double>(m_lfoRate)))
+                         : ParameterMapper::mapLfoFrequency(m_lfoRate, 0.05, 20.0));
+    m_lfo.setRateDivider(m_lfoRateDivider);
 }
 
 void KickSynthEdmDevice::applyLfo(double lfoValue)
 {
-    const auto offset = static_cast<float>(lfoValue * m_lfoIntensity);
-    const auto moved = [this, offset](const std::string & key) {
-        return std::clamp(value(key) + offset, 0.0f, 1.0f);
+    const float offset { static_cast<float>(lfoValue * m_lfoIntensity) };
+    const auto moved = [offset](float basePos) {
+        return std::clamp(basePos + offset, 0.0f, 1.0f);
     };
 
-    std::array<std::optional<std::pair<QString, float>>, LayerCount> modulations {};
-    const auto modulateLayers = [&](const QString & key, bool a, bool b) {
-        if (a) {
-            modulations.at(0) = std::pair { key, moved(layerKey(0, key)) };
-        }
-        if (b) {
-            modulations.at(1) = std::pair { key, moved(layerKey(1, key)) };
-        }
-    };
+    m_drive = static_cast<double>(m_baseDrivePos);
+    m_lpfCutoff = m_baseLpfCutoffPos;
 
-    m_drive = percentOf(unitsOf(Xml::xmlKeyDrive().toStdString()));
-    m_lpfCutoff = value(Xml::xmlKeyLpfCutoff().toStdString());
+    bool touchA { false };
+    bool touchB { false };
+    KickEdmLayer::Settings settingsA { m_layerSettings.at(0) };
+    KickEdmLayer::Settings settingsB { m_layerSettings.at(1) };
 
     switch (m_lfoTarget) {
     case LfoTarget::Tune:
-        modulateLayers(Xml::xmlKeyTune(), true, true);
+        settingsA.tuneHz = ParameterMapper::mapExponential(moved(m_baseTunePos.at(0)), MinTuneHz, MaxTuneHz);
+        settingsB.tuneHz = ParameterMapper::mapExponential(moved(m_baseTunePos.at(1)), MinTuneHz, MaxTuneHz);
+        touchA = true;
+        touchB = true;
         break;
     case LfoTarget::TuneA:
+        settingsA.tuneHz = ParameterMapper::mapExponential(moved(m_baseTunePos.at(0)), MinTuneHz, MaxTuneHz);
+        touchA = true;
+        break;
     case LfoTarget::TuneB:
-        modulateLayers(Xml::xmlKeyTune(), m_lfoTarget == LfoTarget::TuneA, m_lfoTarget == LfoTarget::TuneB);
+        settingsB.tuneHz = ParameterMapper::mapExponential(moved(m_baseTunePos.at(1)), MinTuneHz, MaxTuneHz);
+        touchB = true;
         break;
     case LfoTarget::PitchDepthA:
+        settingsA.pitchDepthSemitones = static_cast<double>(moved(m_basePitchDepthPos.at(0))) * MaxPitchDepthSemitones;
+        touchA = true;
+        break;
     case LfoTarget::PitchDepthB:
-        modulateLayers(Xml::xmlKeyPitchDepth(), m_lfoTarget == LfoTarget::PitchDepthA, m_lfoTarget == LfoTarget::PitchDepthB);
+        settingsB.pitchDepthSemitones = static_cast<double>(moved(m_basePitchDepthPos.at(1))) * MaxPitchDepthSemitones;
+        touchB = true;
         break;
     case LfoTarget::ShapeA:
+        settingsA.shape = static_cast<double>(moved(m_baseShapePos.at(0)));
+        touchA = true;
+        break;
     case LfoTarget::ShapeB:
-        modulateLayers(Xml::xmlKeyShape(), m_lfoTarget == LfoTarget::ShapeA, m_lfoTarget == LfoTarget::ShapeB);
+        settingsB.shape = static_cast<double>(moved(m_baseShapePos.at(1)));
+        touchB = true;
         break;
     case LfoTarget::DecayA:
+        settingsA.decaySeconds = ParameterMapper::mapExponential(moved(m_baseDecayPos.at(0)), MinDecayMs, MaxDecayMs) / 1000.0;
+        touchA = true;
+        break;
     case LfoTarget::DecayB:
-        modulateLayers(Xml::xmlKeyDecay(), m_lfoTarget == LfoTarget::DecayA, m_lfoTarget == LfoTarget::DecayB);
+        settingsB.decaySeconds = ParameterMapper::mapExponential(moved(m_baseDecayPos.at(1)), MinDecayMs, MaxDecayMs) / 1000.0;
+        touchB = true;
         break;
     case LfoTarget::BeaterTuneA:
+        settingsA.beaterTuneHz = ParameterMapper::mapExponential(moved(m_baseBeaterTunePos.at(0)), MinBeaterTuneHz, MaxBeaterTuneHz);
+        touchA = true;
+        break;
     case LfoTarget::BeaterTuneB:
-        modulateLayers(Xml::xmlKeyBeaterTune(), m_lfoTarget == LfoTarget::BeaterTuneA, m_lfoTarget == LfoTarget::BeaterTuneB);
+        settingsB.beaterTuneHz = ParameterMapper::mapExponential(moved(m_baseBeaterTunePos.at(1)), MinBeaterTuneHz, MaxBeaterTuneHz);
+        touchB = true;
         break;
     case LfoTarget::LevelA:
+        settingsA.level = static_cast<double>(moved(m_baseLevelPos.at(0)));
+        touchA = true;
+        break;
     case LfoTarget::LevelB:
-        modulateLayers(Xml::xmlKeyLevel(), m_lfoTarget == LfoTarget::LevelA, m_lfoTarget == LfoTarget::LevelB);
+        settingsB.level = static_cast<double>(moved(m_baseLevelPos.at(1)));
+        touchB = true;
         break;
     case LfoTarget::Drive:
-        m_drive = percentOf(unitsOf(Xml::xmlKeyDrive().toStdString(), moved(Xml::xmlKeyDrive().toStdString())));
+        m_drive = static_cast<double>(moved(m_baseDrivePos));
         break;
     case LfoTarget::LpfCutoff:
-        m_lpfCutoff = moved(Xml::xmlKeyLpfCutoff().toStdString());
+        m_lpfCutoff = moved(m_baseLpfCutoffPos);
         break;
     case LfoTarget::Count:
         break;
     }
 
-    for (size_t layer = 0; layer < LayerCount; layer++) {
-        m_layers.at(layer).setSettings(modulations.at(layer) ? layerSettings(layer, modulations.at(layer)) : m_layerSettings.at(layer));
+    if (touchA) {
+        m_layers.at(0).setSettings(settingsA);
     }
+    if (touchB) {
+        m_layers.at(1).setSettings(settingsB);
+    }
+    updateDriveCache();
     m_lpf.setCutoff(static_cast<double>(m_lpfCutoff));
 }
 
@@ -453,22 +532,26 @@ void KickSynthEdmDevice::processAudio(AudioContext & context)
     setSampleRate(context.sampleRate);
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
 
-    const auto sampleRate = static_cast<double>(context.sampleRate);
+    const uint8_t factor { clampOversampleFactor(context.oversampleFactor) };
+    m_oversampleFactor = factor;
+
+    const double baseRate { static_cast<double>(context.sampleRate) };
+    const double stageRate { baseRate * factor };
     for (auto && layer : m_layers) {
-        layer.setSampleRate(sampleRate);
+        layer.setSampleRate(stageRate);
     }
-    m_lfo.setSampleRate(sampleRate);
+    m_lfo.setSampleRate(baseRate);
     configureLfo(context.bpm);
     m_dcBlockerL.setSampleRate(context.sampleRate);
     m_dcBlockerR.setSampleRate(context.sampleRate);
-    m_lpf.setSampleRate(sampleRate);
-    m_hpf.setSampleRate(sampleRate);
+    m_lpf.setSampleRate(baseRate);
+    m_hpf.setSampleRate(baseRate);
     m_lpf.setCutoff(static_cast<double>(m_lpfCutoff));
     m_hpf.setCutoff(static_cast<double>(m_hpfCutoff));
     m_panner.setPan(static_cast<double>(panInternal()));
 
-    const double gain = linearGainInternal() * OutputGain;
-    const bool modulated = std::abs(m_lfoIntensity) > 0.0;
+    const double gain { linearGainInternal() * OutputGain };
+    const bool modulated { std::abs(m_lfoIntensity) > 0.0 };
 
     for (uint32_t i = 0; i < context.frameCount; i++) {
         if (modulated && m_lfoCountdown-- == 0) {
@@ -477,14 +560,28 @@ void KickSynthEdmDevice::processAudio(AudioContext & context)
             m_lfo.advance(LfoControlPeriod - 1);
         }
 
-        double sample = 0.0;
-        for (auto && layer : m_layers) {
-            sample += layer.nextSample();
+        double sample { 0.0 };
+        if (factor == 1) {
+            for (auto && layer : m_layers) {
+                sample += layer.nextSample();
+            }
+            sample = outputDrive(sample);
+        } else {
+            std::array<float, 4> high {};
+            for (uint8_t k = 0; k < factor; k++) {
+                double s { 0.0 };
+                for (auto && layer : m_layers) {
+                    s += layer.nextSample();
+                }
+                high[k] = static_cast<float>(outputDrive(s));
+            }
+            sample = static_cast<double>(m_decimator.process(high.data(), factor));
         }
-        sample = m_hpf.process(m_lpf.process(outputDrive(sample))) * gain;
 
-        double left = sample;
-        double right = sample;
+        sample = m_hpf.process(m_lpf.process(sample)) * gain;
+
+        double left { sample };
+        double right { sample };
         m_panner.process(left, right);
         context.buffer[i * 2] += m_dcBlockerL.process(left);
         context.buffer[i * 2 + 1] += m_dcBlockerR.process(right);
@@ -530,6 +627,7 @@ void KickSynthEdmDevice::resetDeviceAudio()
     m_lfoCountdown = 0;
     m_lpf.reset();
     m_hpf.reset();
+    m_decimator.reset();
     m_dcBlockerL.reset();
     m_dcBlockerR.reset();
     m_struck = false;
@@ -726,13 +824,26 @@ void KickSynthEdmDevice::syncParameters()
     for (size_t layer = 0; layer < LayerCount; layer++) {
         m_layerSettings.at(layer) = layerSettings(layer, {});
         m_layers.at(layer).setSettings(m_layerSettings.at(layer));
+        m_baseTunePos.at(layer) = value(layerKey(layer, Xml::xmlKeyTune()));
+        m_basePitchDepthPos.at(layer) = value(layerKey(layer, Xml::xmlKeyPitchDepth()));
+        m_baseShapePos.at(layer) = value(layerKey(layer, Xml::xmlKeyShape()));
+        m_baseDecayPos.at(layer) = value(layerKey(layer, Xml::xmlKeyDecay()));
+        m_baseBeaterTunePos.at(layer) = value(layerKey(layer, Xml::xmlKeyBeaterTune()));
+        m_baseLevelPos.at(layer) = value(layerKey(layer, Xml::xmlKeyLevel()));
     }
+    m_baseDrivePos = value(Xml::xmlKeyDrive().toStdString());
+    m_baseLpfCutoffPos = value(Xml::xmlKeyLpfCutoff().toStdString());
     m_drive = percentOf(unitsOf(Xml::xmlKeyDrive().toStdString()));
     m_driveMode = static_cast<DriveMode>(std::clamp(discrete(Xml::xmlKeyDriveMode()), 0, static_cast<int>(DriveMode::Count) - 1));
-    m_lpfCutoff = value(Xml::xmlKeyLpfCutoff().toStdString());
+    updateDriveCache();
+    m_lpfCutoff = m_baseLpfCutoffPos;
     m_hpfCutoff = value(Xml::xmlKeyHpfCutoff().toStdString());
     m_chromatic = value(Xml::xmlKeyChromaticMode().toStdString()) >= 0.5f;
     m_velocitySensitivity = value(Xml::xmlKeyVelocitySensitivity().toStdString());
+    m_lfoWaveform = static_cast<Lfo::Waveform>(discrete(Xml::xmlKeyLfoWaveform()));
+    m_lfoMode = static_cast<Lfo::Mode>(discrete(Xml::xmlKeyLfoMode()));
+    m_lfoRate = value(Xml::xmlKeyLfoRate().toStdString());
+    m_lfoRateDivider = std::clamp(discrete(Xml::xmlKeyLfoRateDivider()), 1, Lfo::MaxRateDivider);
     m_lfoTarget = static_cast<LfoTarget>(std::clamp(discrete(Xml::xmlKeyLfoTarget()), 0, static_cast<int>(LfoTarget::Count) - 1));
     m_lfoIntensity = ParameterMapper::mapCubicCentered((static_cast<double>(value(Xml::xmlKeyLfoIntensity().toStdString())) - 0.5) * 2.0, -1.0, 1.0);
     m_lfoFreeRun = value(Xml::xmlKeyLfoFreeRun().toStdString()) >= 0.5f;

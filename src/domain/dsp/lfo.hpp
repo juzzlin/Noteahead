@@ -69,6 +69,8 @@ public:
     double phase() const;
     //! Restarts the shape and the delay/fade envelope, leaving the random sequence where it is.
     void trigger();
+    //! Advances the random generator to a new target value.
+    void stepRandom();
     //! Restarts only the delay/fade envelope, leaving the shape where it is: how a free-running LFO
     //! answers the first note after silence. A one-shot has no cycle to run free, so it restarts
     //! entirely.

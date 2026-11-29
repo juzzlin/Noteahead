@@ -45,8 +45,7 @@ KickSynthEdmDialogModel::KickSynthEdmDialogModel(std::shared_ptr<KickSynthEdmDev
               const auto createCopy = [this] { return std::make_unique<KickSynthEdmDevice>(m_device->name()); };
               // The layers' envelopes are the sound itself rather than a stage after it: the
               // picture is the hit as heard, and the envelope is drawn over it to set it by
-              const auto keepEnvelopes = [](Device &) { };
-              return DrumHitPreview::render(*m_device, createCopy, keepEnvelopes, KickSynthEdmDevice::RootNote, peakCount, Constants::defaultSampleRate());
+              return DrumHitPreview::render(*m_device, createCopy, {}, KickSynthEdmDevice::RootNote, peakCount, Constants::defaultSampleRate());
           },
           .envelope = [this]() -> DrumHitWaveformModel::Envelope {
               if (!m_device) {
