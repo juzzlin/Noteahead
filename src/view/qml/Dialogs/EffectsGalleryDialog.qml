@@ -30,6 +30,16 @@ AnimatedDialog {
 
     property int slotIndex: -1
 
+    // Starts over every time, so the field never hides an entry the user is about to look for
+    onAboutToShow: filterField.text = ""
+    onOpened: filterField.forceActiveFocus()
+
+    //! Whether @p entry's name or category contains every word typed, in any case
+    function matches(entry, filter: string): bool {
+        const haystack = (entry.name + " " + entry.category).toLowerCase();
+        return filter.toLowerCase().split(/\s+/).every(word => haystack.indexOf(word) !== -1);
+    }
+
     Universal.theme: Universal.Dark
     Universal.accent: themeService.accentColor
 
@@ -80,12 +90,29 @@ AnimatedDialog {
             Layout.alignment: Qt.AlignHCenter
         }
 
+        TextField {
+            id: filterField
+            placeholderText: qsTr("Filter effects by name or category")
+            Layout.fillWidth: true
+            selectByMouse: true
+            // Enter takes the first match, so typing a few letters of a name is enough
+            onAccepted: {
+                if (effectListView.count > 0) {
+                    const first = effectListView.model[0];
+                    effectRackController.setEffect(root.slotIndex, first.typeId);
+                    root.accept();
+                }
+            }
+        }
+
         ListView {
             id: effectListView
             model: {
                 // The categories are translated in C++
                 languageService.activeLanguage;
-                return effectRackController.availableEffects();
+                const entries = effectRackController.availableEffects();
+                const filter = filterField.text.trim();
+                return filter === "" ? entries : entries.filter(entry => root.matches(entry, filter));
             }
             property int hoveredIndex: -1
             Layout.fillWidth: true

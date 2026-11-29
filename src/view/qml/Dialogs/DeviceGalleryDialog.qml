@@ -34,7 +34,18 @@ AnimatedDialog {
     // which would otherwise re-evaluate the name under the label that is naming what is going.
     property string replacedDeviceTypeName: ""
 
-    onOpened: replacedDeviceTypeName = root.slotIndex !== -1 ? deviceRackController.deviceTypeName(root.slotIndex) : ""
+    // Starts over every time, so the field never hides an entry the user is about to look for
+    onAboutToShow: filterField.text = ""
+    onOpened: {
+        replacedDeviceTypeName = root.slotIndex !== -1 ? deviceRackController.deviceTypeName(root.slotIndex) : "";
+        filterField.forceActiveFocus();
+    }
+
+    //! Whether @p entry's name or category contains every word typed, in any case
+    function matches(entry, filter: string): bool {
+        const haystack = (entry.name + " " + entry.category).toLowerCase();
+        return filter.toLowerCase().split(/\s+/).every(word => haystack.indexOf(word) !== -1);
+    }
 
     Universal.theme: Universal.Dark
     Universal.accent: themeService.accentColor
@@ -86,6 +97,21 @@ AnimatedDialog {
             Layout.alignment: Qt.AlignHCenter
         }
 
+        TextField {
+            id: filterField
+            placeholderText: qsTr("Filter devices by name or category")
+            Layout.fillWidth: true
+            selectByMouse: true
+            // Enter takes the first match, so typing a few letters of a name is enough
+            onAccepted: {
+                if (deviceListView.count > 0) {
+                    const first = deviceListView.model[0];
+                    deviceRackController.replaceDevice(root.slotIndex, first.typeId);
+                    root.accept();
+                }
+            }
+        }
+
         Label {
             text: qsTr("Replacing %1 — insert effects, sends and mixer settings are kept.").arg(root.replacedDeviceTypeName)
             color: Theme.textSecondary
@@ -101,7 +127,9 @@ AnimatedDialog {
             model: {
                 // The categories are translated in C++
                 languageService.activeLanguage;
-                return deviceRackController.availableDevices();
+                const entries = deviceRackController.availableDevices();
+                const filter = filterField.text.trim();
+                return filter === "" ? entries : entries.filter(entry => root.matches(entry, filter));
             }
             property int hoveredIndex: -1
             Layout.fillWidth: true

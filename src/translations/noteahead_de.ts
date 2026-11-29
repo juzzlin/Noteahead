@@ -2200,6 +2200,10 @@
 <context>
     <name>DeviceGalleryDialog</name>
     <message>
+        <source>Filter devices by name or category</source>
+        <translation>Geräte nach Name oder Kategorie filtern</translation>
+    </message>
+    <message>
         <source>Device Gallery</source>
         <translation>Gerätegalerie</translation>
     </message>
@@ -4113,6 +4117,10 @@
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
+    <message>
+        <source>Filter effects by name or category</source>
+        <translation>Effekte nach Name oder Kategorie filtern</translation>
+    </message>
     <message>
         <source>Effects Gallery</source>
         <translation>Effektgalerie</translation>
