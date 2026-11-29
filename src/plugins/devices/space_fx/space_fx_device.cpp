@@ -43,8 +43,13 @@ constexpr double MinCutoffHz { 20.0 };
 constexpr double MaxCutoffHz { 20000.0 };
 constexpr double MaxFrequencyRatio { 0.45 };
 constexpr double MaxResonance { 0.96 };
+constexpr double MaxResonance24 { 0.985 };
 constexpr double MinSaturation { 0.05 };
 constexpr double MaxSaturation { 16.0 };
+constexpr double MinLadderDrive { 0.7 };
+constexpr double MaxLadderDrive { 4.0 };
+constexpr double Bp24MakeupGain { 1.4 };
+constexpr double LevelModSmoothSeconds { 0.003 };
 constexpr double PitchRangeSemitones { 24.0 };
 constexpr double PitchModulationSemitones { 48.0 };
 constexpr double MinToneHz { 8.0 };
@@ -193,6 +198,10 @@ void SpaceFxDevice::Voice::reset()
     noiseR.reset();
     filterL.reset();
     filterR.reset();
+    filter2L.reset();
+    filter2R.reset();
+    ladderL.reset();
+    ladderR.reset();
     formantFilter.reset();
     amp.reset();
     for (auto & sweep : sweeps) {
@@ -201,6 +210,8 @@ void SpaceFxDevice::Voice::reset()
     lfo.reset();
     lfoGlideFrom = 0.0;
     lfoGlideTo.reset();
+    levelModSmoothed = 1.0;
+    levelModInitialized = false;
     note = 60;
     ageOrder = 0;
     velocityGain = 1.0;
@@ -423,6 +434,12 @@ void SpaceFxDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
     const double sr = sampleRate() > 0 ? static_cast<double>(sampleRate()) : Constants::defaultSampleRate();
     voice.filterL.setSampleRate(sr);
     voice.filterR.setSampleRate(sr);
+    voice.filter2L.setSampleRate(sr);
+    voice.filter2R.setSampleRate(sr);
+    voice.ladderL.setSampleRate(sr);
+    voice.ladderR.setSampleRate(sr);
+    voice.ladderL.setSlope(OtaLadderFilter::Slope::Slope24dB);
+    voice.ladderR.setSlope(OtaLadderFilter::Slope::Slope24dB);
     voice.formantFilter.setSampleRate(sr);
     voice.noiseL.setSampleRate(sr);
     voice.noiseR.setSampleRate(sr);
@@ -927,28 +944,63 @@ void SpaceFxDevice::renderVoice(Voice & voice, double sampleRate, double bpm, do
         const double offsetOctaves = stereoSpreadBipolar * 1.25;
         const double cutoffHzL = std::clamp(cutoffHz * std::exp2(-offsetOctaves), MinCutoffHz, sampleRate * MaxFrequencyRatio);
         const double cutoffHzR = std::clamp(cutoffHz * std::exp2(offsetOctaves), MinCutoffHz, sampleRate * MaxFrequencyRatio);
-        const double svfRes = resonance * MaxResonance;
 
-        const auto processSvf = [this, svfRes](SaturatingSvf & svf, double hz, double input) {
-            svf.setCutoff(hz);
-            svf.setResonance(svfRes);
-            const double lowPass = svf.process(input);
-            switch (m_filterType) {
-            case FilterType::LowPass:
+        if (m_filterType == FilterType::LowPass24) {
+            const double ladderDrive { ParameterMapper::mapExponential(static_cast<double>(m_drive), MinLadderDrive, MaxLadderDrive) };
+            const double ladderOutScale { 1.0 / (1.0 + 0.35 * (ladderDrive - 1.0)) };
+            const auto processLadder = [resonance, ladderDrive, ladderOutScale](OtaLadderFilter & ladder, double hz, double input) {
+                ladder.setCutoff(hz);
+                ladder.setResonance(resonance);
+                return ladder.process(input * ladderDrive) * ladderOutScale;
+            };
+            filteredL = processLadder(voice.ladderL, cutoffHzL, srcL);
+            filteredR = processLadder(voice.ladderR, cutoffHzR, srcR);
+        } else if (m_filterType == FilterType::BandPass24) {
+            const double svfRes24 { resonance * MaxResonance24 };
+            // SaturatingSvf uses k = 2.0 - 1.95 * svfRes; single BP stage peak is 1 / k.
+            // Scaling stage 1 by k (unity peak) and stage 2 by Bp24MakeupGain * sqrt(k) yields
+            // a tight, musical 4-pole resonant peak (~Bp24MakeupGain / sqrt(k)) without overloading stage 2.
+            const double k24 { 2.0 - 1.95 * svfRes24 };
+            const double stage1Scale { k24 };
+            const double stage2Scale { Bp24MakeupGain * std::sqrt(k24) };
+            const auto processBp24 = [svfRes24, stage1Scale, stage2Scale](SaturatingSvf & svf1, SaturatingSvf & svf2, double hz, double input) {
+                svf1.setCutoff(hz);
+                svf1.setResonance(svfRes24);
+                svf1.process(input);
+                const double mid { svf1.bandPass() * stage1Scale };
+                svf2.setCutoff(hz);
+                svf2.setResonance(svfRes24);
+                svf2.process(mid);
+                return svf2.bandPass() * stage2Scale;
+            };
+            filteredL = processBp24(voice.filterL, voice.filter2L, cutoffHzL, srcL);
+            filteredR = processBp24(voice.filterR, voice.filter2R, cutoffHzR, srcR);
+        } else {
+            const double svfRes = resonance * MaxResonance;
+
+            const auto processSvf = [this, svfRes](SaturatingSvf & svf, double hz, double input) {
+                svf.setCutoff(hz);
+                svf.setResonance(svfRes);
+                const double lowPass = svf.process(input);
+                switch (m_filterType) {
+                case FilterType::LowPass:
+                    return lowPass;
+                case FilterType::BandPass:
+                    return svf.bandPass();
+                case FilterType::HighPass:
+                    return svf.highPass();
+                case FilterType::Notch:
+                    return lowPass + svf.highPass();
+                case FilterType::Formant:
+                case FilterType::LowPass24:
+                case FilterType::BandPass24:
+                    return lowPass;
+                }
                 return lowPass;
-            case FilterType::BandPass:
-                return svf.bandPass();
-            case FilterType::HighPass:
-                return svf.highPass();
-            case FilterType::Notch:
-                return lowPass + svf.highPass();
-            case FilterType::Formant:
-                return lowPass;
-            }
-            return lowPass;
-        };
-        filteredL = processSvf(voice.filterL, cutoffHzL, srcL);
-        filteredR = processSvf(voice.filterR, cutoffHzR, srcR);
+            };
+            filteredL = processSvf(voice.filterL, cutoffHzL, srcL);
+            filteredR = processSvf(voice.filterR, cutoffHzR, srcR);
+        }
     }
 
     // Amp + Sweep A Play-to-End handling
@@ -959,7 +1011,15 @@ void SpaceFxDevice::renderVoice(Voice & voice, double sampleRate, double bpm, do
     if (voice.amp.isSilent() || !voice.amp.isActive()) {
         voice.active = false;
     }
-    const double gain = amp * voice.velocityGain * std::max(0.0, modulation.level);
+    const double targetLevelMod { std::max(0.0, modulation.level) };
+    if (!voice.levelModInitialized) {
+        voice.levelModSmoothed = targetLevelMod;
+        voice.levelModInitialized = true;
+    } else {
+        const double levelSmoothCoeff { 1.0 - std::exp(-1.0 / (LevelModSmoothSeconds * sampleRate)) };
+        voice.levelModSmoothed += (targetLevelMod - voice.levelModSmoothed) * levelSmoothCoeff;
+    }
+    const double gain { amp * voice.velocityGain * voice.levelModSmoothed };
 
     left = filteredL * gain;
     right = filteredR * gain;
@@ -1073,9 +1133,13 @@ void SpaceFxDevice::processAudio(AudioContext & context)
     m_shimmerReverb.setWidth(1.3);
 
     for (auto && voice : m_voices) {
-        for (auto * filter : { &voice.filterL, &voice.filterR }) {
+        for (auto * filter : { &voice.filterL, &voice.filterR, &voice.filter2L, &voice.filter2R }) {
             filter->setSampleRate(sampleRate);
             filter->setSaturation(saturation);
+        }
+        for (auto * ladder : { &voice.ladderL, &voice.ladderR }) {
+            ladder->setSampleRate(sampleRate);
+            ladder->setSlope(OtaLadderFilter::Slope::Slope24dB);
         }
         voice.formantFilter.setSampleRate(sampleRate);
         voice.noiseL.setSampleRate(sampleRate);

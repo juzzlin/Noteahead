@@ -92,6 +92,10 @@ void SpaceFxDialogModelTest::test_properties_shouldReachTheDevice()
 
     QCOMPARE(device->engine(), SpaceFxDevice::Engine::MetalCrash);
     QCOMPARE(device->filterType(), SpaceFxDevice::FilterType::Formant);
+    controller.setFilterType(static_cast<int>(SpaceFxDevice::FilterType::LowPass24));
+    QCOMPARE(device->filterType(), SpaceFxDevice::FilterType::LowPass24);
+    controller.setFilterType(static_cast<int>(SpaceFxDevice::FilterType::BandPass24));
+    QCOMPARE(device->filterType(), SpaceFxDevice::FilterType::BandPass24);
     QVERIFY(std::abs(device->cutoff() - 0.42f) < 0.002f);
     QVERIFY(std::abs(device->stereoOffset() - 0.75f) < 0.002f);
     QVERIFY(!device->keyTrack());
@@ -145,6 +149,9 @@ void SpaceFxDialogModelTest::test_factoryPresetNames_shouldListThePresets()
     QCOMPARE(names.front(), QString { "Init" });
     QVERIFY(names.contains(QString { "Reverse Crash 8 Bars" }));
     QVERIFY(names.contains(QString { "Vocal Formant Riser" }));
+    QVERIFY(names.contains(QString { "Trance Chorus Sweep 4B" }));
+    QVERIFY(names.contains(QString { "Pumping Reso Wash" }));
+    QVERIFY(names.contains(QString { "Classic White Reso Up 4B" }));
 }
 
 void SpaceFxDialogModelTest::test_setDevice_otherType_shouldRefuse()

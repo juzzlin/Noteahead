@@ -202,6 +202,132 @@ void SpaceFxTest::test_spaceFx_formantFilter_shouldShiftVowelSpectrum()
     QVERIFY2(iCentroid > uCentroid * 1.4, qPrintable(QString { "/u/=%1 vs /i/=%2" }.arg(uCentroid).arg(iCentroid)));
 }
 
+void SpaceFxTest::test_spaceFx_lp24AndBp24_shouldProduceDistinctSteeperFiltering()
+{
+    const auto renderAirWithFilter = [](SpaceFxDevice::FilterType type, float cutoff, float resonance) {
+        SpaceFxDevice device { "Space FX" };
+        makeDry(device);
+        device.setAirBlend(1.0f);
+        device.setAirColour(1.0f);
+        device.setFilterType(type);
+        device.setCutoff(cutoff);
+        device.setResonance(resonance);
+        device.processDeviceMidiNoteOn(60, 127);
+        return render(device, SampleRate / 2);
+    };
+
+    const auto lp12Buf = renderAirWithFilter(SpaceFxDevice::FilterType::LowPass, 0.48f, 0.0f);
+    const auto lp24Buf = renderAirWithFilter(SpaceFxDevice::FilterType::LowPass24, 0.48f, 0.0f);
+    const double lp12Centroid { spectralCentroidProxy(lp12Buf, 4096, SampleRate / 2 - 4096) };
+    const double lp24Centroid { spectralCentroidProxy(lp24Buf, 4096, SampleRate / 2 - 4096) };
+    QVERIFY2(lp24Centroid < lp12Centroid * 0.85, qPrintable(QString { "lp24=%1 lp12=%2" }.arg(lp24Centroid).arg(lp12Centroid)));
+
+    const auto lp24ResBuf = renderAirWithFilter(SpaceFxDevice::FilterType::LowPass24, 0.50f, 0.90f);
+    for (const double s : lp24ResBuf) {
+        QVERIFY(std::isfinite(s));
+    }
+    QVERIFY(rmsLeft(lp24ResBuf, 4096, SampleRate / 2 - 4096) > 1.0e-3);
+
+    const auto bp12Buf = renderAirWithFilter(SpaceFxDevice::FilterType::BandPass, 0.45f, 0.65f);
+    const auto bp24Buf = renderAirWithFilter(SpaceFxDevice::FilterType::BandPass24, 0.45f, 0.65f);
+    const double bp12Centroid { spectralCentroidProxy(bp12Buf, 4096, SampleRate / 2 - 4096) };
+    const double bp24Centroid { spectralCentroidProxy(bp24Buf, 4096, SampleRate / 2 - 4096) };
+    QVERIFY2(bp24Centroid < bp12Centroid, qPrintable(QString { "bp24=%1 bp12=%2" }.arg(bp24Centroid).arg(bp12Centroid)));
+    QVERIFY(rmsLeft(bp24Buf, 4096, SampleRate / 2 - 4096) > 1.0e-3);
+
+    const auto bp24ResBuf = renderAirWithFilter(SpaceFxDevice::FilterType::BandPass24, 0.50f, 0.95f);
+    for (const double s : bp24ResBuf) {
+        QVERIFY(std::isfinite(s));
+    }
+    QVERIFY(rmsLeft(bp24ResBuf, 4096, SampleRate / 2 - 4096) > 1.0e-3);
+}
+
+void SpaceFxTest::test_spaceFx_sawLfoLevelModulation_shouldPumpWithoutClicks()
+{
+    SpaceFxDevice device { "Space FX" };
+    makeDry(device);
+    device.setEngine(SpaceFxDevice::Engine::Cluster);
+    device.setWaveform(PolyBlepOscillator::Waveform::Sine);
+    device.setDetune(0.0f);
+    device.setModDepth(0.0f);
+    device.setAirBlend(0.0f);
+
+    const auto & lfoBars = SpaceFxDevice::lfoSyncBars();
+    const auto quarterIt = std::ranges::find(lfoBars, 0.25);
+    QVERIFY(quarterIt != lfoBars.end());
+    const float quarterRate = static_cast<float>(std::distance(lfoBars.begin(), quarterIt)) / static_cast<float>(lfoBars.size() - 1);
+
+    device.setLfoParameterValue(Constants::NahdXml::xmlKeyWaveform(), static_cast<float>(Lfo::Waveform::Saw));
+    device.setLfoParameterValue(Constants::NahdXml::xmlKeySync(), 1.0f);
+    device.setLfoParameterValue(Constants::NahdXml::xmlKeyRate(), quarterRate);
+    device.setLfoTarget(0, SpaceFxDevice::Destination::Level);
+    device.setLfoDepth(0, 0.90f); // +0.80 depth -> duck on beat start, swell toward offbeat
+
+    device.processDeviceMidiNoteOn(60, 127);
+    // At 120 BPM, 1/4 beat = 0.5 s = 24000 frames; render 2 full beats
+    const auto buf = render(device, SampleRate, 120.0);
+
+    // Beat 2 starts at frame 24000 (LFO saw wraps +1 -> -1)
+    const double earlyBeat2Rms { rmsLeft(buf, 24150, 3000) };
+    const double lateBeat2Rms { rmsLeft(buf, 42000, 5000) };
+    QVERIFY2(lateBeat2Rms > earlyBeat2Rms * 2.5, qPrintable(QString { "late=%1 early=%2" }.arg(lateBeat2Rms).arg(earlyBeat2Rms)));
+
+    // Verify the 3 ms smoother prevents a step click across the beat-2 wrap
+    double maxStepNearWrap { 0.0 };
+    for (size_t frame = 23950; frame < 24150; frame++) {
+        maxStepNearWrap = std::max(maxStepNearWrap, std::abs(buf.at(frame * 2) - buf.at((frame - 1) * 2)));
+    }
+    QVERIFY2(maxStepNearWrap < 0.04, qPrintable(QString { "maxStep=%1" }.arg(maxStepNearWrap)));
+}
+
+void SpaceFxTest::test_spaceFx_resonantTranceSweeps_shouldStayWithinHeadroomAndBreathe()
+{
+    const std::vector<std::string> trancePresets {
+        "Trance Chorus Sweep 4B",
+        "Chorus Resonance Breath",
+        "Pumping Reso Wash",
+        "Liquid Chorus Whistle",
+        "Classic White Reso Up 4B",
+        "Classic White Reso Up 8B",
+        "Classic Reso Down 4B"
+    };
+
+    const auto & presets = SpaceFxPresets::presets();
+    for (const auto & presetName : trancePresets) {
+        const auto it = std::ranges::find_if(presets, [&presetName](const auto & p) { return p.name == presetName; });
+        QVERIFY2(it != presets.end(), presetName.c_str());
+
+        SpaceFxDevice device { "Space FX" };
+        device.loadPreset(static_cast<int>(std::distance(presets.begin(), it)));
+        device.processDeviceMidiNoteOn(60, 110);
+
+        // At 138 BPM, 8 bars = 13.91 s; render 15 s so even 8-bar Hold sweeps complete their swell
+        const auto buf = render(device, SampleRate * 15, 138.0);
+        for (const double s : buf) {
+            QVERIFY2(std::isfinite(s), presetName.c_str());
+        }
+        const double peakDb { 20.0 * std::log10(std::max(1.0e-9, peakAbs(buf))) };
+        QVERIFY2(peakDb > -24.0 && peakDb < -0.5, qPrintable(QString { "%1 peak %2 dBFS" }.arg(QString::fromStdString(presetName)).arg(peakDb)));
+    }
+
+    // Verify Trance Chorus Sweep 4B breathes up to its 4-bar apex and falls back while held
+    const auto chorusIt = std::ranges::find_if(presets, [](const auto & p) { return p.name == "Trance Chorus Sweep 4B"; });
+    QVERIFY(chorusIt != presets.end());
+    SpaceFxDevice chorusDevice { "Space FX" };
+    chorusDevice.loadPreset(static_cast<int>(std::distance(presets.begin(), chorusIt)));
+    chorusDevice.processDeviceMidiNoteOn(60, 110);
+
+    // At 240 BPM, 1 bar = 1.0 s, 4 bars = 4.0 s apex, 8 bars = 8.0 s return
+    const auto fullBuf = render(chorusDevice, SampleRate * 8, 240.0);
+    QVERIFY(chorusDevice.hasActiveAudio());
+
+    const double earlyCentroid { spectralCentroidProxy(fullBuf, SampleRate / 2, SampleRate / 2) };
+    const double apexCentroid { spectralCentroidProxy(fullBuf, SampleRate * 3 + SampleRate / 2, SampleRate / 2) };
+    const double returnCentroid { spectralCentroidProxy(fullBuf, SampleRate * 7 + SampleRate / 4, SampleRate / 2) };
+    QVERIFY2(apexCentroid > earlyCentroid * 1.4, qPrintable(QString { "early=%1 apex=%2" }.arg(earlyCentroid).arg(apexCentroid)));
+    QVERIFY2(returnCentroid < apexCentroid * 0.75, qPrintable(QString { "apex=%1 return=%2" }.arg(apexCentroid).arg(returnCentroid)));
+}
+
 void SpaceFxTest::test_spaceFx_playToEnd_reverseCrash_shouldBuildAndRelease()
 {
     const auto & presets = SpaceFxPresets::presets();

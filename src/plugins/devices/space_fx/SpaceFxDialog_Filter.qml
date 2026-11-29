@@ -41,7 +41,7 @@ ColumnLayout {
             // In SpaceFxDevice::FilterType order
             model: {
                 languageService.activeLanguage;
-                return ["LP", "BP", "HP", "Notch", qsTr("Formant")];
+                return ["LP", "BP", "HP", "Notch", qsTr("Formant"), "LP 24", "BP 24"];
             }
             currentIndex: spaceFxController.filterType
             onActivated: i => spaceFxController.filterType = i

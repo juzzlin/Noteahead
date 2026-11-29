@@ -23,6 +23,7 @@
 #include "../../../domain/dsp/fm_operator.hpp"
 #include "../../../domain/dsp/lfo.hpp"
 #include "../../../domain/dsp/noise_source.hpp"
+#include "../../../domain/dsp/ota_ladder_filter.hpp"
 #include "../../../domain/dsp/poly_blep_oscillator.hpp"
 #include "../../../domain/dsp/saturating_svf.hpp"
 #include "../../../domain/dsp/shimmer_reverb_core.hpp"
@@ -41,10 +42,10 @@ namespace noteahead {
 //! Trance space-effects, risers, downlifters, reverse cymbals and cosmic texture synthesizer.
 //!
 //! Combines five stereo sound engines (Cluster, FmSpace, RingWarp, Harmonic and MetalCrash) blended
-//! with coloured stereo air noise, five stereo filter modes including continuous 5-vowel Formant
-//! morphing, two beat-synced sweep envelopes, an LFO, and a built-in stereo FX chain of
-//! SpaceModulator (Phaser / Flanger / Comb / FreqShift), tempo ping-pong delay, and a shared
-//! ShimmerReverbCore.
+//! with coloured stereo air noise, seven stereo filter modes including 24 dB/oct LP 24 / BP 24 and
+//! continuous 5-vowel Formant morphing, two beat-synced sweep envelopes, an LFO, and a built-in
+//! stereo FX chain of SpaceModulator (Phaser / Flanger / Comb / FreqShift), tempo ping-pong delay,
+//! and a shared ShimmerReverbCore.
 class SpaceFxDevice : public Device
 {
 public:
@@ -72,9 +73,11 @@ public:
         BandPass,
         HighPass,
         Notch,
-        Formant
+        Formant,
+        LowPass24,
+        BandPass24
     };
-    static constexpr int FilterTypeCount { 5 };
+    static constexpr int FilterTypeCount { 7 };
 
     //! Append only: persisted as ordinal in project files.
     enum class Destination
@@ -322,6 +325,10 @@ private:
 
         SaturatingSvf filterL;
         SaturatingSvf filterR;
+        SaturatingSvf filter2L;
+        SaturatingSvf filter2R;
+        OtaLadderFilter ladderL;
+        OtaLadderFilter ladderR;
         VocalFormantFilter formantFilter;
 
         AdsrEnvelope amp;
@@ -329,6 +336,8 @@ private:
         Lfo lfo;
         double lfoGlideFrom { 0.0 };
         std::optional<double> lfoGlideTo;
+        double levelModSmoothed { 1.0 };
+        bool levelModInitialized { false };
 
         uint8_t note { 60 };
         uint64_t ageOrder { 0 };

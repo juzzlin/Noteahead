@@ -295,9 +295,14 @@ between reusable domain DSP cores and the device plugin.
   waves retain bright `F2`/`F3` contrast), and ±15 % symmetric L/R formant offset.
 - **Per-voice synthesis feeds a deterministic shared FX bus.** Four voices (`Cluster`, `FmSpace`,
   `RingWarp`, `Harmonic`, and `MetalCrash` with deterministic stereo initial partial phases +
-  `1.1 kHz` wash HPF, blended with stereo coloured air noise) sum into `SpaceModulator` → a tempo
-  ping-pong `DelayLine` pair (`6.5 kHz` LP / `140 Hz` HP feedback conditioning) →
-  `ShimmerReverbCore` → output `CascadedSvf` LPF/HPF. Shared-bus modulation targets (`ModFxRate`,
-  `ModFxDepth`, `Shimmer`) track the newest active voice (`ageOrder`) through a `15 ms` one-pole
-  smoother to prevent zipper steps across chords and voice stealing, while `hasActiveAudio()` and
-  `resetDeviceAudio()` cover every voice and bus tail for deterministic re-renders.
+  `1.1 kHz` wash HPF, blended with stereo coloured air noise) filter through either two-pole
+  `SaturatingSvf` (`LP`, `BP`, `HP`, `Notch`), continuous five-vowel `VocalFormantFilter`, or
+  24 dB/oct resonant stages (`LP 24` via `OtaLadderFilter` and `BP 24` via peak-normalized cascaded
+  `SaturatingSvf` pairs up to `0.985` resonance), then pass through a per-voice `3 ms` one-pole
+  level-modulation smoother so synced quarter-note `Saw` LFO pumping stays click-free. Voices sum
+  into `SpaceModulator` → a tempo ping-pong `DelayLine` pair (`6.5 kHz` LP / `140 Hz` HP feedback
+  conditioning) → `ShimmerReverbCore` → output `CascadedSvf` LPF/HPF. Shared-bus modulation
+  targets (`ModFxRate`, `ModFxDepth`, `Shimmer`) track the newest active voice (`ageOrder`) through
+  a `15 ms` one-pole smoother to prevent zipper steps across chords and voice stealing, while
+  `hasActiveAudio()` and `resetDeviceAudio()` cover every voice and bus tail for deterministic
+  re-renders.

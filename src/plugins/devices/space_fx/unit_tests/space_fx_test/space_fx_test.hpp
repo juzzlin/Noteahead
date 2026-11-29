@@ -30,6 +30,9 @@ private slots:
     void test_spaceFx_initPeak_shouldStayReasonable();
     void test_spaceFx_allEngines_shouldProduceDistinctAudio();
     void test_spaceFx_formantFilter_shouldShiftVowelSpectrum();
+    void test_spaceFx_lp24AndBp24_shouldProduceDistinctSteeperFiltering();
+    void test_spaceFx_sawLfoLevelModulation_shouldPumpWithoutClicks();
+    void test_spaceFx_resonantTranceSweeps_shouldStayWithinHeadroomAndBreathe();
     void test_spaceFx_playToEnd_reverseCrash_shouldBuildAndRelease();
     void test_spaceFx_keyTrack_shouldScalePitch();
     void test_spaceFx_velocitySensitivity_shouldScaleLevel();
