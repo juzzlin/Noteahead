@@ -25,6 +25,7 @@
 #include "../../domain/tracker/song.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../infra/midi/midi_cc_mapping.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -250,4 +251,4 @@ void MidiRecordingServiceTest::test_setArmed_off_shouldKeepEveryTakeInOneUndoSte
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MidiRecordingServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(midi_recording_service_test, noteahead::MidiRecordingServiceTest)

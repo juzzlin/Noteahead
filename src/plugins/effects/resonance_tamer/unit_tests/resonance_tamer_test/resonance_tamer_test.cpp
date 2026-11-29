@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/fft.hpp"
 #include "../../resonance_tamer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -364,4 +365,4 @@ void ResonanceTamerTest::test_reset_shouldReplayDeterministically()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ResonanceTamerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(resonance_tamer_test, noteahead::ResonanceTamerTest)

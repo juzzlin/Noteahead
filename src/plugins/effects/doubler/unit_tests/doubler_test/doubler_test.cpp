@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../doubler.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -246,4 +247,4 @@ void DoublerTest::test_isSettled_afterSilence_shouldSettle()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DoublerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(doubler_test, noteahead::DoublerTest)

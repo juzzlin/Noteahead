@@ -16,6 +16,7 @@
 #include "tip_service_test.hpp"
 
 #include "../../application/service/tip_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -63,4 +64,4 @@ void TipServiceTest::test_setEditMode_sameValue_shouldNotEmitSignal()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TipServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(tip_service_test, noteahead::TipServiceTest)

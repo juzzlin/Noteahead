@@ -19,6 +19,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../piano_synth_v2_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -858,4 +859,4 @@ void PianoSynthV2Test::test_keyboard_shouldReportMeasurements_againstReference()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PianoSynthV2Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(piano_synth_v2_test, noteahead::PianoSynthV2Test)

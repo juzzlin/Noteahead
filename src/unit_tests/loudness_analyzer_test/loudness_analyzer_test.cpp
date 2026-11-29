@@ -16,6 +16,7 @@
 #include "loudness_analyzer_test.hpp"
 
 #include "../../domain/utility/loudness_analyzer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -152,4 +153,4 @@ void LoudnessAnalyzerTest::test_loudness_trailingSilence_shouldNotChangeThreshol
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LoudnessAnalyzerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(loudness_analyzer_test, noteahead::LoudnessAnalyzerTest)

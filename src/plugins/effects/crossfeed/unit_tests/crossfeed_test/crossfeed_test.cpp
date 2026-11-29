@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../crossfeed.hpp"
 #include "../../crossfeed_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -192,4 +193,4 @@ void CrossfeedTest::test_presets_shouldAllCrossfeedButOff()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::CrossfeedTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(crossfeed_test, noteahead::CrossfeedTest)

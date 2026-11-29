@@ -19,6 +19,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../lfo_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>
 #include <QTest>
@@ -380,4 +381,4 @@ void LfoDeviceTest::test_xmlSerialization_midiCcTarget_shouldRestoreTheRange()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LfoDeviceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(lfo_device_test, noteahead::LfoDeviceTest)

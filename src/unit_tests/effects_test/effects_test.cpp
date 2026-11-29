@@ -36,6 +36,7 @@
 #include "../../plugins/effects/limiter/limiter.hpp"
 #include "../../plugins/effects/reverb/reverb.hpp"
 #include "../../plugins/effects/saturator/saturator.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -2497,4 +2498,4 @@ void EffectsTest::test_parameterDefaults_everyEffect_shouldBeWhereTheEffectStart
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EffectsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(effects_test, noteahead::EffectsTest)

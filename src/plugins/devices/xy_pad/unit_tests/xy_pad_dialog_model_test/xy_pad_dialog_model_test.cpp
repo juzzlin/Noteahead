@@ -27,6 +27,7 @@
 #include "../../xy_pad_dialog_model.hpp"
 #include "../../xy_pad_panel_controller.hpp"
 #include "../../xy_pad_renderer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QQuickWindow>
 #include <QSignalSpy>
@@ -338,4 +339,4 @@ void XyPadDialogModelTest::test_renderer_release_shouldLetGo()
 
 } // namespace noteahead
 
-QTEST_MAIN(noteahead::XyPadDialogModelTest)
+NOTEAHEAD_GUI_TEST_MAIN(xy_pad_dialog_model_test, noteahead::XyPadDialogModelTest)

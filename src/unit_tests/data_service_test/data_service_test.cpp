@@ -18,6 +18,7 @@
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QDir>
 #include <QFileInfo>
@@ -211,4 +212,4 @@ void DataServiceTest::test_resolvePath_shouldReturnOriginalPath_whenNotFound()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DataServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(data_service_test, noteahead::DataServiceTest)

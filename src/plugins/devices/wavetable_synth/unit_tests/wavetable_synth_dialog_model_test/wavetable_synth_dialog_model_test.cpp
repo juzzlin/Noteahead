@@ -21,6 +21,7 @@
 #include "../../wavetable_synth_device.hpp"
 #include "../../wavetable_synth_dialog_model.hpp"
 #include "../../wavetable_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -335,4 +336,4 @@ void WavetableSynthDialogModelTest::test_parametersChanged_shouldRefreshTheDialo
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::WavetableSynthDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(wavetable_synth_dialog_model_test, noteahead::WavetableSynthDialogModelTest)

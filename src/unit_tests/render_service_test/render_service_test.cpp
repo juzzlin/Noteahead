@@ -22,6 +22,7 @@
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -301,6 +302,8 @@ private:
     std::vector<float> m_seen;
 };
 
+namespace {
+
 class MockEditorService : public EditorService
 {
 public:
@@ -356,6 +359,8 @@ private:
     TrackIndexList m_trackIndices;
     std::map<quint64, QString> m_instrumentPorts;
 };
+
+} // namespace
 
 void RenderServiceTest::test_renderIndividualTracks_shouldSkipNonInternalInstruments()
 {
@@ -1303,4 +1308,4 @@ void RenderServiceTest::test_renderMaster_elapsedSeconds_shouldAdvanceAndResetOn
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RenderServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(render_service_test, noteahead::RenderServiceTest)

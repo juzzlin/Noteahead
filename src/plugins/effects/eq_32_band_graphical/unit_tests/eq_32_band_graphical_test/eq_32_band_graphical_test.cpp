@@ -21,6 +21,7 @@
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../../../../domain/effects/effect_rack.hpp"
 #include "../../eq_32_band_graphical.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -595,4 +596,4 @@ void Eq32BandGraphicalTest::test_autoGain_off_shouldLeaveOutputUnchanged()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::Eq32BandGraphicalTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(eq_32_band_graphical_test, noteahead::Eq32BandGraphicalTest)

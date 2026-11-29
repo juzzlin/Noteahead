@@ -17,6 +17,7 @@
 
 #include "../../domain/utility/loudness_analyzer.hpp"
 #include "../../domain/utility/lufs_meter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -256,4 +257,4 @@ void LufsMeterTest::test_lufsMeter_requestReset_shouldClearReadingsAtNextSample(
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LufsMeterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(lufs_meter_test, noteahead::LufsMeterTest)

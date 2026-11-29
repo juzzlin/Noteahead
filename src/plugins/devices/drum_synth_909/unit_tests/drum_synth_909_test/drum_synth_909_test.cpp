@@ -22,6 +22,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../drum_synth_909_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -485,4 +486,4 @@ void DrumSynth909Test::test_filtersAndSends_shouldRenderDeterministically()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DrumSynth909Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(drum_synth_909_test, noteahead::DrumSynth909Test)

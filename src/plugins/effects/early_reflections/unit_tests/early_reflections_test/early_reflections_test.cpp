@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../early_reflections.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -332,4 +333,4 @@ void EarlyReflectionsTest::test_diffusion_raised_shouldStillDecay()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EarlyReflectionsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(early_reflections_test, noteahead::EarlyReflectionsTest)

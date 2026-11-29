@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect.hpp"
 #include "../../tremolo.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -132,4 +133,4 @@ void TremoloTest::test_stereoPhase_shouldDuckTheChannelsApart()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TremoloTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(tremolo_test, noteahead::TremoloTest)

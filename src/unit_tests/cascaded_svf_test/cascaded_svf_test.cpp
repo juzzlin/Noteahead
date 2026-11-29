@@ -16,6 +16,7 @@
 #include "cascaded_svf_test.hpp"
 
 #include "../../domain/dsp/cascaded_svf.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -130,4 +131,4 @@ void CascadedSvfTest::test_highPass_sweptUpAcrossClosedThreshold_shouldNotStep()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::CascadedSvfTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(cascaded_svf_test, noteahead::CascadedSvfTest)

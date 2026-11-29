@@ -16,6 +16,7 @@
 #include "fm_drum_engine_test.hpp"
 
 #include "../../domain/dsp/drum/fm_drum_engine.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -385,4 +386,4 @@ void FmDrumEngineTest::test_velocity_modulationAmount_softHit_shouldBeDuller()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FmDrumEngineTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fm_drum_engine_test, noteahead::FmDrumEngineTest)

@@ -16,6 +16,7 @@
 #include "lfo_test.hpp"
 
 #include "../../domain/dsp/lfo.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <algorithm>
@@ -679,4 +680,4 @@ void LfoTest::test_smoothRandom_shouldVaryContinuouslyWithinBounds()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LfoTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(lfo_test, noteahead::LfoTest)

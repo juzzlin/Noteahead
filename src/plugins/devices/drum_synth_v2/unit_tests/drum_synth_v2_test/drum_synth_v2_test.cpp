@@ -25,6 +25,7 @@
 #include "../../../drum_synth/drum_synth_device.hpp"
 #include "../../drum_synth_v2_constants.hpp"
 #include "../../drum_synth_v2_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>
 #include <QTest>
@@ -1238,4 +1239,4 @@ void DrumSynthV2Test::test_closedHatNoteOff_shouldNotChokeALaterOpenHat()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DrumSynthV2Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(drum_synth_v2_test, noteahead::DrumSynthV2Test)

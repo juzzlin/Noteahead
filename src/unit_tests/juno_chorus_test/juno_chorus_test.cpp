@@ -16,6 +16,7 @@
 #include "juno_chorus_test.hpp"
 
 #include "../../domain/dsp/juno_chorus.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -208,4 +209,4 @@ void JunoChorusTest::test_modeSwitch_midStream_shouldNotClick()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::JunoChorusTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(juno_chorus_test, noteahead::JunoChorusTest)

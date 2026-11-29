@@ -17,6 +17,7 @@
 
 #include "../../fm_synth_device.hpp"
 #include "../../fm_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -233,4 +234,4 @@ void FmSynthPresetsTest::test_randomPatch_shouldAlwaysKeepOperatorOneAudible()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FmSynthPresetsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fm_synth_presets_test, noteahead::FmSynthPresetsTest)

@@ -20,6 +20,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../string_voice_v2_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QTest>
@@ -841,4 +842,4 @@ void StringVoiceV2Test::test_panSpread_shouldCreateStereoSeparation()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StringVoiceV2Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(string_voice_v2_test, noteahead::StringVoiceV2Test)

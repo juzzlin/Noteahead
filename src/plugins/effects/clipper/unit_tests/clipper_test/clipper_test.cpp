@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../clipper.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -163,4 +164,4 @@ void ClipperTest::test_reductionMeter_higherThreshold_shouldShowLessReduction()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ClipperTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(clipper_test, noteahead::ClipperTest)

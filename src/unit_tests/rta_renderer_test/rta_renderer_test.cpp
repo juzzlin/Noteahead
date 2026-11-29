@@ -16,6 +16,7 @@
 #include "rta_renderer_test.hpp"
 
 #include "../../view/qml/Dialogs/rta_renderer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -114,4 +115,4 @@ void RtaRendererTest::test_setBandLevels_autoTopOn_shouldFitTheTop()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RtaRendererTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(rta_renderer_test, noteahead::RtaRendererTest)

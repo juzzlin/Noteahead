@@ -25,6 +25,7 @@
 #include "../../sampler_device.hpp"
 
 #include "../../../../../infra/audio/backend/sndfile_reader.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 #include <QTemporaryDir>
 #include <QTest>
 #include <sndfile.h>
@@ -35,6 +36,8 @@
 #include <numbers>
 
 namespace noteahead {
+
+namespace {
 
 class MockAudioFileReader : public AudioFileReader
 {
@@ -170,6 +173,8 @@ private:
     int64_t m_step = -1;
     std::string m_unreadablePathFragment;
 };
+
+} // namespace
 
 namespace {
 
@@ -2780,4 +2785,4 @@ void SamplerTest::test_modulationWheel_pads_shouldOpenTheFilterUnderTheKnob()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SamplerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(sampler_test, noteahead::SamplerTest)

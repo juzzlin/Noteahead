@@ -19,6 +19,7 @@
 #include "../../domain/dsp/one_pole_filter.hpp"
 #include "../../domain/dsp/speech/glottal_source.hpp"
 #include "../../domain/dsp/speech/glottal_source_v2.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -327,4 +328,4 @@ void GlottalSourceV2Test::test_reset_shouldBeDeterministic()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::GlottalSourceV2Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(glottal_source_v2_test, noteahead::GlottalSourceV2Test)

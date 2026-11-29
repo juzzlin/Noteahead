@@ -18,6 +18,7 @@
 #include "../../application/service/analysis_report_formatter.hpp"
 #include "../../application/service/audio_analysis_service.hpp"
 #include "../../infra/audio/backend/audio_file_reader.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
 #include <QSignalSpy>
@@ -379,4 +380,4 @@ void AudioAnalysisServiceTest::test_saveReport_shouldWriteTheComparison()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AudioAnalysisServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(audio_analysis_service_test, noteahead::AudioAnalysisServiceTest)

@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../wave_designer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -274,4 +275,4 @@ void WaveDesignerTest::test_reset_shouldClearFollowers()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::WaveDesignerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(wave_designer_test, noteahead::WaveDesignerTest)

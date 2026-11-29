@@ -27,6 +27,7 @@
 #include "../../plugins/effects/drive/drive.hpp"
 #include "../../plugins/effects/gain/gain.hpp"
 #include "../../plugins/effects/reverb/reverb.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -848,4 +849,4 @@ void EffectRackTest::test_sampleRate_shouldOnlyBeDeliveredWhenChanged()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EffectRackTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(effect_rack_test, noteahead::EffectRackTest)

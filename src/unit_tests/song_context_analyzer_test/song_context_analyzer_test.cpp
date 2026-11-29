@@ -31,6 +31,7 @@
 #include "../../plugins/devices/fm_synth/fm_synth_device.hpp"
 #include "../../plugins/devices/kick_808/kick_808_device.hpp"
 #include "../../plugins/devices/kick_909/kick_909_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -150,4 +151,4 @@ void SongContextAnalyzerTest::test_externalMidiFallback_shouldStillExtractRhythm
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SongContextAnalyzerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(song_context_analyzer_test, noteahead::SongContextAnalyzerTest)

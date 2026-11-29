@@ -36,9 +36,12 @@ set(LUPDATE_SOURCES
 )
 
 # These are needed only for the IDE
-set(HEADER_FILES)
+set(HEADER_FILES
+  application/application.hpp
+)
 
 set(SOURCE_FILES
+  application/application.cpp
   main.cpp
 )
 
@@ -334,20 +337,23 @@ qt_target_qml_sources(${BINARY_NAME} QML_FILES ${PLUGIN_QML_FILES})
 # not written for. Giving it its own resource with a prefix we choose puts it at :/CHANGELOG on
 # every version.
 #
-# It hangs off ApplicationLib rather than the executable so that it lives with the code that reads
-# it, and so the unit tests linking that library can check it is really there.
-qt_add_resources(${ApplicationLibName} "changelog"
+# It lives in a dedicated AppResources OBJECT target linked only by ${BINARY_NAME} and tests that
+# read embedded resources, so editing CHANGELOG or translations never relinks unrelated tests.
+add_library(AppResources OBJECT)
+target_link_libraries(AppResources PRIVATE Qt6::Core)
+
+qt_add_resources(AppResources "changelog"
     PREFIX "/"
     FILES ${CHANGELOG_FILE}
 )
 
-# Same reasoning as the CHANGELOG above: a prefix we choose, hanging off the library that reads it.
-qt_add_resources(${ApplicationLibName} "examples"
+# Same reasoning as the CHANGELOG above: a prefix we choose, hanging off AppResources.
+qt_add_resources(AppResources "examples"
     PREFIX "/"
     FILES ${EXAMPLE_SONG_FILE}
 )
 
-qt_add_resources(${ApplicationLibName} "templates"
+qt_add_resources(AppResources "templates"
     PREFIX "/"
     FILES ${TEMPLATE_EDM_FILE}
 )
@@ -363,7 +369,7 @@ foreach(QM_FILE ${QM_FILES})
     get_filename_component(QM_FILE_NAME ${QM_FILE} NAME)
     set_source_files_properties(${QM_FILE} PROPERTIES QT_RESOURCE_ALIAS translations/${QM_FILE_NAME})
 endforeach()
-qt_add_resources(${ApplicationLibName} "translations"
+qt_add_resources(AppResources "translations"
     PREFIX "/"
     FILES ${QM_FILES}
 )
@@ -396,13 +402,26 @@ endif()
 target_include_directories(${BINARY_NAME} PRIVATE contrib/SimpleLogger/src)
 target_include_directories(${BINARY_NAME} PRIVATE contrib/Argengine/src)
 
-target_compile_definitions(${BINARY_NAME} PRIVATE $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:QT_QML_DEBUG>)
+target_compile_definitions(${BINARY_NAME} PRIVATE
+    QML_ROOT_DIR="${QML_ROOT_DIR}"
+    QML_ENTRY_POINT="${MAIN}"
+    $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:QT_QML_DEBUG>
+)
 
 if(ENABLE_MIDI_DEBUG)
   target_compile_definitions(${BINARY_NAME} PRIVATE ENABLE_MIDI_DEBUG)
 endif()
 
-target_link_libraries(${BINARY_NAME} PRIVATE Qt6::Core Qt6::Quick SimpleLogger_static Argengine_static ${ApplicationLibName} ${CommonLibName} ${DomainLibName} ${ViewLibName} ${InfraLibName})
+target_link_libraries(${BINARY_NAME} PRIVATE
+    Qt6::Core
+    Qt6::Quick
+    AppResources
+    ${ViewLibName}
+    $<LINK_GROUP:RESCAN,${ApplicationLibName},${InfraLibName},${DomainLibName}>
+    ${CommonLibName}
+    SimpleLogger_static
+    Argengine_static
+)
 
 
 include(${CMAKE_SOURCE_DIR}/cmake/DebianPackagingDefaultQt.cmake)

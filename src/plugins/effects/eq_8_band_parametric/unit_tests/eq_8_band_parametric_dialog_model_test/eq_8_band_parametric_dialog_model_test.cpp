@@ -26,6 +26,7 @@
 #include "../../../../../infra/audio/audio_engine.hpp"
 #include "../../../../../infra/data_service.hpp"
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -228,4 +229,4 @@ void Eq8BandParametricDialogModelTest::test_eq8BandParametricPassThroughResponse
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::Eq8BandParametricDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(eq_8_band_parametric_dialog_model_test, noteahead::Eq8BandParametricDialogModelTest)

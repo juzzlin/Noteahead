@@ -20,6 +20,7 @@
 #include "../../ju_synth_device.hpp"
 #include "../../ju_synth_dialog_model.hpp"
 #include "../../ju_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QMetaProperty>
 #include <QSignalSpy>
@@ -95,4 +96,4 @@ void JuSynthDialogModelTest::test_setDevice_otherType_shouldRefuse()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::JuSynthDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(ju_synth_dialog_model_test, noteahead::JuSynthDialogModelTest)

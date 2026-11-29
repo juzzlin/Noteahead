@@ -16,6 +16,7 @@
 #include "midi_cc_selection_model_test.hpp"
 
 #include "../../application/models/midi_cc_selection_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -108,4 +109,4 @@ void MidiCcSelectionModelTest::test_addDuplicateSetting_shouldOverwriteExisting(
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MidiCcSelectionModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(midi_cc_selection_model_test, noteahead::MidiCcSelectionModelTest)

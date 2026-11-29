@@ -18,6 +18,7 @@
 #include "../../domain/dsp/speech/speech_prosody.hpp"
 #include "../../domain/dsp/speech/speech_sequencer_v2.hpp"
 #include "../../domain/dsp/speech/text_to_phonemes.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -237,4 +238,4 @@ void SpeechProsodyTest::test_sequencerV2_stepModeDiphthong_shouldHoldNucleusAndR
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SpeechProsodyTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(speech_prosody_test, noteahead::SpeechProsodyTest)

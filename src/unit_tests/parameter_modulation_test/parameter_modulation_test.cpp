@@ -21,6 +21,7 @@
 #include "../../domain/tracker/parameter_modulation.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/effects/gain/gain.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -171,4 +172,4 @@ void ParameterModulationTest::test_effectModulation_shouldReachTheDsp()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ParameterModulationTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(parameter_modulation_test, noteahead::ParameterModulationTest)

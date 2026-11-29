@@ -131,6 +131,7 @@
 #include "../../plugins/effects/tube_stage/tube_stage.hpp"
 #include "../../plugins/effects/vintage_passive_eq/vintage_passive_eq.hpp"
 #include "../../plugins/effects/wave_designer/wave_designer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QLocale>
 #include <QRegularExpression>
@@ -158,6 +159,8 @@ void XmlSerializationTest::cleanupTestCase()
 {
     EffectFactory::clear();
 }
+
+namespace {
 
 class MockAudioFileReader : public AudioFileReader
 {
@@ -230,6 +233,8 @@ private:
     bool m_isOpen = false;
     Info m_info;
 };
+
+} // namespace
 
 void XmlSerializationTest::test_toXmlFromXml_playOrder_shouldBeCorrect()
 {
@@ -6913,4 +6918,4 @@ void XmlSerializationTest::test_fromXml_automationService_parameter_withoutOwner
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::XmlSerializationTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(xml_serialization_test, noteahead::XmlSerializationTest)

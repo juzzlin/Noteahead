@@ -16,6 +16,7 @@
 #include "track_settings_model_test.hpp"
 
 #include "../../application/models/track_settings_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -185,4 +186,4 @@ void TrackSettingsModelTest::test_toInstrument_setMidiCc_shouldEnableMidiCcSetti
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TrackSettingsModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(track_settings_model_test, noteahead::TrackSettingsModelTest)

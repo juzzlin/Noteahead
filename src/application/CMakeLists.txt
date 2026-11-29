@@ -1,5 +1,4 @@
 set(HEADER_FILES
-    application.hpp
     command/automation_command.hpp
     command/composite_command.hpp
     command/note_edit_command.hpp
@@ -76,7 +75,6 @@ set(HEADER_FILES
 )
 
 set(SOURCE_FILES
-    application.cpp
     command/automation_command.cpp
     command/composite_command.cpp
     command/note_edit_command.cpp
@@ -150,9 +148,8 @@ set(SOURCE_FILES
     ui_logger.cpp
 )
 
-add_library(${ApplicationLibName} OBJECT ${HEADER_FILES} ${SOURCE_FILES})
+add_library(${ApplicationLibName} STATIC ${HEADER_FILES} ${SOURCE_FILES})
 target_include_directories(${ApplicationLibName} PUBLIC ..)
-target_include_directories(${ApplicationLibName} PRIVATE contrib/SimpleLogger/src contrib/Argengine/src)
-target_compile_definitions(${ApplicationLibName} PRIVATE QML_ROOT_DIR="${QML_ROOT_DIR}" QML_ENTRY_POINT="${MAIN}")
+target_include_directories(${ApplicationLibName} PRIVATE ../contrib/SimpleLogger/src)
 target_link_libraries(${ApplicationLibName} PUBLIC ${CommonLibName} ${DomainLibName} Qt6::Core Qt6::Quick)
 target_link_libraries(${ApplicationLibName} PRIVATE PkgConfig::RTAUDIO PkgConfig::SNDFILE)

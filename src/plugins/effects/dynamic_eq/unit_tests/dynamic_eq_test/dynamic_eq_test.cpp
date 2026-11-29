@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../dynamic_eq.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -289,4 +290,4 @@ void DynamicEqTest::test_factoryPresets_shouldNameRealParameters()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DynamicEqTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(dynamic_eq_test, noteahead::DynamicEqTest)

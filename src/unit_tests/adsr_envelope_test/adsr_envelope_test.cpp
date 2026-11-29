@@ -16,6 +16,7 @@
 #include "adsr_envelope_test.hpp"
 
 #include "../../domain/dsp/adsr_envelope.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -272,4 +273,4 @@ void AdsrEnvelopeTest::test_hold_shouldDelayTheDecayByItsTime()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AdsrEnvelopeTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(adsr_envelope_test, noteahead::AdsrEnvelopeTest)

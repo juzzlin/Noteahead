@@ -16,6 +16,7 @@
 #include "modal_piano_string_test.hpp"
 
 #include "../../domain/dsp/modal_piano_string.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -274,4 +275,4 @@ void ModalPianoStringTest::test_modes_shouldBePruned_asTheNoteDecays()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ModalPianoStringTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(modal_piano_string_test, noteahead::ModalPianoStringTest)

@@ -30,6 +30,7 @@
 #include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/effects/auto_filter/auto_filter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -203,4 +204,4 @@ void MidiServiceTest::test_sendParameterData_device_shouldReachTheDeviceOnTheAud
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MidiServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(midi_service_test, noteahead::MidiServiceTest)

@@ -23,6 +23,7 @@
 #include "../../application/service/settings_service.hpp"
 #include "../../application/state_machine.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -136,4 +137,4 @@ void StateMachineTest::test_newProjectRequested_withoutChanges_shouldReturnToEdi
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StateMachineTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(state_machine_test, noteahead::StateMachineTest)

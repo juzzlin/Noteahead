@@ -1,9 +1,7 @@
-include_directories(${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/src/contrib/SimpleLogger/src)
-set(NAME clip_detector_test)
-set(SRC
-${NAME}.cpp
-    ${NAME}.hpp)
-qt_add_executable(${NAME} ${SRC})
-set_target_properties(${NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${UNIT_TEST_BASE_DIR})
-add_test(${NAME} ${UNIT_TEST_BASE_DIR}/${NAME})
-target_link_libraries(${NAME} PRIVATE CommonLib DomainLib SimpleLogger_static Qt${QT_VERSION_MAJOR}::Test)
+noteahead_add_unit_test(
+    NAME clip_detector_test
+    GROUP domain_tests
+    SOURCES
+        clip_detector_test.cpp
+        clip_detector_test.hpp
+)

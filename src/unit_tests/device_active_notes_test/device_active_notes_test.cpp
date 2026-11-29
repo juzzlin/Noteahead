@@ -18,6 +18,7 @@
 #include "../../domain/devices/device.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/devices/synth/synth_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -202,4 +203,4 @@ void DeviceActiveNotesTest::test_dialogModel_pollPlayingNotes_shouldEmitOnlyOnCh
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DeviceActiveNotesTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(device_active_notes_test, noteahead::DeviceActiveNotesTest)

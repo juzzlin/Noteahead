@@ -17,6 +17,7 @@
 
 #include "../../domain/dsp/audio_context.hpp"
 #include "../../domain/utility/dbtp_meter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -177,4 +178,4 @@ void DbTpMeterTest::test_dbtpMeter_processBlock_matchesProcessSample()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DbTpMeterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(dbtp_meter_test, noteahead::DbTpMeterTest)

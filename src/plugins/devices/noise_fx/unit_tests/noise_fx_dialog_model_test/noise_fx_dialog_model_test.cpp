@@ -21,6 +21,7 @@
 #include "../../noise_fx_dialog_model.hpp"
 #include "../../noise_fx_presets.hpp"
 #include "../../noise_fx_sweep_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QMetaProperty>
 #include <QSignalSpy>
@@ -184,4 +185,4 @@ void NoiseFxDialogModelTest::test_setDevice_otherType_shouldRefuse()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::NoiseFxDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(noise_fx_dialog_model_test, noteahead::NoiseFxDialogModelTest)

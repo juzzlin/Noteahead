@@ -21,6 +21,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../compressor.hpp"
 #include "../../compressor_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -520,4 +521,4 @@ void CompressorTest::test_autoRelease_steadySignal_shouldSettleToRatioReduction(
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::CompressorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(compressor_test, noteahead::CompressorTest)

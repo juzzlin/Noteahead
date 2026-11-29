@@ -22,6 +22,7 @@
 #include "../../kick_808_device.hpp"
 #include "../../kick_808_dialog_model.hpp"
 #include "../../kick_808_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -745,4 +746,4 @@ void Kick808Test::test_preview_playhead_shouldFollowTheHit()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::Kick808Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(kick_808_test, noteahead::Kick808Test)

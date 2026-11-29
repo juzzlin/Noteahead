@@ -23,6 +23,7 @@
 #include "../../plugins/effects/dynamic_eq/dynamic_eq.hpp"
 #include "../../plugins/effects/eq_32_band_graphical/eq_32_band_graphical.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -262,4 +263,4 @@ void SpectrumTapsTest::test_isSettled_dynamicEq_whileEnabled_shouldBeFalse()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SpectrumTapsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(spectrum_taps_test, noteahead::SpectrumTapsTest)

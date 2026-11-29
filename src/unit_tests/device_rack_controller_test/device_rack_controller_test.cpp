@@ -44,6 +44,7 @@
 #include "../../view/controllers/device_mixer_controller.hpp"
 #include "../../view/controllers/device_rack_controller.hpp"
 #include "../../view/controllers/midi_mapping_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QSignalSpy>
@@ -64,6 +65,8 @@ void DeviceRackControllerTest::cleanupTestCase()
     EffectFactory::clear();
     DeviceFactory::clear();
 }
+
+namespace {
 
 class MockDevice : public Device
 {
@@ -197,6 +200,8 @@ private:
     std::map<quint64, QString> m_ports;
     bool m_modified { false };
 };
+
+} // namespace
 
 void DeviceRackControllerTest::test_devices_shouldReturnDeviceNames()
 {
@@ -999,4 +1004,4 @@ void DeviceRackControllerTest::test_openDevice_shouldSnapshotStateForCancel()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DeviceRackControllerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(device_rack_controller_test, noteahead::DeviceRackControllerTest)

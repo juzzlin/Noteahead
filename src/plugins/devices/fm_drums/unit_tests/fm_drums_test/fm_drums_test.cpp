@@ -21,6 +21,7 @@
 #include "../../../drum_synth_v2/drum_synth_v2_device.hpp"
 #include "../../fm_drums_device.hpp"
 #include "../../fm_drums_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>
 #include <QTest>
@@ -331,4 +332,4 @@ void FmDrumsTest::test_presets_padNames_shouldBeUnique()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FmDrumsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fm_drums_test, noteahead::FmDrumsTest)

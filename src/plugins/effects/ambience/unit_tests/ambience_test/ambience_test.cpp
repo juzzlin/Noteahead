@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/fft.hpp"
 #include "../../ambience.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -462,4 +463,4 @@ void AmbienceTest::test_factoryPresets_shouldNameRealParameters()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AmbienceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(ambience_test, noteahead::AmbienceTest)

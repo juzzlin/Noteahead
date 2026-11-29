@@ -19,6 +19,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../bass_synth_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -483,4 +484,4 @@ void BassSynthTest::test_resonanceSweep_shouldBoostResonantPeakWithoutSelfOscill
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::BassSynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(bass_synth_test, noteahead::BassSynthTest)

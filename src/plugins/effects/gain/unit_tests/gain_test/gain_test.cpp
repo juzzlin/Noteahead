@@ -18,6 +18,7 @@
 #include "../../../../../common/utils.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../gain.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -130,4 +131,4 @@ void GainTest::test_clipDetector_shouldLatchUntilCleared()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::GainTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(gain_test, noteahead::GainTest)

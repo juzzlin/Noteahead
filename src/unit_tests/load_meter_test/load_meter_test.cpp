@@ -16,6 +16,7 @@
 #include "load_meter_test.hpp"
 
 #include "../../domain/utility/load_meter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -157,4 +158,4 @@ void LoadMeterTest::test_setActive_false_shouldClearEverything()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LoadMeterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(load_meter_test, noteahead::LoadMeterTest)

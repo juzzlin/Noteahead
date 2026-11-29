@@ -26,6 +26,7 @@
 #include "../../../../../infra/audio/audio_engine.hpp"
 #include "../../../../../infra/data_service.hpp"
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -115,4 +116,4 @@ void AirBandEqDialogModelTest::test_response_wrongEffect_shouldBeEmpty()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AirBandEqDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(air_band_eq_dialog_model_test, noteahead::AirBandEqDialogModelTest)

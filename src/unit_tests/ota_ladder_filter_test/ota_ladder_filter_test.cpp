@@ -16,6 +16,7 @@
 #include "ota_ladder_filter_test.hpp"
 
 #include "../../domain/dsp/ota_ladder_filter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -143,4 +144,4 @@ void OtaLadderFilterTest::test_process_loudInput_shouldStayBounded()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::OtaLadderFilterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(ota_ladder_filter_test, noteahead::OtaLadderFilterTest)

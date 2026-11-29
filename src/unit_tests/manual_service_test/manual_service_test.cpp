@@ -17,6 +17,7 @@
 
 #include "../../application/service/manual_service.hpp"
 #include "../../application/service/theme_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QFile>
 #include <QRegularExpression>
@@ -244,4 +245,4 @@ void ManualServiceTest::test_exportWebPage_bundledManual_shouldWriteThePage()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ManualServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(manual_service_test, noteahead::ManualServiceTest)

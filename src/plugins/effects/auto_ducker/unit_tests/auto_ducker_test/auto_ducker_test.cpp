@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../auto_ducker.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -242,4 +243,4 @@ void AutoDuckerTest::test_reset_afterDucking_shouldReturnToUnity()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutoDuckerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(auto_ducker_test, noteahead::AutoDuckerTest)

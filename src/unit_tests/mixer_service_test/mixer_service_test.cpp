@@ -16,6 +16,7 @@
 #include "mixer_service_test.hpp"
 
 #include "../../application/service/mixer_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -420,4 +421,4 @@ void MixerServiceTest::test_effectiveVelocity_shouldCombineScales()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MixerServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(mixer_service_test, noteahead::MixerServiceTest)

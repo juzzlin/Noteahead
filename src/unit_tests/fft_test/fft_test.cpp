@@ -16,6 +16,7 @@
 #include "fft_test.hpp"
 
 #include "../../domain/dsp/fft.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -210,4 +211,4 @@ void FftTest::test_forward_largeSize_shouldInvertCleanly()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FftTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fft_test, noteahead::FftTest)

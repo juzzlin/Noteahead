@@ -24,6 +24,7 @@
 #include "../../fm_drums_device.hpp"
 #include "../../fm_drums_dialog_model.hpp"
 #include "../../fm_drums_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -199,4 +200,4 @@ void FmDrumsDialogModelTest::test_loadPadPreset_shouldLoadOntoTheSelectedPad()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FmDrumsDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fm_drums_dialog_model_test, noteahead::FmDrumsDialogModelTest)

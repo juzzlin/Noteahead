@@ -22,4 +22,4 @@ add_library(${CommonLibName} STATIC ${HEADER_FILES} ${SOURCE_FILES})
 
 target_include_directories(${CommonLibName} PUBLIC ..)
 
-target_link_libraries(${CommonLibName} PUBLIC Qt6::Core Qt6::Quick)
+target_link_libraries(${CommonLibName} PUBLIC SimpleLogger_static Qt6::Core Qt6::Quick)

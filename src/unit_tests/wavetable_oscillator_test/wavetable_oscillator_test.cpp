@@ -16,6 +16,7 @@
 #include "wavetable_oscillator_test.hpp"
 
 #include "../../domain/dsp/wavetable_oscillator.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <algorithm>
@@ -151,4 +152,4 @@ void WavetableOscillatorTest::test_position_outOfRange_shouldClamp()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::WavetableOscillatorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(wavetable_oscillator_test, noteahead::WavetableOscillatorTest)

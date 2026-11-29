@@ -21,6 +21,7 @@
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"
 #include "../../noise_fx_device.hpp"
 #include "../../noise_fx_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -716,4 +717,4 @@ void NoiseFxTest::test_noiseFx_windPresets_shouldGustWithLowEndBodyAndHeadroom()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::NoiseFxTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(noise_fx_test, noteahead::NoiseFxTest)

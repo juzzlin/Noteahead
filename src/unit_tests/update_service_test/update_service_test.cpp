@@ -20,6 +20,7 @@
 #include "../../common/constants.hpp"
 #include "../../common/semantic_version.hpp"
 #include "../../infra/network/release_checker.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -349,4 +350,4 @@ void UpdateServiceTest::test_pretending_shouldWriteNoSettings()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::UpdateServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(update_service_test, noteahead::UpdateServiceTest)

@@ -19,6 +19,7 @@
 #include "../../domain/midi/midi_cc_automation.hpp"
 
 #include "../../application/models/automation_curve_editor.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 #include <QSignalSpy>
 #include <QTest>
 
@@ -452,4 +453,4 @@ void MidiCcAutomationsModelTest::test_requestMidiCcAutomationById_shouldKeepOnly
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MidiCcAutomationsModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(midi_cc_automations_model_test, noteahead::MidiCcAutomationsModelTest)

@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../analog_fuzz.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -429,4 +430,4 @@ void AnalogFuzzTest::test_oversampling_shouldSuppressAliasing()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AnalogFuzzTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(analog_fuzz_test, noteahead::AnalogFuzzTest)

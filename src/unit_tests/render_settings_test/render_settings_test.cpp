@@ -20,6 +20,7 @@
 #include "../../domain/tracker/metadata.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QTest>
@@ -335,4 +336,4 @@ void RenderSettingsTest::test_renderSettingsWithoutFastRender_shouldStayReproduc
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RenderSettingsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(render_settings_test, noteahead::RenderSettingsTest)

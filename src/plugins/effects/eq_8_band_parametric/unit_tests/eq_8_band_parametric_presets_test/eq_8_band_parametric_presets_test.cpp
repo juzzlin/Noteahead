@@ -22,6 +22,7 @@
 #include "../../../gain/gain.hpp"
 #include "../../eq_8_band_parametric.hpp"
 #include "../../eq_8_band_parametric_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -454,4 +455,4 @@ void Eq8BandParametricPresetsTest::test_inactiveBands_shouldProduceIdenticalAudi
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::Eq8BandParametricPresetsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(eq_8_band_parametric_presets_test, noteahead::Eq8BandParametricPresetsTest)

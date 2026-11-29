@@ -16,6 +16,7 @@
 #include "space_modulator_test.hpp"
 
 #include "../../domain/dsp/space_modulator.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -171,4 +172,4 @@ void SpaceModulatorTest::test_reset_shouldBeDeterministic()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SpaceModulatorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(space_modulator_test, noteahead::SpaceModulatorTest)

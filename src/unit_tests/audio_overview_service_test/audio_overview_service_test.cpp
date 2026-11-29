@@ -29,6 +29,7 @@
 #include "../../plugins/effects/reverb/reverb.hpp"
 #include "../../view/controllers/audio_overview_controller.hpp"
 #include "../../view/controllers/effect_rack_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -346,4 +347,4 @@ void AudioOverviewServiceTest::test_controller_shouldResolveEffectNamesRegistere
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AudioOverviewServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(audio_overview_service_test, noteahead::AudioOverviewServiceTest)

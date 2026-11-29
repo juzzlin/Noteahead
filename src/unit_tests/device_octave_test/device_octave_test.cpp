@@ -26,6 +26,7 @@
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/devices/synth/synth_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -252,4 +253,4 @@ void DeviceOctaveTest::test_controller_octave_shouldReachTheDevice()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DeviceOctaveTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(device_octave_test, noteahead::DeviceOctaveTest)

@@ -20,6 +20,7 @@
 #include "../../snare_synth_device.hpp"
 #include "../../snare_synth_dialog_model.hpp"
 #include "../../snare_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QMetaProperty>
 #include <QSignalSpy>
@@ -113,4 +114,4 @@ void SnareSynthDialogModelTest::test_setDevice_otherType_shouldRefuse()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SnareSynthDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(snare_synth_dialog_model_test, noteahead::SnareSynthDialogModelTest)

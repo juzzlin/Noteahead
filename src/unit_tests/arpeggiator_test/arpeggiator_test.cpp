@@ -15,6 +15,7 @@
 
 #include "arpeggiator_test.hpp"
 #include "../../domain/tracker/arpeggiator.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 #include <QTest>
 
 #include <algorithm>
@@ -106,4 +107,4 @@ void ArpeggiatorTest::test_generate_random_shouldReturnPermutation()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ArpeggiatorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(arpeggiator_test, noteahead::ArpeggiatorTest)

@@ -16,6 +16,7 @@
 #include "waveguide_string_test.hpp"
 
 #include "../../domain/dsp/waveguide_string.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -235,4 +236,4 @@ void WaveguideStringTest::test_tuning_shouldRecover_whenSampleRateChangesAfterTr
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::WaveguideStringTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(waveguide_string_test, noteahead::WaveguideStringTest)

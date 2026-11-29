@@ -16,6 +16,7 @@
 #include "stereo_field_renderer_test.hpp"
 
 #include "../../view/qml/Dialogs/stereo_field_renderer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -103,4 +104,4 @@ void StereoFieldRendererTest::test_phaseRisk_crossingZero_shouldLatchUntilTheMar
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StereoFieldRendererTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(stereo_field_renderer_test, noteahead::StereoFieldRendererTest)

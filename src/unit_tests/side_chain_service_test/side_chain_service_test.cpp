@@ -20,6 +20,7 @@
 #include "../../application/service/side_chain_service.hpp"
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/song.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -123,4 +124,4 @@ void SideChainServiceTest::test_renderToEvents_ccEvents_shouldBeMarkedAsSideChai
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SideChainServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(side_chain_service_test, noteahead::SideChainServiceTest)

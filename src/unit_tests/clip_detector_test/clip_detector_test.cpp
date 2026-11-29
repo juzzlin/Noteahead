@@ -16,6 +16,7 @@
 #include "clip_detector_test.hpp"
 
 #include "../../domain/utility/clip_detector.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -95,4 +96,4 @@ void ClipDetectorTest::test_clear_shouldUnlatchAndAllowDetectingAgain()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ClipDetectorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(clip_detector_test, noteahead::ClipDetectorTest)

@@ -14,6 +14,7 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "editor_service_test.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <algorithm> // Required for std::sort
 #include <vector> // Required for std::vector
@@ -2733,4 +2734,4 @@ void EditorServiceTest::test_fromXml_songWithoutTrackIndexZero_shouldNotThrow()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EditorServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(editor_service_test, noteahead::EditorServiceTest)

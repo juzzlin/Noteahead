@@ -24,6 +24,7 @@
 #include "../../domain/tracker/parameter_automation.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/effects/auto_filter/auto_filter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -1257,4 +1258,4 @@ void AutomationServiceTest::test_addParameterAutomation_drawn_shouldStartFromThe
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutomationServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(automation_service_test, noteahead::AutomationServiceTest)

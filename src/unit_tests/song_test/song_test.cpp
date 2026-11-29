@@ -27,6 +27,7 @@
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/pattern.hpp"
 #include "../../domain/tracker/song.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -1967,4 +1968,4 @@ void SongTest::test_deleteUnusedPatterns_recreatedPatternHasNoNoteData()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SongTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(song_test, noteahead::SongTest)

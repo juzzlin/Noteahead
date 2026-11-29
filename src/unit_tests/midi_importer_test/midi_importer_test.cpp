@@ -24,6 +24,7 @@
 #include "../../domain/tracker/song.hpp"
 #include "../../infra/midi/export/midi_exporter.hpp"
 #include "../../infra/midi/import/midi_importer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <memory>
 
@@ -31,6 +32,8 @@
 #include <QTest>
 
 namespace noteahead {
+
+namespace {
 
 class MockMidiService : public DummyMidiService
 {
@@ -53,6 +56,8 @@ public:
 private:
     QStringList m_mockPorts;
 };
+
+} // namespace
 
 void MidiImporterTest::test_import_exportedFile_shouldRestoreNotes()
 {
@@ -335,4 +340,4 @@ void MidiImporterTest::test_import_bankAndProgramChange_shouldRestoreSettings()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MidiImporterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(midi_importer_test, noteahead::MidiImporterTest)

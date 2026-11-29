@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../bass_grinder.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -363,4 +364,4 @@ void BassGrinderTest::test_oversampling_shouldSuppressAliasing()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::BassGrinderTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(bass_grinder_test, noteahead::BassGrinderTest)

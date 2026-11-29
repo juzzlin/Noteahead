@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../auto_filter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -515,4 +516,4 @@ void AutoFilterTest::test_mix_zero_shouldPassThroughDry()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutoFilterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(auto_filter_test, noteahead::AutoFilterTest)

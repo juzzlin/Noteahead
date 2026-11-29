@@ -21,6 +21,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../piano_synth_v3_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -1298,4 +1299,4 @@ void PianoSynthV3Test::test_voiceStealing_shouldTakeTheQuietestVoice()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PianoSynthV3Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(piano_synth_v3_test, noteahead::PianoSynthV3Test)

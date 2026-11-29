@@ -18,6 +18,7 @@
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/effects/auto_filter/auto_filter.hpp"
 #include "../../view/controllers/knob_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -471,4 +472,4 @@ void KnobControllerTest::test_format_exponentialFromZero_shouldReadNothingAtTheB
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::KnobControllerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(knob_controller_test, noteahead::KnobControllerTest)

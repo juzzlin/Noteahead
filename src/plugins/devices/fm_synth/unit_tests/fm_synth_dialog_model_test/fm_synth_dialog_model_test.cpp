@@ -21,6 +21,7 @@
 #include "../../fm_synth_device.hpp"
 #include "../../fm_synth_dialog_model.hpp"
 #include "../../fm_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QMetaProperty>
 #include <QSignalSpy>
@@ -463,4 +464,4 @@ void FmSynthDialogModelTest::test_parametersChanged_shouldRefreshTheDialog()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FmSynthDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fm_synth_dialog_model_test, noteahead::FmSynthDialogModelTest)

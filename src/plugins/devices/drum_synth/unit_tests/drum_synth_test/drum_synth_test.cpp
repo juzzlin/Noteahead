@@ -27,6 +27,7 @@
 #include "../../drum_synth_constants.hpp"
 #include "../../drum_synth_device.hpp"
 #include "repro_kick_pop.cpp"
+#include "unit_tests/runner/test_runner.hpp"
 #include <QTest>
 
 #include <algorithm>
@@ -516,4 +517,4 @@ void DrumSynthTest::test_tomEngine_tunes_shouldSoundDifferent()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DrumSynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(drum_synth_test, noteahead::DrumSynthTest)

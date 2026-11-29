@@ -17,6 +17,7 @@
 
 #include "../../application/service/analysis_report_formatter.hpp"
 #include "../../application/service/audio_analysis.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -123,4 +124,4 @@ void AnalysisReportFormatterTest::test_analysisFilePath_shouldKeepTheAudioExtens
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AnalysisReportFormatterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(analysis_report_formatter_test, noteahead::AnalysisReportFormatterTest)

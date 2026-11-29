@@ -16,6 +16,7 @@
 #include "pan_aware_width_test.hpp"
 
 #include "../../domain/dsp/pan_aware_width.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -144,4 +145,4 @@ void PanAwareWidthTest::test_process_widthChange_shouldRampOverTheBlock()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PanAwareWidthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(pan_aware_width_test, noteahead::PanAwareWidthTest)

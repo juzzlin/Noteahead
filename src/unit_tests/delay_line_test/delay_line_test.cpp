@@ -16,6 +16,7 @@
 #include "delay_line_test.hpp"
 
 #include "../../domain/dsp/delay_line.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -164,4 +165,4 @@ void DelayLineTest::test_reset_shouldClearBuffer()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DelayLineTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(delay_line_test, noteahead::DelayLineTest)

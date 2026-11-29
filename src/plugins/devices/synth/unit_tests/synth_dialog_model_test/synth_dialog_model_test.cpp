@@ -11,6 +11,7 @@
 #include "../../synth_device.hpp"
 #include "../../synth_dialog_model.hpp"
 #include "../../synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QMetaProperty>
 #include <QSignalSpy>
@@ -623,4 +624,4 @@ void SynthDialogModelTest::test_vpmNames_shouldMatchTheEngine()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SynthDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(synth_dialog_model_test, noteahead::SynthDialogModelTest)

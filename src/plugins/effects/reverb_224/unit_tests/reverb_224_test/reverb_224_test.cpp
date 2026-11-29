@@ -20,6 +20,7 @@
 #include "../../../../../domain/dsp/fft.hpp"
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../reverb_224.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -560,4 +561,4 @@ void Reverb224Test::test_factoryPresets_shouldNameRealParameters()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::Reverb224Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(reverb_224_test, noteahead::Reverb224Test)

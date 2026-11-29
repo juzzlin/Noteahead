@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect.hpp"
 #include "../../flanger.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -182,4 +183,4 @@ void FlangerTest::test_reset_stereoPhase_shouldKeepTheSidesApart()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FlangerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(flanger_test, noteahead::FlangerTest)

@@ -21,6 +21,7 @@
 #include "../../synth_d_device.hpp"
 #include "../../synth_d_dialog_model.hpp"
 #include "../../synth_d_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -733,4 +734,4 @@ void SynthDTest::test_lfoDelay_keyAfterSilence_shouldStartTheDelayOver()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SynthDTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(synth_d_test, noteahead::SynthDTest)

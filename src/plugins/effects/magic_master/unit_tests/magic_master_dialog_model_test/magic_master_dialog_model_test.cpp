@@ -25,6 +25,7 @@
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
 #include "../../magic_master.hpp"
 #include "../../magic_master_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -101,4 +102,4 @@ void MagicMasterDialogModelTest::test_telemetryAndCalibrationClear_shouldReflect
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MagicMasterDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(magic_master_dialog_model_test, noteahead::MagicMasterDialogModelTest)

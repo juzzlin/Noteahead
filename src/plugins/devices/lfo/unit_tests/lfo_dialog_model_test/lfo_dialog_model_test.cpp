@@ -20,6 +20,7 @@
 #include "../../lfo_device.hpp"
 #include "../../lfo_dialog_model.hpp"
 #include "../../lfo_panel_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -96,4 +97,4 @@ void LfoDialogModelTest::test_deviceChange_shouldNotifyThePanels()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LfoDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(lfo_dialog_model_test, noteahead::LfoDialogModelTest)

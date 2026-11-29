@@ -18,6 +18,7 @@
 #include "../../common/constants.hpp"
 #include "../../domain/dsp/audio_context.hpp"
 #include "../../domain/utility/rta.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -343,4 +344,4 @@ void RtaTest::test_bands_whiteNoise_shouldNotStepWhereResolutionChanges()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RtaTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(rta_test, noteahead::RtaTest)

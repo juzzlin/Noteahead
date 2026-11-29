@@ -22,6 +22,7 @@
 #include "../../domain/dsp/metronome.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -137,4 +138,4 @@ void AudioServiceTest::test_startMetronome_shouldRunTheEngineClickAndCountIn()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AudioServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(audio_service_test, noteahead::AudioServiceTest)

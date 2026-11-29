@@ -16,6 +16,7 @@
 #include "level_meter_test.hpp"
 
 #include "../../domain/utility/level_meter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -184,4 +185,4 @@ void LevelMeterTest::test_takeSourceRmsDb_gainChange_shouldNotMoveTheReading()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LevelMeterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(level_meter_test, noteahead::LevelMeterTest)

@@ -21,6 +21,7 @@
 #include "../../domain/utility/loudness_meter.hpp"
 #include "../../domain/utility/lufs_meter.hpp"
 #include "../../infra/audio/audio_engine.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -354,4 +355,4 @@ void DeviceLoudnessTest::test_outputLevel_engine_silentDevice_shouldFallAway()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DeviceLoudnessTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(device_loudness_test, noteahead::DeviceLoudnessTest)

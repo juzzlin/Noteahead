@@ -16,6 +16,7 @@
 #include "micro_pitch_shifter_test.hpp"
 
 #include "../../domain/dsp/micro_pitch_shifter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -139,4 +140,4 @@ void MicroPitchShifterTest::test_shift_anyAmount_shouldHoldItsLevel()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MicroPitchShifterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(micro_pitch_shifter_test, noteahead::MicroPitchShifterTest)

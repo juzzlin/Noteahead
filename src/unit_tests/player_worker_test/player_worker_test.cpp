@@ -23,6 +23,7 @@
 #include "../../domain/tracker/event.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/note_data.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -58,6 +59,8 @@ public:
         resolveScheduleLookahead();
     }
 };
+
+namespace {
 
 // Mock MidiService to capture calls
 class MockMidiService : public DummyMidiService
@@ -111,6 +114,8 @@ public:
         return lookahead;
     }
 };
+
+} // namespace
 
 namespace {
 
@@ -564,4 +569,4 @@ void PlayerWorkerTest::test_lookahead_engineCannotSay_shouldNotRunAhead()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PlayerWorkerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(player_worker_test, noteahead::PlayerWorkerTest)

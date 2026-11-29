@@ -17,6 +17,7 @@
 
 #include "../../common/constants.hpp"
 #include "../../domain/dsp/divide_down_generator.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -222,4 +223,4 @@ void DivideDownGeneratorTest::test_reset_shouldRestartAllPhases()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DivideDownGeneratorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(divide_down_generator_test, noteahead::DivideDownGeneratorTest)

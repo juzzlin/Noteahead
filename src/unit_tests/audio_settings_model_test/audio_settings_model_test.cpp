@@ -20,6 +20,7 @@
 #include "../../application/service/jack_service.hpp"
 #include "../../application/service/settings_service.hpp"
 #include "../../infra/audio/audio_engine.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
 #include <QTemporaryDir>
@@ -119,4 +120,4 @@ void AudioSettingsModelTest::test_reinitialized_shouldPutTheChosenDevicesBack()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AudioSettingsModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(audio_settings_model_test, noteahead::AudioSettingsModelTest)

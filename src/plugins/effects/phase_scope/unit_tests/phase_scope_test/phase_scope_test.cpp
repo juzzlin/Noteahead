@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect_factory.hpp"
 #include "../../phase_scope.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -307,4 +308,4 @@ void PhaseScopeTest::test_effectFactory_formerName_shouldStillLoad()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PhaseScopeTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(phase_scope_test, noteahead::PhaseScopeTest)

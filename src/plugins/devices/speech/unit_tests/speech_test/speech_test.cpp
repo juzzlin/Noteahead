@@ -21,6 +21,7 @@
 #include "../../../../../domain/dsp/speech/text_to_phonemes.hpp"
 #include "../../../synth/synth_device.hpp"
 #include "../../speech_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QFile>
 #include <QTest>
@@ -1835,4 +1836,4 @@ void SpeechTest::test_device_lfoLed_idle_shouldGoDark()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SpeechTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(speech_test, noteahead::SpeechTest)

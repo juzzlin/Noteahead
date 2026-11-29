@@ -45,6 +45,7 @@
 #include "../../plugins/devices/wavetable_synth/wavetable_synth_device.hpp"
 #include "../../plugins/effects/auto_filter/auto_filter.hpp"
 #include "../../plugins/effects/gain/gain.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <memory>
@@ -630,4 +631,4 @@ void PropertyServiceTest::test_modulationTargets_shouldAddTheSongsMidiDestinatio
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PropertyServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(property_service_test, noteahead::PropertyServiceTest)

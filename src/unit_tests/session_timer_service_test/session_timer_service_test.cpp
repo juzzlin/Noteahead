@@ -23,6 +23,7 @@
 #include "../../application/service/settings_service.hpp"
 #include "../../domain/tracker/song.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QCoreApplication>
 #include <QSignalSpy>
@@ -196,4 +197,4 @@ void SessionTimerServiceTest::test_resetTotal_shouldZeroAndMarkModified()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SessionTimerServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(session_timer_service_test, noteahead::SessionTimerServiceTest)

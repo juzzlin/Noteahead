@@ -16,6 +16,7 @@
 #include "selection_service_test.hpp"
 
 #include "../../application/service/selection_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -151,4 +152,4 @@ void SelectionServiceTest::test_clear_shouldResetSelection()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SelectionServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(selection_service_test, noteahead::SelectionServiceTest)

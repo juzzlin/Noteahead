@@ -20,6 +20,7 @@
 #include "../../../../effects/gain/gain.hpp"
 #include "../../../synth/synth_device.hpp"
 #include "../../lfo_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -205,4 +206,4 @@ void LfoModulationTest::test_engine_twoSourcesOnOneTarget_shouldAddUp()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LfoModulationTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(lfo_modulation_test, noteahead::LfoModulationTest)

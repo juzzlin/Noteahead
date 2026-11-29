@@ -17,6 +17,7 @@
 
 #include "../../domain/dsp/poly_blep_oscillator.hpp"
 #include "../../domain/dsp/speech/glottal_source.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -383,4 +384,4 @@ void GlottalSourceTest::test_reset_shouldRepeatTheSameOutput()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::GlottalSourceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(glottal_source_test, noteahead::GlottalSourceTest)

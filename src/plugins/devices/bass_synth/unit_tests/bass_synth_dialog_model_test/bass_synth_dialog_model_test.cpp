@@ -20,6 +20,7 @@
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../bass_synth_device.hpp"
 #include "../../bass_synth_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -218,4 +219,4 @@ void BassSynthDialogModelTest::test_reset_shouldRestoreDefaultValues()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::BassSynthDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(bass_synth_dialog_model_test, noteahead::BassSynthDialogModelTest)

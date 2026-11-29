@@ -17,6 +17,7 @@
 
 #include "../../domain/dsp/audio_context.hpp"
 #include "../../domain/utility/stereo_field_meter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -230,4 +231,4 @@ void StereoFieldMeterTest::test_analysis_disabled_shouldNotUpdateTheReading()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StereoFieldMeterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(stereo_field_meter_test, noteahead::StereoFieldMeterTest)

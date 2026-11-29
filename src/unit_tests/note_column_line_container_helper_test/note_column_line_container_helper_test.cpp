@@ -24,6 +24,7 @@
 #include "../../application/service/util_service.hpp"
 #include "../../domain/tracker/instrument_settings.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -123,4 +124,4 @@ void NoteColumnLineContainerHelperTest::test_lineColorAndBorderWidth_lowLinesPer
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::NoteColumnLineContainerHelperTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(note_column_line_container_helper_test, noteahead::NoteColumnLineContainerHelperTest)

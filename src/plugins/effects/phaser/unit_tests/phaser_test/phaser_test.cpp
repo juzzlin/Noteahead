@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/lfo.hpp"
 #include "../../phaser.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -396,4 +397,4 @@ void PhaserTest::test_mix_zero_shouldPassThroughDry()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PhaserTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(phaser_test, noteahead::PhaserTest)

@@ -27,6 +27,7 @@
 #include "../../domain/tracker/line.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../view/qml/Editor/note_column_renderer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QImage>
 #include <QPainter>
@@ -369,4 +370,4 @@ void NoteColumnRendererTest::test_rowPaintData_shouldMatchModelRoles()
 
 } // namespace noteahead
 
-QTEST_MAIN(noteahead::NoteColumnRendererTest)
+NOTEAHEAD_GUI_TEST_MAIN(note_column_renderer_test, noteahead::NoteColumnRendererTest)

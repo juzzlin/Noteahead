@@ -16,6 +16,7 @@
 #include "sweep_envelope_test.hpp"
 
 #include "../../domain/dsp/sweep_envelope.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -209,4 +210,4 @@ void SweepEnvelopeTest::test_sweepEnvelope_lengthZero_shouldJumpToEnd()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SweepEnvelopeTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(sweep_envelope_test, noteahead::SweepEnvelopeTest)

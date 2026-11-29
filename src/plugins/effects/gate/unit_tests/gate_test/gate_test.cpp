@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect.hpp"
 #include "../../gate.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -155,4 +156,4 @@ void GateTest::test_hold_shouldKeepItOpenAfterTheSignalStops()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::GateTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(gate_test, noteahead::GateTest)

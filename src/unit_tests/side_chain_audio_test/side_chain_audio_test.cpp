@@ -28,6 +28,7 @@
 #include "../../plugins/effects/compressor/compressor.hpp"
 #include "../../plugins/effects/delay/delay.hpp"
 #include "../../plugins/effects/dynamic_eq/dynamic_eq.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QByteArray>
 #include <QTest>
@@ -36,6 +37,8 @@
 #include <numbers>
 
 namespace noteahead {
+
+namespace {
 
 class MockDevice : public Device
 {
@@ -123,6 +126,8 @@ private:
     double m_phase { 0.0 };
     bool m_hasActiveAudio { true };
 };
+
+} // namespace
 
 namespace {
 
@@ -1101,4 +1106,4 @@ void SideChainAudioTest::test_audioEngine_reverbSendUpdatedAfterProcess_shouldRe
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SideChainAudioTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(side_chain_audio_test, noteahead::SideChainAudioTest)

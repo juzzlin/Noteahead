@@ -26,6 +26,7 @@
 #include "../../synth_device.hpp"
 #include "../../synth_oscillator_stage.hpp"
 #include "../../synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QFile>
@@ -4448,4 +4449,4 @@ void SynthTest::test_voiceMode_unisonWithFilterDrive_shouldRenderDeterministical
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(synth_test, noteahead::SynthTest)

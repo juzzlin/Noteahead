@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/utility/loudness_analyzer.hpp"
 #include "../../magic_master.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -827,4 +828,4 @@ void MagicMasterTest::test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks(
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MagicMasterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(magic_master_test, noteahead::MagicMasterTest)

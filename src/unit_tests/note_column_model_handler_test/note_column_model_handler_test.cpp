@@ -23,6 +23,7 @@
 #include "../../application/service/selection_service.hpp"
 #include "../../application/service/settings_service.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
 #include <QTemporaryDir>
@@ -252,4 +253,4 @@ void NoteColumnModelHandlerTest::test_patternPeek_disabled_shouldStayBlack()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::NoteColumnModelHandlerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(note_column_model_handler_test, noteahead::NoteColumnModelHandlerTest)

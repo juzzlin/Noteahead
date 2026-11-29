@@ -17,6 +17,7 @@
 
 #include "../../domain/devices/device.hpp"
 #include "../../infra/audio/audio_engine.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -448,4 +449,4 @@ void ScheduledEventTest::test_renderBlock_ccOnANotesFrame_shouldArriveWithTheNot
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ScheduledEventTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(scheduled_event_test, noteahead::ScheduledEventTest)

@@ -17,6 +17,7 @@
 
 #include "../../synth_device.hpp"
 #include "../../synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -230,4 +231,4 @@ void SynthPresetsTest::test_preset_outOfRange_shouldChangeNothing()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SynthPresetsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(synth_presets_test, noteahead::SynthPresetsTest)

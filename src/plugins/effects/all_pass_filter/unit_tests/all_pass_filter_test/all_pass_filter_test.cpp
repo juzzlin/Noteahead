@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../all_pass_filter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -115,4 +116,4 @@ void AllPassFilterTest::test_allPassFilter_reset_shouldClearState()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AllPassFilterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(all_pass_filter_test, noteahead::AllPassFilterTest)

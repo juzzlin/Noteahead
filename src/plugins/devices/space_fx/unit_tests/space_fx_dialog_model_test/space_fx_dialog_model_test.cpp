@@ -21,6 +21,7 @@
 #include "../../space_fx_dialog_model.hpp"
 #include "../../space_fx_presets.hpp"
 #include "../../space_fx_sweep_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QMetaProperty>
 #include <QSignalSpy>
@@ -162,4 +163,4 @@ void SpaceFxDialogModelTest::test_setDevice_otherType_shouldRefuse()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SpaceFxDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(space_fx_dialog_model_test, noteahead::SpaceFxDialogModelTest)

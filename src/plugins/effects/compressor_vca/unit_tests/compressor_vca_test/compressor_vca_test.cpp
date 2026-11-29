@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/vca_compressor_core.hpp"
 #include "../../compressor_vca.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -423,4 +424,4 @@ void CompressorVcaTest::test_factoryPresets_shouldBeUniqueAlphabeticalAndRenderC
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::CompressorVcaTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(compressor_vca_test, noteahead::CompressorVcaTest)

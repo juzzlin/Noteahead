@@ -22,6 +22,7 @@
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/song.hpp"
 #include "../../view/controllers/song_overview_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -485,4 +486,4 @@ void SongOverviewBuilderTest::test_controller_notesStartingIn_shouldReturnTheNot
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SongOverviewBuilderTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(song_overview_builder_test, noteahead::SongOverviewBuilderTest)

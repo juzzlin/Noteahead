@@ -25,6 +25,7 @@
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -211,4 +212,4 @@ void GainStagingServiceTest::test_trimAndMode_shouldRoundTripThroughXml()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::GainStagingServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(gain_staging_service_test, noteahead::GainStagingServiceTest)

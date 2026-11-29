@@ -24,6 +24,7 @@
 #include "../../../string_voice_v2/string_voice_v2_device.hpp"
 #include "../../../string_voice_v3/string_voice_v3_device.hpp"
 #include "../../string_voice_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QTest>
@@ -709,4 +710,4 @@ void StringVoiceTest::test_sustainPedal_everyVersion_shouldHoldNotesUntilLifted(
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StringVoiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(string_voice_test, noteahead::StringVoiceTest)

@@ -16,6 +16,7 @@
 #include "wavetable_test.hpp"
 
 #include "../../domain/dsp/wavetable.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <algorithm>
@@ -308,4 +309,4 @@ void WavetableTest::test_harmonicsAboveNyquist_shouldBeBandLimitedAway()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::WavetableTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(wavetable_test, noteahead::WavetableTest)

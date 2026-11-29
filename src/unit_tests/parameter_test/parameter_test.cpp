@@ -21,6 +21,7 @@
 #include "../../domain/tracker/parameter_automation.hpp"
 #include "../../domain/tracker/parameter_container.hpp"
 #include "../../domain/tracker/parameter_display.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -444,4 +445,4 @@ void ParameterTest::test_display_highPass_shouldFollowTheLowPassCurve()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ParameterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(parameter_test, noteahead::ParameterTest)

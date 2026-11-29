@@ -16,6 +16,7 @@
 #include "multi_engine_test.hpp"
 
 #include "../../domain/dsp/multi_engine.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <cmath>
@@ -319,4 +320,4 @@ void MultiEngineTest::test_vpm_reset_shouldReproduceRender()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MultiEngineTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(multi_engine_test, noteahead::MultiEngineTest)

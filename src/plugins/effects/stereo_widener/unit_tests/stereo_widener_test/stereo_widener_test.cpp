@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../stereo_widener.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -391,4 +392,4 @@ void StereoWidenerTest::test_bandCorrelation_widenedInput_shouldReadBelowCentred
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StereoWidenerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(stereo_widener_test, noteahead::StereoWidenerTest)

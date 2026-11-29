@@ -1,9 +1,7 @@
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-set(NAME editor_service_undo_test)
-set(SRC
-${NAME}.cpp
-    ${NAME}.hpp)
-qt_add_executable(${NAME} ${SRC})
-set_target_properties(${NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${UNIT_TEST_BASE_DIR})
-add_test(${NAME} ${UNIT_TEST_BASE_DIR}/${NAME})
-target_link_libraries(${NAME} PRIVATE ApplicationLib Argengine_static CommonLib DomainLib InfraLib SimpleLogger_static ViewLib Qt${QT_VERSION_MAJOR}::Test Qt${QT_VERSION_MAJOR}::Gui SimpleLogger_static)
+noteahead_add_unit_test(
+    NAME editor_service_undo_test
+    GROUP application_tests
+    SOURCES
+        editor_service_undo_test.cpp
+        editor_service_undo_test.hpp
+)

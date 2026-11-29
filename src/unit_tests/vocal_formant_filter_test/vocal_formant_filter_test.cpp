@@ -16,6 +16,7 @@
 #include "vocal_formant_filter_test.hpp"
 
 #include "../../domain/dsp/vocal_formant_filter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -116,4 +117,4 @@ void VocalFormantFilterTest::test_reset_shouldBeDeterministic()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::VocalFormantFilterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(vocal_formant_filter_test, noteahead::VocalFormantFilterTest)

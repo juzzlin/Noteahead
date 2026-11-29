@@ -16,6 +16,7 @@
 #include "true_stereo_panner_test.hpp"
 
 #include "../../domain/dsp/true_stereo_panner.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <cmath>
@@ -130,4 +131,4 @@ void TrueStereoPannerTest::test_process_fullRight_shouldOutputOnlyRight()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TrueStereoPannerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(true_stereo_panner_test, noteahead::TrueStereoPannerTest)

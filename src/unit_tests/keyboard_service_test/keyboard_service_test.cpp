@@ -22,6 +22,7 @@
 #include "../../application/service/selection_service.hpp"
 #include "../../application/service/settings_service.hpp"
 #include "../../domain/midi/midi_note_data.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
 #include <QSignalSpy>
@@ -87,6 +88,8 @@ public:
 private:
     bool m_editMode = false;
 };
+
+namespace {
 
 class MockEditorService : public EditorService
 {
@@ -239,6 +242,8 @@ public:
 private:
     bool m_isPlaying = false;
 };
+
+} // namespace
 
 class MockSelectionService : public SelectionService
 {
@@ -589,4 +594,4 @@ void KeyboardServiceTest::test_handleKeyPressed_Digit_shouldIgnoreRepeatDuringPl
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::KeyboardServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(keyboard_service_test, noteahead::KeyboardServiceTest)

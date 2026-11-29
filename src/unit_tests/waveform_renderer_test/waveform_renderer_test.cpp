@@ -18,6 +18,7 @@
 #include "../../domain/dsp/adsr_envelope.hpp"
 #include "../../domain/dsp/drum/drum_amp_envelope.hpp"
 #include "../../view/qml/Components/waveform_renderer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QImage>
 #include <QPainter>
@@ -228,4 +229,4 @@ void WaveformRendererTest::test_paint_envelope_shouldDrawOnlyWhenShown()
 
 } // namespace noteahead
 
-QTEST_MAIN(noteahead::WaveformRendererTest)
+NOTEAHEAD_GUI_TEST_MAIN(waveform_renderer_test, noteahead::WaveformRendererTest)

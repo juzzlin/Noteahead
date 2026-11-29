@@ -17,6 +17,7 @@
 
 #include "../../domain/tracker/automation_curve.hpp"
 #include "../../domain/tracker/drawn_curve_sync.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -288,4 +289,4 @@ void AutomationCurveTest::test_curveShape_preset_shouldFollowTheCurve()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutomationCurveTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(automation_curve_test, noteahead::AutomationCurveTest)

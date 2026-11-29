@@ -23,6 +23,7 @@
 #include "../../kick_synth_device.hpp"
 #include "../../kick_synth_dialog_model.hpp"
 #include "../../kick_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 
@@ -421,4 +422,4 @@ void KickSynthTest::test_preview_playhead_shouldFollowTheHit()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::KickSynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(kick_synth_test, noteahead::KickSynthTest)

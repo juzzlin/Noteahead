@@ -22,6 +22,7 @@
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
 #include "../../plugins/devices/string_ensemble/string_ensemble_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QTest>
@@ -612,4 +613,4 @@ void ChannelStripTest::test_settings_absentFromXml_shouldLoadAsLegacy()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ChannelStripTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(channel_strip_test, noteahead::ChannelStripTest)

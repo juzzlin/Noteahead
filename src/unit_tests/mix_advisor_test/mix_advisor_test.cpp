@@ -17,6 +17,7 @@
 
 #include "../../application/service/mix_advice_formatter.hpp"
 #include "../../domain/utility/mix_advisor.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -257,4 +258,4 @@ void MixAdvisorTest::test_sentence_everyFinding_shouldHaveWords()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MixAdvisorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(mix_advisor_test, noteahead::MixAdvisorTest)

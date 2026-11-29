@@ -26,6 +26,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../drum_synth_808_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -585,4 +586,4 @@ void DrumSynth808Test::test_xmlSerialization_shouldRestoreTheSound()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DrumSynth808Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(drum_synth_808_test, noteahead::DrumSynth808Test)

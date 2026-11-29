@@ -20,6 +20,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../auto_panner.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -176,4 +177,4 @@ void AutoPannerTest::test_waveform_olderProject_shouldLoadAsItPlayed()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutoPannerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(auto_panner_test, noteahead::AutoPannerTest)

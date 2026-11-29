@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../stereo_exciter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -266,4 +267,4 @@ void StereoExciterTest::test_mix_zero_shouldPassSignalThrough()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StereoExciterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(stereo_exciter_test, noteahead::StereoExciterTest)

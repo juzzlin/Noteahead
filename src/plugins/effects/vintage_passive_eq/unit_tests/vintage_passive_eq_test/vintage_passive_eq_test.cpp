@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../vintage_passive_eq.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -297,4 +298,4 @@ void VintagePassiveEqTest::test_autoGain_off_shouldLeaveOutputUnchanged()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::VintagePassiveEqTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(vintage_passive_eq_test, noteahead::VintagePassiveEqTest)

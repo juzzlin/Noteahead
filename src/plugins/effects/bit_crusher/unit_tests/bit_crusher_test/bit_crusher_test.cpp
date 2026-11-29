@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect.hpp"
 #include "../../bit_crusher.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -135,4 +136,4 @@ void BitCrusherTest::test_rate_shouldHoldEachSample()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::BitCrusherTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(bit_crusher_test, noteahead::BitCrusherTest)

@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../stereo_enhancer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -322,4 +323,4 @@ void StereoEnhancerTest::test_solo_transparentEffect_shouldFallSilent()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StereoEnhancerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(stereo_enhancer_test, noteahead::StereoEnhancerTest)

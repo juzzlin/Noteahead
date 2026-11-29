@@ -16,6 +16,7 @@
 #include "all_pass_chain_test.hpp"
 
 #include "../../domain/dsp/all_pass_chain.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <cmath>
@@ -96,4 +97,4 @@ void AllPassChainTest::test_stages_shouldChainIndependently()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AllPassChainTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(all_pass_chain_test, noteahead::AllPassChainTest)

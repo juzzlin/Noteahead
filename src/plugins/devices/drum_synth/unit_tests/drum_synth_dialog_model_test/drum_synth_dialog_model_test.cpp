@@ -10,6 +10,7 @@
 #include "../../../drum_synth_v2/drum_synth_v2_dialog_model.hpp"
 #include "../../drum_synth_device.hpp"
 #include "../../drum_synth_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QElapsedTimer>
 #include <QSignalSpy>
@@ -235,4 +236,4 @@ void DrumSynthDialogModelTest::test_presets_init_shouldResetTheKit()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DrumSynthDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(drum_synth_dialog_model_test, noteahead::DrumSynthDialogModelTest)

@@ -16,6 +16,7 @@
 #include "dc_blocker_test.hpp"
 
 #include "../../domain/dsp/dc_blocker.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -108,4 +109,4 @@ void DcBlockerTest::test_dcBlocker_reset_shouldClearState()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DcBlockerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(dc_blocker_test, noteahead::DcBlockerTest)

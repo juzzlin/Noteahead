@@ -53,6 +53,7 @@
 #include "../../view/controllers/send_controller.hpp"
 #include "../../view/qml/Dialogs/eq_curve_renderer.hpp"
 #include "../../view/qml/Dialogs/rta_renderer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QElapsedTimer>
@@ -70,6 +71,8 @@
 #include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
 
 namespace noteahead {
+
+namespace {
 
 class MockDevice : public Device
 {
@@ -131,6 +134,8 @@ public:
 private:
     std::string m_name;
 };
+
+} // namespace
 
 namespace {
 
@@ -1716,4 +1721,4 @@ void EffectRackControllerTest::test_sendChainEffectCount_shouldCountTheChainOfTh
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EffectRackControllerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(effect_rack_controller_test, noteahead::EffectRackControllerTest)

@@ -15,6 +15,7 @@
 
 #include "poly_blep_oscillator_test.hpp"
 #include "../../domain/dsp/poly_blep_oscillator.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <algorithm>
@@ -645,4 +646,4 @@ void PolyBlepOscillatorTest::test_shape_shouldAffectSawOutput()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PolyBlepOscillatorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(poly_blep_oscillator_test, noteahead::PolyBlepOscillatorTest)

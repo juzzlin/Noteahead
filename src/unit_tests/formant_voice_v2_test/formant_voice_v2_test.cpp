@@ -21,6 +21,7 @@
 #include "../../domain/dsp/speech/speech_prosody.hpp"
 #include "../../domain/dsp/speech/speech_sequencer_v2.hpp"
 #include "../../domain/dsp/speech/text_to_phonemes_v2.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -895,4 +896,4 @@ void FormantVoiceV2Test::test_afterReset_shouldBeSilent()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FormantVoiceV2Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(formant_voice_v2_test, noteahead::FormantVoiceV2Test)

@@ -18,6 +18,7 @@
 #include "../../application/service/theme_service.hpp"
 #include "../../common/constants.hpp"
 #include "../../infra/settings.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSet>
 #include <QSettings>
@@ -515,4 +516,4 @@ void ThemeServiceTest::test_automationCurveColors_fullBlend_shouldBeUniqueAndLeg
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ThemeServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(theme_service_test, noteahead::ThemeServiceTest)

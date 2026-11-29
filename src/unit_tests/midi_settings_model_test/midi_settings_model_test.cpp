@@ -17,6 +17,7 @@
 
 #include "../../application/models/midi_settings_model.hpp"
 #include "../../application/service/settings_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
 #include <QSignalSpy>
@@ -118,4 +119,4 @@ void MidiSettingsModelTest::test_setDebugData_shouldUpdateAndEmitSignal()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MidiSettingsModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(midi_settings_model_test, noteahead::MidiSettingsModelTest)

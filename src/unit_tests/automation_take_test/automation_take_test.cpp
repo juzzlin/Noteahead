@@ -16,6 +16,7 @@
 #include "automation_take_test.hpp"
 
 #include "../../domain/tracker/automation_take.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -153,4 +154,4 @@ void AutomationTakeTest::test_remainderOutside_midiCc_shouldKeepItsValuesInSteps
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutomationTakeTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(automation_take_test, noteahead::AutomationTakeTest)

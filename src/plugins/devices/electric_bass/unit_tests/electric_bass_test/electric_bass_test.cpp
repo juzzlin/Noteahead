@@ -22,6 +22,7 @@
 #include "../../electric_bass_device.hpp"
 #include "../../electric_bass_presets.hpp"
 #include "../../electric_bass_preview.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -313,4 +314,4 @@ void ElectricBassTest::test_preview_render_shouldSpanTheHoldAndTheRelease()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ElectricBassTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(electric_bass_test, noteahead::ElectricBassTest)

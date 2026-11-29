@@ -16,6 +16,7 @@
 #include "ju_synth_08_dialog_model_test.hpp"
 #include "../../ju_synth_08_device.hpp"
 #include "../../ju_synth_08_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QMetaProperty>
 #include <QSignalSpy>
@@ -93,4 +94,4 @@ void JuSynth08DialogModelTest::test_requestSettings_shouldNotifyEveryProperty()
     }
 }
 
-QTEST_GUILESS_MAIN(JuSynth08DialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(ju_synth_08_dialog_model_test, JuSynth08DialogModelTest)

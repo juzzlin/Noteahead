@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/fet_compressor_core.hpp"
 #include "../../compressor_76.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -502,4 +503,4 @@ void Compressor76Test::test_factoryPresets_shouldHaveUniqueNamesAndRenderFinite(
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::Compressor76Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(compressor_76_test, noteahead::Compressor76Test)

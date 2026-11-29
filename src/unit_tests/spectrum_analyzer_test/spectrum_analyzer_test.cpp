@@ -17,6 +17,7 @@
 
 #include "../../domain/dsp/svf_filter.hpp"
 #include "../../domain/utility/spectrum_analyzer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -272,4 +273,4 @@ void SpectrumAnalyzerTest::test_bands_mono_shouldMatchStereo()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SpectrumAnalyzerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(spectrum_analyzer_test, noteahead::SpectrumAnalyzerTest)

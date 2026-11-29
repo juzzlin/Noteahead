@@ -16,6 +16,7 @@
 #include "auto_gain_test.hpp"
 
 #include "../../domain/dsp/auto_gain.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -125,4 +126,4 @@ void AutoGainTest::test_reset_midRamp_shouldJumpToTarget()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutoGainTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(auto_gain_test, noteahead::AutoGainTest)

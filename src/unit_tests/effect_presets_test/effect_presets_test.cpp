@@ -28,6 +28,7 @@
 #include "../../plugins/effects/magic_master/magic_master.hpp"
 #include "../../plugins/effects/reverb/reverb.hpp"
 #include "../../plugins/effects/reverb/reverb_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QTest>
@@ -371,4 +372,4 @@ void EffectPresetsTest::test_magicMaster_applyPreset_shouldKeepThresholdAndCeili
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EffectPresetsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(effect_presets_test, noteahead::EffectPresetsTest)

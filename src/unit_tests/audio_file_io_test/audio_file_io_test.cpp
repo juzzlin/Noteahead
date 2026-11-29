@@ -19,6 +19,7 @@
 #include "../../infra/audio/audio_file_streamer.hpp"
 #include "../../infra/audio/backend/audio_file_reader.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QDir>
 #include <QTest>
@@ -350,4 +351,4 @@ void AudioFileIoTest::test_abort_shouldStopPromptlyAndCloseWriter()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AudioFileIoTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(audio_file_io_test, noteahead::AudioFileIoTest)

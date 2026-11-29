@@ -16,6 +16,7 @@
 #include "automation_curve_editor_test.hpp"
 
 #include "../../application/models/automation_curve_editor.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -186,4 +187,4 @@ void AutomationCurveEditorTest::test_variantList_shouldRoundTrip()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutomationCurveEditorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(automation_curve_editor_test, noteahead::AutomationCurveEditorTest)

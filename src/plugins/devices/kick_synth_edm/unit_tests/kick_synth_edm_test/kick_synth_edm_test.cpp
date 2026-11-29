@@ -24,6 +24,7 @@
 #include "../../kick_synth_edm_device.hpp"
 #include "../../kick_synth_edm_dialog_model.hpp"
 #include "../../kick_synth_edm_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -617,4 +618,4 @@ void KickSynthEdmTest::test_preview_spectrum_shouldTapOnlyWhileShown()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::KickSynthEdmTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(kick_synth_edm_test, noteahead::KickSynthEdmTest)

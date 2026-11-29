@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../tube_stage.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -284,4 +285,4 @@ void TubeStageTest::test_oversampling_shouldSuppressAliasing()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TubeStageTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(tube_stage_test, noteahead::TubeStageTest)

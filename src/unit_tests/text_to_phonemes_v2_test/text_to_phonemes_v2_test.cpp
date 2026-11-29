@@ -16,6 +16,7 @@
 #include "text_to_phonemes_v2_test.hpp"
 
 #include "../../domain/dsp/speech/text_to_phonemes_v2.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -151,4 +152,4 @@ void TextToPhonemesV2Test::test_affricates_shouldShortenClosureInsideWord()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TextToPhonemesV2Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(text_to_phonemes_v2_test, noteahead::TextToPhonemesV2Test)

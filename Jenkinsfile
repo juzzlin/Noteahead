@@ -22,11 +22,8 @@ pipeline {
                 stages {
                     stage('Build and test') {
                         steps {
-                            // Debug is built with line tables only, compressed (-g1 -gz): every test
-                            // links the whole program, and at full debug info the test binaries took
-                            // ~22 GB per Debug workspace, too much to keep. At a sixth of that they
-                            // are kept between runs, so a run relinks only what changed instead of
-                            // every test, which was most of this stage's time.
+                            // Debug is built with line tables only, compressed (-g1 -gz) so per-build storage and
+                            // link memory stay compact across grouped unit test runners while keeping stack traces usable.
                             sh "mkdir -p build-$BUILD_TYPE && cd build-$BUILD_TYPE && cmake -GNinja -DCMAKE_BUILD_TYPE=$BUILD_TYPE '-DCMAKE_CXX_FLAGS_DEBUG=-g1 -gz' .. && cmake --build . && ctest --output-on-failure --timeout 600 --parallel \$(nproc)"
                             // Starts the UI headless and fails on any QML warning, which no unit test sees
                             sh "cd build-$BUILD_TYPE && QT_QPA_PLATFORM=offscreen ./noteahead --smoke-test"

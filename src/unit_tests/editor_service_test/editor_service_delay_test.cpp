@@ -23,6 +23,7 @@
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/song.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -196,4 +197,4 @@ void EditorServiceDelayTest::test_cursorNavigation_shouldIncludeDelayColumns()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EditorServiceDelayTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(editor_service_delay_test, noteahead::EditorServiceDelayTest)

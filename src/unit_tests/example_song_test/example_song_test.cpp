@@ -24,6 +24,7 @@
 #include "../../common/constants.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QFile>
 #include <QTest>
@@ -113,4 +114,4 @@ void ExampleSongTest::test_edmTemplate_shouldLoadUnnamedWithTheCurrentFormat()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ExampleSongTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(example_song_test, noteahead::ExampleSongTest)

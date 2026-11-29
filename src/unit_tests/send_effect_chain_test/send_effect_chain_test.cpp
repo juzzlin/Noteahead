@@ -21,6 +21,7 @@
 #include "../../infra/audio/audio_engine.hpp"
 
 #include "../../common/constants.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -393,4 +394,4 @@ void SendEffectChainTest::test_sendChain_ordering_shouldRunInSlotOrder()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SendEffectChainTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(send_effect_chain_test, noteahead::SendEffectChainTest)

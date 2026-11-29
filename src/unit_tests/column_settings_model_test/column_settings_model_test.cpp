@@ -14,6 +14,7 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "column_settings_model_test.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 #include <QTest>
 
 #include <QSignalSpy>
@@ -195,4 +196,4 @@ void ColumnSettingsModelTest::test_save_shouldEmitSaveRequestedWithCorrectData()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ColumnSettingsModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(column_settings_model_test, noteahead::ColumnSettingsModelTest)

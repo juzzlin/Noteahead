@@ -17,6 +17,7 @@
 
 #include "../../application/models/automation_curve_editor.hpp"
 #include "../../view/qml/Dialogs/automation_curve_renderer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -89,4 +90,4 @@ void AutomationCurveRendererTest::test_nodeAt_awayFromNodes_shouldFindNone()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutomationCurveRendererTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(automation_curve_renderer_test, noteahead::AutomationCurveRendererTest)

@@ -25,6 +25,7 @@
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../wavetable_synth_device.hpp"
 #include "../../wavetable_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>
 #include <QTest>
@@ -1913,4 +1914,4 @@ void WavetableSynthTest::test_oscillator_mipCacheAndSilentAdvance_shouldMatchDir
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::WavetableSynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(wavetable_synth_test, noteahead::WavetableSynthTest)

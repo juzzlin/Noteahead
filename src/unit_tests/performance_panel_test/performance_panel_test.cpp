@@ -30,6 +30,7 @@
 #include "../../plugins/effects/panner/panner.hpp"
 #include "../../view/controllers/performance_panel_controller.hpp"
 #include "../../view/qml/Components/level_meter_renderer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -385,4 +386,4 @@ void PerformancePanelTest::test_xyPadController_deviceRemoved_shouldBeDropped()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PerformancePanelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(performance_panel_test, noteahead::PerformancePanelTest)

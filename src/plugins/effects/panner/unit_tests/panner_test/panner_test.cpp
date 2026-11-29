@@ -16,6 +16,7 @@
 #include "panner_test.hpp"
 #include "../../../../../common/constants.hpp"
 #include "../../panner.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <cmath>
@@ -112,4 +113,4 @@ void PannerTest::test_sync_shouldUpdateInternalState()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PannerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(panner_test, noteahead::PannerTest)

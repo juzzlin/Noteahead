@@ -21,6 +21,7 @@
 #include "../../room_acoustics.hpp"
 #include "../../room_convolver.hpp"
 #include "../../room_mics.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -631,4 +632,4 @@ void RoomMicsTest::test_tail_longRun_phasorStabilityAndResetReplay()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RoomMicsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(room_mics_test, noteahead::RoomMicsTest)

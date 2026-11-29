@@ -1,14 +1,7 @@
-set(HEADER_FILES
-    knob_controller_test.hpp
+noteahead_add_unit_test(
+    NAME knob_controller_test
+    GROUP application_tests
+    SOURCES
+        knob_controller_test.cpp
+        knob_controller_test.hpp
 )
-
-set(SOURCE_FILES
-    knob_controller_test.cpp)
-
-qt_add_executable(knob_controller_test ${HEADER_FILES} ${SOURCE_FILES})
-
-target_link_libraries(knob_controller_test PRIVATE ApplicationLib Argengine_static CommonLib DomainLib InfraLib SimpleLogger_static ViewLib Qt6::Test Qt6::Core)
-target_include_directories(knob_controller_test PRIVATE ../../contrib/SimpleLogger/src)
-target_include_directories(knob_controller_test PRIVATE ../../contrib/Argengine/src)
-
-add_test(NAME knob_controller_test COMMAND knob_controller_test)

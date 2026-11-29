@@ -19,6 +19,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../string_ensemble_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QTest>
@@ -456,4 +457,4 @@ void StringEnsembleTest::test_serialization_shouldRestoreParameters()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StringEnsembleTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(string_ensemble_test, noteahead::StringEnsembleTest)

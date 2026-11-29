@@ -21,6 +21,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/linkwitz_riley_crossover.hpp"
 #include "../../multiband_compressor.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -369,4 +370,4 @@ void MultibandCompressorTest::test_factoryPresets_init_shouldRestoreDefaults()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MultibandCompressorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(multiband_compressor_test, noteahead::MultibandCompressorTest)

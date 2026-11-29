@@ -59,7 +59,7 @@ set(SOURCE_FILES
     xml/nahd_xml_writer.cpp
 )
 
-add_library(${InfraLibName} OBJECT ${HEADER_FILES} ${SOURCE_FILES})
+add_library(${InfraLibName} STATIC ${HEADER_FILES} ${SOURCE_FILES})
 
 target_include_directories(${InfraLibName} PUBLIC ..)
 

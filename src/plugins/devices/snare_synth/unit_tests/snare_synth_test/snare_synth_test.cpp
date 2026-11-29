@@ -21,6 +21,7 @@
 #include "plugins/devices/snare_synth/snare_synth_dialog_model.hpp"
 #include "plugins/devices/snare_synth/snare_synth_presets.hpp"
 #include "view/controllers/drum_hit_waveform_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -528,4 +529,4 @@ void SnareSynthTest::test_preview_playhead_shouldFollowTheHit()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SnareSynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(snare_synth_test, noteahead::SnareSynthTest)

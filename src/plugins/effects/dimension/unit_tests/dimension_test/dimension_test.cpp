@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../dimension.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -154,4 +155,4 @@ void DimensionTest::test_lowCut_shouldKeepLowFrequenciesOutOfTheSide()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DimensionTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(dimension_test, noteahead::DimensionTest)

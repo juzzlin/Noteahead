@@ -18,6 +18,7 @@
 #include "../../application/service/language_service.hpp"
 #include "../../application/service/settings_service.hpp"
 #include "../../common/constants.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QFile>
 #include <QSettings>
@@ -205,4 +206,4 @@ void LanguageServiceTest::test_setActiveLanguage_backToSource_shouldRestoreSourc
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::LanguageServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(language_service_test, noteahead::LanguageServiceTest)

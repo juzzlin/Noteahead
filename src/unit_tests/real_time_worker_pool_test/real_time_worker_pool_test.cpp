@@ -15,6 +15,7 @@
 
 #include "real_time_worker_pool_test.hpp"
 #include "../../infra/audio/real_time_worker_pool.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <chrono>
@@ -215,4 +216,4 @@ void RealTimeWorkerPoolTest::test_hasRealTimeScheduling_withoutPrivileges_should
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RealTimeWorkerPoolTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(real_time_worker_pool_test, noteahead::RealTimeWorkerPoolTest)

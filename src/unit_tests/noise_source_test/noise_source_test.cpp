@@ -17,6 +17,7 @@
 
 #include "../../domain/dsp/fft.hpp"
 #include "../../domain/dsp/noise_source.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -236,4 +237,4 @@ void NoiseSourceTest::test_crackleSource_density_zero_shouldBeSilent()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::NoiseSourceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(noise_source_test, noteahead::NoiseSourceTest)

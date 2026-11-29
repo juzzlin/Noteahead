@@ -21,6 +21,7 @@
 #include "../../../../../domain/dsp/dc_blocker.hpp"
 #include "../../../../../domain/dsp/noise_source.hpp"
 #include "../../analog_bus.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -740,4 +741,4 @@ void AnalogBusTest::test_fastTanh_accuracyAndSymmetry()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AnalogBusTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(analog_bus_test, noteahead::AnalogBusTest)

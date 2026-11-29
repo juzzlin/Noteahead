@@ -15,6 +15,7 @@
 
 #include "fm_operator_test.hpp"
 #include "../../domain/dsp/fm_operator.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <algorithm>
@@ -397,4 +398,4 @@ void FmOperatorTest::test_reset_shouldClearTheFeedbackHistory()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FmOperatorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fm_operator_test, noteahead::FmOperatorTest)

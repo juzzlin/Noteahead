@@ -23,6 +23,7 @@
 #include "../../../../../infra/audio/audio_engine.hpp"
 #include "../../../../../infra/data_service.hpp"
 #include "../../sub_mixer_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -434,4 +435,4 @@ void SubMixerTest::test_midiCc_availableControllers_shouldOfferVolumeAndPan()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SubMixerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(sub_mixer_test, noteahead::SubMixerTest)

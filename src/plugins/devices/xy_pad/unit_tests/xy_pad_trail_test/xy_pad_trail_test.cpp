@@ -16,6 +16,7 @@
 #include "xy_pad_trail_test.hpp"
 
 #include "../../xy_pad_trail.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -96,4 +97,4 @@ void XyPadTrailTest::test_add_manyPoints_shouldKeepTheNewest()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::XyPadTrailTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(xy_pad_trail_test, noteahead::XyPadTrailTest)

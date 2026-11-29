@@ -26,6 +26,7 @@
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
 #include "../../true_peak_limiter.hpp"
 #include "../../true_peak_limiter_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -294,4 +295,4 @@ void TruePeakLimiterTest::test_concurrentSyncAndProcess_shouldNotCrash()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TruePeakLimiterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(true_peak_limiter_test, noteahead::TruePeakLimiterTest)

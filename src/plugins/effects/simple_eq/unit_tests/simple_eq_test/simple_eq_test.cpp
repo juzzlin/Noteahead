@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../simple_eq.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -223,4 +224,4 @@ void SimpleEqTest::test_autoGain_off_shouldLeaveOutputUnchanged()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SimpleEqTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(simple_eq_test, noteahead::SimpleEqTest)

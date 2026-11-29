@@ -23,6 +23,7 @@
 #include "../../plugins/effects/saturator/saturator.hpp"
 #include "../../plugins/effects/stereo_exciter/stereo_exciter.hpp"
 #include "../../plugins/effects/tube_stage/tube_stage.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -275,4 +276,4 @@ void EffectOversamplingTest::test_analogBus_partialMix_higherFactor_shouldKeepLe
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EffectOversamplingTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(effect_oversampling_test, noteahead::EffectOversamplingTest)

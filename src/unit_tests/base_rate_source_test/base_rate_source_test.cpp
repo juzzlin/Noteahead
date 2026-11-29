@@ -17,6 +17,7 @@
 
 #include "../../domain/dsp/base_rate_source.hpp"
 #include "../../domain/dsp/upsampler.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -167,4 +168,4 @@ void BaseRateSourceTest::test_reset_shouldClearState()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::BaseRateSourceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(base_rate_source_test, noteahead::BaseRateSourceTest)

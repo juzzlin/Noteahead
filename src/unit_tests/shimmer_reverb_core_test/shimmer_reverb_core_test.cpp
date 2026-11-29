@@ -16,6 +16,7 @@
 #include "shimmer_reverb_core_test.hpp"
 
 #include "../../domain/dsp/shimmer_reverb_core.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -186,4 +187,4 @@ void ShimmerReverbCoreTest::test_reset_shouldBeDeterministic()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ShimmerReverbCoreTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(shimmer_reverb_core_test, noteahead::ShimmerReverbCoreTest)

@@ -19,6 +19,7 @@
 #include "../../domain/dsp/speech/formant_voice.hpp"
 #include "../../domain/dsp/speech/phoneme.hpp"
 #include "../../domain/dsp/speech/text_to_phonemes.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QDataStream>
 #include <QFile>
@@ -938,4 +939,4 @@ void FormantVoiceTest::probe()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FormantVoiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(formant_voice_test, noteahead::FormantVoiceTest)

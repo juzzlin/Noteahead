@@ -16,6 +16,7 @@
 #include "ensemble_phaser_test.hpp"
 
 #include "../../domain/dsp/ensemble_phaser.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -180,4 +181,4 @@ void EnsemblePhaserTest::test_reset_shouldClearState()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EnsemblePhaserTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(ensemble_phaser_test, noteahead::EnsemblePhaserTest)

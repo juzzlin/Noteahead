@@ -16,6 +16,7 @@
 #include "stereo_level_meter_test.hpp"
 
 #include "../../domain/utility/stereo_level_meter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -151,4 +152,4 @@ void StereoLevelMeterTest::test_setActive_off_shouldResetTheReadings()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StereoLevelMeterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(stereo_level_meter_test, noteahead::StereoLevelMeterTest)

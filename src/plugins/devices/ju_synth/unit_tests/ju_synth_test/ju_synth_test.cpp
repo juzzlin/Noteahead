@@ -22,6 +22,7 @@
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../ju_synth_device.hpp"
 #include "../../ju_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -724,4 +725,4 @@ void JuSynthTest::test_filterVelocitySensitivity_shouldBrightenLouderNotes()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::JuSynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(ju_synth_test, noteahead::JuSynthTest)

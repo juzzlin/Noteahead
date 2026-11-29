@@ -16,6 +16,7 @@
 #include "play_order_test.hpp"
 
 #include "../../domain/tracker/play_order.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -174,4 +175,4 @@ void PlayOrderTest::test_insertPattern_inMiddle_shouldIncreaseLengthByOne()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PlayOrderTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(play_order_test, noteahead::PlayOrderTest)

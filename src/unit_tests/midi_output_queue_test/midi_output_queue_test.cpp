@@ -16,6 +16,7 @@
 #include "midi_output_queue_test.hpp"
 
 #include "../../infra/midi/midi_output_queue.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -113,4 +114,4 @@ void MidiOutputQueueTest::test_push_pitchBend_shouldHaveARateApartFromTheControl
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MidiOutputQueueTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(midi_output_queue_test, noteahead::MidiOutputQueueTest)

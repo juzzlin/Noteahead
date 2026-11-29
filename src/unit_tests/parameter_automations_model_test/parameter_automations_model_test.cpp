@@ -18,6 +18,7 @@
 #include "../../application/models/parameter_automations_model.hpp"
 
 #include "../../application/models/automation_curve_editor.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 #include <QSignalSpy>
 #include <QTest>
 
@@ -267,4 +268,4 @@ void ParameterAutomationsModelTest::test_requestParameterAutomationById_shouldKe
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ParameterAutomationsModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(parameter_automations_model_test, noteahead::ParameterAutomationsModelTest)

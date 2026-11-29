@@ -16,6 +16,7 @@
 #include "transistor_ladder_filter_test.hpp"
 
 #include "../../domain/dsp/transistor_ladder_filter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -176,4 +177,4 @@ void TransistorLadderFilterTest::test_process_moderateDrive_shouldSaturateOncePe
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TransistorLadderFilterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(transistor_ladder_filter_test, noteahead::TransistorLadderFilterTest)

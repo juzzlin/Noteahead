@@ -27,6 +27,7 @@
 #include "../../../../../infra/data_service.hpp"
 #include "../../xy_pad_device.hpp"
 #include "../../xy_pad_recording_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -226,4 +227,4 @@ void XyPadRecordingServiceTest::test_setArmed_off_shouldKeepTheTakeSoFar()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::XyPadRecordingServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(xy_pad_recording_service_test, noteahead::XyPadRecordingServiceTest)

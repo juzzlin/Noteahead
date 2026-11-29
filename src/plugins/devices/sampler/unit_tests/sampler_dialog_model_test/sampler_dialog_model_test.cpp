@@ -12,6 +12,7 @@
 #include "../../../../../infra/audio/backend/audio_file_reader.hpp"
 #include "../../sampler_device.hpp"
 #include "../../sampler_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
 #include <QSignalSpy>
@@ -24,6 +25,8 @@
 #include <vector>
 
 namespace noteahead {
+
+namespace {
 
 //! Serves a constant one-second buffer so that pads can be loaded without touching the file system.
 class MockAudioFileReader : public AudioFileReader
@@ -93,6 +96,8 @@ public:
 private:
     int64_t m_frames = 1024;
 };
+
+} // namespace
 
 namespace {
 
@@ -574,4 +579,4 @@ void SamplerDialogModelTest::test_playbackPosition_chromaticMode_shouldFollowAPi
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SamplerDialogModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(sampler_dialog_model_test, noteahead::SamplerDialogModelTest)

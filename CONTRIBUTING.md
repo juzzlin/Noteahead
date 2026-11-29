@@ -570,15 +570,25 @@ QT_QPA_PLATFORM=offscreen ./build/noteahead --window-size 1024x768 --screenshots
 
 ### Unit tests
 
-- One test per subdirectory, each with its own `CMakeLists.txt`: in the plugin's `unit_tests/`
-  for an effect's or device's own tests, in `src/unit_tests/` for everything else.
-- Test headers include `<QObject>` only. Test sources include `<QTest>`, not `<QtTest>`, plus
-  specific headers such as `<QSignalSpy>`. Do not include `.moc` files.
-- Use `QTEST_GUILESS_MAIN`. A test that needs a `QGuiApplication` (fonts, QPainter, windows) uses
-  `QTEST_MAIN` and sets the platform in its `CMakeLists.txt`:
+- One test per subdirectory, each with its own `CMakeLists.txt` calling `noteahead_add_unit_test(...)`
+  (see `cmake/UnitTests.cmake`): in the plugin's `unit_tests/` for an effect's or device's own
+  tests, in `src/unit_tests/` for everything else.
+- Test headers include `<QObject>` only. Test sources include `"unit_tests/runner/test_runner.hpp"`
+  (never `<QtTest>`), plus specific headers such as `<QSignalSpy>`. Do not include `.moc` files.
+- Use `NOTEAHEAD_GUILESS_TEST_MAIN(<suite_name>, <TestClass>)`. A test that needs a
+  `QGuiApplication` (fonts, QPainter, windows) uses
+  `NOTEAHEAD_GUI_TEST_MAIN(<suite_name>, <TestClass>)` and passes `GUI` to
+  `noteahead_add_unit_test(...)`:
 
   ```cmake
-  set_tests_properties(${NAME} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  noteahead_add_unit_test(
+      GUI
+      NAME my_gui_test
+      GROUP gui_tests
+      SOURCES
+          my_gui_test.cpp
+          my_gui_test.hpp
+  )
   ```
 
 - Name test functions `test_<subject>_<variant>_<condition>`, for example

@@ -22,6 +22,7 @@
 #include "../../../speech/speech_device.hpp"
 #include "../../speech_v2_device.hpp"
 #include "../../speech_v2_dialog_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -613,4 +614,4 @@ void SpeechV2Test::test_dialogModel_roundTripAndRequestSettings()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SpeechV2Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(speech_v2_test, noteahead::SpeechV2Test)

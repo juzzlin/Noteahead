@@ -16,6 +16,7 @@
 #include "snare_pm_engine_test.hpp"
 #include "domain/dsp/cascaded_svf.hpp"
 #include "domain/dsp/drum/snare_pm_engine.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QString>
 #include <QTest>
@@ -502,4 +503,4 @@ void SnarePmEngineTest::test_click_shouldBeBroadbandNotPureTone()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SnarePmEngineTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(snare_pm_engine_test, noteahead::SnarePmEngineTest)

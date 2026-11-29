@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/opto_compressor_core.hpp"
 #include "../../compressor_2a.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -317,4 +318,4 @@ void Compressor2ATest::test_isSettled_afterSilence_shouldSettle()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::Compressor2ATest)
+NOTEAHEAD_GUILESS_TEST_MAIN(compressor_2a_test, noteahead::Compressor2ATest)

@@ -23,6 +23,7 @@
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/song.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -849,4 +850,4 @@ void EditorServiceUndoTest::test_undoRedo_linearVelocityInterpolation_shouldUndo
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EditorServiceUndoTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(editor_service_undo_test, noteahead::EditorServiceUndoTest)

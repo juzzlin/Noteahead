@@ -22,6 +22,7 @@
 #include "../../kick_909_device.hpp"
 #include "../../kick_909_dialog_model.hpp"
 #include "../../kick_909_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -345,4 +346,4 @@ void Kick909Test::test_preview_playhead_shouldFollowTheHit()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::Kick909Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(kick_909_test, noteahead::Kick909Test)

@@ -19,6 +19,7 @@
 #include "../../domain/midi/pitch_bend_automation.hpp"
 
 #include "../../application/models/automation_curve_editor.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 #include <QSignalSpy>
 #include <QTest>
 
@@ -427,4 +428,4 @@ void PitchBendAutomationsModelTest::test_requestPitchBendAutomationById_shouldKe
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PitchBendAutomationsModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(pitch_bend_automations_model_test, noteahead::PitchBendAutomationsModelTest)

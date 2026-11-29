@@ -24,6 +24,7 @@
 #include "../../../piano_synth_v2/piano_synth_v2_device.hpp"
 #include "../../../piano_synth_v3/piano_synth_v3_device.hpp"
 #include "../../piano_synth_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -668,4 +669,4 @@ void PianoSynthTest::test_resetAllControllers_everyPiano_shouldLetGoOfThePedal()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PianoSynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(piano_synth_test, noteahead::PianoSynthTest)

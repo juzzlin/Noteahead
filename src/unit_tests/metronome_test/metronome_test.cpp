@@ -16,6 +16,7 @@
 #include "metronome_test.hpp"
 
 #include "../../domain/dsp/metronome.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -227,4 +228,4 @@ void MetronomeTest::test_setBpm_shouldChangeTheBeatSpacing()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MetronomeTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(metronome_test, noteahead::MetronomeTest)

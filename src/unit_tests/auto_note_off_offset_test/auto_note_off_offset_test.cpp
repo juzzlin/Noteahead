@@ -19,6 +19,7 @@
 #include "../../domain/tracker/auto_note_off_offset.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QTest>
@@ -210,4 +211,4 @@ void AutoNoteOffOffsetTest::test_deserialization_noAttributes_shouldKeepDefaults
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AutoNoteOffOffsetTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(auto_note_off_offset_test, noteahead::AutoNoteOffOffsetTest)

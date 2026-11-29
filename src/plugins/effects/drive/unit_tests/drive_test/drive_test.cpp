@@ -16,6 +16,7 @@
 #include "drive_test.hpp"
 #include "../../../../../common/constants.hpp"
 #include "../../drive.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -173,4 +174,4 @@ void DriveTest::test_gain_shouldScaleOutput()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DriveTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(drive_test, noteahead::DriveTest)

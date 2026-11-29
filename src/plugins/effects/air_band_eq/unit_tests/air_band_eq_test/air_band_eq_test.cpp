@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../air_band_eq.hpp"
 #include "../../air_band_eq_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -586,4 +587,4 @@ void AirBandEqTest::test_presets_each_shouldStayGentle()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AirBandEqTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(air_band_eq_test, noteahead::AirBandEqTest)

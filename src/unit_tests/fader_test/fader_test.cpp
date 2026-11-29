@@ -22,6 +22,7 @@
 #include "../../infra/xml/nahd_xml_writer.hpp"
 #include "../../plugins/devices/piano_synth/piano_synth_device.hpp"
 #include "../../plugins/devices/sampler/sampler_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -239,4 +240,4 @@ void FaderTest::test_globalControls_everyDevice_shouldTakeEffect()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FaderTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fader_test, noteahead::FaderTest)

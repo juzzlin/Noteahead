@@ -15,6 +15,7 @@
 
 #include "parameter_mapper_test.hpp"
 #include "../../common/parameter_mapper.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 #include <QTest>
 #include <cmath>
 
@@ -142,4 +143,4 @@ void ParameterMapperTest::test_decibelUnmapping_shouldReturnCorrectValues()
 
 } // namespace noteahead
 
-QTEST_APPLESS_MAIN(noteahead::ParameterMapperTest)
+NOTEAHEAD_APPLESS_TEST_MAIN(parameter_mapper_test, noteahead::ParameterMapperTest)

@@ -16,6 +16,7 @@
 #include "saturating_svf_test.hpp"
 
 #include "../../domain/dsp/saturating_svf.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -180,4 +181,4 @@ void SaturatingSvfTest::test_reset_shouldClearState()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SaturatingSvfTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(saturating_svf_test, noteahead::SaturatingSvfTest)

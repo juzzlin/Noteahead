@@ -16,6 +16,7 @@
 #include "text_to_phonemes_test.hpp"
 
 #include "../../domain/dsp/speech/text_to_phonemes.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -1254,4 +1255,4 @@ void TextToPhonemesTest::test_ruleTable_everyRule_shouldNamePhonemesTheVoiceKnow
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TextToPhonemesTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(text_to_phonemes_test, noteahead::TextToPhonemesTest)

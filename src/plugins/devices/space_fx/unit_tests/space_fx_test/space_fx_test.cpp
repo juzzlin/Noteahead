@@ -20,6 +20,7 @@
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"
 #include "../../space_fx_device.hpp"
 #include "../../space_fx_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -501,4 +502,4 @@ void SpaceFxTest::test_spaceFx_resetAudio_shouldBeDeterministic()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SpaceFxTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(space_fx_test, noteahead::SpaceFxTest)

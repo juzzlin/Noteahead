@@ -19,6 +19,7 @@
 #include "../../domain/dsp/true_peak_limiter_core.hpp"
 #include "../../domain/utility/dbtp_meter.hpp"
 #include "../../domain/utility/loudness_analyzer.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -480,4 +481,4 @@ void TruePeakLimiterCoreTest::test_reset_shouldBeBitIdentical()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::TruePeakLimiterCoreTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(true_peak_limiter_core_test, noteahead::TruePeakLimiterCoreTest)

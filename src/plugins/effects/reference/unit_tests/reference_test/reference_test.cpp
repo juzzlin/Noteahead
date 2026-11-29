@@ -20,6 +20,7 @@
 #include "../../reference.hpp"
 #include "../../reference_environments.hpp"
 #include "../../reference_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -248,4 +249,4 @@ void ReferenceTest::test_presets_shouldSelectTheirOwnEnvironment()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ReferenceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(reference_test, noteahead::ReferenceTest)

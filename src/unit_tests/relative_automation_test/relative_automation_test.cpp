@@ -70,6 +70,7 @@
 #include "../../plugins/devices/wavetable_synth/wavetable_synth_dialog_model.hpp"
 #include "../../plugins/effects/auto_filter/auto_filter.hpp"
 #include "../../view/controllers/effect_rack_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QMetaProperty>
 #include <QSignalSpy>
@@ -363,4 +364,4 @@ void RelativeAutomationTest::test_notifyParameterAutomation_relative_shouldNotRe
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RelativeAutomationTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(relative_automation_test, noteahead::RelativeAutomationTest)

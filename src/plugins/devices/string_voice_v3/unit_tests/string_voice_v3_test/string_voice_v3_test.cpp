@@ -20,6 +20,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../string_voice_v3_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QTest>
@@ -1051,4 +1052,4 @@ void StringVoiceV3Test::test_reset_shouldReplayPolyChordWithVibratoAndAllRegiste
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::StringVoiceV3Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(string_voice_v3_test, noteahead::StringVoiceV3Test)

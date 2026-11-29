@@ -19,6 +19,7 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../infra/audio/audio_engine.hpp"
 #include "../../monitor.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -272,4 +273,4 @@ void MonitorTest::test_sync_shouldUpdateMode()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MonitorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(monitor_test, noteahead::MonitorTest)

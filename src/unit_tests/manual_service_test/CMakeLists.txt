@@ -1,10 +1,9 @@
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-set(NAME manual_service_test)
-set(SRC
-${NAME}.cpp
-    ${NAME}.hpp)
-qt_add_executable(${NAME} ${SRC})
-set_target_properties(${NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${UNIT_TEST_BASE_DIR})
-target_compile_definitions(${NAME} PRIVATE MANUAL_HTML_PATH="${CMAKE_SOURCE_DIR}/src/view/qml/Manual.html")
-add_test(${NAME} ${UNIT_TEST_BASE_DIR}/${NAME})
-target_link_libraries(${NAME} PRIVATE ApplicationLib Argengine_static CommonLib DomainLib InfraLib SimpleLogger_static ViewLib Qt${QT_VERSION_MAJOR}::Test Qt${QT_VERSION_MAJOR}::Gui SimpleLogger_static)
+noteahead_add_unit_test(
+    NAME manual_service_test
+    GROUP application_tests
+    SOURCES
+        manual_service_test.cpp
+        manual_service_test.hpp
+    COMPILE_DEFINITIONS
+        MANUAL_HTML_PATH="${CMAKE_SOURCE_DIR}/src/view/qml/Manual.html"
+)

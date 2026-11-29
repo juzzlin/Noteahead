@@ -15,6 +15,7 @@
 
 #include "upsampler_test.hpp"
 #include "../../domain/dsp/upsampler.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -349,4 +350,4 @@ void UpsamplerTest::test_oversampleDryAligner_matchesRoundTrip()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::UpsamplerTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(upsampler_test, noteahead::UpsamplerTest)

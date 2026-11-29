@@ -18,6 +18,7 @@
 #include "../../application/service/settings_service.hpp"
 #include "../../common/constants.hpp"
 #include "../../infra/settings.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
 #include <QSignalSpy>
@@ -265,4 +266,4 @@ void SettingsServiceTest::test_setters_shouldPersistAcrossInstances()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::SettingsServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(settings_service_test, noteahead::SettingsServiceTest)

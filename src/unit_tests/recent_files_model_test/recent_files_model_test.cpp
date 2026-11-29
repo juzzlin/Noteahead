@@ -16,6 +16,7 @@
 #include "recent_files_model_test.hpp"
 
 #include "../../application/models/recent_files_model.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTemporaryFile>
@@ -108,4 +109,4 @@ void RecentFilesModelTest::test_firstExistingFile_shouldSkipMissingFiles()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RecentFilesModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(recent_files_model_test, noteahead::RecentFilesModelTest)

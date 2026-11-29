@@ -37,6 +37,7 @@
 #include "../../plugins/devices/xy_pad/xy_pad_device.hpp"
 #include "../../plugins/effects/auto_filter/auto_filter.hpp"
 #include "../../plugins/effects/gain/gain.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <atomic>
 #include <condition_variable>
@@ -52,6 +53,8 @@
 #include <QVariant>
 
 namespace noteahead {
+
+namespace {
 
 class MockAudioFileReader : public AudioFileReader
 {
@@ -133,6 +136,8 @@ private:
     Mode m_mode = Mode::Read;
     QByteArray m_writtenData;
 };
+
+} // namespace
 
 // Simulates a real reader (e.g. SndFileReader) that cannot open an unresolved embedded path.
 // Used to prove that embedded data is extracted before samples are loaded during import.
@@ -1830,4 +1835,4 @@ void DeviceServiceTest::test_slotOrder_xml_damaged_shouldKeepEverySlot()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DeviceServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(device_service_test, noteahead::DeviceServiceTest)

@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../bass_synth_device.hpp"
 #include "../../bass_synth_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -206,4 +207,4 @@ void BassSynthPresetsTest::test_programChange_shouldNotTouchTheAuthoredPatch()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::BassSynthPresetsTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(bass_synth_presets_test, noteahead::BassSynthPresetsTest)

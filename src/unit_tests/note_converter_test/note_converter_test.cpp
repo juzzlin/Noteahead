@@ -16,6 +16,7 @@
 #include "note_converter_test.hpp"
 
 #include "../../application/note_converter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -78,4 +79,4 @@ void NoteConverterTest::test_stringToMidi_shouldThrowOnInvalidInput()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::NoteConverterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(note_converter_test, noteahead::NoteConverterTest)

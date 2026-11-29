@@ -20,6 +20,7 @@
 #include "../../../../../domain/dsp/modal_grand_string.hpp"
 #include "../../piano_synth_acoustic_device.hpp"
 #include "../../piano_synth_acoustic_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -318,4 +319,4 @@ void PianoSynthAcousticTest::test_presets_every_shouldPeakNearInit()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PianoSynthAcousticTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(piano_synth_acoustic_test, noteahead::PianoSynthAcousticTest)

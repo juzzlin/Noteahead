@@ -23,6 +23,7 @@
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/song.hpp"
 #include "../../infra/midi/export/midi_exporter.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -953,4 +954,4 @@ void MidiExporterTest::test_exportTo_noForceDrumChannel10_shouldNotForceChannel1
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::MidiExporterTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(midi_exporter_test, noteahead::MidiExporterTest)

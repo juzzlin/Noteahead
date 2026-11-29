@@ -17,6 +17,7 @@
 
 #include "../../application/models/event_selection_model.hpp"
 #include "../../domain/tracker/instrument_settings.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
@@ -150,4 +151,4 @@ void EventSelectionModelTest::test_fromInstrumentSettings_shouldUpdateState()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::EventSelectionModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(event_selection_model_test, noteahead::EventSelectionModelTest)

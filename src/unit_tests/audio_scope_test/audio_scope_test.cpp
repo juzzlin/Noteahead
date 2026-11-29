@@ -16,6 +16,7 @@
 #include "audio_scope_test.hpp"
 
 #include "../../domain/utility/audio_scope.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -228,4 +229,4 @@ void AudioScopeTest::test_concurrentWriteAndSnapshot_shouldStayResponsive()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::AudioScopeTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(audio_scope_test, noteahead::AudioScopeTest)

@@ -19,6 +19,7 @@
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../ju_synth_08_device.hpp"
 #include "../../ju_synth_08_presets.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QBuffer>
 #include <QSignalSpy>
@@ -965,4 +966,4 @@ void JuSynth08Test::test_filterVelocitySensitivity_shouldBrightenLouderNotes()
     QVERIFY2(loud > 3.0 * soft, qPrintable(QString { "soft %1 vs loud %2" }.arg(soft).arg(loud)));
 }
 
-QTEST_GUILESS_MAIN(JuSynth08Test)
+NOTEAHEAD_GUILESS_TEST_MAIN(ju_synth_08_test, JuSynth08Test)

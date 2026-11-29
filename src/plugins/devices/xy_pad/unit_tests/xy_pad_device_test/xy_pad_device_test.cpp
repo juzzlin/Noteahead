@@ -28,6 +28,7 @@
 #include "../../../lfo/lfo_device.hpp"
 #include "../../../synth/synth_device.hpp"
 #include "../../xy_pad_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>
 #include <QTest>
@@ -751,4 +752,4 @@ void XyPadDeviceTest::test_engine_render_shouldSendNothingToExternalGear()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::XyPadDeviceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(xy_pad_device_test, noteahead::XyPadDeviceTest)

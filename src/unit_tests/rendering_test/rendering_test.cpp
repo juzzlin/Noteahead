@@ -43,6 +43,7 @@
 #include "../../application/service/side_chain_service.hpp"
 #include "../../domain/tracker/pattern.hpp"
 #include "../../domain/tracker/song.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QFile>
 #include <QFileInfo>
@@ -1855,4 +1856,4 @@ void RenderingTest::test_render_canceledDuringMasterCalibration_shouldRestoreByp
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::RenderingTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(rendering_test, noteahead::RenderingTest)

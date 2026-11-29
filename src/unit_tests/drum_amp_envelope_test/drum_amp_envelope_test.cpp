@@ -18,6 +18,7 @@
 #include "../../domain/dsp/drum/drum_amp_envelope.hpp"
 #include "../../domain/dsp/drum/drum_engine.hpp"
 #include "../../domain/dsp/drum/drum_strike.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -303,4 +304,4 @@ void DrumAmpEnvelopeTest::test_strike_silentEngine_shouldStrikeAtOnce()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::DrumAmpEnvelopeTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(drum_amp_envelope_test, noteahead::DrumAmpEnvelopeTest)

@@ -27,11 +27,14 @@
 #include "../../domain/tracker/column_settings.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/song.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
 #include <QTest>
 
 namespace noteahead {
+
+namespace {
 
 class MockEditorService : public EditorService
 {
@@ -111,6 +114,8 @@ public:
 private:
     bool m_isPlaying = false;
 };
+
+} // namespace
 
 class MockRecentFilesManager : public RecentFilesManager
 {
@@ -626,4 +631,4 @@ void ApplicationServiceTest::test_requestAlertDialog_shouldEmitSignal()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::ApplicationServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(application_service_test, noteahead::ApplicationServiceTest)

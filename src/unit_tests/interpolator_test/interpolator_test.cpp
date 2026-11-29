@@ -16,6 +16,7 @@
 #include "interpolator_test.hpp"
 
 #include "../../domain/tracker/interpolator.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
@@ -197,4 +198,4 @@ void InterpolatorTest::test_interpolator_xmlValue_unknownName_shouldFallBackToLi
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::InterpolatorTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(interpolator_test, noteahead::InterpolatorTest)

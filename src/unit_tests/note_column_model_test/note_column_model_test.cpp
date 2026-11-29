@@ -26,6 +26,7 @@
 #include "../../domain/tracker/line.hpp"
 #include "../../domain/tracker/note_data.hpp"
 #include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
 #include <QSignalSpy>
@@ -320,4 +321,4 @@ void NoteColumnModelTest::test_automationCurves_ghostRows_shouldDrawTheNeighborP
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::NoteColumnModelTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(note_column_model_test, noteahead::NoteColumnModelTest)

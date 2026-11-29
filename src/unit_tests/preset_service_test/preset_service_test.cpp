@@ -18,6 +18,7 @@
 #include "../../application/service/preset_service.hpp"
 #include "../../common/constants.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QDir>
 #include <QFile>
@@ -260,4 +261,4 @@ void PresetServiceTest::test_deleteUserPreset_missing_shouldFail()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::PresetServiceTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(preset_service_test, noteahead::PresetServiceTest)

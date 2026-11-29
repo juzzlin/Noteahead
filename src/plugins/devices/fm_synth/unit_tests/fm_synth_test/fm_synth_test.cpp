@@ -21,6 +21,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../fm_synth_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>
 #include <QTest>
@@ -1268,4 +1269,4 @@ void FmSynthTest::test_polyMode_repeatedHeldNote_shouldNotStackVoices()
 
 } // namespace noteahead
 
-QTEST_GUILESS_MAIN(noteahead::FmSynthTest)
+NOTEAHEAD_GUILESS_TEST_MAIN(fm_synth_test, noteahead::FmSynthTest)
