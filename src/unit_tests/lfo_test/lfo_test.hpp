@@ -77,6 +77,7 @@ private slots:
     void test_advance_freeRunning_shouldMatchNextSample();
     void test_advance_random_shouldDrawOnTheWrap();
     void test_shapeValue_shouldIgnoreTheFade();
+    void test_smoothRandom_shouldVaryContinuouslyWithinBounds();
 };
 
 } // namespace noteahead

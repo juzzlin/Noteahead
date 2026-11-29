@@ -145,6 +145,34 @@ double vco2SyncSample(JuSynth08Device::Vco2Waveform waveform, double phase, doub
 
 } // namespace
 
+void JuSynth08Device::Voice::reset()
+{
+    active = false;
+    gated = false;
+    note = 0;
+    velocity = 0.0;
+    startedAt = 0;
+    frequency = 440.0;
+    glideFrequency = 440.0;
+    targetNote = 69.0;
+    glideNote = 69.0;
+    detuneCents = 0.0;
+    panPosition = 0.0;
+    phaseVco1 = 0.0;
+    phaseVco2 = 0.0;
+    prevVco2 = 0.0;
+    lastVco2 = 0.0;
+    hasPrevVco2 = false;
+    vcf.reset();
+    env1.reset();
+    env2.reset();
+    gate.reset();
+    gate.setAttackTime(0.001);
+    gate.setDecayTime(0.001);
+    gate.setSustainLevel(1.0);
+    gate.setReleaseTime(0.005);
+}
+
 JuSynth08Device::JuSynth08Device(const std::string & name)
   : Device {}
   , m_name { name.empty() ? Constants::juSynth08DeviceName().toStdString() : name }
@@ -178,7 +206,7 @@ std::string JuSynth08Device::name() const
 
 std::string JuSynth08Device::category() const
 {
-    return "Synth";
+    return C::xmlValueSynths().toStdString();
 }
 
 std::string JuSynth08Device::typeName() const
@@ -1124,43 +1152,47 @@ void JuSynth08Device::syncParameters()
         }
         return 0.0f;
     };
+    const auto index = [this](const QString & key) {
+        const auto p = parameter(key.toStdString());
+        return p ? static_cast<int>(p->get().xmlValue()) : 0;
+    };
 
     m_lfoRate = read(C::xmlKeyLfoRate());
     m_lfoDelay = read(C::xmlKeyLfoDelay());
-    m_lfoWaveform = static_cast<int>(read(C::xmlKeyWaveform()));
+    m_lfoWaveform = index(C::xmlKeyWaveform());
 
-    m_vco1Range = static_cast<Vco1Range>(std::clamp(static_cast<int>(read(C::xmlKeyVco1Range())), 0, 3));
-    m_vco1Waveform = static_cast<Vco1Waveform>(std::clamp(static_cast<int>(read(C::xmlKeyVco1Waveform())), 0, 3));
+    m_vco1Range = static_cast<Vco1Range>(std::clamp(index(C::xmlKeyVco1Range()), 0, 3));
+    m_vco1Waveform = static_cast<Vco1Waveform>(std::clamp(index(C::xmlKeyVco1Waveform()), 0, 3));
     m_crossMod = read(C::xmlKeyCrossMod());
     m_vco1Level = read(C::xmlKeyVco1Level());
 
-    m_vco2Range = static_cast<Vco2Range>(std::clamp(static_cast<int>(read(C::xmlKeyVco2Range())), 0, 4));
-    m_vco2Waveform = static_cast<Vco2Waveform>(std::clamp(static_cast<int>(read(C::xmlKeyVco2Waveform())), 0, 3));
-    m_vco2CoarseTune = std::clamp(static_cast<int>(std::lround(read(C::xmlKeyVco2CoarseTune()))), -24, 24);
+    m_vco2Range = static_cast<Vco2Range>(std::clamp(index(C::xmlKeyVco2Range()), 0, 4));
+    m_vco2Waveform = static_cast<Vco2Waveform>(std::clamp(index(C::xmlKeyVco2Waveform()), 0, 3));
+    m_vco2CoarseTune = std::clamp(index(C::xmlKeyVco2CoarseTune()), -24, 24);
     m_vco2FineTune = read(C::xmlKeyVco2FineTune());
     m_sync = read(C::xmlKeyVco2Sync()) >= 0.5f;
     m_vco2Level = read(C::xmlKeyVco2Level());
 
     m_pitchLfoDepth = read(C::xmlKeyPitchLfoDepth());
     m_pitchEnvDepth = read(C::xmlKeyPitchEnvDepth());
-    m_pitchEnvTarget = static_cast<PitchEnvTarget>(std::clamp(static_cast<int>(read(C::xmlKeyPitchEnvTarget())), 0, 2));
+    m_pitchEnvTarget = static_cast<PitchEnvTarget>(std::clamp(index(C::xmlKeyPitchEnvTarget()), 0, 2));
     m_pulseWidth = read(C::xmlKeyPulseWidth());
-    m_pwmSource = static_cast<PwmSource>(std::clamp(static_cast<int>(read(C::xmlKeyPwmSource())), 0, 2));
+    m_pwmSource = static_cast<PwmSource>(std::clamp(index(C::xmlKeyPwmSource()), 0, 2));
 
     m_noiseLevel = read(C::xmlKeyNoiseLevel());
     m_hpfCutoff = read(C::xmlKeyHpfCutoff());
 
-    m_vcfSlope = static_cast<VcfSlope>(std::clamp(static_cast<int>(read(C::xmlKeyVcfSlope())), 0, 1));
+    m_vcfSlope = static_cast<VcfSlope>(std::clamp(index(C::xmlKeyVcfSlope()), 0, 1));
     m_lpfCutoff = read(C::xmlKeyLpfCutoff());
     m_lpfResonance = read(C::xmlKeyLpfResonance());
     m_envMod = read(C::xmlKeyEnvMod());
     m_envPolarity = read(C::xmlKeyEnvPolarity()) >= 0.5f;
-    m_vcfEnvSource = static_cast<VcfEnvSource>(std::clamp(static_cast<int>(read(C::xmlKeyVcfEnvSource())), 0, 1));
+    m_vcfEnvSource = static_cast<VcfEnvSource>(std::clamp(index(C::xmlKeyVcfEnvSource()), 0, 1));
     m_filterVelocitySensitivity = read(C::xmlKeyModVelocitySensitivity());
     m_filterLfoDepth = read(C::xmlKeyFilterLfoDepth());
     m_keyTrack = read(C::xmlKeyKeyTrack());
 
-    m_vcaMode = static_cast<VcaMode>(std::clamp(static_cast<int>(read(C::xmlKeyVcaMode())), 0, 1));
+    m_vcaMode = static_cast<VcaMode>(std::clamp(index(C::xmlKeyVcaMode()), 0, 1));
     m_velocitySensitivity = read(C::xmlKeyVelocitySensitivity());
     m_vcaLfoDepth = read(C::xmlKeyVcaLfoDepth());
 
@@ -1180,10 +1212,10 @@ void JuSynth08Device::syncParameters()
     m_delayFeedback = read(C::xmlKeyDelayFeedback());
     m_delayLevel = read(C::xmlKeyDelayLevel());
 
-    m_voiceMode = static_cast<VoiceMode>(std::clamp(static_cast<int>(read(C::xmlKeyVoiceMode())), 0, 2));
+    m_voiceMode = static_cast<VoiceMode>(std::clamp(index(C::xmlKeyVoiceMode()), 0, 2));
     m_unisonDetune = read(C::xmlKeyUnisonDetune());
     m_portamento = read(C::xmlKeyPortamento());
-    m_pitchBendRange = static_cast<int>(read(C::xmlKeyPitchBendRange()));
+    m_pitchBendRange = index(C::xmlKeyPitchBendRange());
     m_panSpread = read(C::xmlKeyPanSpread());
     m_oscillatorDrift = read(C::xmlKeyOscillatorDrift());
     m_oscillatorInstability = read(C::xmlKeyOscillatorInstability());
@@ -1227,6 +1259,8 @@ void JuSynth08Device::deserializeFromXml(ProjectReader & reader)
                     deserializeMidiMappingsFromXml(reader);
                 } else if (reader.name() == C::xmlKeyInsertEffects()) {
                     insertEffectRack().deserializeEffectsFromXml(reader);
+                } else if (reader.name() == C::xmlKeyParameter()) {
+                    deserializeParameter(reader);
                 } else {
                     reader.skipCurrentElement();
                 }

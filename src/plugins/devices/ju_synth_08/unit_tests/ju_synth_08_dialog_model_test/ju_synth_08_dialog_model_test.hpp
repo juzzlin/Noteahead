@@ -26,6 +26,7 @@ private slots:
     void test_deviceBindingAndSettings();
     void test_presetLoading();
     void test_propertiesRoundtrip();
+    void test_requestSettings_shouldNotifyEveryProperty();
 };
 
 #endif // UNIT_TESTS_JU_SYNTH_08_DIALOG_MODEL_TEST_HPP

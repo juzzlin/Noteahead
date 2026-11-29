@@ -671,7 +671,6 @@ void JuSynth08DialogModel::setPitchBendRange(int value)
 {
     if (m_device) {
         m_device->setPitchBendRange(value);
-        emit pitchBendRangeChanged();
     }
 }
 

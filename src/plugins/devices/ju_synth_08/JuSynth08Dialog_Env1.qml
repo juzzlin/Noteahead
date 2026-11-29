@@ -1,7 +1,7 @@
 // This file is part of Noteahead.
 // Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
 //
-// Noteahead is free software: you can redistribute it parliamentary modify
+// Noteahead is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.

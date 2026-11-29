@@ -36,7 +36,7 @@ void JuSynth08Test::test_instantiation()
 {
     JuSynth08Device synth { "Test JU Synth 08" };
     QCOMPARE(synth.name(), std::string("Test JU Synth 08"));
-    QCOMPARE(synth.category(), std::string("Synth"));
+    QCOMPARE(synth.category(), Constants::NahdXml::xmlValueSynths().toStdString());
     QVERIFY(!synth.typeId().empty());
     QVERIFY(!synth.typeName().empty());
     QVERIFY(!synth.hasActiveAudio());
@@ -69,28 +69,51 @@ void JuSynth08Test::test_polyModeNoteOnAndOff()
 
 void JuSynth08Test::test_soloModeLegatoGlide()
 {
+    const auto renderMono = [](JuSynth08Device & synth, size_t frames) {
+        std::vector<double> buffer(frames * 2, 0.0);
+        AudioContext ctx { .buffer = buffer, .frameCount = static_cast<uint32_t>(frames), .sampleRate = 48000 };
+        synth.processAudio(ctx);
+        std::vector<double> mono(frames);
+        for (size_t i = 0; i < frames; i++) {
+            mono[i] = 0.5 * (buffer[i * 2] + buffer[i * 2 + 1]);
+        }
+        return mono;
+    };
+    const auto magAt = [](const std::vector<double> & mono, double hz) {
+        double re = 0.0;
+        double im = 0.0;
+        for (size_t i = 0; i < mono.size(); i++) {
+            const double w = 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(mono.size()));
+            const double phase = 2.0 * M_PI * hz * static_cast<double>(i) / 48000.0;
+            re += w * mono[i] * std::cos(phase);
+            im += w * mono[i] * std::sin(phase);
+        }
+        return std::hypot(re, im);
+    };
+
     JuSynth08Device synth;
-    synth.setSampleRate(44100.0);
+    synth.setSampleRate(48000.0);
     synth.setVoiceMode(static_cast<int>(JuSynth08Device::VoiceMode::Solo));
-    synth.setPortamento(0.5f);
+    synth.setVco1Waveform(static_cast<int>(JuSynth08Device::Vco1Waveform::Sine));
+    synth.setVco2Level(0.0f);
+    synth.setPortamento(0.7f);
 
     synth.processDeviceMidiNoteOn(48, 100);
-    std::vector<double> buffer(128 * 2, 0.0);
-    AudioContext ctx {
-        .buffer = buffer,
-        .frameCount = 128,
-        .sampleRate = 44100,
-    };
-    synth.processAudio(ctx);
+    const auto initial = renderMono(synth, 12000);
+    QVERIFY(magAt(initial, 130.8128) > 10.0 * magAt(initial, 261.6256));
 
-    synth.processDeviceMidiNoteOn(60, 100); // legato glide
-    std::fill(buffer.begin(), buffer.end(), 0.0);
-    synth.processAudio(ctx);
+    // Legato press C4 (261.63 Hz) while C3 (130.81 Hz) stays held
+    synth.processDeviceMidiNoteOn(60, 100);
+    const auto earlyGlide = renderMono(synth, 2400);
+    QVERIFY(magAt(earlyGlide, 261.6256) < magAt(earlyGlide, 165.0));
+    const auto settledUp = renderMono(synth, 48000);
+    QVERIFY(magAt(settledUp, 261.6256) > 10.0 * magAt(settledUp, 130.8128));
 
-    const double energy = std::accumulate(buffer.begin(), buffer.end(), 0.0, [](double sum, double val) {
-        return sum + std::abs(val);
-    });
-    QVERIFY(energy > 0.001);
+    // Release C4: held-note stack should return smoothly back down to C3
+    synth.processDeviceMidiNoteOff(60);
+    const auto settledBack = renderMono(synth, 48000);
+    QVERIFY(synth.hasActiveAudio());
+    QVERIFY(magAt(settledBack, 130.8128) > 10.0 * magAt(settledBack, 261.6256));
 }
 
 void JuSynth08Test::test_unisonModeDetune()
@@ -118,58 +141,91 @@ void JuSynth08Test::test_unisonModeDetune()
 
 void JuSynth08Test::test_vcfSlopeSwitching()
 {
-    JuSynth08Device synth;
-    synth.setSampleRate(44100.0);
-
-    synth.setVcfSlope(static_cast<int>(JuSynth08Device::VcfSlope::Slope12dB));
-    QCOMPARE(synth.vcfSlope(), static_cast<int>(JuSynth08Device::VcfSlope::Slope12dB));
-
-    synth.setVcfSlope(static_cast<int>(JuSynth08Device::VcfSlope::Slope24dB));
-    QCOMPARE(synth.vcfSlope(), static_cast<int>(JuSynth08Device::VcfSlope::Slope24dB));
+    const auto eighthHarmonic = [](JuSynth08Device::VcfSlope slope) {
+        JuSynth08Device synth;
+        synth.setSampleRate(48000.0);
+        synth.setVco2Level(0.0f);
+        synth.setLpfCutoff(0.45f);
+        synth.setVcfSlope(static_cast<int>(slope));
+        synth.processDeviceMidiNoteOn(60, 127);
+        std::vector<double> buffer(16384 * 2, 0.0);
+        AudioContext ctx { .buffer = buffer, .frameCount = 16384, .sampleRate = 48000 };
+        synth.processAudio(ctx);
+        double re = 0.0;
+        double im = 0.0;
+        for (size_t i = 4096; i < 16384; i++) {
+            const double mono = 0.5 * (buffer[i * 2] + buffer[i * 2 + 1]);
+            const double phase = 2.0 * M_PI * (261.6256 * 8.0) * static_cast<double>(i) / 48000.0;
+            re += mono * std::cos(phase);
+            im += mono * std::sin(phase);
+        }
+        return std::hypot(re, im);
+    };
+    const double slope12 = eighthHarmonic(JuSynth08Device::VcfSlope::Slope12dB);
+    const double slope24 = eighthHarmonic(JuSynth08Device::VcfSlope::Slope24dB);
+    QVERIFY2(slope24 < 0.4 * slope12, qPrintable(QString { "24dB %1 vs 12dB %2" }.arg(slope24).arg(slope12)));
 }
 
 void JuSynth08Test::test_vco2HardSync()
 {
-    JuSynth08Device synth;
-    synth.setSampleRate(44100.0);
-    synth.setSync(true);
-    QVERIFY(synth.sync());
-
-    synth.processDeviceMidiNoteOn(60, 100);
-    std::vector<double> buffer(256 * 2, 0.0);
-    AudioContext ctx {
-        .buffer = buffer,
-        .frameCount = 256,
-        .sampleRate = 44100,
+    const auto vco1Fundamental = [](bool sync) {
+        JuSynth08Device synth;
+        synth.setSampleRate(48000.0);
+        synth.setVco1Level(0.0f);
+        synth.setVco2Level(1.0f);
+        synth.setVco2CoarseTune(7);
+        synth.setSync(sync);
+        synth.processDeviceMidiNoteOn(60, 127);
+        std::vector<double> buffer(16384 * 2, 0.0);
+        AudioContext ctx { .buffer = buffer, .frameCount = 16384, .sampleRate = 48000 };
+        synth.processAudio(ctx);
+        double re = 0.0;
+        double im = 0.0;
+        for (size_t i = 4096; i < 16384; i++) {
+            const double mono = 0.5 * (buffer[i * 2] + buffer[i * 2 + 1]);
+            const double phase = 2.0 * M_PI * 261.6256 * static_cast<double>(i) / 48000.0;
+            re += mono * std::cos(phase);
+            im += mono * std::sin(phase);
+        }
+        return std::hypot(re, im);
     };
-    synth.processAudio(ctx);
-
-    const double energy = std::accumulate(buffer.begin(), buffer.end(), 0.0, [](double sum, double val) {
-        return sum + std::abs(val);
-    });
-    QVERIFY(energy > 0.001);
+    const double unsynced = vco1Fundamental(false);
+    const double synced = vco1Fundamental(true);
+    QVERIFY2(synced > 5.0 * unsynced + 1.0, qPrintable(QString { "synced %1 vs unsynced %2" }.arg(synced).arg(unsynced)));
 }
 
 void JuSynth08Test::test_crossModulationFm()
 {
-    JuSynth08Device synth;
-    synth.setSampleRate(44100.0);
-    synth.setCrossMod(0.8f);
-    QCOMPARE(synth.crossMod(), 0.8f);
-
-    synth.processDeviceMidiNoteOn(60, 100);
-    std::vector<double> buffer(256 * 2, 0.0);
-    AudioContext ctx {
-        .buffer = buffer,
-        .frameCount = 256,
-        .sampleRate = 44100,
+    const auto sidebandMagnitude = [](float crossMod) {
+        JuSynth08Device synth;
+        synth.setSampleRate(48000.0);
+        synth.setVco1Waveform(static_cast<int>(JuSynth08Device::Vco1Waveform::Sine));
+        synth.setVco1Level(1.0f);
+        synth.setVco2Waveform(static_cast<int>(JuSynth08Device::Vco2Waveform::Triangle));
+        synth.setVco2Level(0.0f);
+        synth.setVco2CoarseTune(7);
+        synth.setCrossMod(crossMod);
+        synth.processDeviceMidiNoteOn(60, 127);
+        std::vector<double> buffer(16384 * 2, 0.0);
+        AudioContext ctx { .buffer = buffer, .frameCount = 16384, .sampleRate = 48000 };
+        synth.processAudio(ctx);
+        // Sideband near f1 + f2 (~261.6 + 392.0 = 653.6 Hz) under a Hann window to avoid fundamental leakage
+        double re = 0.0;
+        double im = 0.0;
+        constexpr size_t from { 4096 };
+        constexpr size_t to { 16384 };
+        for (size_t i = from; i < to; i++) {
+            const double w = 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i - from) / static_cast<double>(to - from));
+            const double mono = 0.5 * (buffer[i * 2] + buffer[i * 2 + 1]);
+            const double phase = 2.0 * M_PI * 653.6 * static_cast<double>(i) / 48000.0;
+            re += w * mono * std::cos(phase);
+            im += w * mono * std::sin(phase);
+        }
+        return std::hypot(re, im);
     };
-    synth.processAudio(ctx);
-
-    const double energy = std::accumulate(buffer.begin(), buffer.end(), 0.0, [](double sum, double val) {
-        return sum + std::abs(val);
-    });
-    QVERIFY(energy > 0.001);
+    const double dry = sidebandMagnitude(0.0f);
+    const double fm = sidebandMagnitude(0.7f);
+    QVERIFY2(fm > 10.0 * dry + 0.01, qPrintable(QString { "fm %1 vs dry %2" }.arg(fm).arg(dry)));
 }
 
 void JuSynth08Test::test_presetLoadingDoesNotDeadlock()
@@ -631,6 +687,282 @@ void JuSynth08Test::test_hasActiveAudio_delayOn_shouldGoIdleAfterTheTail()
     synth.processDeviceMidiNoteOff(60);
     renderSeconds(20.0);
     QVERIFY(!synth.hasActiveAudio());
+}
+
+void JuSynth08Test::test_hpfCutoff_zeroIsTrueBypass_andRaisedThinsBass()
+{
+    const auto fundamental = [](float hpf) {
+        JuSynth08Device synth;
+        synth.setSampleRate(48000.0);
+        synth.setVco2Level(0.0f);
+        synth.setHpfCutoff(hpf);
+        const auto mono = renderHeldNote(synth, 36, 0.5);
+        double re = 0.0;
+        double im = 0.0;
+        for (size_t i = mono.size() / 4; i < mono.size(); i++) {
+            const double phase = 2.0 * M_PI * 65.4064 * static_cast<double>(i) / 48000.0;
+            re += mono[i] * std::cos(phase);
+            im += mono[i] * std::sin(phase);
+        }
+        return std::hypot(re, im);
+    };
+    const double bypass = fundamental(0.0f);
+    const double active = fundamental(0.4f);
+    const double raised = fundamental(0.7f);
+    QVERIFY2(active < 0.7 * bypass, qPrintable(QString { "active %1 vs bypass %2" }.arg(active).arg(bypass)));
+    QVERIFY2(raised < 0.2 * bypass, qPrintable(QString { "raised %1 vs bypass %2" }.arg(raised).arg(bypass)));
+}
+
+void JuSynth08Test::test_oversampleFactor_4x_shouldRenderCleanly()
+{
+    JuSynth08Device synth;
+    synth.setSampleRate(48000.0);
+    synth.setVco2Level(0.0f);
+    synth.processDeviceMidiNoteOn(69, 100);
+    std::vector<double> mono;
+    for (int b = 0; b < 40; b++) {
+        std::vector<double> buffer(256 * 2, 0.0);
+        AudioContext ctx { .buffer = buffer, .frameCount = 256, .sampleRate = 48000, .oversampleFactor = 4 };
+        synth.processAudio(ctx);
+        for (size_t i = 0; i < 256; i++) {
+            const double sample = 0.5 * (buffer[i * 2] + buffer[i * 2 + 1]);
+            QVERIFY(std::isfinite(sample));
+            mono.push_back(sample);
+        }
+    }
+    QVERIFY(rms(mono, mono.size() / 4, mono.size()) > 0.01);
+    QVERIFY(std::abs(peak(mono)) < 1.0);
+    QVERIFY(std::abs(centsOff(mono, mono.size() / 4, mono.size(), 440.0)) < 2.0);
+}
+
+void JuSynth08Test::test_lfoWaveform_noiseShouldDifferFromSampleAndHold()
+{
+    const auto collectLfoSteps = [](int waveformIndex) {
+        JuSynth08Device synth;
+        synth.setSampleRate(48000.0);
+        synth.setLfoWaveform(waveformIndex);
+        synth.setLfoRate(0.75f);
+        std::vector<float> trace;
+        for (int b = 0; b < 200; b++) {
+            std::vector<double> silence(64 * 2, 0.0);
+            AudioContext ctx { .buffer = silence, .frameCount = 64, .sampleRate = 48000 };
+            synth.processAudio(ctx);
+            trace.push_back(synth.lfoLed(0));
+        }
+        return trace;
+    };
+
+    const auto sh = collectLfoSteps(4);
+    const auto noise = collectLfoSteps(5);
+    double shDiffs = 0.0;
+    double noiseDiffs = 0.0;
+    int shChanges = 0;
+    int noiseChanges = 0;
+    for (size_t i = 1; i < sh.size(); i++) {
+        if (std::abs(sh[i] - sh[i - 1]) > 1.0e-5f) {
+            shChanges++;
+            shDiffs += std::abs(sh[i] - sh[i - 1]);
+        }
+        if (std::abs(noise[i] - noise[i - 1]) > 1.0e-5f) {
+            noiseChanges++;
+            noiseDiffs += std::abs(noise[i] - noise[i - 1]);
+        }
+    }
+    QVERIFY(noiseChanges > shChanges * 4);
+    QVERIFY(shDiffs > 0.0 || noiseDiffs > 0.0);
+}
+
+void JuSynth08Test::test_voiceStealing_andRetrigger_shouldNotClick()
+{
+    JuSynth08Device synth;
+    synth.setSampleRate(48000.0);
+    synth.setEnv2Attack(0.0f);
+    for (uint8_t n = 48; n < 56; n++) {
+        synth.processDeviceMidiNoteOn(n, 100);
+    }
+    sideLevels(synth, 0.1);
+    synth.processDeviceMidiNoteOff(48);
+    sideLevels(synth, 0.02);
+
+    // Triggering 9th note steals oldest released voice (48), then retriggering note 49 preserves phase/filter continuity.
+    synth.processDeviceMidiNoteOn(60, 100);
+    synth.processDeviceMidiNoteOff(60);
+    std::vector<double> buffer(256 * 2, 0.0);
+    AudioContext ctx { .buffer = buffer, .frameCount = 256, .sampleRate = 48000 };
+    synth.processAudio(ctx);
+    const double tailSample = buffer[buffer.size() - 2];
+
+    synth.processDeviceMidiNoteOn(60, 100);
+    std::fill(buffer.begin(), buffer.end(), 0.0);
+    synth.processAudio(ctx);
+    QVERIFY2(std::abs(buffer[0] - tailSample) < 0.15, qPrintable(QString::number(std::abs(buffer[0] - tailSample))));
+}
+
+void JuSynth08Test::test_vco2CoarseTune_shouldShiftBySemitones()
+{
+    JuSynth08Device synth;
+    synth.setSampleRate(48000.0);
+    synth.setVco1Level(0.0f);
+    synth.setVco2Level(1.0f);
+    synth.setVco2CoarseTune(12);
+    const auto mono = renderHeldNote(synth, 60, 0.5);
+    QVERIFY2(std::abs(centsOff(mono, mono.size() / 4, mono.size(), 523.2511306)) < 2.0,
+             qPrintable(QString::number(centsOff(mono, mono.size() / 4, mono.size(), 523.2511306))));
+}
+
+void JuSynth08Test::test_vcfEnvSource_env2_shouldModulateFilter()
+{
+    const auto sustainedRms = [](int envSource) {
+        JuSynth08Device synth;
+        synth.setSampleRate(48000.0);
+        synth.setVcaMode(static_cast<int>(JuSynth08Device::VcaMode::Gate));
+        synth.setLpfCutoff(0.2f);
+        synth.setEnvMod(0.7f);
+        synth.setVcfEnvSource(envSource);
+        synth.setEnv1Attack(0.0f);
+        synth.setEnv1Decay(0.0f);
+        synth.setEnv1Sustain(0.0f);
+        synth.setEnv2Attack(0.0f);
+        synth.setEnv2Sustain(1.0f);
+        const auto mono = renderHeldNote(synth, 60, 0.5);
+        return rms(mono, mono.size() / 2, mono.size());
+    };
+    const double fromEnv1 = sustainedRms(0);
+    const double fromEnv2 = sustainedRms(1);
+    QVERIFY2(fromEnv2 > 3.0 * fromEnv1, qPrintable(QString { "env2 %1 vs env1 %2" }.arg(fromEnv2).arg(fromEnv1)));
+}
+
+void JuSynth08Test::test_delayTimeSweep_shouldStaySmoothAndProduceEchoes()
+{
+    JuSynth08Device synth;
+    synth.setSampleRate(48000.0);
+    synth.setDelayTime(0.05f);
+    synth.setDelayFeedback(0.5f);
+    synth.setDelayLevel(0.7f);
+    synth.setEnv2Release(0.0f);
+
+    synth.processDeviceMidiNoteOn(60, 100);
+    sideLevels(synth, 0.1);
+    synth.processDeviceMidiNoteOff(60);
+
+    // Sweep delay time while audio echoes circulate and ensure zero hard discontinuity
+    double prevL = 0.0;
+    double maxStep = 0.0;
+    double echoEnergy = 0.0;
+    for (int block = 0; block < 20; block++) {
+        synth.setDelayTime(0.05f + 0.02f * static_cast<float>(block));
+        std::vector<double> buffer(256 * 2, 0.0);
+        AudioContext ctx { .buffer = buffer, .frameCount = 256, .sampleRate = 48000 };
+        synth.processAudio(ctx);
+        for (size_t i = 0; i < 256; i++) {
+            const double sample = buffer[i * 2];
+            if (block > 0 || i > 0) {
+                maxStep = std::max(maxStep, std::abs(sample - prevL));
+            }
+            prevL = sample;
+            if (block >= 5) {
+                echoEnergy += sample * sample;
+            }
+        }
+    }
+    QVERIFY2(maxStep < 0.25, qPrintable(QString::number(maxStep)));
+    QVERIFY2(echoEnergy > 1.0e-4, qPrintable(QString::number(echoEnergy)));
+}
+
+void JuSynth08Test::test_bipolarDisplays_shouldRestAtCentre()
+{
+    const JuSynth08Device synth;
+    namespace C = Constants::NahdXml;
+    for (const auto & key : { C::xmlKeyPitchEnvDepth(), C::xmlKeyVco2FineTune() }) {
+        const auto param = synth.parameter(key.toStdString());
+        QVERIFY(param.has_value());
+        const auto & display = param->get().display();
+        QVERIFY(display.has_value());
+        QCOMPARE(display->mapping, ParameterDisplay::Mapping::Bipolar);
+        QCOMPARE(display->rest, ParameterDisplay::Rest::Centre);
+        QVERIFY(std::abs(display->restPosition() - 0.5) < 1.0e-9);
+        QVERIFY(std::abs(display->toUnits(0.5)) < 1.0e-9);
+        QVERIFY(std::abs(display->toUnits(0.0) - display->min) < 1.0e-9);
+        QVERIFY(std::abs(display->toUnits(1.0) - display->max) < 1.0e-9);
+    }
+}
+
+void JuSynth08Test::test_polyPortamento_shouldGlideFromPreviousNote()
+{
+    JuSynth08Device synth;
+    synth.setSampleRate(48000.0);
+    synth.setVoiceMode(static_cast<int>(JuSynth08Device::VoiceMode::Poly));
+    synth.setVco2Level(0.0f);
+    synth.setPortamento(0.5f);
+
+    synth.processDeviceMidiNoteOn(48, 100);
+    sideLevels(synth, 0.2);
+    synth.processDeviceMidiNoteOff(48);
+
+    synth.processDeviceMidiNoteOn(60, 100);
+    const auto gliding = renderHeldNote(synth, 60, 0.05);
+    double reLow = 0.0;
+    double imLow = 0.0;
+    double reHigh = 0.0;
+    double imHigh = 0.0;
+    for (size_t i = 0; i < gliding.size(); i++) {
+        const double phaseLow = 2.0 * M_PI * 130.8128 * static_cast<double>(i) / 48000.0;
+        const double phaseHigh = 2.0 * M_PI * 261.6256 * static_cast<double>(i) / 48000.0;
+        reLow += gliding[i] * std::cos(phaseLow);
+        imLow += gliding[i] * std::sin(phaseLow);
+        reHigh += gliding[i] * std::cos(phaseHigh);
+        imHigh += gliding[i] * std::sin(phaseHigh);
+    }
+    QVERIFY(std::hypot(reLow, imLow) > std::hypot(reHigh, imHigh));
+
+    const auto settled = renderHeldNote(synth, 60, 1.5);
+    QVERIFY(std::abs(centsOff(settled, settled.size() / 2, settled.size(), 261.6256)) < 2.0);
+}
+
+void JuSynth08Test::test_envKeyFollow_shouldShortenHigherNotes()
+{
+    const auto decayRatio = [](uint8_t note) {
+        JuSynth08Device synth;
+        synth.setSampleRate(48000.0);
+        synth.setEnv2KeyFollow(true);
+        synth.setEnv2Attack(0.0f);
+        synth.setEnv2Decay(0.45f);
+        synth.setEnv2Sustain(0.0f);
+        const auto mono = renderHeldNote(synth, note, 0.3);
+        const double earlyRms = rms(mono, 0, mono.size() / 4);
+        const double lateRms = rms(mono, mono.size() / 2, mono.size());
+        return lateRms / std::max(1.0e-9, earlyRms);
+    };
+    const double lowRatio = decayRatio(36);
+    const double highRatio = decayRatio(84);
+    QVERIFY2(lowRatio > 3.0 * highRatio, qPrintable(QString { "low %1 vs high %2" }.arg(lowRatio).arg(highRatio)));
+}
+
+void JuSynth08Test::test_filterVelocitySensitivity_shouldBrightenLouderNotes()
+{
+    const auto fourthHarmonic = [](uint8_t velocity) {
+        JuSynth08Device synth;
+        synth.setSampleRate(48000.0);
+        synth.setVco2Level(0.0f);
+        synth.setLpfCutoff(0.35f);
+        synth.setFilterVelocitySensitivity(1.0f);
+        synth.processDeviceMidiNoteOn(60, velocity);
+        std::vector<double> buffer(16384 * 2, 0.0);
+        AudioContext ctx { .buffer = buffer, .frameCount = 16384, .sampleRate = 48000 };
+        synth.processAudio(ctx);
+        double re = 0.0;
+        double im = 0.0;
+        for (size_t i = 4096; i < 16384; i++) {
+            const double mono = 0.5 * (buffer[i * 2] + buffer[i * 2 + 1]);
+            const double phase = 2.0 * M_PI * (261.6256 * 4.0) * static_cast<double>(i) / 48000.0;
+            re += mono * std::cos(phase);
+            im += mono * std::sin(phase);
+        }
+        return std::hypot(re, im);
+    };
+    const double soft = fourthHarmonic(30);
+    const double loud = fourthHarmonic(127);
+    QVERIFY2(loud > 3.0 * soft, qPrintable(QString { "soft %1 vs loud %2" }.arg(soft).arg(loud)));
 }
 
 QTEST_GUILESS_MAIN(JuSynth08Test)

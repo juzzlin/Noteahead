@@ -32,6 +32,7 @@ private slots:
     void test_sweep_modes_shouldRunAtTheModeRate();
     void test_process_on_shouldSpreadTheSides();
     void test_process_on_shouldKeepTheLevel();
+    void test_modeSwitch_midStream_shouldNotClick();
 };
 
 } // namespace noteahead

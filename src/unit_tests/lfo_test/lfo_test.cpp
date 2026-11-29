@@ -657,6 +657,26 @@ void LfoTest::test_rateDivider_outOfRange_shouldBeClamped()
     QVERIFY(std::abs(phaseAfter(lfo, 6000) - 0.5 / Lfo::MaxRateDivider) < 1.0e-9);
 }
 
+void LfoTest::test_smoothRandom_shouldVaryContinuouslyWithinBounds()
+{
+    auto lfo = createEnvelopeLfo(Lfo::Waveform::SmoothRandom, 10.0, 0.0, 0.0);
+    lfo.reset();
+    double prev = lfo.nextSample();
+    double minVal = prev;
+    double maxVal = prev;
+    double maxStep = 0.0;
+    for (int i = 1; i < 15000; i++) {
+        const double val = lfo.nextSample();
+        QVERIFY(val >= -1.0 && val <= 1.0);
+        minVal = std::min(minVal, val);
+        maxVal = std::max(maxVal, val);
+        maxStep = std::max(maxStep, std::abs(val - prev));
+        prev = val;
+    }
+    QVERIFY(maxVal - minVal > 0.2);
+    QVERIFY2(maxStep < 0.05, qPrintable(QString::number(maxStep)));
+}
+
 } // namespace noteahead
 
 QTEST_GUILESS_MAIN(noteahead::LfoTest)

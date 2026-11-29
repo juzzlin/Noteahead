@@ -51,6 +51,17 @@ private slots:
     void test_xmlSerialization();
     void test_octave_shouldShiftByItsOwnOctavesOnly();
     void test_hasActiveAudio_delayOn_shouldGoIdleAfterTheTail();
+    void test_hpfCutoff_zeroIsTrueBypass_andRaisedThinsBass();
+    void test_oversampleFactor_4x_shouldRenderCleanly();
+    void test_lfoWaveform_noiseShouldDifferFromSampleAndHold();
+    void test_voiceStealing_andRetrigger_shouldNotClick();
+    void test_vco2CoarseTune_shouldShiftBySemitones();
+    void test_vcfEnvSource_env2_shouldModulateFilter();
+    void test_delayTimeSweep_shouldStaySmoothAndProduceEchoes();
+    void test_bipolarDisplays_shouldRestAtCentre();
+    void test_polyPortamento_shouldGlideFromPreviousNote();
+    void test_envKeyFollow_shouldShortenHigherNotes();
+    void test_filterVelocitySensitivity_shouldBrightenLouderNotes();
 };
 
 #endif // UNIT_TESTS_JU_SYNTH_08_TEST_HPP

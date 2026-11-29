@@ -35,6 +35,8 @@
 #include "../../plugins/devices/fm_synth/fm_synth_dialog_model.hpp"
 #include "../../plugins/devices/ju_synth/ju_synth_device.hpp"
 #include "../../plugins/devices/ju_synth/ju_synth_dialog_model.hpp"
+#include "../../plugins/devices/ju_synth_08/ju_synth_08_device.hpp"
+#include "../../plugins/devices/ju_synth_08/ju_synth_08_dialog_model.hpp"
 #include "../../plugins/devices/kick_808/kick_808_device.hpp"
 #include "../../plugins/devices/kick_808/kick_808_dialog_model.hpp"
 #include "../../plugins/devices/noise_fx/noise_fx_device.hpp"
@@ -150,6 +152,7 @@ std::vector<Case> cases()
         makeCase<WavetableSynthDevice, WavetableSynthDialogModel>("Wavetable Synth"),
         makeCase<FmSynthDevice, FmSynthDialogModel>("FM Synth"),
         makeCase<JuSynthDevice, JuSynthDialogModel>("JU Synth"),
+        makeCase<JuSynth08Device, JuSynth08DialogModel>("JU Synth 08"),
         makeCase<BassSynthDevice, BassSynthDialogModel>("Bass Synth"),
         makeCase<Kick808Device, Kick808DialogModel>("Kick 808"),
         makeCase<SnareSynthDevice, SnareSynthDialogModel>("Snare Synth"),

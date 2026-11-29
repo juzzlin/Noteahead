@@ -49,6 +49,15 @@ private slots:
     void test_programChange_shouldLoadThePreset();
     void test_automatableParameters_shouldOfferTheMainControls();
     void test_advanceIdle_shouldKeepTheLfoRunning();
+    void test_noteOn_velocityZero_shouldReleaseTheNote();
+    void test_hasActiveAudio_chorusTail_shouldStayActiveThenGoIdle();
+    void test_envInverted_shouldCloseFilterOnAttack();
+    void test_pwmSource_lfoAndEnvelope_shouldModulatePulse();
+    void test_lfoDelay_shouldHoldModulationBeforeFadingIn();
+    void test_midiCc_shouldAutomateLpfAndHpfCutoff();
+    void test_keyTrack_shouldBrightenHigherNotes();
+    void test_panSpread_changedWhileHeld_shouldMoveTheNote();
+    void test_filterVelocitySensitivity_shouldBrightenLouderNotes();
 };
 
 } // namespace noteahead

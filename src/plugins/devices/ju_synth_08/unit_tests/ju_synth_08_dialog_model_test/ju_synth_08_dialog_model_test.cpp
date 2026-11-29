@@ -17,8 +17,12 @@
 #include "../../ju_synth_08_device.hpp"
 #include "../../ju_synth_08_dialog_model.hpp"
 
+#include <QMetaProperty>
 #include <QSignalSpy>
 #include <QTest>
+
+#include <memory>
+#include <vector>
 
 using namespace noteahead;
 
@@ -64,6 +68,29 @@ void JuSynth08DialogModelTest::test_propertiesRoundtrip()
 
     controller.setSync(true);
     QVERIFY(controller.sync());
+}
+
+void JuSynth08DialogModelTest::test_requestSettings_shouldNotifyEveryProperty()
+{
+    JuSynth08DialogModel controller { std::make_shared<JuSynth08Device>("JU Synth 08") };
+    const auto * meta = controller.metaObject();
+    std::vector<std::unique_ptr<QSignalSpy>> spies;
+    std::vector<QString> names;
+    for (int i = meta->propertyOffset(); i < meta->propertyCount(); i++) {
+        const auto property = meta->property(i);
+        if (!property.hasNotifySignal() || !property.isWritable()) {
+            continue;
+        }
+        spies.push_back(std::make_unique<QSignalSpy>(&controller, property.notifySignal()));
+        names.push_back(QString::fromLatin1(property.name()));
+    }
+    QVERIFY(spies.size() > 40);
+
+    controller.requestSettings();
+
+    for (size_t i = 0; i < spies.size(); i++) {
+        QVERIFY2(spies.at(i)->count() > 0, qPrintable(names.at(i) + " is never notified"));
+    }
 }
 
 QTEST_GUILESS_MAIN(JuSynth08DialogModelTest)

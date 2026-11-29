@@ -179,6 +179,33 @@ void JunoChorusTest::test_process_on_shouldKeepTheLevel()
     }
 }
 
+void JunoChorusTest::test_modeSwitch_midStream_shouldNotClick()
+{
+    JunoChorus chorus;
+    chorus.setSampleRate(SampleRate);
+    double prevL = 0.0;
+    double prevR = 0.0;
+    double maxStep = 0.0;
+    int sampleIndex = 0;
+
+    for (auto && mode : { JunoChorus::Mode::Off, JunoChorus::Mode::I, JunoChorus::Mode::Both, JunoChorus::Mode::Off }) {
+        chorus.setMode(mode);
+        for (int i = 0; i < 2400; i++, sampleIndex++) {
+            const double input = 0.5 * std::sin(2.0 * M_PI * 440.0 * sampleIndex / SampleRate);
+            double left = 0.0;
+            double right = 0.0;
+            chorus.process(input, left, right);
+            if (sampleIndex > 0) {
+                maxStep = std::max(maxStep, std::max(std::abs(left - prevL), std::abs(right - prevR)));
+            }
+            prevL = left;
+            prevR = right;
+        }
+    }
+
+    QVERIFY2(maxStep < 0.08, qPrintable(QString::number(maxStep)));
+}
+
 } // namespace noteahead
 
 QTEST_GUILESS_MAIN(noteahead::JunoChorusTest)

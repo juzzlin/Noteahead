@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
+#include "../../../../../infra/midi/midi_cc_mapping.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../ju_synth_device.hpp"
@@ -550,6 +551,175 @@ void JuSynthTest::test_advanceIdle_shouldKeepTheLfoRunning()
     const float rendered = ledAfterSilence(false);
     QVERIFY2(rendered > -0.99f, qPrintable(QString::number(rendered)));
     QVERIFY2(std::abs(ledAfterSilence(true) - rendered) < 1.0e-4f, qPrintable(QString::number(ledAfterSilence(true))));
+}
+
+void JuSynthTest::test_noteOn_velocityZero_shouldReleaseTheNote()
+{
+    JuSynthDevice synth { "JU" };
+    synth.setRelease(0.0f);
+    synth.processMidiNoteOn(60, 100);
+    renderFrames(synth, 1024);
+    QVERIFY(synth.hasActiveAudio());
+
+    synth.processMidiNoteOn(60, 0);
+    renderFrames(synth, 48000);
+    QVERIFY(!synth.hasActiveAudio());
+}
+
+void JuSynthTest::test_hasActiveAudio_chorusTail_shouldStayActiveThenGoIdle()
+{
+    JuSynthDevice synth { "JU" };
+    synth.setChorusMode(JunoChorus::Mode::I);
+    synth.setRelease(0.0f);
+    synth.processMidiNoteOn(60, 100);
+    renderFrames(synth, 1024);
+    synth.processMidiNoteOff(60);
+
+    // Release is 2 ms, so the voice finishes well within 2000 frames while the 100 ms chorus tail remains active.
+    renderFrames(synth, 2000);
+    QVERIFY(synth.hasActiveAudio());
+
+    renderFrames(synth, 6000);
+    QVERIFY(!synth.hasActiveAudio());
+}
+
+void JuSynthTest::test_envInverted_shouldCloseFilterOnAttack()
+{
+    const auto fourthHarmonic = [](bool inverted) {
+        JuSynthDevice synth { "JU" };
+        synth.setLpfCutoff(0.7f);
+        synth.setEnvMod(0.6f);
+        synth.setEnvInverted(inverted);
+        synth.setAttack(0.0f);
+        synth.setDecay(0.5f);
+        synth.setSustain(1.0f);
+        return magnitudeAt(render(synth), MiddleC * 4.0);
+    };
+    const double opened = fourthHarmonic(false);
+    const double closed = fourthHarmonic(true);
+    QVERIFY2(closed < 0.1 * opened, qPrintable(QString { "%1 vs %2" }.arg(closed).arg(opened)));
+}
+
+void JuSynthTest::test_pwmSource_lfoAndEnvelope_shouldModulatePulse()
+{
+    {
+        JuSynthDevice synth { "JU" };
+        synth.setSawEnabled(false);
+        synth.setPulseEnabled(true);
+        synth.setPwmSource(JuSynthDevice::PwmSource::Lfo);
+        synth.setPulseWidth(0.9f);
+        synth.setLfoRate(0.75f);
+        synth.processMidiNoteOn(60, 127);
+        const auto a = renderFrames(synth, 4096);
+        const auto b = renderFrames(synth, 4096);
+        const double ratioA = magnitudeAt(a, MiddleC * 2.0) / std::max(1.0e-9, magnitudeAt(a, MiddleC));
+        const double ratioB = magnitudeAt(b, MiddleC * 2.0) / std::max(1.0e-9, magnitudeAt(b, MiddleC));
+        QVERIFY2(std::abs(ratioA - ratioB) > 0.05, qPrintable(QString { "%1 vs %2" }.arg(ratioA).arg(ratioB)));
+    }
+    {
+        JuSynthDevice synth { "JU" };
+        synth.setSawEnabled(false);
+        synth.setPulseEnabled(true);
+        synth.setPwmSource(JuSynthDevice::PwmSource::Envelope);
+        synth.setPulseWidth(0.9f);
+        synth.setAttack(0.5f);
+        synth.setDecay(0.0f);
+        synth.setSustain(1.0f);
+        synth.processMidiNoteOn(60, 127);
+        const auto early = renderFrames(synth, 4096);
+        renderFrames(synth, 48000);
+        const auto late = renderFrames(synth, 8192);
+        const double ratioEarly = magnitudeAt(early, MiddleC * 2.0) / std::max(1.0e-9, magnitudeAt(early, MiddleC));
+        const double ratioLate = magnitudeAt(late, MiddleC * 2.0) / std::max(1.0e-9, magnitudeAt(late, MiddleC));
+        QVERIFY2(ratioLate > ratioEarly + 0.15, qPrintable(QString { "%1 vs %2" }.arg(ratioEarly).arg(ratioLate)));
+    }
+}
+
+void JuSynthTest::test_lfoDelay_shouldHoldModulationBeforeFadingIn()
+{
+    JuSynthDevice synth { "JU" };
+    synth.setLfoRate(0.8f);
+    synth.setLfoDelay(1.0f);
+    synth.setPitchLfoDepth(0.5f);
+    synth.processMidiNoteOn(69, 127);
+
+    // Inside the 1.5 s silent hold: pitch must remain steady
+    const auto held = renderFrames(synth, SampleRate);
+    double maxEarlySpread = 0.0;
+    for (size_t from = 0; from + 6000 <= held.size() / 2; from += 6000) {
+        maxEarlySpread = std::max(maxEarlySpread, std::abs(centsOff(held, from, from + 6000, 440.0)));
+    }
+    QVERIFY2(maxEarlySpread < 0.3, qPrintable(QString::number(maxEarlySpread)));
+
+    // Skip through the fade-in to 3.0 s
+    renderFrames(synth, SampleRate * 2);
+    const auto active = renderFrames(synth, SampleRate);
+    double lowest = 100.0;
+    double highest = -100.0;
+    for (size_t from = 0; from + 6000 <= active.size() / 2; from += 6000) {
+        const double c = centsOff(active, from, from + 6000, 440.0);
+        lowest = std::min(lowest, c);
+        highest = std::max(highest, c);
+    }
+    QVERIFY2(highest - lowest > 5.0, qPrintable(QString { "%1..%2" }.arg(lowest).arg(highest)));
+}
+
+void JuSynthTest::test_midiCc_shouldAutomateLpfAndHpfCutoff()
+{
+    JuSynthDevice synth { "JU" };
+    const auto baseline = render(synth);
+    const double openFourth = magnitudeAt(baseline, MiddleC * 4.0);
+    const double openFund = magnitudeAt(baseline, MiddleC);
+
+    synth.processMidiCc(static_cast<uint8_t>(MidiCcMapping::Controller::SoundController5), 32, 0);
+    const double darkenedFourth = magnitudeAt(render(synth), MiddleC * 4.0);
+    QVERIFY2(darkenedFourth < 0.15 * openFourth, qPrintable(QString { "%1 vs %2" }.arg(darkenedFourth).arg(openFourth)));
+
+    synth.processMidiCc(static_cast<uint8_t>(MidiCcMapping::Controller::SoundController5), 127, 0);
+    synth.processMidiCc(static_cast<uint8_t>(MidiCcMapping::Controller::GeneralPurpose6), 100, 0);
+    const double thinnedFund = magnitudeAt(render(synth), MiddleC);
+    QVERIFY2(thinnedFund < 0.25 * openFund, qPrintable(QString { "%1 vs %2" }.arg(thinnedFund).arg(openFund)));
+}
+
+void JuSynthTest::test_keyTrack_shouldBrightenHigherNotes()
+{
+    const auto fourthHarmonicC5 = [](float keyTrack) {
+        JuSynthDevice synth { "JU" };
+        synth.setLpfCutoff(0.35f);
+        synth.setKeyTrack(keyTrack);
+        return magnitudeAt(render(synth, 72), MiddleC * 2.0 * 4.0);
+    };
+    const double untracked = fourthHarmonicC5(0.0f);
+    const double tracked = fourthHarmonicC5(1.0f);
+    QVERIFY2(tracked > 2.5 * untracked, qPrintable(QString { "%1 vs %2" }.arg(tracked).arg(untracked)));
+}
+
+void JuSynthTest::test_panSpread_changedWhileHeld_shouldMoveTheNote()
+{
+    JuSynthDevice synth { "JU" };
+    synth.setPanSpread(0.0f);
+    synth.processMidiNoteOn(60, 127);
+    const auto centred = renderFrames(synth, 8192);
+    QVERIFY(std::abs(sideRms(centred, 0) - sideRms(centred, 1)) < 1.0e-6);
+
+    synth.setPanSpread(1.0f);
+    const auto panned = renderFrames(synth, 8192);
+    QVERIFY2(sideRms(panned, 0) > 10.0 * sideRms(panned, 1), qPrintable(QString { "%1 vs %2" }.arg(sideRms(panned, 0)).arg(sideRms(panned, 1))));
+}
+
+void JuSynthTest::test_filterVelocitySensitivity_shouldBrightenLouderNotes()
+{
+    const auto fourthHarmonic = [](uint8_t velocity) {
+        JuSynthDevice synth { "JU" };
+        synth.setLpfCutoff(0.35f);
+        synth.setFilterVelocitySensitivity(1.0f);
+        synth.processMidiNoteOn(60, velocity);
+        renderFrames(synth, 2048);
+        return magnitudeAt(renderFrames(synth, 8192), MiddleC * 4.0);
+    };
+    const double soft = fourthHarmonic(30);
+    const double loud = fourthHarmonic(127);
+    QVERIFY2(loud > 3.0 * soft, qPrintable(QString { "%1 vs %2" }.arg(soft).arg(loud)));
 }
 
 } // namespace noteahead

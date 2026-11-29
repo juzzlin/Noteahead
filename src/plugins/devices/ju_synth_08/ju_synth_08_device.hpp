@@ -36,8 +36,6 @@ namespace noteahead {
 
 class JuSynth08Device : public Device
 {
-    Q_OBJECT
-
 public:
     static constexpr size_t MaxVoices { 8 };
     static constexpr uint8_t MaxOversampling { 4 };
@@ -343,33 +341,7 @@ private:
 
         uint32_t noiseState { 0x12345678 };
 
-        void reset()
-        {
-            active = false;
-            gated = false;
-            note = 0;
-            velocity = 0.0;
-            startedAt = 0;
-            frequency = 440.0;
-            glideFrequency = 440.0;
-            targetNote = 69.0;
-            glideNote = 69.0;
-            detuneCents = 0.0;
-            panPosition = 0.0;
-            phaseVco1 = 0.0;
-            phaseVco2 = 0.0;
-            prevVco2 = 0.0;
-            lastVco2 = 0.0;
-            hasPrevVco2 = false;
-            vcf.reset();
-            env1.reset();
-            env2.reset();
-            gate.reset();
-            gate.setAttackTime(0.001);
-            gate.setDecayTime(0.001);
-            gate.setSustainLevel(1.0);
-            gate.setReleaseTime(0.005);
-        }
+        void reset();
     };
 
     void applyPreset(int index, bool authored);

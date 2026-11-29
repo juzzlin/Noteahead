@@ -349,7 +349,6 @@ void JuSynthDialogModel::setRange(int value)
 {
     if (m_device) {
         m_device->setRange(value);
-        emit rangeChanged();
     }
 }
 
@@ -362,7 +361,6 @@ void JuSynthDialogModel::setPwmSource(int value)
 {
     if (m_device) {
         m_device->setPwmSource(static_cast<JuSynthDevice::PwmSource>(value));
-        emit pwmSourceChanged();
     }
 }
 
@@ -375,7 +373,6 @@ void JuSynthDialogModel::setVcaMode(int value)
 {
     if (m_device) {
         m_device->setVcaMode(static_cast<JuSynthDevice::VcaMode>(value));
-        emit vcaModeChanged();
     }
 }
 
@@ -388,7 +385,6 @@ void JuSynthDialogModel::setChorusMode(int value)
 {
     if (m_device) {
         m_device->setChorusMode(static_cast<JunoChorus::Mode>(value));
-        emit chorusModeChanged();
     }
 }
 
@@ -401,7 +397,6 @@ void JuSynthDialogModel::setPitchBendRange(int value)
 {
     if (m_device) {
         m_device->setPitchBendRange(value);
-        emit pitchBendRangeChanged();
     }
 }
 
@@ -414,7 +409,6 @@ void JuSynthDialogModel::setSawEnabled(bool value)
 {
     if (m_device) {
         m_device->setSawEnabled(value);
-        emit sawEnabledChanged();
     }
 }
 
@@ -427,7 +421,6 @@ void JuSynthDialogModel::setPulseEnabled(bool value)
 {
     if (m_device) {
         m_device->setPulseEnabled(value);
-        emit pulseEnabledChanged();
     }
 }
 
@@ -440,7 +433,6 @@ void JuSynthDialogModel::setEnvInverted(bool value)
 {
     if (m_device) {
         m_device->setEnvInverted(value);
-        emit envInvertedChanged();
     }
 }
 
