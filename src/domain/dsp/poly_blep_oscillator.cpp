@@ -180,6 +180,14 @@ double PolyBlepOscillator::nextSample()
     return value;
 }
 
+void PolyBlepOscillator::advancePhaseOnly()
+{
+    m_phase += m_phaseStep;
+    if (m_phase >= 1.0) {
+        m_phase -= 1.0;
+    }
+}
+
 double PolyBlepOscillator::analogPulse(double value)
 {
     // Worked out when the rate or the roundness changes rather than once a sample: three

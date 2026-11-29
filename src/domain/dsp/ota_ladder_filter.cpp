@@ -15,6 +15,8 @@
 
 #include "ota_ladder_filter.hpp"
 
+#include "../../common/utils.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -62,7 +64,7 @@ double OtaLadderFilter::process(double input)
     // Each stage is y = G x + s / (1 + g), so the last one is G^4 times the ladder's input plus
     // what the four states contribute. Solving the loop for its input takes no delay at all.
     const double fromStates = (G * G * G * m_state[0] + G * G * m_state[1] + G * m_state[2] + m_state[3]) * stateShare;
-    const double ladderInput = std::tanh((compensated - m_feedback * fromStates) / (1.0 + m_feedback * G * G * G * G));
+    const double ladderInput = Utils::Dsp::fastTanh((compensated - m_feedback * fromStates) / (1.0 + m_feedback * G * G * G * G));
 
     // The 12 dB mode taps the second stage, as the Jupiter-8 does: the feedback still goes round all
     // four, which is what makes the resonance. Two poles alone cannot turn the phase far enough.

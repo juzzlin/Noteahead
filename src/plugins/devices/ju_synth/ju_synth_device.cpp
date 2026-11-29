@@ -397,7 +397,11 @@ void JuSynthDevice::processAudio(AudioContext & context)
         return;
     }
 
-    m_oversampledBuffer.assign(frames * oversampleFactor * 2, 0.0f);
+    const size_t neededBuffer = frames * oversampleFactor * 2;
+    if (m_oversampledBuffer.size() < neededBuffer) {
+        m_oversampledBuffer.resize(neededBuffer);
+    }
+    std::fill_n(m_oversampledBuffer.begin(), neededBuffer, 0.0f);
 
     const double portamentoTime = ParameterMapper::mapExponential(m_portamento, PortamentoMinSeconds, PortamentoMaxSeconds);
     const double portamentoCoeff = m_portamento > 0.0f ? 1.0 - std::pow(0.001, 1.0 / (portamentoTime * oversampledRate)) : 1.0;
@@ -437,21 +441,32 @@ void JuSynthDevice::processAudio(AudioContext & context)
     const double panL = std::cos(panAngle) * std::numbers::sqrt2;
     const double panR = std::sin(panAngle) * std::numbers::sqrt2;
 
-    std::array<std::array<float, 4>, 2> highRate {};
-    for (size_t i = 0; i < frames; i++) {
-        std::array<double, 2> voices {};
-        for (size_t side = 0; side < 2; side++) {
-            for (uint8_t os = 0; os < oversampleFactor; os++) {
-                highRate[side][os] = m_oversampledBuffer[(i * oversampleFactor + os) * 2 + side];
-            }
-            const double decimated = static_cast<double>(m_decimators[side].process(highRate[side].data(), oversampleFactor));
-            voices[side] = m_hpfs[side].process(m_dcBlockers[side].process(decimated));
+    constexpr size_t ChunkSize { 64 };
+    std::array<float, ChunkSize * 4> chunkHighL {};
+    std::array<float, ChunkSize * 4> chunkHighR {};
+    std::array<float, ChunkSize> chunkOutL {};
+    std::array<float, ChunkSize> chunkOutR {};
+
+    for (size_t chunkStart = 0; chunkStart < frames; chunkStart += ChunkSize) {
+        const size_t chunkFrames = std::min(ChunkSize, frames - chunkStart);
+        const size_t chunkOversampled = chunkFrames * oversampleFactor;
+        const float * chunkSrc = m_oversampledBuffer.data() + chunkStart * oversampleFactor * 2;
+        for (size_t k = 0; k < chunkOversampled; k++) {
+            chunkHighL[k] = chunkSrc[k * 2];
+            chunkHighR[k] = chunkSrc[k * 2 + 1];
         }
-        double left = 0.0;
-        double right = 0.0;
-        m_chorus.process(voices[0], voices[1], left, right);
-        context.buffer[i * 2] += left * panL;
-        context.buffer[i * 2 + 1] += right * panR;
+        m_decimators[0].processBlock(chunkHighL.data(), chunkOutL.data(), chunkFrames, oversampleFactor);
+        m_decimators[1].processBlock(chunkHighR.data(), chunkOutR.data(), chunkFrames, oversampleFactor);
+        for (size_t j = 0; j < chunkFrames; j++) {
+            const size_t frame = chunkStart + j;
+            const double voiceL = m_hpfs[0].process(m_dcBlockers[0].process(static_cast<double>(chunkOutL[j])));
+            const double voiceR = m_hpfs[1].process(m_dcBlockers[1].process(static_cast<double>(chunkOutR[j])));
+            double left = 0.0;
+            double right = 0.0;
+            m_chorus.process(voiceL, voiceR, left, right);
+            context.buffer[frame * 2] += left * panL;
+            context.buffer[frame * 2 + 1] += right * panR;
+        }
     }
 }
 
@@ -492,6 +507,9 @@ size_t JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversa
     const double panL = std::cos(panAngle) * std::numbers::sqrt2;
     const double panR = std::sin(panAngle) * std::numbers::sqrt2;
 
+    const bool needEnv = m_vcaMode == VcaMode::Envelope || m_envMod != 0.0f || (m_pulseEnabled && m_pwmSource == PwmSource::Envelope);
+    const bool needGate = m_vcaMode == VcaMode::Gate;
+    const bool useSub = m_subLevel > 0.0f;
     const auto & ampEnvelope = m_vcaMode == VcaMode::Gate ? voice.gate : voice.env;
     size_t activeFrames = 0;
     for (size_t i = 0; i < frameCount; i++) {
@@ -499,6 +517,10 @@ size_t JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversa
         const double vibrato = pitchLfoSemitones > 0.0 ? std::exp2(lfo * pitchLfoSemitones / 12.0) : 1.0;
         const double driftRatio = driftCents > 0.0 ? std::exp2(driftCents * drift.next(outputRate) / 1200.0) : 1.0;
         const double cutoffBase = static_cast<double>(m_lpfCutoff) + filterVelOffset + lfo * static_cast<double>(m_filterLfoDepth) * MaxFilterLfoSweep + keyTrackOffset + toleranceCutoffOffset;
+        if (m_envMod == 0.0f) {
+            const double cutoff = std::clamp(cutoffBase, 0.0, 1.0);
+            voice.vcf.setCutoff(FilterLowestHz * std::exp2(cutoff * octavesOfTravel));
+        }
 
         for (uint8_t os = 0; os < oversampleFactor; os++) {
             if (m_portamento > 0.0f && voice.glideNote != voice.targetNote) {
@@ -510,43 +532,49 @@ size_t JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversa
             }
             const double frequency = voice.glideFrequency * rangeRatio * pitchBendRatio * vibrato * driftRatio * toleranceRatio;
 
-            const double env = voice.env.nextSample();
-            const double gate = voice.gate.nextSample();
-
-            double pwmAmount = static_cast<double>(m_pulseWidth);
-            if (m_pwmSource == PwmSource::Lfo) {
-                pwmAmount *= 0.5 * (lfo + 1.0);
-            } else if (m_pwmSource == PwmSource::Envelope) {
-                pwmAmount *= env;
-            }
+            const double env = needEnv ? voice.env.nextSample() : 0.0;
+            const double gate = needGate ? voice.gate.nextSample() : 0.0;
 
             // All three run whatever is switched in, so that they stay locked: the sub is the saw
             // divided by two, and switching a wave in mid-note must not put it out of phase.
             voice.saw.setFrequency(frequency);
             voice.pulse.setFrequency(frequency);
-            voice.pulse.setPulseWidth(0.5 - MaxPulseNarrowing * pwmAmount);
             voice.sub.setFrequency(frequency * 0.5);
-            const double saw = voice.saw.nextSample();
-            const double pulse = voice.pulse.nextSample();
-            const double sub = voice.sub.nextSample();
 
-            double mix = sub * static_cast<double>(m_subLevel);
+            double mix = 0.0;
             if (m_sawEnabled) {
-                mix += saw;
+                mix += voice.saw.nextSample();
+            } else {
+                voice.saw.advancePhaseOnly();
             }
             if (m_pulseEnabled) {
-                mix += pulse;
+                double pwmAmount = static_cast<double>(m_pulseWidth);
+                if (m_pwmSource == PwmSource::Lfo) {
+                    pwmAmount *= 0.5 * (lfo + 1.0);
+                } else if (m_pwmSource == PwmSource::Envelope) {
+                    pwmAmount *= env;
+                }
+                voice.pulse.setPulseWidth(0.5 - MaxPulseNarrowing * pwmAmount);
+                mix += voice.pulse.nextSample();
+            } else {
+                voice.pulse.advancePhaseOnly();
+            }
+            if (useSub) {
+                mix += voice.sub.nextSample() * static_cast<double>(m_subLevel);
+            } else {
+                voice.sub.advancePhaseOnly();
             }
             if (m_noiseLevel > 0.0f) {
                 mix += nextNoise(voice) * static_cast<double>(m_noiseLevel);
             }
 
-            const double cutoff = std::clamp(cutoffBase + envSign * static_cast<double>(m_envMod) * env, 0.0, 1.0);
-            const double cutoffHz = FilterLowestHz * std::exp2(cutoff * octavesOfTravel);
-            voice.vcf.setCutoff(cutoffHz);
+            if (m_envMod != 0.0f) {
+                const double cutoff = std::clamp(cutoffBase + envSign * static_cast<double>(m_envMod) * env, 0.0, 1.0);
+                voice.vcf.setCutoff(FilterLowestHz * std::exp2(cutoff * octavesOfTravel));
+            }
             const double filtered = voice.vcf.process(mix * FilterInputLevel) * FilterMakeupGain;
 
-            const double amp = m_vcaMode == VcaMode::Gate ? gate : env;
+            const double amp = needGate ? gate : env;
             const double sample = filtered * amp * gain;
             m_oversampledBuffer[(i * oversampleFactor + os) * 2] += static_cast<float>(sample * panL);
             m_oversampledBuffer[(i * oversampleFactor + os) * 2 + 1] += static_cast<float>(sample * panR);

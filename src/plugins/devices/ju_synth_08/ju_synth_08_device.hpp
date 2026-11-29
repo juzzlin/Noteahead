@@ -375,6 +375,7 @@ private:
     void applyPreset(int index, bool authored);
     void setupParameters();
     void updateSampleRateDependencies();
+    void applyVoiceEnvelopes(Voice & voice);
     void handleNoteOn(uint8_t note, uint8_t velocity);
     void handleNoteOff(uint8_t note);
     size_t allocateVoice(uint8_t note);
@@ -465,6 +466,11 @@ private:
     size_t m_nextVoice { 0 };
     Lfo m_lfo;
     double m_lfoDelayElapsed { 0.0 };
+    std::vector<double> m_lfoBlock;
+    std::vector<float> m_oversampledBuffer;
+
+    uint32_t m_lastConfiguredSampleRate { 0 };
+    bool m_envelopesDirty { true };
 
     std::array<DcBlocker, 2> m_dcBlockers;
     std::array<Decimator, 2> m_decimators;

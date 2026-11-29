@@ -71,6 +71,7 @@ private:
     Mode m_activeTimingMode { Mode::I };
     std::vector<double> m_bufferL;
     std::vector<double> m_bufferR;
+    size_t m_bufferMask { 0 };
     size_t m_writePos { 0 };
     double m_lfoPhase { 0.0 };
     double m_wetMix { 0.0 };

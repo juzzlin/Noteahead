@@ -16,6 +16,7 @@
 #include "juno_chorus.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 
 namespace noteahead {
@@ -58,9 +59,11 @@ void JunoChorus::setSampleRate(double sampleRate)
         return;
     }
     DspComponent::setSampleRate(sampleRate);
-    const auto size = static_cast<size_t>(std::ceil(BufferMs * 0.001 * sampleRate)) + 4;
+    const auto minSize = static_cast<size_t>(std::ceil(BufferMs * 0.001 * sampleRate)) + 4;
+    const auto size = std::bit_ceil(minSize);
     m_bufferL.assign(size, 0.0);
     m_bufferR.assign(size, 0.0);
+    m_bufferMask = size - 1;
     m_writePos = 0;
     for (auto && filter : m_lowPassL) {
         filter.calculate(DelayLowPassHz, sampleRate);
@@ -140,16 +143,15 @@ double JunoChorus::readDelayed(const std::vector<double> & buffer, double delayS
     // flutter in the treble on top of the pitch movement the chorus is for.
     const auto size = static_cast<double>(buffer.size());
     double readPos = static_cast<double>(m_writePos) - delaySamples;
-    while (readPos < 0.0) {
+    if (readPos < 0.0) {
         readPos += size;
     }
     const auto index = static_cast<size_t>(readPos);
     const double fraction = readPos - static_cast<double>(index);
-    const auto at = [&buffer](size_t i) { return buffer[i % buffer.size()]; };
-    const double xm1 = at(index + buffer.size() - 1);
-    const double x0 = at(index);
-    const double x1 = at(index + 1);
-    const double x2 = at(index + 2);
+    const double xm1 = buffer[(index - 1) & m_bufferMask];
+    const double x0 = buffer[index & m_bufferMask];
+    const double x1 = buffer[(index + 1) & m_bufferMask];
+    const double x2 = buffer[(index + 2) & m_bufferMask];
     const double c1 = 0.5 * (x1 - xm1);
     const double c2 = xm1 - 2.5 * x0 + 2.0 * x1 - 0.5 * x2;
     const double c3 = 0.5 * (x2 - xm1) + 1.5 * (x0 - x1);
@@ -220,7 +222,7 @@ void JunoChorus::process(double inputL, double inputR, double & left, double & r
         right = inputR + (chorusR - inputR) * m_wetMix;
     }
 
-    m_writePos = (m_writePos + 1) % m_bufferL.size();
+    m_writePos = (m_writePos + 1) & m_bufferMask;
 }
 
 void JunoChorus::reset()

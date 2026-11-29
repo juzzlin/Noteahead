@@ -64,6 +64,7 @@ public:
     void setRoundness(double roundness); // 0.0 to 1.0
 
     double nextSample();
+    void advancePhaseOnly();
     void sync(double phase);
 
     //! Back to silence: phase to zero and the pulse stage's filters cleared. Hard sync deliberately
