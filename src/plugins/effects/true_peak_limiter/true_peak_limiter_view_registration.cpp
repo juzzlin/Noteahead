@@ -37,10 +37,13 @@ void registerTruePeakLimiterEffectView()
           const auto threshold = effect->parameter(Constants::NahdXml::xmlKeyThreshold().toStdString());
           const auto ceiling = effect->parameter(Constants::NahdXml::xmlKeyCeiling().toStdString());
           const auto boost = effect->parameter(Constants::NahdXml::xmlKeyBoost().toStdString());
+          const auto truePeak = effect->parameter(Constants::NahdXml::xmlKeyTruePeak().toStdString());
           if (threshold && ceiling && boost) {
-              return QString { "(thr=%1 dB, ceil=%2 dBTP, boost=%3)" }
+              const bool tpOn { !truePeak || truePeak->get().shownValue() > 0.5f };
+              return QString { "(thr=%1 dB, ceil=%2 %3, boost=%4)" }
                 .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
                 .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
+                .arg(tpOn ? QStringLiteral("dBTP") : QStringLiteral("dBFS"))
                 .arg(boost->get().shownValue() > 0.5f ? EffectSummary::tr("on") : EffectSummary::tr("off"));
           }
           return {};

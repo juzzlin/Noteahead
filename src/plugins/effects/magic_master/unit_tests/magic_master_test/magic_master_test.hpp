@@ -31,6 +31,7 @@ private slots:
     void test_autoEqStage_shouldVisiblyShapeTiltedMixAndBypassCleanly();
     void test_multibandStage_shouldPassQuietSignalAndCompressHotSignal();
     void test_boostingLimiter_shouldHoldFixedBoostAndRespectTruePeakCeiling();
+    void test_truePeakToggle_shouldSwitchModeAndSurvivePresets();
     void test_songContext_shouldAdaptSubHpfAndMonoBassAndBpm();
     void test_calibration_shouldLockEqAndMultibandAndRespectCeiling();
     void test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid();

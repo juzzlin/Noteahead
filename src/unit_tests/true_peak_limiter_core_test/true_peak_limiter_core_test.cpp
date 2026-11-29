@@ -78,6 +78,76 @@ void TruePeakLimiterCoreTest::test_nyquistQuarterHotSine_shouldRespectTruePeakCe
     QVERIFY(core.reductionDb() < -1.0f);
 }
 
+void TruePeakLimiterCoreTest::test_truePeakDisabled_shouldLimitSamplePeaksAndPreserveLatency()
+{
+    const size_t totalFrames { 24000 };
+    const double amplitude { static_cast<double>(Utils::Dsp::dbToLinear(3.0f)) };
+    std::vector<double> tpOnBuf(totalFrames * 2, 0.0);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const double s { amplitude * std::sin(2.0 * std::numbers::pi * 0.25 * static_cast<double>(i) + std::numbers::pi * 0.25) };
+        tpOnBuf[i * 2] = s;
+        tpOnBuf[i * 2 + 1] = s;
+    }
+    auto tpOffBuf { tpOnBuf };
+
+    TruePeakLimiterCore tpOn;
+    tpOn.setSampleRate(SampleRate);
+    tpOn.setThresholdDb(0.0);
+    tpOn.setCeilingDb(-1.2);
+    tpOn.setBoost(false);
+    tpOn.setLookaheadMs(5.0);
+    tpOn.setAutoRelease(true);
+    tpOn.setBpm(140.0);
+    tpOn.setTruePeak(true);
+    tpOn.processBlock(tpOnBuf, static_cast<uint32_t>(totalFrames));
+
+    TruePeakLimiterCore tpOff;
+    tpOff.setSampleRate(SampleRate);
+    tpOff.setThresholdDb(0.0);
+    tpOff.setCeilingDb(-1.2);
+    tpOff.setBoost(false);
+    tpOff.setLookaheadMs(5.0);
+    tpOff.setAutoRelease(true);
+    tpOff.setBpm(140.0);
+    tpOff.setTruePeak(false);
+    tpOff.processBlock(tpOffBuf, static_cast<uint32_t>(totalFrames));
+
+    QCOMPARE(tpOff.latencyFrames(SampleRate), tpOn.latencyFrames(SampleRate));
+
+    const double ceilLin { static_cast<double>(Utils::Dsp::dbToLinear(-1.2f)) };
+    double maxSampleOff { 0.0 };
+    std::vector<float> floatsOff(totalFrames * 2, 0.0f);
+    for (size_t i = 0; i < totalFrames * 2; i++) {
+        maxSampleOff = std::max(maxSampleOff, std::abs(tpOffBuf[i]));
+        floatsOff[i] = static_cast<float>(tpOffBuf[i]);
+    }
+    QVERIFY2(maxSampleOff <= ceilLin + 1.0e-6, qPrintable(QString { "maxSampleOff=%1 ceilLin=%2" }.arg(maxSampleOff).arg(ceilLin)));
+
+    LoudnessAnalyzer analyzer { static_cast<unsigned int>(SampleRate) };
+    analyzer.process(floatsOff.data(), floatsOff.size());
+    const auto analysisOff { analyzer.calculate() };
+    QVERIFY2(analysisOff.truePeak > -1.2f + 1.0f, qPrintable(QString { "analysisOff.truePeak=%1" }.arg(analysisOff.truePeak)));
+    QVERIFY2(tpOff.reductionDb() > tpOn.reductionDb() + 1.5f,
+             qPrintable(QString { "tpOff GR=%1 vs tpOn GR=%2" }.arg(tpOff.reductionDb()).arg(tpOn.reductionDb())));
+
+    // Impulse latency must remain identical with true-peak detection off
+    tpOff.reset();
+    const size_t expectedLatency { tpOff.latencyFrames(SampleRate) };
+    std::vector<double> impulse((expectedLatency + 64) * 2, 0.0);
+    impulse[0] = 0.5;
+    impulse[1] = 0.5;
+    tpOff.processBlock(impulse, static_cast<uint32_t>(expectedLatency + 64));
+    size_t maxIdx { 0 };
+    double maxVal { 0.0 };
+    for (size_t i = 0; i < expectedLatency + 64; i++) {
+        if (std::abs(impulse[i * 2]) > maxVal) {
+            maxVal = std::abs(impulse[i * 2]);
+            maxIdx = i;
+        }
+    }
+    QCOMPARE(maxIdx, expectedLatency);
+}
+
 void TruePeakLimiterCoreTest::test_subThresholdSine_shouldPassAtUnityGain()
 {
     TruePeakLimiterCore core;

@@ -131,6 +131,12 @@ void TruePeakLimiterCore::setAutoRelease(bool enabled)
     m_autoRelease = enabled;
 }
 
+void TruePeakLimiterCore::setTruePeak(bool enabled)
+{
+    m_truePeak = enabled;
+    updateLevels();
+}
+
 void TruePeakLimiterCore::setBpm(double bpm)
 {
     m_bpm = std::clamp(bpm, 40.0, 300.0);
@@ -167,6 +173,11 @@ bool TruePeakLimiterCore::autoRelease() const
     return m_autoRelease;
 }
 
+bool TruePeakLimiterCore::truePeak() const
+{
+    return m_truePeak;
+}
+
 double TruePeakLimiterCore::bpm() const
 {
     return m_bpm;
@@ -195,7 +206,7 @@ void TruePeakLimiterCore::updateLevels()
     m_thresholdLin = std::max(1.0e-6, static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(m_thresholdDb))));
     m_ceilingLin = std::max(1.0e-6, static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(m_ceilingDb))));
     m_targetLevel = m_boost ? m_thresholdLin : std::min(m_thresholdLin, m_ceilingLin);
-    m_guardTarget = m_targetLevel * GuardFactor;
+    m_guardTarget = m_targetLevel * (m_truePeak ? GuardFactor : 1.0);
     m_postGain = m_boost ? (m_ceilingLin / m_thresholdLin) : 1.0;
 }
 
@@ -271,6 +282,9 @@ double TruePeakLimiterCore::detectChannelTruePeak(double sample, std::array<doub
 
     const double * const h { history.data() + position };
     double peak { std::abs(h[DetectorDelayFrames]) };
+    if (!m_truePeak) {
+        return peak;
+    }
 
     // 1. 4x BS.1770-4 Kaiser-windowed sinc polyphase FIR (phases 1..3; phase 0 == h[DetectorDelayFrames])
     const auto & taps { polyphaseTaps() };

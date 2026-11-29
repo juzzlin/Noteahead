@@ -81,6 +81,7 @@ MagicMaster::MagicMaster()
     addParameter(Parameter { C::xmlKeyStereoEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyClipperEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyLimiterEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { C::xmlKeyTruePeak().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
 
     using Display = ParameterDisplay;
     setParameterDisplay(C::xmlKeyThreshold().toStdString(), { .mapping = Display::Mapping::Value, .unit = "dB", .min = MinThresholdDb, .max = MaxThresholdDb, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Threshold") });
@@ -98,6 +99,7 @@ MagicMaster::MagicMaster()
     m_limiter.setLookaheadMs(4.0);
     m_limiter.setAutoRelease(true);
     m_limiter.setBoost(true);
+    m_limiter.setTruePeak(m_truePeakEnabled);
 
     updateStageConfigurations(true);
     m_quietFrames = InitialQuietFrames;
@@ -138,7 +140,7 @@ Effect::PresetExemptValues MagicMaster::presetExemptValues() const
 {
     namespace C = Constants::NahdXml;
     auto values { Effect::presetExemptValues() };
-    for (const auto & key : { C::xmlKeyThreshold().toStdString(), C::xmlKeyCeiling().toStdString() }) {
+    for (const auto & key : { C::xmlKeyThreshold().toStdString(), C::xmlKeyCeiling().toStdString(), C::xmlKeyTruePeak().toStdString() }) {
         if (const auto p { parameter(key) }; p) {
             values.emplace_back(key, p->get().value());
         }
@@ -273,6 +275,11 @@ MagicMaster::EqProfile MagicMaster::eqProfile() const
     return m_eqProfile;
 }
 
+bool MagicMaster::truePeakEnabled() const
+{
+    return m_truePeakEnabled;
+}
+
 MasterCalibration MagicMaster::calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t sampleRate) const
 {
     return MagicMasterCalibrator::calibrate(*this, interleavedStereo, sampleRate);
@@ -350,6 +357,9 @@ void MagicMaster::syncParameters()
     if (const auto p { parameter(C::xmlKeyLimiterEnabled().toStdString()) }; p) {
         m_limiterEnabled = p->get().value() > 0.5f;
     }
+    if (const auto p { parameter(C::xmlKeyTruePeak().toStdString()) }; p) {
+        m_truePeakEnabled = p->get().value() > 0.5f;
+    }
 
     if (std::abs(m_thresholdDb - prevThresholdDb) > 1.0e-9 || std::abs(m_ceilingDb - prevCeilingDb) > 1.0e-9) {
         updateMultibandThresholds();
@@ -378,6 +388,7 @@ void MagicMaster::syncParameters()
     m_limiter.setLookaheadMs(4.0);
     m_limiter.setAutoRelease(true);
     m_limiter.setBoost(true);
+    m_limiter.setTruePeak(m_truePeakEnabled);
     m_meterLimiterBoostDb.store(m_limiterEnabled ? static_cast<float>(std::max(0.0, m_ceilingDb - m_thresholdDb)) : 0.0f, std::memory_order_relaxed);
 }
 

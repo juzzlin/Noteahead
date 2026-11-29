@@ -87,6 +87,10 @@ EffectDialog {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.limiterEnabled) > 0.5;
     }
+    readonly property bool truePeakEnabled: {
+        effectRackController.revision;
+        return effectRackController.parameterValue(root.effectIndex, NahdXml.truePeak) > 0.5;
+    }
 
     function refreshTelemetry(): void {
         root.currentShortTermLufs = mmModel.shortTermLufs();
@@ -169,7 +173,7 @@ EffectDialog {
                     Knob {
                         label: qsTr("Ceiling")
                         mapping: "value"
-                        suffix: "dBTP"
+                        suffix: root.truePeakEnabled ? "dBTP" : "dBFS"
                         from: -6
                         to: 0
                         stepSize: 0.1
@@ -810,7 +814,7 @@ EffectDialog {
                         spacing: 2
 
                         Label {
-                            text: qsTr("True-Peak")
+                            text: qsTr("Limiter")
                             font.pixelSize: 11
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
@@ -829,6 +833,7 @@ EffectDialog {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.minimumHeight: 20
                             color: Theme.surfaceSunken
                             border.color: Theme.borderSubtle
                             radius: 2
@@ -840,6 +845,22 @@ EffectDialog {
                                 height: Math.min(parent.height - 6, (Math.abs(root.currentLimGrDb) / 18.0) * (parent.height - 6))
                                 color: themeService.accentColor
                             }
+                        }
+                        AppButton {
+                            text: root.truePeakEnabled ? qsTr("TP: On") : qsTr("TP: Off")
+                            highlighted: root.truePeakEnabled
+                            enabled: root.limiterEnabled
+                            implicitHeight: 20
+                            Layout.preferredHeight: 20
+                            Layout.maximumHeight: 20
+                            Layout.fillWidth: true
+                            topPadding: 0
+                            bottomPadding: 0
+                            leftPadding: 4
+                            rightPadding: 4
+                            font.pixelSize: 10
+                            toolTipText: qsTr("Toggle 4x True-Peak (streaming-safe) vs Sample-Peak (punchier club output, inter-sample peaks allowed).")
+                            onClicked: effectRackController.setParameterValue(root.effectIndex, NahdXml.truePeak, root.truePeakEnabled ? 0 : 1)
                         }
                         Label {
                             text: "Ceil " + root.ceilingDb.toFixed(1)

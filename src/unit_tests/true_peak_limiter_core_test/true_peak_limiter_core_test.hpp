@@ -26,6 +26,7 @@ class TruePeakLimiterCoreTest : public QObject
 
 private slots:
     void test_nyquistQuarterHotSine_shouldRespectTruePeakCeiling();
+    void test_truePeakDisabled_shouldLimitSamplePeaksAndPreserveLatency();
     void test_subThresholdSine_shouldPassAtUnityGain();
     void test_impulseDelay_shouldMatchLatencyFrames();
     void test_autoRelease_shouldRecoverFasterAtHigherBpm();

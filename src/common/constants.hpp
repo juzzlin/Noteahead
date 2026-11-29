@@ -1245,6 +1245,7 @@ QString xmlKeyMultibandEnabled();
 QString xmlKeyStereoEnabled();
 QString xmlKeyClipperEnabled();
 QString xmlKeyLimiterEnabled();
+QString xmlKeyTruePeak();
 QString xmlKeyEngine();
 QString xmlKeyStereoOffset();
 QString xmlKeyShimmer();

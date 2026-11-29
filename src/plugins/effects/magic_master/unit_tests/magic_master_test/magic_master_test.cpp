@@ -375,6 +375,61 @@ void MagicMasterTest::test_boostingLimiter_shouldHoldFixedBoostAndRespectTruePea
     QVERIFY2(stats.truePeak <= -1.0f + 0.05f, qPrintable(QString { "truePeak=%1" }.arg(stats.truePeak)));
 }
 
+void MagicMasterTest::test_truePeakToggle_shouldSwitchModeAndSurvivePresets()
+{
+    MagicMaster mmOn;
+    mmOn.setSampleRate(Rate);
+    QVERIFY(mmOn.truePeakEnabled());
+    disableAllStages(mmOn);
+    setParam(mmOn, C::xmlKeyLimiterEnabled(), 1.0f);
+    setParam(mmOn, C::xmlKeyTruePeak(), 1.0f);
+
+    MagicMaster mmOff;
+    mmOff.setSampleRate(Rate);
+    disableAllStages(mmOff);
+    setParam(mmOff, C::xmlKeyLimiterEnabled(), 1.0f);
+    setParam(mmOff, C::xmlKeyTruePeak(), 0.0f);
+    QVERIFY(!mmOff.truePeakEnabled());
+    QCOMPARE(mmOff.latencyFrames(Rate), mmOn.latencyFrames(Rate));
+
+    const size_t frames { 24000 };
+    std::vector<double> bufOn(frames * 2, 0.0);
+    for (size_t i = 0; i < frames; i++) {
+        const double s { 0.9 * std::sin(2.0 * std::numbers::pi * 0.25 * static_cast<double>(i) + std::numbers::pi * 0.25) };
+        bufOn[i * 2] = s;
+        bufOn[i * 2 + 1] = -s;
+    }
+    auto bufOff { bufOn };
+
+    AudioContext ctxOn { .buffer = bufOn, .frameCount = static_cast<uint32_t>(frames), .sampleRate = static_cast<uint32_t>(Rate) };
+    mmOn.process(ctxOn);
+
+    AudioContext ctxOff { .buffer = bufOff, .frameCount = static_cast<uint32_t>(frames), .sampleRate = static_cast<uint32_t>(Rate) };
+    mmOff.process(ctxOff);
+
+    const double ceilLin { std::pow(10.0, -1.2 / 20.0) };
+    double maxSampleOff { 0.0 };
+    std::vector<float> floatsOff(frames * 2, 0.0f);
+    for (size_t i = 0; i < frames * 2; i++) {
+        maxSampleOff = std::max(maxSampleOff, std::abs(bufOff[i]));
+        floatsOff[i] = static_cast<float>(bufOff[i]);
+    }
+    QVERIFY2(maxSampleOff <= ceilLin + 1.0e-5, qPrintable(QString { "maxSampleOff=%1 ceilLin=%2" }.arg(maxSampleOff).arg(ceilLin)));
+
+    LoudnessAnalyzer analyzer { Rate };
+    analyzer.process(floatsOff.data(), floatsOff.size());
+    const auto statsOff { analyzer.calculate() };
+    QVERIFY2(statsOff.truePeak > -1.2f + 1.0f, qPrintable(QString { "statsOff.truePeak=%1" }.arg(statsOff.truePeak)));
+    QVERIFY2(mmOff.limiterReductionDb() > mmOn.limiterReductionDb() + 1.5f,
+             qPrintable(QString { "mmOff GR=%1 vs mmOn GR=%2" }.arg(mmOff.limiterReductionDb()).arg(mmOn.limiterReductionDb())));
+
+    // True-Peak setting must survive factory preset switching (exempt alongside Threshold & Ceiling)
+    for (size_t i = 0; i < mmOff.factoryPresets().size(); i++) {
+        QVERIFY(mmOff.applyFactoryPreset(i));
+        QVERIFY2(!mmOff.truePeakEnabled(), qPrintable(QString { "preset=%1 overwrote truePeak" }.arg(i)));
+    }
+}
+
 void MagicMasterTest::test_songContext_shouldAdaptSubHpfAndMonoBassAndBpm()
 {
     MagicMaster mm;

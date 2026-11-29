@@ -116,6 +116,58 @@ void TruePeakLimiterTest::test_hotInterSampleSignal_shouldNeverExceedCeiling()
     QVERIFY(effect.reductionDb() < -3.0f);
 }
 
+void TruePeakLimiterTest::test_truePeakToggle_shouldSwitchBetweenTruePeakAndSamplePeak()
+{
+    TruePeakLimiter tpOn;
+    tpOn.setSampleRate(Rate);
+    tpOn.setBpm(140.0f);
+    QVERIFY(tpOn.applyFactoryPreset(2)); // EDM Master Loud (thresh=-12 dB, ceil=-1.2 dBTP, boost=true)
+    const auto defaultTp { tpOn.parameter(Constants::NahdXml::xmlKeyTruePeak().toStdString()) };
+    QVERIFY(defaultTp.has_value());
+    QCOMPARE(defaultTp->get().value(), 1.0f);
+    tpOn.sync();
+
+    TruePeakLimiter tpOff;
+    tpOff.setSampleRate(Rate);
+    tpOff.setBpm(140.0f);
+    QVERIFY(tpOff.applyFactoryPreset(2));
+    if (auto p { tpOff.parameter(Constants::NahdXml::xmlKeyTruePeak().toStdString()) }; p) {
+        p->get().setValue(0.0f);
+    }
+    tpOff.sync();
+
+    const size_t frames { 24000 };
+    std::vector<double> bufOn(frames * 2, 0.0);
+    for (size_t i = 0; i < frames; i++) {
+        const double s { 0.9 * std::sin(2.0 * std::numbers::pi * 0.25 * static_cast<double>(i) + std::numbers::pi * 0.25) };
+        bufOn[i * 2] = s;
+        bufOn[i * 2 + 1] = -s;
+    }
+    auto bufOff { bufOn };
+
+    AudioContext ctxOn { .buffer = bufOn, .frameCount = static_cast<uint32_t>(frames), .sampleRate = static_cast<uint32_t>(Rate) };
+    tpOn.process(ctxOn);
+
+    AudioContext ctxOff { .buffer = bufOff, .frameCount = static_cast<uint32_t>(frames), .sampleRate = static_cast<uint32_t>(Rate) };
+    tpOff.process(ctxOff);
+
+    const double ceilLin { std::pow(10.0, -1.2 / 20.0) };
+    double maxSampleOff { 0.0 };
+    std::vector<float> floatsOff(frames * 2, 0.0f);
+    for (size_t i = 0; i < frames * 2; i++) {
+        maxSampleOff = std::max(maxSampleOff, std::abs(bufOff[i]));
+        floatsOff[i] = static_cast<float>(bufOff[i]);
+    }
+    QVERIFY2(maxSampleOff <= ceilLin + 1.0e-5, qPrintable(QString { "maxSampleOff=%1 ceilLin=%2" }.arg(maxSampleOff).arg(ceilLin)));
+
+    LoudnessAnalyzer analyzer { Rate };
+    analyzer.process(floatsOff.data(), floatsOff.size());
+    const auto statsOff { analyzer.calculate() };
+    QVERIFY2(statsOff.truePeak > -1.2f + 1.0f, qPrintable(QString { "statsOff.truePeak=%1" }.arg(statsOff.truePeak)));
+    QVERIFY2(tpOff.reductionDb() > tpOn.reductionDb() + 1.5f,
+             qPrintable(QString { "tpOff GR=%1 vs tpOn GR=%2" }.arg(tpOff.reductionDb()).arg(tpOn.reductionDb())));
+}
+
 void TruePeakLimiterTest::test_reset_shouldBeDeterministic()
 {
     TruePeakLimiter effect;

@@ -59,7 +59,10 @@ void registerMagicMasterEffectView()
           }
           const auto eqProfileParam { effect->parameter(C::xmlKeyEqProfile().toStdString()) };
           const auto eqEnabledParam { effect->parameter(C::xmlKeyEqEnabled().toStdString()) };
+          const auto truePeakParam { effect->parameter(C::xmlKeyTruePeak().toStdString()) };
           const bool eqEnabled { !eqEnabledParam || eqEnabledParam->get().shownValue() > 0.5f };
+          const bool tpOn { !truePeakParam || truePeakParam->get().shownValue() > 0.5f };
+          const QString ceilUnit { tpOn ? QStringLiteral("dBTP") : QStringLiteral("dBFS") };
           static constexpr std::array<const char *, MagicMaster::EqProfileCount> profileNames {
               "EDM", "Club Bass", "Festival", "House Warm", "Techno Punch", "Trance Air", "Synthwave", "Flat (Pink)"
           };
@@ -67,13 +70,15 @@ void registerMagicMasterEffectView()
                                       ? std::clamp(static_cast<size_t>(std::lround(eqProfileParam->get().shownValue())), size_t { 0 }, profileNames.size() - 1)
                                       : size_t { 0 } };
           const QString base { (eqEnabled && profileIdx > 0)
-                                 ? QString { "(%1, thresh=%2 dB, ceil=%3 dBTP)" }
+                                 ? QString { "(%1, thresh=%2 dB, ceil=%3 %4)" }
                                      .arg(QString::fromLatin1(profileNames[profileIdx]))
                                      .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
                                      .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
-                                 : QString { "(thresh=%1 dB, ceil=%2 dBTP)" }
+                                     .arg(ceilUnit)
+                                 : QString { "(thresh=%1 dB, ceil=%2 %3)" }
                                      .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
-                                     .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1) };
+                                     .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
+                                     .arg(ceilUnit) };
           if (activeStages < 6) {
               return QString { "%1 [%2/6]" }.arg(base).arg(activeStages);
           }

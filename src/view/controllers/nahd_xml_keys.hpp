@@ -182,6 +182,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString timbre MEMBER m_timbre CONSTANT)
     Q_PROPERTY(QString tone MEMBER m_tone CONSTANT)
     Q_PROPERTY(QString trebleDecay MEMBER m_trebleDecay CONSTANT)
+    Q_PROPERTY(QString truePeak MEMBER m_truePeak CONSTANT)
     Q_PROPERTY(QString tune MEMBER m_tune CONSTANT)
     Q_PROPERTY(QString velocitySensitivity MEMBER m_velocitySensitivity CONSTANT)
     Q_PROPERTY(QString vintage MEMBER m_vintage CONSTANT)
@@ -374,6 +375,7 @@ private:
     QString m_timbre;
     QString m_tone;
     QString m_trebleDecay;
+    QString m_truePeak;
     QString m_tune;
     QString m_velocitySensitivity;
     QString m_vintage;

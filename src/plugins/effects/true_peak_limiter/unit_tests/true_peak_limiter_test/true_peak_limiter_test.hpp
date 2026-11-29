@@ -29,6 +29,7 @@ private slots:
     void test_latencyFrames_beforeProcessing_shouldReflectLookaheadParameter();
     void test_factoryPresets_shouldApplyCleanly();
     void test_hotInterSampleSignal_shouldNeverExceedCeiling();
+    void test_truePeakToggle_shouldSwitchBetweenTruePeakAndSamplePeak();
     void test_reset_shouldBeDeterministic();
     void test_dialogModel_shouldExposeMetersAndResetPeakHold();
 };

@@ -1415,6 +1415,9 @@ void EffectRackControllerTest::test_availableEffects_shouldOfferTheTruePeakLimit
     QCOMPARE(context.controller.effectType(0), Constants::RackEffectType::truePeakLimiter());
     QCOMPARE(context.controller.effectDisplayName(type), QString { "True Peak Limiter" });
     QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=0.0 dB, ceil=-1.0 dBTP, boost=off)" });
+
+    context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyTruePeak(), 0.0f);
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=0.0 dB, ceil=-1.0 dBFS, boost=off)" });
 }
 
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheMagicMaster()
@@ -1435,6 +1438,9 @@ void EffectRackControllerTest::test_availableEffects_shouldOfferTheMagicMaster()
 
     context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyClipperEnabled(), 0.0f);
     QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thresh=-6.0 dB, ceil=-1.2 dBTP) [5/6]" });
+
+    context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyTruePeak(), 0.0f);
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thresh=-6.0 dB, ceil=-1.2 dBFS) [5/6]" });
 }
 
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheReverb224()

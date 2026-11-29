@@ -44,6 +44,10 @@ EffectDialog {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.autoRelease) > 0.5;
     }
+    readonly property bool truePeakEnabled: {
+        effectRackController.revision;
+        return effectRackController.parameterValue(root.effectIndex, NahdXml.truePeak) > 0.5;
+    }
 
     ScrollView {
         id: dialogScrollView
@@ -101,7 +105,7 @@ EffectDialog {
                             Layout.column: 1
                             label: qsTr("Ceiling")
                             mapping: "value"
-                            suffix: "dBTP"
+                            suffix: root.truePeakEnabled ? "dBTP" : "dBFS"
                             from: -6
                             to: 0
                             stepSize: 0.1
@@ -179,10 +183,22 @@ EffectDialog {
                             checked: root.autoReleaseEnabled
                             onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.autoRelease, checked ? 1 : 0)
                         }
+
+                        Label {
+                            text: qsTr("True Peak")
+                            font.bold: true
+                        }
+
+                        Switch {
+                            checked: root.truePeakEnabled
+                            onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.truePeak, checked ? 1 : 0)
+                        }
                     }
 
                     Label {
-                        text: root.autoReleaseEnabled ? qsTr("4x true-peak detection enabled with BPM-synced dual-stage recovery.") : qsTr("4x true-peak detection enabled with manual single-stage recovery.")
+                        text: root.truePeakEnabled
+                              ? (root.autoReleaseEnabled ? qsTr("4x true-peak detection enabled with BPM-synced dual-stage recovery.") : qsTr("4x true-peak detection enabled with manual single-stage recovery."))
+                              : (root.autoReleaseEnabled ? qsTr("Sample-peak detection enabled with BPM-synced dual-stage recovery.") : qsTr("Sample-peak detection enabled with manual single-stage recovery."))
                         color: Theme.textSecondary
                         font.italic: true
                         font.pointSize: 9

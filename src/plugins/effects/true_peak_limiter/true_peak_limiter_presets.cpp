@@ -32,6 +32,7 @@ struct PresetValues
     double lookaheadMs;
     bool boost;
     bool autoRelease;
+    bool truePeak;
 };
 
 EffectPreset preset(std::string name, const PresetValues & values)
@@ -46,6 +47,7 @@ EffectPreset preset(std::string name, const PresetValues & values)
           { C::xmlKeyLookahead().toStdString(), TruePeakLimiter::lookaheadPosition(values.lookaheadMs) },
           { C::xmlKeyBoost().toStdString(), values.boost ? 1.0f : 0.0f },
           { C::xmlKeyAutoRelease().toStdString(), values.autoRelease ? 1.0f : 0.0f },
+          { C::xmlKeyTruePeak().toStdString(), values.truePeak ? 1.0f : 0.0f },
         }
     };
 }
@@ -56,12 +58,12 @@ const EffectPresetList & TruePeakLimiterPresets::presets()
 {
     static const EffectPresetList presets {
         { "Init", {} },
-        preset("Brickwall Safety", { 0.0, -1.0, 300.0, 10.0, false, true }),
-        preset("EDM Master Loud", { -12.0, -1.2, 80.0, 4.0, true, true }),
-        preset("Master Gentle", { -6.0, -1.0, 200.0, 5.0, true, true }),
-        preset("Master Moderate", { -10.0, -1.0, 150.0, 5.0, true, true }),
-        preset("Streaming Safe", { -6.0, -1.2, 120.0, 5.0, true, true }),
-        preset("Transparent Peak Catch", { -1.0, -0.3, 500.0, 10.0, true, false }),
+        preset("Brickwall Safety", { 0.0, -1.0, 300.0, 10.0, false, true, true }),
+        preset("EDM Master Loud", { -12.0, -1.2, 80.0, 4.0, true, true, true }),
+        preset("Master Gentle", { -6.0, -1.0, 200.0, 5.0, true, true, true }),
+        preset("Master Moderate", { -10.0, -1.0, 150.0, 5.0, true, true, true }),
+        preset("Streaming Safe", { -6.0, -1.2, 120.0, 5.0, true, true, true }),
+        preset("Transparent Peak Catch", { -1.0, -0.3, 500.0, 10.0, true, false, true }),
     };
     return presets;
 }

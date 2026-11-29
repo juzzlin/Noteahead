@@ -36,6 +36,7 @@ TruePeakLimiter::TruePeakLimiter()
     addParameter(Parameter { C::xmlKeyLookahead().toStdString(), 0.5f, 0, 10, 5 });
     addParameter(Parameter { C::xmlKeyBoost().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyAutoRelease().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { C::xmlKeyTruePeak().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
 
     using Display = ParameterDisplay;
     setParameterDisplay(C::xmlKeyThreshold().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -24.0, .max = 0.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Threshold") });
@@ -186,6 +187,9 @@ void TruePeakLimiter::syncParameters()
     }
     if (const auto p { parameter(C::xmlKeyAutoRelease().toStdString()) }; p) {
         m_core.setAutoRelease(p->get().value() > 0.5f);
+    }
+    if (const auto p { parameter(C::xmlKeyTruePeak().toStdString()) }; p) {
+        m_core.setTruePeak(p->get().value() > 0.5f);
     }
 }
 

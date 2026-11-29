@@ -176,6 +176,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_timbre { Constants::NahdXml::xmlKeyTimbre() }
   , m_tone { Constants::NahdXml::xmlKeyTone() }
   , m_trebleDecay { Constants::NahdXml::xmlKeyTrebleDecay() }
+  , m_truePeak { Constants::NahdXml::xmlKeyTruePeak() }
   , m_tune { Constants::NahdXml::xmlKeyTune() }
   , m_velocitySensitivity { Constants::NahdXml::xmlKeyVelocitySensitivity() }
   , m_vintage { Constants::NahdXml::xmlKeyVintage() }

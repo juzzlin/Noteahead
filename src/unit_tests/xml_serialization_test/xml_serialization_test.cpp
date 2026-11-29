@@ -5009,6 +5009,9 @@ void XmlSerializationTest::test_toXmlFromXml_truePeakLimiterEffect_shouldLoadCor
     if (auto p = limiter->parameter(Constants::NahdXml::xmlKeyAutoRelease().toStdString()); p) {
         p->get().setValue(0.0f);
     }
+    if (auto p = limiter->parameter(Constants::NahdXml::xmlKeyTruePeak().toStdString()); p) {
+        p->get().setValue(0.0f);
+    }
     deviceServiceOut.sendEffectRack().setEffect(0, limiter);
 
     EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
@@ -5038,6 +5041,9 @@ void XmlSerializationTest::test_toXmlFromXml_truePeakLimiterEffect_shouldLoadCor
         QCOMPARE(p->get().value(), 1.0f);
     }
     if (auto p = restored->parameter(Constants::NahdXml::xmlKeyAutoRelease().toStdString()); p) {
+        QCOMPARE(p->get().value(), 0.0f);
+    }
+    if (auto p = restored->parameter(Constants::NahdXml::xmlKeyTruePeak().toStdString()); p) {
         QCOMPARE(p->get().value(), 0.0f);
     }
 }
@@ -5073,6 +5079,9 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyStereoEnabled().toStdString()); p) {
         p->get().setValue(0.0f);
     }
+    if (auto p = mm->parameter(Constants::NahdXml::xmlKeyTruePeak().toStdString()); p) {
+        p->get().setValue(0.0f);
+    }
     deviceServiceOut.insertEffectRack().setEffect(0, mm);
 
     EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
@@ -5099,6 +5108,10 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
         QCOMPARE(p->get().value(), 0.0f);
     }
     if (auto p = restored->parameter(Constants::NahdXml::xmlKeyStereoEnabled().toStdString()); p) {
+        QCOMPARE(p->get().value(), 0.0f);
+    }
+    QVERIFY(!restored->truePeakEnabled());
+    if (auto p = restored->parameter(Constants::NahdXml::xmlKeyTruePeak().toStdString()); p) {
         QCOMPARE(p->get().value(), 0.0f);
     }
 }

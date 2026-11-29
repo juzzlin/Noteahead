@@ -4416,6 +4416,11 @@ QString xmlKeyLimiterEnabled()
     return "limiterEnabled";
 }
 
+QString xmlKeyTruePeak()
+{
+    return "truePeak";
+}
+
 QString xmlKeyEngine()
 {
     return "engine";

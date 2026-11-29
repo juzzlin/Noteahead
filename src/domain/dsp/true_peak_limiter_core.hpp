@@ -45,6 +45,7 @@ public:
     void setLookaheadMs(double ms);
     void setBoost(bool boost);
     void setAutoRelease(bool enabled);
+    void setTruePeak(bool enabled);
     void setBpm(double bpm);
 
     double thresholdDb() const;
@@ -53,6 +54,7 @@ public:
     double lookaheadMs() const;
     bool boost() const;
     bool autoRelease() const;
+    bool truePeak() const;
     double bpm() const;
 
     static size_t latencyFramesFor(double sampleRate, double lookaheadMs);
@@ -91,6 +93,7 @@ private:
     double m_lookaheadMs { 5.0 };
     bool m_boost { false };
     bool m_autoRelease { false };
+    bool m_truePeak { true };
     double m_bpm { 120.0 };
 
     double m_thresholdLin { 1.0 };

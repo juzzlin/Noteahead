@@ -99,6 +99,7 @@ public:
     double thresholdDb() const override;
     double ceilingDb() const override;
     EqProfile eqProfile() const;
+    bool truePeakEnabled() const;
     MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t sampleRate) const override;
 
     // Telemetry getters for UI & tests
@@ -174,6 +175,7 @@ private:
     bool m_stereoEnabled { true };
     bool m_clipperEnabled { true };
     bool m_limiterEnabled { true };
+    bool m_truePeakEnabled { true };
 
     // Thread-safe context & calibration state (preserved across reset())
     mutable std::mutex m_stateMutex;
