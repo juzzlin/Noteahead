@@ -58,6 +58,7 @@ RenderService::RenderService(AudioEngineS audioEngine,
 
     connect(m_worker.get(), &RenderWorker::progressChanged, this, &RenderService::onWorkerProgressChanged);
     connect(m_worker.get(), &RenderWorker::finished, this, &RenderService::onWorkerFinished);
+    connect(m_worker.get(), &RenderWorker::canceled, this, &RenderService::onWorkerCanceled);
     connect(m_worker.get(), &RenderWorker::calibrationFinished, this, &RenderService::onWorkerCalibrationFinished);
 
     m_workerThread.start();
@@ -65,6 +66,7 @@ RenderService::RenderService(AudioEngineS audioEngine,
 
 RenderService::~RenderService()
 {
+    m_worker->cancel();
     m_workerThread.quit();
     m_workerThread.wait();
 }
@@ -115,10 +117,28 @@ void RenderService::renderIndividualTracks(const QString & directory)
     beginRender();
 }
 
+void RenderService::cancelRender()
+{
+    if (!m_isRendering || m_isCanceling) {
+        return;
+    }
+
+    juzzlin::L(TAG).info() << "Canceling render";
+    m_isCanceling = true;
+    emit isCancelingChanged();
+    m_worker->cancel();
+}
+
 void RenderService::beginRender()
 {
     m_currentJobIndex = 0;
     m_aggregatedReport.clear();
+
+    m_worker->resetCancel();
+    if (m_isCanceling) {
+        m_isCanceling = false;
+        emit isCancelingChanged();
+    }
 
     // Before isRenderingChanged, which is what makes the progress bar visible: left at the value the
     // previous export finished on, it would flash full until the first progress callback arrives.
@@ -134,6 +154,11 @@ void RenderService::beginRender()
 bool RenderService::isRendering() const
 {
     return m_isRendering;
+}
+
+bool RenderService::isCanceling() const
+{
+    return m_isCanceling;
 }
 
 double RenderService::progress() const
@@ -185,8 +210,35 @@ QString RenderService::defaultRenderDirectory() const
     return QFileInfo(projectFileName).absolutePath();
 }
 
+void RenderService::finalizeCanceledRender()
+{
+    m_mixerService->popState();
+    m_queue.clear();
+    m_aggregatedReport.clear();
+    const bool wasCanceling { m_isCanceling };
+    m_isCanceling = false;
+    m_isRendering = false;
+    if (wasCanceling) {
+        emit isCancelingChanged();
+    }
+    emit isRenderingChanged();
+    emit renderingCanceled();
+}
+
+void RenderService::onWorkerCanceled()
+{
+    juzzlin::L(TAG).info() << "Render canceled";
+    finalizeCanceledRender();
+}
+
 void RenderService::onWorkerFinished(bool success, QString message)
 {
+    if (m_isCanceling) {
+        juzzlin::L(TAG).info() << "Render job finished while canceling; aborting remaining jobs";
+        finalizeCanceledRender();
+        return;
+    }
+
     auto finalize = [this](bool success, QString message) {
         m_mixerService->popState();
 
@@ -225,10 +277,15 @@ void RenderService::onWorkerFinished(bool success, QString message)
 
 void RenderService::onWorkerCalibrationFinished(bool success, QString message)
 {
+    const bool wasCanceling { m_isCanceling };
     m_isCalibrating = false;
+    m_isCanceling = false;
     m_isRendering = false;
     m_progress = 0.0;
     emit progressChanged();
+    if (wasCanceling) {
+        emit isCancelingChanged();
+    }
     emit isRenderingChanged();
     emit calibrationFinished(success, message);
 }
@@ -270,6 +327,7 @@ void RenderService::calibrateMasterEffects()
     const auto sampleRate { renderSettings.sampleRate() };
     const auto oversampleFactor { static_cast<quint8>(renderSettings.oversampleFactor()) };
 
+    m_worker->resetCancel();
     m_isCalibrating = true;
     m_progress = 0.0;
     emit progressChanged();
@@ -299,6 +357,10 @@ void RenderService::syncMasterSongContext() const
 
 void RenderService::onWorkerProgressChanged(double progress)
 {
+    if (!m_isRendering || m_isCanceling) {
+        return;
+    }
+
     if (m_isCalibrating) {
         m_progress = progress;
         emit progressChanged();

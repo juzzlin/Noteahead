@@ -72,6 +72,31 @@ void RenderWorker::setAudioFileReaderFactory(AudioFileReaderFactory factory)
     m_audioFileReaderFactory = std::move(factory);
 }
 
+void RenderWorker::cancel()
+{
+    m_cancelRequested = true;
+}
+
+void RenderWorker::resetCancel()
+{
+    m_cancelRequested = false;
+}
+
+bool RenderWorker::isCanceled() const
+{
+    return m_cancelRequested;
+}
+
+void RenderWorker::cleanupAfterRender()
+{
+    m_deviceService->processMidiAllNotesOff();
+    m_audioEngine->reset();
+    m_deviceService->clearAutomation();
+    m_audioEngine->setFastRender(false);
+    m_audioEngine->setIsExclusive(false);
+    m_isRendering = false;
+}
+
 void RenderWorker::render(const QString & fileName,
                           const noteahead::RenderWorker::EventList & events,
                           const noteahead::RenderWorker::Timing & timing,
@@ -89,6 +114,12 @@ void RenderWorker::render(const QString & fileName,
         return;
     }
 
+    if (isCanceled()) {
+        juzzlin::L(TAG).info() << "Render canceled before start";
+        emit canceled();
+        return;
+    }
+
     m_isRendering = true;
 
     juzzlin::L(TAG).info() << "Starting render to " << fileName.toStdString() << " events=" << events.size() << " maxTick=" << maxTick;
@@ -96,6 +127,25 @@ void RenderWorker::render(const QString & fileName,
     // Isolate engine from real-time process
     m_audioEngine->setIsExclusive(true);
     m_audioEngine->setFastRender(options.fastRender);
+
+    QString tempPath {};
+    bool tempFileOpened { false };
+    bool finalFileOpened { false };
+
+    const auto finishCanceled = [&](const char * reason, AudioFileRecorder * activeRecorder = nullptr) {
+        if (activeRecorder) {
+            activeRecorder->abort();
+        }
+        if (tempFileOpened && !tempPath.isEmpty()) {
+            QFile::remove(tempPath);
+        }
+        if (finalFileOpened) {
+            QFile::remove(fileName);
+        }
+        cleanupAfterRender();
+        juzzlin::L(TAG).info() << reason;
+        emit canceled();
+    };
 
     try {
         bool hasCalibrationPass { false };
@@ -164,6 +214,10 @@ void RenderWorker::render(const QString & fileName,
                                      canReusePreMaster ? &preMasterAudio : nullptr,
                                      extraTrailingFrames,
                                      canReusePreMaster ? &preMasterBlockSizes : nullptr);
+            if (isCanceled()) {
+                finishCanceled("Render canceled during master calibration");
+                return;
+            }
             juzzlin::L(TAG).info() << "Pre-render master calibration: " << calibrationStatus.toStdString();
             progressBase = 0.35;
         }
@@ -181,7 +235,6 @@ void RenderWorker::render(const QString & fileName,
         // file -- so an analyze-only render writes that file directly and skips a full write, a
         // full read and a full encode.
         QString renderPath = fileName;
-        QString tempPath = "";
         BitDepth actualBitDepth = bitDepth;
         if (normalize) {
             tempPath = QString { "%1/noteahead_temp_render_%2.wav" }
@@ -198,6 +251,11 @@ void RenderWorker::render(const QString & fileName,
         // whichever of the two is the one being kept, which without a second pass is this one.
         recorder.start(renderPath.toStdString(), sampleRate, channelCount, recordingBufferSize, actualBitDepth,
                        tempPath.isEmpty() ? format : AudioFormat::Wav);
+        if (tempPath.isEmpty()) {
+            finalFileOpened = true;
+        } else {
+            tempFileOpened = true;
+        }
         if (tempPath.isEmpty()) {
             for (const auto & [type, value] : tags) {
                 recorder.setTag(type, value);
@@ -287,6 +345,9 @@ void RenderWorker::render(const QString & fileName,
                 finalBuffer[i] = static_cast<float>(actualBitDepth == BitDepth::Float_32 ? sample : std::clamp(sample, -1.0, 1.0));
             }
             while (totalSamples > 0 && !recorder.push(finalBuffer.data(), totalSamples)) {
+                if (isCanceled()) {
+                    return 0;
+                }
                 std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
             }
             return totalSamples / 2;
@@ -329,14 +390,14 @@ void RenderWorker::render(const QString & fileName,
             };
 
             for (const quint32 recordedFrames : preMasterBlockSizes) {
-                if (offsetFrames >= framesToReplay) {
+                if (isCanceled() || offsetFrames >= framesToReplay) {
                     break;
                 }
                 const quint32 frames = static_cast<quint32>(std::min<quint64>(recordedFrames, framesToReplay - offsetFrames));
                 replayChunk(frames);
             }
 
-            while (offsetFrames < framesToReplay) {
+            while (!isCanceled() && offsetFrames < framesToReplay) {
                 const quint32 frames = static_cast<quint32>(std::min<quint64>(chunkFramesLimit, framesToReplay - offsetFrames));
                 replayChunk(frames);
             }
@@ -350,7 +411,7 @@ void RenderWorker::render(const QString & fileName,
 
             quint64 tick = 0;
             quint64 lastReportedProgressTick = 0;
-            while (tick <= maxTick) {
+            while (!isCanceled() && tick <= maxTick) {
                 if (hasFixedLength && totalFramesWritten >= audioEndFrames) {
                     break;
                 }
@@ -408,7 +469,7 @@ void RenderWorker::render(const QString & fileName,
                 finalFrames = static_cast<quint32>(audioEndFrames - totalFramesWritten);
             }
 
-            if (finalFrames > 0) {
+            if (!isCanceled() && finalFrames > 0) {
                 const size_t totalSamples = static_cast<size_t>(finalFrames) * 2;
                 if (audioBuffer.size() < totalSamples) {
                     audioBuffer.resize(totalSamples);
@@ -427,7 +488,7 @@ void RenderWorker::render(const QString & fileName,
             // were dropped from the start, with nothing new played into it.
             quint64 latencyFramesOwed = masterLatencyFrames - latencyFramesToDrop;
             latencyFramesToDrop = 0;
-            while (latencyFramesOwed > 0 && !(hasFixedLength && totalFramesWritten >= audioEndFrames)) {
+            while (!isCanceled() && latencyFramesOwed > 0 && !(hasFixedLength && totalFramesWritten >= audioEndFrames)) {
                 quint32 frames = static_cast<quint32>(std::min(latencyFramesOwed, static_cast<quint64>(targetRenderBlockFrames)));
                 if (hasFixedLength) {
                     frames = static_cast<quint32>(std::min<quint64>(frames, audioEndFrames - totalFramesWritten));
@@ -449,13 +510,16 @@ void RenderWorker::render(const QString & fileName,
 
         // Pads out to the target length: the tail silence, and the shortfall when the song is shorter
         // than the trim
-        if (hasFixedLength && totalFramesWritten < targetTotalFrames) {
+        if (!isCanceled() && hasFixedLength && totalFramesWritten < targetTotalFrames) {
             const quint64 remainingFrames = targetTotalFrames - totalFramesWritten;
             std::vector<float> silenceBuffer(16384 * 2, 0.0f);
             quint64 framesLeft = remainingFrames;
-            while (framesLeft > 0) {
+            while (!isCanceled() && framesLeft > 0) {
                 const size_t chunkFrames = std::min(static_cast<size_t>(framesLeft), size_t { 16384 });
                 while (!recorder.push(silenceBuffer.data(), chunkFrames * 2)) {
+                    if (isCanceled()) {
+                        break;
+                    }
                     std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
                 }
                 framesLeft -= chunkFrames;
@@ -463,12 +527,26 @@ void RenderWorker::render(const QString & fileName,
             totalFramesWritten = targetTotalFrames;
         }
 
+        if (isCanceled()) {
+            finishCanceled("Render canceled", &recorder);
+            return;
+        }
+
         juzzlin::L(TAG).info() << "Finalizing record...";
         recorder.stop();
+
+        if (isCanceled()) {
+            finishCanceled("Render canceled during recorder finalization");
+            return;
+        }
 
         double gain = 1.0;
         if (normalize && !tempPath.isEmpty()) {
             const double maxPeak = runNormalizationScan(tempPath);
+            if (isCanceled()) {
+                finishCanceled("Render canceled during normalization scan");
+                return;
+            }
             if (maxPeak > 0.0) {
                 gain = std::pow(10.0, options.normalizeTargetDb / 20.0) / maxPeak;
             }
@@ -477,33 +555,38 @@ void RenderWorker::render(const QString & fileName,
 
         if (!tempPath.isEmpty()) {
             writeFinalFile(tempPath, fileName, gain, sampleRate, recordingBufferSize, bitDepth, format, tags);
+            tempFileOpened = false;
+            if (isCanceled()) {
+                finishCanceled("Render canceled while writing final file");
+                return;
+            }
+            finalFileOpened = true;
         }
 
         QString report = "";
         if (analyze) {
             const auto result = runLoudnessAnalysis(fileName, sampleRate);
+            if (isCanceled()) {
+                finishCanceled("Render canceled during loudness analysis");
+                return;
+            }
             report = AnalysisReportFormatter::html(result);
             const auto reportPath = AnalysisReportFormatter::analysisFilePath(fileName);
             AnalysisReportFormatter::writeReportFile(reportPath, AnalysisReportFormatter::text(result));
             report += QString { "<br/>Saved to: %1" }.arg(QFileInfo { reportPath }.fileName());
         }
 
-        m_audioEngine->reset();
         // A render drives the devices with the song's automation exactly as playback does, so it
         // has to hand them back the same way. Otherwise exporting a song would leave the panels
         // wherever the last rendered tick put them.
-        m_deviceService->clearAutomation();
-        m_audioEngine->setFastRender(false);
-        m_audioEngine->setIsExclusive(false);
-        m_isRendering = false;
+        cleanupAfterRender();
         juzzlin::L(TAG).info() << "Render finished successfully";
         emit finished(true, report);
     } catch (const std::exception & e) {
-        m_audioEngine->reset();
-        m_deviceService->clearAutomation();
-        m_audioEngine->setFastRender(false);
-        m_audioEngine->setIsExclusive(false);
-        m_isRendering = false;
+        if (tempFileOpened && !tempPath.isEmpty()) {
+            QFile::remove(tempPath);
+        }
+        cleanupAfterRender();
         juzzlin::L(TAG).error() << "Render failed: " << e.what();
         emit finished(false, QString::fromStdString(e.what()));
     }
@@ -527,15 +610,17 @@ void RenderWorker::calibrateMasterOnly(const noteahead::RenderWorker::EventList 
     {
         RenderWorker * self { nullptr };
 
-        ~CleanupGuard()
+        void release()
         {
             if (self) {
-                self->m_audioEngine->reset();
-                self->m_deviceService->clearAutomation();
-                self->m_audioEngine->setFastRender(false);
-                self->m_audioEngine->setIsExclusive(false);
-                self->m_isRendering = false;
+                self->cleanupAfterRender();
+                self = nullptr;
             }
+        }
+
+        ~CleanupGuard()
+        {
+            release();
         }
     } guard { this };
 
@@ -549,6 +634,12 @@ void RenderWorker::calibrateMasterOnly(const noteahead::RenderWorker::EventList 
         ok = false;
     }
 
+    if (isCanceled()) {
+        ok = false;
+        statusMessage = tr("Calibration canceled.");
+    }
+
+    guard.release();
     emit calibrationFinished(ok, statusMessage);
 }
 
@@ -682,7 +773,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     const quint64 maxTicksPerBlock { std::max<quint64>(1, static_cast<quint64>(targetRenderBlockFrames / samplesPerTick)) };
     quint64 tick { 0 };
     quint64 lastReportedProgressTick { 0 };
-    while (tick <= maxTick && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
+    while (!isCanceled() && tick <= maxTick && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
         if (const auto it { eventMap.find(tick) }; it != eventMap.end()) {
             for (const auto & event : it->second) {
                 handleEvent(*event);
@@ -724,7 +815,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     }
 
     const quint32 finalFrames { static_cast<quint32>(std::round(sampleCounter)) };
-    if (finalFrames > 0 && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
+    if (!isCanceled() && finalFrames > 0 && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
         const size_t totalSamples { static_cast<size_t>(finalFrames) * 2 };
         if (audioBuffer.size() < totalSamples) {
             audioBuffer.resize(totalSamples);
@@ -742,7 +833,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
 
     quint64 latencyFramesOwed { calibrationLatencyFrames - latencyFramesToDrop };
     latencyFramesToDrop = 0;
-    while (latencyFramesOwed > 0 && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
+    while (!isCanceled() && latencyFramesOwed > 0 && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
         const quint32 frames { static_cast<quint32>(std::min(latencyFramesOwed, static_cast<quint64>(targetRenderBlockFrames))) };
         const size_t totalSamples { static_cast<size_t>(frames) * 2 };
         if (audioBuffer.size() < totalSamples) {
@@ -760,9 +851,9 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         latencyFramesOwed -= frames;
     }
 
-    if (preMasterCapture && extraTrailingFrames > 0) {
+    if (!isCanceled() && preMasterCapture && extraTrailingFrames > 0) {
         quint64 extraRemaining { extraTrailingFrames };
-        while (extraRemaining > 0) {
+        while (!isCanceled() && extraRemaining > 0) {
             const quint32 frames { static_cast<quint32>(std::min(extraRemaining, static_cast<quint64>(targetRenderBlockFrames))) };
             const size_t totalSamples { static_cast<size_t>(frames) * 2 };
             if (audioBuffer.size() < totalSamples) {
@@ -779,6 +870,11 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
             }
             extraRemaining -= frames;
         }
+    }
+
+    if (isCanceled()) {
+        statusMessage = tr("Calibration canceled.");
+        return false;
     }
 
     bypassGuard.release();
@@ -881,7 +977,7 @@ double RenderWorker::runNormalizationScan(const QString & tempPath)
     double maxPeak = 0.0;
     std::vector<float> scanBuffer(16384);
     int64_t read = 0;
-    while ((read = reader->readFloat(scanBuffer)) > 0) {
+    while (!isCanceled() && (read = reader->readFloat(scanBuffer)) > 0) {
         const int64_t numSamples = read * info.channels;
         for (int64_t i = 0; i < numSamples; i++) {
             maxPeak = std::max(maxPeak, static_cast<double>(std::abs(scanBuffer[i])));
@@ -916,18 +1012,25 @@ void RenderWorker::writeFinalFile(const QString & tempPath,
 
     std::vector<float> writeBuffer(16384);
     int64_t read = 0;
-    while ((read = reader->readFloat(writeBuffer)) > 0) {
+    while (!isCanceled() && (read = reader->readFloat(writeBuffer)) > 0) {
         const int64_t numSamples = read * info.channels;
         for (int64_t i = 0; i < numSamples; i++) {
             writeBuffer[i] = static_cast<float>(std::clamp(writeBuffer[i] * gain, -1.0, 1.0));
         }
-        if (!finalRecorder.push(writeBuffer.data(), numSamples)) {
-            while (!finalRecorder.push(writeBuffer.data(), numSamples)) {
-                std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+        while (!finalRecorder.push(writeBuffer.data(), numSamples)) {
+            if (isCanceled()) {
+                break;
             }
+            std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
         }
     }
     reader->close();
+    if (isCanceled()) {
+        finalRecorder.abort();
+        QFile::remove(finalPath);
+        QFile::remove(tempPath);
+        return;
+    }
     finalRecorder.stop();
 
     juzzlin::L(TAG).info() << "Removing temporary file: " << tempPath.toStdString();
@@ -947,12 +1050,16 @@ AudioAnalysis RenderWorker::runLoudnessAnalysis(const QString & finalPath, quint
     SpectrumAnalyzer spectrum { static_cast<double>(sampleRate), info.channels };
     std::vector<float> analyzeBuffer(16384);
     int64_t read = 0;
-    while ((read = reader->readFloat(analyzeBuffer)) > 0) {
+    while (!isCanceled() && (read = reader->readFloat(analyzeBuffer)) > 0) {
         const int64_t numSamples = read * info.channels;
         loudness.process(analyzeBuffer.data(), static_cast<size_t>(numSamples));
         spectrum.process(analyzeBuffer.data(), static_cast<size_t>(numSamples));
     }
     reader->close();
+
+    if (isCanceled()) {
+        return {};
+    }
 
     return AudioAnalysis { loudness.calculate(), spectrum.calculate(), finalPath, sampleRate, info.channels, info.frames, true };
 }

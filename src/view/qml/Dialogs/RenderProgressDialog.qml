@@ -18,6 +18,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Controls.Universal 2.15
 import QtQuick.Layouts 1.15
 import Noteahead 1.0
+import "../Components"
 
 AnimatedDialog {
     id: rootItem
@@ -25,7 +26,7 @@ AnimatedDialog {
     modal: true
     closePolicy: Popup.NoAutoClose
     implicitWidth: 450
-    implicitHeight: 200
+    implicitHeight: 240
 
     ColumnLayout {
         anchors.fill: parent
@@ -34,7 +35,7 @@ AnimatedDialog {
 
         Label {
             Layout.fillWidth: true
-            text: qsTr("Rendering...")
+            text: renderService.isCanceling ? qsTr("Canceling...") : qsTr("Rendering...")
         }
 
         ProgressBar {
@@ -50,9 +51,31 @@ AnimatedDialog {
         }
     }
 
+    footer: DialogButtonBox {
+        AppButton {
+            text: qsTr("Cancel")
+            implicitWidth: Constants.defaultButtonWidth
+            enabled: !renderService.isCanceling
+            onClicked: renderService.cancelRender()
+        }
+    }
+
+    Shortcut {
+        sequence: StandardKey.Cancel
+        enabled: rootItem.visible
+        onActivated: {
+            if (renderService.isRendering && !renderService.isCanceling) {
+                renderService.cancelRender();
+            }
+        }
+    }
+
     Connections {
         target: renderService
         function onRenderingFinished(success, message) {
+            rootItem.close();
+        }
+        function onRenderingCanceled() {
             rootItem.close();
         }
     }

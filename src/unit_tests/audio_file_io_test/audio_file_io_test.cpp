@@ -328,6 +328,26 @@ void AudioFileIoTest::test_sndFileReader_flac_shouldWriteAndReadBackCorrectly()
     QDir {}.remove(QString::fromStdString(filePath));
 }
 
+void AudioFileIoTest::test_abort_shouldStopPromptlyAndCloseWriter()
+{
+    const uint32_t sampleRate { static_cast<uint32_t>(Constants::defaultSampleRate()) };
+    const uint32_t channels { 2 };
+    const size_t bufferSize { 65536 };
+
+    auto mockWriter { std::make_unique<MockAudioFileIO>() };
+    auto mockWriterPtr { mockWriter.get() };
+    AudioFileRecorder recorder { std::move(mockWriter) };
+
+    recorder.start("abort_test.wav", sampleRate, channels, bufferSize);
+    QVERIFY(mockWriterPtr->isOpen());
+
+    const std::vector<float> audioData(8192, 0.25f);
+    QVERIFY(recorder.push(audioData.data(), audioData.size()));
+
+    recorder.abort();
+    QVERIFY(!mockWriterPtr->isOpen());
+}
+
 } // namespace noteahead
 
 QTEST_GUILESS_MAIN(noteahead::AudioFileIoTest)

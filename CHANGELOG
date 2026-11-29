@@ -53,6 +53,8 @@ New features:
 
 * Magic Master: an independent Tame switch lets Auto EQ's dynamic resonance tamer be bypassed on its own, and the tamer is retuned for gentler mastering-bus duty (upper-mid/high range, tighter Q, lighter cut depth scaled by Gentle)
 
+* Rendering: a Cancel button and Escape stop an in-progress render, clean up its incomplete output file, and return to the render dialog so settings can be adjusted
+
 Bug fixes:
 
 * Magic Master: the Auto EQ's resonance taming no longer distorts renders

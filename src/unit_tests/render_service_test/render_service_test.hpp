@@ -20,6 +20,9 @@ private slots:
     void test_renderMaster_disabledLatency_shouldNotBeTakenOut();
     void test_calibrateMasterEffects_shouldCalibrateWithoutEmittingRenderingFinished();
     void test_renderMaster_vsIndividualTracks_shouldCalibrateOnlyOnMaster();
+    void test_cancelRender_whenIdle_shouldBeNoOp();
+    void test_cancelRender_duringRenderMaster_shouldCancelCleanlyAndAllowRetry();
+    void test_cancelRender_duringRenderIndividualTracks_shouldAbortRemainingTracksAndRestoreMixer();
 };
 
 } // namespace noteahead

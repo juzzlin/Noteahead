@@ -28,6 +28,7 @@ private slots:
     void test_recordingAndStreaming_shouldWriteToDiskAndReadBackCorrectly();
     void test_position_shouldSeekAndReportCorrectPosition();
     void test_sndFileReader_flac_shouldWriteAndReadBackCorrectly();
+    void test_abort_shouldStopPromptlyAndCloseWriter();
 };
 
 } // namespace noteahead

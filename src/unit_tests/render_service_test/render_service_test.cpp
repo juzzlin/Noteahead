@@ -24,13 +24,19 @@
 #include "../../infra/data_service.hpp"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QFileInfo>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <span>
 #include <vector>
@@ -944,6 +950,304 @@ void RenderServiceTest::test_renderMaster_vsIndividualTracks_shouldCalibrateOnly
     renderService.renderMaster(tempDir.filePath("master.wav"));
     waitForRenders(renderSpy, 2);
     QCOMPARE(probe->calibrationCount(), 1);
+}
+
+namespace {
+
+class BlockingCancelProbeDevice : public Device
+{
+public:
+    std::string name() const override
+    {
+        return Constants::internalDevicePortPrefix().toStdString() + " 1";
+    }
+
+    std::string category() const override
+    {
+        return "Test";
+    }
+
+    std::string typeName() const override
+    {
+        return "BlockingCancelProbe";
+    }
+
+    std::string typeId() const override
+    {
+        return "00000000-0000-4000-8000-00000000c201";
+    }
+
+    void processDeviceMidiNoteOn(uint8_t, uint8_t) override
+    {
+    }
+
+    void processDeviceMidiNoteOff(uint8_t) override
+    {
+    }
+
+    void processDeviceMidiCc(uint8_t, uint8_t, uint8_t) override
+    {
+    }
+
+    void processMidiAllNotesOff() override
+    {
+    }
+
+    void processAudio(AudioContext & ctx) override
+    {
+        for (uint32_t i = 0; i < ctx.frameCount; i++) {
+            ctx.buffer[i * 2] += 0.1;
+            ctx.buffer[i * 2 + 1] += 0.1;
+        }
+
+        std::unique_lock<std::mutex> lock { m_mutex };
+        const int targetReset { m_targetResetCount };
+        if (targetReset > 0 && m_resetCount == targetReset && !m_released) {
+            m_paused = true;
+            m_cv.wait_for(lock, std::chrono::seconds { 10 }, [this]() {
+                return m_released;
+            });
+        }
+    }
+
+    bool hasActiveAudio() const override
+    {
+        return true;
+    }
+
+    void armBlockOnResetCount(int resetCount)
+    {
+        std::lock_guard<std::mutex> lock { m_mutex };
+        m_targetResetCount = resetCount;
+        m_paused = false;
+        m_released = false;
+    }
+
+    void disarm()
+    {
+        std::lock_guard<std::mutex> lock { m_mutex };
+        m_targetResetCount = 0;
+        m_released = true;
+        m_cv.notify_all();
+    }
+
+    bool isPaused() const
+    {
+        std::lock_guard<std::mutex> lock { m_mutex };
+        return m_paused;
+    }
+
+    void release()
+    {
+        std::lock_guard<std::mutex> lock { m_mutex };
+        m_released = true;
+        m_cv.notify_all();
+    }
+
+protected:
+    void resetDeviceAudio() override
+    {
+        std::lock_guard<std::mutex> lock { m_mutex };
+        m_resetCount++;
+    }
+
+private:
+    mutable std::mutex m_mutex;
+    std::condition_variable m_cv;
+    int m_resetCount { 0 };
+    int m_targetResetCount { 0 };
+    bool m_paused { false };
+    bool m_released { false };
+};
+
+template<typename Predicate>
+bool waitUntil(Predicate && pred, int timeoutMs = 10000)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (!pred()) {
+        if (timer.elapsed() >= timeoutMs) {
+            return false;
+        }
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+    }
+    return true;
+}
+
+struct ProbeReleaseGuard
+{
+    std::shared_ptr<BlockingCancelProbeDevice> dev;
+
+    ~ProbeReleaseGuard()
+    {
+        if (dev) {
+            dev->release();
+        }
+    }
+};
+
+} // namespace
+
+void RenderServiceTest::test_cancelRender_whenIdle_shouldBeNoOp()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto mixerService = std::make_shared<MixerService>();
+    const auto editorService = std::make_shared<MockEditorService>();
+    const auto propertyService = std::make_shared<PropertyService>();
+    const auto automationService = std::make_shared<AutomationService>(propertyService);
+    const auto sideChainService = std::make_shared<SideChainService>();
+
+    RenderService renderService { audioEngine, deviceService, mixerService, editorService, automationService, sideChainService };
+
+    QSignalSpy cancelingSpy { &renderService, &RenderService::isCancelingChanged };
+    QSignalSpy cancelSpy { &renderService, &RenderService::renderingCanceled };
+    QSignalSpy finishSpy { &renderService, &RenderService::renderingFinished };
+
+    renderService.cancelRender();
+    QCoreApplication::processEvents();
+
+    QVERIFY(!renderService.isRendering());
+    QVERIFY(!renderService.isCanceling());
+    QCOMPARE(cancelingSpy.count(), 0);
+    QCOMPARE(cancelSpy.count(), 0);
+    QCOMPARE(finishSpy.count(), 0);
+}
+
+void RenderServiceTest::test_cancelRender_duringRenderMaster_shouldCancelCleanlyAndAllowRetry()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto probe = std::make_shared<BlockingCancelProbeDevice>();
+    deviceService->setDevice(0, probe);
+
+    const auto mixerService = std::make_shared<MixerService>();
+    mixerService->soloTrack(0, true);
+
+    const auto editorService = std::make_shared<MockEditorService>();
+    editorService->setSong(std::make_shared<Song>());
+
+    const auto propertyService = std::make_shared<PropertyService>();
+    const auto automationService = std::make_shared<AutomationService>(propertyService);
+    const auto sideChainService = std::make_shared<SideChainService>();
+
+    RenderService renderService { audioEngine, deviceService, mixerService, editorService, automationService, sideChainService };
+
+    ProbeReleaseGuard releaseGuard { probe };
+
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    const auto path1 = tempDir.filePath("canceled_master.flac");
+    const auto path2 = tempDir.filePath("retry_master.flac");
+
+    QSignalSpy cancelSpy { &renderService, &RenderService::renderingCanceled };
+    QSignalSpy finishSpy { &renderService, &RenderService::renderingFinished };
+
+    probe->armBlockOnResetCount(1);
+    renderService.renderMaster(path1);
+    QVERIFY(renderService.isRendering());
+
+    QVERIFY(waitUntil([&probe]() { return probe->isPaused(); }));
+
+    renderService.cancelRender();
+    QVERIFY(renderService.isCanceling());
+    QVERIFY(renderService.isRendering());
+
+    probe->release();
+    waitForRenders(cancelSpy, 1);
+
+    QCOMPARE(cancelSpy.count(), 1);
+    QCOMPARE(finishSpy.count(), 0);
+    QVERIFY(!renderService.isRendering());
+    QVERIFY(!renderService.isCanceling());
+    QVERIFY(!QFileInfo::exists(path1));
+    QVERIFY(!audioEngine->isExclusive());
+    QVERIFY(mixerService->isTrackSoloed(0));
+
+    // A subsequent render should work cleanly
+    probe->disarm();
+    renderService.renderMaster(path2);
+    waitForRenders(finishSpy, 1);
+
+    QCOMPARE(cancelSpy.count(), 1);
+    QCOMPARE(finishSpy.count(), 1);
+    QCOMPARE(finishSpy.at(0).at(0).toBool(), true);
+    QVERIFY(QFileInfo::exists(path2));
+}
+
+void RenderServiceTest::test_cancelRender_duringRenderIndividualTracks_shouldAbortRemainingTracksAndRestoreMixer()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto probe = std::make_shared<BlockingCancelProbeDevice>();
+    deviceService->setDevice(0, probe);
+
+    const auto mixerService = std::make_shared<MixerService>();
+    mixerService->soloTrack(0, true);
+    mixerService->muteTrack(1, true);
+
+    const auto editorService = std::make_shared<MockEditorService>();
+    editorService->setSong(std::make_shared<Song>());
+    editorService->setTrackIndices({ 0, 1, 2 });
+    editorService->setInstrumentPort(0, Constants::internalDevicePortPrefix() + " 1");
+    editorService->setInstrumentPort(1, Constants::internalDevicePortPrefix() + " 2");
+    editorService->setInstrumentPort(2, Constants::internalDevicePortPrefix() + " 3");
+
+    const auto propertyService = std::make_shared<PropertyService>();
+    const auto automationService = std::make_shared<AutomationService>(propertyService);
+    const auto sideChainService = std::make_shared<SideChainService>();
+
+    RenderService renderService { audioEngine, deviceService, mixerService, editorService, automationService, sideChainService };
+
+    ProbeReleaseGuard releaseGuard { probe };
+
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+
+    QSignalSpy cancelSpy { &renderService, &RenderService::renderingCanceled };
+    QSignalSpy finishSpy { &renderService, &RenderService::renderingFinished };
+
+    // Reset 1 = Track 0 render start, Reset 2 = Track 0 cleanup, Reset 3 = Track 1 render start.
+    probe->armBlockOnResetCount(3);
+    renderService.renderIndividualTracks(tempDir.path());
+    QVERIFY(renderService.isRendering());
+
+    QVERIFY(waitUntil([&probe]() { return probe->isPaused(); }));
+
+    renderService.cancelRender();
+    QVERIFY(renderService.isCanceling());
+
+    probe->release();
+    waitForRenders(cancelSpy, 1);
+
+    QCOMPARE(cancelSpy.count(), 1);
+    QCOMPARE(finishSpy.count(), 0);
+    QVERIFY(!renderService.isRendering());
+    QVERIFY(!renderService.isCanceling());
+    QVERIFY(!audioEngine->isExclusive());
+
+    // Mixer state should be restored
+    QCOMPARE(mixerService->isTrackSoloed(0), true);
+    QCOMPARE(mixerService->isTrackSoloed(1), false);
+    QCOMPARE(mixerService->isTrackSoloed(2), false);
+    QCOMPARE(mixerService->isTrackMuted(0), false);
+    QCOMPARE(mixerService->isTrackMuted(1), true);
+    QCOMPARE(mixerService->isTrackMuted(2), false);
+
+    // Only Track 0 should remain; Track 1's partial file should be cleaned up and Track 2 skipped
+    const QDir dir { tempDir.path() };
+    QStringList files = dir.entryList(QDir::Files);
+    files.removeAll(".");
+    files.removeAll("..");
+
+    const QStringList reports = files.filter(".loudness.txt");
+    QCOMPARE(reports.size(), 1);
+    for (const auto & report : reports) {
+        files.removeAll(report);
+    }
+
+    QCOMPARE(files.size(), 1);
+    QVERIFY2(files.first().startsWith("Track0_"), qPrintable(files.first()));
 }
 
 } // namespace noteahead

@@ -6,6 +6,7 @@
 #include "../../common/constants.hpp"
 #include "../../domain/devices/device_factory.hpp"
 #include "../../domain/effects/effect_factory.hpp"
+#include "../../domain/effects/master_calibration.hpp"
 #include "../../domain/midi/pitch_bend_data.hpp"
 #include "../../domain/tracker/event.hpp"
 #include "../../domain/tracker/instrument.hpp"
@@ -13,6 +14,7 @@
 #include "../../domain/tracker/parameter_data.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/audio/backend/audio_file_reader.hpp"
+#include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../plugins/devices/bass_synth/bass_synth_device.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_constants.hpp"
@@ -49,6 +51,7 @@
 #include <QTest>
 
 #include <cmath>
+#include <functional>
 #include <mutex>
 #include <span>
 #include <vector>
@@ -1344,6 +1347,510 @@ void RenderingTest::test_render_drumPadWithVoiceEqAndCalibration_shouldMatchSeco
     }
     QVERIFY(peak > 0.001f);
     QCOMPARE(maxDiff, 0.0f);
+}
+
+namespace {
+
+class CancelTestDevice : public Device
+{
+public:
+    std::string name() const override
+    {
+        return "CancelTestDevice";
+    }
+
+    std::string category() const override
+    {
+        return "Test";
+    }
+
+    std::string typeName() const override
+    {
+        return "CancelTestDevice";
+    }
+
+    std::string typeId() const override
+    {
+        return "00000000-0000-4000-8000-00000000c101";
+    }
+
+    void processDeviceMidiNoteOn(uint8_t, uint8_t) override
+    {
+    }
+
+    void processDeviceMidiNoteOff(uint8_t) override
+    {
+    }
+
+    void processMidiAllNotesOff() override
+    {
+        m_allNotesOffCount++;
+    }
+
+    void processDeviceMidiCc(uint8_t, uint8_t, uint8_t) override
+    {
+    }
+
+    void processAudio(AudioContext & context) override
+    {
+        m_blockCount++;
+        for (uint32_t i = 0; i < context.frameCount; i++) {
+            context.buffer[i * 2] += 0.2;
+            context.buffer[i * 2 + 1] += 0.2;
+        }
+        if (m_onBlock) {
+            m_onBlock(m_blockCount);
+        }
+    }
+
+    void setOnBlock(std::function<void(int)> callback)
+    {
+        m_onBlock = std::move(callback);
+    }
+
+    int allNotesOffCount() const
+    {
+        return m_allNotesOffCount;
+    }
+
+    int resetCount() const
+    {
+        return m_resetCount;
+    }
+
+protected:
+    void resetDeviceAudio() override
+    {
+        m_resetCount++;
+    }
+
+private:
+    std::function<void(int)> m_onBlock;
+    int m_blockCount { 0 };
+    int m_allNotesOffCount { 0 };
+    int m_resetCount { 0 };
+};
+
+class CancelTestCalibrationEffect : public Effect, public MasterCalibrationConsumer
+{
+public:
+    std::string type() const override
+    {
+        return "CancelTestCalibration";
+    }
+
+    std::string typeId() const override
+    {
+        return "00000000-0000-4000-8000-00000000c102";
+    }
+
+    void processSample(double &, double &) override
+    {
+    }
+
+    void setCalibration(const MasterCalibration & calibration) override
+    {
+        m_calibration = calibration;
+        m_calibrationCount++;
+    }
+
+    void clearCalibration() override
+    {
+        m_calibration = {};
+    }
+
+    MasterCalibration calibration() const override
+    {
+        return m_calibration;
+    }
+
+    void setCalibrationBypass(bool bypass) override
+    {
+        m_bypass = bypass;
+    }
+
+    double thresholdDb() const override
+    {
+        return -6.0;
+    }
+
+    double ceilingDb() const override
+    {
+        return -1.2;
+    }
+
+    MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t) const override
+    {
+        MasterCalibration cal {};
+        if (!interleavedStereo.empty()) {
+            cal.valid = true;
+            cal.autoEqBandDb = { 2.0, 1.0, -1.0, 0.5, 0.0, -0.5, 1.5 };
+        }
+        return cal;
+    }
+
+    int calibrationCount() const
+    {
+        return m_calibrationCount;
+    }
+
+    bool isBypassed() const
+    {
+        return m_bypass;
+    }
+
+private:
+    MasterCalibration m_calibration {};
+    int m_calibrationCount { 0 };
+    bool m_bypass { false };
+};
+
+class DelegatingSndFileReader : public AudioFileReader
+{
+public:
+    using OpenCallback = std::function<void(const std::string &, Mode)>;
+    using ReadCallback = std::function<void(const std::string &)>;
+
+    DelegatingSndFileReader(OpenCallback onOpen, ReadCallback onRead)
+      : m_onOpen { std::move(onOpen) }
+      , m_onRead { std::move(onRead) }
+    {
+    }
+
+    bool open(const std::string & filePath, Mode mode, Info & info) override
+    {
+        m_filePath = filePath;
+        if (m_onOpen) {
+            m_onOpen(filePath, mode);
+        }
+        return m_inner.open(filePath, mode, info);
+    }
+
+    void close() override
+    {
+        m_inner.close();
+    }
+
+    void setTag(TagType type, const std::string & value) override
+    {
+        m_inner.setTag(type, value);
+    }
+
+    int64_t readFloat(std::span<float> data) override
+    {
+        if (m_onRead) {
+            m_onRead(m_filePath);
+        }
+        return m_inner.readFloat(data);
+    }
+
+    int64_t readDouble(std::span<double> data) override
+    {
+        return m_inner.readDouble(data);
+    }
+
+    int64_t readInt(std::span<int32_t> data) override
+    {
+        return m_inner.readInt(data);
+    }
+
+    int64_t writeFloat(std::span<const float> data) override
+    {
+        return m_inner.writeFloat(data);
+    }
+
+    int64_t writeInt(std::span<const int32_t> data) override
+    {
+        return m_inner.writeInt(data);
+    }
+
+    bool seek(int64_t frames, int whence) override
+    {
+        return m_inner.seek(frames, whence);
+    }
+
+    bool isOpen() const override
+    {
+        return m_inner.isOpen();
+    }
+
+    Info info() const override
+    {
+        return m_inner.info();
+    }
+
+private:
+    SndFileReader m_inner;
+    std::string m_filePath;
+    OpenCallback m_onOpen;
+    ReadCallback m_onRead;
+};
+
+} // namespace
+
+void RenderingTest::test_render_preCanceled_shouldEmitCanceledWithoutCreatingFile()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto mixerService = std::make_shared<MixerService>();
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath("precanceled.wav");
+
+    RenderWorker worker { audioEngine, deviceService, mixerService };
+    QSignalSpy canceledSpy { &worker, &RenderWorker::canceled };
+    QSignalSpy finishedSpy { &worker, &RenderWorker::finished };
+
+    RenderWorker::Timing timing;
+    timing.beatsPerMinute = 120;
+    timing.linesPerBeat = 4;
+    timing.ticksPerLine = 6;
+
+    worker.cancel();
+    worker.render(path, {}, timing, 24, 44100, {});
+
+    QCOMPARE(canceledSpy.count(), 1);
+    QCOMPARE(finishedSpy.count(), 0);
+    QVERIFY(!QFileInfo::exists(path));
+    QVERIFY(!audioEngine->isExclusive());
+    QVERIFY(!audioEngine->fastRender());
+}
+
+void RenderingTest::test_render_canceledMidRender_shouldRemovePartialFileAndRestoreEngine()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto mixerService = std::make_shared<MixerService>();
+
+    const auto probe = std::make_shared<CancelTestDevice>();
+    deviceService->setDevice(0, probe);
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath("mid_cancel.wav");
+
+    RenderWorker worker { audioEngine, deviceService, mixerService };
+    QSignalSpy canceledSpy { &worker, &RenderWorker::canceled };
+    QSignalSpy finishedSpy { &worker, &RenderWorker::finished };
+
+    probe->setOnBlock([&worker](int blockCount) {
+        if (blockCount == 2) {
+            worker.cancel();
+        }
+    });
+
+    RenderWorker::EventList events;
+    const auto instrument = std::make_shared<Instrument>("Noteahead Internal Device 1");
+    NoteData noteData { 0, 0 };
+    noteData.setAsNoteOn(60, 100);
+    const auto event = std::make_shared<Event>(0, noteData);
+    event->setInstrument(instrument);
+    events.push_back(event);
+
+    RenderWorker::Timing timing;
+    timing.beatsPerMinute = 120;
+    timing.linesPerBeat = 4;
+    timing.ticksPerLine = 6;
+
+    RenderOptions options;
+    options.fastRender = true;
+
+    worker.render(path, events, timing, 200, 44100, options);
+
+    QCOMPARE(canceledSpy.count(), 1);
+    QCOMPARE(finishedSpy.count(), 0);
+    QVERIFY(!QFileInfo::exists(path));
+    QVERIFY(!audioEngine->isExclusive());
+    QVERIFY(!audioEngine->fastRender());
+    QVERIFY(probe->allNotesOffCount() > 0);
+    QVERIFY(probe->resetCount() > 0);
+
+    // Subsequent render after resetCancel() should succeed cleanly
+    probe->setOnBlock({});
+    worker.resetCancel();
+    worker.render(path, events, timing, 48, 44100, {});
+
+    QCOMPARE(canceledSpy.count(), 1);
+    QCOMPARE(finishedSpy.count(), 1);
+    QVERIFY(finishedSpy.at(0).at(0).toBool());
+    QVERIFY(QFileInfo::exists(path));
+}
+
+void RenderingTest::test_render_canceledDuringNormalization_shouldRemoveTempAndOutputFiles()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto mixerService = std::make_shared<MixerService>();
+    deviceService->setDevice(0, std::make_shared<CancelTestDevice>());
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto finalPath = directory.filePath("normalized_cancel.wav");
+
+    RenderWorker worker { audioEngine, deviceService, mixerService };
+    QSignalSpy canceledSpy { &worker, &RenderWorker::canceled };
+    QSignalSpy finishedSpy { &worker, &RenderWorker::finished };
+
+    RenderWorker::Timing timing;
+    timing.beatsPerMinute = 120;
+    timing.linesPerBeat = 4;
+    timing.ticksPerLine = 6;
+
+    RenderOptions options;
+    options.normalize = true;
+
+    // 1. Cancel during runNormalizationScan()
+    {
+        QString recordedTempPath;
+        worker.setAudioFileReaderFactory([&]() {
+            return std::make_unique<DelegatingSndFileReader>(
+              [&](const std::string & path, AudioFileReader::Mode mode) {
+                  if (mode == AudioFileReader::Mode::Write && path.find("noteahead_temp_render") != std::string::npos) {
+                      recordedTempPath = QString::fromStdString(path);
+                  }
+              },
+              [&](const std::string & path) {
+                  if (path.find("noteahead_temp_render") != std::string::npos) {
+                      worker.cancel();
+                  }
+              });
+        });
+
+        worker.render(finalPath, {}, timing, 48, 44100, options);
+
+        QCOMPARE(canceledSpy.count(), 1);
+        QCOMPARE(finishedSpy.count(), 0);
+        QVERIFY(!recordedTempPath.isEmpty());
+        QVERIFY(!QFileInfo::exists(recordedTempPath));
+        QVERIFY(!QFileInfo::exists(finalPath));
+    }
+
+    // 2. Cancel during writeFinalFile()
+    {
+        worker.resetCancel();
+        QString recordedTempPath;
+        int tempReadOpens { 0 };
+        worker.setAudioFileReaderFactory([&]() {
+            return std::make_unique<DelegatingSndFileReader>(
+              [&](const std::string & path, AudioFileReader::Mode mode) {
+                  if (path.find("noteahead_temp_render") != std::string::npos) {
+                      if (mode == AudioFileReader::Mode::Write) {
+                          recordedTempPath = QString::fromStdString(path);
+                      } else if (mode == AudioFileReader::Mode::Read) {
+                          tempReadOpens++;
+                      }
+                  }
+              },
+              [&](const std::string & path) {
+                  if (tempReadOpens >= 2 && path.find("noteahead_temp_render") != std::string::npos) {
+                      worker.cancel();
+                  }
+              });
+        });
+
+        worker.render(finalPath, {}, timing, 48, 44100, options);
+
+        QCOMPARE(canceledSpy.count(), 2);
+        QCOMPARE(finishedSpy.count(), 0);
+        QVERIFY(!recordedTempPath.isEmpty());
+        QVERIFY(!QFileInfo::exists(recordedTempPath));
+        QVERIFY(!QFileInfo::exists(finalPath));
+    }
+}
+
+void RenderingTest::test_render_canceledDuringAnalysis_shouldWriteNoReportAndRemoveFile()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto mixerService = std::make_shared<MixerService>();
+    deviceService->setDevice(0, std::make_shared<CancelTestDevice>());
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath("analysis_cancel.wav");
+
+    RenderWorker worker { audioEngine, deviceService, mixerService };
+    QSignalSpy canceledSpy { &worker, &RenderWorker::canceled };
+    QSignalSpy finishedSpy { &worker, &RenderWorker::finished };
+
+    worker.setAudioFileReaderFactory([&]() {
+        return std::make_unique<DelegatingSndFileReader>(
+          DelegatingSndFileReader::OpenCallback {},
+          [&](const std::string &) {
+              worker.cancel();
+          });
+    });
+
+    RenderWorker::Timing timing;
+    timing.beatsPerMinute = 120;
+    timing.linesPerBeat = 4;
+    timing.ticksPerLine = 6;
+
+    RenderOptions options;
+    options.analyze = true;
+    options.normalize = false;
+
+    worker.render(path, {}, timing, 48, 44100, options);
+
+    QCOMPARE(canceledSpy.count(), 1);
+    QCOMPARE(finishedSpy.count(), 0);
+    QVERIFY(!QFileInfo::exists(path));
+    QVERIFY(!QFileInfo::exists(path + ".loudness.txt"));
+}
+
+void RenderingTest::test_render_canceledDuringMasterCalibration_shouldRestoreBypassAndKeepPriorCalibration()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto mixerService = std::make_shared<MixerService>();
+
+    const auto probeDevice = std::make_shared<CancelTestDevice>();
+    deviceService->setDevice(0, probeDevice);
+
+    const auto probeEffect = std::make_shared<CancelTestCalibrationEffect>();
+    MasterCalibration priorCalibration {};
+    priorCalibration.valid = true;
+    priorCalibration.autoEqBandDb = { -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0 };
+    probeEffect->setCalibration(priorCalibration);
+    const int priorCount { probeEffect->calibrationCount() };
+
+    auto & masterRack = deviceService->insertEffectRack();
+    masterRack.setEffect(0, probeEffect);
+    masterRack.setEnabled(true);
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath("calibration_cancel.wav");
+
+    RenderWorker worker { audioEngine, deviceService, mixerService };
+    QSignalSpy canceledSpy { &worker, &RenderWorker::canceled };
+    QSignalSpy finishedSpy { &worker, &RenderWorker::finished };
+
+    probeDevice->setOnBlock([&worker](int blockCount) {
+        if (blockCount == 2) {
+            worker.cancel();
+        }
+    });
+
+    RenderWorker::Timing timing;
+    timing.beatsPerMinute = 120;
+    timing.linesPerBeat = 4;
+    timing.ticksPerLine = 6;
+
+    RenderOptions options;
+    options.calibrateMaster = true;
+
+    worker.render(path, {}, timing, 200, 44100, options);
+
+    QCOMPARE(canceledSpy.count(), 1);
+    QCOMPARE(finishedSpy.count(), 0);
+    QVERIFY(!probeEffect->isBypassed());
+    QCOMPARE(probeEffect->calibrationCount(), priorCount);
+    QCOMPARE(probeEffect->calibration().autoEqBandDb, priorCalibration.autoEqBandDb);
+    QVERIFY(!QFileInfo::exists(path));
+    QVERIFY(!audioEngine->isExclusive());
+    QVERIFY(!audioEngine->fastRender());
 }
 
 } // namespace noteahead

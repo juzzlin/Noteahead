@@ -615,7 +615,9 @@ AnimatedDialog {
                 } else {
                     renderService.renderIndividualTracks(rootItem.outputDirectory);
                 }
-                UiService.requestRenderProgressDialog();
+                if (renderService.isRendering) {
+                    UiService.requestRenderProgressDialog();
+                }
             }
         }
     }
@@ -653,6 +655,9 @@ AnimatedDialog {
                 uiLogger.error("Render", qsTr("Rendering failed: ") + message);
                 applicationService.requestAlertDialog(qsTr("Rendering failed: ") + message);
             }
+        }
+        function onRenderingCanceled() {
+            uiLogger.info("Render", qsTr("Rendering canceled."));
         }
     }
 }

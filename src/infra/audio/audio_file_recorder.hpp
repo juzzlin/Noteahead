@@ -36,6 +36,7 @@ public:
 
     void start(const std::string & fileName, uint32_t sampleRate, uint32_t channelCount, size_t bufferSize, BitDepth bitDepth = BitDepth::PCM_16, AudioFormat format = AudioFormat::Wav);
     void stop();
+    void abort();
 
     void setTag(AudioFileReader::TagType type, const std::string & value);
 
@@ -51,6 +52,7 @@ private:
     std::vector<float> m_conversionBuffer;
     std::thread m_diskWriteThread;
     std::atomic_bool m_stopThread { false };
+    std::atomic_bool m_abort { false };
 
     std::unique_ptr<AudioFileReader> m_writer;
 };

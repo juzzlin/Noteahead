@@ -20,6 +20,7 @@
 #include "../../domain/tracker/song.hpp"
 #include "audio_analysis.hpp"
 
+#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
@@ -95,6 +96,10 @@ public:
 
     void setAudioFileReaderFactory(AudioFileReaderFactory factory);
 
+    void cancel();
+    void resetCancel();
+    bool isCanceled() const;
+
 public slots:
     void render(const QString & fileName,
                 const noteahead::RenderWorker::EventList & events,
@@ -112,9 +117,11 @@ public slots:
 signals:
     void progressChanged(double progress);
     void finished(bool success, QString message);
+    void canceled();
     void calibrationFinished(bool success, QString message);
 
 private:
+    void cleanupAfterRender();
     bool runMasterCalibrationPass(const EventList & events,
                                   const Timing & timing,
                                   quint64 maxTick,
@@ -152,6 +159,7 @@ private:
     Timing m_timing {};
 
     bool m_isRendering = false;
+    std::atomic_bool m_cancelRequested { false };
 };
 
 } // namespace noteahead

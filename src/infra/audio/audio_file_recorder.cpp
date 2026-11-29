@@ -79,6 +79,7 @@ void AudioFileRecorder::start(const std::string & fileName, uint32_t sampleRate,
     m_ringBuffer.clear();
 
     m_stopThread = false;
+    m_abort = false;
     m_diskWriteThread = std::thread { &AudioFileRecorder::diskWriteLoop, this };
 }
 
@@ -92,6 +93,12 @@ void AudioFileRecorder::stop()
     if (m_writer && m_writer->isOpen()) {
         m_writer->close();
     }
+}
+
+void AudioFileRecorder::abort()
+{
+    m_abort = true;
+    stop();
 }
 
 void AudioFileRecorder::setTag(AudioFileReader::TagType type, const std::string & value)
@@ -121,7 +128,7 @@ void AudioFileRecorder::diskWriteLoop()
 {
     std::vector<float> tempBuffer(16384);
 
-    while (!m_stopThread || m_ringBuffer.readAvailable() > 0) {
+    while (!m_abort && (!m_stopThread || m_ringBuffer.readAvailable() > 0)) {
         const size_t available { m_ringBuffer.readAvailable() };
         if (available > 0) {
             const size_t toRead { std::min(available, tempBuffer.size()) };
