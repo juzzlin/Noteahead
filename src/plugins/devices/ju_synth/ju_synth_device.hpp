@@ -194,6 +194,8 @@ private:
         uint8_t note { 0 };
         double frequency { 0.0 };
         double glideFrequency { 0.0 };
+        double targetNote { 0.0 };
+        double glideNote { 0.0 };
         float velocity { 1.0f };
         //! Where the voice sits, 0 left to 1 right, set from its slot when a note starts.
         float pan { 0.5f };
@@ -209,7 +211,7 @@ private:
     void handleNoteOff(uint8_t note);
     size_t allocateVoice(uint8_t note);
     float voiceSpreadPan(size_t slot) const;
-    void renderVoice(size_t slot, size_t frameCount, uint8_t oversampleFactor, uint32_t oversampledRate, double portamentoCoeff, double pitchBendRatio);
+    size_t renderVoice(size_t slot, size_t frameCount, uint8_t oversampleFactor, uint32_t oversampledRate, double portamentoCoeff, double pitchBendRatio);
     double nextNoise(Voice & voice) const;
 
     std::array<Voice, MaxVoices> m_voices;

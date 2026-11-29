@@ -29,6 +29,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace noteahead {
@@ -39,7 +40,7 @@ class JuSynth08Device : public Device
 
 public:
     static constexpr size_t MaxVoices { 8 };
-    static constexpr size_t Oversampling { 2 };
+    static constexpr uint8_t MaxOversampling { 4 };
 
     enum class VoiceMode
     {
@@ -307,6 +308,8 @@ private:
 
         double frequency { 440.0 };
         double glideFrequency { 440.0 };
+        double targetNote { 69.0 };
+        double glideNote { 69.0 };
         double detuneCents { 0.0 };
         //! Where the voice sits at full pan spread, -1 left to 1 right. The spread scales it as the
         //! voice renders, so turning the knob moves notes already sounding.
@@ -314,9 +317,10 @@ private:
 
         double phaseVco1 { 0.0 };
         double phaseVco2 { 0.0 };
+        double prevVco2 { 0.0 };
+        bool hasPrevVco2 { false };
 
         OtaLadderFilter vcf;
-        OnePoleFilter hpf;
         AdsrEnvelope env1;
         AdsrEnvelope env2;
         AdsrEnvelope gate;
@@ -332,12 +336,15 @@ private:
             startedAt = 0;
             frequency = 440.0;
             glideFrequency = 440.0;
+            targetNote = 69.0;
+            glideNote = 69.0;
             detuneCents = 0.0;
             panPosition = 0.0;
             phaseVco1 = 0.0;
             phaseVco2 = 0.0;
+            prevVco2 = 0.0;
+            hasPrevVco2 = false;
             vcf.reset();
-            hpf.reset();
             env1.reset();
             env2.reset();
             gate.reset();
@@ -441,10 +448,16 @@ private:
 
     std::array<DcBlocker, 2> m_dcBlockers;
     std::array<Decimator, 2> m_decimators;
+    std::array<OnePoleFilter, 2> m_hpfs;
+    std::array<OnePoleFilter, 2> m_delayLpfs;
 
+    std::vector<std::pair<uint8_t, double>> m_soloHeldNotes;
     std::vector<float> m_delayBufferL;
     std::vector<float> m_delayBufferR;
     size_t m_delayWritePos { 0 };
+    double m_smoothedDelayFrames { 0.0 };
+    bool m_delayTimeInitialized { false };
+    bool m_delayWasActive { false };
 
     size_t m_tailFrames { 0 };
 };

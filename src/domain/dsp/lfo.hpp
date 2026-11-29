@@ -35,6 +35,7 @@ public:
         Square = 2,
         Triangle = 1,
         Random = 4,
+        SmoothRandom = 5,
     };
 
     static std::vector<std::string> waveformNames();
@@ -107,6 +108,7 @@ private:
     uint64_t m_elapsedSamples { 0 };
 
     double m_randomValue { 0.0 };
+    double m_prevRandomValue { 0.0 };
     std::mt19937 m_rng { 0 };
     std::uniform_real_distribution<double> m_dist { -1.0, 1.0 };
 

@@ -117,6 +117,7 @@ void Lfo::reset()
     trigger();
     m_rng.seed(0);
     m_randomValue = m_dist(m_rng);
+    m_prevRandomValue = m_randomValue;
 }
 
 double Lfo::waveformValue(double phase) const
@@ -132,6 +133,10 @@ double Lfo::waveformValue(double phase) const
         return (phase < 0.5) ? 1.0 : -1.0;
     case Waveform::Random:
         return m_randomValue;
+    case Waveform::SmoothRandom: {
+        const double t = phase * phase * (3.0 - 2.0 * phase);
+        return m_prevRandomValue + (m_randomValue - m_prevRandomValue) * t;
+    }
     }
     return 0.0;
 }
@@ -180,7 +185,8 @@ bool Lfo::advancePhase(double phaseIncrement)
         m_oneShotHold = waveformValue(1.0);
         return true;
     }
-    if (m_waveform == Waveform::Random) {
+    if (m_waveform == Waveform::Random || m_waveform == Waveform::SmoothRandom) {
+        m_prevRandomValue = m_randomValue;
         m_randomValue = m_dist(m_rng);
     }
     return false;

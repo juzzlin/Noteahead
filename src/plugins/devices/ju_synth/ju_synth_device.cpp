@@ -112,6 +112,8 @@ void JuSynthDevice::Voice::reset()
     active = false;
     gated = false;
     glideFrequency = 0.0;
+    targetNote = 0.0;
+    glideNote = 0.0;
     startedAt = 0;
 }
 
@@ -181,6 +183,7 @@ JuSynthDevice::JuSynthDevice(std::string name)
     using Display = ParameterDisplay;
     DeviceParameterDisplay::filters(*this);
     setParameterDisplay(C::xmlKeyLfoRate().toStdString(), { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = LfoMinHz, .max = LfoMaxHz, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "LFO Rate") });
+    setParameterDisplay(C::xmlKeyLfoDelay().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "ms", .min = 0.0, .max = LfoMaxDelaySeconds * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "LFO Delay") });
     DeviceParameterDisplay::percent(*this, C::xmlKeyPitchLfoDepth(), QT_TRANSLATE_NOOP("ParameterDisplay", "DCO LFO"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyPulseWidth(), QT_TRANSLATE_NOOP("ParameterDisplay", "PWM"));
     DeviceParameterDisplay::percent(*this, C::xmlKeySubLevel(), QT_TRANSLATE_NOOP("ParameterDisplay", "Sub Level"));
@@ -188,6 +191,11 @@ JuSynthDevice::JuSynthDevice(std::string name)
     DeviceParameterDisplay::percent(*this, C::xmlKeyEnvMod(), QT_TRANSLATE_NOOP("ParameterDisplay", "Env Mod"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyFilterLfoDepth(), QT_TRANSLATE_NOOP("ParameterDisplay", "VCF LFO"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyKeyTrack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Key Track"));
+    setParameterDisplay(C::xmlKeyAttack().toStdString(), { .mapping = Display::Mapping::Exponential, .unit = "ms", .min = AttackMinSeconds * 1000.0, .max = AttackMaxSeconds * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Attack") });
+    setParameterDisplay(C::xmlKeyDecay().toStdString(), { .mapping = Display::Mapping::Exponential, .unit = "ms", .min = DecayMinSeconds * 1000.0, .max = DecayMaxSeconds * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Decay") });
+    DeviceParameterDisplay::percent(*this, C::xmlKeySustain(), QT_TRANSLATE_NOOP("ParameterDisplay", "Sustain"));
+    setParameterDisplay(C::xmlKeyRelease().toStdString(), { .mapping = Display::Mapping::Exponential, .unit = "ms", .min = ReleaseMinSeconds * 1000.0, .max = ReleaseMaxSeconds * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Release") });
+    DeviceParameterDisplay::percent(*this, C::xmlKeyPortamento(), QT_TRANSLATE_NOOP("ParameterDisplay", "Portamento"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyPanSpread(), QT_TRANSLATE_NOOP("ParameterDisplay", "Pan Spread"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyVelocitySensitivity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity Sensitivity"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyOscillatorDrift(), QT_TRANSLATE_NOOP("ParameterDisplay", "Drift"));
@@ -379,12 +387,9 @@ void JuSynthDevice::processAudio(AudioContext & context)
 
     // Silent once the last voice and the few milliseconds of the chorus and filters after it are
     // done, rather than running six idle voices' worth of output stages forever.
-    if (std::ranges::any_of(m_voices, [](const auto & voice) { return voice.active; })) {
-        m_tailFrames = static_cast<uint32_t>(TailSeconds * context.sampleRate);
-    } else if (m_tailFrames == 0) {
+    const bool anyActiveBefore = std::ranges::any_of(m_voices, [](const auto & voice) { return voice.active; });
+    if (!anyActiveBefore && m_tailFrames == 0) {
         return;
-    } else {
-        m_tailFrames -= std::min<uint32_t>(m_tailFrames, static_cast<uint32_t>(frames));
     }
 
     m_oversampledBuffer.assign(frames * oversampleFactor * 2, 0.0f);
@@ -393,10 +398,21 @@ void JuSynthDevice::processAudio(AudioContext & context)
     const double portamentoCoeff = m_portamento > 0.0f ? 1.0 - std::pow(0.001, 1.0 / (portamentoTime * oversampledRate)) : 1.0;
     const double pitchBendRatio = std::exp2((static_cast<double>(m_pitchBend) - 8192.0) / 8192.0 * m_pitchBendRange / 12.0);
 
+    size_t maxActiveFrames = 0;
     for (size_t slot = 0; slot < m_voices.size(); slot++) {
         if (m_voices[slot].active) {
-            renderVoice(slot, frames, oversampleFactor, oversampledRate, portamentoCoeff, pitchBendRatio);
+            maxActiveFrames = std::max(maxActiveFrames, renderVoice(slot, frames, oversampleFactor, oversampledRate, portamentoCoeff, pitchBendRatio));
         }
+    }
+
+    const uint32_t tailDuration = static_cast<uint32_t>(TailSeconds * context.sampleRate);
+    if (std::ranges::any_of(m_voices, [](const auto & voice) { return voice.active; })) {
+        m_tailFrames = tailDuration;
+    } else if (anyActiveBefore) {
+        const uint32_t trailingSilent = static_cast<uint32_t>(frames - maxActiveFrames);
+        m_tailFrames = tailDuration > trailingSilent ? (tailDuration - trailingSilent) : 0;
+    } else {
+        m_tailFrames -= std::min<uint32_t>(m_tailFrames, static_cast<uint32_t>(frames));
     }
 
     // The high pass and the chorus are on the sum of the voices, as on the Juno, at the output rate.
@@ -434,7 +450,7 @@ void JuSynthDevice::processAudio(AudioContext & context)
     }
 }
 
-void JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversampleFactor, uint32_t oversampledRate, double portamentoCoeff, double pitchBendRatio)
+size_t JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversampleFactor, uint32_t oversampledRate, double portamentoCoeff, double pitchBendRatio)
 {
     auto & voice = m_voices[slot];
     auto & drift = m_drifts[slot];
@@ -469,6 +485,8 @@ void JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversamp
     const double panL = std::cos(panAngle) * std::numbers::sqrt2;
     const double panR = std::sin(panAngle) * std::numbers::sqrt2;
 
+    const auto & ampEnvelope = m_vcaMode == VcaMode::Gate ? voice.gate : voice.env;
+    size_t activeFrames = 0;
     for (size_t i = 0; i < frameCount; i++) {
         const double lfo = m_lfoBlock[i];
         const double vibrato = pitchLfoSemitones > 0.0 ? std::exp2(lfo * pitchLfoSemitones / 12.0) : 1.0;
@@ -476,7 +494,13 @@ void JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversamp
         const double cutoffBase = static_cast<double>(m_lpfCutoff) + lfo * static_cast<double>(m_filterLfoDepth) * MaxFilterLfoSweep + keyTrackOffset + toleranceCutoffOffset;
 
         for (uint8_t os = 0; os < oversampleFactor; os++) {
-            voice.glideFrequency += (voice.frequency - voice.glideFrequency) * portamentoCoeff;
+            if (m_portamento > 0.0f && voice.glideNote != voice.targetNote) {
+                voice.glideNote += (voice.targetNote - voice.glideNote) * portamentoCoeff;
+                voice.glideFrequency = 440.0 * std::exp2((voice.glideNote - 69.0) / 12.0);
+            } else {
+                voice.glideNote = voice.targetNote;
+                voice.glideFrequency = voice.frequency;
+            }
             const double frequency = voice.glideFrequency * rangeRatio * pitchBendRatio * vibrato * driftRatio * toleranceRatio;
 
             const double env = voice.env.nextSample();
@@ -520,12 +544,15 @@ void JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversamp
             m_oversampledBuffer[(i * oversampleFactor + os) * 2] += static_cast<float>(sample * panL);
             m_oversampledBuffer[(i * oversampleFactor + os) * 2 + 1] += static_cast<float>(sample * panR);
         }
+        if (!ampEnvelope.isSilent()) {
+            activeFrames = i + 1;
+        }
     }
 
-    const auto & ampEnvelope = m_vcaMode == VcaMode::Gate ? voice.gate : voice.env;
     if (ampEnvelope.isSilent()) {
         voice.active = false;
     }
+    return activeFrames;
 }
 
 double JuSynthDevice::nextNoise(Voice & voice) const
@@ -551,7 +578,7 @@ void JuSynthDevice::advanceIdle(const AudioContext & context)
 bool JuSynthDevice::hasActiveAudio() const
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    return std::ranges::any_of(m_voices, [](const auto & voice) { return voice.active; });
+    return m_tailFrames > 0 || std::ranges::any_of(m_voices, [](const auto & voice) { return voice.active; });
 }
 
 void JuSynthDevice::reset()
@@ -640,6 +667,11 @@ void JuSynthDevice::deserializeFromXml(ProjectReader & reader)
 
 void JuSynthDevice::handleNoteOn(uint8_t note, uint8_t velocity)
 {
+    if (velocity == 0) {
+        handleNoteOff(note);
+        return;
+    }
+
     // The LFO delay starts over when a key goes down with none held, as on the Juno
     if (std::ranges::none_of(m_voices, [](const auto & voice) { return voice.gated; })) {
         m_lfoDelayElapsed = 0.0;
@@ -650,7 +682,8 @@ void JuSynthDevice::handleNoteOn(uint8_t note, uint8_t velocity)
     // Each voice's own last pitch is a note played up to six notes ago, which made a glide come in
     // from nowhere in particular, and not at all on a voice not used yet.
     const auto latest = std::ranges::max_element(m_voices, {}, [](const auto & voice) { return voice.startedAt; });
-    const double glideFrom = latest->startedAt > 0 ? latest->glideFrequency : 0.0;
+    const bool hasPreviousVoice = latest->startedAt > 0;
+    const double glideFromNote = hasPreviousVoice ? latest->glideNote : 0.0;
 
     const size_t slot = allocateVoice(note);
     auto & voice = m_voices[slot];
@@ -664,7 +697,9 @@ void JuSynthDevice::handleNoteOn(uint8_t note, uint8_t velocity)
         voice.env.reset();
         voice.gate.reset();
     }
-    voice.glideFrequency = glideFrom > 0.0 && m_portamento > 0.0f ? glideFrom : frequency;
+    voice.targetNote = static_cast<double>(note);
+    voice.glideNote = hasPreviousVoice && m_portamento > 0.0f ? glideFromNote : voice.targetNote;
+    voice.glideFrequency = voice.glideNote == voice.targetNote ? frequency : 440.0 * std::exp2((voice.glideNote - 69.0) / 12.0);
     voice.frequency = frequency;
     voice.note = note;
     voice.velocity = static_cast<float>(velocity) / 127.0f;

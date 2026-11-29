@@ -16,8 +16,11 @@
 #include "ju_synth_08_device.hpp"
 #include "../../../common/constants.hpp"
 #include "../../../common/parameter_mapper.hpp"
+#include "../../../common/utils.hpp"
 #include "../../../common/xml/project_reader.hpp"
 #include "../../../common/xml/project_writer.hpp"
+#include "../../../domain/devices/device_parameter_display.hpp"
+#include "../../../domain/dsp/cascaded_svf.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
 #include "ju_synth_08_presets.hpp"
 
@@ -102,11 +105,27 @@ Lfo::Waveform lfoWaveformFromIndex(int index)
     case 3:
         return Lfo::Waveform::Square;
     case 4:
-    case 5:
         return Lfo::Waveform::Random;
+    case 5:
+        return Lfo::Waveform::SmoothRandom;
     default:
         return Lfo::Waveform::Sine;
     }
+}
+
+double vco2SyncSample(JuSynth08Device::Vco2Waveform waveform, double phase, double pw)
+{
+    switch (waveform) {
+    case JuSynth08Device::Vco2Waveform::Saw:
+        return 2.0 * phase - 1.0;
+    case JuSynth08Device::Vco2Waveform::Square:
+        return phase < pw ? 1.0 : -1.0;
+    case JuSynth08Device::Vco2Waveform::Triangle:
+        return 2.0 * std::abs(2.0 * phase - 1.0) - 1.0;
+    case JuSynth08Device::Vco2Waveform::Noise:
+        return 0.0;
+    }
+    return 0.0;
 }
 
 } // namespace
@@ -117,6 +136,7 @@ JuSynth08Device::JuSynth08Device(const std::string & name)
 {
     setSampleRate(Constants::defaultSampleRate());
     m_lfo.setFreeRunning(true);
+    m_soloHeldNotes.reserve(16);
     setupParameters();
     initializeDrift();
     syncParameters();
@@ -225,19 +245,17 @@ void JuSynth08Device::setupParameters()
     addParameter(Parameter { C::xmlKeyVoiceTolerance().toStdString(), 0.0f, 0, 10000, 0, 100 });
 
     using Display = ParameterDisplay;
+    DeviceParameterDisplay::filters(*this);
     setParameterDisplay(C::xmlKeyLfoRate().toStdString(), { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = 0.1, .max = 30.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "LFO Rate") });
     setParameterDisplay(C::xmlKeyLfoDelay().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "ms", .min = 0.0, .max = 3000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "LFO Delay") });
     setParameterDisplay(C::xmlKeyPitchLfoDepth().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch LFO") });
-    setParameterDisplay(C::xmlKeyPitchEnvDepth().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "semitones", .min = -24.0, .max = 24.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch Env Depth") });
+    setParameterDisplay(C::xmlKeyPitchEnvDepth().toStdString(), { .mapping = Display::Mapping::Bipolar, .unit = "st", .min = -24.0, .max = 24.0, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch Env Depth") });
     setParameterDisplay(C::xmlKeyCrossMod().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Cross Mod") });
     setParameterDisplay(C::xmlKeyPulseWidth().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Pulse Width") });
     setParameterDisplay(C::xmlKeyVco1Level().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "VCO 1 Level") });
-    setParameterDisplay(C::xmlKeyVco2FineTune().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "cents", .min = -50.0, .max = 50.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "VCO 2 Fine Tune") });
+    setParameterDisplay(C::xmlKeyVco2FineTune().toStdString(), { .mapping = Display::Mapping::Bipolar, .unit = "c", .min = -50.0, .max = 50.0, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "VCO 2 Fine Tune") });
     setParameterDisplay(C::xmlKeyVco2Level().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "VCO 2 Level") });
     setParameterDisplay(C::xmlKeyNoiseLevel().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Noise Level") });
-    setParameterDisplay(C::xmlKeyHpfCutoff().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "HPF Cutoff") });
-    setParameterDisplay(C::xmlKeyLpfCutoff().toStdString(), { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = 20.0, .max = 20000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "VCF Cutoff") });
-    setParameterDisplay(C::xmlKeyLpfResonance().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Resonance") });
     setParameterDisplay(C::xmlKeyEnvMod().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Env Mod") });
     setParameterDisplay(C::xmlKeyFilterLfoDepth().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Filter LFO") });
     setParameterDisplay(C::xmlKeyKeyTrack().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Key Track") });
@@ -255,7 +273,7 @@ void JuSynth08Device::setupParameters()
     setParameterDisplay(C::xmlKeyDelayFeedback().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Delay Feedback") });
     setParameterDisplay(C::xmlKeyDelayLevel().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Delay Level") });
     setParameterDisplay(C::xmlKeyUnisonDetune().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "cents", .min = 0.0, .max = 50.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Unison Detune") });
-    setParameterDisplay(C::xmlKeyPortamento().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "ms", .min = 0.0, .max = 2000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Portamento") });
+    DeviceParameterDisplay::percent(*this, C::xmlKeyPortamento(), QT_TRANSLATE_NOOP("ParameterDisplay", "Portamento"));
     setParameterDisplay(C::xmlKeyPanSpread().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Pan Spread") });
     setParameterDisplay(C::xmlKeyOscillatorDrift().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Drift") });
     setParameterDisplay(C::xmlKeyOscillatorInstability().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Instability") });
@@ -302,14 +320,18 @@ void JuSynth08Device::handleNoteOn(uint8_t note, uint8_t velocity)
     }
 
     if (m_voiceMode == VoiceMode::Solo) {
+        std::erase_if(m_soloHeldNotes, [note](const auto & entry) { return entry.first == note; });
+        m_soloHeldNotes.emplace_back(note, vel);
+
         auto & voice = m_voices[0];
         const bool legato = voice.active && voice.gated;
-        voice.note = note;
-        voice.velocity = vel;
         // Portamento glides only between overlapping notes here, by design: a detached note starts
-        // on its own pitch. Unison glides from the note it was playing, and Poly voices start on
-        // their own pitch, having no note of their own to come from.
+        // on its own pitch. Unison glides from the note it was playing.
         if (!legato) {
+            if (!voice.active) {
+                voice.reset();
+            }
+            voice.glideNote = static_cast<double>(note);
             voice.frequency = targetFrequency;
             voice.glideFrequency = targetFrequency;
             voice.panPosition = spreadPosition(m_nextVoice);
@@ -323,6 +345,9 @@ void JuSynth08Device::handleNoteOn(uint8_t note, uint8_t velocity)
         } else {
             voice.glideFrequency = targetFrequency;
         }
+        voice.note = note;
+        voice.velocity = vel;
+        voice.targetNote = static_cast<double>(note);
         voice.gated = true;
         return;
     }
@@ -335,16 +360,21 @@ void JuSynth08Device::handleNoteOn(uint8_t note, uint8_t velocity)
 
         for (size_t i = 0; i < MaxVoices; i++) {
             auto & voice = m_voices[i];
+            const bool wasActive = voice.active;
             // The stack glides from the note it was playing, as the solo voice does
-            const double fromFrequency = voice.active ? voice.frequency : targetFrequency;
-            voice.reset();
-            // Started in step, eight detuned copies of one wave sum to a spike that then sweeps
-            // through a comb. Spread like this they start as the thick stack they settle into.
-            voice.phaseVco1 = std::fmod(static_cast<double>(i) * 0.618034, 1.0);
-            voice.phaseVco2 = std::fmod(static_cast<double>(i) * 0.381966 + 0.25, 1.0);
+            const double fromNote = wasActive ? voice.glideNote : static_cast<double>(note);
+            if (!wasActive) {
+                voice.reset();
+                // Started in step, eight detuned copies of one wave sum to a spike that then sweeps
+                // through a comb. Spread like this they start as the thick stack they settle into.
+                voice.phaseVco1 = std::fmod(static_cast<double>(i) * 0.618034, 1.0);
+                voice.phaseVco2 = std::fmod(static_cast<double>(i) * 0.381966 + 0.25, 1.0);
+            }
             voice.detuneCents = UnisonSpreads[i] * maxDetuneCents;
             voice.panPosition = spreadPosition(i);
-            voice.frequency = fromFrequency;
+            voice.targetNote = static_cast<double>(note);
+            voice.glideNote = m_portamento > 0.0f ? fromNote : voice.targetNote;
+            voice.frequency = 440.0 * std::exp2((voice.glideNote - 69.0) / 12.0);
             voice.glideFrequency = targetFrequency;
             voice.note = note;
             voice.velocity = vel;
@@ -361,14 +391,18 @@ void JuSynth08Device::handleNoteOn(uint8_t note, uint8_t velocity)
     // Poly mode: voice allocation
     const size_t slot = allocateVoice(note);
     auto & voice = m_voices[slot];
-    // The VCOs run free, as on the hardware: a note lands wherever they have got to
-    const double phaseVco1 = voice.phaseVco1;
-    const double phaseVco2 = voice.phaseVco2;
-    voice.reset();
-    voice.phaseVco1 = phaseVco1;
-    voice.phaseVco2 = phaseVco2;
+    if (!voice.active) {
+        // The VCOs run free, as on the hardware: a note lands wherever they have got to
+        const double phaseVco1 = voice.phaseVco1;
+        const double phaseVco2 = voice.phaseVco2;
+        voice.reset();
+        voice.phaseVco1 = phaseVco1;
+        voice.phaseVco2 = phaseVco2;
+    }
     voice.note = note;
     voice.velocity = vel;
+    voice.targetNote = static_cast<double>(note);
+    voice.glideNote = static_cast<double>(note);
     voice.frequency = targetFrequency;
     voice.glideFrequency = targetFrequency;
     voice.panPosition = spreadPosition(slot);
@@ -383,6 +417,21 @@ void JuSynth08Device::handleNoteOn(uint8_t note, uint8_t velocity)
 
 void JuSynth08Device::handleNoteOff(uint8_t note)
 {
+    if (m_voiceMode == VoiceMode::Solo) {
+        std::erase_if(m_soloHeldNotes, [note](const auto & entry) { return entry.first == note; });
+        if (!m_soloHeldNotes.empty()) {
+            auto & voice = m_voices[0];
+            if (voice.gated && voice.note == note) {
+                const auto & [prevNote, prevVel] = m_soloHeldNotes.back();
+                voice.note = prevNote;
+                voice.velocity = prevVel;
+                voice.targetNote = static_cast<double>(prevNote);
+                voice.glideFrequency = 440.0 * std::exp2((voice.targetNote - 69.0) / 12.0);
+            }
+            return;
+        }
+    }
+
     for (auto && voice : m_voices) {
         if (voice.gated && voice.note == note) {
             voice.env1.release();
@@ -396,7 +445,7 @@ void JuSynth08Device::handleNoteOff(uint8_t note)
 size_t JuSynth08Device::allocateVoice(uint8_t note)
 {
     for (size_t i = 0; i < MaxVoices; i++) {
-        if (m_voices[i].active && m_voices[i].gated && m_voices[i].note == note) {
+        if (m_voices[i].active && m_voices[i].note == note) {
             return i;
         }
     }
@@ -406,20 +455,17 @@ size_t JuSynth08Device::allocateVoice(uint8_t note)
             return index;
         }
     }
-    for (size_t i = 0; i < MaxVoices; i++) {
-        if (!m_voices[i].gated) {
-            return i;
-        }
-    }
+    std::optional<size_t> oldestReleased;
     size_t oldest = 0;
-    uint64_t oldestTime = m_voices[0].startedAt;
-    for (size_t i = 1; i < MaxVoices; i++) {
-        if (m_voices[i].startedAt < oldestTime) {
-            oldestTime = m_voices[i].startedAt;
+    for (size_t i = 0; i < MaxVoices; i++) {
+        if (!m_voices[i].gated && (!oldestReleased || m_voices[i].startedAt < m_voices[*oldestReleased].startedAt)) {
+            oldestReleased = i;
+        }
+        if (m_voices[i].startedAt < m_voices[oldest].startedAt) {
             oldest = i;
         }
     }
-    return oldest;
+    return oldestReleased.value_or(oldest);
 }
 
 double JuSynth08Device::spreadPosition(size_t index) const
@@ -543,6 +589,7 @@ void JuSynth08Device::applyPreset(int index, bool authored)
 void JuSynth08Device::processMidiAllNotesOff()
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    m_soloHeldNotes.clear();
     for (auto && voice : m_voices) {
         if (voice.active) {
             voice.env1.release();
@@ -565,28 +612,50 @@ void JuSynth08Device::processAudio(AudioContext & context)
         return;
     }
 
+    const uint8_t oversampleFactor = clampOversampleFactor(context.oversampleFactor);
     const double dt = 1.0 / context.sampleRate;
-    const double oversampledRate = context.sampleRate * Oversampling;
+    const double oversampledRate = static_cast<double>(context.sampleRate) * oversampleFactor;
     const double dtOversampled = 1.0 / oversampledRate;
 
     // Pitch bend ratio
     const double pitchBendSemitones = (static_cast<double>(m_pitchBend) - 8192.0) / 8192.0 * m_pitchBendRange;
     const double pitchBendRatio = std::exp2(pitchBendSemitones / 12.0);
 
-    const double portamentoRate = m_portamento > 0.001f ? 1.0 / (m_portamento * 2.0) : 1000.0;
+    const double portamentoTime = ParameterMapper::mapExponential(m_portamento, 0.01, 2.0);
+    const double portamentoCoeff = m_portamento > 0.0f ? 1.0 - std::pow(0.001, 1.0 / (portamentoTime * context.sampleRate)) : 1.0;
 
     // Setup delay buffer size if needed
-    const size_t maxDelayFrames = static_cast<size_t>(context.sampleRate * 1.2);
-    if (m_delayBufferL.size() < maxDelayFrames) {
-        m_delayBufferL.resize(maxDelayFrames, 0.0f);
-        m_delayBufferR.resize(maxDelayFrames, 0.0f);
+    const size_t maxDelayFrames = std::max<size_t>(4, static_cast<size_t>(context.sampleRate * 1.2));
+    if (m_delayBufferL.size() != maxDelayFrames) {
+        m_delayBufferL.assign(maxDelayFrames, 0.0f);
+        m_delayBufferR.assign(maxDelayFrames, 0.0f);
         m_delayWritePos = 0;
+        m_delayTimeInitialized = false;
     }
 
     const double delaySeconds = DelayMinSeconds + static_cast<double>(m_delayTime) * (DelayMaxSeconds - DelayMinSeconds);
-    const double delayFrames = std::clamp(delaySeconds * context.sampleRate, 1.0, static_cast<double>(maxDelayFrames - 1));
+    const double maxSafeDelay = static_cast<double>(maxDelayFrames - 2);
+    const double targetDelayFrames = std::clamp(delaySeconds * context.sampleRate, 1.0, maxSafeDelay);
+    if (!m_delayTimeInitialized) {
+        m_smoothedDelayFrames = targetDelayFrames;
+        m_delayTimeInitialized = true;
+    }
+    const double delaySmoothCoeff = 1.0 - std::exp(-1.0 / (0.02 * context.sampleRate));
+    for (auto && delayLpf : m_delayLpfs) {
+        delayLpf.calculate(5500.0, context.sampleRate);
+    }
     const float delayFb = std::clamp(m_delayFeedback, 0.0f, 0.95f);
     const float delayMix = std::clamp(m_delayLevel, 0.0f, 1.0f);
+    const bool delayActive = delayMix > 0.0f;
+    if (!delayActive && m_delayWasActive) {
+        std::fill(m_delayBufferL.begin(), m_delayBufferL.end(), 0.0f);
+        std::fill(m_delayBufferR.begin(), m_delayBufferR.end(), 0.0f);
+        for (auto && delayLpf : m_delayLpfs) {
+            delayLpf.reset();
+        }
+        m_delayWritePos = 0;
+    }
+    m_delayWasActive = delayActive;
 
     const double gain = (1.0 / MaxVoices) * static_cast<double>(linearGainInternal());
     const double masterPanAngle = static_cast<double>(panInternal()) * std::numbers::pi * 0.5;
@@ -596,7 +665,12 @@ void JuSynth08Device::processAudio(AudioContext & context)
     const double lfoDelaySeconds = static_cast<double>(m_lfoDelay) * LfoMaxDelaySeconds;
     const double filterOctaves = std::log2(std::min(FilterHighestHz, oversampledRate * 0.45) / FilterLowestHz);
     const double envSign = m_envPolarity ? -1.0 : 1.0;
-    const double hpfCutoffFreq = 10.0 + std::pow(static_cast<double>(m_hpfCutoff), 2.0) * 1500.0;
+    const double maxHpfHz = std::min(FilterHighestHz, static_cast<double>(context.sampleRate) * 0.49);
+    const double hpfHz = FilterLowestHz * std::exp2(static_cast<double>(m_hpfCutoff) * std::log2(maxHpfHz / FilterLowestHz));
+    const double hpfWeight = std::clamp((static_cast<double>(m_hpfCutoff) - CascadedSvf::BypassThresholdHighPass) / CascadedSvf::BypassBlendWidth, 0.0, 1.0);
+    for (auto && hpf : m_hpfs) {
+        hpf.calculate(hpfHz, context.sampleRate);
+    }
     const auto vcfSlope = m_vcfSlope == VcfSlope::Slope12dB ? OtaLadderFilter::Slope::Slope12dB : OtaLadderFilter::Slope::Slope24dB;
     // Both are bipolar with their centre at half travel
     const double pitchEnvDepthSemitones = (static_cast<double>(m_pitchEnvDepth) * 2.0 - 1.0) * MaxPitchEnvSemitones;
@@ -605,14 +679,12 @@ void JuSynth08Device::processAudio(AudioContext & context)
     const double instabilityCents = static_cast<double>(m_oscillatorInstability) * MaxInstabilityCents;
     const double tolerance = static_cast<double>(m_voiceTolerance);
 
-    // A voice's high pass and pan position hold still for the whole block, so they are worked out once
-    // per block rather than once a frame of every voice.
+    // Pan position holds still for the whole block, so it is worked out once per block rather than
+    // once a frame of every voice.
     std::array<double, MaxVoices> panLeft {};
     std::array<double, MaxVoices> panRight {};
     for (size_t slot = 0; slot < m_voices.size(); slot++) {
-        auto & voice = m_voices[slot];
-        voice.hpf.calculate(hpfCutoffFreq, oversampledRate);
-        const double pan = 0.5 + 0.5 * voice.panPosition * static_cast<double>(m_panSpread);
+        const double pan = 0.5 + 0.5 * m_voices[slot].panPosition * static_cast<double>(m_panSpread);
         panLeft[slot] = std::cos(pan * (std::numbers::pi / 2.0));
         panRight[slot] = std::sin(pan * (std::numbers::pi / 2.0));
     }
@@ -628,8 +700,8 @@ void JuSynth08Device::processAudio(AudioContext & context)
         m_lfoDelayElapsed += dt;
         const double lfo = m_lfo.nextSample() * lfoLevel;
 
-        std::array<float, Oversampling> highRateLeft {};
-        std::array<float, Oversampling> highRateRight {};
+        std::array<float, MaxOversampling> highRateLeft {};
+        std::array<float, MaxOversampling> highRateRight {};
 
         for (size_t slot = 0; slot < m_voices.size(); slot++) {
             auto & voice = m_voices[slot];
@@ -637,12 +709,13 @@ void JuSynth08Device::processAudio(AudioContext & context)
                 continue;
             }
 
-            // Portamento frequency smoothing
-            if (m_portamento > 0.001f) {
-                const double diff = voice.glideFrequency - voice.frequency;
-                voice.frequency += diff * std::min(1.0, portamentoRate * dt);
-            } else {
-                voice.frequency = voice.glideFrequency;
+            // Portamento pitch smoothing (linear in semitones = exponential in frequency)
+            if (m_portamento > 0.0f && voice.glideNote != voice.targetNote) {
+                voice.glideNote += (voice.targetNote - voice.glideNote) * portamentoCoeff;
+                voice.frequency = 440.0 * std::exp2((voice.glideNote - 69.0) / 12.0);
+            } else if (voice.glideNote != voice.targetNote) {
+                voice.glideNote = voice.targetNote;
+                voice.frequency = 440.0 * std::exp2((voice.glideNote - 69.0) / 12.0);
             }
 
             // Envelope advances
@@ -722,19 +795,14 @@ void JuSynth08Device::processAudio(AudioContext & context)
             const double panL = panLeft[slot] * vcaGain;
             const double panR = panRight[slot] * vcaGain;
 
-            // 2x Oversampled synthesis of VCOs and VCF
-            for (size_t os = 0; os < Oversampling; os++) {
+            // Oversampled synthesis of VCOs and VCF
+            for (uint8_t os = 0; os < oversampleFactor; os++) {
                 // VCO-1 phase advance
                 const double phaseIncVco1 = freqVco1 * dtOversampled;
                 voice.phaseVco1 += phaseIncVco1;
                 const bool vco1Wrapped = voice.phaseVco1 >= 1.0;
                 if (vco1Wrapped) {
                     voice.phaseVco1 -= 1.0;
-                }
-
-                // Hard Sync: VCO 2 reset on VCO 1 zero-crossing
-                if (m_sync && vco1Wrapped) {
-                    voice.phaseVco2 = voice.phaseVco1; // Sync phase alignment
                 }
 
                 // Cross-Mod FM: VCO-1 frequency modulates VCO-2
@@ -759,24 +827,46 @@ void JuSynth08Device::processAudio(AudioContext & context)
                 // Cross modulation applied to VCO-2 phase advance
                 const double crossModOffset = m_crossMod > 0.0f ? vco1Instant * m_crossMod * 2.0 * phaseIncVco1 : 0.0;
                 const double phaseIncVco2 = std::max(0.0, freqVco2 * dtOversampled + crossModOffset);
-                voice.phaseVco2 += phaseIncVco2;
-                if (voice.phaseVco2 >= 1.0) {
-                    voice.phaseVco2 -= 1.0;
+
+                bool didSyncReset = false;
+                double syncBlepCurrent = 0.0;
+                if (m_sync && vco1Wrapped && phaseIncVco1 > 0.0) {
+                    const double frac = std::clamp(voice.phaseVco1 / phaseIncVco1, 0.0, 1.0);
+                    if (m_vco2Waveform != Vco2Waveform::Noise) {
+                        const double oldPhase = std::fmod(voice.phaseVco2 + (1.0 - frac) * phaseIncVco2, 1.0);
+                        const double oldVal = vco2SyncSample(m_vco2Waveform, oldPhase, currentPw);
+                        const double newVal = vco2SyncSample(m_vco2Waveform, 0.0, currentPw);
+                        const double step = newVal - oldVal;
+                        if (voice.hasPrevVco2) {
+                            voice.prevVco2 += (step * 0.5) * frac * frac;
+                        }
+                        syncBlepCurrent = -(step * 0.5) * (1.0 - frac) * (1.0 - frac);
+                        didSyncReset = true;
+                    }
+                    voice.phaseVco2 = frac * phaseIncVco2;
+                    if (voice.phaseVco2 >= 1.0) {
+                        voice.phaseVco2 -= std::floor(voice.phaseVco2);
+                    }
+                } else {
+                    voice.phaseVco2 += phaseIncVco2;
+                    if (voice.phaseVco2 >= 1.0) {
+                        voice.phaseVco2 -= 1.0;
+                    }
                 }
 
                 // VCO-2 synthesis
                 double vco2Instant = 0.0;
                 switch (m_vco2Waveform) {
                 case Vco2Waveform::Saw:
-                    vco2Instant = (2.0 * voice.phaseVco2 - 1.0) - polyBlep(voice.phaseVco2, phaseIncVco2);
+                    vco2Instant = (2.0 * voice.phaseVco2 - 1.0) + (didSyncReset ? syncBlepCurrent : -polyBlep(voice.phaseVco2, phaseIncVco2));
                     break;
                 case Vco2Waveform::Square:
                     vco2Instant = (voice.phaseVco2 < currentPw ? 1.0 : -1.0)
-                      + polyBlep(voice.phaseVco2, phaseIncVco2)
+                      + (didSyncReset ? syncBlepCurrent : polyBlep(voice.phaseVco2, phaseIncVco2))
                       - polyBlep(std::fmod(voice.phaseVco2 + 1.0 - currentPw, 1.0), phaseIncVco2);
                     break;
                 case Vco2Waveform::Triangle:
-                    vco2Instant = 2.0 * std::abs(2.0 * voice.phaseVco2 - 1.0) - 1.0;
+                    vco2Instant = 2.0 * std::abs(2.0 * voice.phaseVco2 - 1.0) - 1.0 + (didSyncReset ? syncBlepCurrent : 0.0);
                     break;
                 case Vco2Waveform::Noise: {
                     voice.noiseState = voice.noiseState * 1664525u + 1013904223u;
@@ -785,39 +875,68 @@ void JuSynth08Device::processAudio(AudioContext & context)
                 }
                 }
 
+                double vco2Out = vco2Instant;
+                if (m_sync) {
+                    vco2Out = voice.hasPrevVco2 ? voice.prevVco2 : vco2Instant;
+                    voice.prevVco2 = vco2Instant;
+                    voice.hasPrevVco2 = true;
+                } else {
+                    voice.hasPrevVco2 = false;
+                }
+
                 // Dedicated White Noise generator
                 voice.noiseState = voice.noiseState * 1664525u + 1013904223u;
                 const double noise = static_cast<double>(static_cast<int32_t>(voice.noiseState)) / 2147483648.0;
 
                 // Oscillator Mixer
-                const double oscMix = (vco1Instant * m_vco1Level + vco2Instant * m_vco2Level + noise * m_noiseLevel);
+                const double oscMix = (vco1Instant * m_vco1Level + vco2Out * m_vco2Level + noise * m_noiseLevel);
 
-                // High-Pass Filter (One-pole HPF)
-                voice.hpf.process(oscMix);
-                const double afterHpf = voice.hpf.highPass();
-
-                const double afterVcf = voice.vcf.process(afterHpf * FilterInputLevel) * FilterMakeupGain;
+                const double afterVcf = voice.vcf.process(oscMix * FilterInputLevel) * FilterMakeupGain;
                 highRateLeft[os] += static_cast<float>(afterVcf * panL);
                 highRateRight[os] += static_cast<float>(afterVcf * panR);
             }
         }
 
-        const double dryLeft = static_cast<double>(m_decimators[0].process(highRateLeft.data(), static_cast<uint8_t>(Oversampling)));
-        const double dryRight = static_cast<double>(m_decimators[1].process(highRateRight.data(), static_cast<uint8_t>(Oversampling)));
+        const double dryLeft = static_cast<double>(m_decimators[0].process(highRateLeft.data(), oversampleFactor));
+        const double dryRight = static_cast<double>(m_decimators[1].process(highRateRight.data(), oversampleFactor));
 
-        // Stereo Delay Line
-        const size_t readPosL = (m_delayWritePos + maxDelayFrames - static_cast<size_t>(delayFrames)) % maxDelayFrames;
-        const size_t readPosR = (m_delayWritePos + maxDelayFrames - static_cast<size_t>(delayFrames * 1.15)) % maxDelayFrames; // subtle ping-pong offset
+        // High-pass filter at output rate with FilterKnob curve and smooth bypass blend
+        m_hpfs[0].process(dryLeft);
+        m_hpfs[1].process(dryRight);
+        const double filteredLeft = dryLeft + (m_hpfs[0].highPass() - dryLeft) * hpfWeight;
+        const double filteredRight = dryRight + (m_hpfs[1].highPass() - dryRight) * hpfWeight;
 
-        const float delayedSampleL = m_delayBufferL[readPosL];
-        const float delayedSampleR = m_delayBufferR[readPosR];
+        double mixedLeft = filteredLeft;
+        double mixedRight = filteredRight;
+        if (delayActive) {
+            m_smoothedDelayFrames += (targetDelayFrames - m_smoothedDelayFrames) * delaySmoothCoeff;
+            const double delayFramesL = std::clamp(m_smoothedDelayFrames, 1.0, maxSafeDelay);
+            const double delayFramesR = std::clamp(m_smoothedDelayFrames * 1.15, 1.0, maxSafeDelay);
 
-        m_delayBufferL[m_delayWritePos] = static_cast<float>(dryLeft) + delayedSampleR * delayFb;
-        m_delayBufferR[m_delayWritePos] = static_cast<float>(dryRight) + delayedSampleL * delayFb;
-        m_delayWritePos = (m_delayWritePos + 1) % maxDelayFrames;
+            const auto readDelay = [this, maxDelayFrames](const std::vector<float> & buf, double d) {
+                const size_t i0 = static_cast<size_t>(d);
+                const double frac = d - static_cast<double>(i0);
+                const size_t pos0 = (m_delayWritePos + maxDelayFrames - i0) % maxDelayFrames;
+                const size_t pos1 = (m_delayWritePos + maxDelayFrames - (i0 + 1)) % maxDelayFrames;
+                const double s0 = static_cast<double>(buf[pos0]);
+                const double s1 = static_cast<double>(buf[pos1]);
+                return s0 + (s1 - s0) * frac;
+            };
 
-        const double mixedLeft = dryLeft * (1.0 - delayMix * 0.5) + delayedSampleL * delayMix;
-        const double mixedRight = dryRight * (1.0 - delayMix * 0.5) + delayedSampleR * delayMix;
+            const double delayedSampleL = readDelay(m_delayBufferL, delayFramesL);
+            const double delayedSampleR = readDelay(m_delayBufferR, delayFramesR);
+
+            m_delayLpfs[0].process(filteredLeft + delayedSampleR * delayFb);
+            m_delayLpfs[1].process(filteredRight + delayedSampleL * delayFb);
+            m_delayBufferL[m_delayWritePos] = static_cast<float>(Utils::Dsp::fastTanh(m_delayLpfs[0].lowPass()));
+            m_delayBufferR[m_delayWritePos] = static_cast<float>(Utils::Dsp::fastTanh(m_delayLpfs[1].lowPass()));
+            m_delayWritePos = (m_delayWritePos + 1) % maxDelayFrames;
+
+            mixedLeft = filteredLeft * (1.0 - delayMix * 0.5) + delayedSampleL * delayMix;
+            mixedRight = filteredRight * (1.0 - delayMix * 0.5) + delayedSampleR * delayMix;
+        } else {
+            m_smoothedDelayFrames = targetDelayFrames;
+        }
 
         // DC blocking and output
         context.buffer[frame * 2] += static_cast<double>(m_dcBlockers[0].process(mixedLeft)) * gain * masterPanL;
@@ -838,7 +957,7 @@ void JuSynth08Device::processAudio(AudioContext & context)
     // whenever its delay was on; a longer echo tail is still rendered, since the engine keeps any
     // device running for as long as its output is audible.
     if (anyActive) {
-        m_tailFrames = static_cast<size_t>(context.sampleRate * 2.0);
+        m_tailFrames = static_cast<size_t>(context.sampleRate * (delayActive ? 2.0 : 0.1));
     } else if (m_tailFrames > 0) {
         m_tailFrames = (m_tailFrames > frameCount) ? (m_tailFrames - frameCount) : 0;
     }
@@ -876,6 +995,7 @@ void JuSynth08Device::resetDeviceAudio()
         m_voices[i].noiseState = static_cast<uint32_t>(0x9E3779B9u * (i + 1));
     }
     initializeDrift();
+    m_soloHeldNotes.clear();
     m_noteCounter = 0;
     m_nextVoice = 0;
     m_lfo.reset();
@@ -886,9 +1006,18 @@ void JuSynth08Device::resetDeviceAudio()
     for (auto && decimator : m_decimators) {
         decimator.reset();
     }
+    for (auto && hpf : m_hpfs) {
+        hpf.reset();
+    }
+    for (auto && delayLpf : m_delayLpfs) {
+        delayLpf.reset();
+    }
     std::fill(m_delayBufferL.begin(), m_delayBufferL.end(), 0.0f);
     std::fill(m_delayBufferR.begin(), m_delayBufferR.end(), 0.0f);
     m_delayWritePos = 0;
+    m_smoothedDelayFrames = 0.0;
+    m_delayTimeInitialized = false;
+    m_delayWasActive = false;
     m_tailFrames = 0;
 }
 

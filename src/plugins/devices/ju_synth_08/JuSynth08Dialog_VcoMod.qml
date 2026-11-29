@@ -38,6 +38,7 @@ ColumnLayout {
     }
     Knob {
         label: qsTr("Env Mod")
+        mapping: "bipolar"
         mapMin: -24
         mapMax: 24
         suffix: "st"

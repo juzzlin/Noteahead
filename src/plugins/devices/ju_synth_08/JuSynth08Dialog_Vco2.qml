@@ -53,6 +53,7 @@ ColumnLayout {
     Knob {
         label: qsTr("Fine Tune")
         suffix: "c"
+        mapping: "bipolar"
         mapMin: -50
         mapMax: 50
         value: juSynth08Controller.vco2FineTune
