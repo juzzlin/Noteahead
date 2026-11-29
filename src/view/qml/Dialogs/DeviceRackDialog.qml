@@ -28,6 +28,10 @@ AnimatedDialog {
     width: parent ? parent.width * Constants.largeDialogScale : 800
     height: parent ? parent.height * Constants.largeDialogScale : 600
 
+    //! The device last opened or changed here, which the track the rack was opened for is offered
+    //! when no device was added
+    property string pickedDeviceName: ""
+
     function updateUsage(): void {
         deviceRackController.refresh();
     }
@@ -134,7 +138,10 @@ AnimatedDialog {
                     delegate: MenuItemDelegate {}
                     MenuItem {
                         text: qsTr("Change Device...")
-                        onClicked: UiService.requestDeviceGalleryDialog(slotIndex)
+                        onClicked: {
+                            root.pickedDeviceName = deviceName;
+                            UiService.requestDeviceGalleryDialog(slotIndex);
+                        }
                     }
                     MenuSeparator {}
                     // Only the drawing order changes: the slot keeps its number, and everything
@@ -188,6 +195,7 @@ AnimatedDialog {
                         if (deviceType === "") {
                             UiService.requestDeviceGalleryDialog(slotIndex);
                         } else {
+                            root.pickedDeviceName = deviceName;
                             deviceRackController.openDevice(slotIndex);
                         }
                     }

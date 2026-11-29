@@ -7109,7 +7109,15 @@
     </message>
     <message>
         <source>&apos;%1&apos; was added. Assign it as the instrument port for track %2?</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; foi adicionado. Atribuí-lo como porta do instrumento da faixa %2?</translation>
+    </message>
+    <message>
+        <source>Assign &apos;%1&apos; as the instrument port for this track?</source>
+        <translation>Atribuir &apos;%1&apos; como porta do instrumento desta faixa?</translation>
+    </message>
+    <message>
+        <source>Assign &apos;%1&apos; as the instrument port for track %2?</source>
+        <translation>Atribuir &apos;%1&apos; como porta do instrumento da faixa %2?</translation>
     </message>
     <message>
         <source>MIDI CC automation added</source>

@@ -104,7 +104,10 @@ ColumnLayout {
                     function setSelected(text) {
                         currentIndex = find(text);
                     }
-                    onCurrentTextChanged: trackSettingsModel.portName = currentText
+                    // Only a pick writes the port: a device added or removed in the rack replaces
+                    // the list, which resets the selection, and that reset used to empty the port
+                    onActivated: trackSettingsModel.portName = currentText
+                    onModelChanged: setSelected(trackSettingsModel.portName)
                 }
                 AppButton {
                     text: qsTr("Device Rack...")

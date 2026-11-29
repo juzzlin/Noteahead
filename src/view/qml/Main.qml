@@ -57,6 +57,7 @@ ApplicationWindow {
         }
         _deviceNamesBeforeRackOpen = names;
         _assignDeviceTrackIndex = trackIndex;
+        deviceRackDialog.pickedDeviceName = "";
         deviceRackDialog.updateUsage();
         deviceRackDialog.open();
     }
@@ -349,9 +350,12 @@ ApplicationWindow {
         anchors.centerIn: parent
         title: "<strong>" + qsTr("Assign Instrument Port") + "</strong>"
         acceptButtonText: qsTr("Assign")
+        // Assigning is a choice made already, so the song gets the port at once, also when Track
+        // Settings is open: its Cancel then leaves only its own edits undone
         onAccepted: {
             if (_assignDeviceTrackIndex < 0) {
                 trackSettingsDialog.setPortName(_newDeviceName);
+                editorService.setInstrumentPortName(trackSettingsModel.trackIndex, _newDeviceName);
             } else {
                 editorService.setInstrumentPortName(_assignDeviceTrackIndex, _newDeviceName);
             }
@@ -406,15 +410,23 @@ ApplicationWindow {
             }
             const before = _deviceNamesBeforeRackOpen;
             _deviceNamesBeforeRackOpen = null;
+            const currentPort = _assignDeviceTrackIndex < 0 ? trackSettingsModel.portName : editorService.instrumentPortName(_assignDeviceTrackIndex);
+            const names = [];
             for (let i = 0; i < deviceRackController.deviceCount; i++) {
-                const name = deviceRackController.deviceName(i);
-                const currentPort = _assignDeviceTrackIndex < 0 ? trackSettingsModel.portName : editorService.instrumentPortName(_assignDeviceTrackIndex);
-                if (name !== "" && before.indexOf(name) === -1 && name !== currentPort) {
-                    _newDeviceName = name;
-                    portAutoAssignDialog.message = _assignDeviceTrackIndex < 0 ? qsTr("'%1' was added. Assign it as the instrument port for this track?").arg(name) : qsTr("'%1' was added. Assign it as the instrument port for track %2?").arg(name).arg(_assignDeviceTrackIndex + 1);
-                    portAutoAssignDialog.open();
-                    break;
-                }
+                names.push(deviceRackController.deviceName(i));
+            }
+            // A device added is offered first; without one, the device last opened or changed,
+            // which is how a device already in the rack is picked
+            const added = names.find(name => name !== "" && before.indexOf(name) === -1 && name !== currentPort);
+            const picked = deviceRackDialog.pickedDeviceName;
+            if (added !== undefined) {
+                _newDeviceName = added;
+                portAutoAssignDialog.message = _assignDeviceTrackIndex < 0 ? qsTr("'%1' was added. Assign it as the instrument port for this track?").arg(added) : qsTr("'%1' was added. Assign it as the instrument port for track %2?").arg(added).arg(_assignDeviceTrackIndex + 1);
+                portAutoAssignDialog.open();
+            } else if (picked !== "" && names.indexOf(picked) !== -1 && picked !== currentPort) {
+                _newDeviceName = picked;
+                portAutoAssignDialog.message = _assignDeviceTrackIndex < 0 ? qsTr("Assign '%1' as the instrument port for this track?").arg(picked) : qsTr("Assign '%1' as the instrument port for track %2?").arg(picked).arg(_assignDeviceTrackIndex + 1);
+                portAutoAssignDialog.open();
             }
         }
     }

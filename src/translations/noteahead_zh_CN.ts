@@ -7108,7 +7108,15 @@
     </message>
     <message>
         <source>&apos;%1&apos; was added. Assign it as the instrument port for track %2?</source>
-        <translation type="unfinished"></translation>
+        <translation>已添加 &apos;%1&apos;。要将其指定为轨道 %2 的乐器端口吗？</translation>
+    </message>
+    <message>
+        <source>Assign &apos;%1&apos; as the instrument port for this track?</source>
+        <translation>要将 &apos;%1&apos; 指定为该轨道的乐器端口吗？</translation>
+    </message>
+    <message>
+        <source>Assign &apos;%1&apos; as the instrument port for track %2?</source>
+        <translation>要将 &apos;%1&apos; 指定为轨道 %2 的乐器端口吗？</translation>
     </message>
     <message>
         <source>MIDI CC automation added</source>
