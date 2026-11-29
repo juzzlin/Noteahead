@@ -49,31 +49,60 @@ AnimatedDialog {
         radius: 2
     }
 
-    footer: DialogButtonBox {
-        AppButton {
-            text: qsTr("Import...")
-            implicitWidth: Constants.defaultButtonWidth
-            visible: root.slotIndex !== -1
-            DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
-            onClicked: {
-                root.accept();
-                UiService.requestImportEffectSettings(root.slotIndex);
+    // The filter shares the row with the buttons, so the list keeps the whole height
+    footer: RowLayout {
+        spacing: 0
+        TextField {
+            id: filterField
+            placeholderText: qsTr("Filter effects by name or category")
+            Layout.fillWidth: true
+            Layout.leftMargin: 24
+            // Centred on the buttons, which the box's padding keeps off the row's centre
+            Layout.topMargin: buttonBox.topPadding - buttonBox.bottomPadding
+            selectByMouse: true
+            // Enter takes the first match, so typing a few letters of a name is enough
+            onAccepted: {
+                if (effectListView.count > 0) {
+                    const first = effectListView.model[0];
+                    effectRackController.setEffect(root.slotIndex, first.typeId);
+                    root.accept();
+                }
             }
         }
-        AppButton {
-            text: qsTr("Copy...")
-            implicitWidth: Constants.defaultButtonWidth
-            visible: root.slotIndex !== -1
-            DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
-            onClicked: {
-                root.accept();
-                UiService.requestCopyEffectDialog(root.slotIndex);
+        DialogButtonBox {
+            id: buttonBox
+            leftPadding: 12
+            // Import and Copy only show for a slot, so the box is as wide as the buttons it shows
+            readonly property int buttonCount: root.slotIndex !== -1 ? 3 : 1
+            Layout.preferredWidth: leftPadding + buttonCount * Constants.defaultButtonWidth + (buttonCount - 1) * spacing + rightPadding
+            alignment: Qt.AlignRight
+            background: null
+            onAccepted: root.accept()
+            AppButton {
+                text: qsTr("Import...")
+                implicitWidth: Constants.defaultButtonWidth
+                visible: root.slotIndex !== -1
+                DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+                onClicked: {
+                    root.accept();
+                    UiService.requestImportEffectSettings(root.slotIndex);
+                }
             }
-        }
-        AppButton {
-            text: qsTr("Ok")
-            implicitWidth: Constants.defaultButtonWidth
-            DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            AppButton {
+                text: qsTr("Copy...")
+                implicitWidth: Constants.defaultButtonWidth
+                visible: root.slotIndex !== -1
+                DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+                onClicked: {
+                    root.accept();
+                    UiService.requestCopyEffectDialog(root.slotIndex);
+                }
+            }
+            AppButton {
+                text: qsTr("Ok")
+                implicitWidth: Constants.defaultButtonWidth
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
         }
     }
 
@@ -88,21 +117,6 @@ AnimatedDialog {
             font.pixelSize: Theme.titlePixelSize
             color: Theme.headingText
             Layout.alignment: Qt.AlignHCenter
-        }
-
-        TextField {
-            id: filterField
-            placeholderText: qsTr("Filter effects by name or category")
-            Layout.fillWidth: true
-            selectByMouse: true
-            // Enter takes the first match, so typing a few letters of a name is enough
-            onAccepted: {
-                if (effectListView.count > 0) {
-                    const first = effectListView.model[0];
-                    effectRackController.setEffect(root.slotIndex, first.typeId);
-                    root.accept();
-                }
-            }
         }
 
         ListView {
