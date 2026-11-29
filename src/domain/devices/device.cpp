@@ -1369,7 +1369,7 @@ SpectrumTaps & Device::outputSpectrum()
 
 RtaCore::Settings Device::outputSpectrumSettings()
 {
-    return { .longestFftSize = RtaCore::MaxTierFftSize, .bandCountMode = RtaCore::Bands240, .speedMode = 1, .fftRateMode = 1 };
+    return { .longestFftSize = 8192, .bandCountMode = RtaCore::Bands240, .speedMode = 0, .fftRateMode = 0 };
 }
 
 const LevelMeter & Device::meter() const

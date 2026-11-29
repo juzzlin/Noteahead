@@ -2700,6 +2700,14 @@
         <translation>Het scrollwiel zoomt de frequenties en slepen verschuift ze. Op de dB-schaal wijzigt een klik het bereik en verschuift het scrollwiel de bovenkant. Dubbelklik herstelt.</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Fits the top of the scale to the loudest band. Moving the top by hand turns it off.</source>
+        <translation>Past de bovenkant van de schaal aan de luidste band aan. De bovenkant met de hand verschuiven schakelt het uit.</translation>
+    </message>
+    <message>
         <source>Wave</source>
         <translation>Golf</translation>
     </message>

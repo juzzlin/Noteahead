@@ -29,11 +29,15 @@ namespace noteahead {
 RtaRenderer::RtaRenderer(QQuickItem * parent)
   : QQuickPaintedItem { parent }
 {
+    m_clock.start();
 }
 
 void RtaRenderer::setBandLevels(const std::vector<float> & levels)
 {
     m_bands = levels;
+    if (m_autoTop && !levels.empty()) {
+        fitTop(std::ranges::max(levels), static_cast<double>(m_clock.elapsed()) / 1000.0);
+    }
     update();
 }
 
@@ -163,6 +167,50 @@ void RtaRenderer::setGraphStyle(bool graph)
     }
 }
 
+bool RtaRenderer::autoTop() const
+{
+    return m_autoTop;
+}
+
+void RtaRenderer::setAutoTop(bool autoTop)
+{
+    if (m_autoTop != autoTop) {
+        m_autoTop = autoTop;
+        // Starts from where the top is, and from no history of it
+        m_lowSince.reset();
+        emit autoTopChanged();
+    }
+}
+
+void RtaRenderer::fitTop(float loudestDb, double nowSeconds)
+{
+    if (loudestDb < AutoTopSilenceDb) {
+        // Nothing playing: what came before is not lowered by the gap
+        m_lowSince.reset();
+        return;
+    }
+    const auto snapped = static_cast<int>(std::ceil((loudestDb + AutoTopHeadroomDb) / static_cast<float>(AutoTopStepDb))) * AutoTopStepDb;
+    const int wanted = std::clamp(snapped, MinTopDb, MaxTopDb);
+    if (wanted > m_topDb) {
+        m_lowSince.reset();
+        setTopDb(wanted);
+    } else if (wanted <= m_topDb - AutoTopStepDb) {
+        if (!m_lowSince) {
+            m_lowSince = nowSeconds;
+            m_lowTopDb = wanted;
+        } else {
+            m_lowTopDb = std::max(m_lowTopDb, wanted);
+            if (nowSeconds - *m_lowSince >= AutoTopHoldSeconds) {
+                m_lowSince.reset();
+                setTopDb(m_lowTopDb);
+            }
+        }
+    } else {
+        // A peak that reaches the top keeps it there
+        m_lowSince.reset();
+    }
+}
+
 double RtaRenderer::frequencyAt(qreal x) const
 {
     const qreal plotW = width() - LeftMargin - RightMargin;
@@ -279,11 +327,19 @@ void RtaRenderer::paint(QPainter * painter)
     // that moving the top moves the lines with the levels
     const int gridStep = (m_dbRange <= 45) ? 6 : 10;
     const int firstLine = static_cast<int>(std::floor(static_cast<double>(m_topDb) / gridStep)) * gridStep;
+    // Every line, but a label only on every line there is height for, as on a short panel
+    int labelEvery = 1;
+    while (plotH * labelEvery * gridStep / m_dbRange < fm.height() && labelEvery * gridStep < m_dbRange) {
+        labelEvery *= 2;
+    }
     for (int db = firstLine; db >= m_topDb - m_dbRange; db -= gridStep) {
         const qreal y = dbToY(static_cast<float>(db));
         const QColor gridColor = (db == 0) ? QColor("#555555") : QColor("#303030");
         painter->setPen(QPen(gridColor, 1));
         painter->drawLine(QPointF(plotX, y), QPointF(plotX + plotW, y));
+        if ((firstLine - db) / gridStep % labelEvery != 0) {
+            continue;
+        }
         // dB label
         const QString label = QString::number(db);
         painter->setPen(QColor("#888888"));

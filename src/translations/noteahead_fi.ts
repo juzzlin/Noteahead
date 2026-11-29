@@ -2700,6 +2700,14 @@
         <translation>Rulla zoomaa taajuuksia ja vetäminen siirtää niitä. dB-asteikolla napsautus vaihtaa alueen ja rulla siirtää yläreunaa. Kaksoisnapsautus palauttaa.</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Fits the top of the scale to the loudest band. Moving the top by hand turns it off.</source>
+        <translation>Sovittaa asteikon yläreunan voimakkaimpaan kaistaan. Yläreunan siirtäminen käsin kytkee sen pois.</translation>
+    </message>
+    <message>
         <source>Wave</source>
         <translation>Aalto</translation>
     </message>

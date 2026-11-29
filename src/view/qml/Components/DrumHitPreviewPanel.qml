@@ -38,7 +38,6 @@ RowLayout {
     readonly property var dbRanges: [30, 45, 60, 80]
     readonly property int defaultDbRangeIndex: 2
     property int dbRangeIndex: defaultDbRangeIndex
-    property int topDb: 0
     readonly property int topDbStep: 6
     readonly property int minTopDb: -60
     readonly property int maxTopDb: 12
@@ -75,8 +74,9 @@ RowLayout {
     function resetScale(): void {
         minFrequency = fullMinFrequency;
         maxFrequency = fullMaxFrequency;
-        topDb = 0;
         dbRangeIndex = defaultDbRangeIndex;
+        // The top is fitted again rather than put back at 0 dB
+        spectrum.autoTop = true;
     }
 
     Layout.fillWidth: true
@@ -102,7 +102,8 @@ RowLayout {
             visible: root.mode !== 0
             graphStyle: true
             dbRange: root.dbRanges[root.dbRangeIndex]
-            topDb: root.topDb
+            // Fitted to the loudest band until the top is moved by hand
+            autoTop: true
             minFrequency: root.minFrequency
             maxFrequency: root.maxFrequency
             showPinkNoise: false
@@ -122,7 +123,8 @@ RowLayout {
                     }
                     const up = wheel.angleDelta.y > 0;
                     if (spectrum.isOnDbScale(wheel.x)) {
-                        root.topDb = Math.max(root.minTopDb, Math.min(root.maxTopDb, root.topDb + (up ? -root.topDbStep : root.topDbStep)));
+                        spectrum.autoTop = false;
+                        spectrum.topDb = Math.max(root.minTopDb, Math.min(root.maxTopDb, spectrum.topDb + (up ? -root.topDbStep : root.topDbStep)));
                     } else {
                         root.zoom(Math.log(spectrum.frequencyAt(wheel.x)), up ? 1 / root.zoomStep : root.zoomStep);
                     }
@@ -144,6 +146,38 @@ RowLayout {
                 ToolTip.delay: Constants.toolTipDelay * 3
                 ToolTip.timeout: Constants.toolTipTimeout
                 ToolTip.text: qsTr("Wheel zooms the frequencies and dragging moves them. On the dB scale, a click changes the range and the wheel moves the top. Double-click resets.")
+            }
+
+            // Over the plot's top-right corner, after the mouse area so that it gets its clicks first
+            Rectangle {
+                id: autoButton
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.topMargin: 9
+                anchors.rightMargin: 11
+                width: autoLabel.implicitWidth + 10
+                height: autoLabel.implicitHeight + 4
+                radius: 2
+                color: spectrum.autoTop ? Universal.accent : "#303030"
+                border.color: autoMouse.containsMouse ? Universal.baseMediumLowColor : "transparent"
+                Text {
+                    id: autoLabel
+                    anchors.centerIn: parent
+                    text: qsTr("Auto")
+                    font.pixelSize: 10
+                    color: spectrum.autoTop ? "#111111" : "#aaaaaa"
+                }
+                MouseArea {
+                    id: autoMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: spectrum.autoTop = !spectrum.autoTop
+                    ToolTip.visible: containsMouse
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.text: qsTr("Fits the top of the scale to the loudest band. Moving the top by hand turns it off.")
+                }
             }
         }
     }

@@ -433,8 +433,11 @@ public:
     //! atomic load per block until something switches it on.
     SpectrumTaps & outputSpectrum();
 
-    //! The analysis outputSpectrum() runs: 1/24 octave, at the RTA's Normal speed and FFT rate.
-    //! What a drum's hit spectrum is measured with too, so that the two read alike.
+    //! The analysis outputSpectrum() runs: 1/24 octave above about 200 Hz, at the RTA's Fast speed
+    //! and FFT rate, on windows of 8192 down. A drum is a fast transient: a longer window resolves
+    //! the bass finer, but a kick's fundamental then takes 0.4 s to show and 2 s to fall, and reads
+    //! 9 dB low because the window averages the hit with the silence after it. The bins are 5.4 Hz
+    //! apart at 44.1 kHz: about 1/10 octave at 60 Hz and 1/5 at 30 Hz.
     static RtaCore::Settings outputSpectrumSettings();
 
     //! Share of the audio buffer's real-time budget this device's processing takes. Gated by

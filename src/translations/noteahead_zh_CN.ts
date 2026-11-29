@@ -2699,6 +2699,14 @@
         <translation>滚轮缩放频率，拖动移动频率。在 dB 刻度上，单击切换范围，滚轮移动顶部。双击复位。</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Fits the top of the scale to the loudest band. Moving the top by hand turns it off.</source>
+        <translation>将刻度顶部适配到最响的频段。手动移动顶部会将其关闭。</translation>
+    </message>
+    <message>
         <source>Wave</source>
         <translation>波形</translation>
     </message>

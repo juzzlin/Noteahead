@@ -2701,6 +2701,14 @@
         <translation>Kółko przybliża częstotliwości, a przeciąganie je przesuwa. Na skali dB kliknięcie zmienia zakres, a kółko przesuwa górę. Dwuklik przywraca.</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Fits the top of the scale to the loudest band. Moving the top by hand turns it off.</source>
+        <translation>Dopasowuje górę skali do najgłośniejszego pasma. Ręczne przesunięcie góry wyłącza tę funkcję.</translation>
+    </message>
+    <message>
         <source>Wave</source>
         <translation>Fala</translation>
     </message>

@@ -18,7 +18,10 @@
 
 #include <QQuickPaintedItem>
 
+#include <QElapsedTimer>
+
 #include <cstdint>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -40,6 +43,10 @@ class RtaRenderer : public QQuickPaintedItem
     //! A line through the band centres with the area under it filled, as the equalizers draw their
     //! spectrum, rather than bars.
     Q_PROPERTY(bool graphStyle READ graphStyle WRITE setGraphStyle NOTIFY graphStyleChanged)
+    //! The top follows the loudest band rather than staying where it was set: it rises at once to
+    //! a louder peak and falls only once the peaks have stayed lower for AutoTopHoldSeconds, so that
+    //! the scale holds between drum hits. Frozen while nothing plays. The range is left alone.
+    Q_PROPERTY(bool autoTop READ autoTop WRITE setAutoTop NOTIFY autoTopChanged)
 
 public:
     explicit RtaRenderer(QQuickItem * parent = nullptr);
@@ -81,6 +88,13 @@ public:
     bool graphStyle() const;
     void setGraphStyle(bool graph);
 
+    bool autoTop() const;
+    void setAutoTop(bool autoTop);
+
+    //! Fits the top to @p loudestDb, the loudest band now, at @p nowSeconds on any steady clock.
+    //! setBandLevels() calls this while autoTop is on; public for the tests.
+    void fitTop(float loudestDb, double nowSeconds);
+
     //! The frequency under @p x, in item coordinates, for zooming around the cursor.
     Q_INVOKABLE double frequencyAt(qreal x) const;
     //! Whether @p x is on the dB scale left of the plot.
@@ -96,6 +110,7 @@ signals:
     void topDbChanged();
     void frequencyRangeChanged();
     void graphStyleChanged();
+    void autoTopChanged();
 
 private:
     static constexpr qreal LeftMargin { 42.0 };
@@ -113,6 +128,18 @@ private:
 
     //! How far below 0 dBFS the warning colour starts, as a share of the plot's range
     static constexpr float WarningSpanShare { 0.1f };
+
+    //! Room left above the loudest band when the top is fitted, and the step it is fitted to: the
+    //! grid's, so the lines and their labels stay round numbers
+    static constexpr float AutoTopHeadroomDb { 3.0f };
+    static constexpr int AutoTopStepDb { 6 };
+    //! How long the peaks have to stay lower before the top comes down to them
+    static constexpr double AutoTopHoldSeconds { 2.0 };
+    //! Below this nothing is playing, and the top is left where it is
+    static constexpr float AutoTopSilenceDb { -90.0f };
+    //! The same limits as moving the top by hand
+    static constexpr int MinTopDb { -60 };
+    static constexpr int MaxTopDb { 12 };
 
     static QColor barColor(float levelDb, float floorDb, float topDb, const QColor & accent);
     //! Where @p freq falls across the plot, 0..1 at the current zoom.
@@ -133,6 +160,12 @@ private:
     double m_minFrequency { 20.0 };
     double m_maxFrequency { 20000.0 };
     bool m_graphStyle { false };
+    bool m_autoTop { false };
+    //! Since when the peaks have stayed a step or more below the top, and the highest top they
+    //! would have asked for in that time
+    std::optional<double> m_lowSince;
+    int m_lowTopDb { 0 };
+    QElapsedTimer m_clock;
 };
 
 } // namespace noteahead

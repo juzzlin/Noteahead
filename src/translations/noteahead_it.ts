@@ -2700,6 +2700,14 @@
         <translation>La rotella ingrandisce le frequenze e trascinare le sposta. Sulla scala in dB, un clic cambia l&apos;intervallo e la rotella sposta il massimo. Doppio clic per ripristinare.</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Fits the top of the scale to the loudest band. Moving the top by hand turns it off.</source>
+        <translation>Adatta il massimo della scala alla banda più forte. Spostare il massimo a mano lo disattiva.</translation>
+    </message>
+    <message>
         <source>Wave</source>
         <translation>Onda</translation>
     </message>

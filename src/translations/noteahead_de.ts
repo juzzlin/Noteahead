@@ -2700,6 +2700,14 @@
         <translation>Das Mausrad zoomt die Frequenzen, Ziehen verschiebt sie. Auf der dB-Skala ändert ein Klick den Bereich und das Mausrad verschiebt die Obergrenze. Doppelklick setzt zurück.</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Fits the top of the scale to the loudest band. Moving the top by hand turns it off.</source>
+        <translation>Passt die Obergrenze der Skala an das lauteste Band an. Wird die Obergrenze von Hand verschoben, schaltet es sich aus.</translation>
+    </message>
+    <message>
         <source>Wave</source>
         <translation>Welle</translation>
     </message>

@@ -2700,6 +2700,14 @@
         <translation>A roda amplia as frequências e arrastar as desloca. Na escala de dB, um clique muda a faixa e a roda move o topo. Clique duplo restaura.</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Fits the top of the scale to the loudest band. Moving the top by hand turns it off.</source>
+        <translation>Ajusta o topo da escala à banda mais forte. Mover o topo à mão o desativa.</translation>
+    </message>
+    <message>
         <source>Wave</source>
         <translation>Onda</translation>
     </message>

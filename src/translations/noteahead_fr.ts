@@ -2700,6 +2700,14 @@
         <translation>La molette zoome sur les fréquences et un glisser les déplace. Sur l&apos;échelle en dB, un clic change la plage et la molette déplace le haut. Un double-clic réinitialise.</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Fits the top of the scale to the loudest band. Moving the top by hand turns it off.</source>
+        <translation>Ajuste le haut de l&apos;échelle à la bande la plus forte. Déplacer le haut à la main le désactive.</translation>
+    </message>
+    <message>
         <source>Wave</source>
         <translation>Onde</translation>
     </message>
