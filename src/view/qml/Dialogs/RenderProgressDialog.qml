@@ -28,6 +28,13 @@ AnimatedDialog {
     implicitWidth: 450
     implicitHeight: 240
 
+    function _formatElapsed(totalSeconds: int): string {
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 15
@@ -51,12 +58,28 @@ AnimatedDialog {
         }
     }
 
-    footer: DialogButtonBox {
-        AppButton {
-            text: qsTr("Cancel")
-            implicitWidth: Constants.defaultButtonWidth
-            enabled: !renderService.isCanceling
-            onClicked: renderService.cancelRender()
+    footer: RowLayout {
+        spacing: 0
+
+        Label {
+            text: rootItem._formatElapsed(renderService.elapsedSeconds)
+            font.family: "monospace"
+            Layout.fillWidth: true
+            Layout.leftMargin: 24
+            // Centred on Cancel, which the box's padding keeps off the row's centre
+            Layout.topMargin: buttonBox.topPadding - buttonBox.bottomPadding
+        }
+
+        DialogButtonBox {
+            id: buttonBox
+            leftPadding: 12
+            Layout.preferredWidth: leftPadding + Constants.defaultButtonWidth + rightPadding
+            AppButton {
+                text: qsTr("Cancel")
+                implicitWidth: Constants.defaultButtonWidth
+                enabled: !renderService.isCanceling
+                onClicked: renderService.cancelRender()
+            }
         }
     }
 

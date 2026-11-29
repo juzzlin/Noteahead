@@ -20,9 +20,11 @@
 
 #include <memory>
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QThread>
+#include <QTimer>
 
 namespace noteahead {
 
@@ -39,6 +41,7 @@ class RenderService : public QObject
     Q_PROPERTY(bool isRendering READ isRendering NOTIFY isRenderingChanged)
     Q_PROPERTY(bool isCanceling READ isCanceling NOTIFY isCancelingChanged)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
+    Q_PROPERTY(int elapsedSeconds READ elapsedSeconds NOTIFY elapsedSecondsChanged)
     Q_PROPERTY(QString defaultRenderFileName READ defaultRenderFileName CONSTANT)
     Q_PROPERTY(QString defaultRenderDirectory READ defaultRenderDirectory CONSTANT)
 
@@ -66,6 +69,7 @@ public:
     Q_INVOKABLE bool isRendering() const;
     Q_INVOKABLE bool isCanceling() const;
     Q_INVOKABLE double progress() const;
+    Q_INVOKABLE int elapsedSeconds() const;
 
     QString defaultRenderFileName() const;
     QString defaultRenderDirectory() const;
@@ -74,6 +78,7 @@ signals:
     void isRenderingChanged();
     void isCancelingChanged();
     void progressChanged();
+    void elapsedSecondsChanged();
     void renderingFinished(bool success, QString message);
     void renderingCanceled();
     void calibrationFinished(bool success, QString message);
@@ -83,6 +88,7 @@ private slots:
     void onWorkerCanceled();
     void onWorkerCalibrationFinished(bool success, QString message);
     void onWorkerProgressChanged(double progress);
+    void updateElapsedSeconds();
 
 private:
     //! Clears the state left by the previous export and starts the queued jobs.
@@ -107,6 +113,9 @@ private:
     bool m_isCanceling = false;
     bool m_isCalibrating = false;
     double m_progress = 0.0;
+    QElapsedTimer m_elapsedTimer;
+    QTimer m_elapsedUpdateTimer;
+    int m_elapsedSeconds = 0;
 
     struct RenderJob
     {

@@ -1250,6 +1250,57 @@ void RenderServiceTest::test_cancelRender_duringRenderIndividualTracks_shouldAbo
     QVERIFY2(files.first().startsWith("Track0_"), qPrintable(files.first()));
 }
 
+void RenderServiceTest::test_renderMaster_elapsedSeconds_shouldAdvanceAndResetOnNextRender()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto probe = std::make_shared<BlockingCancelProbeDevice>();
+    deviceService->setDevice(0, probe);
+
+    const auto mixerService = std::make_shared<MixerService>();
+    const auto editorService = std::make_shared<MockEditorService>();
+    editorService->setSong(std::make_shared<Song>());
+
+    const auto propertyService = std::make_shared<PropertyService>();
+    const auto automationService = std::make_shared<AutomationService>(propertyService);
+    const auto sideChainService = std::make_shared<SideChainService>();
+
+    RenderService renderService { audioEngine, deviceService, mixerService, editorService, automationService, sideChainService };
+    ProbeReleaseGuard releaseGuard { probe };
+
+    QCOMPARE(renderService.elapsedSeconds(), 0);
+
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    const auto path1 = tempDir.filePath("elapsed1.flac");
+    const auto path2 = tempDir.filePath("elapsed2.flac");
+
+    QSignalSpy finishSpy { &renderService, &RenderService::renderingFinished };
+    QSignalSpy elapsedSpy { &renderService, &RenderService::elapsedSecondsChanged };
+
+    probe->armBlockOnResetCount(1);
+    renderService.renderMaster(path1);
+    QVERIFY(waitUntil([&probe]() { return probe->isPaused(); }));
+
+    QVERIFY(waitUntil([&renderService]() { return renderService.elapsedSeconds() >= 1; }, 5000));
+    QVERIFY(elapsedSpy.count() >= 1);
+
+    probe->release();
+    waitForRenders(finishSpy, 1);
+
+    int elapsedWhenSecondRenderStarts = -1;
+    QObject::connect(&renderService, &RenderService::isRenderingChanged, &renderService, [&]() {
+        if (renderService.isRendering()) {
+            elapsedWhenSecondRenderStarts = renderService.elapsedSeconds();
+        }
+    });
+
+    probe->disarm();
+    renderService.renderMaster(path2);
+    QCOMPARE(elapsedWhenSecondRenderStarts, 0);
+    waitForRenders(finishSpy, 2);
+}
+
 } // namespace noteahead
 
 QTEST_GUILESS_MAIN(noteahead::RenderServiceTest)

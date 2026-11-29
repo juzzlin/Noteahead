@@ -61,11 +61,15 @@ RenderService::RenderService(AudioEngineS audioEngine,
     connect(m_worker.get(), &RenderWorker::canceled, this, &RenderService::onWorkerCanceled);
     connect(m_worker.get(), &RenderWorker::calibrationFinished, this, &RenderService::onWorkerCalibrationFinished);
 
+    m_elapsedUpdateTimer.setInterval(250);
+    connect(&m_elapsedUpdateTimer, &QTimer::timeout, this, &RenderService::updateElapsedSeconds);
+
     m_workerThread.start();
 }
 
 RenderService::~RenderService()
 {
+    m_elapsedUpdateTimer.stop();
     m_worker->cancel();
     m_workerThread.quit();
     m_workerThread.wait();
@@ -145,6 +149,13 @@ void RenderService::beginRender()
     m_progress = 0.0;
     emit progressChanged();
 
+    if (m_elapsedSeconds != 0) {
+        m_elapsedSeconds = 0;
+        emit elapsedSecondsChanged();
+    }
+    m_elapsedTimer.start();
+    m_elapsedUpdateTimer.start();
+
     m_isRendering = true;
     emit isRenderingChanged();
 
@@ -164,6 +175,24 @@ bool RenderService::isCanceling() const
 double RenderService::progress() const
 {
     return m_progress;
+}
+
+int RenderService::elapsedSeconds() const
+{
+    return m_elapsedSeconds;
+}
+
+void RenderService::updateElapsedSeconds()
+{
+    if (!m_isRendering || !m_elapsedTimer.isValid()) {
+        return;
+    }
+
+    const int seconds { static_cast<int>(m_elapsedTimer.elapsed() / 1000) };
+    if (seconds != m_elapsedSeconds) {
+        m_elapsedSeconds = seconds;
+        emit elapsedSecondsChanged();
+    }
 }
 
 QString RenderService::renderFileName(const QString & baseName) const
@@ -212,6 +241,7 @@ QString RenderService::defaultRenderDirectory() const
 
 void RenderService::finalizeCanceledRender()
 {
+    m_elapsedUpdateTimer.stop();
     m_mixerService->popState();
     m_queue.clear();
     m_aggregatedReport.clear();
@@ -240,6 +270,7 @@ void RenderService::onWorkerFinished(bool success, QString message)
     }
 
     auto finalize = [this](bool success, QString message) {
+        m_elapsedUpdateTimer.stop();
         m_mixerService->popState();
 
         m_isRendering = false;
