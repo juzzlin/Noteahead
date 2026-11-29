@@ -84,7 +84,7 @@ AnimatedDialog {
     }
 
     Shortcut {
-        sequence: StandardKey.Cancel
+        sequences: [StandardKey.Cancel]
         enabled: rootItem.visible
         onActivated: {
             if (renderService.isRendering && !renderService.isCanceling) {
