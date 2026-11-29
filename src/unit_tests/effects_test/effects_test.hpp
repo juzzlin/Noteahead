@@ -59,6 +59,8 @@ private slots:
     void test_limiterEffect_slidingWindow_shouldTrackPeaksAcrossWraps();
     void test_limiterEffect_factoryPresets_shouldStartWithInitAndHaveUniqueNames();
     void test_limiterEffect_masterLoudPreset_shouldBoostToItsCeiling();
+    void test_limiterEffect_latencyFrames_shouldMatchImpulseDelay();
+    void test_limiterEffect_isSettled_shouldWaitForDelayAndRelease();
     void test_endlessReverb_shouldProduceStableWetTail();
     void test_endlessReverb_mixZero_shouldPassDrySignal();
     void test_endlessReverb_freeze_shouldSustainTail();

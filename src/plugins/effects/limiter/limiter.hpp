@@ -21,6 +21,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 namespace noteahead {
@@ -40,6 +41,8 @@ public:
     void processBlock(AudioContext & context) override;
     void reset() override;
     void sync() override;
+    size_t latencyFrames(double sampleRate) const override;
+    bool isSettled() const override;
 
     float reductionDb() const;
 
@@ -49,6 +52,9 @@ public:
     static float lookaheadPosition(double ms);
 
 private:
+    //! The delay the lookahead puts the audio through, in frames.
+    static uint32_t lookaheadFramesFor(float lookaheadMs, double sampleRate);
+
     void updateBuffers();
     void updateCoefficients();
     void applyLimiter(double & left, double & right);
@@ -69,6 +75,8 @@ private:
     double m_releaseCoeff { 0.0 };
 
     double m_envGain { 1.0 };
+    //! Frames since the input last had signal in it, saturating.
+    uint32_t m_quietFrames { std::numeric_limits<uint32_t>::max() };
     std::atomic<double> m_meterEnvGain { 1.0 };
 
     std::vector<double> m_delayBufferL;

@@ -192,6 +192,7 @@ EffectDialog {
 
                         // Tick marks
                         Item {
+                            anchors.fill: parent
                             Repeater {
                                 model: 7 // 0, -5, -10, -15, -20, -25, -30
                                 Rectangle {

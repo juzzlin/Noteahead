@@ -26,6 +26,15 @@
 
 namespace noteahead {
 
+namespace {
+
+//! A gain this close to 1 is no gain reduction.
+constexpr double SettledGain { 0.9999 };
+//! Input below this is silence.
+constexpr double QuietLevel { 1.0e-9 };
+
+} // namespace
+
 Limiter::Limiter()
 {
     addParameter(Parameter { Constants::NahdXml::xmlKeyThreshold().toStdString(), 1.0f, -2400, 0, 0, 100 });
@@ -68,7 +77,7 @@ void Limiter::updateBuffers()
 {
     if (static_cast<uint32_t>(m_sampleRate) != m_lastSampleRate || m_shouldUpdateBuffers || m_delayBufferL.empty()) {
         syncParameters();
-        const uint32_t lookaheadSamples = static_cast<uint32_t>(m_lookaheadMs * m_sampleRate / 1000.0f);
+        const uint32_t lookaheadSamples = lookaheadFramesFor(m_lookaheadMs, m_sampleRate);
         const uint32_t bufferSize = std::max(1u, lookaheadSamples + 1);
         if (bufferSize != m_delayBufferL.size()) {
             m_delayBufferL.assign(bufferSize, 0.0);
@@ -130,6 +139,12 @@ void Limiter::applyLimiter(double & left, double & right)
     }
     m_envGain = std::min(1.0, m_envGain);
 
+    if (peak > QuietLevel) {
+        m_quietFrames = 0;
+    } else if (m_quietFrames < std::numeric_limits<uint32_t>::max()) {
+        m_quietFrames++;
+    }
+
     const uint32_t readPos = m_writePos + 1 < size ? m_writePos + 1 : 0;
     double outL = m_delayBufferL[readPos] * m_envGain * postGain;
     double outR = m_delayBufferR[readPos] * m_envGain * postGain;
@@ -144,6 +159,7 @@ void Limiter::applyLimiter(double & left, double & right)
 void Limiter::reset()
 {
     m_envGain = 1.0;
+    m_quietFrames = std::numeric_limits<uint32_t>::max();
     m_meterEnvGain.store(1.0, std::memory_order_relaxed);
     std::fill(m_delayBufferL.begin(), m_delayBufferL.end(), 0.0);
     std::fill(m_delayBufferR.begin(), m_delayBufferR.end(), 0.0);
@@ -155,6 +171,24 @@ void Limiter::reset()
 void Limiter::sync()
 {
     m_shouldUpdateBuffers = true;
+}
+
+uint32_t Limiter::lookaheadFramesFor(float lookaheadMs, double sampleRate)
+{
+    return static_cast<uint32_t>(lookaheadMs * sampleRate / 1000.0f);
+}
+
+size_t Limiter::latencyFrames(double sampleRate) const
+{
+    // From the parameter rather than the buffers, so that a render knows it before the first block
+    const auto p = parameter(Constants::NahdXml::xmlKeyLookahead().toStdString());
+    return lookaheadFramesFor(p ? p->get().value() * 10.0f : m_lookaheadMs, sampleRate);
+}
+
+bool Limiter::isSettled() const
+{
+    // Not while the delay still holds audio, or the gain is still coming back up
+    return m_envGain >= SettledGain && m_quietFrames >= m_delayBufferL.size();
 }
 
 float Limiter::thresholdPosition(double db)

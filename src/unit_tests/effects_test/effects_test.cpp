@@ -43,6 +43,7 @@
 #include <array>
 #include <cmath>
 #include <numbers>
+#include <optional>
 #include <random>
 #include <set>
 
@@ -1260,6 +1261,68 @@ void EffectsTest::test_limiterEffect_masterLoudPreset_shouldBoostToItsCeiling()
         effect.process(left, right);
     }
     QVERIFY(std::abs(left - Utils::Dsp::dbToLinear(-1.2f)) < 1e-3);
+}
+
+void EffectsTest::test_limiterEffect_latencyFrames_shouldMatchImpulseDelay()
+{
+    for (const double sampleRate : { 44100.0, 48000.0 }) {
+        for (const float lookahead : { 0.0f, 0.03f, 0.5f, 1.0f }) {
+            Limiter effect;
+            effect.setSampleRate(sampleRate);
+            if (auto p = effect.parameter(Constants::NahdXml::xmlKeyLookahead().toStdString()); p) {
+                p->get().setValue(lookahead);
+            }
+            effect.sync();
+
+            const auto latency = effect.latencyFrames(sampleRate);
+            std::optional<size_t> arrival;
+            for (size_t i = 0; i < 1000 && !arrival; i++) {
+                double left = i == 0 ? 0.5 : 0.0;
+                double right = left;
+                effect.process(left, right);
+                if (left != 0.0) {
+                    arrival = i;
+                }
+            }
+            QVERIFY(arrival);
+            QCOMPARE(*arrival, latency);
+        }
+    }
+}
+
+void EffectsTest::test_limiterEffect_isSettled_shouldWaitForDelayAndRelease()
+{
+    Limiter effect;
+    effect.setSampleRate(48000.0);
+    QVERIFY(effect.isSettled());
+
+    // A quiet click: no gain reduction, but it is in the delay until it comes out
+    const auto latency = effect.latencyFrames(48000.0);
+    double left = 0.1;
+    double right = 0.1;
+    effect.process(left, right);
+    QVERIFY(!effect.isSettled());
+    for (size_t i = 0; i < latency + 1; i++) {
+        left = right = 0.0;
+        effect.process(left, right);
+    }
+    QVERIFY(effect.isSettled());
+
+    // Limiting: not settled until the gain is back up after the release
+    for (size_t i = 0; i < 2000; i++) {
+        left = right = 1.0;
+        effect.process(left, right);
+    }
+    for (size_t i = 0; i < latency + 1; i++) {
+        left = right = 0.0;
+        effect.process(left, right);
+    }
+    QVERIFY(!effect.isSettled());
+    for (size_t i = 0; i < 96000; i++) {
+        left = right = 0.0;
+        effect.process(left, right);
+    }
+    QVERIFY(effect.isSettled());
 }
 
 void EffectsTest::test_endlessReverb_shouldProduceStableWetTail()
