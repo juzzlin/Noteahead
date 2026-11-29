@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<Project fileFormatVersion="1.0" applicationName="Noteahead" applicationVersion="12.1.1" createdDate="2026-08-28T22:11:41.287">
- <Song beatsPerMinute="120" linesPerBeat="8" timeSpent="798">
+<Project fileFormatVersion="1.0" applicationName="Noteahead" applicationVersion="13.0.0" createdDate="2026-08-28T22:11:41.287">
+ <Song beatsPerMinute="120" linesPerBeat="8" timeSpent="1855">
   <Metadata>
    <Tags>
     <Tag name="Artist" value="Jussi Lind"/>
@@ -59,7 +59,7 @@
      <Parameter name="ClosedHiHat_ampSustain" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="ClosedHiHat_cutoff" valueType="float" value="9270" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="ClosedHiHat_decay" valueType="float" value="1000" min="0" max="10000" default="1000" scale="100"/>
-     <Parameter name="ClosedHiHat_fader" valueType="float" value="2650" min="0" max="10000" default="3192" scale="100"/>
+     <Parameter name="ClosedHiHat_fader" valueType="float" value="2650" min="0" max="10000" default="2735" scale="100"/>
      <Parameter name="ClosedHiHat_hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="ClosedHiHat_pan" valueType="float" value="6000" min="0" max="10000" default="6000" scale="100"/>
      <Parameter name="ClosedHiHat_resonance" valueType="float" value="1870" min="0" max="10000" default="3000" scale="100"/>
@@ -73,7 +73,7 @@
      <Parameter name="Crash_attack" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="Crash_cutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="Crash_decay" valueType="float" value="4880" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="Crash_fader" valueType="float" value="2020" min="0" max="10000" default="3171" scale="100"/>
+     <Parameter name="Crash_fader" valueType="float" value="1540" min="0" max="10000" default="3171" scale="100"/>
      <Parameter name="Crash_hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="Crash_pan" valueType="float" value="7750" min="0" max="10000" default="7750" scale="100"/>
      <Parameter name="Crash_resonance" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
@@ -102,7 +102,7 @@
      <Parameter name="Kick_attack" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Kick_clickTune" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Kick_cutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="Kick_decay" valueType="float" value="2530" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="Kick_decay" valueType="float" value="2000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Kick_fader" valueType="float" value="7500" min="0" max="10000" default="7500" scale="100"/>
      <Parameter name="Kick_hpfCutoff" valueType="float" value="1300" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="Kick_pan" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
@@ -145,7 +145,7 @@
      <Parameter name="OpenHiHat_ampSustain" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="OpenHiHat_cutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="OpenHiHat_decay" valueType="float" value="8000" min="0" max="10000" default="8000" scale="100"/>
-     <Parameter name="OpenHiHat_fader" valueType="float" value="2879" min="0" max="10000" default="4278" scale="100"/>
+     <Parameter name="OpenHiHat_fader" valueType="float" value="2879" min="0" max="10000" default="3666" scale="100"/>
      <Parameter name="OpenHiHat_hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="OpenHiHat_pan" valueType="float" value="3500" min="0" max="10000" default="3500" scale="100"/>
      <Parameter name="OpenHiHat_resonance" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
@@ -209,11 +209,14 @@
      <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="fader" valueType="float" value="7500" min="0" max="10000" default="7500" scale="100"/>
      <Parameter name="faderPosition" valueType="int" value="0"/>
-     <Parameter name="gain" valueType="float" value="0" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gain" valueType="float" value="-497" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gainStagingMode" valueType="int" value="0"/>
+     <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
      <Parameter name="hpfSlope" valueType="int" value="0"/>
      <Parameter name="lpfSlope" valueType="int" value="0"/>
      <Parameter name="pan" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="sendTap" valueType="int" value="0"/>
+     <Parameter name="stereoWidth" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
     </Parameters>
     <Voices>
      <Voice index="0">
@@ -336,24 +339,27 @@
     <InsertEffects enabled="true"/>
     <Parameters>
      <Parameter name="accent" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="decay" valueType="float" value="2980" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="decay" valueType="float" value="2400" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="distDrive" valueType="float" value="2030" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="distLevel" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="distTone" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="envMod" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="fader" valueType="float" value="5380" min="0" max="10000" default="7500" scale="100"/>
+     <Parameter name="fader" valueType="float" value="4740" min="0" max="10000" default="7500" scale="100"/>
      <Parameter name="faderPosition" valueType="int" value="0"/>
      <Parameter name="gain" valueType="float" value="-1416" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gainStagingMode" valueType="int" value="0"/>
+     <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
      <Parameter name="hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="lpfCutoff" valueType="float" value="3070" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="lpfResonance" valueType="float" value="1640" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="lpfResonance" valueType="float" value="2060" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="pan" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="pitch" valueType="float" value="0" min="-1200" max="1200" default="0" scale="1"/>
      <Parameter name="pitchBendRange" valueType="int" value="2"/>
      <Parameter name="sendTap" valueType="int" value="0"/>
      <Parameter name="slide" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="subLevel" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="stereoWidth" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="subLevel" valueType="float" value="2000" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="subOctave" valueType="int" value="1"/>
      <Parameter name="waveform" valueType="int" value="1"/>
     </Parameters>
@@ -426,15 +432,18 @@
      <Parameter name="fader" valueType="float" value="7500" min="0" max="10000" default="7500" scale="100"/>
      <Parameter name="faderPosition" valueType="int" value="0"/>
      <Parameter name="gain" valueType="float" value="-972" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gainStagingMode" valueType="int" value="0"/>
+     <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
      <Parameter name="hardness" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="inharmonicity" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="lpfCutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="pan" valueType="float" value="7030" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="pan" valueType="float" value="5970" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="panSpread" valueType="float" value="2000" min="0" max="10000" default="2000" scale="100"/>
      <Parameter name="release" valueType="float" value="1500" min="0" max="10000" default="1500" scale="100"/>
      <Parameter name="richness" valueType="float" value="7000" min="0" max="10000" default="7000" scale="100"/>
      <Parameter name="sendTap" valueType="int" value="0"/>
+     <Parameter name="stereoWidth" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="stretch" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="stringDetune" valueType="float" value="3500" min="0" max="10000" default="3500" scale="100"/>
     </Parameters>
@@ -464,10 +473,12 @@
      <Parameter name="delayTime" valueType="float" value="5000" min="0" max="10000" default="500" scale="1"/>
      <Parameter name="delayType" valueType="int" value="0"/>
      <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="fader" valueType="float" value="7500" min="0" max="10000" default="7500" scale="100"/>
+     <Parameter name="fader" valueType="float" value="2990" min="0" max="10000" default="7500" scale="100"/>
      <Parameter name="faderPosition" valueType="int" value="0"/>
      <Parameter name="filterDrive" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="gain" valueType="float" value="0" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gain" valueType="float" value="663" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gainStagingMode" valueType="int" value="0"/>
+     <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
      <Parameter name="hpfCutoff" valueType="float" value="2570" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="hpfSlope" valueType="int" value="1"/>
      <Parameter name="keyTrack" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
@@ -521,6 +532,7 @@
      <Parameter name="pitchBendRange" valueType="int" value="2"/>
      <Parameter name="portamento" valueType="float" value="2280" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="sendTap" valueType="int" value="0"/>
+     <Parameter name="stereoWidth" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="vco1HpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="vco1HpfSlope" valueType="int" value="0"/>
      <Parameter name="vco1LpfCutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
@@ -691,8 +703,8 @@
       <Parameter name="boost" valueType="bool" value="true"/>
       <Parameter name="ceiling" valueType="float" value="-120" min="-300" max="0" default="-30" scale="100"/>
       <Parameter name="lookahead" valueType="float" value="5" min="0" max="10" default="5" scale="1"/>
-      <Parameter name="release" valueType="float" value="495" min="1" max="1000" default="667" scale="1"/>
-      <Parameter name="threshold" valueType="float" value="-857" min="-2400" max="0" default="0" scale="100"/>
+      <Parameter name="release" valueType="float" value="393" min="1" max="1000" default="667" scale="1"/>
+      <Parameter name="threshold" valueType="float" value="-1450" min="-2400" max="0" default="0" scale="100"/>
      </Effect>
      <Effect slot="6" typeId="lufsmeter" type="lufsmeter" id="b8784e4e-4018-42e5-87d7-6e3e8a0dd641" enabled="true"/>
      <Effect slot="7" typeId="dbtpmeter" type="dbtpmeter" id="e601fa56-d0b2-4bd4-ab0a-415f81552e34" enabled="true"/>
@@ -752,6 +764,7 @@
       <Parameter name="solo" valueType="bool" value="false"/>
       <Parameter name="width" valueType="float" value="100" min="0" max="200" default="100" scale="1"/>
      </Effect>
+     <Send deviceSlot="0" subIndex="2" effectSlot="3" level="200"/>
      <Send deviceSlot="2" effectSlot="4" level="940"/>
      <Send deviceSlot="3" effectSlot="1" level="2040"/>
      <Send deviceSlot="3" effectSlot="2" level="5000"/>
@@ -776,11 +789,10 @@
     <Target enabled="false" controller="7" targetValue="113" releaseValue="127"/>
    </SideChainSettings>
   </SideChain>
-  <AudioRecorder latestRecordingFilePath="/home/juzzlin/ArcticMusicProject/2026/DeadOfWinter_EP/Biisit/FreezingWinds/FreezingWinds.nahd_Kick__Drums__RD-9_Drums__RD-8_Bass_Sub-bass_Chorus_Lead_Verse_Lead_Strings_Solina_SFX__Wind_20261119_135930.wav" latestRecordingStartTick="0" latestRecordingEndTick="1104"/>
   <Patterns>
    <Pattern index="0" name="Example 1.1" lineCount="128" trackCount="6">
     <Tracks>
-     <Track index="0" name="Drums" lineCount="128" columnCount="4">
+     <Track index="0" name="Drums" lineCount="128" columnCount="5">
       <Instrument portName="Noteahead Internal Device 1" channel="0" group="0">
        <InstrumentSettings bankEnabled="false" transpose="0" drumTrack="true" sendMidiClock="false" sendTransport="false" delay="0" velocityJitter="0" velocityKeyTrack="0" velocityKeyTrackOffset="0"/>
       </Instrument>
@@ -844,6 +856,9 @@
         <Lines/>
        </Column>
        <Column index="3" name="Hats" lineCount="128">
+        <Lines/>
+       </Column>
+       <Column index="4" name="Crash" lineCount="128">
         <Lines/>
        </Column>
       </Columns>
@@ -969,13 +984,26 @@
        </Column>
       </Columns>
      </Track>
-     <Track index="4" name="Track 5" lineCount="128" columnCount="1"/>
+     <Track index="4" name="Track 5" lineCount="128" columnCount="1">
+      <Instrument portName="Noteahead Internal Device 5" channel="0" group="0">
+       <InstrumentSettings bankEnabled="false" transpose="0" drumTrack="false" delay="0" velocityJitter="0" velocityKeyTrack="0" velocityKeyTrackOffset="0"/>
+      </Instrument>
+      <Columns>
+       <Column index="0" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="57" velocity="100"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
      <Track index="5" name="Track 6" lineCount="128" columnCount="1"/>
     </Tracks>
    </Pattern>
    <Pattern index="1" name="Example 1.2" lineCount="128" trackCount="6">
     <Tracks>
-     <Track index="0" name="Track 1" lineCount="128" columnCount="4">
+     <Track index="0" name="Track 1" lineCount="128" columnCount="5">
       <Columns>
        <Column index="0" name="" lineCount="128">
         <Lines>
@@ -1230,7 +1258,7 @@
    </Pattern>
    <Pattern index="2" name="Filter sweeps" lineCount="128" trackCount="6">
     <Tracks>
-     <Track index="0" name="Track 1" lineCount="128" columnCount="4">
+     <Track index="0" name="Track 1" lineCount="128" columnCount="5">
       <Columns>
        <Column index="0" name="" lineCount="128">
         <Lines>
@@ -1364,6 +1392,13 @@
          </Line>
         </Lines>
        </Column>
+       <Column index="4" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="49" velocity="100"/>
+         </Line>
+        </Lines>
+       </Column>
       </Columns>
      </Track>
      <Track index="1" name="Track 2" lineCount="128" columnCount="1">
@@ -1454,13 +1489,23 @@
        </Column>
       </Columns>
      </Track>
-     <Track index="4" name="Track 5" lineCount="128" columnCount="1"/>
+     <Track index="4" name="Track 5" lineCount="128" columnCount="1">
+      <Columns>
+       <Column index="0" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="44" velocity="100"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
      <Track index="5" name="Track 6" lineCount="128" columnCount="1"/>
     </Tracks>
    </Pattern>
    <Pattern index="3" name="End" lineCount="32" trackCount="6">
     <Tracks>
-     <Track index="0" name="Track 1" lineCount="32" columnCount="4"/>
+     <Track index="0" name="Track 1" lineCount="32" columnCount="5"/>
      <Track index="1" name="Track 2" lineCount="32" columnCount="1"/>
      <Track index="2" name="Track 3" lineCount="32" columnCount="3"/>
      <Track index="3" name="Track 4" lineCount="32" columnCount="1"/>
@@ -1470,7 +1515,7 @@
    </Pattern>
    <Pattern index="4" name="Example 1.4" lineCount="128" trackCount="6">
     <Tracks>
-     <Track index="0" name="Track 1" lineCount="128" columnCount="4">
+     <Track index="0" name="Track 1" lineCount="128" columnCount="5">
       <Columns>
        <Column index="0" name="" lineCount="128">
         <Lines>
@@ -1524,6 +1569,19 @@
          </Line>
          <Line index="126">
           <NoteData type="noteOn" note="36" velocity="50"/>
+         </Line>
+        </Lines>
+       </Column>
+       <Column index="1" name="" lineCount="128">
+        <Lines>
+         <Line index="116">
+          <NoteData type="noteOn" note="38" velocity="50"/>
+         </Line>
+         <Line index="120">
+          <NoteData type="noteOn" note="38" velocity="70"/>
+         </Line>
+         <Line index="124">
+          <NoteData type="noteOn" note="38" velocity="100"/>
          </Line>
         </Lines>
        </Column>
