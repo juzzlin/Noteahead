@@ -1,0 +1,20 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        kick_edm_layer.cpp
+        kick_edm_layer.hpp
+        kick_synth_edm_device.cpp
+        kick_synth_edm_device.hpp
+        kick_synth_edm_presets.cpp
+        kick_synth_edm_presets.hpp
+        kick_synth_edm_registration.cpp
+    VIEW_SOURCES
+        kick_synth_edm_dialog_model.cpp
+        kick_synth_edm_dialog_model.hpp
+        kick_synth_edm_view_registration.cpp
+    QML_FILES
+        KickSynthEdmDialog.qml
+        KickSynthEdmDialog_Global.qml
+        KickSynthEdmDialog_Layer.qml
+        KickSynthEdmDialog_Lfo.qml
+        KickSynthEdmDialog_Presets.qml
+)

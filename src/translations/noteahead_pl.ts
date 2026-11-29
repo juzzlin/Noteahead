@@ -6673,6 +6673,316 @@
     </message>
 </context>
 <context>
+    <name>KickSynthEdm</name>
+    <message>
+        <source>Tune</source>
+        <translation>Strojenie</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Kształt</translation>
+    </message>
+    <message>
+        <source>From a sine to almost a square: more overtones in the body, and a harder, louder kick.</source>
+        <translation>Od sinusa prawie do prostokąta: więcej alikwotów w korpusie i twardsza, głośniejsza stopa.</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation>Faza</translation>
+    </message>
+    <message>
+        <source>Where the body&apos;s wave starts. At 90° it starts at its peak, and that step is a click of its own.</source>
+        <translation>Gdzie zaczyna się fala korpusu. Przy 90° zaczyna się na szczycie, a ten skok to osobny klik.</translation>
+    </message>
+    <message>
+        <source>Pitch Depth</source>
+        <translation>Głębokość pitch</translation>
+    </message>
+    <message>
+        <source>How far above Tune the body starts, in semitones.</source>
+        <translation>Jak wysoko ponad strojeniem zaczyna korpus, w półtonach.</translation>
+    </message>
+    <message>
+        <source>Pitch Time</source>
+        <translation>Czas pitch</translation>
+    </message>
+    <message>
+        <source>How long the body takes to fall from Pitch Depth to Tune.</source>
+        <translation>Jak długo korpus opada od głębokości pitch do strojenia.</translation>
+    </message>
+    <message>
+        <source>Pitch Curve</source>
+        <translation>Krzywa pitch</translation>
+    </message>
+    <message>
+        <source>How the fall bends: low is a straight glide, high drops most of the way at once, which punches.</source>
+        <translation>Jak wygina się spadek: nisko to prosty poślizg, wysoko większość spada od razu, co daje uderzenie.</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Poziom</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Atak</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>Przytrzymanie</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Opadanie</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Krzywa</translation>
+    </message>
+    <message>
+        <source>The pitch of the knock: low knocks, high taps.</source>
+        <translation>Wysokość stuknięcia: nisko stuka, wysoko puka.</translation>
+    </message>
+    <message>
+        <source>Spread</source>
+        <translation>Rozpiętość</translation>
+    </message>
+    <message>
+        <source>A second mode up to two octaves above the first: from a pure knock to a wooden one.</source>
+        <translation>Drugi mod do dwóch oktaw nad pierwszym: od czystego stuknięcia do drewnianego.</translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation>Spadek</translation>
+    </message>
+    <message>
+        <source>How far above its pitch the knock starts, in semitones.</source>
+        <translation>Jak wysoko ponad swoją wysokością zaczyna stuknięcie, w półtonach.</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Szum</translation>
+    </message>
+    <message>
+        <source>From a tick to a noise burst.</source>
+        <translation>Od tyknięcia do impulsu szumu.</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Barwa</translation>
+    </message>
+    <message>
+        <source>The pitch of the tick, and the centre of the noise.</source>
+        <translation>Wysokość tyknięcia i środek szumu.</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Długość</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>Przesunięcie</translation>
+    </message>
+    <message>
+        <source>Delays this layer behind the hit, to line the layers up or to flam them.</source>
+        <translation>Opóźnia tę warstwę względem uderzenia, by wyrównać warstwy albo zrobić flam.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Anuluj</translation>
+    </message>
+    <message>
+        <source>Layer A</source>
+        <translation>Warstwa A</translation>
+    </message>
+    <message>
+        <source>Layer B</source>
+        <translation>Warstwa B</translation>
+    </message>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Globalne</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Wzmocnienie</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Suwak</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorama</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Drives both layers together, after each layer&apos;s own drive</source>
+        <translation>Przesterowuje obie warstwy razem, po własnym drive każdej warstwy</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Czułość velocity</translation>
+    </message>
+    <message>
+        <source>How much softer notes play softer. A soft hit also drives the drive less.</source>
+        <translation>O ile ciszej grają cichsze nuty. Ciche uderzenie słabiej też przesterowuje drive.</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>Odcięcie LPF</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>Odcięcie HPF</translation>
+    </message>
+    <message>
+        <source>Chromatic</source>
+        <translation>Chromatycznie</translation>
+    </message>
+    <message>
+        <source>Plays the body at the note&apos;s pitch, C-3 as set. The beater and the click stay as they are.</source>
+        <translation>Gra korpus na wysokości nuty, C-3 tak jak ustawiono. Bijak i klik pozostają bez zmian.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Layer</name>
+    <message>
+        <source>Body</source>
+        <translation>Korpus</translation>
+    </message>
+    <message>
+        <source>Amp</source>
+        <translation>Wzmacniacz</translation>
+    </message>
+    <message>
+        <source>Beater</source>
+        <translation>Bijak</translation>
+    </message>
+    <message>
+        <source>Click</source>
+        <translation>Klik</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Wyjście</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Wł.</translation>
+    </message>
+    <message>
+        <source>Plays this layer. A layer that is off costs nothing.</source>
+        <translation>Odtwarza tę warstwę. Wyłączona warstwa nic nie kosztuje.</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Odwróć</translation>
+    </message>
+    <message>
+        <source>Turns this layer upside down: where two layers cancel each other in the low end, inverting one makes them add up instead.</source>
+        <translation>Odwraca tę warstwę: gdy dwie warstwy znoszą się w basie, odwrócenie jednej sprawia, że się sumują.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+    <message>
+        <source>Free Run</source>
+        <translation>Swobodny</translation>
+    </message>
+    <message>
+        <source>Runs on regardless of the hits. Off, every hit restarts the LFO, so it moves every hit the same way.</source>
+        <translation>Działa niezależnie od uderzeń. Wyłączone: każde uderzenie restartuje LFO, więc porusza każde uderzenie tak samo.</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Cel</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Kształt fali</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Tryb</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensywność</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Szybkość</translation>
+    </message>
+    <message>
+        <source>Rate Divider</source>
+        <translation>Dzielnik szybkości</translation>
+    </message>
+    <message>
+        <source>Divides the Rate by up to %1, in both modes.</source>
+        <translation>Dzieli szybkość przez maksymalnie %1, w obu trybach.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Preset:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Zapisz</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Zapisz bieżące ustawienia jako własny preset</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Usuń</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Usuń wybrany własny preset</translation>
+    </message>
+    <message>
+        <source>Two-layer electronic kick synthesizer</source>
+        <translation>Dwuwarstwowy syntezator elektronicznej stopy</translation>
+    </message>
+</context>
+<context>
     <name>Knob</name>
     <message>
         <source>Double-click to type an exact value</source>
@@ -10129,8 +10439,60 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Shape</source>
+        <translation>Kształt</translation>
+    </message>
+    <message>
         <source>Phase</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pitch Time</source>
+        <translation>Czas pitch</translation>
+    </message>
+    <message>
+        <source>Pitch Curve</source>
+        <translation>Krzywa pitch</translation>
+    </message>
+    <message>
+        <source>Body Level</source>
+        <translation>Poziom korpusu</translation>
+    </message>
+    <message>
+        <source>Beater Level</source>
+        <translation>Poziom bijaka</translation>
+    </message>
+    <message>
+        <source>Beater Tune</source>
+        <translation>Strojenie bijaka</translation>
+    </message>
+    <message>
+        <source>Beater Decay</source>
+        <translation>Opadanie bijaka</translation>
+    </message>
+    <message>
+        <source>Beater Spread</source>
+        <translation>Rozpiętość bijaka</translation>
+    </message>
+    <message>
+        <source>Beater Drop</source>
+        <translation>Spadek bijaka</translation>
+    </message>
+    <message>
+        <source>Click Level</source>
+        <translation>Poziom kliku</translation>
+    </message>
+    <message>
+        <source>Click Noise</source>
+        <translation>Szum kliku</translation>
+    </message>
+    <message>
+        <source>Click Tone</source>
+        <translation>Barwa kliku</translation>
+    </message>
+    <message>
+        <source>Click Length</source>
+        <translation>Długość kliku</translation>
     </message>
     <message>
         <source>Smoothing</source>
@@ -18703,6 +19065,97 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Could not open audio file for playback: %1</source>
         <translation>Nie udało się otworzyć pliku dźwiękowego do odtwarzania: %1</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::KickSynthEdmDialogModel</name>
+    <message>
+        <source>Normal</source>
+        <translation>Normalna</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>1-Shot</source>
+        <translation>One-shot</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>Strojenie</translation>
+    </message>
+    <message>
+        <source>A Tune</source>
+        <translation>Strojenie A</translation>
+    </message>
+    <message>
+        <source>B Tune</source>
+        <translation>Strojenie B</translation>
+    </message>
+    <message>
+        <source>A Pitch Depth</source>
+        <translation>Głębokość pitch A</translation>
+    </message>
+    <message>
+        <source>B Pitch Depth</source>
+        <translation>Głębokość pitch B</translation>
+    </message>
+    <message>
+        <source>A Shape</source>
+        <translation>Kształt A</translation>
+    </message>
+    <message>
+        <source>B Shape</source>
+        <translation>Kształt B</translation>
+    </message>
+    <message>
+        <source>A Decay</source>
+        <translation>Opadanie A</translation>
+    </message>
+    <message>
+        <source>B Decay</source>
+        <translation>Opadanie B</translation>
+    </message>
+    <message>
+        <source>A Beater Tune</source>
+        <translation>Strojenie bijaka A</translation>
+    </message>
+    <message>
+        <source>B Beater Tune</source>
+        <translation>Strojenie bijaka B</translation>
+    </message>
+    <message>
+        <source>A Level</source>
+        <translation>Poziom A</translation>
+    </message>
+    <message>
+        <source>B Level</source>
+        <translation>Poziom B</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>Odcięcie LPF</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>Miękki</translation>
+    </message>
+    <message>
+        <source>Hard</source>
+        <translation>Twardy</translation>
+    </message>
+    <message>
+        <source>Fold</source>
+        <translation>Zaginanie</translation>
+    </message>
+    <message>
+        <source>Tube</source>
+        <translation>Lampa</translation>
     </message>
 </context>
 <context>

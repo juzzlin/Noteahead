@@ -41,6 +41,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_ceiling { Constants::NahdXml::xmlKeyCeiling() }
   , m_ceilingMaterial { Constants::NahdXml::xmlKeyCeilingMaterial() }
   , m_channelMode { Constants::NahdXml::xmlKeyChannelMode() }
+  , m_chromaticMode { Constants::NahdXml::xmlKeyChromaticMode() }
   , m_clipperEnabled { Constants::NahdXml::xmlKeyClipperEnabled() }
   , m_color { Constants::NahdXml::xmlKeyColor() }
   , m_colorDrive { Constants::NahdXml::xmlKeyColorDrive() }
@@ -63,9 +64,11 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_drive { Constants::NahdXml::xmlKeyDrive() }
   , m_driveA { Constants::NahdXml::xmlKeyDriveA() }
   , m_driveDb { Constants::NahdXml::xmlKeyDriveDb() }
+  , m_driveMode { Constants::NahdXml::xmlKeyDriveMode() }
   , m_driveN { Constants::NahdXml::xmlKeyDriveN() }
   , m_dynamics { Constants::NahdXml::xmlKeyDynamics() }
   , m_earlyLate { Constants::NahdXml::xmlKeyEarlyLate() }
+  , m_enabled { Constants::NahdXml::xmlKeyEnabled() }
   , m_enhance { Constants::NahdXml::xmlKeyEnhance() }
   , m_envMod { Constants::NahdXml::xmlKeyEnvMod() }
   , m_eqEnabled { Constants::NahdXml::xmlKeyEqEnabled() }
@@ -100,9 +103,12 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_lfo2Mode { Constants::NahdXml::xmlKeyLfo2Mode() }
   , m_lfo2Rate { Constants::NahdXml::xmlKeyLfo2Rate() }
   , m_lfo2Waveform { Constants::NahdXml::xmlKeyLfo2Waveform() }
+  , m_lfoFreeRun { Constants::NahdXml::xmlKeyLfoFreeRun() }
   , m_lfoIntensity { Constants::NahdXml::xmlKeyLfoIntensity() }
   , m_lfoMode { Constants::NahdXml::xmlKeyLfoMode() }
   , m_lfoRate { Constants::NahdXml::xmlKeyLfoRate() }
+  , m_lfoRateDivider { Constants::NahdXml::xmlKeyLfoRateDivider() }
+  , m_lfoTarget { Constants::NahdXml::xmlKeyLfoTarget() }
   , m_lfoWaveform { Constants::NahdXml::xmlKeyLfoWaveform() }
   , m_limiterEnabled { Constants::NahdXml::xmlKeyLimiterEnabled() }
   , m_linearPhase { Constants::NahdXml::xmlKeyLinearPhase() }
@@ -128,6 +134,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_peak { Constants::NahdXml::xmlKeyPeak() }
   , m_peakReduction { Constants::NahdXml::xmlKeyPeakReduction() }
   , m_pinkNoiseLevel { Constants::NahdXml::xmlKeyPinkNoiseLevel() }
+  , m_polarity { Constants::NahdXml::xmlKeyPolarity() }
   , m_preDelay { Constants::NahdXml::xmlKeyPreDelay() }
   , m_program { Constants::NahdXml::xmlKeyProgram() }
   , m_q { Constants::NahdXml::xmlKeyQ() }
@@ -170,6 +177,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_tone { Constants::NahdXml::xmlKeyTone() }
   , m_trebleDecay { Constants::NahdXml::xmlKeyTrebleDecay() }
   , m_tune { Constants::NahdXml::xmlKeyTune() }
+  , m_velocitySensitivity { Constants::NahdXml::xmlKeyVelocitySensitivity() }
   , m_vintage { Constants::NahdXml::xmlKeyVintage() }
   , m_wallMaterial { Constants::NahdXml::xmlKeyWallMaterial() }
   , m_waveform { Constants::NahdXml::xmlKeyWaveform() }

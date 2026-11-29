@@ -269,6 +269,11 @@ QString kickSynthDeviceName()
     return "Noteahead KickSynth";
 }
 
+QString kickSynthEdmDeviceName()
+{
+    return "Noteahead KickSynthEDM";
+}
+
 QString kick909DeviceName()
 {
     return "Noteahead Kick909";
@@ -3420,6 +3425,76 @@ QString xmlKeyRing()
 QString xmlKeyRingDecay()
 {
     return "ringDecay";
+}
+
+QString xmlKeyBeaterLevel()
+{
+    return "beaterLevel";
+}
+
+QString xmlKeyBeaterTune()
+{
+    return "beaterTune";
+}
+
+QString xmlKeyBeaterDecay()
+{
+    return "beaterDecay";
+}
+
+QString xmlKeyBeaterSpread()
+{
+    return "beaterSpread";
+}
+
+QString xmlKeyBeaterDrop()
+{
+    return "beaterDrop";
+}
+
+QString xmlKeyBodyLevel()
+{
+    return "bodyLevel";
+}
+
+QString xmlKeyClickLevel()
+{
+    return "clickLevel";
+}
+
+QString xmlKeyClickNoise()
+{
+    return "clickNoise";
+}
+
+QString xmlKeyClickTone()
+{
+    return "clickTone";
+}
+
+QString xmlKeyClickLength()
+{
+    return "clickLength";
+}
+
+QString xmlKeyDriveMode()
+{
+    return "driveMode";
+}
+
+QString xmlKeyPitchCurve()
+{
+    return "pitchCurve";
+}
+
+QString xmlKeyPolarity()
+{
+    return "polarity";
+}
+
+QString xmlKeyLayerPrefix(size_t layer)
+{
+    return QString { "layer%1_" }.arg(QChar { static_cast<char16_t>(u'A' + layer) });
 }
 
 QString xmlKeyNeckPickup()

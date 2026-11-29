@@ -6671,6 +6671,316 @@
     </message>
 </context>
 <context>
+    <name>KickSynthEdm</name>
+    <message>
+        <source>Tune</source>
+        <translation>调音</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>形状</translation>
+    </message>
+    <message>
+        <source>From a sine to almost a square: more overtones in the body, and a harder, louder kick.</source>
+        <translation>从正弦波到接近方波：主体泛音更多，底鼓更硬、更响。</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation>相位</translation>
+    </message>
+    <message>
+        <source>Where the body&apos;s wave starts. At 90° it starts at its peak, and that step is a click of its own.</source>
+        <translation>主体波形的起始位置。90° 时从波峰开始，这一跳变本身就是一个敲击声。</translation>
+    </message>
+    <message>
+        <source>Pitch Depth</source>
+        <translation>音高深度</translation>
+    </message>
+    <message>
+        <source>How far above Tune the body starts, in semitones.</source>
+        <translation>主体起始音高比调音高出多少，单位为半音。</translation>
+    </message>
+    <message>
+        <source>Pitch Time</source>
+        <translation>音高时间</translation>
+    </message>
+    <message>
+        <source>How long the body takes to fall from Pitch Depth to Tune.</source>
+        <translation>主体从音高深度下降到调音所需的时间。</translation>
+    </message>
+    <message>
+        <source>Pitch Curve</source>
+        <translation>音高曲线</translation>
+    </message>
+    <message>
+        <source>How the fall bends: low is a straight glide, high drops most of the way at once, which punches.</source>
+        <translation>下降的弯曲方式：低时为直线滑落，高时大部分立即下降，更有冲击力。</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>起音</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>保持</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>曲线</translation>
+    </message>
+    <message>
+        <source>The pitch of the knock: low knocks, high taps.</source>
+        <translation>敲击声的音高：低时为敲击，高时为轻叩。</translation>
+    </message>
+    <message>
+        <source>Spread</source>
+        <translation>扩散度</translation>
+    </message>
+    <message>
+        <source>A second mode up to two octaves above the first: from a pure knock to a wooden one.</source>
+        <translation>第二个模态最多比第一个高两个八度：从纯净的敲击声到木质的敲击声。</translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation>下滑</translation>
+    </message>
+    <message>
+        <source>How far above its pitch the knock starts, in semitones.</source>
+        <translation>敲击声起始音高比其自身音高高出多少，单位为半音。</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>噪声</translation>
+    </message>
+    <message>
+        <source>From a tick to a noise burst.</source>
+        <translation>从滴答声到噪声爆发。</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>音色</translation>
+    </message>
+    <message>
+        <source>The pitch of the tick, and the centre of the noise.</source>
+        <translation>滴答声的音高，以及噪声的中心频率。</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>长度</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>驱动</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>偏移</translation>
+    </message>
+    <message>
+        <source>Delays this layer behind the hit, to line the layers up or to flam them.</source>
+        <translation>让此层落后于敲击，用于对齐各层或制造装饰音效果。</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Layer A</source>
+        <translation>A 层</translation>
+    </message>
+    <message>
+        <source>Layer B</source>
+        <translation>B 层</translation>
+    </message>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>全局</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>驱动</translation>
+    </message>
+    <message>
+        <source>Drives both layers together, after each layer&apos;s own drive</source>
+        <translation>在各层自己的驱动之后，同时驱动两层</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>力度灵敏度</translation>
+    </message>
+    <message>
+        <source>How much softer notes play softer. A soft hit also drives the drive less.</source>
+        <translation>较轻的音符弹得有多轻。轻击对驱动的推动也更小。</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>低通截止频率</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>高通截止频率</translation>
+    </message>
+    <message>
+        <source>Chromatic</source>
+        <translation>半音模式</translation>
+    </message>
+    <message>
+        <source>Plays the body at the note&apos;s pitch, C-3 as set. The beater and the click stay as they are.</source>
+        <translation>以音符的音高演奏主体，C-3 为设定音高。鼓槌和敲击声保持不变。</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Layer</name>
+    <message>
+        <source>Body</source>
+        <translation>主体</translation>
+    </message>
+    <message>
+        <source>Amp</source>
+        <translation>放大器</translation>
+    </message>
+    <message>
+        <source>Beater</source>
+        <translation>鼓槌</translation>
+    </message>
+    <message>
+        <source>Click</source>
+        <translation>敲击声</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>输出</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>开</translation>
+    </message>
+    <message>
+        <source>Plays this layer. A layer that is off costs nothing.</source>
+        <translation>演奏此层。关闭的层不占用任何资源。</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>反相</translation>
+    </message>
+    <message>
+        <source>Turns this layer upside down: where two layers cancel each other in the low end, inverting one makes them add up instead.</source>
+        <translation>将此层反相：当两层在低频互相抵消时，反转其中一层可使它们叠加。</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+    <message>
+        <source>Free Run</source>
+        <translation>自由运行</translation>
+    </message>
+    <message>
+        <source>Runs on regardless of the hits. Off, every hit restarts the LFO, so it moves every hit the same way.</source>
+        <translation>不受敲击影响持续运行。关闭时每次敲击都会重启 LFO，因此每次敲击的变化都相同。</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>波形</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>模式</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>强度</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>速率</translation>
+    </message>
+    <message>
+        <source>Rate Divider</source>
+        <translation>速率分频</translation>
+    </message>
+    <message>
+        <source>Divides the Rate by up to %1, in both modes.</source>
+        <translation>将速率最多除以 %1，两种模式均适用。</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>预设：</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>将当前设置保存为自定义预设</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>删除所选的自定义预设</translation>
+    </message>
+    <message>
+        <source>Two-layer electronic kick synthesizer</source>
+        <translation>双层电子底鼓合成器</translation>
+    </message>
+</context>
+<context>
     <name>Knob</name>
     <message>
         <source>Double-click to type an exact value</source>
@@ -10127,8 +10437,60 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Shape</source>
+        <translation>形状</translation>
+    </message>
+    <message>
         <source>Phase</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pitch Time</source>
+        <translation>音高时间</translation>
+    </message>
+    <message>
+        <source>Pitch Curve</source>
+        <translation>音高曲线</translation>
+    </message>
+    <message>
+        <source>Body Level</source>
+        <translation>主体电平</translation>
+    </message>
+    <message>
+        <source>Beater Level</source>
+        <translation>鼓槌电平</translation>
+    </message>
+    <message>
+        <source>Beater Tune</source>
+        <translation>鼓槌调音</translation>
+    </message>
+    <message>
+        <source>Beater Decay</source>
+        <translation>鼓槌衰减</translation>
+    </message>
+    <message>
+        <source>Beater Spread</source>
+        <translation>鼓槌扩散度</translation>
+    </message>
+    <message>
+        <source>Beater Drop</source>
+        <translation>鼓槌下滑</translation>
+    </message>
+    <message>
+        <source>Click Level</source>
+        <translation>敲击声电平</translation>
+    </message>
+    <message>
+        <source>Click Noise</source>
+        <translation>敲击声噪声</translation>
+    </message>
+    <message>
+        <source>Click Tone</source>
+        <translation>敲击声音色</translation>
+    </message>
+    <message>
+        <source>Click Length</source>
+        <translation>敲击声长度</translation>
     </message>
     <message>
         <source>Smoothing</source>
@@ -18699,6 +19061,97 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Could not open audio file for playback: %1</source>
         <translation>无法打开音频文件进行播放：%1</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::KickSynthEdmDialogModel</name>
+    <message>
+        <source>Normal</source>
+        <translation>正常</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>1-Shot</source>
+        <translation>单次</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>调音</translation>
+    </message>
+    <message>
+        <source>A Tune</source>
+        <translation>A 调音</translation>
+    </message>
+    <message>
+        <source>B Tune</source>
+        <translation>B 调音</translation>
+    </message>
+    <message>
+        <source>A Pitch Depth</source>
+        <translation>A 音高深度</translation>
+    </message>
+    <message>
+        <source>B Pitch Depth</source>
+        <translation>B 音高深度</translation>
+    </message>
+    <message>
+        <source>A Shape</source>
+        <translation>A 形状</translation>
+    </message>
+    <message>
+        <source>B Shape</source>
+        <translation>B 形状</translation>
+    </message>
+    <message>
+        <source>A Decay</source>
+        <translation>A 衰减</translation>
+    </message>
+    <message>
+        <source>B Decay</source>
+        <translation>B 衰减</translation>
+    </message>
+    <message>
+        <source>A Beater Tune</source>
+        <translation>A 鼓槌调音</translation>
+    </message>
+    <message>
+        <source>B Beater Tune</source>
+        <translation>B 鼓槌调音</translation>
+    </message>
+    <message>
+        <source>A Level</source>
+        <translation>A 电平</translation>
+    </message>
+    <message>
+        <source>B Level</source>
+        <translation>B 电平</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>驱动</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>低通截止频率</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>软</translation>
+    </message>
+    <message>
+        <source>Hard</source>
+        <translation>硬</translation>
+    </message>
+    <message>
+        <source>Fold</source>
+        <translation>折叠</translation>
+    </message>
+    <message>
+        <source>Tube</source>
+        <translation>电子管</translation>
     </message>
 </context>
 <context>

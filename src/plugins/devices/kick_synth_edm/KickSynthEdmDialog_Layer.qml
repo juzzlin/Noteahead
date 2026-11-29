@@ -1,0 +1,163 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+import QtQuick 2.15
+import QtQuick.Layouts 1.15
+import QtQuick.Controls 2.15
+import QtQuick.Controls.Universal 2.15
+import Noteahead 1.0
+import "../Components"
+
+// One layer's tab: both layers have the same knobs, so this is used for each with its own index.
+// The knobs come from the controller, column by column, with their ranges and units.
+ColumnLayout {
+    id: root
+
+    property int layerIndex: 0
+
+    Universal.theme: Universal.Dark
+    Universal.accent: themeService.accentColor
+    spacing: 6
+
+    readonly property var sectionTitles: [qsTr("Body"), qsTr("Amp"), qsTr("Beater"), qsTr("Click"), qsTr("Output")]
+    // The sections by column: the amp envelope shapes the body, so it stands under it, and four
+    // columns fit beside the global ones at 1024 px where five do not
+    readonly property var columns: [[0, 1], [2], [3], [4]]
+
+    ScrollView {
+        id: scrollView
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        // Scrolls rather than asking for its content's height, which would push the tab bar and the
+        // keyboard out of a short dialog
+        Layout.preferredHeight: 0
+        clip: true
+        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+
+        RowLayout {
+            width: scrollView.availableWidth
+            spacing: 10
+
+            Repeater {
+                model: root.columns.length
+                delegate: RowLayout {
+                    id: column
+                    required property int index
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.alignment: Qt.AlignTop
+                    spacing: 10
+
+                    // Vertical separator, between the columns only
+                    Rectangle {
+                        visible: column.index > 0
+                        Layout.preferredWidth: 1
+                        Layout.fillHeight: true
+                        color: Theme.separator
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
+
+                        Repeater {
+                            model: root.columns[column.index]
+                            delegate: ColumnLayout {
+                                id: section
+                                required property int modelData
+                                Layout.fillWidth: true
+
+                                SectionHeading {
+                                    text: root.sectionTitles[section.modelData]
+                                    Layout.alignment: Qt.AlignLeft
+                                    Layout.topMargin: section.modelData === 1 ? 10 : 0
+                                }
+
+                                // The layer's switches, with the rest of what it does to its output
+                                // Wraps in a narrow column rather than cutting Invert off
+                                Flow {
+                                    visible: section.modelData === 4
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    CheckBox {
+                                        text: qsTr("On")
+                                        checked: {
+                                            kickSynthEdmController.knobRevision;
+                                            return kickSynthEdmController.isOn(root.layerIndex, NahdXml.enabled);
+                                        }
+                                        onToggled: kickSynthEdmController.setOn(root.layerIndex, NahdXml.enabled, checked)
+                                        ToolTip.visible: hovered
+                                        ToolTip.delay: Constants.toolTipDelay
+                                        ToolTip.text: qsTr("Plays this layer. A layer that is off costs nothing.")
+                                    }
+                                    CheckBox {
+                                        text: qsTr("Invert")
+                                        checked: {
+                                            kickSynthEdmController.knobRevision;
+                                            return kickSynthEdmController.isOn(root.layerIndex, NahdXml.polarity);
+                                        }
+                                        onToggled: kickSynthEdmController.setOn(root.layerIndex, NahdXml.polarity, checked)
+                                        ToolTip.visible: hovered
+                                        ToolTip.delay: Constants.toolTipDelay
+                                        ToolTip.text: qsTr("Turns this layer upside down: where two layers cancel each other in the low end, inverting one makes them add up instead.")
+                                    }
+                                }
+
+                                Repeater {
+                                    model: kickSynthEdmController.layerKnobs[section.modelData]
+                                    delegate: ColumnLayout {
+                                        id: knobItem
+                                        required property var modelData
+                                        readonly property bool isFilter: modelData.key === NahdXml.lpfCutoff || modelData.key === NahdXml.hpfCutoff
+                                        readonly property int knobValue: {
+                                            kickSynthEdmController.knobRevision;
+                                            return kickSynthEdmController.layerKnob(root.layerIndex, modelData.key);
+                                        }
+                                        Layout.fillWidth: true
+
+                                        Knob {
+                                            visible: !knobItem.isFilter
+                                            label: knobItem.modelData.label
+                                            mapping: knobItem.modelData.mapping
+                                            mapMin: knobItem.modelData.min
+                                            mapMax: knobItem.modelData.max
+                                            suffix: knobItem.modelData.unit
+                                            value: knobItem.knobValue
+                                            onMoved: v => kickSynthEdmController.setLayerKnob(root.layerIndex, knobItem.modelData.key, v)
+                                            Layout.fillWidth: true
+                                            ToolTip.visible: hovered && knobItem.modelData.toolTip !== ""
+                                            ToolTip.delay: Constants.toolTipDelay
+                                            ToolTip.text: knobItem.modelData.toolTip
+                                        }
+                                        FilterKnob {
+                                            visible: knobItem.isFilter
+                                            label: knobItem.modelData.label
+                                            controller: kickSynthEdmController
+                                            isHpf: knobItem.modelData.key === NahdXml.hpfCutoff
+                                            value: knobItem.knobValue
+                                            onMoved: v => kickSynthEdmController.setLayerKnob(root.layerIndex, knobItem.modelData.key, v)
+                                            Layout.fillWidth: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

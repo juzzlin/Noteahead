@@ -47,6 +47,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString ceiling MEMBER m_ceiling CONSTANT)
     Q_PROPERTY(QString ceilingMaterial MEMBER m_ceilingMaterial CONSTANT)
     Q_PROPERTY(QString channelMode MEMBER m_channelMode CONSTANT)
+    Q_PROPERTY(QString chromaticMode MEMBER m_chromaticMode CONSTANT)
     Q_PROPERTY(QString clipperEnabled MEMBER m_clipperEnabled CONSTANT)
     Q_PROPERTY(QString color MEMBER m_color CONSTANT)
     Q_PROPERTY(QString colorDrive MEMBER m_colorDrive CONSTANT)
@@ -69,9 +70,11 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString drive MEMBER m_drive CONSTANT)
     Q_PROPERTY(QString driveA MEMBER m_driveA CONSTANT)
     Q_PROPERTY(QString driveDb MEMBER m_driveDb CONSTANT)
+    Q_PROPERTY(QString driveMode MEMBER m_driveMode CONSTANT)
     Q_PROPERTY(QString driveN MEMBER m_driveN CONSTANT)
     Q_PROPERTY(QString dynamics MEMBER m_dynamics CONSTANT)
     Q_PROPERTY(QString earlyLate MEMBER m_earlyLate CONSTANT)
+    Q_PROPERTY(QString enabled MEMBER m_enabled CONSTANT)
     Q_PROPERTY(QString enhance MEMBER m_enhance CONSTANT)
     Q_PROPERTY(QString envMod MEMBER m_envMod CONSTANT)
     Q_PROPERTY(QString eqEnabled MEMBER m_eqEnabled CONSTANT)
@@ -106,9 +109,12 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString lfo2Mode MEMBER m_lfo2Mode CONSTANT)
     Q_PROPERTY(QString lfo2Rate MEMBER m_lfo2Rate CONSTANT)
     Q_PROPERTY(QString lfo2Waveform MEMBER m_lfo2Waveform CONSTANT)
+    Q_PROPERTY(QString lfoFreeRun MEMBER m_lfoFreeRun CONSTANT)
     Q_PROPERTY(QString lfoIntensity MEMBER m_lfoIntensity CONSTANT)
     Q_PROPERTY(QString lfoMode MEMBER m_lfoMode CONSTANT)
     Q_PROPERTY(QString lfoRate MEMBER m_lfoRate CONSTANT)
+    Q_PROPERTY(QString lfoRateDivider MEMBER m_lfoRateDivider CONSTANT)
+    Q_PROPERTY(QString lfoTarget MEMBER m_lfoTarget CONSTANT)
     Q_PROPERTY(QString lfoWaveform MEMBER m_lfoWaveform CONSTANT)
     Q_PROPERTY(QString limiterEnabled MEMBER m_limiterEnabled CONSTANT)
     Q_PROPERTY(QString linearPhase MEMBER m_linearPhase CONSTANT)
@@ -134,6 +140,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString peak MEMBER m_peak CONSTANT)
     Q_PROPERTY(QString peakReduction MEMBER m_peakReduction CONSTANT)
     Q_PROPERTY(QString pinkNoiseLevel MEMBER m_pinkNoiseLevel CONSTANT)
+    Q_PROPERTY(QString polarity MEMBER m_polarity CONSTANT)
     Q_PROPERTY(QString preDelay MEMBER m_preDelay CONSTANT)
     Q_PROPERTY(QString program MEMBER m_program CONSTANT)
     Q_PROPERTY(QString q MEMBER m_q CONSTANT)
@@ -176,6 +183,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString tone MEMBER m_tone CONSTANT)
     Q_PROPERTY(QString trebleDecay MEMBER m_trebleDecay CONSTANT)
     Q_PROPERTY(QString tune MEMBER m_tune CONSTANT)
+    Q_PROPERTY(QString velocitySensitivity MEMBER m_velocitySensitivity CONSTANT)
     Q_PROPERTY(QString vintage MEMBER m_vintage CONSTANT)
     Q_PROPERTY(QString wallMaterial MEMBER m_wallMaterial CONSTANT)
     Q_PROPERTY(QString waveform MEMBER m_waveform CONSTANT)
@@ -231,6 +239,7 @@ private:
     QString m_ceiling;
     QString m_ceilingMaterial;
     QString m_channelMode;
+    QString m_chromaticMode;
     QString m_clipperEnabled;
     QString m_color;
     QString m_colorDrive;
@@ -253,9 +262,11 @@ private:
     QString m_drive;
     QString m_driveA;
     QString m_driveDb;
+    QString m_driveMode;
     QString m_driveN;
     QString m_dynamics;
     QString m_earlyLate;
+    QString m_enabled;
     QString m_enhance;
     QString m_envMod;
     QString m_eqEnabled;
@@ -290,9 +301,12 @@ private:
     QString m_lfo2Mode;
     QString m_lfo2Rate;
     QString m_lfo2Waveform;
+    QString m_lfoFreeRun;
     QString m_lfoIntensity;
     QString m_lfoMode;
     QString m_lfoRate;
+    QString m_lfoRateDivider;
+    QString m_lfoTarget;
     QString m_lfoWaveform;
     QString m_limiterEnabled;
     QString m_linearPhase;
@@ -318,6 +332,7 @@ private:
     QString m_peak;
     QString m_peakReduction;
     QString m_pinkNoiseLevel;
+    QString m_polarity;
     QString m_preDelay;
     QString m_program;
     QString m_q;
@@ -360,6 +375,7 @@ private:
     QString m_tone;
     QString m_trebleDecay;
     QString m_tune;
+    QString m_velocitySensitivity;
     QString m_vintage;
     QString m_wallMaterial;
     QString m_waveform;

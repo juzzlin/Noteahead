@@ -61,6 +61,7 @@
 #include "../../plugins/devices/kick_808/kick_808_device.hpp"
 #include "../../plugins/devices/kick_909/kick_909_device.hpp"
 #include "../../plugins/devices/kick_synth/kick_synth_device.hpp"
+#include "../../plugins/devices/kick_synth_edm/kick_synth_edm_device.hpp"
 #include "../../plugins/devices/lfo/lfo_device.hpp"
 #include "../../plugins/devices/noise_fx/noise_fx_device.hpp"
 #include "../../plugins/devices/piano_synth_acoustic/piano_synth_acoustic_device.hpp"
@@ -4451,6 +4452,57 @@ void XmlSerializationTest::test_toXmlFromXml_kick909Device_shouldLoadCorrectly()
         QVERIFY2(std::abs(restored->knob(knobs.at(i)) - (0.05f + 0.1f * static_cast<float>(i))) < 0.001f, knobs.at(i).toStdString().c_str());
     }
     QVERIFY(restored->chromatic());
+}
+
+void XmlSerializationTest::test_toXmlFromXml_kickSynthEdmDevice_shouldLoadCorrectly()
+{
+    namespace Xml = Constants::NahdXml;
+    DeviceFactory::init();
+
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    // A knob of each layer and of the device's own, the same key under both layer prefixes
+    const std::vector<QString> knobs {
+        QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyTune())),
+        QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyTune())),
+        QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyBeaterLevel())),
+        QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyClickTone())),
+        Xml::xmlKeyDrive(),
+        Xml::xmlKeyLfoIntensity(),
+    };
+    auto kick = std::make_shared<KickSynthEdmDevice>("KickSynthEdm");
+    for (size_t i = 0; i < knobs.size(); i++) {
+        kick->setKnob(knobs.at(i), 0.05f + 0.1f * static_cast<float>(i));
+    }
+    kick->setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyEnabled())), 1.0f);
+    kick->setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity())), 1.0f);
+    kick->setDiscrete(Xml::xmlKeyDriveMode(), static_cast<int>(KickSynthEdmDevice::DriveMode::Fold));
+    kick->setDiscrete(Xml::xmlKeyLfoTarget(), static_cast<int>(KickSynthEdmDevice::LfoTarget::DecayB));
+    deviceServiceOut.setDevice(1, kick);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+
+    const auto xml = editorServiceOut.toXml();
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<KickSynthEdmDevice>(deviceServiceIn.device(size_t { 1 }));
+    QVERIFY(restored);
+    QCOMPARE(restored->typeId(), KickSynthEdmDevice::typeIdString());
+    for (size_t i = 0; i < knobs.size(); i++) {
+        QVERIFY2(std::abs(restored->knob(knobs.at(i)) - (0.05f + 0.1f * static_cast<float>(i))) < 0.001f, knobs.at(i).toStdString().c_str());
+    }
+    QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyEnabled()))), 1.0f);
+    QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity()))), 1.0f);
+    QCOMPARE(restored->discrete(Xml::xmlKeyDriveMode()), static_cast<int>(KickSynthEdmDevice::DriveMode::Fold));
+    QCOMPARE(restored->discrete(Xml::xmlKeyLfoTarget()), static_cast<int>(KickSynthEdmDevice::LfoTarget::DecayB));
 }
 
 void XmlSerializationTest::test_toXmlFromXml_synthDDevice_shouldLoadCorrectly()

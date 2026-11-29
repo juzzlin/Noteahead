@@ -6672,6 +6672,316 @@
     </message>
 </context>
 <context>
+    <name>KickSynthEdm</name>
+    <message>
+        <source>Tune</source>
+        <translation>Stemming</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Vorm</translation>
+    </message>
+    <message>
+        <source>From a sine to almost a square: more overtones in the body, and a harder, louder kick.</source>
+        <translation>Van een sinus tot bijna een blokgolf: meer boventonen in de body en een hardere, luidere kick.</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation>Fase</translation>
+    </message>
+    <message>
+        <source>Where the body&apos;s wave starts. At 90° it starts at its peak, and that step is a click of its own.</source>
+        <translation>Waar de golf van de body begint. Bij 90° begint hij op zijn piek, en die sprong is een klik op zich.</translation>
+    </message>
+    <message>
+        <source>Pitch Depth</source>
+        <translation>Pitch-diepte</translation>
+    </message>
+    <message>
+        <source>How far above Tune the body starts, in semitones.</source>
+        <translation>Hoe ver boven de stemming de body begint, in halve tonen.</translation>
+    </message>
+    <message>
+        <source>Pitch Time</source>
+        <translation>Pitch-tijd</translation>
+    </message>
+    <message>
+        <source>How long the body takes to fall from Pitch Depth to Tune.</source>
+        <translation>Hoe lang de body erover doet om van de pitch-diepte naar de stemming te zakken.</translation>
+    </message>
+    <message>
+        <source>Pitch Curve</source>
+        <translation>Pitch-curve</translation>
+    </message>
+    <message>
+        <source>How the fall bends: low is a straight glide, high drops most of the way at once, which punches.</source>
+        <translation>Hoe de val buigt: laag is een rechte glijder, hoog valt het grootste deel meteen, wat punch geeft.</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Niveau</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>Hold</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Curve</translation>
+    </message>
+    <message>
+        <source>The pitch of the knock: low knocks, high taps.</source>
+        <translation>De toonhoogte van de klop: laag klopt, hoog tikt.</translation>
+    </message>
+    <message>
+        <source>Spread</source>
+        <translation>Spreiding</translation>
+    </message>
+    <message>
+        <source>A second mode up to two octaves above the first: from a pure knock to a wooden one.</source>
+        <translation>Een tweede modus tot twee octaven boven de eerste: van een zuivere klop tot een houten.</translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation>Val</translation>
+    </message>
+    <message>
+        <source>How far above its pitch the knock starts, in semitones.</source>
+        <translation>Hoe ver boven zijn toonhoogte de klop begint, in halve tonen.</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Ruis</translation>
+    </message>
+    <message>
+        <source>From a tick to a noise burst.</source>
+        <translation>Van een tik tot een ruisstoot.</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Toon</translation>
+    </message>
+    <message>
+        <source>The pitch of the tick, and the centre of the noise.</source>
+        <translation>De toonhoogte van de tik en het midden van de ruis.</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Lengte</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>Verschuiving</translation>
+    </message>
+    <message>
+        <source>Delays this layer behind the hit, to line the layers up or to flam them.</source>
+        <translation>Vertraagt deze laag ten opzichte van de slag, om de lagen uit te lijnen of te flammen.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuleren</translation>
+    </message>
+    <message>
+        <source>Layer A</source>
+        <translation>Laag A</translation>
+    </message>
+    <message>
+        <source>Layer B</source>
+        <translation>Laag B</translation>
+    </message>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Globaal</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panning</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Drives both layers together, after each layer&apos;s own drive</source>
+        <translation>Stuurt beide lagen samen over, na de eigen drive van elke laag</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Velocity-gevoeligheid</translation>
+    </message>
+    <message>
+        <source>How much softer notes play softer. A soft hit also drives the drive less.</source>
+        <translation>Hoeveel zachter zachte noten klinken. Een zachte slag stuurt ook de drive minder aan.</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF-cutoff</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF-cutoff</translation>
+    </message>
+    <message>
+        <source>Chromatic</source>
+        <translation>Chromatisch</translation>
+    </message>
+    <message>
+        <source>Plays the body at the note&apos;s pitch, C-3 as set. The beater and the click stay as they are.</source>
+        <translation>Speelt de body op de toonhoogte van de noot, C-3 zoals ingesteld. De klopper en de klik blijven zoals ze zijn.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Layer</name>
+    <message>
+        <source>Body</source>
+        <translation>Body</translation>
+    </message>
+    <message>
+        <source>Amp</source>
+        <translation>Amp</translation>
+    </message>
+    <message>
+        <source>Beater</source>
+        <translation>Klopper</translation>
+    </message>
+    <message>
+        <source>Click</source>
+        <translation>Klik</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Uitgang</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Aan</translation>
+    </message>
+    <message>
+        <source>Plays this layer. A layer that is off costs nothing.</source>
+        <translation>Speelt deze laag. Een laag die uit staat kost niets.</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Omkeren</translation>
+    </message>
+    <message>
+        <source>Turns this layer upside down: where two layers cancel each other in the low end, inverting one makes them add up instead.</source>
+        <translation>Draait deze laag om: waar twee lagen elkaar in het laag uitdoven, laat het omkeren van één ze optellen.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+    <message>
+        <source>Free Run</source>
+        <translation>Vrijlopend</translation>
+    </message>
+    <message>
+        <source>Runs on regardless of the hits. Off, every hit restarts the LFO, so it moves every hit the same way.</source>
+        <translation>Loopt door, los van de slagen. Uit start elke slag de LFO opnieuw, zodat hij elke slag op dezelfde manier beweegt.</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Doel</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Golfvorm</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modus</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensiteit</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Snelheid</translation>
+    </message>
+    <message>
+        <source>Rate Divider</source>
+        <translation>Snelheidsdeler</translation>
+    </message>
+    <message>
+        <source>Divides the Rate by up to %1, in both modes.</source>
+        <translation>Deelt de snelheid door maximaal %1, in beide modi.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Preset:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Opslaan</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>De huidige instellingen opslaan als eigen preset</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Het geselecteerde eigen preset verwijderen</translation>
+    </message>
+    <message>
+        <source>Two-layer electronic kick synthesizer</source>
+        <translation>Elektronische kicksynthesizer met twee lagen</translation>
+    </message>
+</context>
+<context>
     <name>Knob</name>
     <message>
         <source>Double-click to type an exact value</source>
@@ -10128,8 +10438,60 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Shape</source>
+        <translation>Vorm</translation>
+    </message>
+    <message>
         <source>Phase</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pitch Time</source>
+        <translation>Pitch-tijd</translation>
+    </message>
+    <message>
+        <source>Pitch Curve</source>
+        <translation>Pitch-curve</translation>
+    </message>
+    <message>
+        <source>Body Level</source>
+        <translation>Body-niveau</translation>
+    </message>
+    <message>
+        <source>Beater Level</source>
+        <translation>Klopperniveau</translation>
+    </message>
+    <message>
+        <source>Beater Tune</source>
+        <translation>Klopperstemming</translation>
+    </message>
+    <message>
+        <source>Beater Decay</source>
+        <translation>Klopper-decay</translation>
+    </message>
+    <message>
+        <source>Beater Spread</source>
+        <translation>Klopperspreiding</translation>
+    </message>
+    <message>
+        <source>Beater Drop</source>
+        <translation>Klopperval</translation>
+    </message>
+    <message>
+        <source>Click Level</source>
+        <translation>Klikniveau</translation>
+    </message>
+    <message>
+        <source>Click Noise</source>
+        <translation>Klikruis</translation>
+    </message>
+    <message>
+        <source>Click Tone</source>
+        <translation>Kliktoon</translation>
+    </message>
+    <message>
+        <source>Click Length</source>
+        <translation>Kliklengte</translation>
     </message>
     <message>
         <source>Smoothing</source>
@@ -18701,6 +19063,97 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>Could not open audio file for playback: %1</source>
         <translation>Kan het audiobestand niet openen voor weergave: %1</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::KickSynthEdmDialogModel</name>
+    <message>
+        <source>Normal</source>
+        <translation>Normaal</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>1-Shot</source>
+        <translation>One-shot</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>Stemming</translation>
+    </message>
+    <message>
+        <source>A Tune</source>
+        <translation>Stemming A</translation>
+    </message>
+    <message>
+        <source>B Tune</source>
+        <translation>Stemming B</translation>
+    </message>
+    <message>
+        <source>A Pitch Depth</source>
+        <translation>Pitch-diepte A</translation>
+    </message>
+    <message>
+        <source>B Pitch Depth</source>
+        <translation>Pitch-diepte B</translation>
+    </message>
+    <message>
+        <source>A Shape</source>
+        <translation>Vorm A</translation>
+    </message>
+    <message>
+        <source>B Shape</source>
+        <translation>Vorm B</translation>
+    </message>
+    <message>
+        <source>A Decay</source>
+        <translation>Decay A</translation>
+    </message>
+    <message>
+        <source>B Decay</source>
+        <translation>Decay B</translation>
+    </message>
+    <message>
+        <source>A Beater Tune</source>
+        <translation>Klopperstemming A</translation>
+    </message>
+    <message>
+        <source>B Beater Tune</source>
+        <translation>Klopperstemming B</translation>
+    </message>
+    <message>
+        <source>A Level</source>
+        <translation>Niveau A</translation>
+    </message>
+    <message>
+        <source>B Level</source>
+        <translation>Niveau B</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF-cutoff</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>Zacht</translation>
+    </message>
+    <message>
+        <source>Hard</source>
+        <translation>Hard</translation>
+    </message>
+    <message>
+        <source>Fold</source>
+        <translation>Vouwen</translation>
+    </message>
+    <message>
+        <source>Tube</source>
+        <translation>Buis</translation>
     </message>
 </context>
 <context>

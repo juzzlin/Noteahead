@@ -6672,6 +6672,316 @@
     </message>
 </context>
 <context>
+    <name>KickSynthEdm</name>
+    <message>
+        <source>Tune</source>
+        <translation>Viritys</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Muoto</translation>
+    </message>
+    <message>
+        <source>From a sine to almost a square: more overtones in the body, and a harder, louder kick.</source>
+        <translation>Siniaallosta lähes kanttiaaltoon: enemmän yläsäveliä runkoon ja kovempi, äänekkäämpi potku.</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation>Vaihe</translation>
+    </message>
+    <message>
+        <source>Where the body&apos;s wave starts. At 90° it starts at its peak, and that step is a click of its own.</source>
+        <translation>Mistä rungon aalto alkaa. 90°:ssa se alkaa huipustaan, ja se hyppäys on oma napsahduksensa.</translation>
+    </message>
+    <message>
+        <source>Pitch Depth</source>
+        <translation>Sävelkorkeuden syvyys</translation>
+    </message>
+    <message>
+        <source>How far above Tune the body starts, in semitones.</source>
+        <translation>Kuinka paljon viritystä korkeammalta runko alkaa, puolisävelaskelina.</translation>
+    </message>
+    <message>
+        <source>Pitch Time</source>
+        <translation>Sävelkorkeuden aika</translation>
+    </message>
+    <message>
+        <source>How long the body takes to fall from Pitch Depth to Tune.</source>
+        <translation>Kuinka kauan runko laskee sävelkorkeuden syvyydestä viritykseen.</translation>
+    </message>
+    <message>
+        <source>Pitch Curve</source>
+        <translation>Sävelkorkeuden käyrä</translation>
+    </message>
+    <message>
+        <source>How the fall bends: low is a straight glide, high drops most of the way at once, which punches.</source>
+        <translation>Miten lasku taipuu: matalalla suora liuku, korkealla suurin osa putoaa heti, mikä antaa iskua.</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Taso</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>Hold</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Käyrä</translation>
+    </message>
+    <message>
+        <source>The pitch of the knock: low knocks, high taps.</source>
+        <translation>Koputuksen sävelkorkeus: matala koputtaa, korkea napauttaa.</translation>
+    </message>
+    <message>
+        <source>Spread</source>
+        <translation>Levitys</translation>
+    </message>
+    <message>
+        <source>A second mode up to two octaves above the first: from a pure knock to a wooden one.</source>
+        <translation>Toinen moodi enintään kaksi oktaavia ensimmäisen yläpuolella: puhtaasta koputuksesta puiseen.</translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation>Pudotus</translation>
+    </message>
+    <message>
+        <source>How far above its pitch the knock starts, in semitones.</source>
+        <translation>Kuinka paljon omaa sävelkorkeuttaan korkeammalta koputus alkaa, puolisävelaskelina.</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Kohina</translation>
+    </message>
+    <message>
+        <source>From a tick to a noise burst.</source>
+        <translation>Tikahduksesta kohinapurskeeseen.</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Sävy</translation>
+    </message>
+    <message>
+        <source>The pitch of the tick, and the centre of the noise.</source>
+        <translation>Tikahduksen sävelkorkeus ja kohinan keskitaajuus.</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Pituus</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>Siirtymä</translation>
+    </message>
+    <message>
+        <source>Delays this layer behind the hit, to line the layers up or to flam them.</source>
+        <translation>Viivästää tätä kerrosta iskun jälkeen, kerrosten kohdistamiseen tai flamiin.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>Layer A</source>
+        <translation>Kerros A</translation>
+    </message>
+    <message>
+        <source>Layer B</source>
+        <translation>Kerros B</translation>
+    </message>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Yleiset</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Drives both layers together, after each layer&apos;s own drive</source>
+        <translation>Ajaa molemmat kerrokset yhdessä, kunkin kerroksen oman driven jälkeen</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Voimakkuusherkkyys</translation>
+    </message>
+    <message>
+        <source>How much softer notes play softer. A soft hit also drives the drive less.</source>
+        <translation>Kuinka paljon hiljaisemmin hiljaiset nuotit soivat. Hiljainen isku myös ajaa drivea vähemmän.</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF cutoff</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF cutoff</translation>
+    </message>
+    <message>
+        <source>Chromatic</source>
+        <translation>Kromaattinen</translation>
+    </message>
+    <message>
+        <source>Plays the body at the note&apos;s pitch, C-3 as set. The beater and the click stay as they are.</source>
+        <translation>Soittaa rungon nuotin sävelkorkeudella, C-3 asetetun mukaisena. Kapula ja napsahdus pysyvät ennallaan.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Layer</name>
+    <message>
+        <source>Body</source>
+        <translation>Runko</translation>
+    </message>
+    <message>
+        <source>Amp</source>
+        <translation>Vahvistin</translation>
+    </message>
+    <message>
+        <source>Beater</source>
+        <translation>Kapula</translation>
+    </message>
+    <message>
+        <source>Click</source>
+        <translation>Napsahdus</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Ulostulo</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Päällä</translation>
+    </message>
+    <message>
+        <source>Plays this layer. A layer that is off costs nothing.</source>
+        <translation>Soittaa tämän kerroksen. Pois päältä oleva kerros ei kuormita mitään.</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Käännä</translation>
+    </message>
+    <message>
+        <source>Turns this layer upside down: where two layers cancel each other in the low end, inverting one makes them add up instead.</source>
+        <translation>Kääntää tämän kerroksen ylösalaisin: kun kaksi kerrosta kumoaa toisensa bassoissa, toisen kääntäminen saa ne summautumaan.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+    <message>
+        <source>Free Run</source>
+        <translation>Vapaa</translation>
+    </message>
+    <message>
+        <source>Runs on regardless of the hits. Off, every hit restarts the LFO, so it moves every hit the same way.</source>
+        <translation>Käy iskuista riippumatta. Pois päältä jokainen isku käynnistää LFO:n alusta, joten se liikuttaa jokaista iskua samoin.</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Kohde</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Aaltomuoto</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Tila</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Voimakkuus</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Nopeus</translation>
+    </message>
+    <message>
+        <source>Rate Divider</source>
+        <translation>Nopeuden jakaja</translation>
+    </message>
+    <message>
+        <source>Divides the Rate by up to %1, in both modes.</source>
+        <translation>Jakaa nopeuden enintään luvulla %1, kummassakin tilassa.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthEdmDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Esiasetus:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Poista valittu oma esiasetus</translation>
+    </message>
+    <message>
+        <source>Two-layer electronic kick synthesizer</source>
+        <translation>Kaksikerroksinen elektroninen bassorumpusyntetisaattori</translation>
+    </message>
+</context>
+<context>
     <name>Knob</name>
     <message>
         <source>Double-click to type an exact value</source>
@@ -10128,8 +10438,60 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Shape</source>
+        <translation>Muoto</translation>
+    </message>
+    <message>
         <source>Phase</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pitch Time</source>
+        <translation>Sävelkorkeuden aika</translation>
+    </message>
+    <message>
+        <source>Pitch Curve</source>
+        <translation>Sävelkorkeuden käyrä</translation>
+    </message>
+    <message>
+        <source>Body Level</source>
+        <translation>Rungon taso</translation>
+    </message>
+    <message>
+        <source>Beater Level</source>
+        <translation>Kapulan taso</translation>
+    </message>
+    <message>
+        <source>Beater Tune</source>
+        <translation>Kapulan viritys</translation>
+    </message>
+    <message>
+        <source>Beater Decay</source>
+        <translation>Kapulan decay</translation>
+    </message>
+    <message>
+        <source>Beater Spread</source>
+        <translation>Kapulan levitys</translation>
+    </message>
+    <message>
+        <source>Beater Drop</source>
+        <translation>Kapulan pudotus</translation>
+    </message>
+    <message>
+        <source>Click Level</source>
+        <translation>Napsahduksen taso</translation>
+    </message>
+    <message>
+        <source>Click Noise</source>
+        <translation>Napsahduksen kohina</translation>
+    </message>
+    <message>
+        <source>Click Tone</source>
+        <translation>Napsahduksen sävy</translation>
+    </message>
+    <message>
+        <source>Click Length</source>
+        <translation>Napsahduksen pituus</translation>
     </message>
     <message>
         <source>Smoothing</source>
@@ -18701,6 +19063,97 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Could not open audio file for playback: %1</source>
         <translation>Äänitiedostoa ei voitu avata toistoa varten: %1</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::KickSynthEdmDialogModel</name>
+    <message>
+        <source>Normal</source>
+        <translation>Normaali</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>1-Shot</source>
+        <translation>1-Shot</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>Viritys</translation>
+    </message>
+    <message>
+        <source>A Tune</source>
+        <translation>A-viritys</translation>
+    </message>
+    <message>
+        <source>B Tune</source>
+        <translation>B-viritys</translation>
+    </message>
+    <message>
+        <source>A Pitch Depth</source>
+        <translation>A-sävelkorkeuden syvyys</translation>
+    </message>
+    <message>
+        <source>B Pitch Depth</source>
+        <translation>B-sävelkorkeuden syvyys</translation>
+    </message>
+    <message>
+        <source>A Shape</source>
+        <translation>A-muoto</translation>
+    </message>
+    <message>
+        <source>B Shape</source>
+        <translation>B-muoto</translation>
+    </message>
+    <message>
+        <source>A Decay</source>
+        <translation>A-decay</translation>
+    </message>
+    <message>
+        <source>B Decay</source>
+        <translation>B-decay</translation>
+    </message>
+    <message>
+        <source>A Beater Tune</source>
+        <translation>A-kapulan viritys</translation>
+    </message>
+    <message>
+        <source>B Beater Tune</source>
+        <translation>B-kapulan viritys</translation>
+    </message>
+    <message>
+        <source>A Level</source>
+        <translation>A-taso</translation>
+    </message>
+    <message>
+        <source>B Level</source>
+        <translation>B-taso</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF cutoff</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>Pehmeä</translation>
+    </message>
+    <message>
+        <source>Hard</source>
+        <translation>Kova</translation>
+    </message>
+    <message>
+        <source>Fold</source>
+        <translation>Taitto</translation>
+    </message>
+    <message>
+        <source>Tube</source>
+        <translation>Putki</translation>
     </message>
 </context>
 <context>

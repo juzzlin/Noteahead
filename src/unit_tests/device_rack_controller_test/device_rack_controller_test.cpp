@@ -479,6 +479,7 @@ void DeviceRackControllerTest::test_availableDevices_shouldReturnCorrectList()
         "Kick 808",
         "Kick 909",
         "Kick Synth",
+        "Kick Synth EDM",
         "LFO",
         "Noise FX",
         "Piano Synth",
