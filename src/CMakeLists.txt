@@ -96,6 +96,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Components/VirtualKeyboard.qml
     ${QML_BASE_DIR}/Components/WaveShapeHeading.qml
     ${QML_BASE_DIR}/Components/WaveformMarker.qml
+    ${QML_BASE_DIR}/Components/DrumHitPreviewPanel.qml
     ${QML_BASE_DIR}/Components/DrumHitWaveformView.qml
     ${QML_BASE_DIR}/Components/WaveformView.qml
     ${QML_BASE_DIR}/Constants.qml

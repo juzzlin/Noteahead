@@ -52,11 +52,34 @@ struct AudioContext;
 //!   32 bands       → 8192 down to 256
 //!   64 bands       → 16384 down to 512
 //!   96, 128 bands  → 32768 down to 1024
+//!   120, 240 bands → 32768 down to 1024 (1/12 and 1/24 octave)
 class RtaCore
 {
 public:
     //! Longest window the 96- and 128-band modes ask for.
     static constexpr int MaxTierFftSize = 32768;
+
+    //! The band-count modes, as configure() takes them and projects store them. Append only.
+    enum BandCountMode
+    {
+        Bands32,
+        Bands64,
+        Bands128,
+        Bands96,
+        //! 1/12 octave
+        Bands120,
+        //! 1/24 octave
+        Bands240
+    };
+
+    //! An analysis as a whole: the buffers it is built for and the modes it runs in.
+    struct Settings
+    {
+        int longestFftSize;
+        int bandCountMode;
+        int speedMode;
+        int fftRateMode;
+    };
 
     //! @p longestFftSize bounds the windows every buffer is allocated for, and with them the band
     //! counts that resolve properly: 16384 is enough for 64 bands at half the memory of the most.
@@ -168,7 +191,7 @@ private:
     double m_sampleRateCached = 44100.0;
     uint32_t m_lastSampleRate = 0;
 
-    int m_bandCountMode = 0; // 0=32, 1=64, 2=128, 3=96
+    int m_bandCountMode = 0; // 0=32, 1=64, 2=128, 3=96, 4=120, 5=240
     int m_speedMode = 1; // 0=Fast, 1=Normal, 2=Slow
     int m_fftRateMode = 1; // 0=Fast(32x overlap), 1=Normal(16x), 2=Slow(8x)
 };

@@ -65,6 +65,9 @@ KickSynthEdmDialogModel::KickSynthEdmDialogModel(std::shared_ptr<KickSynthEdmDev
           .elapsedSeconds = [this]() -> std::optional<double> {
               return m_device ? m_device->elapsedSeconds() : std::nullopt;
           },
+          .device = [this]() -> std::shared_ptr<Device> {
+              return m_device;
+          },
         },
         this
     };

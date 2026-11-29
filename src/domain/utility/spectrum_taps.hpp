@@ -16,6 +16,8 @@
 #ifndef SPECTRUM_TAPS_HPP
 #define SPECTRUM_TAPS_HPP
 
+#include "rta_core.hpp"
+
 #include <array>
 #include <atomic>
 #include <cstddef>
@@ -26,7 +28,6 @@
 
 namespace noteahead {
 
-class RtaCore;
 struct AudioContext;
 
 //! The spectrum an effect draws behind its curve: one RtaCore on its input, one on its output, run
@@ -37,9 +38,10 @@ struct AudioContext;
 //! atomic pointer, and once created a core stays until the effect goes, because freeing one under
 //! the audio thread is the alternative. Disabling a tap only stops it running.
 //!
-//! The analysis is the economy setting of the RTA's: 64 bands on windows of 16384 down to 512, at
-//! the slowest FFT rate. A curve behind an equalizer's response needs neither more points nor more
-//! updates than that, and it runs in the audio path of an effect that is there for something else.
+//! The analysis is by default the economy setting of the RTA's: 64 bands on windows of 16384 down to
+//! 512, at the slowest FFT rate. A curve behind an equalizer's response needs neither more points
+//! nor more updates than that, and it runs in the audio path of an effect that is there for
+//! something else. A device's output tap, which is looked at for itself, asks for a finer one.
 class SpectrumTaps
 {
 public:
@@ -49,9 +51,13 @@ public:
         Post
     };
 
+    //! The economy setting described above, which the equalizers' curves are drawn over.
+    static RtaCore::Settings economySettings();
+
     //! @p maxPreDelayFrames is the longest the input ever has to be held back to stay in time with
     //! an output the effect delays. Allocated with the Pre core, so only once it is first asked for.
-    explicit SpectrumTaps(size_t maxPreDelayFrames = 0);
+    //! @p settings is the analysis both taps run.
+    explicit SpectrumTaps(size_t maxPreDelayFrames = 0, RtaCore::Settings settings = economySettings());
     ~SpectrumTaps();
 
     SpectrumTaps(const SpectrumTaps &) = delete;
@@ -92,6 +98,7 @@ private:
     std::array<Channel, 2> m_channels;
 
     size_t m_maxPreDelayFrames { 0 };
+    RtaCore::Settings m_settings;
     //! Allocated on the UI thread before the Pre core is published, and never resized after.
     std::vector<double> m_preDelay;
     // Audio thread only:

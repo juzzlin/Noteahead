@@ -63,6 +63,8 @@ Kick808DialogModel::Kick808DialogModel(std::shared_ptr<Kick808Device> device, QO
           .elapsedSeconds = [this]() -> std::optional<double> {
               return m_device ? m_device->elapsedSeconds() : std::nullopt;
           },
+          // The waveform alone, until the spectrum is tried out on Kick Synth EDM
+          .device = {},
         },
         this
     };

@@ -29,6 +29,7 @@
 #include "../utility/level_meter.hpp"
 #include "../utility/load_meter.hpp"
 #include "../utility/loudness_meter.hpp"
+#include "../utility/spectrum_taps.hpp"
 #include "../utility/stereo_level_meter.hpp"
 
 #include <array>
@@ -427,6 +428,15 @@ public:
     LoudnessMeter & outputLoudnessMeter();
     const LoudnessMeter & outputLoudnessMeter() const;
 
+    //! Spectrum of this device's own output, at the same point as meter(): post-gain and
+    //! pre-insert, which is what a drum's preview draws as well. Only the Post tap is fed. Costs an
+    //! atomic load per block until something switches it on.
+    SpectrumTaps & outputSpectrum();
+
+    //! The analysis outputSpectrum() runs: 1/24 octave, at the RTA's Normal speed and FFT rate.
+    //! What a drum's hit spectrum is measured with too, so that the two read alike.
+    static RtaCore::Settings outputSpectrumSettings();
+
     //! Share of the audio buffer's real-time budget this device's processing takes. Gated by
     //! setActive() like the other taps.
     LoadMeter & loadMeter();
@@ -711,6 +721,7 @@ private:
     LevelMeter m_outputMeter;
     StereoLevelMeter m_outputStereoMeter;
     LoudnessMeter m_outputLoudnessMeter;
+    SpectrumTaps m_outputSpectrum { 0, outputSpectrumSettings() };
     LoadMeter m_loadMeter;
     ClipDetector m_clipDetector;
 

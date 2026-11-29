@@ -91,6 +91,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString fuzz MEMBER m_fuzz CONSTANT)
     Q_PROPERTY(QString gain MEMBER m_gain CONSTANT)
     Q_PROPERTY(QString gated MEMBER m_gated CONSTANT)
+    Q_PROPERTY(QString graphStyle MEMBER m_graphStyle CONSTANT)
     Q_PROPERTY(QString harmonics MEMBER m_harmonics CONSTANT)
     Q_PROPERTY(QString highAtten MEMBER m_highAtten CONSTANT)
     Q_PROPERTY(QString highAttenFreq MEMBER m_highAttenFreq CONSTANT)
@@ -285,6 +286,7 @@ private:
     QString m_fuzz;
     QString m_gain;
     QString m_gated;
+    QString m_graphStyle;
     QString m_harmonics;
     QString m_highAtten;
     QString m_highAttenFreq;

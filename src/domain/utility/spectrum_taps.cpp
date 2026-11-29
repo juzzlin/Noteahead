@@ -24,11 +24,6 @@ namespace noteahead {
 
 namespace {
 
-constexpr int LongestFftSize = 16384;
-constexpr int BandCountMode = 1; // 64 bands
-constexpr int SpeedMode = 1; // Normal
-constexpr int FftRateMode = 2; // Slow
-
 size_t index(SpectrumTaps::Tap tap)
 {
     return tap == SpectrumTaps::Tap::Pre ? 0 : 1;
@@ -36,8 +31,15 @@ size_t index(SpectrumTaps::Tap tap)
 
 } // namespace
 
-SpectrumTaps::SpectrumTaps(size_t maxPreDelayFrames)
+RtaCore::Settings SpectrumTaps::economySettings()
+{
+    // Normal speed, Slow FFT rate
+    return { .longestFftSize = 16384, .bandCountMode = RtaCore::Bands64, .speedMode = 1, .fftRateMode = 2 };
+}
+
+SpectrumTaps::SpectrumTaps(size_t maxPreDelayFrames, RtaCore::Settings settings)
   : m_maxPreDelayFrames { maxPreDelayFrames }
+  , m_settings { settings }
 {
 }
 
@@ -52,8 +54,8 @@ void SpectrumTaps::setEnabled(bool pre, bool post)
             if (tap == Tap::Pre) {
                 m_preDelay.assign(m_maxPreDelayFrames, 0.0);
             }
-            channel.owner = std::make_unique<RtaCore>(LongestFftSize);
-            channel.owner->configure(BandCountMode, SpeedMode, FftRateMode);
+            channel.owner = std::make_unique<RtaCore>(m_settings.longestFftSize);
+            channel.owner->configure(m_settings.bandCountMode, m_settings.speedMode, m_settings.fftRateMode);
             channel.core.store(channel.owner.get(), std::memory_order_release);
         }
         if (enable && !channel.enabled.load(std::memory_order_relaxed)) {

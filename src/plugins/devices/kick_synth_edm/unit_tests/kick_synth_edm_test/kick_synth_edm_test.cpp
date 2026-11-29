@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/cascaded_svf.hpp"
+#include "../../../../../domain/utility/spectrum_taps.hpp"
 #include "../../../../../view/controllers/drum_hit_waveform_model.hpp"
 #include "../../kick_edm_layer.hpp"
 #include "../../kick_synth_edm_device.hpp"
@@ -396,6 +397,42 @@ void KickSynthEdmTest::test_preview_envelope_shouldFollowTheSelectedLayer()
     model.setSelectedLayer(1);
     QVERIFY(spy.wait(2000));
     QVERIFY(std::abs(waveform->envelopeDecay() - 1.5) < 0.01);
+}
+
+void KickSynthEdmTest::test_preview_spectrum_mode_shouldStopTheWaveform()
+{
+    const auto device = std::make_shared<KickSynthEdmDevice>("Kick");
+    KickSynthEdmDialogModel model { device };
+    const auto waveform = qobject_cast<DrumHitWaveformModel *>(model.waveform());
+    QVERIFY(waveform->hasSpectrum());
+    waveform->setMode(static_cast<int>(DrumHitWaveformModel::Mode::Spectrum));
+    QSignalSpy waveformSpy { waveform, &DrumHitWaveformModel::waveformChanged };
+    waveform->setRequest(200, true);
+    // Nothing is rendered for a picture that is not shown
+    QVERIFY(!waveformSpy.wait(500));
+    // Back to the waveform, which is drawn at once with what the knobs did meanwhile
+    waveform->setMode(static_cast<int>(DrumHitWaveformModel::Mode::Waveform));
+    QCOMPARE(waveformSpy.count(), 1);
+}
+
+void KickSynthEdmTest::test_preview_spectrum_shouldTapOnlyWhileShown()
+{
+    const auto device = std::make_shared<KickSynthEdmDevice>("Kick");
+    {
+        KickSynthEdmDialogModel model { device };
+        const auto waveform = qobject_cast<DrumHitWaveformModel *>(model.waveform());
+        waveform->setRequest(200, true);
+        QVERIFY(!device->outputSpectrum().isEnabled());
+        waveform->setMode(static_cast<int>(DrumHitWaveformModel::Mode::Spectrum));
+        QVERIFY(device->outputSpectrum().isEnabled());
+        // Shut with the dialog
+        waveform->setRequest(200, false);
+        QVERIFY(!device->outputSpectrum().isEnabled());
+        waveform->setRequest(200, true);
+        QVERIFY(device->outputSpectrum().isEnabled());
+    }
+    // And with the model
+    QVERIFY(!device->outputSpectrum().isEnabled());
 }
 
 } // namespace noteahead

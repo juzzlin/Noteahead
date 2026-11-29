@@ -32,6 +32,14 @@ class RtaRenderer : public QQuickPaintedItem
     Q_PROPERTY(bool showPinkNoise READ showPinkNoise WRITE setShowPinkNoise NOTIFY showPinkNoiseChanged)
     Q_PROPERTY(float pinkNoiseLevel READ pinkNoiseLevel WRITE setPinkNoiseLevel NOTIFY pinkNoiseLevelChanged)
     Q_PROPERTY(QColor accentColor READ accentColor WRITE setAccentColor NOTIFY accentColorChanged)
+    //! The level at the top of the plot, in dB. The plot reaches dbRange below it.
+    Q_PROPERTY(int topDb READ topDb WRITE setTopDb NOTIFY topDbChanged)
+    //! The frequencies at the plot's edges, for a zoomed view. 20 Hz to 20 kHz by default.
+    Q_PROPERTY(double minFrequency READ minFrequency WRITE setMinFrequency NOTIFY frequencyRangeChanged)
+    Q_PROPERTY(double maxFrequency READ maxFrequency WRITE setMaxFrequency NOTIFY frequencyRangeChanged)
+    //! A line through the band centres with the area under it filled, as the equalizers draw their
+    //! spectrum, rather than bars.
+    Q_PROPERTY(bool graphStyle READ graphStyle WRITE setGraphStyle NOTIFY graphStyleChanged)
 
 public:
     explicit RtaRenderer(QQuickItem * parent = nullptr);
@@ -62,6 +70,22 @@ public:
     QColor accentColor() const;
     void setAccentColor(const QColor & color);
 
+    int topDb() const;
+    void setTopDb(int topDb);
+
+    double minFrequency() const;
+    void setMinFrequency(double hz);
+    double maxFrequency() const;
+    void setMaxFrequency(double hz);
+
+    bool graphStyle() const;
+    void setGraphStyle(bool graph);
+
+    //! The frequency under @p x, in item coordinates, for zooming around the cursor.
+    Q_INVOKABLE double frequencyAt(qreal x) const;
+    //! Whether @p x is on the dB scale left of the plot.
+    Q_INVOKABLE bool isOnDbScale(qreal x) const;
+
     void paint(QPainter * painter) override;
 
 signals:
@@ -69,10 +93,34 @@ signals:
     void showPinkNoiseChanged();
     void pinkNoiseLevelChanged();
     void accentColorChanged();
+    void topDbChanged();
+    void frequencyRangeChanged();
+    void graphStyleChanged();
 
 private:
-    static QColor barColor(float levelDb, float floorDb, const QColor & accent);
-    static double logFreqNorm(double freq);
+    static constexpr qreal LeftMargin { 42.0 };
+    static constexpr qreal RightMargin { 8.0 };
+    static constexpr qreal TopMargin { 6.0 };
+    static constexpr qreal BottomMargin { 22.0 };
+
+    //! The axis the band positions are given on, and the widest the view zooms out to
+    static constexpr double FullMinFrequency { 20.0 };
+    static constexpr double FullMaxFrequency { 20000.0 };
+
+    //! The span the graph averages each band over. Light: a 1/24-octave analysis keeps most of
+    //! its detail, while neighbouring bands stop jumping against each other.
+    static constexpr double GraphSmoothingOctaves { 1.0 / 12.0 };
+
+    //! How far below 0 dBFS the warning colour starts, as a share of the plot's range
+    static constexpr float WarningSpanShare { 0.1f };
+
+    static QColor barColor(float levelDb, float floorDb, float topDb, const QColor & accent);
+    //! Where @p freq falls across the plot, 0..1 at the current zoom.
+    double frequencyPosition(double freq) const;
+    //! Where a band position, 0..1 of the full 20 Hz to 20 kHz axis, falls at the current zoom.
+    double zoomedPosition(double fullPosition) const;
+    //! The levels with neighbours averaged in power over GraphSmoothingOctaves, for the graph.
+    std::vector<float> smoothedLevels() const;
 
     std::vector<float> m_bands;
     std::vector<std::pair<float, float>> m_bandPositions;
@@ -81,6 +129,10 @@ private:
     bool m_showPinkNoise = true;
     float m_pinkNoiseLevel = -18.0f;
     QColor m_accentColor { 0, 180, 255 };
+    int m_topDb { 0 };
+    double m_minFrequency { 20.0 };
+    double m_maxFrequency { 20000.0 };
+    bool m_graphStyle { false };
 };
 
 } // namespace noteahead

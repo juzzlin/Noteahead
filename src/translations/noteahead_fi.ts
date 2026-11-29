@@ -2694,6 +2694,25 @@
     </message>
 </context>
 <context>
+    <name>DrumHitPreviewPanel</name>
+    <message>
+        <source>Wheel zooms the frequencies and dragging moves them. On the dB scale, a click changes the range and the wheel moves the top. Double-click resets.</source>
+        <translation>Rulla zoomaa taajuuksia ja vetäminen siirtää niitä. dB-asteikolla napsautus vaihtaa alueen ja rulla siirtää yläreunaa. Kaksoisnapsautus palauttaa.</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>Aalto</translation>
+    </message>
+    <message>
+        <source>One hit&apos;s waveform, with the amp envelope drawn over it.</source>
+        <translation>Yhden iskun aaltomuoto, amp-verhokäyrä piirrettynä sen päälle.</translation>
+    </message>
+    <message>
+        <source>The live spectrum of the device&apos;s output while it plays.</source>
+        <translation>Laitteen ulostulon live-spektri soiton aikana.</translation>
+    </message>
+</context>
+<context>
     <name>DrumPad</name>
     <message>
         <source>FX</source>
@@ -12518,6 +12537,18 @@
     <message>
         <source>Bands</source>
         <translation>Kaistat</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Tyyli</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Palkit</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>Käyrä</translation>
     </message>
     <message>
         <source>dB Range</source>

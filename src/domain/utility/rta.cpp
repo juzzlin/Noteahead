@@ -24,12 +24,14 @@ namespace noteahead {
 
 Rta::Rta()
 {
-    addParameter(Parameter { Constants::NahdXml::xmlKeyBandCount().toStdString(), 0.0f, 0, 3, 0, 1, Parameter::Type::Discrete });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyBandCount().toStdString(), 0.0f, 0, RtaCore::Bands240, 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { Constants::NahdXml::xmlKeyDbRange().toStdString(), 2.0f, 0, 3, 2, 1, Parameter::Type::Discrete });
     addParameter(Parameter { Constants::NahdXml::xmlKeyShowPinkNoise().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { Constants::NahdXml::xmlKeyPinkNoiseLevel().toStdString(), -18.0f, -80, 0, -18, 1, Parameter::Type::Discrete });
     addParameter(Parameter { Constants::NahdXml::xmlKeySpeed().toStdString(), 1.0f, 0, 2, 1, 1, Parameter::Type::Discrete });
     addParameter(Parameter { Constants::NahdXml::xmlKeyFftRate().toStdString(), 1.0f, 0, 2, 1, 1, Parameter::Type::Discrete });
+    // Off by default, so a saved RTA keeps its bars
+    addParameter(Parameter { Constants::NahdXml::xmlKeyGraphStyle().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
 
     Rta::syncParameters();
 }

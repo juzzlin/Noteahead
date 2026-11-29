@@ -27,6 +27,8 @@ WaveformView {
     required property var model
     //! The dialog holding this, so nothing is rendered or polled while it is shut.
     property bool dialogVisible: false
+    //! Whether the waveform is what is shown, for the playhead's poll to stop while it is not.
+    property bool shown: true
 
     Layout.fillWidth: true
     Layout.preferredHeight: 150
@@ -56,7 +58,7 @@ WaveformView {
     // with the audio, which nothing in the device signals about
     Timer {
         interval: 20
-        running: root.dialogVisible
+        running: root.dialogVisible && root.shown
         repeat: true
         onTriggered: root.model.updatePlaybackStatus()
     }

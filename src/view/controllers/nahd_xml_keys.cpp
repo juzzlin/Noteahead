@@ -85,6 +85,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_fuzz { Constants::NahdXml::xmlKeyFuzz() }
   , m_gain { Constants::NahdXml::xmlKeyGain() }
   , m_gated { Constants::NahdXml::xmlKeyGated() }
+  , m_graphStyle { Constants::NahdXml::xmlKeyGraphStyle() }
   , m_harmonics { Constants::NahdXml::xmlKeyHarmonics() }
   , m_highAtten { Constants::NahdXml::xmlKeyHighAtten() }
   , m_highAttenFreq { Constants::NahdXml::xmlKeyHighAttenFreq() }

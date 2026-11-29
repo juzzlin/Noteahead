@@ -43,6 +43,8 @@ private slots:
     void test_presets_every_shouldFallSilent();
     void test_preview_render_shouldDrawTheHit();
     void test_preview_envelope_shouldFollowTheSelectedLayer();
+    void test_preview_spectrum_shouldTapOnlyWhileShown();
+    void test_preview_spectrum_mode_shouldStopTheWaveform();
 };
 
 } // namespace noteahead

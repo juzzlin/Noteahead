@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <numbers>
 
 namespace noteahead {
@@ -30,9 +31,14 @@ namespace {
 //!
 //! Appended to rather than reordered: the mode is what projects store, so 96 lands after 128 even
 //! though it belongs between 64 and 128 on the panel. The dialog puts it back in order.
-constexpr int BandCounts[] = { 32, 64, 128, 96 };
-constexpr int LongestFftSizes[] = { 8192, 16384, 32768, 32768 };
-constexpr int MaxBands = 128;
+//!
+//! 120 and 240 are 1/12 and 1/24 octave over the ten octaves shown. The longest window's bins are
+//! about 1.4 Hz apart, so below about 25 Hz (1/12) and 50 Hz (1/24) a band is narrower than a bin,
+//! and neighbours that would read the same bin are drawn as one.
+constexpr int BandCounts[] = { 32, 64, 128, 96, 120, 240 };
+constexpr int LongestFftSizes[] = { 8192, 16384, 32768, 32768, 32768, 32768 };
+constexpr int ModeCount = static_cast<int>(std::size(BandCounts));
+constexpr int MaxBands = 240;
 
 //! Overlap of every tier, by FFT Rate mode: how many analyses one window's worth of audio gets.
 constexpr int OverlapFactors[] = { 32, 16, 8 };
@@ -102,7 +108,7 @@ void RtaCore::buildTierWindow(Tier & tier)
 
 void RtaCore::buildBands()
 {
-    const int mode = std::clamp(m_bandCountMode, 0, 3);
+    const int mode = std::clamp(m_bandCountMode, 0, ModeCount - 1);
 
     // The longest window scales with band count, and each tier below it is half of the one above:
     // six resolutions, spanning a factor of 32 in both window length and response time.
@@ -290,7 +296,7 @@ void RtaCore::runTierAnalysis(Tier & tier)
 
 void RtaCore::configure(int bandCountMode, int speedMode, int fftRateMode)
 {
-    const int newBandCountMode = std::clamp(bandCountMode, 0, 3);
+    const int newBandCountMode = std::clamp(bandCountMode, 0, ModeCount - 1);
     const bool needRebuild = newBandCountMode != m_bandCountMode;
     m_bandCountMode = newBandCountMode;
     m_speedMode = std::clamp(speedMode, 0, 2);

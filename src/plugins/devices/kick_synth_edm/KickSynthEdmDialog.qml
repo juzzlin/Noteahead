@@ -74,8 +74,9 @@ AnimatedDialog {
             Layout.fillWidth: true
         }
 
-        // Both layers as heard, with the envelope of the layer whose tab is open drawn over them
-        DrumHitWaveformView {
+        // Both layers as heard, with the envelope of the layer whose tab is open drawn over them, or
+        // the spectrum of the hit or of the output
+        DrumHitPreviewPanel {
             model: kickSynthEdmController.waveform
             dialogVisible: root.visible
             // Shorter in a short dialog: the knobs below need the room more than the picture does

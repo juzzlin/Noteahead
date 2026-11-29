@@ -1082,6 +1082,7 @@ QString xmlKeySpeed();
 QString xmlKeyZoom();
 QString xmlKeyShowGuides();
 QString xmlKeyFftRate();
+QString xmlKeyGraphStyle();
 
 QString embeddedDataPathPrefix();
 QString embeddedDataFileSuffix();

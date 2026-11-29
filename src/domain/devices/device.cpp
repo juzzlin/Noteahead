@@ -1362,6 +1362,16 @@ LevelMeter & Device::meter()
     return m_meter;
 }
 
+SpectrumTaps & Device::outputSpectrum()
+{
+    return m_outputSpectrum;
+}
+
+RtaCore::Settings Device::outputSpectrumSettings()
+{
+    return { .longestFftSize = RtaCore::MaxTierFftSize, .bandCountMode = RtaCore::Bands240, .speedMode = 1, .fftRateMode = 1 };
+}
+
 const LevelMeter & Device::meter() const
 {
     return m_meter;

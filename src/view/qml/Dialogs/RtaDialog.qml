@@ -43,7 +43,7 @@ EffectDialog {
 
     // The band count is what a project stores, so 96 was appended to the modes rather than slotted
     // between 64 and 128. The panel shows them in the order a reader expects and maps back here.
-    property var bandCountModes: [0, 1, 3, 2]
+    property var bandCountModes: [0, 1, 3, 4, 2, 5]
 
     Timer {
         id: updateTimer
@@ -67,6 +67,7 @@ EffectDialog {
         renderer.dbRange = dbRangeValue();
         renderer.showPinkNoise = effectRackController.parameterValue(effectIndex, NahdXml.showPinkNoise) >= 0.5;
         renderer.pinkNoiseLevel = effectRackController.parameterValue(effectIndex, NahdXml.pinkNoiseLevel);
+        renderer.graphStyle = effectRackController.parameterValue(effectIndex, NahdXml.graphStyle) >= 0.5;
         effectRackController.rtaUpdateRenderer(effectIndex, renderer);
     }
 
@@ -92,7 +93,8 @@ EffectDialog {
             accentColor: Universal.accent
         }
 
-        RowLayout {
+        // Wraps rather than running past a 700 px dialog: the settings no longer fit on one line
+        Flow {
             Layout.fillWidth: true
             spacing: 16
 
@@ -102,13 +104,31 @@ EffectDialog {
                 Label { text: qsTr("Bands"); color: Theme.textSecondary; font.pixelSize: 11 }
                 ComboBox {
                     id: bandCountCombo
-                    model: ["32", "64", "96", "128"]
+                    // In the order of bandCountModes; the last two are 1/12 and 1/24 octave
+                    model: ["32", "64", "96", "120", "128", "240"]
                     currentIndex: root.bandCountModes.indexOf(Math.round(effectRackController.parameterValue(root.effectIndex, NahdXml.bandCount)))
                     onActivated: {
                         effectRackController.setParameterValue(root.effectIndex, NahdXml.bandCount, root.bandCountModes[currentIndex]);
                     }
                     Universal.theme: Universal.Dark
                     implicitWidth: 80
+                }
+            }
+
+            // Bars or graph
+            ColumnLayout {
+                spacing: 2
+                Label { text: qsTr("Style"); color: Theme.textSecondary; font.pixelSize: 11 }
+                ComboBox {
+                    id: styleCombo
+                    model: [qsTr("Bars"), qsTr("Graph")]
+                    currentIndex: effectRackController.parameterValue(root.effectIndex, NahdXml.graphStyle) >= 0.5 ? 1 : 0
+                    onActivated: {
+                        effectRackController.setParameterValue(root.effectIndex, NahdXml.graphStyle, currentIndex);
+                        renderer.graphStyle = currentIndex === 1;
+                    }
+                    Universal.theme: Universal.Dark
+                    implicitWidth: 90
                 }
             }
 
@@ -210,8 +230,6 @@ EffectDialog {
                     implicitWidth: 80
                 }
             }
-
-            Item { Layout.fillWidth: true }
         }
     }
 }

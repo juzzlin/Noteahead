@@ -2694,6 +2694,25 @@
     </message>
 </context>
 <context>
+    <name>DrumHitPreviewPanel</name>
+    <message>
+        <source>Wheel zooms the frequencies and dragging moves them. On the dB scale, a click changes the range and the wheel moves the top. Double-click resets.</source>
+        <translation>Das Mausrad zoomt die Frequenzen, Ziehen verschiebt sie. Auf der dB-Skala ändert ein Klick den Bereich und das Mausrad verschiebt die Obergrenze. Doppelklick setzt zurück.</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>Welle</translation>
+    </message>
+    <message>
+        <source>One hit&apos;s waveform, with the amp envelope drawn over it.</source>
+        <translation>Die Wellenform eines Schlags, mit der Amp-Hüllkurve darüber.</translation>
+    </message>
+    <message>
+        <source>The live spectrum of the device&apos;s output while it plays.</source>
+        <translation>Das Live-Spektrum des Geräteausgangs während des Spielens.</translation>
+    </message>
+</context>
+<context>
     <name>DrumPad</name>
     <message>
         <source>FX</source>
@@ -12518,6 +12537,18 @@
     <message>
         <source>Bands</source>
         <translation>Bänder</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Stil</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Balken</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>Graph</translation>
     </message>
     <message>
         <source>dB Range</source>

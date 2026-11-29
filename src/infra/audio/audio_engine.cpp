@@ -195,6 +195,8 @@ void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t worker
             device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
             device->outputStereoMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
             device->outputLoudnessMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+            // The same for the spectrum, whose bars would otherwise hang where the last hit left them
+            device->outputSpectrum().processPost({}, deviceContext.frameCount, deviceContext.sampleRate);
         }
         if (device->loadMeter().active()) {
             device->loadMeter().addBlock(std::chrono::nanoseconds::zero(), bufferSeconds);
@@ -230,6 +232,7 @@ void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t worker
     // Given the gain as well, so that the staging latches can refer the level to before it.
     if (!deviceContext.offline) {
         device->meter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate, device->linearGain());
+        device->outputSpectrum().processPost(audioContext);
     }
 
     // Where the fader sits relative to the insert rack is per-device. Pre-inserts is how devices

@@ -45,7 +45,9 @@ New features:
 
 * Device and Effects Gallery: a search field filters by name or category, and Enter picks the first match
 
-* Kick Synth EDM: a two-layer electronic kick with body, beater knock and click side by side, drive, an LFO and 20 presets, 808 and 909 ones among them
+* Kick Synth EDM: a two-layer electronic kick with body, beater knock and click side by side, drive, an LFO, 20 presets with 808 and 909 ones among them, and a live spectrum beside the waveform
+
+* RTA: a Graph style, as the equalizers draw their spectrum, and 1/12 and 1/24 octave resolutions
 
 Bug fixes:
 

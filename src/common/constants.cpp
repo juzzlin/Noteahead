@@ -3761,6 +3761,11 @@ QString xmlKeyFftRate()
     return "fftRate";
 }
 
+QString xmlKeyGraphStyle()
+{
+    return "graphStyle";
+}
+
 QString xmlKeyStringsBalance()
 {
     return "stringsBalance";

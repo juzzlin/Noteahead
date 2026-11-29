@@ -99,6 +99,7 @@ void updateRtaRenderer(const Rta & rta, RtaRenderer & renderer)
     renderer.setDbRange(rtaDbRanges.at(range));
     renderer.setShowPinkNoise(parameterValue(rta, Constants::NahdXml::xmlKeyShowPinkNoise()) >= 0.5f);
     renderer.setPinkNoiseLevel(parameterValue(rta, Constants::NahdXml::xmlKeyPinkNoiseLevel()));
+    renderer.setGraphStyle(parameterValue(rta, Constants::NahdXml::xmlKeyGraphStyle()) >= 0.5f);
     // Layout first: levels of a new band count drawn against the old positions would put every
     // bar in the wrong place
     if (const auto generation = rta.layoutGeneration(); generation != renderer.layoutGeneration()) {

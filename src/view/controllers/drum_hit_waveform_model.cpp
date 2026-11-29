@@ -15,6 +15,10 @@
 
 #include "drum_hit_waveform_model.hpp"
 
+#include "../../domain/devices/device.hpp"
+#include "../../domain/utility/rta_core.hpp"
+#include "../qml/Dialogs/rta_renderer.hpp"
+
 #include <algorithm>
 
 namespace noteahead {
@@ -26,6 +30,13 @@ DrumHitWaveformModel::DrumHitWaveformModel(Source source, QObject * parent)
     m_timer.setSingleShot(true);
     m_timer.setInterval(DebounceMs);
     connect(&m_timer, &QTimer::timeout, this, &DrumHitWaveformModel::render);
+}
+
+DrumHitWaveformModel::~DrumHitWaveformModel()
+{
+    if (const auto device = m_tappedDevice.lock()) {
+        device->outputSpectrum().setEnabled(false, false);
+    }
 }
 
 QVariantList DrumHitWaveformModel::waveformData() const
@@ -89,13 +100,72 @@ bool DrumHitWaveformModel::sounding() const
     return m_source.elapsedSeconds && m_source.elapsedSeconds().has_value();
 }
 
+int DrumHitWaveformModel::mode() const
+{
+    return static_cast<int>(m_mode);
+}
+
+void DrumHitWaveformModel::setMode(int mode)
+{
+    const auto newMode = hasSpectrum() ? static_cast<Mode>(std::clamp(mode, 0, static_cast<int>(Mode::Spectrum))) : Mode::Waveform;
+    if (newMode != m_mode) {
+        m_mode = newMode;
+        emit modeChanged();
+        updateLiveTap();
+        // What the knobs did while another mode was shown has not been drawn yet
+        render();
+    }
+}
+
+bool DrumHitWaveformModel::hasSpectrum() const
+{
+    return static_cast<bool>(m_source.device);
+}
+
 void DrumHitWaveformModel::setRequest(int peakCount, bool visible)
 {
     const bool changed = peakCount != m_peakCount || visible != m_visible;
     m_peakCount = peakCount;
     m_visible = visible;
+    updateLiveTap();
     if (changed) {
         schedule();
+    }
+}
+
+void DrumHitWaveformModel::updateSpectrumRenderer(QObject * rendererObject)
+{
+    const auto renderer = qobject_cast<RtaRenderer *>(rendererObject);
+    if (!renderer || m_mode != Mode::Spectrum) {
+        return;
+    }
+    // The dialog may have been handed another device since the last frame
+    updateLiveTap();
+    const auto device = m_tappedDevice.lock();
+    const auto core = device ? device->outputSpectrum().core(SpectrumTaps::Tap::Post) : nullptr;
+    if (!core) {
+        renderer->setBandLevels({});
+        return;
+    }
+    if (const auto generation = core->layoutGeneration(); renderer != m_layoutRenderer || generation != m_rendererGeneration) {
+        m_layoutRenderer = renderer;
+        m_rendererGeneration = generation;
+        renderer->setBandLayout(core->bandLogPositions(), generation);
+    }
+    renderer->setBandLevels(core->bandMagnitudesDb());
+}
+
+void DrumHitWaveformModel::updateLiveTap()
+{
+    const auto wanted = m_mode == Mode::Spectrum && m_visible && m_source.device ? m_source.device() : nullptr;
+    if (const auto tapped = m_tappedDevice.lock(); tapped != wanted) {
+        if (tapped) {
+            tapped->outputSpectrum().setEnabled(false, false);
+        }
+        if (wanted) {
+            wanted->outputSpectrum().setEnabled(false, true);
+        }
+        m_tappedDevice = wanted;
     }
 }
 
@@ -117,6 +187,10 @@ void DrumHitWaveformModel::render()
 {
     m_timer.stop();
     if (!m_visible || m_peakCount <= 0 || !m_source.render) {
+        return;
+    }
+    // Only what is shown is rendered: the waveform waits until it is picked again
+    if (m_mode == Mode::Spectrum) {
         return;
     }
     const auto preview = m_source.render(m_peakCount);
