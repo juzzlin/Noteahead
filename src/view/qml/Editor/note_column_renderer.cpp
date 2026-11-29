@@ -27,6 +27,17 @@
 
 namespace noteahead {
 
+namespace {
+
+//! The text's height, as a share of a row's
+constexpr double RowFontShare { 0.8 };
+//! Characters in a line's text: note, velocity, delay and pan, "C-3 100 00 ---"
+constexpr int LineTextCharacters { 14 };
+//! Kept clear either side of the text, so that it does not touch the next column
+constexpr qreal CellMarginPx { 2.0 };
+
+} // namespace
+
 NoteColumnRenderer::NoteColumnRenderer(QQuickItem * parent)
   : QQuickPaintedItem { parent }
 {
@@ -463,7 +474,24 @@ void NoteColumnRenderer::paint(QPainter * painter)
     const int startRow = this->startRow();
     const int endRow = this->endRow();
 
-    const int pixelSize = static_cast<int>(rowHeight * 0.8);
+    // As tall as the row allows, but no wider than the column: zoomed in, the rows grow and the
+    // columns do not, and a font sized by the row alone runs out of the cell
+    if (const int rowPixelSize = static_cast<int>(rowHeight * RowFontShare); rowPixelSize != m_fittedRowPixelSize || width() != m_fittedWidth) {
+        m_fittedRowPixelSize = rowPixelSize;
+        m_fittedWidth = width();
+        m_fittedPixelSize = rowPixelSize;
+        if (rowPixelSize > 0) {
+            QFont probe {};
+            probe.setFamily("monospace");
+            probe.setPixelSize(rowPixelSize);
+            const qreal textWidth = QFontMetricsF { probe }.horizontalAdvance("0") * LineTextCharacters;
+            const qreal available = width() - 2.0 * CellMarginPx;
+            if (textWidth > available && textWidth > 0.0) {
+                m_fittedPixelSize = std::max(1, static_cast<int>(std::floor(rowPixelSize * available / textWidth)));
+            }
+        }
+    }
+    const int pixelSize = m_fittedPixelSize;
     if (pixelSize != m_cachedFontPixelSize) {
         m_cachedFont = QFont {};
         m_cachedFont.setFamily("monospace");
@@ -478,7 +506,7 @@ void NoteColumnRenderer::paint(QPainter * painter)
     painter->setFont(m_cachedFont);
 
     const qreal charWidth = m_cachedCharWidth;
-    const qreal totalTextWidth = charWidth * 14;
+    const qreal totalTextWidth = charWidth * LineTextCharacters;
     const qreal textX = (width() - totalTextWidth) / 2.0;
     const qreal textYOffset = (rowHeight + m_cachedFontAscent - m_cachedFontDescent) / 2.0;
     const qreal focusYOffset = (rowHeight - m_cachedFontHeight) / 2.0;

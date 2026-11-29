@@ -15,9 +15,22 @@
 
 #include "line_number_renderer.hpp"
 
+#include <QFontMetricsF>
 #include <QPainter>
 
+#include <algorithm>
+#include <cmath>
+
 namespace noteahead {
+
+namespace {
+
+//! The text's height, as a share of a row's
+constexpr double RowFontShare { 0.8 };
+//! Kept clear either side of the number
+constexpr qreal CellMarginPx { 2.0 };
+
+} // namespace
 
 LineNumberRenderer::LineNumberRenderer(QQuickItem * parent)
   : QQuickPaintedItem { parent }
@@ -132,7 +145,15 @@ void LineNumberRenderer::paint(QPainter * painter)
 
     QFont font;
     font.setFamily("monospace");
-    font.setPixelSize(rowHeight * 0.8);
+    font.setPixelSize(std::max(1, static_cast<int>(rowHeight * RowFontShare)));
+    // No wider than the column, which does not grow with the rows when zoomed in. The widest
+    // number shown is the last line's, and never fewer than the two digits short patterns get.
+    const QString widest = QString::number(std::max(10, m_currentLineCount - 1));
+    const qreal textWidth = QFontMetricsF { font }.horizontalAdvance(widest);
+    const qreal available = width() - 2.0 * CellMarginPx;
+    if (textWidth > available && textWidth > 0.0) {
+        font.setPixelSize(std::max(1, static_cast<int>(std::floor(font.pixelSize() * available / textWidth))));
+    }
     painter->setFont(font);
 
     const QFontMetricsF fm { font };

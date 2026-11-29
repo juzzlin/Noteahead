@@ -182,6 +182,10 @@ private:
 
     QFont m_cachedFont;
     int m_cachedFontPixelSize { -1 };
+    //! The font size fitted to the row height and the column width, and what it was fitted to
+    int m_fittedPixelSize { 0 };
+    int m_fittedRowPixelSize { -1 };
+    qreal m_fittedWidth { -1.0 };
     qreal m_cachedCharWidth { 0.0 };
     qreal m_cachedFontAscent { 0.0 };
     qreal m_cachedFontDescent { 0.0 };

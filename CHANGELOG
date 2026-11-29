@@ -51,6 +51,8 @@ New features:
 
 Bug fixes:
 
+* Editor: zooming in no longer clips the cell texts and line numbers
+
 * Synth D: Tune and the OSC 2 and OSC 3 Frequency knobs set and show hundredths of a semitone, for a slow beat between the oscillators
 
 * Synth D: the first thirteen factory presets are read off the patch sheets again; several had the wrong modulation mix, LFO rate, contour times or waveform
