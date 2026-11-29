@@ -73,6 +73,8 @@ set(HEADER_FILES
     dsp/piano_soundboard.hpp
     dsp/poly_blep_oscillator.hpp
     dsp/saturating_svf.hpp
+    dsp/shimmer_reverb_core.hpp
+    dsp/space_modulator.hpp
     dsp/speech/formant_voice.hpp
     dsp/speech/formant_voice_v2.hpp
     dsp/speech/glottal_source.hpp
@@ -92,6 +94,7 @@ set(HEADER_FILES
     dsp/true_peak_limiter_core.hpp
     dsp/true_stereo_panner.hpp
     dsp/upsampler.hpp
+    dsp/vocal_formant_filter.hpp
     dsp/volume.hpp
     dsp/waveguide_string.hpp
     dsp/wavetable_oscillator.hpp
@@ -243,6 +246,8 @@ set(SOURCE_FILES
     dsp/piano_soundboard.cpp
     dsp/poly_blep_oscillator.cpp
     dsp/saturating_svf.cpp
+    dsp/shimmer_reverb_core.cpp
+    dsp/space_modulator.cpp
     dsp/speech/formant_voice.cpp
     dsp/speech/formant_voice_v2.cpp
     dsp/speech/glottal_source.cpp
@@ -262,6 +267,7 @@ set(SOURCE_FILES
     dsp/true_peak_limiter_core.cpp
     dsp/true_stereo_panner.cpp
     dsp/upsampler.cpp
+    dsp/vocal_formant_filter.cpp
     dsp/volume.cpp
     dsp/waveguide_string.cpp
     dsp/wavetable.cpp

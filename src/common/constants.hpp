@@ -151,6 +151,7 @@ QString drumSynth909DeviceName();
 QString lfoDeviceName();
 QString xyPadDeviceName();
 QString noiseFxDeviceName();
+QString spaceFxDeviceName();
 
 QString internalDevicePortPrefix();
 double defaultSampleRate();
@@ -1226,6 +1227,9 @@ QString xmlKeyMultibandEnabled();
 QString xmlKeyStereoEnabled();
 QString xmlKeyClipperEnabled();
 QString xmlKeyLimiterEnabled();
+QString xmlKeyEngine();
+QString xmlKeyStereoOffset();
+QString xmlKeyShimmer();
 
 } // namespace NahdXml
 } // namespace noteahead::Constants

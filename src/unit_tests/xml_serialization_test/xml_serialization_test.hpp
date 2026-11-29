@@ -141,6 +141,7 @@ private slots:
     void test_toXmlFromXml_pianoSynthV3Device_shouldLoadCorrectly();
     void test_toXmlFromXml_kick808Device_shouldLoadCorrectly();
     void test_toXmlFromXml_noiseFxDevice_shouldLoadCorrectly();
+    void test_toXmlFromXml_spaceFxDevice_shouldLoadCorrectly();
     void test_toXmlFromXml_kickSynthDevice_shouldLoadCorrectly();
     void test_toXmlFromXml_electricBassDevice_shouldLoadCorrectly();
     void test_toXmlFromXml_pianoSynthAcousticDevice_shouldLoadCorrectly();

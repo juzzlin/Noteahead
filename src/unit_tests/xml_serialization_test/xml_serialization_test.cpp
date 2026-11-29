@@ -68,6 +68,7 @@
 #include "../../plugins/devices/piano_synth_v3/piano_synth_v3_device.hpp"
 #include "../../plugins/devices/sampler/sampler_device.hpp"
 #include "../../plugins/devices/snare_synth/snare_synth_device.hpp"
+#include "../../plugins/devices/space_fx/space_fx_device.hpp"
 #include "../../plugins/devices/speech/speech_device.hpp"
 #include "../../plugins/devices/speech_v2/speech_v2_device.hpp"
 #include "../../plugins/devices/string_ensemble/string_ensemble_device.hpp"
@@ -4045,6 +4046,132 @@ void XmlSerializationTest::test_toXmlFromXml_noiseFxDevice_shouldLoadCorrectly()
     QVERIFY(std::abs(restored->gateParameterValue(Constants::NahdXml::xmlKeyDepth()) - 0.64f) < 0.001f);
     QVERIFY(std::abs(restored->gateParameterValue(Constants::NahdXml::xmlKeyWidth()) - 0.29f) < 0.001f);
     QVERIFY(std::abs(restored->gateParameterValue(Constants::NahdXml::xmlKeySmoothing()) - 0.13f) < 0.001f);
+}
+
+void XmlSerializationTest::test_toXmlFromXml_spaceFxDevice_shouldLoadCorrectly()
+{
+    DeviceFactory::init();
+
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    using Constants::NahdXml::xmlKeyEnd;
+    using Constants::NahdXml::xmlKeyLength;
+    using Constants::NahdXml::xmlKeyMode;
+    using Constants::NahdXml::xmlKeySync;
+    using Constants::NahdXml::xmlKeySyncLength;
+
+    auto space = std::make_shared<SpaceFxDevice>("SpaceFx");
+    space->setEngine(SpaceFxDevice::Engine::MetalCrash);
+    space->setWaveform(PolyBlepOscillator::Waveform::Triangle);
+    space->setPitch(0.64f);
+    space->setDetune(0.72f);
+    space->setModDepth(0.81f);
+    space->setAirBlend(0.45f);
+    space->setAirColour(0.83f);
+    space->setFilterType(SpaceFxDevice::FilterType::Formant);
+    space->setCutoff(0.58f);
+    space->setResonance(0.76f);
+    space->setStereoOffset(0.32f);
+    space->setDrive(0.41f);
+    space->setLpfCutoff(0.79f);
+    space->setHpfCutoff(0.18f);
+    space->setKeyTrack(false);
+    space->setPlayToEnd(false);
+    space->setAmpAttack(0.14f);
+    space->setAmpDecay(0.36f);
+    space->setAmpSustain(0.62f);
+    space->setAmpRelease(0.48f);
+    space->setVelocitySensitivity(0.85f);
+    space->setModFxMode(SpaceModulator::Mode::FreqShift);
+    space->setModFxRate(0.67f);
+    space->setModFxDepth(0.54f);
+    space->setModFxFeedback(0.28f);
+    space->setModFxMix(0.61f);
+    space->setDelayDivision(5);
+    space->setDelayFeedback(0.55f);
+    space->setDelayMix(0.37f);
+    space->setReverbSize(0.86f);
+    space->setReverbDecay(0.82f);
+    space->setReverbDamping(0.29f);
+    space->setReverbShimmer(0.74f);
+    space->setReverbMix(0.49f);
+    space->setSweepParameterValue(0, xmlKeyEnd(), 0.42f);
+    space->setSweepParameterValue(0, xmlKeySyncLength(), 8.0f);
+    space->setSweepParameterValue(1, xmlKeyMode(), static_cast<float>(SweepEnvelope::Mode::PingPong));
+    space->setSweepParameterValue(1, xmlKeySync(), 0.0f);
+    space->setSweepParameterValue(1, xmlKeyLength(), 0.31f);
+    space->setSweepTarget(1, 1, SpaceFxDevice::Destination::Shimmer);
+    space->setSweepDepth(1, 1, 0.22f);
+    space->setLfoParameterValue(Constants::NahdXml::xmlKeyWaveform(), static_cast<float>(SpaceFxDevice::SmoothRandomWaveform));
+    space->setLfoParameterValue(Constants::NahdXml::xmlKeySync(), 1.0f);
+    space->setLfoParameterValue(Constants::NahdXml::xmlKeyRate(), 0.71f);
+    space->setLfoTarget(1, SpaceFxDevice::Destination::ModFxDepth);
+    space->setLfoDepth(1, 0.19f);
+    deviceServiceOut.setDevice(1, space);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+
+    const auto xml = editorServiceOut.toXml();
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<SpaceFxDevice>(deviceServiceIn.device(size_t { 1 }));
+    QVERIFY(restored);
+    QCOMPARE(restored->typeId(), SpaceFxDevice::typeIdString());
+    QCOMPARE(restored->engine(), SpaceFxDevice::Engine::MetalCrash);
+    QCOMPARE(restored->waveform(), PolyBlepOscillator::Waveform::Triangle);
+    QVERIFY(std::abs(restored->pitch() - 0.64f) < 0.001f);
+    QVERIFY(std::abs(restored->detune() - 0.72f) < 0.001f);
+    QVERIFY(std::abs(restored->modDepth() - 0.81f) < 0.001f);
+    QVERIFY(std::abs(restored->airBlend() - 0.45f) < 0.001f);
+    QVERIFY(std::abs(restored->airColour() - 0.83f) < 0.001f);
+    QCOMPARE(restored->filterType(), SpaceFxDevice::FilterType::Formant);
+    QVERIFY(std::abs(restored->cutoff() - 0.58f) < 0.001f);
+    QVERIFY(std::abs(restored->resonance() - 0.76f) < 0.001f);
+    QVERIFY(std::abs(restored->stereoOffset() - 0.32f) < 0.001f);
+    QVERIFY(std::abs(restored->drive() - 0.41f) < 0.001f);
+    QVERIFY(std::abs(restored->lpfCutoff() - 0.79f) < 0.001f);
+    QVERIFY(std::abs(restored->hpfCutoff() - 0.18f) < 0.001f);
+    QCOMPARE(restored->keyTrack(), false);
+    QCOMPARE(restored->playToEnd(), false);
+    QVERIFY(std::abs(restored->ampAttack() - 0.14f) < 0.001f);
+    QVERIFY(std::abs(restored->ampDecay() - 0.36f) < 0.001f);
+    QVERIFY(std::abs(restored->ampSustain() - 0.62f) < 0.001f);
+    QVERIFY(std::abs(restored->ampRelease() - 0.48f) < 0.001f);
+    QVERIFY(std::abs(restored->velocitySensitivity() - 0.85f) < 0.001f);
+    QCOMPARE(restored->modFxMode(), SpaceModulator::Mode::FreqShift);
+    QVERIFY(std::abs(restored->modFxRate() - 0.67f) < 0.001f);
+    QVERIFY(std::abs(restored->modFxDepth() - 0.54f) < 0.001f);
+    QVERIFY(std::abs(restored->modFxFeedback() - 0.28f) < 0.001f);
+    QVERIFY(std::abs(restored->modFxMix() - 0.61f) < 0.001f);
+    QCOMPARE(restored->delayDivision(), 5);
+    QVERIFY(std::abs(restored->delayFeedback() - 0.55f) < 0.001f);
+    QVERIFY(std::abs(restored->delayMix() - 0.37f) < 0.001f);
+    QVERIFY(std::abs(restored->reverbSize() - 0.86f) < 0.001f);
+    QVERIFY(std::abs(restored->reverbDecay() - 0.82f) < 0.001f);
+    QVERIFY(std::abs(restored->reverbDamping() - 0.29f) < 0.001f);
+    QVERIFY(std::abs(restored->reverbShimmer() - 0.74f) < 0.001f);
+    QVERIFY(std::abs(restored->reverbMix() - 0.49f) < 0.001f);
+    QVERIFY(std::abs(restored->sweepParameterValue(0, xmlKeyEnd()) - 0.42f) < 0.001f);
+    QCOMPARE(restored->sweepParameterValue(0, xmlKeySyncLength()), 8.0f);
+    QCOMPARE(restored->sweepParameterValue(1, xmlKeyMode()), static_cast<float>(SweepEnvelope::Mode::PingPong));
+    QCOMPARE(restored->sweepParameterValue(1, xmlKeySync()), 0.0f);
+    QVERIFY(std::abs(restored->sweepParameterValue(1, xmlKeyLength()) - 0.31f) < 0.001f);
+    QCOMPARE(restored->sweepTarget(0, 0), SpaceFxDevice::Destination::Cutoff);
+    QCOMPARE(restored->sweepTarget(1, 1), SpaceFxDevice::Destination::Shimmer);
+    QVERIFY(std::abs(restored->sweepDepth(1, 1) - 0.22f) < 0.001f);
+    QCOMPARE(restored->lfoParameterValue(Constants::NahdXml::xmlKeyWaveform()), static_cast<float>(SpaceFxDevice::SmoothRandomWaveform));
+    QCOMPARE(restored->lfoParameterValue(Constants::NahdXml::xmlKeySync()), 1.0f);
+    QVERIFY(std::abs(restored->lfoParameterValue(Constants::NahdXml::xmlKeyRate()) - 0.71f) < 0.001f);
+    QCOMPARE(restored->lfoTarget(1), SpaceFxDevice::Destination::ModFxDepth);
+    QVERIFY(std::abs(restored->lfoDepth(1) - 0.19f) < 0.001f);
 }
 
 void XmlSerializationTest::test_toXmlFromXml_kick808Device_shouldLoadCorrectly()

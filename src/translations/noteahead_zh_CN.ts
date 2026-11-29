@@ -10519,8 +10519,60 @@
         <translation>Mod Mix</translation>
     </message>
     <message>
+        <source>Detune / Ratio</source>
+        <translation>失谐 / 比率</translation>
+    </message>
+    <message>
         <source>Mod Depth</source>
         <translation>调制深度</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>空气混合</translation>
+    </message>
+    <message>
+        <source>Air Colour</source>
+        <translation>空气色彩</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>立体声偏移</translation>
+    </message>
+    <message>
+        <source>Mod FX Rate</source>
+        <translation>调制效果速率</translation>
+    </message>
+    <message>
+        <source>Mod FX Depth</source>
+        <translation>调制效果深度</translation>
+    </message>
+    <message>
+        <source>Mod FX Feedback</source>
+        <translation>调制效果反馈</translation>
+    </message>
+    <message>
+        <source>Mod FX Mix</source>
+        <translation>调制效果混合</translation>
+    </message>
+    <message>
+        <source>Space Size</source>
+        <translation>空间大小</translation>
+    </message>
+    <message>
+        <source>Space Decay</source>
+        <translation>空间衰减</translation>
+    </message>
+    <message>
+        <source>Space Damping</source>
+        <translation>空间阻尼</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>闪烁微光</translation>
+    </message>
+    <message>
+        <source>Space Mix</source>
+        <translation>空间混合</translation>
     </message>
     <message>
         <source>OSC 1 Volume</source>
@@ -13864,6 +13916,470 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Increase song length</source>
         <translation>增加乐曲长度</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>声音</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>空间</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>调制</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Air</name>
+    <message>
+        <source>Air</source>
+        <translation>空气感</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>空气混合</translation>
+    </message>
+    <message>
+        <source>0% is pure sound engine, 100% is pure stereo air noise</source>
+        <translation>0% 为纯声音引擎，100% 为纯立体声空气噪声</translation>
+    </message>
+    <message>
+        <source>Air Colour</source>
+        <translation>空气色彩</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Amp</name>
+    <message>
+        <source>Amp</source>
+        <translation>放大器</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>起音</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+    <message>
+        <source>Sustain</source>
+        <translation>延持</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>释音</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>力度灵敏度</translation>
+    </message>
+    <message>
+        <source>Play to End</source>
+        <translation>播放到结束</translation>
+    </message>
+    <message>
+        <source>A note plays until Sweep A has run its course, whenever its note-off comes</source>
+        <translation>音符会一直播放到扫频 A 结束，无论其 note-off 何时到来</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Delay</name>
+    <message>
+        <source>Delay</source>
+        <translation>延迟</translation>
+    </message>
+    <message>
+        <source>Division</source>
+        <translation>时值分频</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>反馈</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>混合</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>滤波器</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <source>Formant</source>
+        <translation>共振峰</translation>
+    </message>
+    <message>
+        <source>Vowel</source>
+        <translation>元音</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>截止频率</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>共振</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>立体声偏移</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>驱动</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>全局</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>低通截止频率</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>高通截止频率</translation>
+    </message>
+    <message>
+        <source>Key Track</source>
+        <translation>键位跟踪</translation>
+    </message>
+    <message>
+        <source>Follows MIDI note pitch across the keyboard; off locks pitch to Middle C</source>
+        <translation>沿键盘跟随 MIDI 音符音高；关闭时锁定在中央 C</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>波形</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation>锯齿波</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>三角波</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>方波</translation>
+    </message>
+    <message>
+        <source>Sine</source>
+        <translation>正弦波</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>随机</translation>
+    </message>
+    <message>
+        <source>Smooth Random</source>
+        <translation>平滑随机</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>同步</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>速率</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_ModFx</name>
+    <message>
+        <source>Mod FX</source>
+        <translation>调制效果</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>模式</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关</translation>
+    </message>
+    <message>
+        <source>Phaser</source>
+        <translation>相位器</translation>
+    </message>
+    <message>
+        <source>Flanger</source>
+        <translation>镶边</translation>
+    </message>
+    <message>
+        <source>Comb</source>
+        <translation>梳状滤波</translation>
+    </message>
+    <message>
+        <source>Freq Shift</source>
+        <translation>移频</translation>
+    </message>
+    <message>
+        <source>Rate / Freq</source>
+        <translation>速率 / 频率</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>深度</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>反馈</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>混合</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Reverb</name>
+    <message>
+        <source>Shimmer Reverb</source>
+        <translation>微光混响</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+    <message>
+        <source>Damping</source>
+        <translation>阻尼</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>闪烁微光</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>混合</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Route</name>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>截止频率</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>共振</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>音高</translation>
+    </message>
+    <message>
+        <source>Detune / Ratio</source>
+        <translation>失谐 / 比率</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>调制深度</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>空气混合</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>立体声偏移</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>LFO Rate</source>
+        <translation>LFO 速率</translation>
+    </message>
+    <message>
+        <source>LFO Depth</source>
+        <translation>LFO 深度</translation>
+    </message>
+    <message>
+        <source>Mod FX Rate</source>
+        <translation>调制效果速率</translation>
+    </message>
+    <message>
+        <source>Mod FX Depth</source>
+        <translation>调制效果深度</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>闪烁微光</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>深度</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Source</name>
+    <message>
+        <source>Source</source>
+        <translation>音源</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>引擎</translation>
+    </message>
+    <message>
+        <source>Cluster</source>
+        <translation>集群</translation>
+    </message>
+    <message>
+        <source>FM Space</source>
+        <translation>FM 空间</translation>
+    </message>
+    <message>
+        <source>Ring Warp</source>
+        <translation>环形调制变形</translation>
+    </message>
+    <message>
+        <source>Harmonic</source>
+        <translation>泛音</translation>
+    </message>
+    <message>
+        <source>Metal Crash</source>
+        <translation>金属碎音</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>波形</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>三角波</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation>锯齿波</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>方波</translation>
+    </message>
+    <message>
+        <source>Sine</source>
+        <translation>正弦波</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>音高</translation>
+    </message>
+    <message>
+        <source>Detune / Ratio</source>
+        <translation>失谐 / 比率</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>调制深度</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Sweep</name>
+    <message>
+        <source>Sweep A</source>
+        <translation>扫频 A</translation>
+    </message>
+    <message>
+        <source>Sweep B</source>
+        <translation>扫频 B</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>模式</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>保持</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>循环</translation>
+    </message>
+    <message>
+        <source>Ping-Pong</source>
+        <translation>乒乓</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>起始</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>结束</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>曲线</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>同步</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>长度</translation>
     </message>
 </context>
 <context>

@@ -48,6 +48,8 @@
 #include "../../plugins/devices/sampler/sampler_device.hpp"
 #include "../../plugins/devices/snare_synth/snare_synth_device.hpp"
 #include "../../plugins/devices/snare_synth/snare_synth_dialog_model.hpp"
+#include "../../plugins/devices/space_fx/space_fx_device.hpp"
+#include "../../plugins/devices/space_fx/space_fx_dialog_model.hpp"
 #include "../../plugins/devices/speech/speech_device.hpp"
 #include "../../plugins/devices/speech/speech_dialog_model.hpp"
 #include "../../plugins/devices/speech_v2/speech_v2_device.hpp"
@@ -151,6 +153,7 @@ std::vector<Case> cases()
         makeCase<BassSynthDevice, BassSynthDialogModel>("Bass Synth"),
         makeCase<Kick808Device, Kick808DialogModel>("Kick 808"),
         makeCase<SnareSynthDevice, SnareSynthDialogModel>("Snare Synth"),
+        makeCase<SpaceFxDevice, SpaceFxDialogModel>("Space FX"),
         makeCase<PianoSynthDevice, PianoSynthDialogModel>("Piano Synth"),
         makeCase<PianoSynthV2Device, PianoSynthV2DialogModel>("Piano Synth V2"),
         makeCase<PianoSynthV3Device, PianoSynthV3DialogModel>("Piano Synth V3"),

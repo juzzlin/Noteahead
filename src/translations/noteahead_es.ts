@@ -10520,8 +10520,60 @@
         <translation>Mod Mix</translation>
     </message>
     <message>
+        <source>Detune / Ratio</source>
+        <translation>Desafinación / Ratio</translation>
+    </message>
+    <message>
         <source>Mod Depth</source>
         <translation>Profundidad de modulación</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>Mezcla de aire</translation>
+    </message>
+    <message>
+        <source>Air Colour</source>
+        <translation>Color de aire</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>Desplaz. estéreo</translation>
+    </message>
+    <message>
+        <source>Mod FX Rate</source>
+        <translation>Velocidad Mod FX</translation>
+    </message>
+    <message>
+        <source>Mod FX Depth</source>
+        <translation>Profundidad Mod FX</translation>
+    </message>
+    <message>
+        <source>Mod FX Feedback</source>
+        <translation>Realimentación Mod FX</translation>
+    </message>
+    <message>
+        <source>Mod FX Mix</source>
+        <translation>Mezcla Mod FX</translation>
+    </message>
+    <message>
+        <source>Space Size</source>
+        <translation>Tamaño espacial</translation>
+    </message>
+    <message>
+        <source>Space Decay</source>
+        <translation>Caída espacial</translation>
+    </message>
+    <message>
+        <source>Space Damping</source>
+        <translation>Amortiguación espacial</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>Space Mix</source>
+        <translation>Mezcla espacial</translation>
     </message>
     <message>
         <source>OSC 1 Volume</source>
@@ -13866,6 +13918,470 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
     <message>
         <source>Increase song length</source>
         <translation>Aumentar la duración de la canción</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Sonido</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Espacio</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Modulación</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Air</name>
+    <message>
+        <source>Air</source>
+        <translation>Aire</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>Mezcla de aire</translation>
+    </message>
+    <message>
+        <source>0% is pure sound engine, 100% is pure stereo air noise</source>
+        <translation>0 % es motor de sonido puro, 100 % es ruido de aire estéreo puro</translation>
+    </message>
+    <message>
+        <source>Air Colour</source>
+        <translation>Color de aire</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Amp</name>
+    <message>
+        <source>Amp</source>
+        <translation>Amp</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Ataque</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Caída</translation>
+    </message>
+    <message>
+        <source>Sustain</source>
+        <translation>Sostenido</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Liberación</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Sensibilidad a la velocidad</translation>
+    </message>
+    <message>
+        <source>Play to End</source>
+        <translation>Tocar hasta el final</translation>
+    </message>
+    <message>
+        <source>A note plays until Sweep A has run its course, whenever its note-off comes</source>
+        <translation>Una nota suena hasta que el Barrido A termina, llegue cuando llegue su note-off</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Delay</name>
+    <message>
+        <source>Delay</source>
+        <translation>Retardo</translation>
+    </message>
+    <message>
+        <source>Division</source>
+        <translation>División</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>Realimentación</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mezcla</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>Filtro</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <source>Formant</source>
+        <translation>Formante</translation>
+    </message>
+    <message>
+        <source>Vowel</source>
+        <translation>Vocal</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>Corte</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonancia</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>Desplaz. estéreo</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Global</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Ganancia</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Paneo</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>Corte del LPF</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>Corte del HPF</translation>
+    </message>
+    <message>
+        <source>Key Track</source>
+        <translation>Seguimiento de tecla</translation>
+    </message>
+    <message>
+        <source>Follows MIDI note pitch across the keyboard; off locks pitch to Middle C</source>
+        <translation>Sigue la altura de la nota MIDI en todo el teclado; desactivado fija el tono en Do central</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Forma de onda</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation>Sierra</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Triangular</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Cuadrada</translation>
+    </message>
+    <message>
+        <source>Sine</source>
+        <translation>Senoidal</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>Smooth Random</source>
+        <translation>Aleatorio suave</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sinc.</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Velocidad</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_ModFx</name>
+    <message>
+        <source>Mod FX</source>
+        <translation>Mod FX</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modo</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <source>Phaser</source>
+        <translation>Phaser</translation>
+    </message>
+    <message>
+        <source>Flanger</source>
+        <translation>Flanger</translation>
+    </message>
+    <message>
+        <source>Comb</source>
+        <translation>Peine</translation>
+    </message>
+    <message>
+        <source>Freq Shift</source>
+        <translation>Desplaz. frec.</translation>
+    </message>
+    <message>
+        <source>Rate / Freq</source>
+        <translation>Velocidad / Frec.</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Profundidad</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>Realimentación</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mezcla</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Reverb</name>
+    <message>
+        <source>Shimmer Reverb</source>
+        <translation>Reverb Shimmer</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamaño</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Caída</translation>
+    </message>
+    <message>
+        <source>Damping</source>
+        <translation>Amortiguación</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mezcla</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Route</name>
+    <message>
+        <source>None</source>
+        <translation>Ninguno</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>Corte</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonancia</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Detune / Ratio</source>
+        <translation>Desafinación / Ratio</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>Profundidad de modulación</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>Mezcla de aire</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>Desplaz. estéreo</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Nivel</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Paneo</translation>
+    </message>
+    <message>
+        <source>LFO Rate</source>
+        <translation>Velocidad del LFO</translation>
+    </message>
+    <message>
+        <source>LFO Depth</source>
+        <translation>Profundidad del LFO</translation>
+    </message>
+    <message>
+        <source>Mod FX Rate</source>
+        <translation>Velocidad Mod FX</translation>
+    </message>
+    <message>
+        <source>Mod FX Depth</source>
+        <translation>Profundidad Mod FX</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Destino</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Profundidad</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Source</name>
+    <message>
+        <source>Source</source>
+        <translation>Fuente</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>Motor</translation>
+    </message>
+    <message>
+        <source>Cluster</source>
+        <translation>Cluster</translation>
+    </message>
+    <message>
+        <source>FM Space</source>
+        <translation>FM Space</translation>
+    </message>
+    <message>
+        <source>Ring Warp</source>
+        <translation>Ring Warp</translation>
+    </message>
+    <message>
+        <source>Harmonic</source>
+        <translation>Armónico</translation>
+    </message>
+    <message>
+        <source>Metal Crash</source>
+        <translation>Metal Crash</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Forma de onda</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Triangular</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation>Sierra</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Cuadrada</translation>
+    </message>
+    <message>
+        <source>Sine</source>
+        <translation>Senoidal</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Detune / Ratio</source>
+        <translation>Desafinación / Ratio</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>Profundidad de modulación</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Sweep</name>
+    <message>
+        <source>Sweep A</source>
+        <translation>Barrido A</translation>
+    </message>
+    <message>
+        <source>Sweep B</source>
+        <translation>Barrido B</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modo</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>Retención</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Bucle</translation>
+    </message>
+    <message>
+        <source>Ping-Pong</source>
+        <translation>Ping-Pong</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Inicio</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Final</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Curva</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sinc.</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Duración</translation>
     </message>
 </context>
 <context>

@@ -1,0 +1,27 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        space_fx_device.cpp
+        space_fx_device.hpp
+        space_fx_presets.cpp
+        space_fx_presets.hpp
+        space_fx_registration.cpp
+    VIEW_SOURCES
+        space_fx_dialog_model.cpp
+        space_fx_dialog_model.hpp
+        space_fx_sweep_controller.cpp
+        space_fx_sweep_controller.hpp
+        space_fx_view_registration.cpp
+    QML_FILES
+        SpaceFxDialog.qml
+        SpaceFxDialog_Air.qml
+        SpaceFxDialog_Amp.qml
+        SpaceFxDialog_Delay.qml
+        SpaceFxDialog_Filter.qml
+        SpaceFxDialog_Global.qml
+        SpaceFxDialog_Lfo.qml
+        SpaceFxDialog_ModFx.qml
+        SpaceFxDialog_Reverb.qml
+        SpaceFxDialog_Route.qml
+        SpaceFxDialog_Source.qml
+        SpaceFxDialog_Sweep.qml
+)

@@ -214,6 +214,11 @@ QString noiseFxDeviceName()
     return "Noteahead Noise FX";
 }
 
+QString spaceFxDeviceName()
+{
+    return "Noteahead Space FX";
+}
+
 QString bassSynthDeviceName()
 {
     return "Noteahead BassSynth";
@@ -4324,6 +4329,21 @@ QString xmlKeyClipperEnabled()
 QString xmlKeyLimiterEnabled()
 {
     return "limiterEnabled";
+}
+
+QString xmlKeyEngine()
+{
+    return "engine";
+}
+
+QString xmlKeyStereoOffset()
+{
+    return "stereoOffset";
+}
+
+QString xmlKeyShimmer()
+{
+    return "shimmer";
 }
 
 } // namespace NahdXml

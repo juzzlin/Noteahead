@@ -487,6 +487,7 @@ void DeviceRackControllerTest::test_availableDevices_shouldReturnCorrectList()
         "Piano Synth V3",
         "Sampler",
         "Snare Synth",
+        "Space FX",
         "Speech",
         "Speech V2",
         "String & Voice",

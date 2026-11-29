@@ -10520,8 +10520,60 @@
         <translation>Mod Mix</translation>
     </message>
     <message>
+        <source>Detune / Ratio</source>
+        <translation>Viritysero / Suhde</translation>
+    </message>
+    <message>
         <source>Mod Depth</source>
         <translation>Modulaation syvyys</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>Ilmasekoitus</translation>
+    </message>
+    <message>
+        <source>Air Colour</source>
+        <translation>Ilmaväri</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>Stereoerotus</translation>
+    </message>
+    <message>
+        <source>Mod FX Rate</source>
+        <translation>Mod FX -nopeus</translation>
+    </message>
+    <message>
+        <source>Mod FX Depth</source>
+        <translation>Mod FX -syvyys</translation>
+    </message>
+    <message>
+        <source>Mod FX Feedback</source>
+        <translation>Mod FX -takaisinkytkentä</translation>
+    </message>
+    <message>
+        <source>Mod FX Mix</source>
+        <translation>Mod FX -mix</translation>
+    </message>
+    <message>
+        <source>Space Size</source>
+        <translation>Tilan koko</translation>
+    </message>
+    <message>
+        <source>Space Decay</source>
+        <translation>Tilan häntä</translation>
+    </message>
+    <message>
+        <source>Space Damping</source>
+        <translation>Tilan vaimennus</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>Space Mix</source>
+        <translation>Tilan mix</translation>
     </message>
     <message>
         <source>OSC 1 Volume</source>
@@ -13866,6 +13918,470 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Increase song length</source>
         <translation>Kasvata kappaleen pituutta</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Ääni</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Tila</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Modulaatio</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Air</name>
+    <message>
+        <source>Air</source>
+        <translation>Ilma</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>Ilmasekoitus</translation>
+    </message>
+    <message>
+        <source>0% is pure sound engine, 100% is pure stereo air noise</source>
+        <translation>0 % on puhdas äänimoottori, 100 % puhdas stereo-ilmakohina</translation>
+    </message>
+    <message>
+        <source>Air Colour</source>
+        <translation>Ilmaväri</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Amp</name>
+    <message>
+        <source>Amp</source>
+        <translation>Vahvistin</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Sustain</source>
+        <translation>Sustain</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Release</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Voimakkuusherkkyys</translation>
+    </message>
+    <message>
+        <source>Play to End</source>
+        <translation>Soita loppuun</translation>
+    </message>
+    <message>
+        <source>A note plays until Sweep A has run its course, whenever its note-off comes</source>
+        <translation>Nuotti soi, kunnes Pyyhkäisy A on kulkenut loppuun, tulipa sen note-off milloin tahansa</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Delay</name>
+    <message>
+        <source>Delay</source>
+        <translation>Delay</translation>
+    </message>
+    <message>
+        <source>Division</source>
+        <translation>Jako</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>Takaisinkytkentä</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>Suodin</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Tyyppi</translation>
+    </message>
+    <message>
+        <source>Formant</source>
+        <translation>Formantti</translation>
+    </message>
+    <message>
+        <source>Vowel</source>
+        <translation>Vokaali</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>Cutoff</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonanssi</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>Stereoerotus</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Yleiset</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF cutoff</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF cutoff</translation>
+    </message>
+    <message>
+        <source>Key Track</source>
+        <translation>Koskettimen seuranta</translation>
+    </message>
+    <message>
+        <source>Follows MIDI note pitch across the keyboard; off locks pitch to Middle C</source>
+        <translation>Seuraa MIDI-nuotin sävelkorkeutta koskettimistolla; pois päältä lukitsee korkeuden keski-C:hen</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Aaltomuoto</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation>Saha</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Kolmio</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Kanttiaalto</translation>
+    </message>
+    <message>
+        <source>Sine</source>
+        <translation>Sini</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Satunnainen</translation>
+    </message>
+    <message>
+        <source>Smooth Random</source>
+        <translation>Pehmeä satunnainen</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Nopeus</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_ModFx</name>
+    <message>
+        <source>Mod FX</source>
+        <translation>Mod FX</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Tila</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Phaser</source>
+        <translation>Phaser</translation>
+    </message>
+    <message>
+        <source>Flanger</source>
+        <translation>Flanger</translation>
+    </message>
+    <message>
+        <source>Comb</source>
+        <translation>Kampasuodin</translation>
+    </message>
+    <message>
+        <source>Freq Shift</source>
+        <translation>Taajuussiirto</translation>
+    </message>
+    <message>
+        <source>Rate / Freq</source>
+        <translation>Nopeus / Taaj.</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Syvyys</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>Takaisinkytkentä</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Reverb</name>
+    <message>
+        <source>Shimmer Reverb</source>
+        <translation>Shimmer-kaiku</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Koko</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Damping</source>
+        <translation>Vaimennus</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Route</name>
+    <message>
+        <source>None</source>
+        <translation>Ei mitään</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>Cutoff</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonanssi</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Sävelkorkeus</translation>
+    </message>
+    <message>
+        <source>Detune / Ratio</source>
+        <translation>Viritysero / Suhde</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>Modulaation syvyys</translation>
+    </message>
+    <message>
+        <source>Air Blend</source>
+        <translation>Ilmasekoitus</translation>
+    </message>
+    <message>
+        <source>Stereo Offset</source>
+        <translation>Stereoerotus</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Taso</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
+    </message>
+    <message>
+        <source>LFO Rate</source>
+        <translation>LFO-nopeus</translation>
+    </message>
+    <message>
+        <source>LFO Depth</source>
+        <translation>LFO-syvyys</translation>
+    </message>
+    <message>
+        <source>Mod FX Rate</source>
+        <translation>Mod FX -nopeus</translation>
+    </message>
+    <message>
+        <source>Mod FX Depth</source>
+        <translation>Mod FX -syvyys</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Kohde</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Syvyys</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Source</name>
+    <message>
+        <source>Source</source>
+        <translation>Lähde</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>Moottori</translation>
+    </message>
+    <message>
+        <source>Cluster</source>
+        <translation>Klusteri</translation>
+    </message>
+    <message>
+        <source>FM Space</source>
+        <translation>FM Space</translation>
+    </message>
+    <message>
+        <source>Ring Warp</source>
+        <translation>Ring Warp</translation>
+    </message>
+    <message>
+        <source>Harmonic</source>
+        <translation>Harmoninen</translation>
+    </message>
+    <message>
+        <source>Metal Crash</source>
+        <translation>Metal Crash</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Aaltomuoto</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Kolmio</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation>Saha</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Kanttiaalto</translation>
+    </message>
+    <message>
+        <source>Sine</source>
+        <translation>Sini</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Sävelkorkeus</translation>
+    </message>
+    <message>
+        <source>Detune / Ratio</source>
+        <translation>Viritysero / Suhde</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>Modulaation syvyys</translation>
+    </message>
+</context>
+<context>
+    <name>SpaceFxDialog_Sweep</name>
+    <message>
+        <source>Sweep A</source>
+        <translation>Pyyhkäisy A</translation>
+    </message>
+    <message>
+        <source>Sweep B</source>
+        <translation>Pyyhkäisy B</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Tila</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>Hold</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Silmukka</translation>
+    </message>
+    <message>
+        <source>Ping-Pong</source>
+        <translation>Ping-Pong</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Alku</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Loppu</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Käyrä</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Pituus</translation>
     </message>
 </context>
 <context>
