@@ -48,6 +48,11 @@ private slots:
 
     void test_reset_afterCompressing_shouldReturnToUnity();
     void test_sidechainSourceDeviceIndex_unset_shouldBeEmpty();
+    void test_sideChainHpf_bypass_shouldPreserveGainReduction();
+    void test_sideChainHpf_highCutoff_shouldIgnoreLowFrequencyBass();
+    void test_autoRelease_shortBurst_shouldRecoverFasterThanSustainedSignal();
+    void test_autoRelease_shouldRecoverFasterAtHigherBpm();
+    void test_autoRelease_steadySignal_shouldSettleToRatioReduction();
 };
 
 } // namespace noteahead

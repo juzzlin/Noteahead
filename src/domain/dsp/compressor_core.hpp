@@ -42,6 +42,10 @@ public:
     void setAttackMs(double attackMs);
     void setReleaseMs(double releaseMs);
     void setDetectorMode(DetectorMode mode);
+    void setAutoRelease(bool enabled);
+    bool autoRelease() const;
+    void setBpm(double bpm);
+    double bpm() const;
 
     //! Advances the detector and the envelope by one frame and returns the gain to apply, in dB.
     //! Never positive: a compressor only ever pulls level down.
@@ -63,18 +67,28 @@ private:
     double m_attackMs { 10.0 };
     double m_releaseMs { 100.0 };
     DetectorMode m_detectorMode { DetectorMode::Peak };
+    bool m_autoRelease { false };
+    double m_bpm { 120.0 };
 
     double m_kneeLowLin { 0.0 };
     double m_kneeLowSquare { 0.0 };
     double m_attackCoeff { 0.0 };
     double m_releaseCoeff { 0.0 };
     double m_rmsCoeff { 0.0 };
+    double m_fastReleaseCoeff { 0.0 };
+    double m_slowReleaseCoeff { 0.0 };
+    double m_sustainedAttackCoeff { 0.0 };
+    double m_sustainedReleaseCoeff { 0.0 };
 
     double m_rmsSquare { 0.0 };
     double m_envelopeDb { 0.0 };
+    double m_fastEnvDb { 0.0 };
+    double m_slowEnvDb { 0.0 };
+    double m_sustainedGrDb { 0.0 };
 
     double m_lastAttackMs { -1.0 };
     double m_lastReleaseMs { -1.0 };
+    double m_lastBpm { -1.0 };
     double m_lastSampleRate { -1.0 };
 };
 

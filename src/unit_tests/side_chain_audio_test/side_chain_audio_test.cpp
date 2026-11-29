@@ -755,6 +755,43 @@ void SideChainAudioTest::test_compressorEffect_sideChainLpf_serialization_should
     }
 }
 
+void SideChainAudioTest::test_compressorEffect_sideChainHpfAndAutoRelease_serialization_shouldPreserveValues()
+{
+    const float expectedHpfCutoff = 0.35f;
+    const float expectedAutoRelease = 1.0f;
+
+    QByteArray data;
+    {
+        Compressor comp;
+        if (const auto p = comp.parameter(Constants::NahdXml::xmlKeySideChainHpf().toStdString()); p) {
+            p->get().setValue(expectedHpfCutoff);
+        }
+        if (const auto p = comp.parameter(Constants::NahdXml::xmlKeyAutoRelease().toStdString()); p) {
+            p->get().setValue(expectedAutoRelease);
+        }
+        NahdXmlWriter writer { data };
+        writer.writeStartElement("compressor");
+        comp.serializeParametersToXml(writer);
+        writer.writeEndElement();
+    }
+
+    {
+        Compressor comp;
+        NahdXmlReader reader { data };
+        while (!reader.atEnd() && !reader.isStartElement()) {
+            reader.readNext();
+        }
+        comp.deserializeParametersFromXml(reader);
+        const auto hpf { comp.parameter(Constants::NahdXml::xmlKeySideChainHpf().toStdString()) };
+        QVERIFY(hpf.has_value());
+        QCOMPARE(hpf->get().value(), expectedHpfCutoff);
+
+        const auto autoRel { comp.parameter(Constants::NahdXml::xmlKeyAutoRelease().toStdString()) };
+        QVERIFY(autoRel.has_value());
+        QCOMPARE(autoRel->get().value(), expectedAutoRelease);
+    }
+}
+
 void SideChainAudioTest::test_audioEngine_silentDeviceWithEngagedDucker_shouldKeepProcessingUntilItReleases()
 {
     // The engine stops processing a device that has gone silent, which freezes its whole insert

@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../common/utils.hpp"
+#include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../compressor.hpp"
 #include "../../compressor_presets.hpp"
 
@@ -25,6 +26,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
+#include <vector>
 
 namespace noteahead {
 
@@ -377,6 +380,142 @@ void CompressorTest::test_sidechainSourceDeviceIndex_unset_shouldBeEmpty()
     Compressor effect;
 
     QVERIFY(!effect.sidechainSourceDeviceIndex());
+}
+
+void CompressorTest::test_sideChainHpf_bypass_shouldPreserveGainReduction()
+{
+    Compressor effect;
+    effect.setSampleRate(sampleRate);
+
+    const auto hpf { effect.parameter(Constants::NahdXml::xmlKeySideChainHpf().toStdString()) };
+    QVERIFY(hpf.has_value());
+    QCOMPARE(hpf->get().value(), 0.0f);
+
+    for (int i = 0; i < 8192; i++) {
+        double left { 0.8 * std::sin(2.0 * std::numbers::pi * 60.0 * static_cast<double>(i) / sampleRate) };
+        double right { left };
+        effect.process(left, right);
+    }
+
+    QVERIFY(effect.reductionDb() < -10.0f);
+}
+
+void CompressorTest::test_sideChainHpf_highCutoff_shouldIgnoreLowFrequencyBass()
+{
+    const auto makeFiltered = [] {
+        Compressor effect;
+        effect.setSampleRate(sampleRate);
+        setParameter(effect, Constants::NahdXml::xmlKeySideChainHpf(), 0.5f); // ~632 Hz
+        return effect;
+    };
+
+    // 1. Single-sample path
+    auto sampleComp { makeFiltered() };
+    for (int i = 0; i < 8192; i++) {
+        double left { 0.8 * std::sin(2.0 * std::numbers::pi * 60.0 * static_cast<double>(i) / sampleRate) };
+        double right { left };
+        sampleComp.process(left, right);
+    }
+    QVERIFY(sampleComp.reductionDb() > -0.5f);
+
+    sampleComp.reset();
+    for (int i = 0; i < 8192; i++) {
+        double left { 0.8 * std::sin(2.0 * std::numbers::pi * 2000.0 * static_cast<double>(i) / sampleRate) };
+        double right { left };
+        sampleComp.process(left, right);
+    }
+    QVERIFY(sampleComp.reductionDb() < -10.0f);
+
+    // 2. Block path
+    auto blockComp { makeFiltered() };
+    const size_t frames { 8192 };
+    std::vector<double> lowBuf(frames * 2, 0.0);
+    std::vector<double> highBuf(frames * 2, 0.0);
+    for (size_t i = 0; i < frames; i++) {
+        const double lo { 0.8 * std::sin(2.0 * std::numbers::pi * 60.0 * static_cast<double>(i) / sampleRate) };
+        const double hi { 0.8 * std::sin(2.0 * std::numbers::pi * 2000.0 * static_cast<double>(i) / sampleRate) };
+        lowBuf[i * 2] = lo;
+        lowBuf[i * 2 + 1] = lo;
+        highBuf[i * 2] = hi;
+        highBuf[i * 2 + 1] = hi;
+    }
+
+    AudioContext lowCtx { .buffer = lowBuf, .frameCount = static_cast<uint32_t>(frames), .sampleRate = static_cast<uint32_t>(sampleRate) };
+    blockComp.process(lowCtx);
+    QVERIFY(blockComp.reductionDb() > -0.5f);
+
+    blockComp.reset();
+    AudioContext highCtx { .buffer = highBuf, .frameCount = static_cast<uint32_t>(frames), .sampleRate = static_cast<uint32_t>(sampleRate) };
+    blockComp.process(highCtx);
+    QVERIFY(blockComp.reductionDb() < -10.0f);
+}
+
+void CompressorTest::test_autoRelease_shortBurst_shouldRecoverFasterThanSustainedSignal()
+{
+    const auto runRecovery = [](int burstFrames, float & hotGr) {
+        Compressor effect;
+        effect.setSampleRate(sampleRate);
+        effect.setBpm(120.0f);
+        setParameter(effect, Constants::NahdXml::xmlKeyThreshold(), thresholdMinus20Db);
+        setParameter(effect, Constants::NahdXml::xmlKeyAttack(), 0.0f); // 0.1 ms
+        setParameter(effect, Constants::NahdXml::xmlKeyRelease(), 1.0f); // 2000 ms manual (must be ignored by auto-release)
+        setParameter(effect, Constants::NahdXml::xmlKeyAutoRelease(), 1.0f);
+
+        feed(effect, 1.0, burstFrames);
+        hotGr = effect.reductionDb();
+
+        feed(effect, 0.0, static_cast<int>(sampleRate * 0.075));
+        return effect.reductionDb();
+    };
+
+    float burstHotGr { 0.0f };
+    float sustainedHotGr { 0.0f };
+    const float burstRemainingGr { runRecovery(static_cast<int>(sampleRate * 0.005), burstHotGr) };
+    const float sustainedRemainingGr { runRecovery(static_cast<int>(sampleRate * 0.400), sustainedHotGr) };
+    QVERIFY(burstHotGr < -13.0f);
+    QVERIFY(sustainedHotGr < -13.0f);
+    QVERIFY2(burstRemainingGr > sustainedRemainingGr + 4.0f,
+             qPrintable(QString { "burstRemainingGr=%1 vs sustainedRemainingGr=%2" }.arg(burstRemainingGr).arg(sustainedRemainingGr)));
+}
+
+void CompressorTest::test_autoRelease_shouldRecoverFasterAtHigherBpm()
+{
+    const auto measureAfterSilence = [](float bpmValue, float & hotGr) {
+        Compressor effect;
+        effect.setSampleRate(sampleRate);
+        effect.setBpm(bpmValue);
+        setParameter(effect, Constants::NahdXml::xmlKeyThreshold(), thresholdMinus20Db);
+        setParameter(effect, Constants::NahdXml::xmlKeyAttack(), 0.0f);
+        setParameter(effect, Constants::NahdXml::xmlKeyAutoRelease(), 1.0f);
+
+        feed(effect, 1.0, static_cast<int>(sampleRate * 0.500));
+        hotGr = effect.reductionDb();
+
+        feed(effect, 0.0, static_cast<int>(sampleRate * 0.150));
+        return effect.reductionDb();
+    };
+
+    float slowHotGr { 0.0f };
+    float fastHotGr { 0.0f };
+    const float slowBpmGr { measureAfterSilence(60.0f, slowHotGr) };
+    const float fastBpmGr { measureAfterSilence(200.0f, fastHotGr) };
+    QVERIFY(slowHotGr < -14.0f);
+    QVERIFY(fastHotGr < -14.0f);
+    QVERIFY2(fastBpmGr > slowBpmGr + 2.0f, qPrintable(QString { "200 BPM=%1 vs 60 BPM=%2" }.arg(fastBpmGr).arg(slowBpmGr)));
+}
+
+void CompressorTest::test_autoRelease_steadySignal_shouldSettleToRatioReduction()
+{
+    Compressor effect;
+    effect.setSampleRate(sampleRate);
+    setParameter(effect, Constants::NahdXml::xmlKeyAutoRelease(), 1.0f);
+
+    feed(effect, 1.0, 24000);
+    QVERIFY(effect.reductionDb() < -14.0f);
+    QVERIFY(effect.reductionDb() > -16.0f);
+
+    effect.reset();
+    QCOMPARE(effect.reductionDb(), 0.0f);
 }
 
 } // namespace noteahead

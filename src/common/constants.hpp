@@ -869,6 +869,7 @@ QString xmlKeyVco1Roundness();
 QString xmlKeyVco1Sync();
 QString xmlKeyPhaseRandomness();
 QString xmlKeySideChainSourceDevice();
+QString xmlKeySideChainHpf();
 QString xmlKeySideChainLpf();
 
 QString xmlKeyVco2Waveform();

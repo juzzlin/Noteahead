@@ -27,6 +27,9 @@ namespace {
 //! Averaging time of the RMS detector. Short enough to still catch syllables, long enough to
 //! ignore individual peaks the way an RMS-sensing compressor is expected to.
 constexpr double rmsWindowMs = 10.0;
+constexpr double AutoFastReleaseMs { 50.0 };
+constexpr double AutoSustainedAttackMs { 40.0 };
+constexpr double AutoSustainedReleaseMs { 300.0 };
 
 } // namespace
 
@@ -78,13 +81,38 @@ void CompressorCore::setDetectorMode(DetectorMode mode)
     m_detectorMode = mode;
 }
 
+void CompressorCore::setAutoRelease(bool enabled)
+{
+    if (enabled != m_autoRelease) {
+        m_fastEnvDb = m_envelopeDb;
+        m_slowEnvDb = m_envelopeDb;
+        m_sustainedGrDb = std::max(0.0, -m_envelopeDb);
+    }
+    m_autoRelease = enabled;
+}
+
+bool CompressorCore::autoRelease() const
+{
+    return m_autoRelease;
+}
+
+void CompressorCore::setBpm(double bpm)
+{
+    m_bpm = std::clamp(bpm, 40.0, 300.0);
+}
+
+double CompressorCore::bpm() const
+{
+    return m_bpm;
+}
+
 void CompressorCore::updateCoefficients()
 {
     if (m_sampleRate <= 0.0) {
         return;
     }
 
-    if (std::abs(m_attackMs - m_lastAttackMs) < 1.0e-9 && std::abs(m_releaseMs - m_lastReleaseMs) < 1.0e-9 && std::abs(m_sampleRate - m_lastSampleRate) < 0.1) {
+    if (std::abs(m_attackMs - m_lastAttackMs) < 1.0e-9 && std::abs(m_releaseMs - m_lastReleaseMs) < 1.0e-9 && std::abs(m_bpm - m_lastBpm) < 1.0e-9 && std::abs(m_sampleRate - m_lastSampleRate) < 0.1) {
         return;
     }
 
@@ -92,8 +120,15 @@ void CompressorCore::updateCoefficients()
     m_releaseCoeff = std::exp(-1.0 / (m_releaseMs * m_sampleRate / 1000.0));
     m_rmsCoeff = std::exp(-1.0 / (rmsWindowMs * m_sampleRate / 1000.0));
 
+    m_fastReleaseCoeff = std::exp(-1.0 / (AutoFastReleaseMs * m_sampleRate / 1000.0));
+    const double slowMs { std::clamp(0.5 * (60000.0 / m_bpm), 150.0, 450.0) };
+    m_slowReleaseCoeff = std::exp(-1.0 / (slowMs * m_sampleRate / 1000.0));
+    m_sustainedAttackCoeff = std::exp(-1.0 / (AutoSustainedAttackMs * m_sampleRate / 1000.0));
+    m_sustainedReleaseCoeff = std::exp(-1.0 / (AutoSustainedReleaseMs * m_sampleRate / 1000.0));
+
     m_lastAttackMs = m_attackMs;
     m_lastReleaseMs = m_releaseMs;
+    m_lastBpm = m_bpm;
     m_lastSampleRate = m_sampleRate;
 }
 
@@ -141,17 +176,57 @@ double CompressorCore::processGainDb(double left, double right)
         }
     }
 
-    if (gainReductionDb == 0.0 && m_envelopeDb == 0.0) {
+    if (!m_autoRelease) {
+        if (gainReductionDb == 0.0 && m_envelopeDb == 0.0) {
+            return 0.0;
+        }
+
+        if (gainReductionDb < m_envelopeDb) {
+            m_envelopeDb = m_attackCoeff * m_envelopeDb + (1.0 - m_attackCoeff) * gainReductionDb;
+        } else {
+            m_envelopeDb = m_releaseCoeff * m_envelopeDb + (1.0 - m_releaseCoeff) * gainReductionDb;
+        }
+
+        // Denormal protection
+        if (std::abs(m_envelopeDb) < 1.0e-15) {
+            m_envelopeDb = 0.0;
+        }
+
+        return m_envelopeDb;
+    }
+
+    if (gainReductionDb == 0.0 && m_envelopeDb == 0.0 && m_fastEnvDb == 0.0 && m_slowEnvDb == 0.0 && m_sustainedGrDb == 0.0) {
         return 0.0;
     }
 
-    if (gainReductionDb < m_envelopeDb) {
-        m_envelopeDb = m_attackCoeff * m_envelopeDb + (1.0 - m_attackCoeff) * gainReductionDb;
+    if (gainReductionDb < m_fastEnvDb) {
+        m_fastEnvDb = m_attackCoeff * m_fastEnvDb + (1.0 - m_attackCoeff) * gainReductionDb;
     } else {
-        m_envelopeDb = m_releaseCoeff * m_envelopeDb + (1.0 - m_releaseCoeff) * gainReductionDb;
+        m_fastEnvDb = m_fastReleaseCoeff * m_fastEnvDb + (1.0 - m_fastReleaseCoeff) * gainReductionDb;
     }
 
+    if (gainReductionDb < m_slowEnvDb) {
+        m_slowEnvDb = m_attackCoeff * m_slowEnvDb + (1.0 - m_attackCoeff) * gainReductionDb;
+    } else {
+        m_slowEnvDb = m_slowReleaseCoeff * m_slowEnvDb + (1.0 - m_slowReleaseCoeff) * gainReductionDb;
+    }
+
+    const double grAmount { std::max(0.0, -gainReductionDb) };
+    const double trackerCoeff { grAmount > m_sustainedGrDb ? m_sustainedAttackCoeff : m_sustainedReleaseCoeff };
+    m_sustainedGrDb = trackerCoeff * m_sustainedGrDb + (1.0 - trackerCoeff) * grAmount;
+    const double slowWeight { std::clamp(m_sustainedGrDb / 6.0, 0.15, 1.0) };
+    m_envelopeDb = m_fastEnvDb * (1.0 - slowWeight) + m_slowEnvDb * slowWeight;
+
     // Denormal protection
+    if (std::abs(m_fastEnvDb) < 1.0e-15) {
+        m_fastEnvDb = 0.0;
+    }
+    if (std::abs(m_slowEnvDb) < 1.0e-15) {
+        m_slowEnvDb = 0.0;
+    }
+    if (std::abs(m_sustainedGrDb) < 1.0e-15) {
+        m_sustainedGrDb = 0.0;
+    }
     if (std::abs(m_envelopeDb) < 1.0e-15) {
         m_envelopeDb = 0.0;
     }
@@ -167,6 +242,9 @@ double CompressorCore::reductionDb() const
 void CompressorCore::reset()
 {
     m_envelopeDb = 0.0;
+    m_fastEnvDb = 0.0;
+    m_slowEnvDb = 0.0;
+    m_sustainedGrDb = 0.0;
     m_rmsSquare = 0.0;
 }
 

@@ -153,6 +153,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_shape { Constants::NahdXml::xmlKeyShape() }
   , m_showGuides { Constants::NahdXml::xmlKeyShowGuides() }
   , m_showPinkNoise { Constants::NahdXml::xmlKeyShowPinkNoise() }
+  , m_sideChainHpf { Constants::NahdXml::xmlKeySideChainHpf() }
   , m_sideChainLpf { Constants::NahdXml::xmlKeySideChainLpf() }
   , m_sideChainSourceDevice { Constants::NahdXml::xmlKeySideChainSourceDevice() }
   , m_size { Constants::NahdXml::xmlKeySize() }

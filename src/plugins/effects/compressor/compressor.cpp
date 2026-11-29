@@ -36,12 +36,17 @@ Compressor::Compressor()
     addParameter(Parameter { Constants::NahdXml::xmlKeyMakeup().toStdString(), 0.5f, -1200, 1200, 0, 100 });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLookahead().toStdString(), 0.0f, 0, 10, 0, 1, Parameter::Type::Continuous, { "Lookahead" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString(), -1.0f, -1, static_cast<int>(Constants::deviceRackSize()) - 1, -1, 1, Parameter::Type::Discrete });
+    addParameter(Parameter { Constants::NahdXml::xmlKeySideChainHpf().toStdString(), 0.0f, 0, 1000, 0, 1 });
     addParameter(Parameter { Constants::NahdXml::xmlKeySideChainLpf().toStdString(), 1.0f, 0, 1000, 1000, 1 });
     addParameter(Parameter { Constants::NahdXml::xmlKeyMode().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Discrete });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyAutoRelease().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
 
+    m_sideChainHpfL.setMode(CascadedSvf::Mode::HighPass);
+    m_sideChainHpfR.setMode(CascadedSvf::Mode::HighPass);
     m_sideChainLpfL.setMode(CascadedSvf::Mode::LowPass);
     m_sideChainLpfR.setMode(CascadedSvf::Mode::LowPass);
 
+    m_core.setBpm(static_cast<double>(bpm()));
     syncParameters();
 }
 
@@ -55,6 +60,24 @@ std::optional<size_t> Compressor::sidechainSourceDeviceIndex() const
     return std::nullopt;
 }
 
+void Compressor::setBpm(float bpm)
+{
+    Effect::setBpm(bpm);
+    m_core.setBpm(static_cast<double>(bpm));
+}
+
+void Compressor::filterDetector(double & detectorL, double & detectorR)
+{
+    if (m_sideChainHpfCutoff > 0.0f) {
+        detectorL = m_sideChainHpfL.process(detectorL);
+        detectorR = m_sideChainHpfR.process(detectorR);
+    }
+    if (m_sideChainLpfCutoff < 1.0f) {
+        detectorL = m_sideChainLpfL.process(detectorL);
+        detectorR = m_sideChainLpfR.process(detectorR);
+    }
+}
+
 void Compressor::processSample(double & left, double & right)
 {
     if (m_sampleRate <= 0) {
@@ -63,7 +86,10 @@ void Compressor::processSample(double & left, double & right)
 
     updateBuffers();
 
-    m_core.processGainDb(left, right);
+    double detectorL { left };
+    double detectorR { right };
+    filterDetector(detectorL, detectorR);
+    m_core.processGainDb(detectorL, detectorR);
     applyGain(left, right);
 }
 
@@ -87,10 +113,7 @@ void Compressor::processBlock(AudioContext & context)
             detectorR = sidechainBuffer[i * 2 + 1];
         }
 
-        if (m_sideChainLpfCutoff < 1.0f) {
-            detectorL = m_sideChainLpfL.process(detectorL);
-            detectorR = m_sideChainLpfR.process(detectorR);
-        }
+        filterDetector(detectorL, detectorR);
 
         m_core.processGainDb(detectorL, detectorR);
         applyGain(context.buffer[i * 2], context.buffer[i * 2 + 1]);
@@ -148,6 +171,8 @@ void Compressor::reset()
     std::fill(m_delayBufferL.begin(), m_delayBufferL.end(), 0.0);
     std::fill(m_delayBufferR.begin(), m_delayBufferR.end(), 0.0);
     m_writePos = 0;
+    m_sideChainHpfL.reset();
+    m_sideChainHpfR.reset();
     m_sideChainLpfL.reset();
     m_sideChainLpfR.reset();
 }
@@ -199,6 +224,13 @@ void Compressor::syncParameters()
             m_sidechainSourceDevice = std::nullopt;
         }
     }
+    if (const auto p = parameter(Constants::NahdXml::xmlKeySideChainHpf().toStdString()); p) {
+        m_sideChainHpfCutoff = p->get().value();
+        m_sideChainHpfL.setSampleRate(m_sampleRate > 0 ? m_sampleRate : 48000.0);
+        m_sideChainHpfR.setSampleRate(m_sampleRate > 0 ? m_sampleRate : 48000.0);
+        m_sideChainHpfL.setCutoff(m_sideChainHpfCutoff);
+        m_sideChainHpfR.setCutoff(m_sideChainHpfCutoff);
+    }
     if (const auto p = parameter(Constants::NahdXml::xmlKeySideChainLpf().toStdString()); p) {
         m_sideChainLpfCutoff = p->get().value();
         m_sideChainLpfL.setSampleRate(m_sampleRate > 0 ? m_sampleRate : 48000.0);
@@ -208,6 +240,9 @@ void Compressor::syncParameters()
     }
     if (const auto p = parameter(Constants::NahdXml::xmlKeyMode().toStdString()); p) {
         m_core.setDetectorMode(p->get().value() > 0.5f ? DetectorMode::Rms : DetectorMode::Peak);
+    }
+    if (const auto p = parameter(Constants::NahdXml::xmlKeyAutoRelease().toStdString()); p) {
+        m_core.setAutoRelease(p->get().value() > 0.5f);
     }
 }
 

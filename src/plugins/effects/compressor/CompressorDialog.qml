@@ -137,6 +137,8 @@ EffectDialog {
                         mapMax: 2000
                         from: 0
                         to: 1000
+                        enabled: !root.autoReleaseEnabled
+                        opacity: root.autoReleaseEnabled ? 0.45 : 1.0
                         value: {
                             effectRackController.revision;
                             return effectRackController.parameterValue(root.effectIndex, NahdXml.release) * 1000;
@@ -175,25 +177,44 @@ EffectDialog {
                         Layout.fillWidth: true
                     }
 
-                    RowLayout {
+                    ColumnLayout {
                         Layout.row: 2
                         Layout.column: 1
                         Layout.columnSpan: 2
                         Layout.fillWidth: true
-                        spacing: 10
-                        Label {
-                            text: qsTr("Detector:")
-                            font.bold: true
-                        }
-                        ComboBox {
-                            id: detectorModeCombo
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 8
+
+                        RowLayout {
                             Layout.fillWidth: true
-                            model: [qsTr("Peak"), qsTr("RMS")]
-                            currentIndex: {
-                                effectRackController.revision;
-                                return effectRackController.parameterValue(root.effectIndex, NahdXml.mode);
+                            spacing: 10
+                            Label {
+                                text: qsTr("Detector:")
+                                font.bold: true
                             }
-                            onActivated: index => effectRackController.setParameterValue(root.effectIndex, NahdXml.mode, index)
+                            ComboBox {
+                                id: detectorModeCombo
+                                Layout.fillWidth: true
+                                model: [qsTr("Peak"), qsTr("RMS")]
+                                currentIndex: {
+                                    effectRackController.revision;
+                                    return effectRackController.parameterValue(root.effectIndex, NahdXml.mode);
+                                }
+                                onActivated: index => effectRackController.setParameterValue(root.effectIndex, NahdXml.mode, index)
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            Label {
+                                text: qsTr("Auto Release:")
+                                font.bold: true
+                            }
+                            Switch {
+                                checked: root.autoReleaseEnabled
+                                onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.autoRelease, checked ? 1 : 0)
+                            }
                         }
                     }
 
@@ -236,6 +257,15 @@ EffectDialog {
                                 return effectRackController.parameterValue(root.effectIndex, NahdXml.sideChainSourceDevice) + 1;
                             }
                             onActivated: index => effectRackController.setParameterValue(root.effectIndex, NahdXml.sideChainSourceDevice, index - 1)
+                        }
+                        FilterKnob {
+                            label: qsTr("HPF")
+                            isHpf: true
+                            value: {
+                                effectRackController.revision;
+                                return effectRackController.parameterValue(root.effectIndex, NahdXml.sideChainHpf) * Constants.uiInternalScaling;
+                            }
+                            onMoved: v => effectRackController.setParameterValue(root.effectIndex, NahdXml.sideChainHpf, v / Constants.uiInternalScaling)
                         }
                         FilterKnob {
                             label: qsTr("LPF")
@@ -304,6 +334,10 @@ EffectDialog {
     } // ColumnLayout
 
     property real currentReductionDb: 0.0
+    readonly property bool autoReleaseEnabled: {
+        effectRackController.revision;
+        return effectRackController.parameterValue(root.effectIndex, NahdXml.autoRelease) > 0.5;
+    }
 
     Timer {
         interval: 33 // ~30 FPS

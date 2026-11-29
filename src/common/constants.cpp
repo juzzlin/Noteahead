@@ -2162,6 +2162,11 @@ QString xmlKeySideChainSourceDevice()
     return "sidechainSourceDevice";
 }
 
+QString xmlKeySideChainHpf()
+{
+    return "sideChainHpf";
+}
+
 QString xmlKeySideChainLpf()
 {
     return "sideChainLpf";

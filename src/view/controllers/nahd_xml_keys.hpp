@@ -159,6 +159,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString shape MEMBER m_shape CONSTANT)
     Q_PROPERTY(QString showGuides MEMBER m_showGuides CONSTANT)
     Q_PROPERTY(QString showPinkNoise MEMBER m_showPinkNoise CONSTANT)
+    Q_PROPERTY(QString sideChainHpf MEMBER m_sideChainHpf CONSTANT)
     Q_PROPERTY(QString sideChainLpf MEMBER m_sideChainLpf CONSTANT)
     Q_PROPERTY(QString sideChainSourceDevice MEMBER m_sideChainSourceDevice CONSTANT)
     Q_PROPERTY(QString size MEMBER m_size CONSTANT)
@@ -352,6 +353,7 @@ private:
     QString m_shape;
     QString m_showGuides;
     QString m_showPinkNoise;
+    QString m_sideChainHpf;
     QString m_sideChainLpf;
     QString m_sideChainSourceDevice;
     QString m_size;

@@ -38,6 +38,7 @@ public:
     std::string typeId() const override;
     std::vector<std::string> modulationPriority() const override;
 
+    void setBpm(float bpm) override;
     void processSample(double & left, double & right) override;
     void processBlock(AudioContext & context) override;
     void reset() override;
@@ -52,6 +53,7 @@ public:
 
 private:
     void updateBuffers();
+    void filterDetector(double & detectorL, double & detectorR);
     void applyGain(double & left, double & right);
     void syncParameters();
 
@@ -59,9 +61,12 @@ private:
 
     float m_makeup { 0.0f };
     float m_lookaheadMs { 0.0f };
+    float m_sideChainHpfCutoff { 0.0f };
     float m_sideChainLpfCutoff { 1.0f };
     std::optional<size_t> m_sidechainSourceDevice;
 
+    CascadedSvf m_sideChainHpfL;
+    CascadedSvf m_sideChainHpfR;
     CascadedSvf m_sideChainLpfL;
     CascadedSvf m_sideChainLpfR;
 
