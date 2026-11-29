@@ -18,6 +18,7 @@
 
 #include "../../../common/constants.hpp"
 #include "../../../domain/effects/effect.hpp"
+#include "../../../view/plugins/effect_summary.hpp"
 #include "../../../view/plugins/plugin_catalog.hpp"
 
 #include <QQmlEngine>
@@ -69,16 +70,21 @@ void registerMagicMasterEffectView()
           const size_t profileIdx { eqProfileParam
                                       ? std::clamp(static_cast<size_t>(std::lround(eqProfileParam->get().shownValue())), size_t { 0 }, profileNames.size() - 1)
                                       : size_t { 0 } };
-          const QString base { (eqEnabled && profileIdx > 0)
-                                 ? QString { "(%1, thresh=%2 dB, ceil=%3 %4)" }
-                                     .arg(QString::fromLatin1(profileNames[profileIdx]))
-                                     .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
-                                     .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
-                                     .arg(ceilUnit)
-                                 : QString { "(thresh=%1 dB, ceil=%2 %3)" }
-                                     .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
-                                     .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
-                                     .arg(ceilUnit) };
+          const auto eqGentleParam { effect->parameter(C::xmlKeyEqGentle().toStdString()) };
+          const bool eqGentle { eqEnabled && eqGentleParam && eqGentleParam->get().shownValue() > 0.5f };
+          QString base { (eqEnabled && profileIdx > 0)
+                           ? QString { "(%1, thresh=%2 dB, ceil=%3 %4)" }
+                               .arg(QString::fromLatin1(profileNames[profileIdx]))
+                               .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
+                               .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
+                               .arg(ceilUnit)
+                           : QString { "(thresh=%1 dB, ceil=%2 %3)" }
+                               .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
+                               .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
+                               .arg(ceilUnit) };
+          if (eqGentle) {
+              base += " " + EffectSummary::tr("gentle EQ");
+          }
           if (activeStages < 6) {
               return QString { "%1 [%2/6]" }.arg(base).arg(activeStages);
           }

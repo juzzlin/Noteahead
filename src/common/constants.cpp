@@ -4376,6 +4376,11 @@ QString xmlKeyEqEnabled()
     return "eqEnabled";
 }
 
+QString xmlKeyEqGentle()
+{
+    return "eqGentle";
+}
+
 QString xmlKeyEqPre()
 {
     return "eqPre";

@@ -49,6 +49,8 @@ New features:
 
 * RTA: a Graph style, as the equalizers draw their spectrum, and 1/12 and 1/24 octave resolutions
 
+* Magic Master: a Gentle switch on the Auto EQ halves how far it moves the bands
+
 Bug fixes:
 
 * Editor: zooming in no longer clips the cell texts and line numbers

@@ -502,7 +502,7 @@ void MagicMasterTest::test_calibration_shouldLockEqAndMultibandAndRespectCeiling
 
     // Switching EQ profile while calibrated should immediately retarget all 7 bands from stored spectrum without re-scanning
     setParam(mm, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::TranceAir));
-    const auto expectedTrance { MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::TranceAir, mm.songContext(), 0.75) };
+    const auto expectedTrance { MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::TranceAir, mm.songContext(), 0.75, 1.0) };
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(mm.autoEqBandDb(static_cast<int>(b)) - static_cast<float>(expectedTrance[b])) < 0.01f,
                  qPrintable(QString { "trance band %1 got=%2 exp=%3" }.arg(b).arg(mm.autoEqBandDb(static_cast<int>(b))).arg(expectedTrance[b])));
@@ -522,6 +522,80 @@ void MagicMasterTest::test_calibration_shouldLockEqAndMultibandAndRespectCeiling
     const auto outStats { outAnalyzer.calculate() };
 
     QVERIFY2(outStats.truePeak <= -1.2f + 0.05f, qPrintable(QString { "outTruePeak=%1" }.arg(outStats.truePeak)));
+}
+
+void MagicMasterTest::test_computeAutoEqGains_fullStrength_shouldMatchTheFormula()
+{
+    // EDM's contour is { 2.5, 1.5, -1, -0.5, 0, 0.5, -0.5 }; against a flat mix with the sub 6 dB
+    // down, each difference past the 0.5 dB dead zone is corrected by the slope, up to 4 dB
+    SongContext context;
+    context.arrangementDensity = 0.5;
+    const std::array<double, MagicMaster::EqBandCount> measured { -6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    const auto gains { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    const std::array<double, MagicMaster::EqBandCount> expected { 4.0, 0.75, -0.375, 0.0, 0.0, 0.0, 0.0 };
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        QVERIFY2(std::abs(gains[b] - expected[b]) < 1.0e-9, qPrintable(QString { "band %1 got=%2 exp=%3" }.arg(b).arg(gains[b]).arg(expected[b])));
+    }
+}
+
+void MagicMasterTest::test_computeAutoEqGains_gentle_shouldHalveEveryBandIncludingTheCap()
+{
+    SongContext context;
+    context.arrangementDensity = 0.5;
+    // The sub is far enough off to hit the cap at either strength
+    const std::array<double, MagicMaster::EqBandCount> measured { -12.0, 3.0, -2.0, 1.5, 0.0, -4.0, 2.0 };
+    const auto full { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    const auto gentle { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, MagicMaster::GentleEqStrength) };
+    QCOMPARE(full[0], 4.0);
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        QVERIFY2(std::abs(gentle[b] - full[b] * 0.5) < 1.0e-9, qPrintable(QString { "band %1 gentle=%2 full=%3" }.arg(b).arg(gentle[b]).arg(full[b])));
+    }
+}
+
+void MagicMasterTest::test_eqGentle_default_shouldBeOff()
+{
+    MagicMaster mm;
+    QCOMPARE(mm.eqStrength(), 1.0);
+    const auto p { mm.parameter(C::xmlKeyEqGentle().toStdString()) };
+    QVERIFY(p);
+    QCOMPARE(p->get().value(), 0.0f);
+}
+
+void MagicMasterTest::test_eqGentle_calibrated_shouldRecalculateWithoutRescan()
+{
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+    MasterCalibration cal;
+    cal.valid = true;
+    cal.hasMeasuredSpectrum = true;
+    cal.measuredBandRelDb = { -6.0, 3.0, -2.0, 1.5, 0.0, -4.0, 2.0 };
+    // The meters are published as audio goes through
+    const auto processSilence = [&mm] {
+        std::vector<double> silence(512 * 2, 0.0);
+        AudioContext context { .buffer = silence, .frameCount = 512, .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(context);
+    };
+    mm.setCalibration(cal);
+    mm.sync();
+    processSilence();
+    const auto full { MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, mm.eqProfile(), mm.songContext(), 0.75, 1.0) };
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        QVERIFY(std::abs(mm.autoEqBandDb(static_cast<int>(b)) - static_cast<float>(full[b])) < 0.01f);
+    }
+
+    setParam(mm, C::xmlKeyEqGentle(), 1.0f);
+    processSilence();
+    QCOMPARE(mm.eqStrength(), MagicMaster::GentleEqStrength);
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        QVERIFY2(std::abs(mm.autoEqBandDb(static_cast<int>(b)) - static_cast<float>(full[b] * 0.5)) < 0.01f,
+                 qPrintable(QString { "band %1 got=%2 exp=%3" }.arg(b).arg(mm.autoEqBandDb(static_cast<int>(b))).arg(full[b] * 0.5)));
+    }
+
+    setParam(mm, C::xmlKeyEqGentle(), 0.0f);
+    processSilence();
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        QVERIFY(std::abs(mm.autoEqBandDb(static_cast<int>(b)) - static_cast<float>(full[b])) < 0.01f);
+    }
 }
 
 void MagicMasterTest::test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid()

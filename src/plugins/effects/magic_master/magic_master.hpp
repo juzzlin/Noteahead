@@ -63,6 +63,9 @@ public:
     };
     static constexpr size_t EqBandCount { 7 };
     static constexpr size_t EqProfileCount { 8 };
+    //! How much of the full correction the Auto EQ makes when Gentle is on: of the share of each
+    //! difference it corrects, and of the most it moves a band
+    static constexpr double GentleEqStrength { 0.5 };
 
     //! 4x Upsampler(119+43) + 1-sample 4x alignment delay + Decimator(43+119) == 276 4x-samples == 69 base frames.
     static constexpr size_t ClipperOversampleLatencyFrames { 69 };
@@ -99,6 +102,8 @@ public:
     double thresholdDb() const override;
     double ceilingDb() const override;
     EqProfile eqProfile() const;
+    //! 1 normally, GentleEqStrength with Gentle on
+    double eqStrength() const;
     bool truePeakEnabled() const;
     MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t sampleRate) const override;
 
@@ -125,7 +130,9 @@ public:
     static float thresholdPosition(double db);
     static float ceilingPosition(double db);
     static std::array<double, EqBandCount> eqProfileContour(EqProfile profile, const SongContext & context);
-    static std::array<double, EqBandCount> computeAutoEqGains(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope);
+    //! @p strength scales both the share of each difference corrected (@p slope) and the most a band
+    //! is moved, so that a gentler EQ is gentler on large differences too rather than only on small
+    static std::array<double, EqBandCount> computeAutoEqGains(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength);
 
 private:
     static constexpr size_t MbBandCount { 3 };
@@ -153,6 +160,9 @@ private:
     void pullPendingSnapshots();
     void updateStageConfigurations(bool force);
     void updateAutoEqCoefficients();
+    //! The calibrated gains worked out again from the measured spectrum, for a profile or a
+    //! strength that changed after the scan, and shown on the meters
+    void recalculateCalibratedEq();
     void updateMultibandThresholds();
     void processSingleFrame(double & left, double & right);
     void processSubCleanStage(double & left, double & right);
@@ -171,6 +181,7 @@ private:
     EqProfile m_eqProfile { EqProfile::Edm };
     bool m_subCleanEnabled { true };
     bool m_eqEnabled { true };
+    bool m_eqGentle { false };
     bool m_multibandEnabled { true };
     bool m_stereoEnabled { true };
     bool m_clipperEnabled { true };

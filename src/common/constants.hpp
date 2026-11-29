@@ -1237,6 +1237,7 @@ QString xmlKeyColorMode();
 QString xmlKeyDriveA();
 QString xmlKeyDriveN();
 QString xmlKeyEqEnabled();
+QString xmlKeyEqGentle();
 QString xmlKeyEqPre();
 QString xmlKeyEqProfile();
 QString xmlKeyLowCutMode();

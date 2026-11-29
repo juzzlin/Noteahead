@@ -77,6 +77,8 @@ MagicMaster::MagicMaster()
     addParameter(Parameter { C::xmlKeyEqProfile().toStdString(), 0.0f, 0, static_cast<int>(EqProfile::FlatPink), 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeySubCleanEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyEqEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+    // Off by default, so a project saved before it corrects as much as it did
+    addParameter(Parameter { C::xmlKeyEqGentle().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyMultibandEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyStereoEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyClipperEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
@@ -140,7 +142,7 @@ Effect::PresetExemptValues MagicMaster::presetExemptValues() const
 {
     namespace C = Constants::NahdXml;
     auto values { Effect::presetExemptValues() };
-    for (const auto & key : { C::xmlKeyThreshold().toStdString(), C::xmlKeyCeiling().toStdString(), C::xmlKeyTruePeak().toStdString() }) {
+    for (const auto & key : { C::xmlKeyThreshold().toStdString(), C::xmlKeyCeiling().toStdString(), C::xmlKeyTruePeak().toStdString(), C::xmlKeyEqGentle().toStdString() }) {
         if (const auto p { parameter(key) }; p) {
             values.emplace_back(key, p->get().value());
         }
@@ -275,6 +277,11 @@ MagicMaster::EqProfile MagicMaster::eqProfile() const
     return m_eqProfile;
 }
 
+double MagicMaster::eqStrength() const
+{
+    return m_eqGentle ? GentleEqStrength : 1.0;
+}
+
 bool MagicMaster::truePeakEnabled() const
 {
     return m_truePeakEnabled;
@@ -296,7 +303,7 @@ void MagicMaster::pullPendingSnapshots()
                 setBpm(static_cast<float>(m_activeSongContext.bpm));
             }
             if (m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
-                m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75);
+                m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75, eqStrength());
                 m_eqGainDb = m_activeCalibration.autoEqBandDb;
                 updateAutoEqCoefficients();
             }
@@ -311,7 +318,7 @@ void MagicMaster::pullPendingSnapshots()
             m_meterIsCalibrated.store(m_activeCalibration.valid, std::memory_order_relaxed);
             if (m_activeCalibration.valid) {
                 if (m_activeCalibration.hasMeasuredSpectrum) {
-                    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75);
+                    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75, eqStrength());
                 }
                 m_eqGainDb = m_activeCalibration.autoEqBandDb;
                 updateAutoEqCoefficients();
@@ -328,6 +335,7 @@ void MagicMaster::syncParameters()
     const double prevThresholdDb { m_thresholdDb };
     const double prevCeilingDb { m_ceilingDb };
     const EqProfile prevEqProfile { m_eqProfile };
+    const bool prevEqGentle { m_eqGentle };
     const bool prevLimiterEnabled { m_limiterEnabled };
     if (const auto p { parameter(C::xmlKeyThreshold().toStdString()) }; p) {
         m_thresholdDb = MinThresholdDb + static_cast<double>(p->get().value()) * (MaxThresholdDb - MinThresholdDb);
@@ -344,6 +352,9 @@ void MagicMaster::syncParameters()
     }
     if (const auto p { parameter(C::xmlKeyEqEnabled().toStdString()) }; p) {
         m_eqEnabled = p->get().value() > 0.5f;
+    }
+    if (const auto p { parameter(C::xmlKeyEqGentle().toStdString()) }; p) {
+        m_eqGentle = p->get().value() > 0.5f;
     }
     if (const auto p { parameter(C::xmlKeyMultibandEnabled().toStdString()) }; p) {
         m_multibandEnabled = p->get().value() > 0.5f;
@@ -368,19 +379,10 @@ void MagicMaster::syncParameters()
         updateClipperLevels();
     }
 
-    if (m_eqProfile != prevEqProfile && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
-        m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75);
-        m_eqGainDb = m_activeCalibration.autoEqBandDb;
-        updateAutoEqCoefficients();
-        double maxEqMove { 0.0 };
-        for (size_t b = 0; b < EqBandCount; b++) {
-            const float bandDb { m_eqEnabled ? static_cast<float>(m_eqGainDb[b]) : 0.0f };
-            m_meterAutoEqBandDb[b].store(bandDb, std::memory_order_relaxed);
-            if (m_eqEnabled && std::abs(m_eqGainDb[b]) > std::abs(maxEqMove)) {
-                maxEqMove = m_eqGainDb[b];
-            }
-        }
-        m_meterAutoEqMaxMoveDb.store(static_cast<float>(maxEqMove), std::memory_order_relaxed);
+    // A scan measured the spectrum, not the gains: a profile or a strength picked afterwards is
+    // applied to it at once, with no new scan
+    if ((m_eqProfile != prevEqProfile || m_eqGentle != prevEqGentle) && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
+        recalculateCalibratedEq();
     }
 
     m_limiter.setThresholdDb(m_thresholdDb);
@@ -425,19 +427,36 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
   const std::array<double, EqBandCount> & measuredRelDb,
   EqProfile profile,
   const SongContext & context,
-  double slope)
+  double slope,
+  double strength)
 {
     std::array<double, EqBandCount> eqDb {};
     const auto contour { eqProfileContour(profile, context) };
-    const double maxMove { context.arrangementDensity <= 0.3 ? 3.0 : 4.0 };
+    const double maxMove { (context.arrangementDensity <= 0.3 ? 3.0 : 4.0) * strength };
     for (size_t b = 0; b < EqBandCount; b++) {
         const double err { contour[b] - measuredRelDb[b] };
         if (std::abs(err) > 0.5) {
             const double excess { std::abs(err) - 0.5 };
-            eqDb[b] = std::clamp((err >= 0.0 ? excess : -excess) * slope, -maxMove, maxMove);
+            eqDb[b] = std::clamp((err >= 0.0 ? excess : -excess) * slope * strength, -maxMove, maxMove);
         }
     }
     return eqDb;
+}
+
+void MagicMaster::recalculateCalibratedEq()
+{
+    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75, eqStrength());
+    m_eqGainDb = m_activeCalibration.autoEqBandDb;
+    updateAutoEqCoefficients();
+    double maxEqMove { 0.0 };
+    for (size_t b = 0; b < EqBandCount; b++) {
+        const float bandDb { m_eqEnabled ? static_cast<float>(m_eqGainDb[b]) : 0.0f };
+        m_meterAutoEqBandDb[b].store(bandDb, std::memory_order_relaxed);
+        if (m_eqEnabled && std::abs(m_eqGainDb[b]) > std::abs(maxEqMove)) {
+            maxEqMove = m_eqGainDb[b];
+        }
+    }
+    m_meterAutoEqMaxMoveDb.store(static_cast<float>(maxEqMove), std::memory_order_relaxed);
 }
 
 void MagicMaster::updateClipperLevels()
@@ -718,7 +737,7 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
                 for (size_t b = 0; b < EqBandCount; b++) {
                     measuredRelDb[b] = bandDb[b] - midRefDb;
                 }
-                const auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, 0.65) };
+                const auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, 0.65, eqStrength()) };
                 for (size_t b = 0; b < EqBandCount; b++) {
                     m_eqGainDb[b] = m_eqSmoothCoeff * m_eqGainDb[b] + (1.0 - m_eqSmoothCoeff) * targetGains[b];
                 }

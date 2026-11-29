@@ -78,6 +78,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString enhance MEMBER m_enhance CONSTANT)
     Q_PROPERTY(QString envMod MEMBER m_envMod CONSTANT)
     Q_PROPERTY(QString eqEnabled MEMBER m_eqEnabled CONSTANT)
+    Q_PROPERTY(QString eqGentle MEMBER m_eqGentle CONSTANT)
     Q_PROPERTY(QString eqPre MEMBER m_eqPre CONSTANT)
     Q_PROPERTY(QString eqProfile MEMBER m_eqProfile CONSTANT)
     Q_PROPERTY(QString environment MEMBER m_environment CONSTANT)
@@ -274,6 +275,7 @@ private:
     QString m_enhance;
     QString m_envMod;
     QString m_eqEnabled;
+    QString m_eqGentle;
     QString m_eqPre;
     QString m_eqProfile;
     QString m_environment;

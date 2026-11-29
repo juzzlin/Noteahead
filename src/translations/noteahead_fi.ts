@@ -4141,6 +4141,10 @@
         <source>selectivity</source>
         <translation>selektiivisyys</translation>
     </message>
+    <message>
+        <source>gentle EQ</source>
+        <translation>kevyt EQ</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -7348,6 +7352,14 @@
     <message>
         <source>Auto EQ</source>
         <translation>Auto EQ</translation>
+    </message>
+    <message>
+        <source>Gentle</source>
+        <translation>Kevyt</translation>
+    </message>
+    <message>
+        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
+        <translation>Korjaa puolet vähemmän: jokainen kaista liikkuu puolet vähemmän ja enintään puolet niin paljon.</translation>
     </message>
     <message>
         <source>Multiband</source>

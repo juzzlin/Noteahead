@@ -134,7 +134,7 @@ MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, s
             static_cast<double>(specResult.highDb),
             static_cast<double>(specResult.airDb),
         };
-        result.autoEqBandDb = MagicMaster::computeAutoEqGains(result.measuredBandRelDb, source.eqProfile(), ctx, 0.75);
+        result.autoEqBandDb = MagicMaster::computeAutoEqGains(result.measuredBandRelDb, source.eqProfile(), ctx, 0.75, source.eqStrength());
     }
     result.multibandRefRmsDb = computeMultibandRefRmsDb(interleavedStereo, sr, ctx);
     result.valid = true;

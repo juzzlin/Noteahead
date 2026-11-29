@@ -4140,6 +4140,10 @@
         <source>selectivity</source>
         <translation>选择性</translation>
     </message>
+    <message>
+        <source>gentle EQ</source>
+        <translation>柔和 EQ</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -7347,6 +7351,14 @@
     <message>
         <source>Auto EQ</source>
         <translation>自动 EQ</translation>
+    </message>
+    <message>
+        <source>Gentle</source>
+        <translation>柔和</translation>
+    </message>
+    <message>
+        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
+        <translation>校正减半：每个频段的移动量减半，最大移动量也减半。</translation>
     </message>
     <message>
         <source>Multiband</source>

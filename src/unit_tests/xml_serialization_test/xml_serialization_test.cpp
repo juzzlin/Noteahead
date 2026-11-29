@@ -5077,6 +5077,9 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyClipperEnabled().toStdString()); p) {
         p->get().setValue(0.0f);
     }
+    if (auto p = mm->parameter(Constants::NahdXml::xmlKeyEqGentle().toStdString()); p) {
+        p->get().setValue(1.0f);
+    }
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyStereoEnabled().toStdString()); p) {
         p->get().setValue(0.0f);
     }
@@ -5105,6 +5108,11 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     QVERIFY(std::abs(restored->thresholdDb() - (-11.5)) < 0.05);
     QVERIFY(std::abs(restored->ceilingDb() - (-1.5)) < 0.05);
     QCOMPARE(restored->eqProfile(), MagicMaster::EqProfile::TranceAir);
+    if (auto p = restored->parameter(Constants::NahdXml::xmlKeyEqGentle().toStdString()); p) {
+        QCOMPARE(p->get().value(), 1.0f);
+    } else {
+        QFAIL("eqGentle missing");
+    }
     if (auto p = restored->parameter(Constants::NahdXml::xmlKeyClipperEnabled().toStdString()); p) {
         QCOMPARE(p->get().value(), 0.0f);
     }

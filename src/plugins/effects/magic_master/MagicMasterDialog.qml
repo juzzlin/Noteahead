@@ -71,6 +71,10 @@ EffectDialog {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.eqEnabled) > 0.5;
     }
+    readonly property bool eqGentle: {
+        effectRackController.revision;
+        return effectRackController.parameterValue(root.effectIndex, NahdXml.eqGentle) > 0.5;
+    }
     readonly property bool mbEnabled: {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.multibandEnabled) > 0.5;
@@ -496,14 +500,43 @@ EffectDialog {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
-                        Switch {
-                            checked: root.eqEnabled
-                            leftPadding: 0
-                            rightPadding: 0
-                            topPadding: 0
-                            bottomPadding: 0
-                            onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.eqEnabled, checked ? 1 : 0)
+                        RowLayout {
                             Layout.alignment: Qt.AlignHCenter
+                            spacing: 4
+                            Switch {
+                                checked: root.eqEnabled
+                                leftPadding: 0
+                                rightPadding: 0
+                                topPadding: 0
+                                bottomPadding: 0
+                                onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.eqEnabled, checked ? 1 : 0)
+                            }
+                            // Half the correction: a small text toggle, as there is no width for a second switch
+                            Rectangle {
+                                implicitWidth: gentleLabel.implicitWidth + 8
+                                implicitHeight: gentleLabel.implicitHeight + 4
+                                radius: 2
+                                color: root.eqGentle ? themeService.accentColor : Theme.surfaceSunken
+                                border.color: gentleMouse.containsMouse ? Theme.textSecondary : Theme.borderSubtle
+                                Label {
+                                    id: gentleLabel
+                                    anchors.centerIn: parent
+                                    text: qsTr("Gentle")
+                                    font.pixelSize: 10
+                                    color: root.eqGentle ? Theme.surfaceSunken : Theme.textSecondary
+                                }
+                                MouseArea {
+                                    id: gentleMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: effectRackController.setParameterValue(root.effectIndex, NahdXml.eqGentle, root.eqGentle ? 0 : 1)
+                                    ToolTip.visible: containsMouse
+                                    ToolTip.delay: Constants.toolTipDelay
+                                    ToolTip.timeout: Constants.toolTipTimeout
+                                    ToolTip.text: qsTr("Corrects half as much: each band moves half as far, and at most half as far.")
+                                }
+                            }
                         }
                         Rectangle {
                             Layout.fillWidth: true

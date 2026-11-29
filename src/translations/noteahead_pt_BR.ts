@@ -4141,6 +4141,10 @@
         <source>selectivity</source>
         <translation>seletividade</translation>
     </message>
+    <message>
+        <source>gentle EQ</source>
+        <translation>EQ suave</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -7348,6 +7352,14 @@
     <message>
         <source>Auto EQ</source>
         <translation>Auto EQ</translation>
+    </message>
+    <message>
+        <source>Gentle</source>
+        <translation>Suave</translation>
+    </message>
+    <message>
+        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
+        <translation>Corrige a metade: cada banda se move a metade, e no máximo a metade.</translation>
     </message>
     <message>
         <source>Multiband</source>
