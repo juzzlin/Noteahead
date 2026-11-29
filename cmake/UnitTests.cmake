@@ -52,7 +52,7 @@ endfunction()
 function(_noteahead_link_test_group TARGET GROUP)
     if(GROUP STREQUAL "domain_tests")
         target_link_libraries(${TARGET} PRIVATE
-            DomainLib
+            $<LINK_GROUP:RESCAN,ApplicationLib,InfraLib,DomainLib>
             CommonLib
             SimpleLogger_static
             Qt${QT_VERSION_MAJOR}::Test
