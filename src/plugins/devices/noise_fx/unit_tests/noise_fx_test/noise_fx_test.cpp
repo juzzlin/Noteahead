@@ -650,6 +650,70 @@ void NoiseFxTest::test_noiseFx_outputFilter_shouldCutTheLevel()
     QVERIFY2(20.0 * std::log10(filteredRms / openRms) < -6.0, std::format("{} dB", 20.0 * std::log10(filteredRms / openRms)).c_str());
 }
 
+void NoiseFxTest::test_noiseFx_lfoSmoothRandom_shouldMoveDuringFirstCycle()
+{
+    NoiseFxDevice device { "Noise FX" };
+    makeNeutral(device);
+    device.setBlend(1.0f);
+    device.setLfoParameterValue(Constants::NahdXml::xmlKeyWaveform(), static_cast<float>(NoiseFxDevice::SmoothRandomWaveform));
+    device.setLfoTarget(0, NoiseFxDevice::Destination::Level);
+    device.setLfoDepth(0, 1.0f);
+    device.setLfoParameterValue(Constants::NahdXml::xmlKeySync(), 1.0f);
+    // One bar per cycle at 120 bpm: 2 seconds
+    const auto last = static_cast<double>(NoiseFxDevice::lfoSyncBars().size() - 1);
+    device.setLfoParameterValue(Constants::NahdXml::xmlKeyRate(), static_cast<float>(2.0 / last));
+
+    device.processDeviceMidiNoteOn(60, 127);
+    const auto buffer = render(device, SampleRate * 2);
+    const double startRms = rms(buffer, 0, SampleRate / 10);
+    const double lateRms = rms(buffer, SampleRate * 8 / 5, SampleRate / 5);
+    QVERIFY2(std::abs(lateRms - startRms) > std::max(startRms, lateRms) * 0.05,
+             qPrintable(QString { "start=%1 late=%2" }.arg(startRms).arg(lateRms)));
+}
+
+void NoiseFxTest::test_noiseFx_windPresets_shouldGustWithLowEndBodyAndHeadroom()
+{
+    const auto & presets = NoiseFxPresets::presets();
+    const std::array windNames { "Wind", "Soft Breeze", "Howling Wind", "Storm Gale" };
+
+    std::map<std::string, double> brightnessByName;
+    for (const auto * name : windNames) {
+        const auto it = std::ranges::find_if(presets, [name](const auto & preset) { return preset.name == name; });
+        QVERIFY2(it != presets.end(), name);
+
+        NoiseFxDevice device { "Noise FX" };
+        device.loadPreset(static_cast<int>(std::distance(presets.begin(), it)));
+        device.processDeviceMidiNoteOn(60, 110);
+
+        const auto buffer = render(device, SampleRate * 10);
+        double peak = 0.0;
+        for (const double sample : buffer) {
+            QVERIFY2(std::isfinite(sample), name);
+            peak = std::max(peak, std::abs(sample));
+        }
+        const double peakDb = 20.0 * std::log10(std::max(1.0e-9, peak));
+        QVERIFY2(peakDb < -1.0 && peakDb > -24.0, qPrintable(QString { "%1 peak %2 dBFS" }.arg(name).arg(peakDb)));
+
+        double minWindowRms = 10.0;
+        double maxWindowRms = 0.0;
+        const size_t windowFrames = SampleRate / 2;
+        for (size_t start = SampleRate * 2; start + windowFrames <= SampleRate * 10; start += windowFrames) {
+            const double wRms = rms(buffer, start, windowFrames);
+            minWindowRms = std::min(minWindowRms, wRms);
+            maxWindowRms = std::max(maxWindowRms, wRms);
+        }
+        QVERIFY2(maxWindowRms > minWindowRms * 1.35, qPrintable(QString { "%1 min=%2 max=%3" }.arg(name).arg(minWindowRms).arg(maxWindowRms)));
+
+        const double lrCorr = correlation(buffer);
+        QVERIFY2(std::abs(lrCorr) < 0.6, qPrintable(QString { "%1 corr=%2" }.arg(name).arg(lrCorr)));
+
+        brightnessByName[name] = differenceRms(buffer, SampleRate * 2, SampleRate * 6) / rms(buffer, SampleRate * 2, SampleRate * 6);
+    }
+
+    QVERIFY2(brightnessByName.at("Soft Breeze") > brightnessByName.at("Storm Gale") * 1.15,
+             qPrintable(QString { "breeze=%1 gale=%2" }.arg(brightnessByName.at("Soft Breeze")).arg(brightnessByName.at("Storm Gale"))));
+}
+
 } // namespace noteahead
 
 QTEST_GUILESS_MAIN(noteahead::NoiseFxTest)

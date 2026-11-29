@@ -139,6 +139,7 @@ NoiseFxDevice::Voice::Voice(uint32_t noiseSeed, uint32_t sideNoiseSeed, uint32_t
   , sideNoise { sideNoiseSeed }
   , crackle { crackleSeed }
 {
+    reset();
 }
 
 void NoiseFxDevice::Voice::reset()
@@ -568,10 +569,11 @@ double NoiseFxDevice::nextLfoValue(Voice & voice) const
         return value;
     }
 
-    // Random draws its next value as the cycle wraps, which is where the glide has just arrived at
-    // the last one, so the curve has no step anywhere.
+    // Random draws its next value as the cycle wraps, which is where the glide arrives at the end
+    // of each period; starting from neutral 0.0 moves smoothly away during the first cycle rather
+    // than holding a constant value across it.
     if (!voice.lfoGlideTo) {
-        voice.lfoGlideFrom = value;
+        voice.lfoGlideFrom = 0.0;
         voice.lfoGlideTo = value;
     } else if (value != *voice.lfoGlideTo) {
         voice.lfoGlideFrom = *voice.lfoGlideTo;

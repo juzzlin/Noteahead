@@ -48,6 +48,7 @@ private slots:
     void test_noiseFx_gate_shouldChopAtDivision();
     void test_noiseFx_lfoLevel_shouldModulateLevel();
     void test_noiseFx_lfoLevel_smoothRandom_shouldNotStep();
+    void test_noiseFx_lfoSmoothRandom_shouldMoveDuringFirstCycle();
     void test_noiseFx_lfoLevel_random_shouldStep();
     void test_noiseFx_noiseLevel_shouldScaleTheNoise();
     void test_noiseFx_noiseLevel_zero_shouldLeaveTheCrackle();
@@ -57,6 +58,7 @@ private slots:
     void test_noiseFx_programChange_shouldLoadThePreset();
     void test_noiseFx_outputFilter_shouldCutTheLevel_data();
     void test_noiseFx_outputFilter_shouldCutTheLevel();
+    void test_noiseFx_windPresets_shouldGustWithLowEndBodyAndHeadroom();
 };
 
 } // namespace noteahead
