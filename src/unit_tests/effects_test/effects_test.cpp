@@ -1290,6 +1290,39 @@ void EffectsTest::test_limiterEffect_latencyFrames_shouldMatchImpulseDelay()
     }
 }
 
+void EffectsTest::test_limiterEffect_attack_shouldRampOverLookahead()
+{
+    Limiter effect;
+    effect.setSampleRate(48000.0);
+    if (auto p = effect.parameter(Constants::NahdXml::xmlKeyThreshold().toStdString()); p) {
+        p->get().setValue(0.5f); // -12 dB
+    }
+    effect.sync();
+    const double thresholdLin = Utils::Dsp::dbToLinear(-12.0f);
+    const auto latency = effect.latencyFrames(48000.0);
+
+    // A level under the threshold, then a step far over it: the gain must already be all the way
+    // down when the step comes out, and get there smoothly rather than in one jump
+    const size_t stepAt = 2000;
+    double previous = 0.0;
+    double largestRampStep = 0.0;
+    for (size_t i = 0; i < stepAt + latency + 500; i++) {
+        double left = i < stepAt ? 0.2 : 1.0;
+        double right = left;
+        effect.process(left, right);
+        if (i > latency && i < stepAt + latency) {
+            largestRampStep = std::max(largestRampStep, std::abs(left - previous));
+        }
+        if (i >= stepAt + latency) {
+            // Not the ceiling's clamp: the gain alone holds the threshold
+            QVERIFY2(left <= thresholdLin + 1.0e-9, qPrintable(QString::number(left)));
+        }
+        previous = left;
+    }
+    // A step to the target gain in one frame would move the output by 0.2 * (1 - 0.25) = 0.15
+    QVERIFY2(largestRampStep < 0.005, qPrintable(QString::number(largestRampStep)));
+}
+
 void EffectsTest::test_limiterEffect_isSettled_shouldWaitForDelayAndRelease()
 {
     Limiter effect;

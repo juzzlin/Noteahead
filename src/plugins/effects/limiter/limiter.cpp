@@ -23,11 +23,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 
 namespace noteahead {
 
 namespace {
 
+//! The sums of the boxcars are worked out again this often, so that rounding cannot build up in them.
+constexpr uint32_t BoxcarDriftResetInterval { 4096 };
 //! A gain this close to 1 is no gain reduction.
 constexpr double SettledGain { 0.9999 };
 //! Input below this is silence.
@@ -55,7 +58,7 @@ void Limiter::processSample(double & left, double & right)
     updateBuffers();
     updateCoefficients();
     applyLimiter(left, right);
-    m_meterEnvGain.store(m_envGain, std::memory_order_relaxed);
+    m_meterEnvGain.store(m_smoothedGain, std::memory_order_relaxed);
 }
 
 void Limiter::processBlock(AudioContext & context)
@@ -70,7 +73,7 @@ void Limiter::processBlock(AudioContext & context)
     for (uint32_t i = 0; i < context.frameCount; i++) {
         applyLimiter(context.buffer[i * 2], context.buffer[i * 2 + 1]);
     }
-    m_meterEnvGain.store(m_envGain, std::memory_order_relaxed);
+    m_meterEnvGain.store(m_smoothedGain, std::memory_order_relaxed);
 }
 
 void Limiter::updateBuffers()
@@ -86,6 +89,17 @@ void Limiter::updateBuffers()
             m_maxIndices.assign(bufferSize, 0);
             maxIndicesClear();
             m_writePos = 0;
+            // The two boxcars together are lookahead + 1 frames long: a peak's gain is fully down by
+            // the time the peak leaves the delay
+            const uint32_t boxcar1Length = (lookaheadSamples + 2) / 2;
+            const uint32_t boxcar2Length = lookaheadSamples + 2 - boxcar1Length;
+            m_boxcar1.assign(boxcar1Length, m_envGain);
+            m_boxcar2.assign(boxcar2Length, m_envGain);
+            m_boxcar1Pos = 0;
+            m_boxcar2Pos = 0;
+            m_boxcar1Sum = m_envGain * boxcar1Length;
+            m_boxcar2Sum = m_envGain * boxcar2Length;
+            m_smoothedGain = m_envGain;
         }
         m_delaySamples = lookaheadSamples;
         m_lastSampleRate = static_cast<uint32_t>(m_sampleRate);
@@ -139,6 +153,22 @@ void Limiter::applyLimiter(double & left, double & right)
     }
     m_envGain = std::min(1.0, m_envGain);
 
+    // The window holds a peak's gain for lookahead + 1 frames, which is just what the boxcars span,
+    // so their average is at that gain by the frame the peak is read out
+    m_boxcar1Sum += m_envGain - m_boxcar1[m_boxcar1Pos];
+    m_boxcar1[m_boxcar1Pos] = m_envGain;
+    m_boxcar1Pos = m_boxcar1Pos + 1 < m_boxcar1.size() ? m_boxcar1Pos + 1 : 0;
+    const double boxcar1Out = std::min(1.0, m_boxcar1Sum / static_cast<double>(m_boxcar1.size()));
+    m_boxcar2Sum += boxcar1Out - m_boxcar2[m_boxcar2Pos];
+    m_boxcar2[m_boxcar2Pos] = boxcar1Out;
+    m_boxcar2Pos = m_boxcar2Pos + 1 < m_boxcar2.size() ? m_boxcar2Pos + 1 : 0;
+    if (++m_boxcarDriftCounter >= BoxcarDriftResetInterval) {
+        m_boxcarDriftCounter = 0;
+        m_boxcar1Sum = std::accumulate(m_boxcar1.begin(), m_boxcar1.end(), 0.0);
+        m_boxcar2Sum = std::accumulate(m_boxcar2.begin(), m_boxcar2.end(), 0.0);
+    }
+    m_smoothedGain = std::clamp(m_boxcar2Sum / static_cast<double>(m_boxcar2.size()), 0.0, 1.0);
+
     if (peak > QuietLevel) {
         m_quietFrames = 0;
     } else if (m_quietFrames < std::numeric_limits<uint32_t>::max()) {
@@ -146,8 +176,8 @@ void Limiter::applyLimiter(double & left, double & right)
     }
 
     const uint32_t readPos = m_writePos + 1 < size ? m_writePos + 1 : 0;
-    double outL = m_delayBufferL[readPos] * m_envGain * postGain;
-    double outR = m_delayBufferR[readPos] * m_envGain * postGain;
+    double outL = m_delayBufferL[readPos] * m_smoothedGain * postGain;
+    double outR = m_delayBufferR[readPos] * m_smoothedGain * postGain;
 
     m_writePos = readPos;
 
@@ -159,6 +189,14 @@ void Limiter::applyLimiter(double & left, double & right)
 void Limiter::reset()
 {
     m_envGain = 1.0;
+    m_smoothedGain = 1.0;
+    std::fill(m_boxcar1.begin(), m_boxcar1.end(), 1.0);
+    std::fill(m_boxcar2.begin(), m_boxcar2.end(), 1.0);
+    m_boxcar1Pos = 0;
+    m_boxcar2Pos = 0;
+    m_boxcar1Sum = static_cast<double>(m_boxcar1.size());
+    m_boxcar2Sum = static_cast<double>(m_boxcar2.size());
+    m_boxcarDriftCounter = 0;
     m_quietFrames = std::numeric_limits<uint32_t>::max();
     m_meterEnvGain.store(1.0, std::memory_order_relaxed);
     std::fill(m_delayBufferL.begin(), m_delayBufferL.end(), 0.0);
@@ -188,7 +226,7 @@ size_t Limiter::latencyFrames(double sampleRate) const
 bool Limiter::isSettled() const
 {
     // Not while the delay still holds audio, or the gain is still coming back up
-    return m_envGain >= SettledGain && m_quietFrames >= m_delayBufferL.size();
+    return m_smoothedGain >= SettledGain && m_quietFrames >= m_delayBufferL.size();
 }
 
 float Limiter::thresholdPosition(double db)

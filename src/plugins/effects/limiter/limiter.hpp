@@ -75,6 +75,16 @@ private:
     double m_releaseCoeff { 0.0 };
 
     double m_envGain { 1.0 };
+    //! The gain the audio gets: m_envGain through two boxcars spanning the lookahead, so that it
+    //! ramps down over the lookahead in an S-curve instead of stepping down in one sample.
+    double m_smoothedGain { 1.0 };
+    std::vector<double> m_boxcar1;
+    std::vector<double> m_boxcar2;
+    uint32_t m_boxcar1Pos { 0 };
+    uint32_t m_boxcar2Pos { 0 };
+    double m_boxcar1Sum { 0.0 };
+    double m_boxcar2Sum { 0.0 };
+    uint32_t m_boxcarDriftCounter { 0 };
     //! Frames since the input last had signal in it, saturating.
     uint32_t m_quietFrames { std::numeric_limits<uint32_t>::max() };
     std::atomic<double> m_meterEnvGain { 1.0 };

@@ -59,6 +59,8 @@ Bug fixes:
 
 * Limiter: its lookahead delay is compensated, so a render on the master is no longer 5 ms late with its end cut, and its meter shows its tick marks
 
+* Limiter: the gain ramps down over the lookahead instead of dropping in one sample, which gritted up the sound
+
 * Editor: zooming in no longer clips the cell texts and line numbers
 
 * Synth D: Tune and the OSC 2 and OSC 3 Frequency knobs set and show hundredths of a semitone, for a slow beat between the oscillators
