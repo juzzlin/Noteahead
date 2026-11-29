@@ -1418,10 +1418,10 @@ void EffectRackControllerTest::test_effectParametersSummary_limiter_shouldShowTh
     auto context = createContext();
     context.controller.setIsInsertRack(true);
     context.controller.setEffect(0, QString::fromStdString(Limiter::typeIdString()));
-    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=0.0dB, ceil=-0.3dB, boost=off)" });
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=0.0 dB, ceil=-0.3 dB, boost=off)" });
 
     context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyThreshold(), 0.75f);
-    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=-6.0dB, ceil=-0.3dB, boost=off)" });
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=-6.0 dB, ceil=-0.3 dB, boost=off)" });
 }
 
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheTruePeakLimiter()

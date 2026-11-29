@@ -31,6 +31,9 @@ private slots:
     void test_impulseDelay_shouldMatchLatencyFrames();
     void test_autoRelease_shouldRecoverFasterAtHigherBpm();
     void test_autoRelease_lightLimiting_shouldRecoverOnTheFastRelease();
+    void test_isSettled_shouldWaitForBoxcarSmoothing();
+    void test_autoReleaseToggle_shouldNotJumpGain();
+    void test_zeroLookaheadFastRelease_shouldRespectTruePeakCeiling();
     void test_reset_shouldBeBitIdentical();
 };
 

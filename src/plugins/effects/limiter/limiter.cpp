@@ -78,7 +78,8 @@ void Limiter::processBlock(AudioContext & context)
 
 void Limiter::updateBuffers()
 {
-    if (static_cast<uint32_t>(m_sampleRate) != m_lastSampleRate || m_shouldUpdateBuffers || m_delayBufferL.empty()) {
+    const bool shouldUpdate { m_shouldUpdateBuffers.exchange(false, std::memory_order_acquire) };
+    if (static_cast<uint32_t>(m_sampleRate) != m_lastSampleRate || shouldUpdate || m_delayBufferL.empty()) {
         syncParameters();
         const uint32_t lookaheadSamples = lookaheadFramesFor(m_lookaheadMs, m_sampleRate);
         const uint32_t bufferSize = std::max(1u, lookaheadSamples + 1);
@@ -99,11 +100,10 @@ void Limiter::updateBuffers()
             m_boxcar2Pos = 0;
             m_boxcar1Sum = m_envGain * boxcar1Length;
             m_boxcar2Sum = m_envGain * boxcar2Length;
+            m_boxcarDriftCounter = 0;
             m_smoothedGain = m_envGain;
         }
-        m_delaySamples = lookaheadSamples;
         m_lastSampleRate = static_cast<uint32_t>(m_sampleRate);
-        m_shouldUpdateBuffers = false;
     }
 }
 
@@ -162,7 +162,8 @@ void Limiter::applyLimiter(double & left, double & right)
     m_boxcar2Sum += boxcar1Out - m_boxcar2[m_boxcar2Pos];
     m_boxcar2[m_boxcar2Pos] = boxcar1Out;
     m_boxcar2Pos = m_boxcar2Pos + 1 < m_boxcar2.size() ? m_boxcar2Pos + 1 : 0;
-    if (++m_boxcarDriftCounter >= BoxcarDriftResetInterval) {
+    m_boxcarDriftCounter++;
+    if (m_boxcarDriftCounter >= BoxcarDriftResetInterval) {
         m_boxcarDriftCounter = 0;
         m_boxcar1Sum = std::accumulate(m_boxcar1.begin(), m_boxcar1.end(), 0.0);
         m_boxcar2Sum = std::accumulate(m_boxcar2.begin(), m_boxcar2.end(), 0.0);
@@ -208,12 +209,15 @@ void Limiter::reset()
 
 void Limiter::sync()
 {
-    m_shouldUpdateBuffers = true;
+    m_shouldUpdateBuffers.store(true, std::memory_order_release);
 }
 
 uint32_t Limiter::lookaheadFramesFor(float lookaheadMs, double sampleRate)
 {
-    return static_cast<uint32_t>(lookaheadMs * sampleRate / 1000.0f);
+    if (sampleRate <= 0.0 || lookaheadMs <= 0.0f) {
+        return 0;
+    }
+    return static_cast<uint32_t>(static_cast<double>(lookaheadMs) * sampleRate / 1000.0);
 }
 
 size_t Limiter::latencyFrames(double sampleRate) const

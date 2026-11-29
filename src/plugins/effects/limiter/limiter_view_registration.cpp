@@ -38,7 +38,7 @@ void registerLimiterEffectView()
           const auto ceiling = effect->parameter(Constants::NahdXml::xmlKeyCeiling().toStdString());
           const auto boost = effect->parameter(Constants::NahdXml::xmlKeyBoost().toStdString());
           if (threshold && ceiling && boost) {
-              return QString { "(thr=%1dB, ceil=%2dB, boost=%3)" }
+              return QString { "(thr=%1 dB, ceil=%2 dB, boost=%3)" }
                 .arg(threshold->get().xmlValue() / 100.0f, 0, 'f', 1)
                 .arg(ceiling->get().xmlValue() / 100.0f, 0, 'f', 1)
                 .arg(boost->get().shownValue() > 0.5f ? EffectSummary::tr("on") : EffectSummary::tr("off"));

@@ -20,6 +20,7 @@
 #include "../../../domain/effects/effect.hpp"
 #include "../../../domain/effects/effect_presets.hpp"
 
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -61,6 +62,7 @@ private:
     void syncParameters();
 
     TruePeakLimiterCore m_core;
+    std::atomic_bool m_syncPending { false };
 };
 
 } // namespace noteahead

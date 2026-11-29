@@ -138,9 +138,11 @@ private:
     uint32_t m_dequeCount { 0 };
 
     double m_envGain { 1.0 };
-    double m_fastEnv { 1.0 };
-    double m_slowEnv { 1.0 };
+    double m_smoothedGain { 1.0 };
+    double m_fastEnvDb { 0.0 };
+    double m_slowEnvDb { 0.0 };
     double m_sustainedGrDb { 0.0 };
+    double m_prevInstTruePeak { 0.0 };
 
     std::vector<double> m_ma1Buf;
     size_t m_ma1Idx { 0 };

@@ -128,11 +128,20 @@ void TruePeakLimiterCore::setBoost(bool boost)
 
 void TruePeakLimiterCore::setAutoRelease(bool enabled)
 {
+    if (enabled != m_autoRelease) {
+        const double envDb { m_envGain < 1.0 ? 20.0 * std::log10(std::max(m_envGain, 1.0e-6)) : 0.0 };
+        m_fastEnvDb = envDb;
+        m_slowEnvDb = envDb;
+        m_sustainedGrDb = -envDb;
+    }
     m_autoRelease = enabled;
 }
 
 void TruePeakLimiterCore::setTruePeak(bool enabled)
 {
+    if (!enabled) {
+        m_prevInstTruePeak = 0.0;
+    }
     m_truePeak = enabled;
     updateLevels();
 }
@@ -198,7 +207,7 @@ size_t TruePeakLimiterCore::latencyFrames(double sampleRate) const
 
 bool TruePeakLimiterCore::isSettled() const
 {
-    return m_meterEnvGain.load(std::memory_order_relaxed) >= SettledGainThreshold && m_quietFrames >= m_audioDelayFrames;
+    return m_meterEnvGain.load(std::memory_order_relaxed) >= SettledGainThreshold && m_quietFrames >= std::max(m_audioDelayFrames, FirTapsPerPhase);
 }
 
 void TruePeakLimiterCore::updateLevels()
@@ -242,9 +251,12 @@ void TruePeakLimiterCore::updateConfiguration(bool forceBufferReset)
     m_maDriftCounter = 0;
 
     m_envGain = 1.0;
-    m_fastEnv = 1.0;
-    m_slowEnv = 1.0;
+    m_smoothedGain = 1.0;
+    m_fastEnvDb = 0.0;
+    m_slowEnvDb = 0.0;
     m_sustainedGrDb = 0.0;
+    m_prevInstTruePeak = 0.0;
+    m_meterEnvGain.store(1.0, std::memory_order_relaxed);
 
     m_configuredSampleRate = effectiveSr;
     m_configuredLookaheadMs = m_lookaheadMs;
@@ -341,6 +353,9 @@ void TruePeakLimiterCore::trackOutputTruePeak(double sample, double & peak, doub
         peak = instPeak;
     } else {
         peak *= m_peakDecayPerSample;
+        if (peak < 1.0e-12) {
+            peak = 0.0;
+        }
     }
 
     if (instPeak > peakHold) {
@@ -376,7 +391,12 @@ void TruePeakLimiterCore::processSingleFrame(double & left, double & right, bool
     const double peakL { detectChannelTruePeak(left, m_detHistL, m_detHistPosL) };
     const double peakR { detectChannelTruePeak(right, m_detHistR, m_detHistPosR) };
     const double instTruePeak { std::max(peakL, peakR) };
-    const double reqGain { instTruePeak > m_guardTarget ? (m_guardTarget / instTruePeak) : 1.0 };
+    double effectivePeak { instTruePeak };
+    if (m_truePeak) {
+        effectivePeak = std::max(instTruePeak, m_prevInstTruePeak);
+        m_prevInstTruePeak = instTruePeak;
+    }
+    const double reqGain { effectivePeak > m_guardTarget ? (m_guardTarget / effectivePeak) : 1.0 };
 
     // Sliding-window minimum over L = m_lookaheadSamples frames via monotonic increasing deque
     if (!dequeEmpty() && dequeFront() == m_winWritePos) {
@@ -405,28 +425,46 @@ void TruePeakLimiterCore::processSingleFrame(double & left, double & right, bool
         m_envGain = std::min(1.0, m_envGain);
         released = std::min(winMin, m_envGain);
     } else {
-        if (winMin < m_fastEnv) {
-            m_fastEnv = winMin;
+        if (winMin >= 1.0 && m_fastEnvDb == 0.0 && m_slowEnvDb == 0.0 && m_sustainedGrDb == 0.0) {
+            m_envGain = 1.0;
+            released = 1.0;
         } else {
-            m_fastEnv = m_fastReleaseCoeff * m_fastEnv + (1.0 - m_fastReleaseCoeff) * winMin;
-        }
-        if (winMin < m_slowEnv) {
-            m_slowEnv = winMin;
-        } else {
-            m_slowEnv = m_slowReleaseCoeff * m_slowEnv + (1.0 - m_slowReleaseCoeff) * winMin;
-        }
-        m_fastEnv = std::min(1.0, m_fastEnv);
-        m_slowEnv = std::min(1.0, m_slowEnv);
+            const double winMinDb { winMin < 1.0 ? 20.0 * std::log10(std::max(winMin, 1.0e-6)) : 0.0 };
+            if (winMinDb < m_fastEnvDb) {
+                m_fastEnvDb = winMinDb;
+            } else {
+                m_fastEnvDb = m_fastReleaseCoeff * m_fastEnvDb + (1.0 - m_fastReleaseCoeff) * winMinDb;
+            }
+            if (winMinDb < m_slowEnvDb) {
+                m_slowEnvDb = winMinDb;
+            } else {
+                m_slowEnvDb = m_slowReleaseCoeff * m_slowEnvDb + (1.0 - m_slowReleaseCoeff) * winMinDb;
+            }
+            m_fastEnvDb = std::min(0.0, m_fastEnvDb);
+            m_slowEnvDb = std::min(0.0, m_slowEnvDb);
 
-        // In dB, as CompressorCore has it: the release is all slow only at 6 dB of sustained
-        // reduction, and a peak over the top of a light one still gets back on the fast release
-        const double grAmountDb { winMin < 1.0 ? -20.0 * std::log10(std::max(winMin, 1.0e-6)) : 0.0 };
-        const double trackerCoeff { grAmountDb > m_sustainedGrDb ? m_sustainedAttackCoeff : m_sustainedReleaseCoeff };
-        m_sustainedGrDb = trackerCoeff * m_sustainedGrDb + (1.0 - trackerCoeff) * grAmountDb;
-        const double slowWeight { std::clamp(m_sustainedGrDb / 6.0, 0.15, 1.0) };
-        const double blended { m_fastEnv * (1.0 - slowWeight) + m_slowEnv * slowWeight };
-        m_envGain = std::min({ 1.0, winMin, blended });
-        released = m_envGain;
+            // In dB, as CompressorCore has it: the release is all slow only at 6 dB of sustained
+            // reduction, and a peak over the top of a light one still gets back on the fast release
+            const double grAmountDb { -winMinDb };
+            const double trackerCoeff { grAmountDb > m_sustainedGrDb ? m_sustainedAttackCoeff : m_sustainedReleaseCoeff };
+            m_sustainedGrDb = trackerCoeff * m_sustainedGrDb + (1.0 - trackerCoeff) * grAmountDb;
+            const double slowWeight { std::clamp(m_sustainedGrDb / 6.0, 0.15, 1.0) };
+            const double blendedDb { m_fastEnvDb * (1.0 - slowWeight) + m_slowEnvDb * slowWeight };
+
+            if (std::abs(m_fastEnvDb) < 1.0e-15) {
+                m_fastEnvDb = 0.0;
+            }
+            if (std::abs(m_slowEnvDb) < 1.0e-15) {
+                m_slowEnvDb = 0.0;
+            }
+            if (std::abs(m_sustainedGrDb) < 1.0e-15) {
+                m_sustainedGrDb = 0.0;
+            }
+
+            const double envDb { std::min({ 0.0, winMinDb, blendedDb }) };
+            m_envGain = std::min(winMin, envDb < 0.0 ? std::pow(10.0, envDb / 20.0) : 1.0);
+            released = m_envGain;
+        }
     }
 
     // Two cascaded boxcar moving averages for C1 smooth S-curve attack aligned to (L1 - 1) + (L2 - 1) == L - 1
@@ -452,7 +490,7 @@ void TruePeakLimiterCore::processSingleFrame(double & left, double & right, bool
         m_ma2Sum = std::accumulate(m_ma2Buf.begin(), m_ma2Buf.end(), 0.0);
     }
 
-    const double smoothedGain { std::clamp(m_ma2Sum / static_cast<double>(m_boxcar2Len), 0.0, 1.0) };
+    m_smoothedGain = std::clamp(m_ma2Sum / static_cast<double>(m_boxcar2Len), 0.0, 1.0);
 
     // Delay input audio by exact DetectorDelayFrames + (L - 1) frames
     const uint32_t delaySize { static_cast<uint32_t>(m_audioDelayL.size()) };
@@ -460,7 +498,7 @@ void TruePeakLimiterCore::processSingleFrame(double & left, double & right, bool
     m_audioDelayR[m_audioWritePos] = right;
     const uint32_t readPos { m_audioWritePos + 1 < delaySize ? m_audioWritePos + 1 : 0 };
 
-    const double totalGain { smoothedGain * m_postGain };
+    const double totalGain { m_smoothedGain * m_postGain };
     const double outL { std::clamp(m_audioDelayL[readPos] * totalGain, -m_ceilingLin, m_ceilingLin) };
     const double outR { std::clamp(m_audioDelayR[readPos] * totalGain, -m_ceilingLin, m_ceilingLin) };
     m_audioWritePos = readPos;
@@ -476,7 +514,7 @@ void TruePeakLimiterCore::processSingleFrame(double & left, double & right, bool
 
 void TruePeakLimiterCore::publishMeters()
 {
-    m_meterEnvGain.store(std::min(m_envGain, 1.0), std::memory_order_relaxed);
+    m_meterEnvGain.store(std::min(m_smoothedGain, 1.0), std::memory_order_relaxed);
     m_meterOutputPeak.store(std::max(m_outPeakL, m_outPeakR), std::memory_order_relaxed);
     m_meterOutputPeakHold.store(std::max(m_outPeakHoldL, m_outPeakHoldR), std::memory_order_relaxed);
 }
@@ -525,9 +563,11 @@ void TruePeakLimiterCore::reset()
     m_maDriftCounter = 0;
 
     m_envGain = 1.0;
-    m_fastEnv = 1.0;
-    m_slowEnv = 1.0;
+    m_smoothedGain = 1.0;
+    m_fastEnvDb = 0.0;
+    m_slowEnvDb = 0.0;
     m_sustainedGrDb = 0.0;
+    m_prevInstTruePeak = 0.0;
 
     m_outPeakL = 0.0;
     m_outPeakR = 0.0;

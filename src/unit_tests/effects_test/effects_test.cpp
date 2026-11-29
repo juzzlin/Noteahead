@@ -1290,6 +1290,13 @@ void EffectsTest::test_limiterEffect_latencyFrames_shouldMatchImpulseDelay()
     }
 }
 
+void EffectsTest::test_limiterEffect_latencyFrames_shouldReturnZeroForInvalidSampleRate()
+{
+    Limiter effect;
+    QCOMPARE(effect.latencyFrames(0.0), size_t { 0 });
+    QCOMPARE(effect.latencyFrames(-48000.0), size_t { 0 });
+}
+
 void EffectsTest::test_limiterEffect_attack_shouldRampOverLookahead()
 {
     Limiter effect;

@@ -29,9 +29,11 @@
 
 #include <QTest>
 
+#include <atomic>
 #include <cmath>
 #include <memory>
 #include <numbers>
+#include <thread>
 #include <vector>
 
 namespace noteahead {
@@ -222,6 +224,72 @@ void TruePeakLimiterTest::test_dialogModel_shouldExposeMetersAndResetPeakHold()
 
     model.resetPeakHold();
     QVERIFY(model.outputTruePeakHoldDb() <= -69.5f);
+}
+
+void TruePeakLimiterTest::test_offlineBlock_shouldSkipOutputPeakMeterTracking()
+{
+    TruePeakLimiter effect;
+    effect.setSampleRate(Rate);
+    effect.setBpm(140.0f);
+    QVERIFY(effect.applyFactoryPreset(2)); // ceiling = -1.2 dBTP
+
+    const size_t frames { 4096 };
+    std::vector<double> buffer(frames * 2, 0.9);
+    AudioContext ctx {
+        .buffer = buffer,
+        .frameCount = static_cast<uint32_t>(frames),
+        .sampleRate = static_cast<uint32_t>(Rate),
+        .offline = true,
+    };
+    effect.process(ctx);
+
+    const double ceilLin { std::pow(10.0, -1.2 / 20.0) };
+    double maxOut { 0.0 };
+    for (const double sample : buffer) {
+        maxOut = std::max(maxOut, std::abs(sample));
+    }
+    QVERIFY2(maxOut <= ceilLin + 1.0e-5, qPrintable(QString { "maxOut=%1 ceilLin=%2" }.arg(maxOut).arg(ceilLin)));
+    QVERIFY(effect.outputTruePeakHoldDb() <= -69.5f);
+}
+
+void TruePeakLimiterTest::test_concurrentSyncAndProcess_shouldNotCrash()
+{
+    TruePeakLimiter effect;
+    effect.setSampleRate(Rate);
+    const auto lookaheadParam { effect.parameter(Constants::NahdXml::xmlKeyLookahead().toStdString()) };
+    QVERIFY(lookaheadParam.has_value());
+
+    std::atomic_bool stop { false };
+    std::thread syncThread([&]() {
+        bool toggle { false };
+        while (!stop.load(std::memory_order_relaxed)) {
+            lookaheadParam->get().update(toggle ? 1.0f : 0.0f);
+            effect.sync();
+            toggle = !toggle;
+        }
+    });
+
+    const size_t frames { 256 };
+    std::vector<double> buffer(frames * 2, 0.0);
+    for (int block = 0; block < 500; block++) {
+        for (size_t i = 0; i < frames; i++) {
+            const double s { 0.7 * std::sin(2.0 * std::numbers::pi * 220.0 * static_cast<double>(i) / Rate) };
+            buffer[i * 2] = s;
+            buffer[i * 2 + 1] = -s;
+        }
+        AudioContext ctx {
+            .buffer = buffer,
+            .frameCount = static_cast<uint32_t>(frames),
+            .sampleRate = static_cast<uint32_t>(Rate),
+        };
+        effect.process(ctx);
+        for (const double sample : buffer) {
+            QVERIFY(std::isfinite(sample));
+        }
+    }
+
+    stop.store(true, std::memory_order_relaxed);
+    syncThread.join();
 }
 
 } // namespace noteahead

@@ -109,9 +109,8 @@ private:
     void maxIndicesPushBack(uint32_t value);
 
     uint32_t m_writePos { 0 };
-    uint32_t m_delaySamples { 0 };
 
-    bool m_shouldUpdateBuffers { false };
+    std::atomic_bool m_shouldUpdateBuffers { false };
     uint32_t m_lastSampleRate { 0 };
 };
 

@@ -106,14 +106,18 @@ bool TruePeakLimiter::isSettled() const
 
 void TruePeakLimiter::processSample(double & left, double & right)
 {
-    syncParameters();
+    if (m_syncPending.exchange(false, std::memory_order_acquire)) {
+        syncParameters();
+    }
     m_core.processSample(left, right);
 }
 
 void TruePeakLimiter::processBlock(AudioContext & context)
 {
-    syncParameters();
-    m_core.processBlock(std::span<double> { context.buffer.data(), static_cast<size_t>(context.frameCount) * 2 }, context.frameCount);
+    if (m_syncPending.exchange(false, std::memory_order_acquire)) {
+        syncParameters();
+    }
+    m_core.processBlock(std::span<double> { context.buffer.data(), static_cast<size_t>(context.frameCount) * 2 }, context.frameCount, !context.offline);
 }
 
 void TruePeakLimiter::reset()
@@ -123,7 +127,7 @@ void TruePeakLimiter::reset()
 
 void TruePeakLimiter::sync()
 {
-    syncParameters();
+    m_syncPending.store(true, std::memory_order_release);
 }
 
 float TruePeakLimiter::reductionDb() const

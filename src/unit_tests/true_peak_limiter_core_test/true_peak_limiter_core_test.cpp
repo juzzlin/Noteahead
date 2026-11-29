@@ -277,6 +277,178 @@ void TruePeakLimiterCoreTest::test_autoRelease_lightLimiting_shouldRecoverOnTheF
     QVERIFY2(core.reductionDb() > -1.0f, qPrintable(QString::number(core.reductionDb())));
 }
 
+void TruePeakLimiterCoreTest::test_isSettled_shouldWaitForBoxcarSmoothing()
+{
+    TruePeakLimiterCore core;
+    core.setSampleRate(SampleRate);
+    core.setThresholdDb(-12.0);
+    core.setCeilingDb(-1.0);
+    core.setLookaheadMs(10.0);
+    core.setReleaseMs(1.0);
+    core.setAutoRelease(false);
+
+    // Hot burst to drive heavy gain reduction
+    for (size_t i = 0; i < 4096; i++) {
+        double l { 0.9 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / SampleRate) };
+        double r { l };
+        core.processSample(l, r);
+    }
+
+    // Feed silence past audio delay + detector FIR + 1 ms release so pre-boxcar envGain has recovered,
+    // while the 10 ms (480-sample) boxcar cascade is still flushing gain reduction
+    const size_t latency { core.latencyFrames(SampleRate) };
+    for (size_t i = 0; i < latency + 120; i++) {
+        double l { 0.0 };
+        double r { 0.0 };
+        core.processSample(l, r);
+    }
+    QVERIFY(!core.isSettled());
+    QVERIFY2(core.reductionDb() < -0.1f, qPrintable(QString::number(core.reductionDb())));
+
+    // After the boxcars finish flushing, the limiter reports settled within the -0.001 dB threshold
+    for (size_t i = 0; i < 600; i++) {
+        double l { 0.0 };
+        double r { 0.0 };
+        core.processSample(l, r);
+    }
+    QVERIFY(core.isSettled());
+    QVERIFY2(core.reductionDb() > -0.001f, qPrintable(QString::number(core.reductionDb())));
+
+    // After drift reset interval, smoothed gain reaches exact unity (0.0 dB reduction)
+    for (size_t i = 0; i < 2400; i++) {
+        double l { 0.0 };
+        double r { 0.0 };
+        core.processSample(l, r);
+    }
+    QCOMPARE(core.reductionDb(), 0.0f);
+}
+
+void TruePeakLimiterCoreTest::test_autoReleaseToggle_shouldNotJumpGain()
+{
+    // Part A: Enabling Auto Release mid-release must track current gain without snapping
+    {
+        TruePeakLimiterCore core;
+        core.setSampleRate(SampleRate);
+        core.setThresholdDb(-12.0);
+        core.setCeilingDb(-1.0);
+        core.setLookaheadMs(4.0);
+        core.setReleaseMs(200.0);
+        core.setAutoRelease(false);
+
+        for (size_t i = 0; i < 4800; i++) {
+            double l { 0.9 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / SampleRate) };
+            double r { l };
+            core.processSample(l, r);
+        }
+        for (size_t i = 0; i < 1200; i++) {
+            double l { 0.0 };
+            double r { 0.0 };
+            core.processSample(l, r);
+        }
+        const float grBefore { core.reductionDb() };
+        QVERIFY(grBefore < -1.0f);
+
+        core.setAutoRelease(true);
+        double l { 0.0 };
+        double r { 0.0 };
+        core.processSample(l, r);
+        QVERIFY2(std::abs(core.reductionDb() - grBefore) < 0.5f,
+                 qPrintable(QString { "before=%1 after=%2" }.arg(grBefore).arg(core.reductionDb())));
+    }
+
+    // Part B: Re-enabling Auto Release after settling in manual mode must not duck quiet audio
+    {
+        TruePeakLimiterCore core;
+        core.setSampleRate(SampleRate);
+        core.setThresholdDb(-12.0);
+        core.setCeilingDb(-1.0);
+        core.setLookaheadMs(4.0);
+        core.setReleaseMs(20.0);
+        core.setAutoRelease(true);
+
+        for (size_t i = 0; i < 4800; i++) {
+            double l { 0.9 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / SampleRate) };
+            double r { l };
+            core.processSample(l, r);
+        }
+
+        core.setAutoRelease(false);
+        for (size_t i = 0; i < 24000; i++) {
+            double l { 0.0 };
+            double r { 0.0 };
+            core.processSample(l, r);
+        }
+        QVERIFY(core.isSettled());
+
+        core.setAutoRelease(true);
+        for (size_t i = 0; i < 64; i++) {
+            double l { 0.0 };
+            double r { 0.0 };
+            core.processSample(l, r);
+        }
+        QCOMPARE(core.reductionDb(), 0.0f);
+    }
+}
+
+void TruePeakLimiterCoreTest::test_zeroLookaheadFastRelease_shouldRespectTruePeakCeiling()
+{
+    TruePeakLimiterCore core;
+    core.setSampleRate(SampleRate);
+    core.setThresholdDb(0.0);
+    core.setCeilingDb(-1.2);
+    core.setLookaheadMs(0.0);
+    core.setReleaseMs(1.0);
+    core.setAutoRelease(false);
+    core.setTruePeak(true);
+
+    const size_t totalFrames { 24000 };
+    std::vector<double> interleaved(totalFrames * 2, 0.0);
+    const double amplitude { static_cast<double>(Utils::Dsp::dbToLinear(3.0f)) };
+    for (size_t i = 0; i < totalFrames; i++) {
+        const double s { amplitude * std::sin(2.0 * std::numbers::pi * 0.25 * static_cast<double>(i) + std::numbers::pi * 0.25) };
+        interleaved[i * 2] = s;
+        interleaved[i * 2 + 1] = s;
+    }
+
+    core.processBlock(interleaved, static_cast<uint32_t>(totalFrames));
+
+    DbTpMeter tpMeter;
+    tpMeter.setSampleRate(SampleRate);
+    LoudnessAnalyzer analyzer { static_cast<unsigned int>(SampleRate) };
+    std::vector<float> floatInterleaved(totalFrames * 2, 0.0f);
+    for (size_t i = 0; i < totalFrames; i++) {
+        double l { interleaved[i * 2] };
+        double r { interleaved[i * 2 + 1] };
+        tpMeter.processSample(l, r);
+        floatInterleaved[i * 2] = static_cast<float>(l);
+        floatInterleaved[i * 2 + 1] = static_cast<float>(r);
+    }
+    analyzer.process(floatInterleaved.data(), floatInterleaved.size());
+    const auto analysisResult { analyzer.calculate() };
+
+    QVERIFY2(tpMeter.truePeakHoldL() <= -1.2f + 0.02f, qPrintable(QString { "DbTpMeter peak %1" }.arg(tpMeter.truePeakHoldL())));
+    QVERIFY2(analysisResult.truePeak <= -1.2f + 0.02f, qPrintable(QString { "Analyzer truePeak %1" }.arg(analysisResult.truePeak)));
+    QVERIFY2(core.outputTruePeakHoldDb() <= -1.2f + 0.02f, qPrintable(QString { "Core truePeakHold %1" }.arg(core.outputTruePeakHoldDb())));
+
+    // Latency at 0 ms lookahead remains unchanged at DetectorDelayFrames (6)
+    core.reset();
+    const size_t expectedLatency { core.latencyFrames(SampleRate) };
+    QCOMPARE(expectedLatency, size_t { 6 });
+    std::vector<double> impulse(64 * 2, 0.0);
+    impulse[0] = 0.5;
+    impulse[1] = 0.5;
+    core.processBlock(impulse, 64);
+    size_t maxIdx { 0 };
+    double maxVal { 0.0 };
+    for (size_t i = 0; i < 64; i++) {
+        if (std::abs(impulse[i * 2]) > maxVal) {
+            maxVal = std::abs(impulse[i * 2]);
+            maxIdx = i;
+        }
+    }
+    QCOMPARE(maxIdx, expectedLatency);
+}
+
 void TruePeakLimiterCoreTest::test_reset_shouldBeBitIdentical()
 {
     TruePeakLimiterCore core;

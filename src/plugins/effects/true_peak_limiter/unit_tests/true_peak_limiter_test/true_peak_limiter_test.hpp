@@ -32,6 +32,8 @@ private slots:
     void test_truePeakToggle_shouldSwitchBetweenTruePeakAndSamplePeak();
     void test_reset_shouldBeDeterministic();
     void test_dialogModel_shouldExposeMetersAndResetPeakHold();
+    void test_offlineBlock_shouldSkipOutputPeakMeterTracking();
+    void test_concurrentSyncAndProcess_shouldNotCrash();
 };
 
 } // namespace noteahead

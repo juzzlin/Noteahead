@@ -240,12 +240,12 @@ EffectDialog {
                             Repeater {
                                 model: 7
                                 Rectangle {
-                                    width: parent.width
+                                    width: parent.width - 2
                                     height: 1
                                     color: Theme.separatorStrong
                                     opacity: 0.5
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    y: (index / 6) * parent.height
+                                    y: 2 + (index / 6) * (parent.height - 5)
                                 }
                             }
                         }

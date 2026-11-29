@@ -60,6 +60,7 @@ private slots:
     void test_limiterEffect_factoryPresets_shouldStartWithInitAndHaveUniqueNames();
     void test_limiterEffect_masterLoudPreset_shouldBoostToItsCeiling();
     void test_limiterEffect_latencyFrames_shouldMatchImpulseDelay();
+    void test_limiterEffect_latencyFrames_shouldReturnZeroForInvalidSampleRate();
     void test_limiterEffect_attack_shouldRampOverLookahead();
     void test_limiterEffect_isSettled_shouldWaitForDelayAndRelease();
     void test_endlessReverb_shouldProduceStableWetTail();
