@@ -55,7 +55,7 @@ New features:
 
 * Rendering: a Cancel button and Escape stop an in-progress render, clean up its incomplete output file, and return to the render dialog so settings can be adjusted
 
-* Rendering: the progress dialog shows the elapsed time (00:00:00) in its bottom-left corner
+* Rendering: the progress dialog shows the elapsed time (00:00:00)
 
 Bug fixes:
 

@@ -40,9 +40,20 @@ AnimatedDialog {
         anchors.margins: 15
         spacing: 12
 
-        Label {
+        RowLayout {
             Layout.fillWidth: true
-            text: renderService.isCanceling ? qsTr("Canceling...") : qsTr("Rendering...")
+
+            Label {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignLeft | Qt.AlignBaseline
+                text: renderService.isCanceling ? qsTr("Canceling...") : qsTr("Rendering...")
+            }
+
+            Label {
+                Layout.alignment: Qt.AlignRight | Qt.AlignBaseline
+                text: rootItem._formatElapsed(renderService.elapsedSeconds)
+                font.family: "monospace"
+            }
         }
 
         ProgressBar {
@@ -58,28 +69,12 @@ AnimatedDialog {
         }
     }
 
-    footer: RowLayout {
-        spacing: 0
-
-        Label {
-            text: rootItem._formatElapsed(renderService.elapsedSeconds)
-            font.family: "monospace"
-            Layout.fillWidth: true
-            Layout.leftMargin: 24
-            // Centred on Cancel, which the box's padding keeps off the row's centre
-            Layout.topMargin: buttonBox.topPadding - buttonBox.bottomPadding
-        }
-
-        DialogButtonBox {
-            id: buttonBox
-            leftPadding: 12
-            Layout.preferredWidth: leftPadding + Constants.defaultButtonWidth + rightPadding
-            AppButton {
-                text: qsTr("Cancel")
-                implicitWidth: Constants.defaultButtonWidth
-                enabled: !renderService.isCanceling
-                onClicked: renderService.cancelRender()
-            }
+    footer: DialogButtonBox {
+        AppButton {
+            text: qsTr("Cancel")
+            implicitWidth: Constants.defaultButtonWidth
+            enabled: !renderService.isCanceling
+            onClicked: renderService.cancelRender()
         }
     }
 
