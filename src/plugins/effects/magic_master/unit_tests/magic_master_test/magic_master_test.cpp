@@ -691,6 +691,39 @@ void MagicMasterTest::test_reset_shouldBeDeterministicWhilePreservingContextAndC
     }
 }
 
+void MagicMasterTest::test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks()
+{
+    // A saw over a bass: harmonics the resonance tamer finds peaks in
+    const size_t frames { static_cast<size_t>(Rate * 3) };
+    std::vector<double> signal(frames * 2);
+    for (size_t i = 0; i < frames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        double saw { 0.0 };
+        for (int k = 1; k < 40; k++) {
+            saw += std::sin(2.0 * std::numbers::pi * 220.0 * k * t) / k;
+        }
+        signal[i * 2] = signal[i * 2 + 1] = 0.15 * saw + 0.3 * std::sin(2.0 * std::numbers::pi * 55.0 * t);
+    }
+
+    // The racks set the rate before every block
+    const auto run = [&](bool setRateEachBlock) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        auto output { signal };
+        for (size_t pos = 0; pos < frames; pos += 2048) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(2048, frames - pos)) };
+            if (setRateEachBlock) {
+                mm.setSampleRate(Rate);
+            }
+            AudioContext ctx { .buffer = std::span<double> { output.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mm.process(ctx);
+        }
+        return output;
+    };
+
+    QCOMPARE(run(true), run(false));
+}
+
 } // namespace noteahead
 
 QTEST_GUILESS_MAIN(noteahead::MagicMasterTest)

@@ -40,6 +40,7 @@ private slots:
     void test_eqGentle_calibrated_shouldRecalculateWithoutRescan();
     void test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid();
     void test_reset_shouldBeDeterministicWhilePreservingContextAndCalibration();
+    void test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks();
 };
 
 } // namespace noteahead

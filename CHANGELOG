@@ -53,6 +53,8 @@ New features:
 
 Bug fixes:
 
+* Magic Master: the Auto EQ's resonance taming no longer distorts renders
+
 * Editor: zooming in no longer clips the cell texts and line numbers
 
 * Synth D: Tune and the OSC 2 and OSC 3 Frequency knobs set and show hundredths of a semitone, for a slow beat between the oscillators

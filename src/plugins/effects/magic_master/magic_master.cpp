@@ -152,6 +152,11 @@ Effect::PresetExemptValues MagicMaster::presetExemptValues() const
 
 void MagicMaster::setSampleRate(double sampleRate)
 {
+    // The racks set the rate before every block. Configuring again for the same rate would clear
+    // the resonance tamer's analysis each time, so that it never saw more than one block.
+    if (sampleRate == m_configuredSampleRate) {
+        return;
+    }
     Effect::setSampleRate(sampleRate);
     m_dcBlockerL.setSampleRate(sampleRate);
     m_dcBlockerR.setSampleRate(sampleRate);
