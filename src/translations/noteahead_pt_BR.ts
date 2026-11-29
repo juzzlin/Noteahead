@@ -4145,6 +4145,10 @@
         <source>gentle EQ</source>
         <translation>EQ suave</translation>
     </message>
+    <message>
+        <source>no tame</source>
+        <translation>sem controle</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -7376,6 +7380,18 @@
     <message>
         <source>True-Peak</source>
         <translation>True-Peak</translation>
+    </message>
+    <message>
+        <source>Tame: On</source>
+        <translation>Tame: Sim</translation>
+    </message>
+    <message>
+        <source>Tame: Off</source>
+        <translation>Tame: Não</translation>
+    </message>
+    <message>
+        <source>Toggle dynamic upper-mid/high resonance taming inside Auto EQ.</source>
+        <translation>Alterna o controle dinâmico de ressonâncias nos médio-agudos e agudos dentro do Auto EQ.</translation>
     </message>
 </context>
 <context>

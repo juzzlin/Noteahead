@@ -72,6 +72,8 @@ void registerMagicMasterEffectView()
                                       : size_t { 0 } };
           const auto eqGentleParam { effect->parameter(C::xmlKeyEqGentle().toStdString()) };
           const bool eqGentle { eqEnabled && eqGentleParam && eqGentleParam->get().shownValue() > 0.5f };
+          const auto resonanceParam { effect->parameter(C::xmlKeyResonanceEnabled().toStdString()) };
+          const bool noResonance { eqEnabled && resonanceParam && resonanceParam->get().shownValue() <= 0.5f };
           QString base { (eqEnabled && profileIdx > 0)
                            ? QString { "(%1, thresh=%2 dB, ceil=%3 %4)" }
                                .arg(QString::fromLatin1(profileNames[profileIdx]))
@@ -84,6 +86,9 @@ void registerMagicMasterEffectView()
                                .arg(ceilUnit) };
           if (eqGentle) {
               base += " " + EffectSummary::tr("gentle EQ");
+          }
+          if (noResonance) {
+              base += " " + EffectSummary::tr("no tame");
           }
           if (activeStages < 6) {
               return QString { "%1 [%2/6]" }.arg(base).arg(activeStages);

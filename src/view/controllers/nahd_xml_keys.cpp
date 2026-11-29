@@ -146,6 +146,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_ratio { Constants::NahdXml::xmlKeyRatio() }
   , m_release { Constants::NahdXml::xmlKeyRelease() }
   , m_resonance { Constants::NahdXml::xmlKeyResonance() }
+  , m_resonanceEnabled { Constants::NahdXml::xmlKeyResonanceEnabled() }
   , m_room { Constants::NahdXml::xmlKeyRoom() }
   , m_roomDepth { Constants::NahdXml::xmlKeyRoomDepth() }
   , m_roomHeight { Constants::NahdXml::xmlKeyRoomHeight() }

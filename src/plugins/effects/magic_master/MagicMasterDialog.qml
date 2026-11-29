@@ -75,6 +75,10 @@ EffectDialog {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.eqGentle) > 0.5;
     }
+    readonly property bool resonanceEnabled: {
+        effectRackController.revision;
+        return effectRackController.parameterValue(root.effectIndex, NahdXml.resonanceEnabled) > 0.5;
+    }
     readonly property bool mbEnabled: {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.multibandEnabled) > 0.5;
@@ -435,6 +439,7 @@ EffectDialog {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.minimumHeight: 20
                             color: Theme.surfaceSunken
                             border.color: Theme.borderSubtle
                             radius: 2
@@ -541,6 +546,7 @@ EffectDialog {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.minimumHeight: 20
                             color: Theme.surfaceSunken
                             border.color: Theme.borderSubtle
                             radius: 2
@@ -582,6 +588,22 @@ EffectDialog {
                                 }
                             }
                         }
+                        AppButton {
+                            text: root.resonanceEnabled ? qsTr("Tame: On") : qsTr("Tame: Off")
+                            highlighted: root.resonanceEnabled
+                            enabled: root.eqEnabled
+                            implicitHeight: 20
+                            Layout.preferredHeight: 20
+                            Layout.maximumHeight: 20
+                            Layout.fillWidth: true
+                            topPadding: 0
+                            bottomPadding: 0
+                            leftPadding: 4
+                            rightPadding: 4
+                            font.pixelSize: 10
+                            toolTipText: qsTr("Toggle dynamic upper-mid/high resonance taming inside Auto EQ.")
+                            onClicked: effectRackController.setParameterValue(root.effectIndex, NahdXml.resonanceEnabled, root.resonanceEnabled ? 0 : 1)
+                        }
                         Label {
                             text: "EQ " + (root.currentAutoEqMoveDb >= 0 ? "+" : "") + root.currentAutoEqMoveDb.toFixed(1) + "dB"
                             font.family: "Monospace"
@@ -595,6 +617,7 @@ EffectDialog {
                             font.family: "Monospace"
                             font.pixelSize: 10
                             color: Theme.textSecondary
+                            opacity: root.resonanceEnabled ? 1.0 : 0.45
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             Layout.fillWidth: true
@@ -637,6 +660,7 @@ EffectDialog {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.minimumHeight: 20
                             color: Theme.surfaceSunken
                             border.color: Theme.borderSubtle
                             radius: 2
@@ -715,6 +739,7 @@ EffectDialog {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.minimumHeight: 20
                             color: Theme.surfaceSunken
                             border.color: Theme.borderSubtle
                             radius: 2
@@ -799,6 +824,7 @@ EffectDialog {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.minimumHeight: 20
                             color: Theme.surfaceSunken
                             border.color: Theme.borderSubtle
                             radius: 2

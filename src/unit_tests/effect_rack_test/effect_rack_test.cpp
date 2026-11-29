@@ -23,6 +23,7 @@
 #include "../../domain/effects/effect_rack.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "../../plugins/effects/delay/delay.hpp"
 #include "../../plugins/effects/drive/drive.hpp"
 #include "../../plugins/effects/gain/gain.hpp"
 #include "../../plugins/effects/reverb/reverb.hpp"
@@ -79,8 +80,15 @@ public:
         resets++;
     }
 
+    void setSampleRate(double sampleRate) override
+    {
+        Effect::setSampleRate(sampleRate);
+        sampleRateCalls++;
+    }
+
     size_t frames { 0 };
     size_t resets { 0 };
+    size_t sampleRateCalls { 0 };
 };
 
 } // namespace
@@ -788,6 +796,54 @@ void EffectRackTest::test_resetAudio_everyDevice_shouldResetTheInsertRack()
         QVERIFY2(counter->resets > resets, typeId.c_str());
     }
     DeviceFactory::clear();
+}
+
+void EffectRackTest::test_sampleRate_shouldOnlyBeDeliveredWhenChanged()
+{
+    EffectRack rack;
+    const auto counter { std::make_shared<CountingEffect>() };
+    rack.setEffect(0, counter);
+
+    std::vector<double> buf(256 * 2, 0.0);
+    for (int i = 0; i < 3; i++) {
+        AudioContext ctx { std::span(buf.data(), buf.size()), 256, 48000 };
+        rack.processInPlace(ctx);
+    }
+    QCOMPARE(counter->sampleRateCalls, size_t { 1 });
+
+    for (int i = 0; i < 2; i++) {
+        AudioContext ctx { std::span(buf.data(), buf.size()), 256, 44100 };
+        rack.processInPlace(ctx);
+    }
+    QCOMPARE(counter->sampleRateCalls, size_t { 2 });
+
+    std::vector<double> sendBus(256 * 2, 0.0);
+    for (int i = 0; i < 2; i++) {
+        AudioContext ctx { std::span(buf.data(), buf.size()), 256, 44100 };
+        rack.process(ctx, sendBus.data(), 0);
+    }
+    QCOMPARE(counter->sampleRateCalls, size_t { 2 });
+
+    AudioContext ctx96k { std::span(buf.data(), buf.size()), 256, 96000 };
+    rack.process(ctx96k, sendBus.data(), 0);
+    QCOMPARE(counter->sampleRateCalls, size_t { 3 });
+
+    // A freshly constructed effect still gets its initial rate at 48 kHz so buffers are allocated.
+    const auto delay { std::make_shared<Delay>() };
+    if (const auto p { delay->parameter(Constants::NahdXml::xmlKeyDelayTime().toStdString()) }; p) {
+        p->get().setValue(0.002f); // 20 ms -> 960 frames at 48 kHz
+    }
+    if (const auto p { delay->parameter(Constants::NahdXml::xmlKeyDelayMix().toStdString()) }; p) {
+        p->get().setValue(0.5f);
+    }
+    rack.setEffect(1, delay);
+
+    std::vector<double> impulse(2048 * 2, 0.0);
+    impulse[0] = 1.0;
+    impulse[1] = 1.0;
+    AudioContext delayCtx { std::span(impulse.data(), impulse.size()), 2048, 48000 };
+    rack.processInPlace(delayCtx);
+    QVERIFY2(std::abs(impulse[960 * 2]) > 0.1, qPrintable(QString { "delayed sample=%1" }.arg(impulse[960 * 2])));
 }
 
 } // namespace noteahead

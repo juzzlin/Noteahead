@@ -51,6 +51,8 @@ New features:
 
 * Magic Master: a Gentle switch on the Auto EQ halves how far it moves the bands
 
+* Magic Master: an independent Tame switch lets Auto EQ's dynamic resonance tamer be bypassed on its own, and the tamer is retuned for gentler mastering-bus duty (upper-mid/high range, tighter Q, lighter cut depth scaled by Gentle)
+
 Bug fixes:
 
 * Magic Master: the Auto EQ's resonance taming no longer distorts renders

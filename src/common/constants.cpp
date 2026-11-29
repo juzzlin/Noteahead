@@ -2247,6 +2247,11 @@ QString xmlKeyResonance()
     return "resonance";
 }
 
+QString xmlKeyResonanceEnabled()
+{
+    return "resonanceEnabled";
+}
+
 QString xmlKeyFilterType()
 {
     return "filterType";

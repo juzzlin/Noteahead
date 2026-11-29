@@ -158,7 +158,7 @@ void EffectRack::process(AudioContext & outputContext, const double * sendBus, s
     if (!effect || !effect->enabled())
         return;
 
-    effect->setSampleRate(outputContext.sampleRate);
+    effect->ensureSampleRate(outputContext.sampleRate);
     effect->setOversampleFactor(outputContext.oversampleFactor);
     // Same contract as the engine's send path below: only the difference is mixed into the output.
     effect->setSendMode(true);
@@ -200,7 +200,7 @@ void EffectRack::processInPlaceRange(AudioContext & context, size_t startIndex, 
         if (!effect || !effect->enabled())
             continue;
 
-        effect->setSampleRate(context.sampleRate);
+        effect->ensureSampleRate(context.sampleRate);
         // An insert rack: the effect owns the whole signal, dry included.
         effect->setSendMode(false);
         effect->process(context);

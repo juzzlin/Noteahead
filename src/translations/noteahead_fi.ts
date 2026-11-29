@@ -4145,6 +4145,10 @@
         <source>gentle EQ</source>
         <translation>kevyt EQ</translation>
     </message>
+    <message>
+        <source>no tame</source>
+        <translation>ei hillintää</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -7376,6 +7380,18 @@
     <message>
         <source>True-Peak</source>
         <translation>True-Peak</translation>
+    </message>
+    <message>
+        <source>Tame: On</source>
+        <translation>Tame: Päällä</translation>
+    </message>
+    <message>
+        <source>Tame: Off</source>
+        <translation>Tame: Pois</translation>
+    </message>
+    <message>
+        <source>Toggle dynamic upper-mid/high resonance taming inside Auto EQ.</source>
+        <translation>Kytkee Auto EQ:n dynaamisen yläkeski- ja diskanttiresonanssien hillinnän päälle tai pois.</translation>
     </message>
 </context>
 <context>

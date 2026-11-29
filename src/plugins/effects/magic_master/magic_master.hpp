@@ -104,6 +104,7 @@ public:
     EqProfile eqProfile() const;
     //! 1 normally, GentleEqStrength with Gentle on
     double eqStrength() const;
+    bool resonanceEnabled() const;
     bool truePeakEnabled() const;
     MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t sampleRate) const override;
 
@@ -182,6 +183,7 @@ private:
     bool m_subCleanEnabled { true };
     bool m_eqEnabled { true };
     bool m_eqGentle { false };
+    bool m_resonanceEnabled { true };
     bool m_multibandEnabled { true };
     bool m_stereoEnabled { true };
     bool m_clipperEnabled { true };
@@ -207,6 +209,7 @@ private:
     double m_configuredMidHighHz { 0.0 };
     double m_configuredBpm { 0.0 };
     bool m_configuredBright { false };
+    bool m_configuredEqGentle { false };
     bool m_configuredSub808 { false };
     bool m_configuredSidechain { false };
 

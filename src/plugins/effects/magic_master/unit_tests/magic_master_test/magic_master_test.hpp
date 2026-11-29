@@ -38,6 +38,8 @@ private slots:
     void test_computeAutoEqGains_gentle_shouldHalveEveryBandIncludingTheCap();
     void test_eqGentle_default_shouldBeOff();
     void test_eqGentle_calibrated_shouldRecalculateWithoutRescan();
+    void test_resonanceEnabled_defaultAndPresetExempt();
+    void test_resonanceTamer_retuned_shouldSpareLowMidLeadAndGentlyTameHighResonance();
     void test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid();
     void test_reset_shouldBeDeterministicWhilePreservingContextAndCalibration();
     void test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks();

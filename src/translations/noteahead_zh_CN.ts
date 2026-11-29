@@ -4144,6 +4144,10 @@
         <source>gentle EQ</source>
         <translation>柔和 EQ</translation>
     </message>
+    <message>
+        <source>no tame</source>
+        <translation>无抑制</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -7375,6 +7379,18 @@
     <message>
         <source>True-Peak</source>
         <translation>真峰值</translation>
+    </message>
+    <message>
+        <source>Tame: On</source>
+        <translation>抑制：开</translation>
+    </message>
+    <message>
+        <source>Tame: Off</source>
+        <translation>抑制：关</translation>
+    </message>
+    <message>
+        <source>Toggle dynamic upper-mid/high resonance taming inside Auto EQ.</source>
+        <translation>切换 Auto EQ 中针对中高频与高频的动态共振抑制。</translation>
     </message>
 </context>
 <context>

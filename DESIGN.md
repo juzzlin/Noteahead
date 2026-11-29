@@ -159,6 +159,11 @@ are in `CONTRIBUTING.md`; this is why it is built the way it is.
 - **Rack controllers are split by subject.** Parameter keys come from the `NahdXml` singleton. The
   mixer, the meters, the MIDI mappings and the sends each have a controller of their own, so
   `EffectRackController` and `DeviceRackController` keep only the rack.
+- **Unchanged sample rates are not pushed per block.** Racks and per-voice effect paths call
+  `Effect::ensureSampleRate()` rather than virtual `setSampleRate()` on every block. `m_appliedSampleRate`
+  starts unset (`0.0`) so freshly constructed effects (such as `Delay` and `LufsMeter`) still receive
+  their initial 48 kHz rate once, while subsequent blocks at the same rate skip reconfiguring and do
+  not clear streaming analysis state between blocks.
 
 ## Stereo width
 
@@ -240,9 +245,16 @@ architecture without breaking it.
 - **Gain staging is explicit and exempt from presets.** An automatic loudness servo drifts between
   breakdowns and drops, so Threshold and Ceiling are user-set while Short-Term/Integrated LUFS and
   True Peak are display-only. `Effect::presetExemptValues()` is virtual so `MagicMaster` exempts
-  `threshold` and `ceiling` alongside side-chain routing: loading factory or user presets switches
-  EQ profiles and stage toggles without disturbing gain staging, while `.nahd` save and load still
-  persist every parameter normally.
+  `threshold`, `ceiling`, `truePeak`, `eqGentle` and `resonanceEnabled` alongside side-chain routing:
+  loading factory or user presets switches EQ profiles and stage toggles without disturbing gain
+  staging or Tame/Gentle/True-Peak preferences, while `.nahd` save and load still persist every
+  parameter normally.
+- **Auto EQ's embedded resonance tamer is surgical and independently bypassable.** Stage 2's
+  `SpectralPeakDetector` + `TrackingBellBank` focuses on upper-mid/high harshness (`1200–11000 Hz`,
+  `4` bells, `Q = 9.0`, `40 ms` attack, `180 ms` release, `1.5–2.0 dB` max depth halved by
+  `Gentle`) so lead fundamentals and low-mid body are left untouched. Its `resonanceEnabled` (`Tame`)
+  toggle bypasses the tamer independently of the 7-band Auto EQ and resets its detector, bell bank
+  and telemetry immediately when turned off.
 - **Song context is pushed at song boundaries, not per line.** `SongContextAnalyzer` summarizes
   the song (lowest pitched bass note, arrangement density, BPM, synth types, side-chain ducking
   and pan/width/stereo inserts) when the song, BPM or effect rack changes and before playback or

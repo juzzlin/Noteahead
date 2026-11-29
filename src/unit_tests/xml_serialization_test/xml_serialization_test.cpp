@@ -5080,6 +5080,9 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyEqGentle().toStdString()); p) {
         p->get().setValue(1.0f);
     }
+    if (auto p = mm->parameter(Constants::NahdXml::xmlKeyResonanceEnabled().toStdString()); p) {
+        p->get().setValue(0.0f);
+    }
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyStereoEnabled().toStdString()); p) {
         p->get().setValue(0.0f);
     }
@@ -5112,6 +5115,12 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
         QCOMPARE(p->get().value(), 1.0f);
     } else {
         QFAIL("eqGentle missing");
+    }
+    QVERIFY(!restored->resonanceEnabled());
+    if (auto p = restored->parameter(Constants::NahdXml::xmlKeyResonanceEnabled().toStdString()); p) {
+        QCOMPARE(p->get().value(), 0.0f);
+    } else {
+        QFAIL("resonanceEnabled missing");
     }
     if (auto p = restored->parameter(Constants::NahdXml::xmlKeyClipperEnabled().toStdString()); p) {
         QCOMPARE(p->get().value(), 0.0f);

@@ -332,6 +332,15 @@ bool Effect::sendMode() const
     return m_sendMode;
 }
 
+void Effect::ensureSampleRate(double sampleRate)
+{
+    if (sampleRate == m_appliedSampleRate && sampleRate == m_sampleRate) {
+        return;
+    }
+    setSampleRate(sampleRate);
+    m_appliedSampleRate = m_sampleRate;
+}
+
 double Effect::blendWetPart(double dry, double wet, double mix) const
 {
     if (m_sendMode) {

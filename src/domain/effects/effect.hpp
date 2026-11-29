@@ -145,6 +145,12 @@ public:
     //! Nothing outside the parameters is touched, so a preset can never carry an effect's slot,
     //! its enabled state or its send mode from whoever saved it.
     void applyPresetParametersFromXml(ProjectReader & reader);
+    //! Applies @p sampleRate once and skips subsequent calls with the same rate. Starting with
+    //! m_appliedSampleRate unset (0.0) guarantees a freshly constructed effect still receives its
+    //! initial setSampleRate() call even when the engine runs at the default 48 kHz, while
+    //! per-block rack calls with an unchanged rate do not re-trigger stateful reconfigurations.
+    void ensureSampleRate(double sampleRate);
+
     virtual void setBpm(float bpm);
     float bpm() const;
 
@@ -268,6 +274,7 @@ private:
     MixLaw m_mixLaw { MixLaw::Crossfade };
     bool m_enabled { true };
     bool m_sendMode { false };
+    double m_appliedSampleRate { 0.0 };
     float m_bpm = 120;
     uint8_t m_oversampleFactor { 1 };
 };

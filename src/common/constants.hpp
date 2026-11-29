@@ -773,6 +773,7 @@ QString xmlKeyVoiceBalance();
 QString xmlKeyVoiceUpperMale8();
 QString xmlKeyPitchBendRange();
 QString xmlKeyResonance();
+QString xmlKeyResonanceEnabled();
 QString xmlKeyFilterType();
 QString xmlKeyFilterSlope();
 QString xmlKeyLpfSlope();

@@ -258,7 +258,7 @@ void DrumSynthDevice::processAudio(AudioContext & context)
             m_voices.at(v).effectRack.effects(m_rackEffectScratch);
             for (auto & effect : m_rackEffectScratch) {
                 if (effect->enabled()) {
-                    effect->setSampleRate(oversampledRate);
+                    effect->ensureSampleRate(oversampledRate);
                     // The per-voice racks are not reached by Device::setBpm, which only walks the
                     // device's own insert rack, so this is the only place they learn the tempo.
                     effect->setBpm(static_cast<float>(context.bpm));

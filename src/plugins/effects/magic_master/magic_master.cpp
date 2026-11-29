@@ -79,6 +79,7 @@ MagicMaster::MagicMaster()
     addParameter(Parameter { C::xmlKeyEqEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     // Off by default, so a project saved before it corrects as much as it did
     addParameter(Parameter { C::xmlKeyEqGentle().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { C::xmlKeyResonanceEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyMultibandEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyStereoEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyClipperEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
@@ -142,7 +143,7 @@ Effect::PresetExemptValues MagicMaster::presetExemptValues() const
 {
     namespace C = Constants::NahdXml;
     auto values { Effect::presetExemptValues() };
-    for (const auto & key : { C::xmlKeyThreshold().toStdString(), C::xmlKeyCeiling().toStdString(), C::xmlKeyTruePeak().toStdString(), C::xmlKeyEqGentle().toStdString() }) {
+    for (const auto & key : { C::xmlKeyThreshold().toStdString(), C::xmlKeyCeiling().toStdString(), C::xmlKeyTruePeak().toStdString(), C::xmlKeyEqGentle().toStdString(), C::xmlKeyResonanceEnabled().toStdString() }) {
         if (const auto p { parameter(key) }; p) {
             values.emplace_back(key, p->get().value());
         }
@@ -213,7 +214,7 @@ bool MagicMaster::isSettled() const
         return true;
     }
     const size_t currentLatency { latencyFrames(sampleRate()) };
-    return (!m_limiterEnabled || m_limiter.isSettled()) && (!m_eqEnabled || m_resonanceBank.isSettled()) && (m_quietFrames >= currentLatency);
+    return (!m_limiterEnabled || m_limiter.isSettled()) && (!m_eqEnabled || !m_resonanceEnabled || m_resonanceBank.isSettled()) && (m_quietFrames >= currentLatency);
 }
 
 void MagicMaster::setSongContext(const SongContext & context)
@@ -287,6 +288,11 @@ double MagicMaster::eqStrength() const
     return m_eqGentle ? GentleEqStrength : 1.0;
 }
 
+bool MagicMaster::resonanceEnabled() const
+{
+    return m_resonanceEnabled;
+}
+
 bool MagicMaster::truePeakEnabled() const
 {
     return m_truePeakEnabled;
@@ -341,6 +347,7 @@ void MagicMaster::syncParameters()
     const double prevCeilingDb { m_ceilingDb };
     const EqProfile prevEqProfile { m_eqProfile };
     const bool prevEqGentle { m_eqGentle };
+    const bool prevResonanceEnabled { m_resonanceEnabled };
     const bool prevLimiterEnabled { m_limiterEnabled };
     if (const auto p { parameter(C::xmlKeyThreshold().toStdString()) }; p) {
         m_thresholdDb = MinThresholdDb + static_cast<double>(p->get().value()) * (MaxThresholdDb - MinThresholdDb);
@@ -360,6 +367,9 @@ void MagicMaster::syncParameters()
     }
     if (const auto p { parameter(C::xmlKeyEqGentle().toStdString()) }; p) {
         m_eqGentle = p->get().value() > 0.5f;
+    }
+    if (const auto p { parameter(C::xmlKeyResonanceEnabled().toStdString()) }; p) {
+        m_resonanceEnabled = p->get().value() > 0.5f;
     }
     if (const auto p { parameter(C::xmlKeyMultibandEnabled().toStdString()) }; p) {
         m_multibandEnabled = p->get().value() > 0.5f;
@@ -388,6 +398,12 @@ void MagicMaster::syncParameters()
     // applied to it at once, with no new scan
     if ((m_eqProfile != prevEqProfile || m_eqGentle != prevEqGentle) && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
         recalculateCalibratedEq();
+    }
+
+    if (prevResonanceEnabled && !m_resonanceEnabled) {
+        m_peakDetector.reset();
+        m_resonanceBank.reset();
+        m_meterResonanceCutDb.store(0.0f, std::memory_order_relaxed);
     }
 
     m_limiter.setThresholdDb(m_thresholdDb);
@@ -598,10 +614,10 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_peakDetector.setChannelCount(2);
         m_peakDetector.configure(sr);
         m_resonanceBank.setSampleRate(sr);
-        m_resonanceBank.setBellCount(6);
-        m_resonanceBank.setQ(4.5);
-        m_resonanceBank.setAttackMs(12.0);
-        m_resonanceBank.setReleaseMs(140.0);
+        m_resonanceBank.setBellCount(4);
+        m_resonanceBank.setQ(9.0);
+        m_resonanceBank.setAttackMs(40.0);
+        m_resonanceBank.setReleaseMs(180.0);
 
         for (auto & comp : m_mbComps) {
             comp.setSampleRate(sr);
@@ -648,15 +664,16 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_configuredMidHighHz = activeMidHighHz;
     }
 
-    if (srChanged || m_activeSongContext.hasBrightOrFmSynths != m_configuredBright) {
+    if (srChanged || m_activeSongContext.hasBrightOrFmSynths != m_configuredBright || m_eqGentle != m_configuredEqGentle) {
         SpectralPeakDetector::Settings peakSettings {};
-        peakSettings.lowHz = 200.0;
-        peakSettings.highHz = 12000.0;
-        peakSettings.focus = 0.2;
-        peakSettings.selectivityDb = m_activeSongContext.hasBrightOrFmSynths ? 5.5 : 6.5;
-        peakSettings.depthDb = m_activeSongContext.hasBrightOrFmSynths ? 4.0 : 3.2;
+        peakSettings.lowHz = 1200.0;
+        peakSettings.highHz = 11000.0;
+        peakSettings.focus = 0.15;
+        peakSettings.selectivityDb = m_activeSongContext.hasBrightOrFmSynths ? 9.5 : 10.5;
+        peakSettings.depthDb = (m_activeSongContext.hasBrightOrFmSynths ? 2.0 : 1.5) * eqStrength();
         m_peakDetector.setSettings(peakSettings);
         m_configuredBright = m_activeSongContext.hasBrightOrFmSynths;
+        m_configuredEqGentle = m_eqGentle;
         m_sheenMixLin = m_activeSongContext.hasBrightOrFmSynths
                           ? static_cast<double>(Utils::Dsp::dbToLinear(-24.0f))
                           : static_cast<double>(Utils::Dsp::dbToLinear(-20.0f));
@@ -760,12 +777,14 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
     left *= gainComp;
     right *= gainComp;
 
-    const std::array<double, 2> stereoFrame { left, right };
-    if (m_peakDetector.push(stereoFrame.data())) {
-        m_resonanceBank.track(m_peakDetector.peaks());
+    if (m_resonanceEnabled) {
+        const std::array<double, 2> stereoFrame { left, right };
+        if (m_peakDetector.push(stereoFrame.data())) {
+            m_resonanceBank.track(m_peakDetector.peaks());
+        }
+        m_resonanceBank.advance();
+        m_resonanceBank.processStereo(left, right);
     }
-    m_resonanceBank.advance();
-    m_resonanceBank.processStereo(left, right);
 }
 
 void MagicMaster::processMultibandStage(double & left, double & right)
@@ -1087,7 +1106,7 @@ void MagicMaster::publishTelemetry()
     m_meterAutoEqMaxMoveDb.store(static_cast<float>(maxEqMove), std::memory_order_relaxed);
 
     double maxCut { 0.0 };
-    if (m_eqEnabled) {
+    if (m_eqEnabled && m_resonanceEnabled) {
         std::array<TrackingBellBank::Bell, TrackingBellBank::MaxBells> bells {};
         const size_t activeCount { m_resonanceBank.activeBells(bells) };
         for (size_t i = 0; i < activeCount; i++) {

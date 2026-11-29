@@ -152,6 +152,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString ratio MEMBER m_ratio CONSTANT)
     Q_PROPERTY(QString release MEMBER m_release CONSTANT)
     Q_PROPERTY(QString resonance MEMBER m_resonance CONSTANT)
+    Q_PROPERTY(QString resonanceEnabled MEMBER m_resonanceEnabled CONSTANT)
     Q_PROPERTY(QString room MEMBER m_room CONSTANT)
     Q_PROPERTY(QString roomDepth MEMBER m_roomDepth CONSTANT)
     Q_PROPERTY(QString roomHeight MEMBER m_roomHeight CONSTANT)
@@ -349,6 +350,7 @@ private:
     QString m_ratio;
     QString m_release;
     QString m_resonance;
+    QString m_resonanceEnabled;
     QString m_room;
     QString m_roomDepth;
     QString m_roomHeight;

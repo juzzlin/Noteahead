@@ -598,6 +598,100 @@ void MagicMasterTest::test_eqGentle_calibrated_shouldRecalculateWithoutRescan()
     }
 }
 
+void MagicMasterTest::test_resonanceEnabled_defaultAndPresetExempt()
+{
+    MagicMaster mm;
+    QVERIFY(mm.resonanceEnabled());
+    const auto p { mm.parameter(C::xmlKeyResonanceEnabled().toStdString()) };
+    QVERIFY(p);
+    QCOMPARE(p->get().value(), 1.0f);
+
+    setParam(mm, C::xmlKeyResonanceEnabled(), 0.0f);
+    QVERIFY(!mm.resonanceEnabled());
+
+    QVERIFY(mm.applyFactoryPreset(1));
+    mm.sync();
+    QVERIFY(!mm.resonanceEnabled());
+    QCOMPARE(p->get().value(), 0.0f);
+}
+
+void MagicMasterTest::test_resonanceTamer_retuned_shouldSpareLowMidLeadAndGentlyTameHighResonance()
+{
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+    disableAllStages(mm);
+    setParam(mm, C::xmlKeyEqEnabled(), 1.0f);
+
+    // Zeroed valid calibration locks the 7-band Auto EQ flat so Stage 2 isolates the resonance tamer.
+    MasterCalibration flatCal {};
+    flatCal.valid = true;
+    flatCal.hasMeasuredSpectrum = false;
+    mm.setCalibration(flatCal);
+    mm.sync();
+    mm.reset();
+
+    const auto runSignal = [&](std::vector<double> & buf) {
+        const size_t total { buf.size() / 2 };
+        for (size_t pos = 0; pos < total; pos += 512) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(512, total - pos)) };
+            AudioContext ctx { .buffer = std::span<double> { buf.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mm.process(ctx);
+        }
+    };
+
+    // 1. Clean 440 Hz lead + 55 Hz bass sits below the 1200 Hz floor and must remain untouched
+    const size_t leadFrames { static_cast<size_t>(Rate * 1.5) };
+    std::vector<double> leadBuf(leadFrames * 2, 0.0);
+    for (size_t i = 0; i < leadFrames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        const double s { 0.45 * std::sin(2.0 * std::numbers::pi * 440.0 * t) + 0.50 * std::sin(2.0 * std::numbers::pi * 55.0 * t) };
+        leadBuf[i * 2] = s;
+        leadBuf[i * 2 + 1] = s;
+    }
+    runSignal(leadBuf);
+    QCOMPARE(mm.resonanceCutDb(), 0.0f);
+
+    // 2. Deterministic broadband noise + narrow 3.5 kHz resonance should trigger a gentle notch
+    mm.reset();
+    const auto makeResonantBlock = [&](size_t frames, uint32_t seed) {
+        std::vector<double> buf(frames * 2, 0.0);
+        uint32_t rng { seed };
+        for (size_t i = 0; i < frames; i++) {
+            rng = rng * 1664525u + 1013904223u;
+            const double noise { (static_cast<double>(rng >> 16) / 32768.0 - 1.0) * 0.025 };
+            const double t { static_cast<double>(i) / Rate };
+            const double spike { 0.16 * std::sin(2.0 * std::numbers::pi * 3500.0 * t) };
+            const double s { noise + spike };
+            buf[i * 2] = s;
+            buf[i * 2 + 1] = s;
+        }
+        return buf;
+    };
+
+    auto resBuf1 { makeResonantBlock(static_cast<size_t>(Rate * 1.5), 42u) };
+    runSignal(resBuf1);
+    const float fullCut { mm.resonanceCutDb() };
+    QVERIFY2(fullCut < -0.3f && fullCut >= -2.1f, qPrintable(QString { "fullCut=%1" }.arg(fullCut)));
+
+    // 3. Gentle halves max resonance taming depth too
+    setParam(mm, C::xmlKeyEqGentle(), 1.0f);
+    auto resBuf2 { makeResonantBlock(static_cast<size_t>(Rate * 1.5), 1337u) };
+    runSignal(resBuf2);
+    const float gentleCut { mm.resonanceCutDb() };
+    QVERIFY2(gentleCut < -0.15f && gentleCut >= -1.1f && std::abs(gentleCut) < std::abs(fullCut) * 0.7f,
+             qPrintable(QString { "gentleCut=%1 fullCut=%2" }.arg(gentleCut).arg(fullCut)));
+
+    // 4. Switching Tame off resets state immediately, settles, and leaves flat EQ bit-exact
+    setParam(mm, C::xmlKeyResonanceEnabled(), 0.0f);
+    const auto dry { makeResonantBlock(512, 99u) };
+    auto bypassRun { dry };
+    AudioContext bypassCtx { .buffer = bypassRun, .frameCount = 512, .sampleRate = static_cast<uint32_t>(Rate) };
+    mm.process(bypassCtx);
+    QCOMPARE(mm.resonanceCutDb(), 0.0f);
+    QVERIFY(mm.isSettled());
+    QCOMPARE(bypassRun, dry);
+}
+
 void MagicMasterTest::test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid()
 {
     MagicMaster mm;
@@ -706,7 +800,7 @@ void MagicMasterTest::test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks(
     }
 
     // The racks set the rate before every block
-    const auto run = [&](bool setRateEachBlock) {
+    const auto run = [&](bool setRateEachBlock, float & resCut) {
         MagicMaster mm;
         mm.setSampleRate(Rate);
         auto output { signal };
@@ -718,10 +812,17 @@ void MagicMasterTest::test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks(
             AudioContext ctx { .buffer = std::span<double> { output.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
             mm.process(ctx);
         }
+        resCut = mm.resonanceCutDb();
         return output;
     };
 
-    QCOMPARE(run(true), run(false));
+    float resCutWithSet { 0.0f };
+    float resCutWithoutSet { 0.0f };
+    const auto withSet { run(true, resCutWithSet) };
+    const auto withoutSet { run(false, resCutWithoutSet) };
+    QVERIFY2(resCutWithoutSet < -0.1f, qPrintable(QString { "resCut=%1" }.arg(resCutWithoutSet)));
+    QCOMPARE(resCutWithSet, resCutWithoutSet);
+    QCOMPARE(withSet, withoutSet);
 }
 
 } // namespace noteahead

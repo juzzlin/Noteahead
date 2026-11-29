@@ -909,7 +909,7 @@ void SamplerDevice::processAudio(AudioContext & context)
         }
 
         for (auto && effect : voice.effects) {
-            effect->setSampleRate(context.sampleRate);
+            effect->ensureSampleRate(context.sampleRate);
         }
 
         voice.ampEg.setSampleRate(context.sampleRate);

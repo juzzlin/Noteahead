@@ -402,7 +402,7 @@ void processEffectTask(void * context, size_t taskIndex, size_t /*workerIndex*/)
         if (!isRunnable(current)) {
             return;
         }
-        current->setSampleRate(effectContext.sampleRate);
+        current->ensureSampleRate(effectContext.sampleRate);
         // Only the first one keeps the dry whole for the difference to be taken against; by the time
         // the rest run there is no dry left in the buffer for them to preserve.
         current->setSendMode(dryStillIn);
