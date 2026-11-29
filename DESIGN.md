@@ -260,3 +260,44 @@ architecture without breaking it.
   (`ClipperOversampleLatencyFrames = 69`), and Stage 6 adds
   `TruePeakLimiterCore::latencyFramesFor(sampleRate, 4.0)`. `latencyFrames()` sums only enabled
   stages and reports `0` while calibration bypass is active so offline pre-passes stay aligned.
+
+## Space FX
+
+Four-voice trance sweep, riser, reverse-crash, formant and shimmer texture synthesizer, split
+between reusable domain DSP cores and the device plugin.
+
+- **Shared domain cores are built for reuse.** `ShimmerReverbCore`, `SpaceModulator` and
+  `VocalFormantFilter` live in `src/domain/dsp/` rather than inside
+  `src/plugins/devices/space_fx/`. `ShimmerReverbCore` already carries rack-level controls
+  (`preDelayMs`, `modDepth`, `modRateHz`, `width`, `freeze`) so a standalone Shimmer Reverb rack
+  effect can wrap the same core directly.
+- **Shimmer Reverb pairs a modulated Householder FDN with a +12 st granular loop.** Audio passes
+  through a stereo pre-delay and four stereo all-pass diffusers (`DiffuserLengthsL/R`, scaled from
+  44.1 kHz) into an eight-line prime-length Householder FDN (`BaseFdnLengths`) driven by
+  coupled-form quadrature oscillators re-normalized every 4096 samples. Dual Hann-windowed +12
+  semitone granular pitch shifters (`46 ms` window, `0.25` L/R phase stagger) read the FDN wet
+  output through a `220 Hz` HPF / `8.5 kHz` LPF band limiter and cross-inject (`R -> L`,
+  `L -> R`) back ahead of the diffusers for stereo bloom. A `75 Hz` tank HPF plus `tanh` soft
+  ceilings (`2.5 * tanh(0.4x)` in the FDN loop, `1.8 * tanh(0.55x)` on shimmer return) keep the
+  feedback strictly bounded at full decay and shimmer; an additive-friendly mix holds dry at unity
+  up to 50 % before cosine-fading above 50 %, and `isSettled()` tracks dry, wet and tank sum.
+- **Stereo modulation modes keep an exact Hilbert SSB invariant.** `SpaceModulator` provides five
+  append-only persisted modes (`Off`, `Phaser`: 6-stage quadrature all-pass; `Flanger`: `0.4–12 ms`
+  quadrature fractional delay; `Comb`: detuned L/R damped delay loop; `FreqShift`: Niemitalo 4+4
+  all-pass Hilbert SSB shifter). `FreqShift` uses squared pole radii (`c = a^2`) with the
+  1-sample delay placed on Branch A (`HilbertCoeffA`) to hold ~90° quadrature across
+  30 Hz–15 kHz, flipping the right-channel shift sign when `depth > 0.05` for opposing stereo
+  spirals.
+- **Vocal formants morph across five log-spaced vowels.** `VocalFormantFilter` interpolates
+  log-frequencies along `U -> O -> A -> E -> I` across three parallel unity-peak `SvfFilter`
+  band-pass taps summed with alternating signs (`+F1 - F2 + F3`), `1 / sqrt(Q)` peak compensation,
+  a `900 Hz` glottal tilt blend (`0.65` raw + `0.35` tilted so both air noise and rich saw/cluster
+  waves retain bright `F2`/`F3` contrast), and ±15 % symmetric L/R formant offset.
+- **Per-voice synthesis feeds a deterministic shared FX bus.** Four voices (`Cluster`, `FmSpace`,
+  `RingWarp`, `Harmonic`, and `MetalCrash` with deterministic stereo initial partial phases +
+  `1.1 kHz` wash HPF, blended with stereo coloured air noise) sum into `SpaceModulator` → a tempo
+  ping-pong `DelayLine` pair (`6.5 kHz` LP / `140 Hz` HP feedback conditioning) →
+  `ShimmerReverbCore` → output `CascadedSvf` LPF/HPF. Shared-bus modulation targets (`ModFxRate`,
+  `ModFxDepth`, `Shimmer`) track the newest active voice (`ageOrder`) through a `15 ms` one-pole
+  smoother to prevent zipper steps across chords and voice stealing, while `hasActiveAudio()` and
+  `resetDeviceAudio()` cover every voice and bus tail for deterministic re-renders.
