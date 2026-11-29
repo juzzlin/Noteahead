@@ -69,6 +69,7 @@ Adherence to these standards is mandatory for all contributions:
 
 - **Imperative Tense**: ALWAYS use the imperative tense in commit messages ("Fix bug" not "Fixed bug", "Update docs" not "Updating docs").
 - **Conciseness**: Keep the first line of the commit message brief (ideally under 50 characters).
+- **CHANGELOG**: Always update `CHANGELOG` for new features under the `x.y.z` `New features:` entry.
 
 ## 🧪 Testing Strategy
 
