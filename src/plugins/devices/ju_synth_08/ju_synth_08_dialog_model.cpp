@@ -248,6 +248,18 @@ void JuSynth08DialogModel::setVco2Range(int value)
     }
 }
 
+int JuSynth08DialogModel::vco2CoarseTune() const
+{
+    return m_device ? m_device->vco2CoarseTune() : 0;
+}
+
+void JuSynth08DialogModel::setVco2CoarseTune(int value)
+{
+    if (m_device) {
+        m_device->setVco2CoarseTune(value);
+    }
+}
+
 int JuSynth08DialogModel::vco2FineTune() const
 {
     return m_device ? static_cast<int>(std::round(m_device->vco2FineTune() * Constants::uiInternalScaling())) : 0;
@@ -354,6 +366,30 @@ void JuSynth08DialogModel::setEnvMod(int value)
 {
     if (m_device) {
         m_device->setEnvMod(static_cast<float>(value) / Constants::uiInternalScaling());
+    }
+}
+
+int JuSynth08DialogModel::vcfEnvSource() const
+{
+    return m_device ? m_device->vcfEnvSource() : 0;
+}
+
+void JuSynth08DialogModel::setVcfEnvSource(int value)
+{
+    if (m_device) {
+        m_device->setVcfEnvSource(value);
+    }
+}
+
+int JuSynth08DialogModel::filterVelocitySensitivity() const
+{
+    return m_device ? static_cast<int>(std::round(m_device->filterVelocitySensitivity() * Constants::uiInternalScaling())) : 0;
+}
+
+void JuSynth08DialogModel::setFilterVelocitySensitivity(int value)
+{
+    if (m_device) {
+        m_device->setFilterVelocitySensitivity(static_cast<float>(value) / Constants::uiInternalScaling());
     }
 }
 
@@ -706,6 +742,7 @@ void JuSynth08DialogModel::requestSettings()
 
     emit vco2WaveformChanged();
     emit vco2RangeChanged();
+    emit vco2CoarseTuneChanged();
     emit vco2FineTuneChanged();
     emit syncChanged();
     emit vco2LevelChanged();
@@ -717,6 +754,8 @@ void JuSynth08DialogModel::requestSettings()
     emit lpfCutoffChanged();
     emit lpfResonanceChanged();
     emit envModChanged();
+    emit vcfEnvSourceChanged();
+    emit filterVelocitySensitivityChanged();
     emit envPolarityChanged();
     emit filterLfoDepthChanged();
     emit keyTrackChanged();

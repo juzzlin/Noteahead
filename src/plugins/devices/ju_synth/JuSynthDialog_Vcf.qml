@@ -59,6 +59,12 @@ ColumnLayout {
         }
     }
     Knob {
+        label: qsTr("Vel to VCF")
+        value: juSynthController.filterVelocitySensitivity
+        onMoved: v => juSynthController.filterVelocitySensitivity = v
+        Layout.fillWidth: true
+    }
+    Knob {
         label: qsTr("LFO Mod")
         value: juSynthController.filterLfoDepth
         onMoved: v => juSynthController.filterLfoDepth = v

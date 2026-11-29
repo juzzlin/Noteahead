@@ -129,6 +129,8 @@ public:
     void setEnvInverted(bool inverted);
     float envMod() const;
     void setEnvMod(float amount);
+    float filterVelocitySensitivity() const;
+    void setFilterVelocitySensitivity(float sensitivity);
     float filterLfoDepth() const;
     void setFilterLfoDepth(float depth);
     float keyTrack() const;
@@ -197,8 +199,8 @@ private:
         double targetNote { 0.0 };
         double glideNote { 0.0 };
         float velocity { 1.0f };
-        //! Where the voice sits, 0 left to 1 right, set from its slot when a note starts.
-        float pan { 0.5f };
+        //! Where the voice sits at full pan spread, -1 left to 1 right, set from its slot when a note starts.
+        float panPosition { 0.0f };
         bool active { false };
         bool gated { false };
         //! When the voice last started a note, for choosing which to take when all six are busy.
@@ -210,7 +212,7 @@ private:
     void handleNoteOn(uint8_t note, uint8_t velocity);
     void handleNoteOff(uint8_t note);
     size_t allocateVoice(uint8_t note);
-    float voiceSpreadPan(size_t slot) const;
+    float voiceSpreadPosition(size_t slot) const;
     size_t renderVoice(size_t slot, size_t frameCount, uint8_t oversampleFactor, uint32_t oversampledRate, double portamentoCoeff, double pitchBendRatio);
     double nextNoise(Voice & voice) const;
 
@@ -254,6 +256,7 @@ private:
     float m_lpfResonance { 0.0f };
     bool m_envInverted { false };
     float m_envMod { 0.0f };
+    float m_filterVelocitySensitivity { 0.0f };
     float m_filterLfoDepth { 0.0f };
     float m_keyTrack { 0.0f };
     VcaMode m_vcaMode { VcaMode::Envelope };

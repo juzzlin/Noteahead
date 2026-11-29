@@ -40,6 +40,7 @@ class JuSynthDialogModel : public DeviceDialogModel
     Q_PROPERTY(int lpfCutoff READ lpfCutoff WRITE setLpfCutoff NOTIFY lpfCutoffChanged)
     Q_PROPERTY(int lpfResonance READ lpfResonance WRITE setLpfResonance NOTIFY lpfResonanceChanged)
     Q_PROPERTY(int envMod READ envMod WRITE setEnvMod NOTIFY envModChanged)
+    Q_PROPERTY(int filterVelocitySensitivity READ filterVelocitySensitivity WRITE setFilterVelocitySensitivity NOTIFY filterVelocitySensitivityChanged)
     Q_PROPERTY(int filterLfoDepth READ filterLfoDepth WRITE setFilterLfoDepth NOTIFY filterLfoDepthChanged)
     Q_PROPERTY(int keyTrack READ keyTrack WRITE setKeyTrack NOTIFY keyTrackChanged)
     Q_PROPERTY(int velocitySensitivity READ velocitySensitivity WRITE setVelocitySensitivity NOTIFY velocitySensitivityChanged)
@@ -91,6 +92,8 @@ public:
     void setLpfResonance(int value);
     int envMod() const;
     void setEnvMod(int value);
+    int filterVelocitySensitivity() const;
+    void setFilterVelocitySensitivity(int value);
     int filterLfoDepth() const;
     void setFilterLfoDepth(int value);
     int keyTrack() const;
@@ -144,6 +147,7 @@ signals:
     void lpfCutoffChanged();
     void lpfResonanceChanged();
     void envModChanged();
+    void filterVelocitySensitivityChanged();
     void filterLfoDepthChanged();
     void keyTrackChanged();
     void velocitySensitivityChanged();

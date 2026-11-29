@@ -90,6 +90,12 @@ public:
         Slope24dB = 1,
     };
 
+    enum class VcfEnvSource
+    {
+        Env1 = 0,
+        Env2 = 1,
+    };
+
     enum class VcaMode
     {
         Env2 = 0,
@@ -187,6 +193,9 @@ public:
     int vco2Range() const;
     void setVco2Range(int range);
 
+    int vco2CoarseTune() const;
+    void setVco2CoarseTune(int semitones);
+
     float vco2FineTune() const;
     void setVco2FineTune(float tune);
 
@@ -213,6 +222,12 @@ public:
 
     float envMod() const;
     void setEnvMod(float mod);
+
+    int vcfEnvSource() const;
+    void setVcfEnvSource(int source);
+
+    float filterVelocitySensitivity() const;
+    void setFilterVelocitySensitivity(float sens);
 
     bool envPolarity() const;
     void setEnvPolarity(bool positive);
@@ -318,6 +333,7 @@ private:
         double phaseVco1 { 0.0 };
         double phaseVco2 { 0.0 };
         double prevVco2 { 0.0 };
+        double lastVco2 { 0.0 };
         bool hasPrevVco2 { false };
 
         OtaLadderFilter vcf;
@@ -343,6 +359,7 @@ private:
             phaseVco1 = 0.0;
             phaseVco2 = 0.0;
             prevVco2 = 0.0;
+            lastVco2 = 0.0;
             hasPrevVco2 = false;
             vcf.reset();
             env1.reset();
@@ -389,6 +406,7 @@ private:
 
     Vco2Waveform m_vco2Waveform { Vco2Waveform::Saw };
     Vco2Range m_vco2Range { Vco2Range::Feet8 };
+    int m_vco2CoarseTune { 0 };
     float m_vco2FineTune { 0.0f };
     bool m_sync { false };
     float m_vco2Level { 0.8f };
@@ -400,6 +418,8 @@ private:
     float m_lpfCutoff { 1.0f };
     float m_lpfResonance { 0.0f };
     float m_envMod { 0.0f };
+    VcfEnvSource m_vcfEnvSource { VcfEnvSource::Env1 };
+    float m_filterVelocitySensitivity { 0.0f };
     bool m_envPolarity { false }; // false = positive, true = inverted
     float m_filterLfoDepth { 0.0f };
     float m_keyTrack { 1.0f };

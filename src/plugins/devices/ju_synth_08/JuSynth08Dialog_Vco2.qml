@@ -51,6 +51,16 @@ ColumnLayout {
         }
     }
     Knob {
+        label: qsTr("Coarse Tune")
+        from: -24
+        to: 24
+        stepSize: 1
+        suffix: "st"
+        value: juSynth08Controller.vco2CoarseTune
+        onMoved: v => juSynth08Controller.vco2CoarseTune = Math.round(v)
+        Layout.fillWidth: true
+    }
+    Knob {
         label: qsTr("Fine Tune")
         suffix: "c"
         mapping: "bipolar"

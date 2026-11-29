@@ -57,6 +57,8 @@ constexpr double ReleaseMinSeconds { 0.002 };
 constexpr double ReleaseMaxSeconds { 12.0 };
 //! The Juno's envelope is an RC circuit: segments that start fast and ease in.
 constexpr double EnvelopeCurve { 0.5 };
+//! The attack aims past its peak and cuts off at it, so it rises almost straight.
+constexpr double EnvelopeAttackCurve { 0.14 };
 
 //! The gate mode's edges: just enough slope that a note does not click on and off.
 constexpr double GateAttackSeconds { 0.002 };
@@ -138,6 +140,7 @@ JuSynthDevice::JuSynthDevice(std::string name)
     addParameter(Parameter { C::xmlKeyLpfResonance().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { C::xmlKeyEnvPolarity().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyEnvMod().toStdString(), 0.0f, 0, 10000, 0, 100 });
+    addParameter(Parameter { C::xmlKeyModVelocitySensitivity().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { C::xmlKeyFilterLfoDepth().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { C::xmlKeyKeyTrack().toStdString(), 0.0f, 0, 10000, 0, 100 });
 
@@ -166,6 +169,7 @@ JuSynthDevice::JuSynthDevice(std::string name)
         voice.pulse.setWaveform(PolyBlepOscillator::Waveform::Square);
         voice.sub.setWaveform(PolyBlepOscillator::Waveform::Square);
         voice.env.setCurve(EnvelopeCurve);
+        voice.env.setAttackCurve(EnvelopeAttackCurve);
         voice.gate.setAttackTime(GateAttackSeconds);
         voice.gate.setDecayTime(0.0);
         voice.gate.setSustainLevel(1.0);
@@ -189,6 +193,7 @@ JuSynthDevice::JuSynthDevice(std::string name)
     DeviceParameterDisplay::percent(*this, C::xmlKeySubLevel(), QT_TRANSLATE_NOOP("ParameterDisplay", "Sub Level"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyNoiseLevel(), QT_TRANSLATE_NOOP("ParameterDisplay", "Noise Level"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyEnvMod(), QT_TRANSLATE_NOOP("ParameterDisplay", "Env Mod"));
+    DeviceParameterDisplay::percent(*this, C::xmlKeyModVelocitySensitivity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity to VCF"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyFilterLfoDepth(), QT_TRANSLATE_NOOP("ParameterDisplay", "VCF LFO"));
     DeviceParameterDisplay::percent(*this, C::xmlKeyKeyTrack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Key Track"));
     setParameterDisplay(C::xmlKeyAttack().toStdString(), { .mapping = Display::Mapping::Exponential, .unit = "ms", .min = AttackMinSeconds * 1000.0, .max = AttackMaxSeconds * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Attack") });
@@ -466,10 +471,11 @@ size_t JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversa
     const double velocityGain = 1.0 - static_cast<double>(m_velocitySensitivity) * (1.0 - static_cast<double>(voice.velocity));
     const double gain = (1.0 / MaxVoices) * static_cast<double>(linearGainInternal()) * velocityGain;
 
-    const double highestHz = std::min(FilterHighestHz, oversampledRate * 0.49);
+    const double highestHz = std::min(FilterHighestHz, oversampledRate * 0.45);
     const double octavesOfTravel = std::log2(highestHz / FilterLowestHz);
     // Full key follow moves the cutoff an octave per octave played, from middle C
     const double keyTrackOffset = static_cast<double>(m_keyTrack) * (static_cast<double>(voice.note) - 60.0) / 12.0 / std::log2(FilterHighestHz / FilterLowestHz);
+    const double filterVelOffset = static_cast<double>(m_filterVelocitySensitivity) * static_cast<double>(voice.velocity) * 0.4;
     const double envSign = m_envInverted ? -1.0 : 1.0;
     const double pitchLfoSemitones = static_cast<double>(m_pitchLfoDepth * m_pitchLfoDepth) * MaxPitchLfoSemitones;
     const double rangeRatio = octaveRatio(m_range);
@@ -481,7 +487,8 @@ size_t JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversa
     const double outputRate = static_cast<double>(oversampledRate) / oversampleFactor;
     // Constant power with the middle at unity, so that with no spread both sides carry the voice as
     // the mono sum did before there were two
-    const double panAngle = static_cast<double>(voice.pan) * std::numbers::pi * 0.5;
+    const double pan = 0.5 + 0.5 * static_cast<double>(voice.panPosition) * static_cast<double>(m_panSpread);
+    const double panAngle = pan * std::numbers::pi * 0.5;
     const double panL = std::cos(panAngle) * std::numbers::sqrt2;
     const double panR = std::sin(panAngle) * std::numbers::sqrt2;
 
@@ -491,7 +498,7 @@ size_t JuSynthDevice::renderVoice(size_t slot, size_t frameCount, uint8_t oversa
         const double lfo = m_lfoBlock[i];
         const double vibrato = pitchLfoSemitones > 0.0 ? std::exp2(lfo * pitchLfoSemitones / 12.0) : 1.0;
         const double driftRatio = driftCents > 0.0 ? std::exp2(driftCents * drift.next(outputRate) / 1200.0) : 1.0;
-        const double cutoffBase = static_cast<double>(m_lpfCutoff) + lfo * static_cast<double>(m_filterLfoDepth) * MaxFilterLfoSweep + keyTrackOffset + toleranceCutoffOffset;
+        const double cutoffBase = static_cast<double>(m_lpfCutoff) + filterVelOffset + lfo * static_cast<double>(m_filterLfoDepth) * MaxFilterLfoSweep + keyTrackOffset + toleranceCutoffOffset;
 
         for (uint8_t os = 0; os < oversampleFactor; os++) {
             if (m_portamento > 0.0f && voice.glideNote != voice.targetNote) {
@@ -703,7 +710,7 @@ void JuSynthDevice::handleNoteOn(uint8_t note, uint8_t velocity)
     voice.frequency = frequency;
     voice.note = note;
     voice.velocity = static_cast<float>(velocity) / 127.0f;
-    voice.pan = voiceSpreadPan(slot);
+    voice.panPosition = voiceSpreadPosition(slot);
     voice.active = true;
     voice.gated = true;
     voice.startedAt = ++m_noteCounter;
@@ -750,13 +757,13 @@ size_t JuSynthDevice::allocateVoice(uint8_t note)
     return oldestReleased.value_or(oldest);
 }
 
-float JuSynthDevice::voiceSpreadPan(size_t slot) const
+float JuSynthDevice::voiceSpreadPosition(size_t slot) const
 {
     // The Synth's distribution: consecutive slots swap sides and step in towards the centre, so any
     // number of voices held at once is still balanced left to right.
     const float side = (slot % 2 == 0) ? -1.0f : 1.0f;
     const float depth = 1.0f - static_cast<float>(slot / 2) * (2.0f / static_cast<float>(MaxVoices));
-    return 0.5f + side * depth * m_panSpread * 0.5f;
+    return side * depth;
 }
 
 void JuSynthDevice::syncParameters()
@@ -791,6 +798,7 @@ void JuSynthDevice::syncParameters()
     value(C::xmlKeyLpfResonance(), m_lpfResonance);
     m_envInverted = flag(C::xmlKeyEnvPolarity());
     value(C::xmlKeyEnvMod(), m_envMod);
+    value(C::xmlKeyModVelocitySensitivity(), m_filterVelocitySensitivity);
     value(C::xmlKeyFilterLfoDepth(), m_filterLfoDepth);
     value(C::xmlKeyKeyTrack(), m_keyTrack);
     m_vcaMode = static_cast<VcaMode>(std::clamp(index(C::xmlKeyVcaMode()), 0, 1));
@@ -962,6 +970,16 @@ float JuSynthDevice::envMod() const
 void JuSynthDevice::setEnvMod(float amount)
 {
     setContinuousParameterValue(C::xmlKeyEnvMod().toStdString(), amount);
+}
+
+float JuSynthDevice::filterVelocitySensitivity() const
+{
+    return shownParameterValue(C::xmlKeyModVelocitySensitivity(), m_filterVelocitySensitivity);
+}
+
+void JuSynthDevice::setFilterVelocitySensitivity(float sensitivity)
+{
+    setContinuousParameterValue(C::xmlKeyModVelocitySensitivity().toStdString(), sensitivity);
 }
 
 float JuSynthDevice::filterLfoDepth() const

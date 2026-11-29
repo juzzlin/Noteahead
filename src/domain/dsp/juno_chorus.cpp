@@ -42,6 +42,9 @@ constexpr double WetPairGain { 0.70710678118654752 };
 //! Longest delay any mode reaches, with room for the interpolator's taps.
 constexpr double BufferMs { 8.0 };
 
+//! Longer crossfade than one cycle of noise, short enough that the switch feels immediate.
+constexpr double ModeTransitionSeconds { 0.005 };
+
 } // namespace
 
 JunoChorus::JunoChorus()
@@ -69,6 +72,29 @@ void JunoChorus::setSampleRate(double sampleRate)
 
 void JunoChorus::setMode(Mode mode)
 {
+    if (m_mode == mode) {
+        return;
+    }
+    if (!m_hasProcessed) {
+        m_mode = mode;
+        m_wetMix = mode == Mode::Off ? 0.0 : 1.0;
+        if (mode != Mode::Off) {
+            m_activeTimingMode = mode;
+        }
+        return;
+    }
+    if (mode != Mode::Off && mode != m_activeTimingMode) {
+        const double triangle = 4.0 * std::abs(m_lfoPhase - 0.5) - 1.0;
+        const double oldCentreMs = 0.5 * (minDelayMs(m_activeTimingMode) + maxDelayMs(m_activeTimingMode));
+        const double oldSweepMs = 0.5 * (maxDelayMs(m_activeTimingMode) - minDelayMs(m_activeTimingMode));
+        const double newCentreMs = 0.5 * (minDelayMs(mode) + maxDelayMs(mode));
+        const double newSweepMs = 0.5 * (maxDelayMs(mode) - minDelayMs(mode));
+        const double currentLeft = oldCentreMs + oldSweepMs * triangle + m_delayOffsetLeftMs;
+        const double currentRight = oldCentreMs - oldSweepMs * triangle + m_delayOffsetRightMs;
+        m_delayOffsetLeftMs = currentLeft - (newCentreMs + newSweepMs * triangle);
+        m_delayOffsetRightMs = currentRight - (newCentreMs - newSweepMs * triangle);
+        m_activeTimingMode = mode;
+    }
     m_mode = mode;
 }
 
@@ -137,27 +163,44 @@ void JunoChorus::process(double input, double & left, double & right)
 
 void JunoChorus::process(double inputL, double inputR, double & left, double & right)
 {
+    m_hasProcessed = true;
+
     // Written even while off, so that switching on starts from the signal that is playing rather
     // than from whatever was in the line when it was last used.
     m_bufferL[m_writePos] = inputL;
     m_bufferR[m_writePos] = inputR;
 
-    if (m_mode == Mode::Off) {
+    const double transitionCoeff = 1.0 - std::exp(-1.0 / (ModeTransitionSeconds * m_sampleRate));
+    const double targetWetMix = m_mode == Mode::Off ? 0.0 : 1.0;
+    m_wetMix += (targetWetMix - m_wetMix) * transitionCoeff;
+
+    if (m_mode == Mode::Off && m_wetMix < 1.0e-6) {
+        m_wetMix = 0.0;
         left = inputL;
         right = inputR;
         m_currentDelaysMs = { 0.0, 0.0 };
     } else {
         // A triangle, -1 to 1. The right-hand delay runs on its inverse.
         const double triangle = 4.0 * std::abs(m_lfoPhase - 0.5) - 1.0;
-        m_lfoPhase += rateHz(m_mode) / m_sampleRate;
+        m_lfoPhase += rateHz(m_activeTimingMode) / m_sampleRate;
         if (m_lfoPhase >= 1.0) {
             m_lfoPhase -= 1.0;
         }
 
-        const double centreMs = 0.5 * (minDelayMs(m_mode) + maxDelayMs(m_mode));
-        const double sweepMs = 0.5 * (maxDelayMs(m_mode) - minDelayMs(m_mode));
-        const double leftMs = centreMs + sweepMs * triangle;
-        const double rightMs = centreMs - sweepMs * triangle;
+        const double decay = 1.0 - transitionCoeff;
+        m_delayOffsetLeftMs *= decay;
+        m_delayOffsetRightMs *= decay;
+        if (std::abs(m_delayOffsetLeftMs) < 1.0e-9) {
+            m_delayOffsetLeftMs = 0.0;
+        }
+        if (std::abs(m_delayOffsetRightMs) < 1.0e-9) {
+            m_delayOffsetRightMs = 0.0;
+        }
+
+        const double centreMs = 0.5 * (minDelayMs(m_activeTimingMode) + maxDelayMs(m_activeTimingMode));
+        const double sweepMs = 0.5 * (maxDelayMs(m_activeTimingMode) - minDelayMs(m_activeTimingMode));
+        const double leftMs = centreMs + sweepMs * triangle + m_delayOffsetLeftMs;
+        const double rightMs = centreMs - sweepMs * triangle + m_delayOffsetRightMs;
         m_currentDelaysMs = { leftMs, rightMs };
 
         double wetL = readDelayed(m_bufferL, leftMs * 0.001 * m_sampleRate);
@@ -171,8 +214,10 @@ void JunoChorus::process(double inputL, double inputR, double & left, double & r
             wetR = filter.lowPass();
         }
 
-        left = (inputL + wetL) * WetPairGain;
-        right = (inputR + wetR) * WetPairGain;
+        const double chorusL = (inputL + wetL) * WetPairGain;
+        const double chorusR = (inputR + wetR) * WetPairGain;
+        left = inputL + (chorusL - inputL) * m_wetMix;
+        right = inputR + (chorusR - inputR) * m_wetMix;
     }
 
     m_writePos = (m_writePos + 1) % m_bufferL.size();
@@ -184,6 +229,11 @@ void JunoChorus::reset()
     std::fill(m_bufferR.begin(), m_bufferR.end(), 0.0);
     m_writePos = 0;
     m_lfoPhase = 0.0;
+    m_wetMix = m_mode == Mode::Off ? 0.0 : 1.0;
+    m_activeTimingMode = m_mode == Mode::Off ? Mode::I : m_mode;
+    m_delayOffsetLeftMs = 0.0;
+    m_delayOffsetRightMs = 0.0;
+    m_hasProcessed = false;
     m_currentDelaysMs = { 0.0, 0.0 };
     for (auto && filter : m_lowPassL) {
         filter.reset();

@@ -196,6 +196,18 @@ void JuSynthDialogModel::setEnvMod(int value)
     }
 }
 
+int JuSynthDialogModel::filterVelocitySensitivity() const
+{
+    return m_device ? static_cast<int>(std::round(m_device->filterVelocitySensitivity() * Constants::uiInternalScaling())) : 0;
+}
+
+void JuSynthDialogModel::setFilterVelocitySensitivity(int value)
+{
+    if (m_device) {
+        m_device->setFilterVelocitySensitivity(static_cast<float>(value) / Constants::uiInternalScaling());
+    }
+}
+
 int JuSynthDialogModel::filterLfoDepth() const
 {
     return m_device ? static_cast<int>(std::round(m_device->filterLfoDepth() * Constants::uiInternalScaling())) : 0;
@@ -444,6 +456,7 @@ void JuSynthDialogModel::requestSettings()
     emit lpfCutoffChanged();
     emit lpfResonanceChanged();
     emit envModChanged();
+    emit filterVelocitySensitivityChanged();
     emit filterLfoDepthChanged();
     emit keyTrackChanged();
     emit velocitySensitivityChanged();

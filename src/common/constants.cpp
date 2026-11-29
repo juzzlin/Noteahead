@@ -4016,6 +4016,11 @@ QString xmlKeyVco2Range()
     return "vco2Range";
 }
 
+QString xmlKeyVco2CoarseTune()
+{
+    return "vco2CoarseTune";
+}
+
 QString xmlKeyVco2FineTune()
 {
     return "vco2FineTune";
@@ -4034,6 +4039,11 @@ QString xmlKeyPitchEnvDepth()
 QString xmlKeyPitchEnvTarget()
 {
     return "pitchEnvTarget";
+}
+
+QString xmlKeyVcfEnvSource()
+{
+    return "vcfEnvSource";
 }
 
 QString xmlKeyVcfSlope()

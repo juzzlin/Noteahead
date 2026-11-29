@@ -201,16 +201,16 @@ const std::vector<JuSynth08Presets::Preset> & JuSynth08Presets::presets()
             { key(C::xmlKeyDelayFeedback()), 0.35f },
           },
         },
-        // VCO 1 heard only through the cross mod, an octave and an inharmonic few cents under VCO 2.
+        // VCO 2 modulates VCO 1, an octave and an inharmonic few cents under it.
         {
           .name = "Cross Mod Bell",
           .parameters = {
+            { key(C::xmlKeyVco1Range()), Feet4 },
             { key(C::xmlKeyVco1Waveform()), Vco1Sine },
-            { key(C::xmlKeyVco1Level()), 0.0f },
-            { key(C::xmlKeyVco2Range()), Feet4 },
+            { key(C::xmlKeyVco1Level()), 1.0f },
             { key(C::xmlKeyVco2Waveform()), Vco2Triangle },
             { key(C::xmlKeyVco2FineTune()), fineTuneKnob(41.0) },
-            { key(C::xmlKeyVco2Level()), 1.0f },
+            { key(C::xmlKeyVco2Level()), 0.0f },
             { key(C::xmlKeyCrossMod()), 0.7f },
             { key(C::xmlKeyVcfSlope()), Slope12dB },
             { key(C::xmlKeyLpfCutoff()), cutoffKnob(7000.0) },

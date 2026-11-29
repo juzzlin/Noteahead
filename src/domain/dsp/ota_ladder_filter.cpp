@@ -72,11 +72,19 @@ double OtaLadderFilter::process(double input)
         const double v = (value - m_state[i]) * G;
         value = v + m_state[i];
         m_state[i] = value + v;
+        if (std::abs(m_state[i]) < 1.0e-15) {
+            m_state[i] = 0.0;
+        }
         if (i == 1) {
             secondStage = value;
         }
     }
-    return m_slope == Slope::Slope12dB ? secondStage : value;
+    const double result = m_slope == Slope::Slope12dB ? secondStage : value;
+    if (!std::isfinite(result)) {
+        reset();
+        return 0.0;
+    }
+    return result;
 }
 
 void OtaLadderFilter::reset()

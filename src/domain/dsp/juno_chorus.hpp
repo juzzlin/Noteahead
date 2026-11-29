@@ -68,10 +68,15 @@ private:
     double readDelayed(const std::vector<double> & buffer, double delaySamples) const;
 
     Mode m_mode { Mode::Off };
+    Mode m_activeTimingMode { Mode::I };
     std::vector<double> m_bufferL;
     std::vector<double> m_bufferR;
     size_t m_writePos { 0 };
     double m_lfoPhase { 0.0 };
+    double m_wetMix { 0.0 };
+    double m_delayOffsetLeftMs { 0.0 };
+    double m_delayOffsetRightMs { 0.0 };
+    bool m_hasProcessed { false };
     std::pair<double, double> m_currentDelaysMs { 0.0, 0.0 };
 
     //! The bucket brigades' own anti-alias and reconstruction filters, which take the top off the

@@ -93,6 +93,21 @@ double polyBlep(double t, double dt)
     return 0.0;
 }
 
+double polyBlamp(double t, double dt)
+{
+    if (t < dt) {
+        const double u = t / dt;
+        const double m = 1.0 - u;
+        return (m * m * m) / 6.0;
+    }
+    if (t > 1.0 - dt) {
+        const double u = (t - 1.0) / dt;
+        const double p = 1.0 + u;
+        return (p * p * p) / 6.0;
+    }
+    return 0.0;
+}
+
 Lfo::Waveform lfoWaveformFromIndex(int index)
 {
     switch (index) {
@@ -119,7 +134,7 @@ double vco2SyncSample(JuSynth08Device::Vco2Waveform waveform, double phase, doub
     case JuSynth08Device::Vco2Waveform::Saw:
         return 2.0 * phase - 1.0;
     case JuSynth08Device::Vco2Waveform::Square:
-        return phase < pw ? 1.0 : -1.0;
+        return ((phase < pw ? 1.0 : -1.0) - (2.0 * pw - 1.0)) * (0.5 / std::max(pw, 1.0 - pw));
     case JuSynth08Device::Vco2Waveform::Triangle:
         return 2.0 * std::abs(2.0 * phase - 1.0) - 1.0;
     case JuSynth08Device::Vco2Waveform::Noise:
@@ -200,6 +215,7 @@ void JuSynth08Device::setupParameters()
 
     addParameter(Parameter { C::xmlKeyVco2Range().toStdString(), 1.0f, 0, 4, 1, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeyVco2Waveform().toStdString(), 0.0f, 0, 3, 0, 1, Parameter::Type::Discrete });
+    addParameter(Parameter { C::xmlKeyVco2CoarseTune().toStdString(), 0.0f, -24, 24, 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeyVco2FineTune().toStdString(), 0.5f, -10000, 10000, 0, 100 });
     addParameter(Parameter { C::xmlKeyVco2Sync().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyVco2Level().toStdString(), 0.8f, 0, 10000, 8000, 100 });
@@ -212,6 +228,8 @@ void JuSynth08Device::setupParameters()
     addParameter(Parameter { C::xmlKeyLpfResonance().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { C::xmlKeyEnvMod().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { C::xmlKeyEnvPolarity().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { C::xmlKeyVcfEnvSource().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Discrete });
+    addParameter(Parameter { C::xmlKeyModVelocitySensitivity().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { C::xmlKeyFilterLfoDepth().toStdString(), 0.0f, 0, 10000, 0, 100 });
     addParameter(Parameter { C::xmlKeyKeyTrack().toStdString(), 1.0f, 0, 10000, 10000, 100 });
 
@@ -257,6 +275,7 @@ void JuSynth08Device::setupParameters()
     setParameterDisplay(C::xmlKeyVco2Level().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "VCO 2 Level") });
     setParameterDisplay(C::xmlKeyNoiseLevel().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Noise Level") });
     setParameterDisplay(C::xmlKeyEnvMod().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Env Mod") });
+    DeviceParameterDisplay::percent(*this, C::xmlKeyModVelocitySensitivity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity to VCF"));
     setParameterDisplay(C::xmlKeyFilterLfoDepth().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Filter LFO") });
     setParameterDisplay(C::xmlKeyKeyTrack().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Key Track") });
     setParameterDisplay(C::xmlKeyVcaLfoDepth().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Tremolo") });
@@ -389,6 +408,10 @@ void JuSynth08Device::handleNoteOn(uint8_t note, uint8_t velocity)
     }
 
     // Poly mode: voice allocation
+    const auto latest = std::ranges::max_element(m_voices, {}, [](const auto & v) { return v.startedAt; });
+    const bool hasPreviousVoice = latest->startedAt > 0;
+    const double glideFromNote = hasPreviousVoice ? latest->glideNote : 0.0;
+
     const size_t slot = allocateVoice(note);
     auto & voice = m_voices[slot];
     if (!voice.active) {
@@ -402,8 +425,8 @@ void JuSynth08Device::handleNoteOn(uint8_t note, uint8_t velocity)
     voice.note = note;
     voice.velocity = vel;
     voice.targetNote = static_cast<double>(note);
-    voice.glideNote = static_cast<double>(note);
-    voice.frequency = targetFrequency;
+    voice.glideNote = hasPreviousVoice && m_portamento > 0.0f ? glideFromNote : voice.targetNote;
+    voice.frequency = voice.glideNote == voice.targetNote ? targetFrequency : 440.0 * std::exp2((voice.glideNote - 69.0) / 12.0);
     voice.glideFrequency = targetFrequency;
     voice.panPosition = spreadPosition(slot);
     voice.detuneCents = 0.0;
@@ -674,6 +697,7 @@ void JuSynth08Device::processAudio(AudioContext & context)
     const auto vcfSlope = m_vcfSlope == VcfSlope::Slope12dB ? OtaLadderFilter::Slope::Slope12dB : OtaLadderFilter::Slope::Slope24dB;
     // Both are bipolar with their centre at half travel
     const double pitchEnvDepthSemitones = (static_cast<double>(m_pitchEnvDepth) * 2.0 - 1.0) * MaxPitchEnvSemitones;
+    const double vco2CoarseRatio = std::exp2(static_cast<double>(m_vco2CoarseTune) / 12.0);
     const double vco2FineRatio = std::exp2((static_cast<double>(m_vco2FineTune) * 2.0 - 1.0) * MaxFineTuneCents / 1200.0);
     const double driftCents = static_cast<double>(m_oscillatorDrift) * MaxDriftCents;
     const double instabilityCents = static_cast<double>(m_oscillatorInstability) * MaxInstabilityCents;
@@ -759,7 +783,7 @@ void JuSynth08Device::processAudio(AudioContext & context)
             }
 
             const double freqVco1 = std::clamp(baseFreq * rangeMultiplier(static_cast<int>(m_vco1Range)) * pitchModVco1, 1.0, oversampledRate * 0.45);
-            const double freqVco2 = std::clamp(baseFreq * rangeMultiplier(static_cast<int>(m_vco2Range)) * vco2FineRatio * pitchModVco2, 1.0, oversampledRate * 0.45);
+            const double freqVco2 = std::clamp(baseFreq * rangeMultiplier(static_cast<int>(m_vco2Range)) * vco2CoarseRatio * vco2FineRatio * pitchModVco2, 1.0, oversampledRate * 0.45);
 
             // PWM modulation calculation
             double currentPw = m_pulseWidth;
@@ -769,12 +793,16 @@ void JuSynth08Device::processAudio(AudioContext & context)
                 currentPw += (env1 - 0.5) * 0.9;
             }
             currentPw = std::clamp(currentPw, 0.05, 0.95);
+            const double pwNorm = 0.5 / std::max(currentPw, 1.0 - currentPw);
+            const double squareDc = 2.0 * currentPw - 1.0;
 
             // The VCF moves in knob travel: the envelope opens it from where the knob is, the LFO
             // swings it either way and full key follow tracks an octave per octave from middle C.
+            const double vcfEnv = (m_vcfEnvSource == VcfEnvSource::Env2) ? env2 : env1;
+            const double filterVelOffset = static_cast<double>(m_filterVelocitySensitivity) * voice.velocity * 0.4;
             const double keyTrackOffset = static_cast<double>(m_keyTrack) * (static_cast<double>(voice.note) - 60.0) / 12.0 / std::log2(FilterHighestHz / FilterLowestHz);
             const double toleranceCutoffOffset = tolerance * MaxToleranceCutoffOctaves * AnalogDrift::tolerance(slot, ToleranceCutoff) / std::log2(FilterHighestHz / FilterLowestHz);
-            const double cutoff = std::clamp(static_cast<double>(m_lpfCutoff) + envSign * static_cast<double>(m_envMod) * env1 + lfo * static_cast<double>(m_filterLfoDepth) * MaxFilterLfoSweep + keyTrackOffset + toleranceCutoffOffset, 0.0, 1.0);
+            const double cutoff = std::clamp(static_cast<double>(m_lpfCutoff) + envSign * static_cast<double>(m_envMod) * vcfEnv + filterVelOffset + lfo * static_cast<double>(m_filterLfoDepth) * MaxFilterLfoSweep + keyTrackOffset + toleranceCutoffOffset, 0.0, 1.0);
             voice.vcf.setSampleRate(oversampledRate);
             voice.vcf.setCutoff(FilterLowestHz * std::exp2(cutoff * filterOctaves));
             voice.vcf.setResonance(m_lpfResonance);
@@ -794,39 +822,49 @@ void JuSynth08Device::processAudio(AudioContext & context)
             // Stereo Panning
             const double panL = panLeft[slot] * vcaGain;
             const double panR = panRight[slot] * vcaGain;
+            const double crossModOctaves = static_cast<double>(m_crossMod * m_crossMod) * 4.0;
+            const double phaseIncVco2 = freqVco2 * dtOversampled;
 
             // Oversampled synthesis of VCOs and VCF
             for (uint8_t os = 0; os < oversampleFactor; os++) {
-                // VCO-1 phase advance
-                const double phaseIncVco1 = freqVco1 * dtOversampled;
+                // Cross-Mod FM (Jupiter-8): VCO-2 output exponentially modulates VCO-1 frequency
+                const double instFreqVco1 = m_crossMod > 0.0f
+                  ? std::clamp(freqVco1 * std::exp2(voice.lastVco2 * crossModOctaves), 1.0, oversampledRate * 0.48)
+                  : freqVco1;
+                const double phaseIncVco1 = instFreqVco1 * dtOversampled;
                 voice.phaseVco1 += phaseIncVco1;
                 const bool vco1Wrapped = voice.phaseVco1 >= 1.0;
                 if (vco1Wrapped) {
-                    voice.phaseVco1 -= 1.0;
+                    voice.phaseVco1 -= std::floor(voice.phaseVco1);
                 }
 
-                // Cross-Mod FM: VCO-1 frequency modulates VCO-2
+                // VCO-1 synthesis
                 double vco1Instant = 0.0;
                 switch (m_vco1Waveform) {
                 case Vco1Waveform::Saw:
                     vco1Instant = (2.0 * voice.phaseVco1 - 1.0) - polyBlep(voice.phaseVco1, phaseIncVco1);
                     break;
                 case Vco1Waveform::Square:
-                    vco1Instant = (voice.phaseVco1 < currentPw ? 1.0 : -1.0)
-                      + polyBlep(voice.phaseVco1, phaseIncVco1)
-                      - polyBlep(std::fmod(voice.phaseVco1 + 1.0 - currentPw, 1.0), phaseIncVco1);
+                    vco1Instant = ((voice.phaseVco1 < currentPw ? 1.0 : -1.0)
+                        + polyBlep(voice.phaseVco1, phaseIncVco1)
+                        - polyBlep(std::fmod(voice.phaseVco1 + 1.0 - currentPw, 1.0), phaseIncVco1)
+                        - squareDc)
+                      * pwNorm;
                     break;
-                case Vco1Waveform::Triangle:
-                    vco1Instant = 2.0 * std::abs(2.0 * voice.phaseVco1 - 1.0) - 1.0;
+                case Vco1Waveform::Triangle: {
+                    double tHalf = voice.phaseVco1 + 0.5;
+                    if (tHalf >= 1.0) {
+                        tHalf -= 1.0;
+                    }
+                    vco1Instant = 2.0 * std::abs(2.0 * voice.phaseVco1 - 1.0) - 1.0
+                      - 8.0 * phaseIncVco1 * polyBlamp(voice.phaseVco1, phaseIncVco1)
+                      + 8.0 * phaseIncVco1 * polyBlamp(tHalf, phaseIncVco1);
                     break;
+                }
                 case Vco1Waveform::Sine:
                     vco1Instant = std::sin(voice.phaseVco1 * TwoPi);
                     break;
                 }
-
-                // Cross modulation applied to VCO-2 phase advance
-                const double crossModOffset = m_crossMod > 0.0f ? vco1Instant * m_crossMod * 2.0 * phaseIncVco1 : 0.0;
-                const double phaseIncVco2 = std::max(0.0, freqVco2 * dtOversampled + crossModOffset);
 
                 bool didSyncReset = false;
                 double syncBlepCurrent = 0.0;
@@ -850,7 +888,7 @@ void JuSynth08Device::processAudio(AudioContext & context)
                 } else {
                     voice.phaseVco2 += phaseIncVco2;
                     if (voice.phaseVco2 >= 1.0) {
-                        voice.phaseVco2 -= 1.0;
+                        voice.phaseVco2 -= std::floor(voice.phaseVco2);
                     }
                 }
 
@@ -860,14 +898,24 @@ void JuSynth08Device::processAudio(AudioContext & context)
                 case Vco2Waveform::Saw:
                     vco2Instant = (2.0 * voice.phaseVco2 - 1.0) + (didSyncReset ? syncBlepCurrent : -polyBlep(voice.phaseVco2, phaseIncVco2));
                     break;
-                case Vco2Waveform::Square:
-                    vco2Instant = (voice.phaseVco2 < currentPw ? 1.0 : -1.0)
-                      + (didSyncReset ? syncBlepCurrent : polyBlep(voice.phaseVco2, phaseIncVco2))
-                      - polyBlep(std::fmod(voice.phaseVco2 + 1.0 - currentPw, 1.0), phaseIncVco2);
+                case Vco2Waveform::Square: {
+                    const double rawSq = ((voice.phaseVco2 < currentPw ? 1.0 : -1.0)
+                        - polyBlep(std::fmod(voice.phaseVco2 + 1.0 - currentPw, 1.0), phaseIncVco2)
+                        - squareDc)
+                      * pwNorm;
+                    vco2Instant = rawSq + (didSyncReset ? syncBlepCurrent : polyBlep(voice.phaseVco2, phaseIncVco2) * pwNorm);
                     break;
-                case Vco2Waveform::Triangle:
-                    vco2Instant = 2.0 * std::abs(2.0 * voice.phaseVco2 - 1.0) - 1.0 + (didSyncReset ? syncBlepCurrent : 0.0);
+                }
+                case Vco2Waveform::Triangle: {
+                    double tHalf = voice.phaseVco2 + 0.5;
+                    if (tHalf >= 1.0) {
+                        tHalf -= 1.0;
+                    }
+                    vco2Instant = 2.0 * std::abs(2.0 * voice.phaseVco2 - 1.0) - 1.0
+                      + (didSyncReset ? syncBlepCurrent : -8.0 * phaseIncVco2 * polyBlamp(voice.phaseVco2, phaseIncVco2))
+                      + 8.0 * phaseIncVco2 * polyBlamp(tHalf, phaseIncVco2);
                     break;
+                }
                 case Vco2Waveform::Noise: {
                     voice.noiseState = voice.noiseState * 1664525u + 1013904223u;
                     vco2Instant = static_cast<double>(static_cast<int32_t>(voice.noiseState)) / 2147483648.0;
@@ -883,6 +931,7 @@ void JuSynth08Device::processAudio(AudioContext & context)
                 } else {
                     voice.hasPrevVco2 = false;
                 }
+                voice.lastVco2 = vco2Out;
 
                 // Dedicated White Noise generator
                 voice.noiseState = voice.noiseState * 1664525u + 1013904223u;
@@ -1042,6 +1091,7 @@ void JuSynth08Device::syncParameters()
 
     m_vco2Range = static_cast<Vco2Range>(std::clamp(static_cast<int>(read(C::xmlKeyVco2Range())), 0, 4));
     m_vco2Waveform = static_cast<Vco2Waveform>(std::clamp(static_cast<int>(read(C::xmlKeyVco2Waveform())), 0, 3));
+    m_vco2CoarseTune = std::clamp(static_cast<int>(std::lround(read(C::xmlKeyVco2CoarseTune()))), -24, 24);
     m_vco2FineTune = read(C::xmlKeyVco2FineTune());
     m_sync = read(C::xmlKeyVco2Sync()) >= 0.5f;
     m_vco2Level = read(C::xmlKeyVco2Level());
@@ -1060,6 +1110,8 @@ void JuSynth08Device::syncParameters()
     m_lpfResonance = read(C::xmlKeyLpfResonance());
     m_envMod = read(C::xmlKeyEnvMod());
     m_envPolarity = read(C::xmlKeyEnvPolarity()) >= 0.5f;
+    m_vcfEnvSource = static_cast<VcfEnvSource>(std::clamp(static_cast<int>(read(C::xmlKeyVcfEnvSource())), 0, 1));
+    m_filterVelocitySensitivity = read(C::xmlKeyModVelocitySensitivity());
     m_filterLfoDepth = read(C::xmlKeyFilterLfoDepth());
     m_keyTrack = read(C::xmlKeyKeyTrack());
 
@@ -1317,6 +1369,16 @@ void JuSynth08Device::setVco2Range(int range)
     setDiscreteParameterValue(C::xmlKeyVco2Range().toStdString(), range);
 }
 
+int JuSynth08Device::vco2CoarseTune() const
+{
+    return static_cast<int>(shownParameterValue(C::xmlKeyVco2CoarseTune(), static_cast<float>(m_vco2CoarseTune)));
+}
+
+void JuSynth08Device::setVco2CoarseTune(int semitones)
+{
+    setDiscreteParameterValue(C::xmlKeyVco2CoarseTune().toStdString(), semitones);
+}
+
 float JuSynth08Device::vco2FineTune() const
 {
     return shownParameterValue(C::xmlKeyVco2FineTune(), m_vco2FineTune);
@@ -1405,6 +1467,26 @@ float JuSynth08Device::envMod() const
 void JuSynth08Device::setEnvMod(float mod)
 {
     setContinuousParameterValue(C::xmlKeyEnvMod().toStdString(), mod);
+}
+
+int JuSynth08Device::vcfEnvSource() const
+{
+    return static_cast<int>(shownParameterValue(C::xmlKeyVcfEnvSource(), static_cast<float>(m_vcfEnvSource)));
+}
+
+void JuSynth08Device::setVcfEnvSource(int source)
+{
+    setDiscreteParameterValue(C::xmlKeyVcfEnvSource().toStdString(), source);
+}
+
+float JuSynth08Device::filterVelocitySensitivity() const
+{
+    return shownParameterValue(C::xmlKeyModVelocitySensitivity(), m_filterVelocitySensitivity);
+}
+
+void JuSynth08Device::setFilterVelocitySensitivity(float sens)
+{
+    setContinuousParameterValue(C::xmlKeyModVelocitySensitivity().toStdString(), sens);
 }
 
 bool JuSynth08Device::envPolarity() const

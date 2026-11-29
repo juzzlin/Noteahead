@@ -47,6 +47,7 @@ class JuSynth08DialogModel : public DeviceDialogModel
     // VCO 2
     Q_PROPERTY(int vco2Waveform READ vco2Waveform WRITE setVco2Waveform NOTIFY vco2WaveformChanged)
     Q_PROPERTY(int vco2Range READ vco2Range WRITE setVco2Range NOTIFY vco2RangeChanged)
+    Q_PROPERTY(int vco2CoarseTune READ vco2CoarseTune WRITE setVco2CoarseTune NOTIFY vco2CoarseTuneChanged)
     Q_PROPERTY(int vco2FineTune READ vco2FineTune WRITE setVco2FineTune NOTIFY vco2FineTuneChanged)
     Q_PROPERTY(bool sync READ sync WRITE setSync NOTIFY syncChanged)
     Q_PROPERTY(int vco2Level READ vco2Level WRITE setVco2Level NOTIFY vco2LevelChanged)
@@ -58,6 +59,8 @@ class JuSynth08DialogModel : public DeviceDialogModel
     Q_PROPERTY(int lpfCutoff READ lpfCutoff WRITE setLpfCutoff NOTIFY lpfCutoffChanged)
     Q_PROPERTY(int lpfResonance READ lpfResonance WRITE setLpfResonance NOTIFY lpfResonanceChanged)
     Q_PROPERTY(int envMod READ envMod WRITE setEnvMod NOTIFY envModChanged)
+    Q_PROPERTY(int vcfEnvSource READ vcfEnvSource WRITE setVcfEnvSource NOTIFY vcfEnvSourceChanged)
+    Q_PROPERTY(int filterVelocitySensitivity READ filterVelocitySensitivity WRITE setFilterVelocitySensitivity NOTIFY filterVelocitySensitivityChanged)
     Q_PROPERTY(bool envPolarity READ envPolarity WRITE setEnvPolarity NOTIFY envPolarityChanged)
     Q_PROPERTY(int filterLfoDepth READ filterLfoDepth WRITE setFilterLfoDepth NOTIFY filterLfoDepthChanged)
     Q_PROPERTY(int keyTrack READ keyTrack WRITE setKeyTrack NOTIFY keyTrackChanged)
@@ -153,6 +156,9 @@ public:
     int vco2Range() const;
     void setVco2Range(int value);
 
+    int vco2CoarseTune() const;
+    void setVco2CoarseTune(int value);
+
     int vco2FineTune() const;
     void setVco2FineTune(int value);
 
@@ -180,6 +186,12 @@ public:
 
     int envMod() const;
     void setEnvMod(int value);
+
+    int vcfEnvSource() const;
+    void setVcfEnvSource(int value);
+
+    int filterVelocitySensitivity() const;
+    void setFilterVelocitySensitivity(int value);
 
     bool envPolarity() const;
     void setEnvPolarity(bool value);
@@ -287,6 +299,7 @@ signals:
 
     void vco2WaveformChanged();
     void vco2RangeChanged();
+    void vco2CoarseTuneChanged();
     void vco2FineTuneChanged();
     void syncChanged();
     void vco2LevelChanged();
@@ -298,6 +311,8 @@ signals:
     void lpfCutoffChanged();
     void lpfResonanceChanged();
     void envModChanged();
+    void vcfEnvSourceChanged();
+    void filterVelocitySensitivityChanged();
     void envPolarityChanged();
     void filterLfoDepthChanged();
     void keyTrackChanged();

@@ -70,6 +70,25 @@ ColumnLayout {
             onToggled: juSynth08Controller.envPolarity = checked
         }
     }
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.bottomMargin: Constants.dropDownBottomMargin
+        Label {
+            text: qsTr("Env Source")
+        }
+        ComboBox {
+            model: ["ENV-1", "ENV-2"]
+            currentIndex: juSynth08Controller.vcfEnvSource
+            onActivated: i => juSynth08Controller.vcfEnvSource = i
+            Layout.fillWidth: true
+        }
+    }
+    Knob {
+        label: qsTr("Vel to VCF")
+        value: juSynth08Controller.filterVelocitySensitivity
+        onMoved: v => juSynth08Controller.filterVelocitySensitivity = v
+        Layout.fillWidth: true
+    }
     Knob {
         label: qsTr("LFO Mod")
         value: juSynth08Controller.filterLfoDepth
