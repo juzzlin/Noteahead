@@ -30,6 +30,7 @@ private slots:
     void test_subThresholdSine_shouldPassAtUnityGain();
     void test_impulseDelay_shouldMatchLatencyFrames();
     void test_autoRelease_shouldRecoverFasterAtHigherBpm();
+    void test_autoRelease_lightLimiting_shouldRecoverOnTheFastRelease();
     void test_reset_shouldBeBitIdentical();
 };
 

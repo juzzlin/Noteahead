@@ -61,6 +61,8 @@ Bug fixes:
 
 * Limiter: the gain ramps down over the lookahead instead of dropping in one sample, which gritted up the sound
 
+* True Peak Limiter, Magic Master: Auto Release gets back to its fast release after light limiting, instead of staying slow from 1.6 dB on
+
 * Editor: zooming in no longer clips the cell texts and line numbers
 
 * Synth D: Tune and the OSC 2 and OSC 3 Frequency knobs set and show hundredths of a semitone, for a slow beat between the oscillators

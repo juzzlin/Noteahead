@@ -212,14 +212,15 @@ void TruePeakLimiterCoreTest::test_autoRelease_shouldRecoverFasterAtHigherBpm()
     const auto measureGainAfterRelease = [](double bpm, float & hotReduction) {
         TruePeakLimiterCore core;
         core.setSampleRate(SampleRate);
-        core.setThresholdDb(-6.0);
+        core.setThresholdDb(-12.0);
         core.setCeilingDb(-1.0);
         core.setBoost(false);
         core.setLookaheadMs(4.0);
         core.setAutoRelease(true);
         core.setBpm(bpm);
 
-        // Drive sustained hot audio (~0 dBFS) for 300 ms so sustained GR tracker engages, then drop to -18 dBFS
+        // Drive sustained hot audio (~0 dBFS, ~11 dB over the threshold) for 300 ms, past the 6 dB at
+        // which the release is all the BPM-synced slow one, then drop to -18 dBFS
         const size_t hotFrames { 14400 };
         const size_t tailFrames { 4800 }; // 100 ms into release
         for (size_t i = 0; i < hotFrames; i++) {
@@ -245,6 +246,35 @@ void TruePeakLimiterCoreTest::test_autoRelease_shouldRecoverFasterAtHigherBpm()
     QVERIFY(hotFast < -3.0f);
     // Faster BPM => closer to 0.0 dB (less remaining reduction after 100 ms)
     QVERIFY2(grFastBpm > grSlowBpm + 0.5f, qPrintable(QString { "170 BPM GR %1 vs 90 BPM GR %2" }.arg(grFastBpm).arg(grSlowBpm)));
+}
+
+void TruePeakLimiterCoreTest::test_autoRelease_lightLimiting_shouldRecoverOnTheFastRelease()
+{
+    TruePeakLimiterCore core;
+    core.setSampleRate(SampleRate);
+    core.setThresholdDb(-6.0);
+    core.setCeilingDb(-1.0);
+    core.setBoost(false);
+    core.setLookaheadMs(4.0);
+    core.setAutoRelease(true);
+    core.setBpm(120.0);
+
+    // 300 ms about 2 dB over the threshold: light, sustained limiting
+    for (size_t i = 0; i < 14400; i++) {
+        double l { 0.63 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / SampleRate) };
+        double r { l };
+        core.processSample(l, r);
+    }
+    const float hotReduction { core.reductionDb() };
+    QVERIFY2(hotReduction < -1.5f && hotReduction > -2.5f, qPrintable(QString::number(hotReduction)));
+
+    // 50 ms after it stops: mostly back on the 25 ms release, not still waiting on the 250 ms one
+    for (size_t i = 0; i < 2400; i++) {
+        double l { 0.1 * std::sin(2.0 * std::numbers::pi * 100.0 * static_cast<double>(i) / SampleRate) };
+        double r { l };
+        core.processSample(l, r);
+    }
+    QVERIFY2(core.reductionDb() > -1.0f, qPrintable(QString::number(core.reductionDb())));
 }
 
 void TruePeakLimiterCoreTest::test_reset_shouldBeBitIdentical()

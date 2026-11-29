@@ -140,7 +140,7 @@ private:
     double m_envGain { 1.0 };
     double m_fastEnv { 1.0 };
     double m_slowEnv { 1.0 };
-    double m_sustainedGr { 0.0 };
+    double m_sustainedGrDb { 0.0 };
 
     std::vector<double> m_ma1Buf;
     size_t m_ma1Idx { 0 };

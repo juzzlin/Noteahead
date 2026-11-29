@@ -244,7 +244,7 @@ void TruePeakLimiterCore::updateConfiguration(bool forceBufferReset)
     m_envGain = 1.0;
     m_fastEnv = 1.0;
     m_slowEnv = 1.0;
-    m_sustainedGr = 0.0;
+    m_sustainedGrDb = 0.0;
 
     m_configuredSampleRate = effectiveSr;
     m_configuredLookaheadMs = m_lookaheadMs;
@@ -418,10 +418,12 @@ void TruePeakLimiterCore::processSingleFrame(double & left, double & right, bool
         m_fastEnv = std::min(1.0, m_fastEnv);
         m_slowEnv = std::min(1.0, m_slowEnv);
 
-        const double grAmount { std::max(0.0, 1.0 - winMin) };
-        const double trackerCoeff { grAmount > m_sustainedGr ? m_sustainedAttackCoeff : m_sustainedReleaseCoeff };
-        m_sustainedGr = trackerCoeff * m_sustainedGr + (1.0 - trackerCoeff) * grAmount;
-        const double slowWeight { std::clamp(m_sustainedGr * 6.0, 0.25, 1.0) };
+        // In dB, as CompressorCore has it: the release is all slow only at 6 dB of sustained
+        // reduction, and a peak over the top of a light one still gets back on the fast release
+        const double grAmountDb { winMin < 1.0 ? -20.0 * std::log10(std::max(winMin, 1.0e-6)) : 0.0 };
+        const double trackerCoeff { grAmountDb > m_sustainedGrDb ? m_sustainedAttackCoeff : m_sustainedReleaseCoeff };
+        m_sustainedGrDb = trackerCoeff * m_sustainedGrDb + (1.0 - trackerCoeff) * grAmountDb;
+        const double slowWeight { std::clamp(m_sustainedGrDb / 6.0, 0.15, 1.0) };
         const double blended { m_fastEnv * (1.0 - slowWeight) + m_slowEnv * slowWeight };
         m_envGain = std::min({ 1.0, winMin, blended });
         released = m_envGain;
@@ -525,7 +527,7 @@ void TruePeakLimiterCore::reset()
     m_envGain = 1.0;
     m_fastEnv = 1.0;
     m_slowEnv = 1.0;
-    m_sustainedGr = 0.0;
+    m_sustainedGrDb = 0.0;
 
     m_outPeakL = 0.0;
     m_outPeakR = 0.0;
