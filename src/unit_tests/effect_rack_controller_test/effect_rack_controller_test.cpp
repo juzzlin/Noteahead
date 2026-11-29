@@ -35,6 +35,7 @@
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric_presets.hpp"
 #include "../../plugins/effects/gain/gain.hpp"
+#include "../../plugins/effects/limiter/limiter.hpp"
 #include "../../plugins/effects/magic_master/magic_master.hpp"
 #include "../../plugins/effects/panner/panner.hpp"
 #include "../../plugins/effects/phaser/phaser.hpp"
@@ -1388,6 +1389,17 @@ void EffectRackControllerTest::test_availableEffects_shouldOfferTheAnalogBus()
     QCOMPARE(context.controller.effectParametersSummary(0), QString { "(A->N, A=+9.0dB, N=+9.0dB, mix=100%)" });
 }
 
+void EffectRackControllerTest::test_effectParametersSummary_limiter_shouldShowThreshold()
+{
+    auto context = createContext();
+    context.controller.setIsInsertRack(true);
+    context.controller.setEffect(0, QString::fromStdString(Limiter::typeIdString()));
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=0.0dB, ceil=-0.3dB, boost=off)" });
+
+    context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyThreshold(), 0.75f);
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=-6.0dB, ceil=-0.3dB, boost=off)" });
+}
+
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheTruePeakLimiter()
 {
     auto context = createContext();
@@ -1402,7 +1414,7 @@ void EffectRackControllerTest::test_availableEffects_shouldOfferTheTruePeakLimit
     context.controller.setEffect(0, type);
     QCOMPARE(context.controller.effectType(0), Constants::RackEffectType::truePeakLimiter());
     QCOMPARE(context.controller.effectDisplayName(type), QString { "True Peak Limiter" });
-    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(ceil=-1.0 dBTP, boost=off)" });
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thr=0.0 dB, ceil=-1.0 dBTP, boost=off)" });
 }
 
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheMagicMaster()

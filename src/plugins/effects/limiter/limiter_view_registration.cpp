@@ -34,10 +34,12 @@ void registerLimiterEffectView()
       .category = PluginCatalog::EffectCategory::Dynamics,
       .dialogFile = "LimiterDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
+          const auto threshold = effect->parameter(Constants::NahdXml::xmlKeyThreshold().toStdString());
           const auto ceiling = effect->parameter(Constants::NahdXml::xmlKeyCeiling().toStdString());
           const auto boost = effect->parameter(Constants::NahdXml::xmlKeyBoost().toStdString());
-          if (ceiling && boost) {
-              return QString { "(ceil=%1dB, boost=%2)" }
+          if (threshold && ceiling && boost) {
+              return QString { "(thr=%1dB, ceil=%2dB, boost=%3)" }
+                .arg(threshold->get().xmlValue() / 100.0f, 0, 'f', 1)
                 .arg(ceiling->get().xmlValue() / 100.0f, 0, 'f', 1)
                 .arg(boost->get().shownValue() > 0.5f ? EffectSummary::tr("on") : EffectSummary::tr("off"));
           }

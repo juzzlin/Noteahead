@@ -53,6 +53,8 @@ Bug fixes:
 
 * Track Settings: adding a device in the rack no longer clears the track's port; picking a device already in the rack offers it too
 
+* Limiter and True Peak Limiter: the rack summary shows the threshold
+
 Other:
 
 * Synth D: Cutoff and LFO Rate read out in Hz, and its own knobs have tooltips

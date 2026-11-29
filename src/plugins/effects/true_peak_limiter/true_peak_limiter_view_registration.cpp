@@ -34,10 +34,12 @@ void registerTruePeakLimiterEffectView()
       .category = PluginCatalog::EffectCategory::Dynamics,
       .dialogFile = "TruePeakLimiterDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
+          const auto threshold = effect->parameter(Constants::NahdXml::xmlKeyThreshold().toStdString());
           const auto ceiling = effect->parameter(Constants::NahdXml::xmlKeyCeiling().toStdString());
           const auto boost = effect->parameter(Constants::NahdXml::xmlKeyBoost().toStdString());
-          if (ceiling && boost) {
-              return QString { "(ceil=%1 dBTP, boost=%2)" }
+          if (threshold && ceiling && boost) {
+              return QString { "(thr=%1 dB, ceil=%2 dBTP, boost=%3)" }
+                .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
                 .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
                 .arg(boost->get().shownValue() > 0.5f ? EffectSummary::tr("on") : EffectSummary::tr("off"));
           }
