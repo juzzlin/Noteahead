@@ -83,6 +83,7 @@ private:
     double m_cutoff { 1000.0 };
     double m_resonance { 0.0 };
     double m_saturation { 1.0 };
+    double m_invSaturation { 1.0 };
     double m_saturationPerStep { 1.0 };
 
     double m_lastCutoff { -1.0 };

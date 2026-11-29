@@ -16,6 +16,7 @@
 #include "analog_bus_test.hpp"
 
 #include "../../../../../common/constants.hpp"
+#include "../../../../../common/utils.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/dc_blocker.hpp"
 #include "../../../../../domain/dsp/noise_source.hpp"
@@ -699,8 +700,41 @@ void AnalogBusTest::test_processBlock_matchesProcessSample()
             offset += frames;
         }
 
-        QVERIFY2(rmsDifference(sampleBuf, blockBuf) < 1.0e-12, qPrintable(QString { "rmsDiff=%1" }.arg(rmsDifference(sampleBuf, blockBuf))));
+        // Block oversampling accumulates float32 FIR taps in SIMD lanes (-ffast-math) vs scalar per-sample calls.
+        QVERIFY2(rmsDifference(sampleBuf, blockBuf) < 1.0e-6, qPrintable(QString { "rmsDiff=%1" }.arg(rmsDifference(sampleBuf, blockBuf))));
         QVERIFY(std::abs(busSample.saturationDb() - busBlock.saturationDb()) < 1.0e-6f);
+    }
+}
+
+void AnalogBusTest::test_fastTanh_accuracyAndSymmetry()
+{
+    QCOMPARE(Utils::Dsp::fastTanh(0.0), 0.0);
+
+    double worstError = 0.0;
+    for (int i = 0; i <= 1000; i++) {
+        const double x = -25.0 + 0.05 * static_cast<double>(i);
+        const double pos = Utils::Dsp::fastTanh(x);
+        const double neg = Utils::Dsp::fastTanh(-x);
+        QCOMPARE(pos + neg, 0.0);
+        worstError = std::max(worstError, std::abs(pos - std::tanh(x)));
+
+        double pairA = x;
+        double pairB = 0.5 * x - 1.25;
+        const double expectedA = Utils::Dsp::fastTanh(pairA);
+        const double expectedB = Utils::Dsp::fastTanh(pairB);
+        Utils::Dsp::fastTanhPair(pairA, pairB);
+        QCOMPARE(pairA, expectedA);
+        QCOMPARE(pairB, expectedB);
+    }
+    QVERIFY2(worstError < 1.0e-11, qPrintable(QString { "worstError=%1" }.arg(worstError)));
+
+    std::vector<float> block { -5.0f, -1.5f, -0.25f, 0.0f, 0.25f, 1.5f, 5.0f, 12.0f };
+    const auto input = block;
+    constexpr float gain { 2.3f };
+    Utils::Dsp::fastTanhBlock(block.data(), block.size(), gain);
+    for (size_t i = 0; i < block.size(); i++) {
+        const float ref = std::tanh(gain * input[i]);
+        QVERIFY2(std::abs(block[i] - ref) < 1.0e-6f, qPrintable(QString { "block mismatch at %1" }.arg(i)));
     }
 }
 

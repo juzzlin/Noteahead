@@ -50,13 +50,13 @@ std::string key(const QString & name)
 double consoleCurveA(double u)
 {
     // Discrete American op-amp + steel transformer: punchy odd-dominant saturation with subtle 2nd harmonic
-    return std::tanh(u + 0.06 * u * u);
+    return Utils::Dsp::fastTanh(u + 0.06 * u * u);
 }
 
 double consoleCurveN(double u)
 {
     // Discrete British Class-A + iron core: richer asymmetric even-harmonic warmth
-    return std::tanh(u + 0.14 * u * u);
+    return Utils::Dsp::fastTanh(u + 0.14 * u * u);
 }
 
 } // namespace
@@ -68,12 +68,10 @@ struct AnalogBus::Oversampling
     Decimator decimatorL;
     Decimator decimatorR;
 
-    //! Raw dry carried through an identical upsample + decimate chain so parallel Mix never combs,
+    //! Raw dry carried through an equivalent base-rate linear-phase FIR so parallel Mix never combs,
     //! even when Tight HPF or Pre-EQ alters the wet path ahead of upsampling.
-    Upsampler dryUpsamplerL;
-    Upsampler dryUpsamplerR;
-    Decimator dryDecimatorL;
-    Decimator dryDecimatorR;
+    OversampleDryAligner dryAlignL;
+    OversampleDryAligner dryAlignR;
 };
 
 AnalogBus::AnalogBus()
@@ -553,6 +551,53 @@ double AnalogBus::processStageA(double sample, double driveLin, double comp, dou
     return shaped * comp;
 }
 
+void AnalogBus::processStageAPair(double & left, double & right, double driveAL, double driveAR, double compAL, double compAR, double & peakPre, double & peakPost)
+{
+    const double uL = left * driveAL;
+    const double uR = right * driveAR;
+    peakPre = std::max(peakPre, std::max(std::abs(uL), std::abs(uR)));
+    double sL = uL + 0.06 * uL * uL;
+    double sR = uR + 0.06 * uR * uR;
+    Utils::Dsp::fastTanhPair(sL, sR);
+    peakPost = std::max(peakPost, std::max(std::abs(sL), std::abs(sR)));
+    left = sL * compAL;
+    right = sR * compAR;
+}
+
+void AnalogBus::processStageNPair(double & left, double & right, const StageGains & gains, double & peakPre, double & peakPost)
+{
+    m_stageNLfFilter[0].process(left);
+    m_stageNLfFilter[1].process(right);
+    const double lfL = m_stageNLfFilter[0].lowPass();
+    const double hfL = m_stageNLfFilter[0].highPass();
+    const double lfR = m_stageNLfFilter[1].lowPass();
+    const double hfR = m_stageNLfFilter[1].highPass();
+
+    const double lfUL = lfL * gains.lfDriveNL;
+    const double lfUR = lfR * gains.lfDriveNR;
+    double lfShapedL = lfUL + 0.14 * lfUL * lfUL;
+    double lfShapedR = lfUR + 0.14 * lfUR * lfUR;
+    Utils::Dsp::fastTanhPair(lfShapedL, lfShapedR);
+    lfShapedL *= gains.lfCompNL;
+    lfShapedR *= gains.lfCompNR;
+
+    const double uL = (hfL + lfShapedL * 0.35 + lfL * 0.65) * gains.driveNL;
+    const double uR = (hfR + lfShapedR * 0.35 + lfR * 0.65) * gains.driveNR;
+    peakPre = std::max(peakPre, std::max(std::abs(uL), std::abs(uR)));
+
+    double shapedL = uL + 0.14 * uL * uL;
+    double shapedR = uR + 0.14 * uR * uR;
+    Utils::Dsp::fastTanhPair(shapedL, shapedR);
+    peakPost = std::max(peakPost, std::max(std::abs(shapedL), std::abs(shapedR)));
+
+    const double outL = shapedL * gains.compNL;
+    const double outR = shapedR * gains.compNR;
+    m_stageNSilkFilter[0].process(outL);
+    m_stageNSilkFilter[1].process(outR);
+    left = m_stageNSilkFilter[0].lowPass() * 0.25 + outL * 0.75;
+    right = m_stageNSilkFilter[1].lowPass() * 0.25 + outR * 0.75;
+}
+
 double AnalogBus::processStageN(double sample, double driveLin, double comp, double lfDrive, double lfComp, size_t channel, double & peakPre, double & peakPost)
 {
     // Split low frequencies to emulate core flux saturation in an iron output transformer
@@ -600,8 +645,9 @@ void AnalogBus::processColorFrame(double & left, double & right, double & peakPr
         const double uL = colL * driveLin;
         const double uR = colR * driveLin;
         // Tight VCA / 4000-style predominantly odd compression curve
-        const double sL = std::tanh(uL + 0.02 * uL * uL);
-        const double sR = std::tanh(uR + 0.02 * uR * uR);
+        double sL = uL + 0.02 * uL * uL;
+        double sR = uR + 0.02 * uR * uR;
+        Utils::Dsp::fastTanhPair(sL, sR);
         peakPre = std::max(peakPre, std::max(std::abs(uL), std::abs(uR)));
         peakPost = std::max(peakPost, std::max(std::abs(sL), std::abs(sR)));
         colL = sL * comp;
@@ -616,8 +662,9 @@ void AnalogBus::processColorFrame(double & left, double & right, double & peakPr
         const double comp = m_colorComp;
         const double uL = colL * driveLin;
         const double uR = colR * driveLin;
-        const double sL = std::tanh(uL + 0.05 * uL * uL);
-        const double sR = std::tanh(uR + 0.05 * uR * uR);
+        double sL = uL + 0.05 * uL * uL;
+        double sR = uR + 0.05 * uR * uR;
+        Utils::Dsp::fastTanhPair(sL, sR);
         peakPre = std::max(peakPre, std::max(std::abs(uL), std::abs(uR)));
         peakPost = std::max(peakPost, std::max(std::abs(sL), std::abs(sR)));
         m_colorLpFilter[0].process(sL * comp);
@@ -639,8 +686,9 @@ void AnalogBus::processColorFrame(double & left, double & right, double & peakPr
         const double comp = m_colorComp;
         const double uL = colL * driveLin;
         const double uR = colR * driveLin;
-        const double sL = std::tanh(uL + 0.12 * uL * uL);
-        const double sR = std::tanh(uR + 0.12 * uR * uR);
+        double sL = uL + 0.12 * uL * uL;
+        double sR = uR + 0.12 * uR * uR;
+        Utils::Dsp::fastTanhPair(sL, sR);
         peakPre = std::max(peakPre, std::max(std::abs(uL), std::abs(uR)));
         peakPost = std::max(peakPost, std::max(std::abs(sL), std::abs(sR)));
         m_colorLpFilter[0].process(sL * comp);
@@ -655,11 +703,10 @@ void AnalogBus::processColorFrame(double & left, double & right, double & peakPr
 
         const double driveLin = m_colorDriveLin;
         const double comp = m_colorComp;
-        const double uL = colL * driveLin;
-        const double uR = colR * driveLin;
-        const double sL = std::tanh(uL);
-        const double sR = std::tanh(uR);
-        peakPre = std::max(peakPre, std::max(std::abs(uL), std::abs(uR)));
+        double sL = colL * driveLin;
+        double sR = colR * driveLin;
+        peakPre = std::max(peakPre, std::max(std::abs(sL), std::abs(sR)));
+        Utils::Dsp::fastTanhPair(sL, sR);
         peakPost = std::max(peakPost, std::max(std::abs(sL), std::abs(sR)));
 
         const double step = m_colorLoFiStep;
@@ -690,31 +737,123 @@ void AnalogBus::processStageFrame(double & left, double & right, const StageGain
     case Routing::Off:
         break;
     case Routing::A:
-        left = processStageA(left, gains.driveAL, gains.compAL, peakPre, peakPost);
-        right = processStageA(right, gains.driveAR, gains.compAR, peakPre, peakPost);
+        processStageAPair(left, right, gains.driveAL, gains.driveAR, gains.compAL, gains.compAR, peakPre, peakPost);
         break;
     case Routing::N:
-        left = processStageN(left, gains.driveNL, gains.compNL, gains.lfDriveNL, gains.lfCompNL, 0, peakPre, peakPost);
-        right = processStageN(right, gains.driveNR, gains.compNR, gains.lfDriveNR, gains.lfCompNR, 1, peakPre, peakPost);
+        processStageNPair(left, right, gains, peakPre, peakPost);
         break;
     case Routing::AToN:
-        left = processStageA(left, gains.driveAL, gains.compAL, peakPre, peakPost);
-        right = processStageA(right, gains.driveAR, gains.compAR, peakPre, peakPost);
-        left = processStageN(left, gains.driveNL, gains.compNL, gains.lfDriveNL, gains.lfCompNL, 0, peakPre, peakPost);
-        right = processStageN(right, gains.driveNR, gains.compNR, gains.lfDriveNR, gains.lfCompNR, 1, peakPre, peakPost);
+        processStageAPair(left, right, gains.driveAL, gains.driveAR, gains.compAL, gains.compAR, peakPre, peakPost);
+        processStageNPair(left, right, gains, peakPre, peakPost);
         break;
     case Routing::NToA:
-        left = processStageN(left, gains.driveNL, gains.compNL, gains.lfDriveNL, gains.lfCompNL, 0, peakPre, peakPost);
-        right = processStageN(right, gains.driveNR, gains.compNR, gains.lfDriveNR, gains.lfCompNR, 1, peakPre, peakPost);
-        left = processStageA(left, gains.driveAL, gains.compAL, peakPre, peakPost);
-        right = processStageA(right, gains.driveAR, gains.compAR, peakPre, peakPost);
+        processStageNPair(left, right, gains, peakPre, peakPost);
+        processStageAPair(left, right, gains.driveAL, gains.driveAR, gains.compAL, gains.compAR, peakPre, peakPost);
         break;
     }
 
-    processColorFrame(left, right, peakPre, peakPost);
+    if (m_colorMode != ColorMode::Off) {
+        processColorFrame(left, right, peakPre, peakPost);
+    }
 }
 
-void AnalogBus::processFrame(double & left, double & right, double baseSampleRate, uint8_t factor, double stageSampleRate, double mixValue, bool needAlignedDry)
+AnalogBus::StageGains AnalogBus::computeAnalogGains(double baseSampleRate, double & trimGainL, double & trimGainR)
+{
+    StageGains analogGains {};
+    const double driftL = m_driftL.next(baseSampleRate);
+    const double driftR = m_driftR.next(baseSampleRate);
+    const double driveScaleL = m_tolDriveL + 0.008 * driftL;
+    const double driveScaleR = m_tolDriveR + 0.008 * driftR;
+    trimGainL = m_tolGainL + 0.003 * driftL;
+    trimGainR = m_tolGainR + 0.003 * driftR;
+
+    if (m_routing == Routing::A || m_routing == Routing::AToN || m_routing == Routing::NToA) {
+        analogGains.driveAL = m_driveLinA * driveScaleL;
+        analogGains.driveAR = m_driveLinA * driveScaleR;
+        double tanhAL = StageReferenceLevel * analogGains.driveAL;
+        double tanhAR = StageReferenceLevel * analogGains.driveAR;
+        Utils::Dsp::fastTanhPair(tanhAL, tanhAR);
+        analogGains.compAL = StageReferenceLevel / tanhAL;
+        analogGains.compAR = StageReferenceLevel / tanhAR;
+    }
+    if (m_routing == Routing::N || m_routing == Routing::AToN || m_routing == Routing::NToA) {
+        analogGains.driveNL = m_driveLinN * driveScaleL;
+        analogGains.driveNR = m_driveLinN * driveScaleR;
+        analogGains.lfDriveNL = analogGains.driveNL * m_lfDriveFactor;
+        analogGains.lfDriveNR = analogGains.driveNR * m_lfDriveFactor;
+        double tanhNL = StageReferenceLevel * analogGains.driveNL;
+        double tanhNR = StageReferenceLevel * analogGains.driveNR;
+        double tanhLfL = StageReferenceLevel * analogGains.lfDriveNL;
+        double tanhLfR = StageReferenceLevel * analogGains.lfDriveNR;
+        Utils::Dsp::fastTanhPair(tanhNL, tanhNR);
+        Utils::Dsp::fastTanhPair(tanhLfL, tanhLfR);
+        analogGains.compNL = StageReferenceLevel / tanhNL;
+        analogGains.compNR = StageReferenceLevel / tanhNR;
+        analogGains.lfCompNL = StageReferenceLevel / tanhLfL;
+        analogGains.lfCompNR = StageReferenceLevel / tanhLfR;
+    }
+    return analogGains;
+}
+
+void AnalogBus::processPreStage(double & wetL, double & wetR)
+{
+    wetL = m_tightHpL.process(wetL);
+    wetR = m_tightHpR.process(wetR);
+    if (m_eqPre) {
+        processToneEq(wetL, wetR);
+    }
+}
+
+void AnalogBus::processPostStage(double & left, double & right, double rawDryL, double rawDryR, double alignedDryL, double alignedDryR, double wetL, double wetR, double trimGainL, double trimGainR, double peakPre, double peakPost, double mixValue, bool updateMeter)
+{
+    // 4. DC blocking + analog trim
+    const double autoGain = m_autoGain.next();
+    wetL = m_dcBlockerL.process(wetL) * trimGainL * autoGain;
+    wetR = m_dcBlockerR.process(wetR) * trimGainR * autoGain;
+
+    // 5. Post-stage Tone EQ, Vintage HF roll-off, Aspect elliptical M/S enhancement
+    if (!m_eqPre) {
+        processToneEq(wetL, wetR);
+    }
+    if (m_vintage) {
+        m_vintageFilter[0].process(wetL);
+        m_vintageFilter[1].process(wetR);
+        wetL = m_vintageFilter[0].lowPass();
+        wetR = m_vintageFilter[1].lowPass();
+    }
+
+    if (m_aspect > 0.0) {
+        const double mid = 0.5 * (wetL + wetR);
+        const double side = 0.5 * (wetL - wetR);
+        const double sideFocused = m_aspectSideHp.process(side);
+        const double sideEnhanced = m_aspectSideShelf.process(sideFocused);
+        const double totalSide = side + m_aspect * (0.65 * sideEnhanced + 0.15 * side);
+        wetL = mid + totalSide;
+        wetR = mid - totalSide;
+    }
+
+    // 6. Saturation meter update
+    if (updateMeter) {
+        double instantSaturationDb = 0.0;
+        if (peakPre > 1.0e-12 && peakPost < peakPre) {
+            instantSaturationDb = std::min(0.0, static_cast<double>(Utils::Dsp::linearToDb(static_cast<float>(peakPost / peakPre))));
+        }
+        if (instantSaturationDb < m_saturationDb) {
+            m_saturationDb = instantSaturationDb;
+        } else if (m_saturationDb != 0.0 || instantSaturationDb != 0.0) {
+            m_saturationDb = m_meterReleaseCoeff * m_saturationDb + m_meterOneMinusReleaseCoeff * instantSaturationDb;
+        }
+        if (std::abs(m_saturationDb) < 1.0e-15) {
+            m_saturationDb = 0.0;
+        }
+    }
+
+    // 7. Parallel mix + master output gain
+    left = completeBlend(rawDryL, blendWetPart(alignedDryL, wetL, mixValue), m_outputGain);
+    right = completeBlend(rawDryR, blendWetPart(alignedDryR, wetR, mixValue), m_outputGain);
+}
+
+void AnalogBus::processFrame(double & left, double & right, double baseSampleRate, uint8_t factor, double stageSampleRate, double mixValue, bool needAlignedDry, bool updateMeter)
 {
     (void)stageSampleRate;
     const double rawDryL = left;
@@ -725,11 +864,7 @@ void AnalogBus::processFrame(double & left, double & right, double baseSampleRat
     double wetR = rawDryR;
 
     // 1. Pre-stage linear shaping
-    wetL = m_tightHpL.process(wetL);
-    wetR = m_tightHpR.process(wetR);
-    if (m_eqPre) {
-        processToneEq(wetL, wetR);
-    }
+    processPreStage(wetL, wetR);
 
     // 2. Deterministic L/R analog hardware component tolerance + slow drift (computed once per base frame)
     StageGains analogGains {};
@@ -737,29 +872,7 @@ void AnalogBus::processFrame(double & left, double & right, double baseSampleRat
     double trimGainL = 1.0;
     double trimGainR = 1.0;
     if (m_analog) {
-        const double driftL = m_driftL.next(baseSampleRate);
-        const double driftR = m_driftR.next(baseSampleRate);
-        const double driveScaleL = m_tolDriveL + 0.008 * driftL;
-        const double driveScaleR = m_tolDriveR + 0.008 * driftR;
-        trimGainL = m_tolGainL + 0.003 * driftL;
-        trimGainR = m_tolGainR + 0.003 * driftR;
-
-        if (m_routing == Routing::A || m_routing == Routing::AToN || m_routing == Routing::NToA) {
-            analogGains.driveAL = m_driveLinA * driveScaleL;
-            analogGains.driveAR = m_driveLinA * driveScaleR;
-            analogGains.compAL = StageReferenceLevel / std::tanh(StageReferenceLevel * analogGains.driveAL);
-            analogGains.compAR = StageReferenceLevel / std::tanh(StageReferenceLevel * analogGains.driveAR);
-        }
-        if (m_routing == Routing::N || m_routing == Routing::AToN || m_routing == Routing::NToA) {
-            analogGains.driveNL = m_driveLinN * driveScaleL;
-            analogGains.driveNR = m_driveLinN * driveScaleR;
-            analogGains.compNL = StageReferenceLevel / std::tanh(StageReferenceLevel * analogGains.driveNL);
-            analogGains.compNR = StageReferenceLevel / std::tanh(StageReferenceLevel * analogGains.driveNR);
-            analogGains.lfDriveNL = analogGains.driveNL * m_lfDriveFactor;
-            analogGains.lfDriveNR = analogGains.driveNR * m_lfDriveFactor;
-            analogGains.lfCompNL = StageReferenceLevel / std::tanh(StageReferenceLevel * analogGains.lfDriveNL);
-            analogGains.lfCompNR = StageReferenceLevel / std::tanh(StageReferenceLevel * analogGains.lfDriveNR);
-        }
+        analogGains = computeAnalogGains(baseSampleRate, trimGainL, trimGainR);
         gains = &analogGains;
     }
 
@@ -788,66 +901,18 @@ void AnalogBus::processFrame(double & left, double & right, double baseSampleRat
 
         if (needAlignedDry) {
             if (!m_prevNeedAlignedDry) {
-                m_oversampling->dryUpsamplerL.reset();
-                m_oversampling->dryUpsamplerR.reset();
-                m_oversampling->dryDecimatorL.reset();
-                m_oversampling->dryDecimatorR.reset();
+                m_oversampling->dryAlignL.reset();
+                m_oversampling->dryAlignR.reset();
                 m_prevNeedAlignedDry = true;
             }
-            std::array<float, 4> dryHighL {};
-            std::array<float, 4> dryHighR {};
-            m_oversampling->dryUpsamplerL.process(static_cast<float>(rawDryL), dryHighL.data(), factor);
-            m_oversampling->dryUpsamplerR.process(static_cast<float>(rawDryR), dryHighR.data(), factor);
-            alignedDryL = static_cast<double>(m_oversampling->dryDecimatorL.process(dryHighL.data(), factor));
-            alignedDryR = static_cast<double>(m_oversampling->dryDecimatorR.process(dryHighR.data(), factor));
+            alignedDryL = static_cast<double>(m_oversampling->dryAlignL.process(static_cast<float>(rawDryL), factor));
+            alignedDryR = static_cast<double>(m_oversampling->dryAlignR.process(static_cast<float>(rawDryR), factor));
         } else {
             m_prevNeedAlignedDry = false;
         }
     }
 
-    // 4. DC blocking + analog trim
-    const double autoGain = m_autoGain.next();
-    wetL = m_dcBlockerL.process(wetL) * trimGainL * autoGain;
-    wetR = m_dcBlockerR.process(wetR) * trimGainR * autoGain;
-
-    // 5. Post-stage Tone EQ, Vintage HF roll-off, Aspect elliptical M/S enhancement
-    if (!m_eqPre) {
-        processToneEq(wetL, wetR);
-    }
-    if (m_vintage) {
-        m_vintageFilter[0].process(wetL);
-        m_vintageFilter[1].process(wetR);
-        wetL = m_vintageFilter[0].lowPass();
-        wetR = m_vintageFilter[1].lowPass();
-    }
-
-    if (m_aspect > 0.0) {
-        const double mid = 0.5 * (wetL + wetR);
-        const double side = 0.5 * (wetL - wetR);
-        const double sideFocused = m_aspectSideHp.process(side);
-        const double sideEnhanced = m_aspectSideShelf.process(sideFocused);
-        const double totalSide = side + m_aspect * (0.65 * sideEnhanced + 0.15 * side);
-        wetL = mid + totalSide;
-        wetR = mid - totalSide;
-    }
-
-    // 6. Saturation meter update
-    double instantSaturationDb = 0.0;
-    if (peakPre > 1.0e-12 && peakPost < peakPre) {
-        instantSaturationDb = std::min(0.0, static_cast<double>(Utils::Dsp::linearToDb(static_cast<float>(peakPost / peakPre))));
-    }
-    if (instantSaturationDb < m_saturationDb) {
-        m_saturationDb = instantSaturationDb;
-    } else if (m_saturationDb != 0.0 || instantSaturationDb != 0.0) {
-        m_saturationDb = m_meterReleaseCoeff * m_saturationDb + m_meterOneMinusReleaseCoeff * instantSaturationDb;
-    }
-    if (std::abs(m_saturationDb) < 1.0e-15) {
-        m_saturationDb = 0.0;
-    }
-
-    // 7. Parallel mix + master output gain
-    left = completeBlend(rawDryL, blendWetPart(alignedDryL, wetL, mixValue), m_outputGain);
-    right = completeBlend(rawDryR, blendWetPart(alignedDryR, wetR, mixValue), m_outputGain);
+    processPostStage(left, right, rawDryL, rawDryR, alignedDryL, alignedDryR, wetL, wetR, trimGainL, trimGainR, peakPre, peakPost, mixValue, updateMeter);
 }
 
 void AnalogBus::processSample(double & left, double & right)
@@ -870,7 +935,7 @@ void AnalogBus::processSample(double & left, double & right)
 
     const double mixValue = static_cast<double>(mix());
     const bool needAlignedDry = !sendMode() && (mixValue < 1.0);
-    processFrame(left, right, baseSampleRate, factor, stageSampleRate, mixValue, needAlignedDry);
+    processFrame(left, right, baseSampleRate, factor, stageSampleRate, mixValue, needAlignedDry, true);
 }
 
 void AnalogBus::processBlock(AudioContext & context)
@@ -901,12 +966,112 @@ void AnalogBus::processBlock(AudioContext & context)
 
     const double mixValue = static_cast<double>(mix());
     const bool needAlignedDry = !sendMode() && (mixValue < 1.0);
+    const bool updateMeter = !context.offline;
 
-    for (uint32_t i = 0; i < context.frameCount; i++) {
-        if (stepCalibrationPerFrame && m_calibrating && stepCalibration(1)) {
-            finishCalibration(baseSampleRate);
+    if (factor == 1 || stepCalibrationPerFrame) {
+        for (uint32_t i = 0; i < context.frameCount; i++) {
+            if (stepCalibrationPerFrame && m_calibrating && stepCalibration(1)) {
+                finishCalibration(baseSampleRate);
+            }
+            processFrame(context.buffer[i * 2], context.buffer[i * 2 + 1], baseSampleRate, factor, stageSampleRate, mixValue, needAlignedDry, updateMeter);
         }
-        processFrame(context.buffer[i * 2], context.buffer[i * 2 + 1], baseSampleRate, factor, stageSampleRate, mixValue, needAlignedDry);
+        return;
+    }
+
+    if (needAlignedDry) {
+        if (!m_prevNeedAlignedDry) {
+            m_oversampling->dryAlignL.reset();
+            m_oversampling->dryAlignR.reset();
+            m_prevNeedAlignedDry = true;
+        }
+    } else {
+        m_prevNeedAlignedDry = false;
+    }
+
+    constexpr uint32_t ChunkFrames { 64 };
+    std::array<double, ChunkFrames> rawDryL {};
+    std::array<double, ChunkFrames> rawDryR {};
+    std::array<float, ChunkFrames> dryInL {};
+    std::array<float, ChunkFrames> dryInR {};
+    std::array<float, ChunkFrames> dryOutL {};
+    std::array<float, ChunkFrames> dryOutR {};
+    std::array<float, ChunkFrames> wetInL {};
+    std::array<float, ChunkFrames> wetInR {};
+    std::array<float, ChunkFrames> wetOutL {};
+    std::array<float, ChunkFrames> wetOutR {};
+    std::array<float, ChunkFrames * 4> wetHighL {};
+    std::array<float, ChunkFrames * 4> wetHighR {};
+    std::array<double, ChunkFrames> trimGainsL {};
+    std::array<double, ChunkFrames> trimGainsR {};
+    std::array<double, ChunkFrames> peaksPre {};
+    std::array<double, ChunkFrames> peaksPost {};
+
+    uint32_t offset = 0;
+    while (offset < context.frameCount) {
+        const uint32_t chunk = std::min(ChunkFrames, context.frameCount - offset);
+        double * __restrict buf = context.buffer.data() + static_cast<size_t>(offset) * 2;
+
+        for (uint32_t i = 0; i < chunk; i++) {
+            const double dL = buf[i * 2];
+            const double dR = buf[i * 2 + 1];
+            rawDryL[i] = dL;
+            rawDryR[i] = dR;
+            if (needAlignedDry) {
+                dryInL[i] = static_cast<float>(dL);
+                dryInR[i] = static_cast<float>(dR);
+            }
+            double wL = dL;
+            double wR = dR;
+            processPreStage(wL, wR);
+            wetInL[i] = static_cast<float>(wL);
+            wetInR[i] = static_cast<float>(wR);
+        }
+
+        m_oversampling->upsamplerL.processBlock(wetInL.data(), wetHighL.data(), chunk, factor);
+        m_oversampling->upsamplerR.processBlock(wetInR.data(), wetHighR.data(), chunk, factor);
+        if (needAlignedDry) {
+            m_oversampling->dryAlignL.processBlock(dryInL.data(), dryOutL.data(), chunk, factor);
+            m_oversampling->dryAlignR.processBlock(dryInR.data(), dryOutR.data(), chunk, factor);
+        }
+
+        for (uint32_t i = 0; i < chunk; i++) {
+            StageGains analogGains {};
+            const StageGains * gains = &m_stageGainsFlat;
+            double tL = 1.0;
+            double tR = 1.0;
+            if (m_analog) {
+                analogGains = computeAnalogGains(baseSampleRate, tL, tR);
+                gains = &analogGains;
+            }
+            trimGainsL[i] = tL;
+            trimGainsR[i] = tR;
+
+            double peakPre = 0.0;
+            double peakPost = 0.0;
+            const uint32_t baseIdx = i * factor;
+            for (uint8_t k = 0; k < factor; k++) {
+                double sL = static_cast<double>(wetHighL[baseIdx + k]);
+                double sR = static_cast<double>(wetHighR[baseIdx + k]);
+                processStageFrame(sL, sR, *gains, peakPre, peakPost);
+                wetHighL[baseIdx + k] = static_cast<float>(sL);
+                wetHighR[baseIdx + k] = static_cast<float>(sR);
+            }
+            peaksPre[i] = peakPre;
+            peaksPost[i] = peakPost;
+        }
+
+        m_oversampling->decimatorL.processBlock(wetHighL.data(), wetOutL.data(), chunk, factor);
+        m_oversampling->decimatorR.processBlock(wetHighR.data(), wetOutR.data(), chunk, factor);
+
+        for (uint32_t i = 0; i < chunk; i++) {
+            const double dL = rawDryL[i];
+            const double dR = rawDryR[i];
+            const double aL = needAlignedDry ? static_cast<double>(dryOutL[i]) : dL;
+            const double aR = needAlignedDry ? static_cast<double>(dryOutR[i]) : dR;
+            processPostStage(buf[i * 2], buf[i * 2 + 1], dL, dR, aL, aR, static_cast<double>(wetOutL[i]), static_cast<double>(wetOutR[i]), trimGainsL[i], trimGainsR[i], peaksPre[i], peaksPost[i], mixValue, updateMeter);
+        }
+
+        offset += chunk;
     }
 }
 
@@ -948,10 +1113,8 @@ void AnalogBus::reset()
     m_oversampling->upsamplerR.reset();
     m_oversampling->decimatorL.reset();
     m_oversampling->decimatorR.reset();
-    m_oversampling->dryUpsamplerL.reset();
-    m_oversampling->dryUpsamplerR.reset();
-    m_oversampling->dryDecimatorL.reset();
-    m_oversampling->dryDecimatorR.reset();
+    m_oversampling->dryAlignL.reset();
+    m_oversampling->dryAlignR.reset();
 
     m_loFiHoldSample = { 0.0, 0.0 };
     m_loFiPhase = 0.0;

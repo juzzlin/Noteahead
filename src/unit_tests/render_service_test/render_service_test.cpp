@@ -138,9 +138,11 @@ protected:
     {
     }
 
-    void processBlock(AudioContext &) override
+    void processBlock(AudioContext & context) override
     {
-        m_seen.push_back(parameter("probe")->get().value());
+        if (!context.priming) {
+            m_seen.push_back(parameter("probe")->get().value());
+        }
     }
 
 private:
@@ -271,9 +273,11 @@ public:
     {
     }
 
-    void processAudio(AudioContext &) override
+    void processAudio(AudioContext & context) override
     {
-        m_seen.push_back(parameter("probe")->get().value());
+        if (!context.priming) {
+            m_seen.push_back(parameter("probe")->get().value());
+        }
     }
 
     //! Always, so that the engine never skips the silent probe and every block is seen

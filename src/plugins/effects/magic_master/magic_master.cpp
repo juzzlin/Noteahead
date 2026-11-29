@@ -94,6 +94,7 @@ MagicMaster::MagicMaster()
     }
 
     syncParameters();
+    updateClipperLevels();
     m_limiter.setLookaheadMs(4.0);
     m_limiter.setAutoRelease(true);
     m_limiter.setBoost(true);
@@ -320,6 +321,7 @@ void MagicMaster::syncParameters()
     const double prevThresholdDb { m_thresholdDb };
     const double prevCeilingDb { m_ceilingDb };
     const EqProfile prevEqProfile { m_eqProfile };
+    const bool prevLimiterEnabled { m_limiterEnabled };
     if (const auto p { parameter(C::xmlKeyThreshold().toStdString()) }; p) {
         m_thresholdDb = MinThresholdDb + static_cast<double>(p->get().value()) * (MaxThresholdDb - MinThresholdDb);
     }
@@ -351,6 +353,9 @@ void MagicMaster::syncParameters()
 
     if (std::abs(m_thresholdDb - prevThresholdDb) > 1.0e-9 || std::abs(m_ceilingDb - prevCeilingDb) > 1.0e-9) {
         updateMultibandThresholds();
+        updateClipperLevels();
+    } else if (m_limiterEnabled != prevLimiterEnabled) {
+        updateClipperLevels();
     }
 
     if (m_eqProfile != prevEqProfile && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
@@ -424,18 +429,45 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
     return eqDb;
 }
 
+void MagicMaster::updateClipperLevels()
+{
+    const double clipCeilingDb { m_limiterEnabled
+                                   ? std::min(0.0, std::min(m_thresholdDb, m_ceilingDb) + 2.0)
+                                   : m_ceilingDb };
+    m_clipCeilingLin = std::max(1.0e-5, static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(clipCeilingDb))));
+    const double kneeDb { m_limiterEnabled ? 3.0 : 2.5 };
+    m_clipKneeLin = m_clipCeilingLin * static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(-kneeDb)));
+    m_clipHeadroom = m_clipCeilingLin - m_clipKneeLin;
+    m_clipInvHeadroom = m_clipHeadroom > 0.0 ? 1.0 / m_clipHeadroom : 0.0;
+}
+
 void MagicMaster::updateAutoEqCoefficients()
 {
     const double sr { sampleRate() > 0.0 ? sampleRate() : 48000.0 };
 
-    m_eqBands[0].filterL.calculateLowShelf(EqCenterHz[0], sr, EqQ[0], m_eqGainDb[0]);
-    m_eqBands[0].filterR.calculateLowShelf(EqCenterHz[0], sr, EqQ[0], m_eqGainDb[0]);
-    for (size_t b = 1; b < EqBandCount - 1; b++) {
-        m_eqBands[b].filterL.calculateBell(EqCenterHz[b], sr, EqQ[b], m_eqGainDb[b]);
-        m_eqBands[b].filterR.calculateBell(EqCenterHz[b], sr, EqQ[b], m_eqGainDb[b]);
+    if (std::abs(m_eqGainDb[0]) < 1.0e-6) {
+        m_eqBands[0].filterL.setBypass();
+        m_eqBands[0].filterR.setBypass();
+    } else {
+        m_eqBands[0].filterL.calculateLowShelf(EqCenterHz[0], sr, EqQ[0], m_eqGainDb[0]);
+        m_eqBands[0].filterR.calculateLowShelf(EqCenterHz[0], sr, EqQ[0], m_eqGainDb[0]);
     }
-    m_eqBands[EqBandCount - 1].filterL.calculateHighShelf(EqCenterHz[EqBandCount - 1], sr, EqQ[EqBandCount - 1], m_eqGainDb[EqBandCount - 1]);
-    m_eqBands[EqBandCount - 1].filterR.calculateHighShelf(EqCenterHz[EqBandCount - 1], sr, EqQ[EqBandCount - 1], m_eqGainDb[EqBandCount - 1]);
+    for (size_t b = 1; b < EqBandCount - 1; b++) {
+        if (std::abs(m_eqGainDb[b]) < 1.0e-6) {
+            m_eqBands[b].filterL.setBypass();
+            m_eqBands[b].filterR.setBypass();
+        } else {
+            m_eqBands[b].filterL.calculateBell(EqCenterHz[b], sr, EqQ[b], m_eqGainDb[b]);
+            m_eqBands[b].filterR.calculateBell(EqCenterHz[b], sr, EqQ[b], m_eqGainDb[b]);
+        }
+    }
+    if (std::abs(m_eqGainDb[EqBandCount - 1]) < 1.0e-6) {
+        m_eqBands[EqBandCount - 1].filterL.setBypass();
+        m_eqBands[EqBandCount - 1].filterR.setBypass();
+    } else {
+        m_eqBands[EqBandCount - 1].filterL.calculateHighShelf(EqCenterHz[EqBandCount - 1], sr, EqQ[EqBandCount - 1], m_eqGainDb[EqBandCount - 1]);
+        m_eqBands[EqBandCount - 1].filterR.calculateHighShelf(EqCenterHz[EqBandCount - 1], sr, EqQ[EqBandCount - 1], m_eqGainDb[EqBandCount - 1]);
+    }
 
     const auto gridFreqs { AutoGain::gridFrequencies(sr) };
     AutoGain::Grid magnitudesDb {};
@@ -590,6 +622,9 @@ void MagicMaster::updateStageConfigurations(bool force)
         peakSettings.depthDb = m_activeSongContext.hasBrightOrFmSynths ? 4.0 : 3.2;
         m_peakDetector.setSettings(peakSettings);
         m_configuredBright = m_activeSongContext.hasBrightOrFmSynths;
+        m_sheenMixLin = m_activeSongContext.hasBrightOrFmSynths
+                          ? static_cast<double>(Utils::Dsp::dbToLinear(-24.0f))
+                          : static_cast<double>(Utils::Dsp::dbToLinear(-20.0f));
     }
 
     if (srChanged || std::abs(activeBpm - m_configuredBpm) > 0.05 || m_activeSongContext.hasSubOr808 != m_configuredSub808 || m_activeSongContext.hasSidechainDucking != m_configuredSidechain) {
@@ -648,9 +683,9 @@ void MagicMaster::processSubCleanStage(double & left, double & right)
 
 void MagicMaster::processAutoEqStage(double & left, double & right)
 {
-    const double mono { 0.5 * (left + right) };
-    m_eqFastPower = m_eqFastCoeff * m_eqFastPower + (1.0 - m_eqFastCoeff) * (mono * mono);
     if (!m_activeCalibration.valid) {
+        const double mono { 0.5 * (left + right) };
+        m_eqFastPower = m_eqFastCoeff * m_eqFastPower + (1.0 - m_eqFastCoeff) * (mono * mono);
         const bool activeSignal { m_eqFastPower > 1.0e-5 };
         for (size_t b = 0; b < EqBandCount; b++) {
             const double d { m_eqBands[b].detector.process(mono) };
@@ -679,8 +714,6 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
                 updateAutoEqCoefficients();
             }
         }
-    } else {
-        m_eqGainDb = m_activeCalibration.autoEqBandDb;
     }
 
     for (size_t b = 0; b < EqBandCount; b++) {
@@ -697,8 +730,7 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
         m_resonanceBank.track(m_peakDetector.peaks());
     }
     m_resonanceBank.advance();
-    left = m_resonanceBank.process(0, left);
-    right = m_resonanceBank.process(1, right);
+    m_resonanceBank.processStereo(left, right);
 }
 
 void MagicMaster::processMultibandStage(double & left, double & right)
@@ -719,24 +751,23 @@ void MagicMaster::processMultibandStage(double & left, double & right)
     lowR = m_mbLowAllPassR.processAllPass(lowR);
     m_mbHighSplitR.process(midHighR, midR, highR);
 
-    const std::array<double, MbBandCount> bandEnergies {
-        0.5 * (lowL * lowL + lowR * lowR),
-        0.5 * (midL * midL + midR * midR),
-        0.5 * (highL * highL + highR * highR)
-    };
-
     if (!m_activeCalibration.valid) {
+        const std::array<double, MbBandCount> bandEnergies {
+            0.5 * (lowL * lowL + lowR * lowR),
+            0.5 * (midL * midL + midR * midR),
+            0.5 * (highL * highL + highR * highR)
+        };
         for (size_t b = 0; b < MbBandCount; b++) {
             if (bandEnergies[b] > 1.0e-5) { // > -50 dBFS
                 m_mbBandPower[b] = m_mbRmsCoeff * m_mbBandPower[b] + (1.0 - m_mbRmsCoeff) * bandEnergies[b];
             }
         }
-    }
 
-    m_mbThresholdCounter++;
-    if (m_mbThresholdCounter >= 64) {
-        m_mbThresholdCounter = 0;
-        updateMultibandThresholds();
+        m_mbThresholdCounter++;
+        if (m_mbThresholdCounter >= 64) {
+            m_mbThresholdCounter = 0;
+            updateMultibandThresholds();
+        }
     }
 
     const auto dbToLin = [](double db) {
@@ -821,7 +852,8 @@ void MagicMaster::processStereoAirStage(double & left, double & right)
             const auto shapeHarmonic = [](float s) {
                 const float c { std::clamp(s, -1.0f, 1.0f) };
                 // Pure generated harmonics: fundamental cancelled cleanly
-                return 0.7f * (std::tanh(2.5f * c) - 2.5f * c) + 0.12f * (c * c - 0.25f);
+                const float x { 2.5f * c };
+                return 0.7f * (static_cast<float>(Utils::Dsp::fastTanh(static_cast<double>(x))) - x) + 0.12f * (c * c - 0.25f);
             };
             upL[k] = shapeHarmonic(upL[k]);
             upR[k] = shapeHarmonic(upR[k]);
@@ -831,25 +863,21 @@ void MagicMaster::processStereoAirStage(double & left, double & right)
         const double hR { static_cast<double>(m_sheenDownR.process(upR[0], upR[1])) };
         const double airL { hL - m_sheenPostHpfL.process(hL) };
         const double airR { hR - m_sheenPostHpfR.process(hR) };
-        const double sheenMix { m_activeSongContext.hasBrightOrFmSynths
-                                  ? static_cast<double>(Utils::Dsp::dbToLinear(-24.0f))
-                                  : static_cast<double>(Utils::Dsp::dbToLinear(-20.0f)) };
-        mainL += airL * m_sheenHfEnv * sheenMix;
-        mainR += airR * m_sheenHfEnv * sheenMix;
+        mainL += airL * m_sheenHfEnv * m_sheenMixLin;
+        mainR += airR * m_sheenHfEnv * m_sheenMixLin;
     }
 
     left = mainL;
     right = mainR;
 }
 
-double MagicMaster::softClip4xSample(double x, double ceilingLin, double kneeLin) const
+double MagicMaster::softClip4xSample(double x) const
 {
     const double ax { std::abs(x) };
-    if (ax <= kneeLin || ceilingLin <= kneeLin) {
+    if (ax <= m_clipKneeLin || m_clipCeilingLin <= m_clipKneeLin) {
         return x;
     }
-    const double headroom { ceilingLin - kneeLin };
-    const double shaped { kneeLin + headroom * std::tanh((ax - kneeLin) / headroom) };
+    const double shaped { m_clipKneeLin + m_clipHeadroom * Utils::Dsp::fastTanh((ax - m_clipKneeLin) * m_clipInvHeadroom) };
     return x >= 0.0 ? shaped : -shaped;
 }
 
@@ -874,13 +902,6 @@ void MagicMaster::updateClipperMeter(double peakPre, double peakPost)
 
 void MagicMaster::processClipperStage(double & left, double & right)
 {
-    const double clipCeilingDb { m_limiterEnabled
-                                   ? std::min(0.0, std::min(m_thresholdDb, m_ceilingDb) + 2.0)
-                                   : m_ceilingDb };
-    const double ceilingLin { std::max(1.0e-5, static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(clipCeilingDb)))) };
-    const double kneeDb { m_limiterEnabled ? 3.0 : 2.5 };
-    const double kneeLin { ceilingLin * static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(-kneeDb))) };
-
     std::array<float, 4> highL {};
     std::array<float, 4> highR {};
     m_clipUpL.process(static_cast<float>(left), highL.data(), 4);
@@ -891,8 +912,8 @@ void MagicMaster::processClipperStage(double & left, double & right)
     for (size_t k = 0; k < 4; k++) {
         const double preAbs { std::max(std::abs(static_cast<double>(highL[k])), std::abs(static_cast<double>(highR[k]))) };
         peakPre = std::max(peakPre, preAbs);
-        highL[k] = static_cast<float>(softClip4xSample(static_cast<double>(highL[k]), ceilingLin, kneeLin));
-        highR[k] = static_cast<float>(softClip4xSample(static_cast<double>(highR[k]), ceilingLin, kneeLin));
+        highL[k] = static_cast<float>(softClip4xSample(static_cast<double>(highL[k])));
+        highR[k] = static_cast<float>(softClip4xSample(static_cast<double>(highR[k])));
         const double postAbs { std::max(std::abs(static_cast<double>(highL[k])), std::abs(static_cast<double>(highR[k]))) };
         peakPost = std::max(peakPost, postAbs);
     }
@@ -906,6 +927,69 @@ void MagicMaster::processClipperStage(double & left, double & right)
 
     left = static_cast<double>(m_clipDownL.process(alignedL.data(), 4));
     right = static_cast<double>(m_clipDownR.process(alignedR.data(), 4));
+}
+
+void MagicMaster::processClipperStageBlock(std::span<double> interleavedStereo, uint32_t frameCount, bool updateMeter)
+{
+    constexpr uint32_t ChunkFrames { 64 };
+    std::array<float, ChunkFrames> inL {};
+    std::array<float, ChunkFrames> inR {};
+    std::array<float, 4 * ChunkFrames + 1> highL {};
+    std::array<float, 4 * ChunkFrames + 1> highR {};
+    std::array<float, ChunkFrames> outL {};
+    std::array<float, ChunkFrames> outR {};
+
+    uint32_t offset { 0 };
+    while (offset < frameCount) {
+        const uint32_t n { std::min(ChunkFrames, frameCount - offset) };
+        double * chunk { interleavedStereo.data() + static_cast<size_t>(offset) * 2 };
+        for (uint32_t i = 0; i < n; i++) {
+            inL[i] = static_cast<float>(chunk[i * 2]);
+            inR[i] = static_cast<float>(chunk[i * 2 + 1]);
+        }
+
+        // Preserve exact 1-sample 4x delay ahead of the newly upsampled chunk
+        highL[0] = m_clipPrevL;
+        highR[0] = m_clipPrevR;
+        m_clipUpL.processBlock(inL.data(), highL.data() + 1, n, 4);
+        m_clipUpR.processBlock(inR.data(), highR.data() + 1, n, 4);
+
+        const size_t n4 { static_cast<size_t>(n) * 4 };
+        if (updateMeter) {
+            for (uint32_t i = 0; i < n; i++) {
+                const size_t base { 1 + static_cast<size_t>(i) * 4 };
+                double peakPre { 0.0 };
+                double peakPost { 0.0 };
+                for (size_t k = 0; k < 4; k++) {
+                    const size_t idx { base + k };
+                    const double preAbs { std::max(std::abs(static_cast<double>(highL[idx])), std::abs(static_cast<double>(highR[idx]))) };
+                    peakPre = std::max(peakPre, preAbs);
+                    highL[idx] = static_cast<float>(softClip4xSample(static_cast<double>(highL[idx])));
+                    highR[idx] = static_cast<float>(softClip4xSample(static_cast<double>(highR[idx])));
+                    const double postAbs { std::max(std::abs(static_cast<double>(highL[idx])), std::abs(static_cast<double>(highR[idx]))) };
+                    peakPost = std::max(peakPost, postAbs);
+                }
+                updateClipperMeter(peakPre, peakPost);
+            }
+        } else if (m_clipCeilingLin > m_clipKneeLin) {
+            for (size_t idx = 1; idx <= n4; idx++) {
+                highL[idx] = static_cast<float>(softClip4xSample(static_cast<double>(highL[idx])));
+                highR[idx] = static_cast<float>(softClip4xSample(static_cast<double>(highR[idx])));
+            }
+        }
+
+        m_clipPrevL = highL[n4];
+        m_clipPrevR = highR[n4];
+
+        m_clipDownL.processBlock(highL.data(), outL.data(), n, 4);
+        m_clipDownR.processBlock(highR.data(), outR.data(), n, 4);
+        for (uint32_t i = 0; i < n; i++) {
+            chunk[i * 2] = static_cast<double>(outL[i]);
+            chunk[i * 2 + 1] = static_cast<double>(outR[i]);
+        }
+
+        offset += n;
+    }
 }
 
 void MagicMaster::processSingleFrame(double & left, double & right)
@@ -1008,6 +1092,10 @@ void MagicMaster::processSample(double & left, double & right)
     pullPendingSnapshots();
     updateStageConfigurations(false);
 
+    if (m_activeCalibration.valid) {
+        m_eqGainDb = m_activeCalibration.autoEqBandDb;
+    }
+
     processSingleFrame(left, right);
     publishTelemetry();
 }
@@ -1026,10 +1114,55 @@ void MagicMaster::processBlock(AudioContext & context)
     pullPendingSnapshots();
     updateStageConfigurations(false);
 
-    const uint32_t frames { context.frameCount };
-    for (uint32_t i = 0; i < frames; i++) {
-        processSingleFrame(context.buffer[i * 2], context.buffer[i * 2 + 1]);
+    if (m_activeCalibration.valid) {
+        m_eqGainDb = m_activeCalibration.autoEqBandDb;
     }
+
+    const uint32_t frames { context.frameCount };
+    double * buf { context.buffer.data() };
+    for (uint32_t i = 0; i < frames; i++) {
+        double & left { buf[i * 2] };
+        double & right { buf[i * 2 + 1] };
+
+        if (std::max(std::abs(left), std::abs(right)) < SilenceFloor) {
+            if (m_quietFrames < InitialQuietFrames) {
+                m_quietFrames++;
+            }
+        } else {
+            m_quietFrames = 0;
+        }
+
+        if (m_subCleanEnabled) {
+            processSubCleanStage(left, right);
+        }
+        if (m_eqEnabled) {
+            processAutoEqStage(left, right);
+        }
+        if (m_multibandEnabled) {
+            processMultibandStage(left, right);
+        }
+        if (m_stereoEnabled) {
+            processStereoAirStage(left, right);
+        }
+    }
+
+    if (m_clipperEnabled) {
+        processClipperStageBlock({ buf, static_cast<size_t>(frames) * 2 }, frames, !context.offline);
+    } else {
+        m_clipReductionDb = 0.0;
+    }
+
+    if (m_limiterEnabled) {
+        m_limiter.processBlock({ buf, static_cast<size_t>(frames) * 2 }, frames, !context.offline);
+    }
+
+    if (!context.offline) {
+        for (uint32_t i = 0; i < frames; i++) {
+            m_outputLoudness.processSample(buf[i * 2], buf[i * 2 + 1]);
+            m_outputTruePeak.processSample(buf[i * 2], buf[i * 2 + 1]);
+        }
+    }
+
     publishTelemetry();
 }
 

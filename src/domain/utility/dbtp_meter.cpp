@@ -136,7 +136,7 @@ void DbTpMeter::processSample(double & left, double & right)
 
 void DbTpMeter::processBlock(AudioContext & context)
 {
-    if (m_sampleRate <= 0) {
+    if (context.offline || m_sampleRate <= 0) {
         return;
     }
 

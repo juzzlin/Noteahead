@@ -204,6 +204,56 @@ float linearToDb(float linear)
     return 20.0f * std::log10(linear);
 }
 
+namespace {
+
+double fastTanhImpl(double x)
+{
+    const double ax = std::abs(x);
+    if (ax <= 1.0) {
+        const double x2 = x * x;
+        const double num = x * (135135.0 + x2 * (17325.0 + x2 * (378.0 + x2)));
+        const double den = 135135.0 + x2 * (62370.0 + x2 * (3150.0 + x2 * 28.0));
+        return num / den;
+    }
+    if (ax <= 4.0) {
+        const double y = x * 0.25;
+        const double y2 = y * y;
+        const double num = y * (135135.0 + y2 * (17325.0 + y2 * (378.0 + y2)));
+        const double den = 135135.0 + y2 * (62370.0 + y2 * (3150.0 + y2 * 28.0));
+        double t = num / den;
+        t = (2.0 * t) / (1.0 + t * t);
+        t = (2.0 * t) / (1.0 + t * t);
+        return t;
+    }
+    if (ax >= 18.5) {
+        return x > 0.0 ? 1.0 : -1.0;
+    }
+    const double e = std::exp(-2.0 * ax);
+    const double y = (1.0 - e) / (1.0 + e);
+    return x >= 0.0 ? y : -y;
+}
+
+} // namespace
+
+double fastTanh(double x)
+{
+    return fastTanhImpl(x);
+}
+
+void fastTanhPair(double & a, double & b)
+{
+    a = fastTanhImpl(a);
+    b = fastTanhImpl(b);
+}
+
+void fastTanhBlock(float * data, size_t count, float gain)
+{
+    const double gainD = static_cast<double>(gain);
+    for (size_t i = 0; i < count; i++) {
+        data[i] = static_cast<float>(fastTanhImpl(static_cast<double>(data[i]) * gainD));
+    }
+}
+
 float voiceStackGain(int voicesPerNote)
 {
     return voicesPerNote > 1 ? 1.0f / std::sqrt(static_cast<float>(voicesPerNote)) : 1.0f;

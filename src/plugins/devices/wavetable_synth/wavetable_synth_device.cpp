@@ -306,16 +306,29 @@ void WavetableSynthDevice::processAudio(AudioContext & context)
         }
     }
 
-    std::array<float, 4> highL {};
-    std::array<float, 4> highR {};
-    for (uint32_t i = 0; i < context.frameCount; i++) {
-        for (uint8_t os = 0; os < oversampleFactor; os++) {
-            highL[os] = m_oversampledBuffer[(i * oversampleFactor + os) * 2];
-            highR[os] = m_oversampledBuffer[(i * oversampleFactor + os) * 2 + 1];
-        }
+    constexpr uint32_t ChunkFrames { 64 };
+    std::array<float, ChunkFrames * 4> highBufL {};
+    std::array<float, ChunkFrames * 4> highBufR {};
+    std::array<float, ChunkFrames> outBufL {};
+    std::array<float, ChunkFrames> outBufR {};
 
-        context.buffer[i * 2] += static_cast<double>(m_downsamplerL.process(highL.data(), oversampleFactor));
-        context.buffer[i * 2 + 1] += static_cast<double>(m_downsamplerR.process(highR.data(), oversampleFactor));
+    uint32_t frameOffset = 0;
+    while (frameOffset < context.frameCount) {
+        const uint32_t chunk = std::min(ChunkFrames, context.frameCount - frameOffset);
+        const uint32_t osCount = chunk * oversampleFactor;
+        const float * __restrict src = m_oversampledBuffer.data() + static_cast<size_t>(frameOffset) * oversampleFactor * 2;
+        for (uint32_t j = 0; j < osCount; j++) {
+            highBufL[j] = src[j * 2];
+            highBufR[j] = src[j * 2 + 1];
+        }
+        m_downsamplerL.processBlock(highBufL.data(), outBufL.data(), chunk, oversampleFactor);
+        m_downsamplerR.processBlock(highBufR.data(), outBufR.data(), chunk, oversampleFactor);
+        double * __restrict dst = context.buffer.data() + static_cast<size_t>(frameOffset) * 2;
+        for (uint32_t j = 0; j < chunk; j++) {
+            dst[j * 2] += static_cast<double>(outBufL[j]);
+            dst[j * 2 + 1] += static_cast<double>(outBufR[j]);
+        }
+        frameOffset += chunk;
     }
 }
 
@@ -436,6 +449,9 @@ double WavetableSynthDevice::voiceDampingHz(size_t index) const
 void WavetableSynthDevice::renderVoice(Voice & voice, AudioContext & context, uint8_t oversampleFactor, uint32_t oversampledRate, double portamentoCoeff, double pbRatio, size_t index)
 {
     updateVoiceParameters(voice, oversampledRate, index);
+    voice.lpf.setOrder(static_cast<int>(m_lpfSlope) == 0 ? 2 : 4);
+    voice.hpf.setOrder(static_cast<int>(m_hpfSlope) == 0 ? 2 : 4);
+    voice.hpf.setCutoff(m_hpfCutoff);
 
     // The 1/MaxVoices base is the headroom for a full chord: every voice sounding at once reaches
     // full scale. The stack normalization then keeps one note at the same level whatever the voice
@@ -974,16 +990,30 @@ float WavetableSynthDevice::generateVoiceSample(Voice & voice, const ModulationV
         osc2PitchMod += mods.lfo2Value;
     }
 
-    osc1Freq *= std::exp2(osc1PitchMod);
-    osc2Freq *= std::exp2(osc2PitchMod);
+    if (osc1PitchMod != 0.0) {
+        osc1Freq *= std::exp2(osc1PitchMod);
+    }
+    if (osc2PitchMod != 0.0) {
+        osc2Freq *= std::exp2(osc2PitchMod);
+    }
 
     voice.osc1.setFrequency(osc1Freq);
     voice.osc1.setPosition(std::clamp(m_osc1Pos + mods.osc1PosMod, 0.0, 1.0));
-    const float osc1Val = static_cast<float>(voice.osc1.nextSample()) * m_osc1Level;
+    float osc1Val = 0.0f;
+    if (m_osc1Level != 0.0f) {
+        osc1Val = static_cast<float>(voice.osc1.nextSample()) * m_osc1Level;
+    } else {
+        voice.osc1.advanceSilent();
+    }
 
     voice.osc2.setFrequency(osc2Freq);
     voice.osc2.setPosition(std::clamp(m_osc2Pos + mods.osc2PosMod, 0.0, 1.0));
-    const float osc2Val = static_cast<float>(voice.osc2.nextSample()) * m_osc2Level;
+    float osc2Val = 0.0f;
+    if (m_osc2Level != 0.0f) {
+        osc2Val = static_cast<float>(voice.osc2.nextSample()) * m_osc2Level;
+    } else {
+        voice.osc2.advanceSilent();
+    }
 
     const float noise = m_noiseDist(m_rng) * m_noiseLevel * m_noiseOversampleGain;
 
@@ -991,11 +1021,6 @@ float WavetableSynthDevice::generateVoiceSample(Voice & voice, const ModulationV
 
     voice.lpf.setCutoff(std::clamp(m_lpfCutoff + static_cast<float>(mods.cutoffMod), 0.0f, 1.0f));
     voice.lpf.setResonance(std::clamp(m_lpfResonance + static_cast<float>(mods.resonanceMod), 0.0f, 1.0f));
-    // Two poles or four, per filter. Set here with the rest of their settings rather than once when
-    // the voice is made, so that changing one reaches a note that is already sounding.
-    voice.lpf.setOrder(static_cast<int>(m_lpfSlope) == 0 ? 2 : 4);
-    voice.hpf.setOrder(static_cast<int>(m_hpfSlope) == 0 ? 2 : 4);
-    voice.hpf.setCutoff(m_hpfCutoff);
 
     const float ampMod = static_cast<float>(std::max(0.0, 1.0 + mods.volumeMod));
     return voice.hpf.process(voice.lpf.process(mix)) * static_cast<float>(mods.ampEnvelope) * ampMod;

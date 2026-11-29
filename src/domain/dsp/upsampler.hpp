@@ -64,16 +64,18 @@ public:
     void reset();
 
 private:
+    friend class Upsampler;
     static constexpr size_t MaxHistLength = (OuterHalfBandLength + 1) / 2;
     // Twice the history, each sample written to both halves, so that the newest-first window is
     // always one contiguous run and the inner loop needs no wrap-around.
-    std::array<float, 2 * MaxHistLength> m_buffer {};
+    alignas(16) std::array<float, 2 * MaxHistLength> m_buffer {};
     const float * m_taps { nullptr };
     size_t m_histLength { 0 };
     size_t m_halfTapCount { 0 };
     size_t m_position { 0 };
     float m_centre { 0.0f };
     size_t m_centreDelay { 0 };
+    HalfBandStage m_stage { HalfBandStage::Outer };
 };
 
 //! 2x half-band decimator for oversampling nonlinear effects: filters two high-rate samples and
@@ -87,12 +89,13 @@ public:
     void reset();
 
 private:
+    friend class Decimator;
     static constexpr size_t MaxOddLength = (OuterHalfBandLength + 1) / 2;
     static constexpr size_t MaxEvenDelay = (OuterHalfBandLength + 1) / 4;
     // The second sample of each pair meets every nonzero tap but the centre one, and the first sample
     // meets only the centre one, so each gets its own line. Doubled as in Upsampler2x.
-    std::array<float, 2 * MaxOddLength> m_odd {};
-    std::array<float, 2 * MaxEvenDelay> m_even {};
+    alignas(16) std::array<float, 2 * MaxOddLength> m_odd {};
+    alignas(16) std::array<float, 2 * MaxEvenDelay> m_even {};
     const float * m_taps { nullptr };
     size_t m_oddLength { 0 };
     size_t m_evenDelay { 0 };
@@ -101,6 +104,7 @@ private:
     size_t m_evenPosition { 0 };
     float m_centre { 0.0f };
     size_t m_centreDelay { 0 };
+    HalfBandStage m_stage { HalfBandStage::Outer };
 };
 
 //! Interpolates one base-rate sample to a block of high-rate samples for factors 1, 2 and 4. Factor 1
@@ -140,6 +144,25 @@ public:
 private:
     Decimator2x m_inner { HalfBandStage::Inner };
     Decimator2x m_outer { HalfBandStage::Outer };
+};
+
+//! Base-rate LTI equivalent of a Decimator(Upsampler(x), factor) round trip for aligning a dry
+//! signal against an oversampled wet path without paying for the up-and-down cascade.
+class OversampleDryAligner
+{
+public:
+    float process(float sample, uint8_t factor);
+    void processBlock(const float * in, float * out, size_t frames, uint8_t factor);
+    void reset();
+
+private:
+    static constexpr size_t Start4x { 9 };
+    static constexpr size_t ActiveTaps4x { 121 };
+    static constexpr size_t PaddedTaps4x { 124 };
+    static constexpr size_t MaxBufLength { Start4x + PaddedTaps4x };
+
+    alignas(16) std::array<float, 2 * MaxBufLength> m_buffer {};
+    size_t m_position { 0 };
 };
 
 } // namespace noteahead

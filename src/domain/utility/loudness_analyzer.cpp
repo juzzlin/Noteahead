@@ -24,10 +24,38 @@ namespace noteahead {
 
 static constexpr float lufsFloor = -70.0f;
 
+namespace {
+
+double channelTruePeakLinear(double sample, std::array<double, 4> & buf)
+{
+    buf[0] = buf[1];
+    buf[1] = buf[2];
+    buf[2] = buf[3];
+    buf[3] = sample;
+
+    const double p0 = buf[0];
+    const double p1 = buf[1];
+    const double p2 = buf[2];
+    const double p3 = buf[3];
+    const double c1 = 0.5 * (p2 - p0);
+    const double c2 = p0 - 2.5 * p1 + 2.0 * p2 - 0.5 * p3;
+    const double c3 = -0.5 * p0 + 1.5 * p1 - 1.5 * p2 + 0.5 * p3;
+    const auto evalAt = [p1, c1, c2, c3](double t) {
+        return ((c3 * t + c2) * t + c1) * t + p1;
+    };
+
+    const double v0 = std::abs(p1);
+    const double v1 = std::abs(evalAt(0.25));
+    const double v2 = std::abs(evalAt(0.50));
+    const double v3 = std::abs(evalAt(0.75));
+    return std::max({ v0, v1, v2, v3 });
+}
+
+} // namespace
+
 LoudnessAnalyzer::LoudnessAnalyzer(double sampleRate)
   : m_sampleRate { sampleRate }
 {
-    m_dbtpMeter.setSampleRate(m_sampleRate);
     updateCoefficients();
 }
 
@@ -95,12 +123,13 @@ double LoudnessAnalyzer::applyKWeightR(double x)
 void LoudnessAnalyzer::process(const float * data, size_t numSamples)
 {
     for (size_t i = 0; i < numSamples; i += 2) {
-        double left = data[i];
-        double right = data[i + 1];
+        const double left = data[i];
+        const double right = data[i + 1];
 
-        // Process True Peak
-        m_dbtpMeter.process(left, right);
-        m_maxDbTp = std::max({ m_maxDbTp, m_dbtpMeter.truePeakL(), m_dbtpMeter.truePeakR() });
+        // Track True Peak in linear domain; convert to dBTP once in calculate().
+        const double peakL = channelTruePeakLinear(left, m_tpBufL);
+        const double peakR = channelTruePeakLinear(right, m_tpBufR);
+        m_maxTruePeakLin = std::max({ m_maxTruePeakLin, peakL, peakR });
 
         // Apply K-weighting
         const double wL = applyKWeightL(left);
@@ -121,7 +150,9 @@ void LoudnessAnalyzer::process(const float * data, size_t numSamples)
 LoudnessAnalyzer::Result LoudnessAnalyzer::calculate()
 {
     Result result {};
-    result.truePeak = m_maxDbTp;
+    result.truePeak = m_maxTruePeakLin < 1.0e-10
+      ? lufsFloor
+      : static_cast<float>(std::max(static_cast<double>(lufsFloor), 20.0 * std::log10(m_maxTruePeakLin)));
 
     // If there is leftover audio that didn't fill the last 100 ms block, include it
     if (m_blockSamples > 0) {

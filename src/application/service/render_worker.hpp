@@ -122,7 +122,11 @@ private:
                                   quint8 oversampleFactor,
                                   double progressStart,
                                   double progressEnd,
-                                  QString & statusMessage);
+                                  QString & statusMessage,
+                                  std::optional<size_t> stopBeforeSlot = std::nullopt,
+                                  std::vector<double> * preMasterCapture = nullptr,
+                                  quint64 extraTrailingFrames = 0,
+                                  std::vector<quint32> * preMasterBlockSizes = nullptr);
     void handleEvent(const Event & event);
 
     //! How long a note lasts, in beats, or nothing when the render does not say.

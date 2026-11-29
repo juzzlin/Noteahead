@@ -61,6 +61,9 @@ namespace Dsp {
 float cutoffToHz(float cutoff, float sampleRate);
 float dbToLinear(float db);
 float linearToDb(float linear);
+double fastTanh(double x);
+void fastTanhPair(double & a, double & b);
+void fastTanhBlock(float * data, size_t count, float gain);
 
 //! Equal-power gain compensation for stacking @p voicesPerNote detuned voices on a single note, as
 //! unison and dual voice modes do.

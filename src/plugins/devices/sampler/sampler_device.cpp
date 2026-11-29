@@ -1128,6 +1128,21 @@ void SamplerDevice::resetDeviceAudio()
     }
 }
 
+void SamplerDevice::primeAudio(AudioContext & context)
+{
+    Device::primeAudio(context);
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    for (auto && sample : m_samples) {
+        if (sample && sample->effectRack && sample->effectRack->hasEffects()) {
+            std::fill(context.buffer.begin(), context.buffer.end(), 0.0);
+            sample->effectRack->setBpm(static_cast<float>(context.bpm));
+            AudioContext sampleContext { context.buffer, context.frameCount, context.sampleRate, context.bpm, context.deviceOutputBuffers, 1, context.offline, context.startFrame };
+            sampleContext.priming = context.priming;
+            sample->effectRack->processInPlace(sampleContext);
+        }
+    }
+}
+
 void SamplerDevice::loadSample(uint8_t note, const std::string & filePath)
 {
     if (note >= maxSamples) {

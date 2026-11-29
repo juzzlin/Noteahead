@@ -37,6 +37,7 @@ public:
     void setSampleRate(double sampleRate) override;
 
     void processSample(double & left, double & right) override;
+    void processBlock(AudioContext & context) override;
     void reset() override;
     void sync() override;
 

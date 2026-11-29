@@ -19,6 +19,8 @@
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../common/utils.hpp"
 #include "../../../../../domain/dsp/lfo.hpp"
+#include "../../../../../domain/dsp/wavetable.hpp"
+#include "../../../../../domain/dsp/wavetable_oscillator.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../wavetable_synth_device.hpp"
@@ -1841,6 +1843,72 @@ void WavetableSynthTest::test_polyMode_repeatedHeldNote_shouldNotStackVoices()
     const double single = peakAfterHits(1);
     QVERIFY(single > 0.0);
     QVERIFY(peakAfterHits(8) < single * 2.0);
+}
+
+void WavetableSynthTest::test_oscillator_mipCacheAndSilentAdvance_shouldMatchDirectLookup()
+{
+    const auto tableA = Wavetable::createClassicSet();
+    const auto tableB = Wavetable::createSpectralSet();
+
+    WavetableOscillator osc;
+    osc.setSampleRate(48000.0);
+    osc.setSampleRate(48000.0);
+    osc.setWavetable(tableA);
+    osc.setFrequency(220.0);
+    osc.setFrequency(220.0);
+    osc.snapPosition();
+    osc.setPosition(0.35);
+    osc.sync(0.125);
+
+    double refSampleRate = 48000.0;
+    double refFreq = 220.0;
+    double refPhase = std::fmod(0.125, 1.0);
+    double refPos = 0.35;
+    double refTargetPos = 0.35;
+    double refPosCoeff = 1.0 - std::exp(-1.0 / (WavetableOscillator::PositionSmoothingSeconds * refSampleRate));
+    Wavetable::WavetableCS refTable = tableA;
+
+    const auto checkSamples = [&](int count, bool silent) {
+        for (int i = 0; i < count; i++) {
+            refPos += (refTargetPos - refPos) * refPosCoeff;
+            if (silent) {
+                osc.advanceSilent();
+            } else {
+                const double actual = osc.nextSample();
+                const double expected = static_cast<double>(refTable->getSample(refPhase, refPos, refFreq, refSampleRate));
+                QCOMPARE(actual, expected);
+            }
+            refPhase += refFreq / refSampleRate;
+            if (refPhase >= 1.0) {
+                refPhase -= 1.0;
+            }
+        }
+    };
+
+    checkSamples(64, false);
+
+    // Switch sample rate to 4x oversampled rate + modulate frequency & target position
+    osc.setSampleRate(192000.0);
+    osc.setSampleRate(192000.0);
+    refSampleRate = 192000.0;
+    refPosCoeff = 1.0 - std::exp(-1.0 / (WavetableOscillator::PositionSmoothingSeconds * refSampleRate));
+
+    osc.setFrequency(880.0);
+    refFreq = 880.0;
+    osc.setPosition(0.8);
+    refTargetPos = 0.8;
+    checkSamples(64, false);
+
+    // Advance silently while morph smoothing continues, then switch wavetable and resume nextSample()
+    osc.setPosition(0.15);
+    refTargetPos = 0.15;
+    checkSamples(128, true);
+
+    osc.setWavetable(tableB);
+    refTable = tableB;
+    osc.setFrequency(1760.0);
+    refFreq = 1760.0;
+    checkSamples(128, false);
 }
 
 } // namespace noteahead

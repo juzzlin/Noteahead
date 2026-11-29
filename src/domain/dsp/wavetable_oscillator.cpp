@@ -22,15 +22,24 @@ namespace noteahead {
 
 void WavetableOscillator::setSampleRate(double sampleRate)
 {
+    if (m_sampleRateInitialized && sampleRate == m_sampleRate) {
+        return;
+    }
+    m_sampleRateInitialized = true;
     DspComponent::setSampleRate(sampleRate);
     updatePhaseStep();
     updatePositionCoeff();
+    m_mipDirty = true;
 }
 
 void WavetableOscillator::setFrequency(double frequency)
 {
+    if (m_sampleRateInitialized && frequency == m_frequency) {
+        return;
+    }
     m_frequency = frequency;
     updatePhaseStep();
+    m_mipDirty = true;
 }
 
 void WavetableOscillator::setPosition(double position)
@@ -50,7 +59,10 @@ void WavetableOscillator::snapPosition()
 
 void WavetableOscillator::setWavetable(Wavetable::WavetableCS wavetable)
 {
-    m_wavetable = std::move(wavetable);
+    if (m_wavetable != wavetable) {
+        m_wavetable = std::move(wavetable);
+        m_mipDirty = true;
+    }
 }
 
 double WavetableOscillator::nextSample()
@@ -64,7 +76,12 @@ double WavetableOscillator::nextSample()
     // waveform continuous no matter how abruptly the modulation source moves.
     m_position += (m_targetPosition - m_position) * m_positionCoeff;
 
-    const double sample = m_wavetable->getSample(m_phase, m_position, m_frequency, m_sampleRate);
+    if (m_mipDirty) {
+        m_cachedMip = m_wavetable->selectMip(m_frequency, m_sampleRate);
+        m_mipDirty = false;
+    }
+
+    const double sample = m_wavetable->getSampleForMip(m_phase, m_position, m_cachedMip);
 
     m_phase += m_phaseStep;
     if (m_phase >= 1.0) {
@@ -72,6 +89,20 @@ double WavetableOscillator::nextSample()
     }
 
     return sample;
+}
+
+void WavetableOscillator::advanceSilent()
+{
+    if (!m_wavetable) {
+        return;
+    }
+
+    m_position += (m_targetPosition - m_position) * m_positionCoeff;
+
+    m_phase += m_phaseStep;
+    if (m_phase >= 1.0) {
+        m_phase -= 1.0;
+    }
 }
 
 void WavetableOscillator::sync(double phase)

@@ -69,6 +69,7 @@ public:
 
     void reset() override;
     void resetDeviceAudio() override;
+    void primeAudio(AudioContext & context) override;
 
     //! 0 for 12 dB/oct, which the voice filters have always been, and 1 for 24.
     int lpfSlope() const;

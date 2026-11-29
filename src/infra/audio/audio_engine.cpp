@@ -38,19 +38,46 @@ constexpr auto TAG = "AudioEngine";
 //! Modest real-time priority for the playback workers: above ordinary threads, below the audio
 //! callback itself, which must always be able to preempt them.
 
+constexpr size_t InvalidDagNode { std::numeric_limits<size_t>::max() };
+
+void spinPause()
+{
+#if defined(__x86_64__) || defined(__i386__)
+    __builtin_ia32_pause();
+#elif defined(__aarch64__)
+    asm volatile("yield" ::: "memory");
+#endif
+}
+
+struct alignas(64) DagSchedulerState
+{
+    std::atomic<size_t> pushCursor { 0 };
+    std::atomic<size_t> popCursor { 0 };
+    std::atomic<size_t> remainingNodes { 0 };
+    const std::vector<std::vector<size_t>> * dependents {};
+    std::atomic<int> * remainingDeps {};
+    std::atomic<size_t> * readyQueue {};
+    std::vector<double> * deviceCostNs {};
+    bool measureCost { false };
+};
+
 struct DeviceProcessContext
 {
     std::vector<AudioEngine::DeviceS> * devices {};
     std::vector<AudioEngineWorkBuffer> * workBuffers {};
     std::vector<uint8_t> * deviceActiveFlags {};
+    std::vector<uint8_t> * deviceRanFlags {};
     std::vector<double> * deviceSends {};
     //! Per snapshot index: 0 when a SubMixer claims this device, so it must not also reach
     //! the master or the global sends. Its output buffer is still written for the SubMixer.
     std::vector<uint8_t> * deviceDirectOut {};
-    std::vector<size_t> * layerDevices {};
     std::vector<size_t> * slotSnapshot {};
     std::vector<std::vector<double>> * deviceOutputBuffersMutable {};
     std::span<const std::span<const double>> deviceOutputBuffers {};
+    std::vector<std::vector<std::vector<double>>> * deviceDirectSendBuffers {};
+    std::vector<std::vector<std::span<double>>> * deviceDirectSendSpans {};
+    std::vector<uint8_t> * deviceDirectSendActiveFlags {};
+    DagSchedulerState * dag {};
     size_t sendCount {};
     uint32_t frameCount {};
     uint32_t sampleRate {};
@@ -116,12 +143,12 @@ bool sideChainIsFeeding(const EffectRack::EffectS & effect, std::span<const std:
     return false;
 }
 
-void processDeviceTask(void * context, size_t taskIndex, size_t workerIndex)
+void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t workerIndex)
 {
     auto & deviceContext = *static_cast<DeviceProcessContext *>(context);
-    const auto deviceSnapshotIndex = deviceContext.layerDevices ? deviceContext.layerDevices->at(taskIndex) : taskIndex;
     auto & device = deviceContext.devices->at(deviceSnapshotIndex);
     auto & workBuffer = deviceContext.workBuffers->at(workerIndex);
+    const size_t sendCount = deviceContext.sendCount;
 
     const double bufferSeconds = static_cast<double>(deviceContext.frameCount) / deviceContext.sampleRate;
 
@@ -140,7 +167,7 @@ void processDeviceTask(void * context, size_t taskIndex, size_t workerIndex)
     // note rather than save the work.
     // A side chain is the other way an insert can have work to do while its own device is silent,
     // and unlike a release it is not something the insert can report on its own: see
-    // sideChainIsFeeding(). Asked of the sources' output buffers, which the layering above has
+    // sideChainIsFeeding(). Asked of the sources' output buffers, which the DAG/layering has
     // already filled for this block.
     const auto sideChainFeedingInserts = [&] {
         device->sidechainDependencies(workBuffer.sidechainSources);
@@ -150,22 +177,25 @@ void processDeviceTask(void * context, size_t taskIndex, size_t workerIndex)
     };
 
     if (!device->hasActiveAudio() && !device->hasScheduledEvents() && !deviceContext.deviceActiveFlags->at(deviceSnapshotIndex) && device->insertEffectsSettled() && !sideChainFeedingInserts()) {
+        deviceContext.deviceRanFlags->at(deviceSnapshotIndex) = 0;
         if (deviceContext.deviceOutputBuffersMutable) {
             const auto slotIndex = deviceContext.slotSnapshot->at(deviceSnapshotIndex);
             auto & outputBuffer = deviceContext.deviceOutputBuffersMutable->at(slotIndex);
             std::fill(outputBuffer.begin(), outputBuffer.begin() + deviceContext.bufferSize, 0.0);
         }
-        // A skipped device produces nothing and costs nothing, and has to say so: without these
-        // its meters would keep reading whatever they last showed, for as long as it stays silent.
-        // The device buffer was just cleared, so it is the silence to report.
-        device->meter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
-        // Silence is measured rather than skipped: the loudness blocks have to keep advancing for
-        // the short-term reading to fall away, and BS.1770 gating drops them from the integrated one
-        // anyway, so a device that stops playing does not drag its own average down. The output
-        // level tap needs the same treatment for its peak to fall back instead of freezing.
-        device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
-        device->outputStereoMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
-        device->outputLoudnessMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+        if (!deviceContext.offline) {
+            // A skipped device produces nothing and costs nothing, and has to say so: without these
+            // its meters would keep reading whatever they last showed, for as long as it stays silent.
+            // The device buffer was just cleared, so it is the silence to report.
+            device->meter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+            // Silence is measured rather than skipped: the loudness blocks have to keep advancing for
+            // the short-term reading to fall away, and BS.1770 gating drops them from the integrated one
+            // anyway, so a device that stops playing does not drag its own average down. The output
+            // level tap needs the same treatment for its peak to fall back instead of freezing.
+            device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+            device->outputStereoMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+            device->outputLoudnessMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+        }
         if (device->loadMeter().active()) {
             device->loadMeter().addBlock(std::chrono::nanoseconds::zero(), bufferSeconds);
         }
@@ -175,7 +205,18 @@ void processDeviceTask(void * context, size_t taskIndex, size_t workerIndex)
         return;
     }
 
-    AudioContext audioContext { std::span(workBuffer.deviceBuffer.data(), deviceContext.bufferSize), deviceContext.frameCount, deviceContext.sampleRate, deviceContext.bpm, deviceContext.deviceOutputBuffers, deviceContext.oversampleFactor, deviceContext.offline, deviceContext.startFrame, std::span<const std::span<double>>(workBuffer.sendBufferSpans) };
+    deviceContext.deviceRanFlags->at(deviceSnapshotIndex) = 1;
+
+    std::span<const std::span<double>> sendSpans {};
+    if (sendCount > 0 && deviceContext.deviceDirectSendBuffers && deviceContext.deviceDirectSendSpans) {
+        auto & devSends = deviceContext.deviceDirectSendBuffers->at(deviceSnapshotIndex);
+        for (size_t s = 0; s < sendCount; s++) {
+            std::fill(devSends[s].begin(), devSends[s].begin() + deviceContext.bufferSize, 0.0);
+        }
+        sendSpans = deviceContext.deviceDirectSendSpans->at(deviceSnapshotIndex);
+    }
+
+    AudioContext audioContext { std::span(workBuffer.deviceBuffer.data(), deviceContext.bufferSize), deviceContext.frameCount, deviceContext.sampleRate, deviceContext.bpm, deviceContext.deviceOutputBuffers, deviceContext.oversampleFactor, deviceContext.offline, deviceContext.startFrame, sendSpans };
 
     const bool measureLoad = device->loadMeter().active();
     const auto processingStarted = measureLoad ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point {};
@@ -187,12 +228,14 @@ void processDeviceTask(void * context, size_t taskIndex, size_t workerIndex)
 
     // Level tap for gain staging: post-gain and pre-insert, the level the Gain knob is set against.
     // Given the gain as well, so that the staging latches can refer the level to before it.
-    device->meter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate, device->linearGain());
+    if (!deviceContext.offline) {
+        device->meter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate, device->linearGain());
+    }
 
     // Where the fader sits relative to the insert rack is per-device. Pre-inserts is how devices
     // behaved before the setting existed and stays the default; post-inserts is the gain-staging
     // arrangement, where riding the fader can no longer change how hard the inserts are driven.
-    const bool preFaderSend = device->sendTap() == Device::SendTap::PreFader && deviceContext.sendCount;
+    const bool preFaderSend = device->sendTap() == Device::SendTap::PreFader && sendCount > 0;
     const auto capturePreFader = [&] {
         if (preFaderSend) {
             std::copy(workBuffer.deviceBuffer.begin(), workBuffer.deviceBuffer.begin() + deviceContext.bufferSize, workBuffer.preFaderBuffer.begin());
@@ -218,19 +261,21 @@ void processDeviceTask(void * context, size_t taskIndex, size_t workerIndex)
         device->loadMeter().addBlock(std::chrono::steady_clock::now() - processingStarted, bufferSeconds);
     }
 
-    // Feed this device's final output to its oscilloscope tap (no-op unless a scope is active).
-    device->scope().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+    if (!deviceContext.offline) {
+        // Feed this device's final output to its oscilloscope tap (no-op unless a scope is active).
+        device->scope().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
 
-    // Clipping is judged on what the device finally hands over, so it accounts for the fader, any
-    // boost past unity and whatever the insert rack did.
-    device->clipDetector().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount);
+        // Clipping is judged on what the device finally hands over, so it accounts for the fader, any
+        // boost past unity and whatever the insert rack did.
+        device->clipDetector().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount);
 
-    // The same signal, in the other unit: the level tap answers headroom and unweighted energy, the
-    // loudness tap answers how loud this device is against another one. Both are the device's actual
-    // contribution, and both are a no-op unless the mixer is on screen.
-    device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
-    device->outputStereoMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
-    device->outputLoudnessMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+        // The same signal, in the other unit: the level tap answers headroom and unweighted energy, the
+        // loudness tap answers how loud this device is against another one. Both are the device's actual
+        // contribution, and both are a no-op unless the mixer is on screen.
+        device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+        device->outputStereoMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+        device->outputLoudnessMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+    }
 
     if (deviceContext.deviceOutputBuffersMutable) {
         const auto slotIndex = deviceContext.slotSnapshot->at(deviceSnapshotIndex);
@@ -241,30 +286,63 @@ void processDeviceTask(void * context, size_t taskIndex, size_t workerIndex)
     const bool hasOutputSignal = bufferContainsSignal(workBuffer.deviceBuffer, deviceContext.bufferSize);
     deviceContext.deviceActiveFlags->at(deviceSnapshotIndex) = hasOutputSignal ? 1 : 0;
 
-    // A device claimed by a SubMixer is heard only through that SubMixer, which sums the output
-    // buffer written above. Letting its dry path also reach the master here would play the group
-    // twice: once dry, once through the SubMixer's effects.
-    //
-    // Its sends still apply. A send bus is a parallel tap rather than part of the master sum, so
-    // nothing is double-counted by keeping them, and a device keeps whatever reverb amount it was
-    // given instead of losing it silently the moment it joins a group.
-    const bool directOut = deviceContext.deviceDirectOut->at(deviceSnapshotIndex) != 0;
-    if (!directOut && !deviceContext.sendCount) {
-        return;
-    }
-
-    for (uint32_t i = 0; i < deviceContext.bufferSize; i++) {
-        const double sample = workBuffer.deviceBuffer[i];
-        if (directOut) {
-            workBuffer.outputBuffer[i] += sample;
+    if (sendCount > 0 && deviceContext.deviceDirectSendBuffers && deviceContext.deviceDirectSendActiveFlags) {
+        auto & devSends = deviceContext.deviceDirectSendBuffers->at(deviceSnapshotIndex);
+        const double * __restrict src = preFaderSend ? workBuffer.preFaderBuffer.data() : workBuffer.deviceBuffer.data();
+        const uint32_t bufferSize = deviceContext.bufferSize;
+        for (size_t sendIndex = 0; sendIndex < sendCount; sendIndex++) {
+            const double send = deviceContext.deviceSends->at(deviceSnapshotIndex * sendCount + sendIndex);
+            double * __restrict dst = devSends[sendIndex].data();
+            if (send != 0.0) {
+                for (uint32_t i = 0; i < bufferSize; i++) {
+                    dst[i] += src[i] * send;
+                }
+                deviceContext.deviceDirectSendActiveFlags->at(deviceSnapshotIndex * sendCount + sendIndex) =
+                  (hasOutputSignal || preFaderSend || bufferContainsSignal(devSends[sendIndex], bufferSize)) ? 1 : 0;
+            } else {
+                deviceContext.deviceDirectSendActiveFlags->at(deviceSnapshotIndex * sendCount + sendIndex) =
+                  bufferContainsSignal(devSends[sendIndex], bufferSize) ? 1 : 0;
+            }
         }
+    }
+}
 
-        // A pre-fader send keeps its level when the fader moves, so it reads the captured buffer
-        // rather than the one the fader has already scaled.
-        const double sendSample = preFaderSend ? workBuffer.preFaderBuffer[i] : sample;
-        for (size_t sendIndex = 0; sendIndex < deviceContext.sendCount; sendIndex++) {
-            const double send = deviceContext.deviceSends->at(deviceSnapshotIndex * deviceContext.sendCount + sendIndex);
-            workBuffer.sendBuffers[sendIndex][i] += sendSample * send;
+void processDeviceDagWorker(void * context, size_t /*taskIndex*/, size_t workerIndex)
+{
+    auto & deviceContext = *static_cast<DeviceProcessContext *>(context);
+    auto & dag = *deviceContext.dag;
+
+    while (dag.remainingNodes.load(std::memory_order_acquire) > 0) {
+        size_t popIdx = dag.popCursor.load(std::memory_order_acquire);
+        const size_t pushIdx = dag.pushCursor.load(std::memory_order_acquire);
+        if (popIdx < pushIdx) {
+            if (!dag.popCursor.compare_exchange_weak(popIdx, popIdx + 1, std::memory_order_acq_rel, std::memory_order_relaxed)) {
+                continue;
+            }
+            size_t nodeIndex = dag.readyQueue[popIdx].load(std::memory_order_acquire);
+            while (nodeIndex == InvalidDagNode) {
+                spinPause();
+                nodeIndex = dag.readyQueue[popIdx].load(std::memory_order_acquire);
+            }
+
+            const auto started = dag.measureCost ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point {};
+            processDeviceTask(&deviceContext, nodeIndex, workerIndex);
+            if (dag.measureCost && dag.deviceCostNs) {
+                const auto elapsedNs = static_cast<double>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - started).count());
+                double & ema = (*dag.deviceCostNs)[nodeIndex];
+                ema = ema > 0.0 ? (0.875 * ema + 0.125 * elapsedNs) : elapsedNs;
+            }
+
+            for (const size_t dep : (*dag.dependents)[nodeIndex]) {
+                if (dag.remainingDeps[dep].fetch_sub(1, std::memory_order_acq_rel) == 1) {
+                    const size_t pushSlot = dag.pushCursor.fetch_add(1, std::memory_order_acq_rel);
+                    dag.readyQueue[pushSlot].store(dep, std::memory_order_release);
+                }
+            }
+
+            dag.remainingNodes.fetch_sub(1, std::memory_order_release);
+        } else {
+            spinPause();
         }
     }
 }
@@ -402,32 +480,49 @@ void AudioEngine::rebuildProcessingGraph()
     updateDirectOutSnapshot();
 
     m_processingLayers.clear();
+    m_dagDependents.clear();
+    m_dagInitialInDegree.clear();
+    m_dagInitialReady.clear();
+    m_dagCycleNodes.clear();
     if (m_deviceSnapshot.empty()) {
+        m_deviceCostNs.clear();
+        m_dagCriticalCost.clear();
         return;
     }
 
     const auto deviceCount = m_deviceSnapshot.size();
-    std::vector<std::vector<size_t>> adj(deviceCount);
-    std::vector<int> inDegree(deviceCount, 0);
+    m_dagDependents.assign(deviceCount, {});
+    m_dagInitialInDegree.assign(deviceCount, 0);
+    m_deviceCostNs.assign(deviceCount, 0.0);
+    m_dagCriticalCost.assign(deviceCount, 0.0);
+    if (deviceCount > m_dagCapacity) {
+        m_dagRemainingDeps = std::make_unique<std::atomic<int>[]>(deviceCount);
+        m_dagReadyQueue = std::make_unique<std::atomic<size_t>[]>(deviceCount);
+        m_dagCapacity = deviceCount;
+    }
 
     for (size_t i = 0; i < deviceCount; i++) {
         m_deviceSnapshot[i]->sidechainDependencies(m_scratchDeps);
         for (const auto slotIndex : m_scratchDeps) {
             for (size_t j = 0; j < deviceCount; j++) {
                 if (m_deviceSlotSnapshot[j] == slotIndex) {
-                    adj[j].push_back(i);
-                    inDegree[i]++;
+                    if (j != i && std::ranges::find(m_dagDependents[j], i) == m_dagDependents[j].end()) {
+                        m_dagDependents[j].push_back(i);
+                        m_dagInitialInDegree[i]++;
+                    }
                     break;
                 }
             }
         }
     }
 
+    std::vector<int> inDegree = m_dagInitialInDegree;
     std::vector<size_t> currentLayer;
     std::vector<bool> processed(deviceCount, false);
     for (size_t i = 0; i < deviceCount; i++) {
         if (inDegree[i] == 0) {
             currentLayer.push_back(i);
+            m_dagInitialReady.push_back(i);
             processed[i] = true;
         }
     }
@@ -436,7 +531,7 @@ void AudioEngine::rebuildProcessingGraph()
         m_processingLayers.push_back(currentLayer);
         std::vector<size_t> nextLayer;
         for (const auto u : currentLayer) {
-            for (const auto v : adj[u]) {
+            for (const auto v : m_dagDependents[u]) {
                 if (--inDegree[v] == 0) {
                     nextLayer.push_back(v);
                     processed[v] = true;
@@ -447,14 +542,13 @@ void AudioEngine::rebuildProcessingGraph()
     }
 
     // Handle circular dependencies by adding remaining unprocessed devices to a final layer
-    std::vector<size_t> circularLayer;
     for (size_t i = 0; i < deviceCount; i++) {
         if (!processed[i]) {
-            circularLayer.push_back(i);
+            m_dagCycleNodes.push_back(i);
         }
     }
-    if (!circularLayer.empty()) {
-        m_processingLayers.push_back(circularLayer);
+    if (!m_dagCycleNodes.empty()) {
+        m_processingLayers.push_back(m_dagCycleNodes);
     }
 }
 
@@ -947,7 +1041,7 @@ void AudioEngine::process(AudioContext & context)
     // particular — do not give their callback thread real-time scheduling at all.
     const bool useWorkers = m_isExclusive.load() || (m_playbackThreadingEnabled.load() && callbackIsRealTime() && m_workerPool->hasRealTimeScheduling());
 
-    ensureWorkBuffers(laneCount, sendCount, bufferSize);
+    ensureWorkBuffers(laneCount, bufferSize);
     ensureEffectWetBuffers(sendCount, bufferSize);
     ensureEffectActiveFlags(sendCount);
 
@@ -971,6 +1065,7 @@ void AudioEngine::process(AudioContext & context)
 
     if (!m_deviceSnapshot.empty()) {
         ensureDeviceActiveFlags(m_deviceSnapshot.size());
+        ensureDeviceSendBuffers(m_deviceSnapshot.size(), sendCount, bufferSize);
         rebuildProcessingGraph();
 
         const size_t requiredSends = m_deviceSnapshot.size() * sendCount;
@@ -1005,69 +1100,114 @@ void AudioEngine::process(AudioContext & context)
                 activeDeviceCount++;
             }
         }
-        // Devices are summed per worker lane, and which lane a device lands in is decided by
-        // whichever worker wins the task queue -- so the grouping of the sum changes run to run.
-        // Float addition is not associative, so that alone makes a render irreproducible. Offline
-        // therefore runs the devices in order on one lane by default: a render has no deadline, and
-        // the throughput is worth less than being able to render the same song twice and get the
-        // same file. Fast Render trades that back for the worker threads, for anyone who would
-        // rather have the speed. Send effects are unaffected either way -- each writes its own
-        // task-indexed buffer -- so they still fan out below.
-        const bool fanOutDevices = useWorkers && activeDeviceCount > 1 && (!context.offline || m_fastRender.load());
+        // Per-device output and send buffers eliminate non-associative cross-lane reduction: both
+        // serial and threaded execution accumulate every device identically in deterministic slot
+        // order, producing 0 ULP identical results offline regardless of thread count.
+        const bool fanOutDevices = useWorkers && activeDeviceCount > 1;
 
-        // Serial processing uses only lane 0, so clear/sum just that lane then; parallel rendering
-        // spreads work across all lanes. The buffers stay allocated at the full lane count either way,
-        // so no reallocation happens when switching between real-time playback and rendering.
-        const size_t usedLanes = fanOutDevices ? m_workBuffers.size() : std::min<size_t>(1, m_workBuffers.size());
+        DeviceProcessContext deviceContext {
+            &m_deviceSnapshot,
+            &m_workBuffers,
+            &m_deviceActiveFlags,
+            &m_deviceRanFlags,
+            &m_deviceSendSnapshot,
+            &m_deviceDirectOutSnapshot,
+            &m_deviceSlotSnapshot,
+            &m_deviceOutputBuffers,
+            std::span<const std::span<const double>>(m_deviceOutputBufferSpans),
+            &m_deviceDirectSendBuffers,
+            &m_deviceDirectSendSpans,
+            &m_deviceDirectSendActiveFlags,
+            nullptr,
+            sendCount,
+            context.frameCount,
+            context.sampleRate,
+            bufferSize,
+            context.bpm,
+            context.oversampleFactor,
+            context.offline,
+            context.startFrame
+        };
 
-        for (size_t lane = 0; lane < usedLanes; lane++) {
-            auto & workBuffer = m_workBuffers[lane];
-            std::fill(workBuffer.outputBuffer.begin(), workBuffer.outputBuffer.begin() + bufferSize, 0.0);
-            for (auto & sendBuffer : workBuffer.sendBuffers) {
-                std::fill(sendBuffer.begin(), sendBuffer.begin() + bufferSize, 0.0);
+        const size_t deviceCount = m_deviceSnapshot.size();
+        const size_t dagNodeCount = deviceCount - m_dagCycleNodes.size();
+        if (fanOutDevices && dagNodeCount > 0) {
+            if (dagNodeCount > 1 && m_dagInitialReady.size() > 1) {
+                const size_t acyclicLayerCount = m_processingLayers.size() - (m_dagCycleNodes.empty() ? 0 : 1);
+                for (size_t layerOffset = acyclicLayerCount; layerOffset > 0; layerOffset--) {
+                    for (const size_t u : m_processingLayers[layerOffset - 1]) {
+                        double maxChildCost = 0.0;
+                        for (const size_t v : m_dagDependents[u]) {
+                            maxChildCost = std::max(maxChildCost, m_dagCriticalCost[v]);
+                        }
+                        m_dagCriticalCost[u] = m_deviceCostNs[u] + maxChildCost;
+                    }
+                }
+                std::sort(m_dagInitialReady.begin(), m_dagInitialReady.end(), [this](size_t a, size_t b) {
+                    if (m_dagCriticalCost[a] != m_dagCriticalCost[b]) {
+                        return m_dagCriticalCost[a] > m_dagCriticalCost[b];
+                    }
+                    return a < b;
+                });
             }
-        }
 
-        for (auto & layer : m_processingLayers) {
-            DeviceProcessContext deviceContext {
-                &m_deviceSnapshot,
-                &m_workBuffers,
-                &m_deviceActiveFlags,
-                &m_deviceSendSnapshot,
-                &m_deviceDirectOutSnapshot,
-                &layer,
-                &m_deviceSlotSnapshot,
-                &m_deviceOutputBuffers,
-                std::span<const std::span<const double>>(m_deviceOutputBufferSpans),
-                sendCount,
-                context.frameCount,
-                context.sampleRate,
-                bufferSize,
-                context.bpm,
-                context.oversampleFactor,
-                context.offline,
-                context.startFrame
-            };
-            if (fanOutDevices) {
-                m_workerPool->run(layer.size(), &deviceContext, processDeviceTask);
-            } else {
-                for (size_t taskIndex = 0; taskIndex < layer.size(); taskIndex++) {
-                    processDeviceTask(&deviceContext, taskIndex, 0);
+            for (size_t i = 0; i < deviceCount; i++) {
+                m_dagRemainingDeps[i].store(m_dagInitialInDegree[i], std::memory_order_relaxed);
+            }
+            const size_t initialReadyCount = m_dagInitialReady.size();
+            for (size_t i = 0; i < initialReadyCount; i++) {
+                m_dagReadyQueue[i].store(m_dagInitialReady[i], std::memory_order_relaxed);
+            }
+            for (size_t i = initialReadyCount; i < dagNodeCount; i++) {
+                m_dagReadyQueue[i].store(InvalidDagNode, std::memory_order_relaxed);
+            }
+
+            DagSchedulerState dagState {};
+            dagState.pushCursor.store(initialReadyCount, std::memory_order_relaxed);
+            dagState.popCursor.store(0, std::memory_order_relaxed);
+            dagState.remainingNodes.store(dagNodeCount, std::memory_order_relaxed);
+            dagState.dependents = &m_dagDependents;
+            dagState.remainingDeps = m_dagRemainingDeps.get();
+            dagState.readyQueue = m_dagReadyQueue.get();
+            dagState.deviceCostNs = &m_deviceCostNs;
+            dagState.measureCost = true;
+            deviceContext.dag = &dagState;
+
+            const size_t participantCount = std::min(laneCount, dagNodeCount);
+            m_workerPool->run(participantCount, &deviceContext, processDeviceDagWorker);
+
+            for (const size_t nodeIndex : m_dagCycleNodes) {
+                processDeviceTask(&deviceContext, nodeIndex, 0);
+            }
+        } else {
+            for (const auto & layer : m_processingLayers) {
+                for (const size_t nodeIndex : layer) {
+                    processDeviceTask(&deviceContext, nodeIndex, 0);
                 }
             }
         }
 
-        // Sum the (parallel) lane results into the main output and send buses.
-        for (size_t lane = 0; lane < usedLanes; lane++) {
-            const auto & workBuffer = m_workBuffers[lane];
-            for (uint32_t i = 0; i < bufferSize; i++) {
-                context.buffer[i] += workBuffer.outputBuffer[i];
+        // Deterministic slot-ordered reduction into the main output and global send buses.
+        double * __restrict masterOut = context.buffer.data();
+        for (size_t d = 0; d < deviceCount; d++) {
+            if (!m_deviceRanFlags[d]) {
+                continue;
+            }
+            if (m_deviceDirectOutSnapshot[d] != 0 && m_deviceActiveFlags[d] != 0) {
+                const size_t slotIndex = m_deviceSlotSnapshot[d];
+                const double * __restrict devOut = m_deviceOutputBuffers[slotIndex].data();
+                for (uint32_t i = 0; i < bufferSize; i++) {
+                    masterOut[i] += devOut[i];
+                }
             }
             for (size_t sendIndex = 0; sendIndex < sendCount; sendIndex++) {
-                auto & sendBus = m_sendBusBuffers[sendIndex];
-                const auto & laneSendBus = workBuffer.sendBuffers[sendIndex];
+                if (!m_deviceDirectSendActiveFlags[d * sendCount + sendIndex]) {
+                    continue;
+                }
+                const double * __restrict src = m_deviceDirectSendBuffers[d][sendIndex].data();
+                double * __restrict sendBus = m_sendBusBuffers[sendIndex].data();
                 for (uint32_t i = 0; i < bufferSize; i++) {
-                    sendBus[i] += laneSendBus[i];
+                    sendBus[i] += src[i];
                 }
             }
         }
@@ -1158,7 +1298,11 @@ void AudioEngine::process(AudioContext & context)
     // context handed in by the backend carries none, so they are put in place here, after every
     // device and every send bus has been rendered into them.
     context.deviceOutputBuffers = std::span<const std::span<const double>>(m_deviceOutputBufferSpans);
-    m_insertEffectRack->processInPlace(context);
+    if (m_masterRackProcessLimit) {
+        m_insertEffectRack->processInPlaceRange(context, 0, *m_masterRackProcessLimit);
+    } else {
+        m_insertEffectRack->processInPlace(context);
+    }
 
     // After the master rack, so nothing shapes the click and no device meters see it, and never
     // while rendering offline: the click is a reference for whoever is playing, not part of the song,
@@ -1228,6 +1372,74 @@ const LoadMeter & AudioEngine::loadMeter() const
     return m_loadMeter;
 }
 
+void AudioEngine::prime(uint32_t sampleRate, uint8_t oversampleFactor)
+{
+    if (sampleRate == 0) {
+        return;
+    }
+
+    std::lock_guard<std::mutex> lock { m_mutex };
+
+    constexpr uint32_t PrimeFrames { 256 };
+    const size_t totalSamples { static_cast<size_t>(PrimeFrames) * 2 };
+    std::vector<double> silentBuffer(totalSamples, 0.0);
+    std::vector<std::span<const double>> silentDeviceOutputs(Constants::deviceRackSize(), std::span<const double>(silentBuffer));
+    const size_t sendCount = m_sendEffectRack->effectCount();
+    std::vector<std::vector<double>> silentSendBufs(sendCount, std::vector<double>(totalSamples, 0.0));
+    std::vector<std::span<double>> silentSendSpans;
+    silentSendSpans.reserve(sendCount);
+    for (auto & buf : silentSendBufs) {
+        silentSendSpans.emplace_back(buf.data(), buf.size());
+    }
+
+    const double currentBpm = static_cast<double>(m_bpm.load());
+    for (const auto & [slot, device] : m_devices) {
+        if (!device) {
+            continue;
+        }
+        std::fill(silentBuffer.begin(), silentBuffer.end(), 0.0);
+        for (auto & buf : silentSendBufs) {
+            std::fill(buf.begin(), buf.end(), 0.0);
+        }
+        AudioContext deviceContext { std::span<double>(silentBuffer), PrimeFrames, sampleRate, currentBpm, silentDeviceOutputs, oversampleFactor, true, 0, silentSendSpans };
+        deviceContext.priming = true;
+        device->primeAudio(deviceContext);
+    }
+
+    const auto sendEffects = m_sendEffectRack->effects();
+    for (const auto & effect : sendEffects) {
+        if (!effect || !effect->enabled()) {
+            continue;
+        }
+        std::fill(silentBuffer.begin(), silentBuffer.end(), 0.0);
+        effect->setSampleRate(sampleRate);
+        effect->setBpm(static_cast<float>(currentBpm));
+        effect->setSendMode(true);
+        AudioContext sendContext { std::span<double>(silentBuffer), PrimeFrames, sampleRate, currentBpm, silentDeviceOutputs, oversampleFactor, true, 0 };
+        sendContext.priming = true;
+        effect->process(sendContext);
+    }
+
+    for (const auto & chain : m_sendChainRacks) {
+        if (!chain || !chain->enabled() || !chain->hasEffects()) {
+            continue;
+        }
+        std::fill(silentBuffer.begin(), silentBuffer.end(), 0.0);
+        AudioContext chainContext { std::span<double>(silentBuffer), PrimeFrames, sampleRate, currentBpm, silentDeviceOutputs, oversampleFactor, true, 0 };
+        chainContext.priming = true;
+        chain->processInPlace(chainContext);
+    }
+
+    std::fill(silentBuffer.begin(), silentBuffer.end(), 0.0);
+    AudioContext masterContext { std::span<double>(silentBuffer), PrimeFrames, sampleRate, currentBpm, silentDeviceOutputs, oversampleFactor, true, 0 };
+    masterContext.priming = true;
+    if (m_masterRackProcessLimit) {
+        m_insertEffectRack->processInPlaceRange(masterContext, 0, *m_masterRackProcessLimit);
+    } else {
+        m_insertEffectRack->processInPlace(masterContext);
+    }
+}
+
 void AudioEngine::reset()
 {
     std::lock_guard<std::mutex> lock { m_mutex };
@@ -1243,6 +1455,8 @@ void AudioEngine::reset()
     }
 
     std::fill(m_deviceActiveFlags.begin(), m_deviceActiveFlags.end(), 0);
+    std::fill(m_deviceRanFlags.begin(), m_deviceRanFlags.end(), 0);
+    std::fill(m_deviceDirectSendActiveFlags.begin(), m_deviceDirectSendActiveFlags.end(), 0);
     std::fill(m_effectActiveFlags.begin(), m_effectActiveFlags.end(), 0);
 }
 
@@ -1275,6 +1489,8 @@ void AudioEngine::clear()
     }
 
     std::fill(m_deviceActiveFlags.begin(), m_deviceActiveFlags.end(), 0);
+    std::fill(m_deviceRanFlags.begin(), m_deviceRanFlags.end(), 0);
+    std::fill(m_deviceDirectSendActiveFlags.begin(), m_deviceDirectSendActiveFlags.end(), 0);
     std::fill(m_effectActiveFlags.begin(), m_effectActiveFlags.end(), 0);
 }
 
@@ -1332,10 +1548,12 @@ void AudioEngine::prepare(uint32_t frameCount)
     std::lock_guard<std::mutex> lock { m_mutex };
 
     const size_t sendCount = m_sendEffectRack->effectCount();
-    ensureWorkBuffers(m_workerPool->laneCount(), sendCount, bufferSize);
+    ensureWorkBuffers(m_workerPool->laneCount(), bufferSize);
     ensureEffectWetBuffers(sendCount, bufferSize);
     ensureEffectActiveFlags(sendCount);
     ensureDeviceOutputBuffers(bufferSize);
+    ensureDeviceActiveFlags(m_deviceSnapshot.size());
+    ensureDeviceSendBuffers(m_deviceSnapshot.size(), sendCount, bufferSize);
 
     if (m_sendBusBuffers.size() != sendCount) {
         m_sendBusBuffers.resize(sendCount);
@@ -1418,7 +1636,24 @@ bool AudioEngine::fastRender() const
     return m_fastRender;
 }
 
-void AudioEngine::ensureWorkBuffers(size_t laneCount, size_t sendCount, uint32_t bufferSize)
+void AudioEngine::setMasterRackProcessLimit(std::optional<size_t> maxEffects)
+{
+    std::lock_guard<std::mutex> lock { m_mutex };
+    m_masterRackProcessLimit = maxEffects;
+}
+
+bool AudioEngine::hasModulationSources() const
+{
+    std::lock_guard<std::mutex> lock { m_mutex };
+    for (const auto & [slot, device] : m_devices) {
+        if (device && dynamic_cast<const ModulationSource *>(device.get()) != nullptr) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void AudioEngine::ensureWorkBuffers(size_t laneCount, uint32_t bufferSize)
 {
     if (m_workBuffers.size() != laneCount) {
         m_workBuffers.resize(laneCount);
@@ -1431,29 +1666,43 @@ void AudioEngine::ensureWorkBuffers(size_t laneCount, size_t sendCount, uint32_t
         if (workBuffer.preFaderBuffer.size() < bufferSize) {
             workBuffer.preFaderBuffer.resize(bufferSize, 0.0);
         }
-        if (workBuffer.outputBuffer.size() < bufferSize) {
-            workBuffer.outputBuffer.resize(bufferSize, 0.0);
+    }
+}
+
+void AudioEngine::ensureDeviceSendBuffers(size_t deviceCount, size_t sendCount, uint32_t bufferSize)
+{
+    if (m_deviceDirectSendBuffers.size() != deviceCount) {
+        m_deviceDirectSendBuffers.resize(deviceCount);
+        m_deviceDirectSendSpans.resize(deviceCount);
+    }
+    const size_t flagCount = deviceCount * sendCount;
+    if (m_deviceDirectSendActiveFlags.size() != flagCount) {
+        m_deviceDirectSendActiveFlags.assign(flagCount, 0);
+    }
+    const bool spanSizeChanged = m_deviceSendSpanSize != bufferSize;
+    for (size_t d = 0; d < deviceCount; d++) {
+        auto & devSends = m_deviceDirectSendBuffers[d];
+        auto & devSpans = m_deviceDirectSendSpans[d];
+        bool spansStale = spanSizeChanged || devSpans.size() != sendCount;
+        if (devSends.size() != sendCount) {
+            devSends.resize(sendCount);
+            spansStale = true;
         }
-        if (workBuffer.sendBuffers.size() != sendCount) {
-            workBuffer.sendBuffers.resize(sendCount);
-        }
-        bool spansStale = workBuffer.sendBufferSpans.size() != sendCount;
-        for (auto & sendBuffer : workBuffer.sendBuffers) {
-            if (sendBuffer.size() < bufferSize) {
-                sendBuffer.resize(bufferSize, 0.0);
+        for (size_t s = 0; s < sendCount; s++) {
+            if (devSends[s].size() < bufferSize) {
+                devSends[s].resize(bufferSize, 0.0);
                 spansStale = true;
             }
         }
-        // A resize can move the buffers, so the spans are rebuilt whenever one did. Off the audio
-        // thread's steady state: this only runs when the block size or the send count changes.
         if (spansStale) {
-            workBuffer.sendBufferSpans.clear();
-            workBuffer.sendBufferSpans.reserve(workBuffer.sendBuffers.size());
-            for (auto & sendBuffer : workBuffer.sendBuffers) {
-                workBuffer.sendBufferSpans.emplace_back(sendBuffer.data(), bufferSize);
+            devSpans.clear();
+            devSpans.reserve(sendCount);
+            for (auto & buf : devSends) {
+                devSpans.emplace_back(buf.data(), bufferSize);
             }
         }
     }
+    m_deviceSendSpanSize = bufferSize;
 }
 
 void AudioEngine::ensureEffectWetBuffers(size_t effectCount, uint32_t bufferSize)
@@ -1480,6 +1729,9 @@ void AudioEngine::ensureDeviceActiveFlags(size_t deviceCount)
 {
     if (m_deviceActiveFlags.size() != deviceCount) {
         m_deviceActiveFlags.assign(deviceCount, 0);
+    }
+    if (m_deviceRanFlags.size() != deviceCount) {
+        m_deviceRanFlags.assign(deviceCount, 0);
     }
 }
 

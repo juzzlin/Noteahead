@@ -342,9 +342,9 @@ void TruePeakLimiterCore::trackOutputTruePeak(double sample, double & peak, doub
     }
 }
 
-void TruePeakLimiterCore::processSingleFrame(double & left, double & right)
+void TruePeakLimiterCore::processSingleFrame(double & left, double & right, bool trackOutputMeters)
 {
-    if (m_resetPeakHoldRequested.exchange(false, std::memory_order_relaxed)) {
+    if (trackOutputMeters && m_resetPeakHoldRequested.exchange(false, std::memory_order_relaxed)) {
         m_outPeakHoldL = 0.0;
         m_outPeakHoldR = 0.0;
         m_outHoldCounterL = 0;
@@ -452,8 +452,10 @@ void TruePeakLimiterCore::processSingleFrame(double & left, double & right)
     left = outL;
     right = outR;
 
-    trackOutputTruePeak(outL, m_outPeakL, m_outPeakHoldL, m_outHoldCounterL, m_outHistL);
-    trackOutputTruePeak(outR, m_outPeakR, m_outPeakHoldR, m_outHoldCounterR, m_outHistR);
+    if (trackOutputMeters) {
+        trackOutputTruePeak(outL, m_outPeakL, m_outPeakHoldL, m_outHoldCounterL, m_outHistL);
+        trackOutputTruePeak(outR, m_outPeakR, m_outPeakHoldR, m_outHoldCounterR, m_outHistR);
+    }
 }
 
 void TruePeakLimiterCore::publishMeters()
@@ -467,17 +469,17 @@ void TruePeakLimiterCore::processSample(double & left, double & right)
 {
     updateConfiguration(false);
     updateCoefficients();
-    processSingleFrame(left, right);
+    processSingleFrame(left, right, true);
     publishMeters();
 }
 
-void TruePeakLimiterCore::processBlock(std::span<double> interleavedStereo, uint32_t frameCount)
+void TruePeakLimiterCore::processBlock(std::span<double> interleavedStereo, uint32_t frameCount, bool trackOutputMeters)
 {
     updateConfiguration(false);
     updateCoefficients();
 
     for (uint32_t i = 0; i < frameCount; i++) {
-        processSingleFrame(interleavedStereo[i * 2], interleavedStereo[i * 2 + 1]);
+        processSingleFrame(interleavedStereo[i * 2], interleavedStereo[i * 2 + 1], trackOutputMeters);
     }
     publishMeters();
 }

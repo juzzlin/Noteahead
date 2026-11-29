@@ -57,6 +57,7 @@ public:
     //! Once a frame, before process(): moves the bells every few frames.
     void advance();
     double process(size_t path, double input);
+    void processStereo(double & left, double & right);
 
     //! The bells that are cutting, into @p bells; returns how many.
     size_t activeBells(std::span<Bell, MaxBells> bells) const;
@@ -91,6 +92,7 @@ private:
     double m_releaseCoefficient { 0.0 };
     double m_glideCoefficient { 0.0 };
     uint32_t m_framesSinceUpdate { 0 };
+    size_t m_activeCount { 0 };
 };
 
 } // namespace noteahead

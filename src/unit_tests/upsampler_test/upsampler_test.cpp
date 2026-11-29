@@ -313,6 +313,40 @@ void UpsamplerTest::test_processBlock_matchesPerSample()
     }
 }
 
+void UpsamplerTest::test_oversampleDryAligner_matchesRoundTrip()
+{
+    constexpr size_t Frames { 512 };
+    std::mt19937 rng { 99 };
+    std::uniform_real_distribution<float> dist { -1.0f, 1.0f };
+    std::vector<float> input(Frames, 0.0f);
+    for (float & s : input) {
+        s = dist(rng);
+    }
+
+    for (const uint8_t factor : { uint8_t { 1 }, uint8_t { 2 }, uint8_t { 4 } }) {
+        Upsampler up;
+        Decimator dec;
+        OversampleDryAligner alignSample;
+        OversampleDryAligner alignBlock;
+
+        std::vector<float> expected(Frames, 0.0f);
+        std::vector<float> actualBlock(Frames, 0.0f);
+        std::array<float, 4> high {};
+
+        for (size_t i = 0; i < Frames; i++) {
+            up.process(input[i], high.data(), factor);
+            expected[i] = dec.process(high.data(), factor);
+            const float actualSample = alignSample.process(input[i], factor);
+            QVERIFY2(std::abs(actualSample - expected[i]) < 1.0e-6f, qPrintable(QString { "DryAlign sample mismatch at factor %1 frame %2" }.arg(factor).arg(i)));
+        }
+
+        alignBlock.processBlock(input.data(), actualBlock.data(), Frames, factor);
+        for (size_t i = 0; i < Frames; i++) {
+            QVERIFY2(std::abs(actualBlock[i] - expected[i]) < 1.0e-6f, qPrintable(QString { "DryAlign block mismatch at factor %1 frame %2" }.arg(factor).arg(i)));
+        }
+    }
+}
+
 } // namespace noteahead
 
 QTEST_GUILESS_MAIN(noteahead::UpsamplerTest)

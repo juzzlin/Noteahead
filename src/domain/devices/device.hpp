@@ -478,6 +478,9 @@ public:
     //! same reason as processMidiCc(): no device can leave its insert rack out, and a render that
     //! started from the state earlier playback left in one would not be the same every time.
     void resetAudio();
+    //! Runs a silent offline block at the render stream format so sample-rate-dependent engines and
+    //! effects initialize before resetAudio() snaps ramps and clears audio history for tick 0.
+    virtual void primeAudio(AudioContext & context);
 
     //! Remembers the current settings so restoreState() can put them back. Taken when a device
     //! dialog opens; its Cancel button is what calls restoreState(). Authored values only, so that

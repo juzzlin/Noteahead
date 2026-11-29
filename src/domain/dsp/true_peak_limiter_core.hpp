@@ -60,7 +60,7 @@ public:
     bool isSettled() const;
 
     void processSample(double & left, double & right);
-    void processBlock(std::span<double> interleavedStereo, uint32_t frameCount);
+    void processBlock(std::span<double> interleavedStereo, uint32_t frameCount, bool trackOutputMeters = true);
     void reset();
 
     float reductionDb() const;
@@ -72,7 +72,7 @@ private:
     void updateLevels();
     void updateConfiguration(bool forceBufferReset);
     void updateCoefficients();
-    void processSingleFrame(double & left, double & right);
+    void processSingleFrame(double & left, double & right, bool trackOutputMeters = true);
     double detectChannelTruePeak(double sample, std::array<double, FirTapsPerPhase * 2> & history, size_t & position) const;
     void trackOutputTruePeak(double sample, double & peak, double & peakHold, int & holdCounter, std::array<double, 4> & buf) const;
     void publishMeters();

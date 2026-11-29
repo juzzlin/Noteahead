@@ -82,6 +82,7 @@ public:
 
     void reset() override;
     void resetDeviceAudio() override;
+    void primeAudio(AudioContext & context) override;
 
     void serializeToXml(ProjectWriter & writer) const override;
     void deserializeFromXml(ProjectReader & reader) override;

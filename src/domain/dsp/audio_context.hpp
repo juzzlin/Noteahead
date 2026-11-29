@@ -71,6 +71,10 @@ struct AudioContext
     //! sub-span starting there, while the send buses stay whole. A device adding to a bus has to
     //! offset by this or a note landing mid-block would send the start of the block instead.
     size_t sendBusOffset { 0 };
+
+    //! True during silent warm-up blocks run by AudioEngine::prime() before reset(), so observers
+    //! and test probes can ignore warm-up blocks without relying on reset() to discard history.
+    bool priming { false };
 };
 
 } // namespace noteahead

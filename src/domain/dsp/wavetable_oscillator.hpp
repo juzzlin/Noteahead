@@ -40,6 +40,8 @@ public:
     void snapPosition();
 
     double nextSample();
+    //! Advances smoothed morph position and phase identically to nextSample() without evaluating the table.
+    void advanceSilent();
     void sync(double phase);
 
     double frequency() const;
@@ -49,6 +51,9 @@ public:
 
 private:
     Wavetable::WavetableCS m_wavetable;
+    Wavetable::MipSelection m_cachedMip {};
+    bool m_mipDirty { true };
+    bool m_sampleRateInitialized { false };
     double m_frequency = 440.0;
     double m_position = 0.0;
     double m_targetPosition = 0.0;

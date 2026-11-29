@@ -39,6 +39,13 @@ public:
         float maxFrequency;
     };
 
+    struct MipSelection
+    {
+        int level1 { 0 };
+        int level2 { 0 };
+        float levelT { 0.0f };
+    };
+
     //! One harmonic of one wave. Phase is in radians, with zero meaning a sine: a table that wants
     //! only amplitudes leaves it alone. Asymmetric shapes such as a pulse need it.
     struct Harmonic
@@ -72,6 +79,11 @@ public:
     // position: 0.0 to 1.0 (morph between the 64 waves)
     // frequency: used to select the correct MIP level
     float getSample(double phase, double position, double frequency, double sampleRate) const;
+
+    //! Computes the MIP level pair and blend fraction for (@p frequency, @p sampleRate).
+    MipSelection selectMip(double frequency, double sampleRate) const;
+    //! Evaluates the wavetable at (@p phase, @p position) using a pre-computed @p mip selection.
+    float getSampleForMip(double phase, double position, const MipSelection & mip) const;
 
     //! Names of the selectable sets, in ordinal order.
     static std::vector<std::string> setNames();

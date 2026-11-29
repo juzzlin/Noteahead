@@ -15,6 +15,8 @@
 
 #include "saturating_svf.hpp"
 
+#include "../../common/utils.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -50,6 +52,7 @@ void SaturatingSvf::setResonance(double resonance)
 void SaturatingSvf::setSaturation(double drive)
 {
     m_saturation = std::max(0.0, drive);
+    m_invSaturation = m_saturation > MinSaturation ? 1.0 / m_saturation : 0.0;
 }
 
 void SaturatingSvf::setSaturationPerStep(double fraction)
@@ -103,11 +106,13 @@ double SaturatingSvf::process(double input)
     // ceiling goes. Everything the loop does under drive -- the peak folding down, the harmonics
     // coming back round through the poles -- follows from these two lines.
     if (m_saturation > MinSaturation) {
-        const double scale = 1.0 / m_saturation;
+        double t1 = s1 * m_saturation;
+        double t2 = s2 * m_saturation;
+        Utils::Dsp::fastTanhPair(t1, t2);
         // Only a share of the way towards the squashed value on each step, so that running four
         // times as often does not squash four times as hard. See setSaturationPerStep().
-        s1 += (std::tanh(s1 * m_saturation) * scale - s1) * m_saturationPerStep;
-        s2 += (std::tanh(s2 * m_saturation) * scale - s2) * m_saturationPerStep;
+        s1 += (t1 * m_invSaturation - s1) * m_saturationPerStep;
+        s2 += (t2 * m_invSaturation - s2) * m_saturationPerStep;
     }
 
     m_ic1eq = s1;

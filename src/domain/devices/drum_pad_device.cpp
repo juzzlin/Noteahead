@@ -306,8 +306,26 @@ void DrumPadDevice::processAudio(AudioContext & context)
     if (m_sendOversampledBuffers.size() != sendBusCount) {
         m_sendOversampledBuffers.resize(sendBusCount);
         m_sendDecimators.resize(sendBusCount);
+        m_sendBusRouted.assign(sendBusCount, 0);
     }
     for (size_t bus = 0; bus < sendBusCount; bus++) {
+        bool routed = false;
+        for (int v = 0; v < NumVoices; v++) {
+            const auto & voice = m_voices.at(v);
+            if (bus < voice.sends.size() && voice.sends.at(bus) > 0.0f) {
+                routed = true;
+                break;
+            }
+        }
+        if (!routed) {
+            if (m_sendBusRouted[bus]) {
+                m_sendDecimators[bus].first.reset();
+                m_sendDecimators[bus].second.reset();
+                m_sendBusRouted[bus] = 0;
+            }
+            continue;
+        }
+        m_sendBusRouted[bus] = 1;
         auto & sendBuffer = m_sendOversampledBuffers.at(bus);
         if (sendBuffer.size() < oversampledSize) {
             sendBuffer.resize(oversampledSize);
@@ -400,21 +418,31 @@ void DrumPadDevice::processAudio(AudioContext & context)
     const float panL = static_cast<float>(std::cos(panAngle));
     const float panR = static_cast<float>(std::sin(panAngle));
 
-    std::array<float, 4> highL {};
-    std::array<float, 4> highR {};
-    for (uint32_t i = 0; i < context.frameCount; i++) {
-        // Soft-clip at high rate and then downsample
-        for (uint8_t os = 0; os < oversampleFactor; os++) {
-            const size_t inIdx = (static_cast<size_t>(i) * oversampleFactor + os) * 2;
-            highL[os] = std::tanh(oversampledBuffer[inIdx] * globalGain);
-            highR[os] = std::tanh(oversampledBuffer[inIdx + 1] * globalGain);
+    Utils::Dsp::fastTanhBlock(oversampledBuffer.data(), oversampledSize, globalGain);
+
+    constexpr uint32_t ChunkFrames { 64 };
+    std::array<float, ChunkFrames * 4> highBufL {};
+    std::array<float, ChunkFrames * 4> highBufR {};
+    std::array<float, ChunkFrames> outBufL {};
+    std::array<float, ChunkFrames> outBufR {};
+
+    uint32_t frameOffset = 0;
+    while (frameOffset < context.frameCount) {
+        const uint32_t chunk = std::min(ChunkFrames, context.frameCount - frameOffset);
+        const uint32_t osCount = chunk * oversampleFactor;
+        const float * __restrict src = oversampledBuffer.data() + static_cast<size_t>(frameOffset) * oversampleFactor * 2;
+        for (uint32_t j = 0; j < osCount; j++) {
+            highBufL[j] = src[j * 2];
+            highBufR[j] = src[j * 2 + 1];
         }
-
-        const float l = m_downsamplerL.process(highL.data(), oversampleFactor);
-        const float r = m_downsamplerR.process(highR.data(), oversampleFactor);
-
-        context.buffer[i * 2] += l * panL;
-        context.buffer[i * 2 + 1] += r * panR;
+        m_downsamplerL.processBlock(highBufL.data(), outBufL.data(), chunk, oversampleFactor);
+        m_downsamplerR.processBlock(highBufR.data(), outBufR.data(), chunk, oversampleFactor);
+        double * __restrict dst = context.buffer.data() + static_cast<size_t>(frameOffset) * 2;
+        for (uint32_t j = 0; j < chunk; j++) {
+            dst[j * 2] += outBufL[j] * panL;
+            dst[j * 2 + 1] += outBufR[j] * panR;
+        }
+        frameOffset += chunk;
     }
 
     addSendContributions(context, oversampleFactor, panL, panR);
@@ -429,25 +457,40 @@ void DrumPadDevice::addSendContributions(AudioContext & context, uint8_t oversam
     // Post-fader sends follow the fader the engine is about to apply, as a device's own send does.
     const double tapGain = sendTap() == SendTap::PostFader ? faderGain() : 1.0;
 
-    std::array<float, 4> highL {};
-    std::array<float, 4> highR {};
+    constexpr uint32_t ChunkFrames { 64 };
+    std::array<float, ChunkFrames * 4> highBufL {};
+    std::array<float, ChunkFrames * 4> highBufR {};
+    std::array<float, ChunkFrames> outBufL {};
+    std::array<float, ChunkFrames> outBufR {};
+
     for (size_t bus = 0; bus < m_sendOversampledBuffers.size() && bus < context.sendBuses.size(); bus++) {
+        if (bus >= m_sendBusRouted.size() || !m_sendBusRouted[bus]) {
+            continue;
+        }
         const auto & sendBuffer = m_sendOversampledBuffers.at(bus);
         auto & [decimatorL, decimatorR] = m_sendDecimators.at(bus);
         const auto target = context.sendBuses[bus];
-        for (uint32_t i = 0; i < context.frameCount; i++) {
-            for (uint8_t os = 0; os < oversampleFactor; os++) {
-                highL[os] = sendBuffer[(i * oversampleFactor + os) * 2];
-                highR[os] = sendBuffer[(i * oversampleFactor + os) * 2 + 1];
+        if (context.sendBusOffset >= target.size()) {
+            continue;
+        }
+        const size_t maxFrames = std::min<size_t>(context.frameCount, (target.size() - context.sendBusOffset) / 2);
+        size_t frameOffset = 0;
+        while (frameOffset < maxFrames) {
+            const uint32_t chunk = std::min<uint32_t>(ChunkFrames, static_cast<uint32_t>(maxFrames - frameOffset));
+            const uint32_t osCount = chunk * oversampleFactor;
+            const float * __restrict src = sendBuffer.data() + frameOffset * oversampleFactor * 2;
+            for (uint32_t j = 0; j < osCount; j++) {
+                highBufL[j] = src[j * 2];
+                highBufR[j] = src[j * 2 + 1];
             }
-            const double l = decimatorL.process(highL.data(), oversampleFactor);
-            const double r = decimatorR.process(highR.data(), oversampleFactor);
-            const size_t index = context.sendBusOffset + i * 2;
-            if (index + 1 >= target.size()) {
-                break;
+            decimatorL.processBlock(highBufL.data(), outBufL.data(), chunk, oversampleFactor);
+            decimatorR.processBlock(highBufR.data(), outBufR.data(), chunk, oversampleFactor);
+            double * __restrict dst = target.data() + context.sendBusOffset + frameOffset * 2;
+            for (uint32_t j = 0; j < chunk; j++) {
+                dst[j * 2] += static_cast<double>(outBufL[j]) * panL * tapGain;
+                dst[j * 2 + 1] += static_cast<double>(outBufR[j]) * panR * tapGain;
             }
-            target[index] += l * panL * tapGain;
-            target[index + 1] += r * panR * tapGain;
+            frameOffset += chunk;
         }
     }
 }
@@ -498,6 +541,23 @@ void DrumPadDevice::resetDeviceAudio()
     m_lastOversampledRate = 0;
     m_lastOversampleFactor = 0;
     m_lastBpm = -1.0f;
+}
+
+void DrumPadDevice::primeAudio(AudioContext & context)
+{
+    Device::primeAudio(context);
+    const uint8_t oversampleFactor = clampOversampleFactor(context.oversampleFactor);
+    const uint32_t oversampledRate = context.sampleRate * oversampleFactor;
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    for (auto && voice : m_voices) {
+        if (voice.effectRack.hasEffects()) {
+            std::fill(context.buffer.begin(), context.buffer.end(), 0.0);
+            voice.effectRack.setBpm(static_cast<float>(context.bpm));
+            AudioContext voiceContext { context.buffer, context.frameCount, oversampledRate, context.bpm, context.deviceOutputBuffers, 1, context.offline, context.startFrame };
+            voiceContext.priming = context.priming;
+            voice.effectRack.processInPlace(voiceContext);
+        }
+    }
 }
 
 void DrumPadDevice::serializeToXml(ProjectWriter & writer) const

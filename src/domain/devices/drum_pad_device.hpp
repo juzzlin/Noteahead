@@ -68,6 +68,7 @@ public:
 
     void reset() override;
     void resetDeviceAudio() override;
+    void primeAudio(AudioContext & context) override;
 
     //! 0 for 12 dB/oct, which the voice filters have always been, and 1 for 24.
     int lpfSlope() const;
@@ -226,6 +227,8 @@ private:
     std::vector<std::vector<float>> m_sendOversampledBuffers;
     //! One decimator pair per bus, since each carries a signal of its own.
     std::vector<std::pair<Decimator, Decimator>> m_sendDecimators;
+    //! Tracks whether any pad has a non-zero send level into each global bus.
+    std::vector<uint8_t> m_sendBusRouted;
 
     //! Adds the voices routed to a bus into that bus, decimating what was accumulated at the
     //! oversampled rate. See Device::sendSourceCount().

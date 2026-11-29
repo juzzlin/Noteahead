@@ -148,6 +148,7 @@ private:
     };
 
     void syncParameters();
+    void updateClipperLevels();
     void pullPendingSnapshots();
     void updateStageConfigurations(bool force);
     void updateAutoEqCoefficients();
@@ -158,7 +159,8 @@ private:
     void processMultibandStage(double & left, double & right);
     void processStereoAirStage(double & left, double & right);
     void processClipperStage(double & left, double & right);
-    double softClip4xSample(double x, double ceilingLin, double kneeLin) const;
+    void processClipperStageBlock(std::span<double> interleavedStereo, uint32_t frameCount, bool updateMeter);
+    double softClip4xSample(double x) const;
     void updateClipperMeter(double peakPre, double peakPost);
     void publishTelemetry();
 
@@ -259,6 +261,7 @@ private:
     Decimator2x m_sheenDownR;
     double m_sheenHfEnv { 0.0 };
     double m_sheenEnvCoeff { 0.0 };
+    double m_sheenMixLin { 0.1 };
 
     // Stage 6: Fixed 4x Soft Clipper (with 1-sample 4x alignment -> 69 base frames latency)
     Upsampler m_clipUpL;
@@ -269,6 +272,10 @@ private:
     float m_clipPrevR { 0.0f };
     double m_clipReductionDb { 0.0 };
     double m_clipMeterReleaseCoeff { 0.0 };
+    double m_clipCeilingLin { 1.0 };
+    double m_clipKneeLin { 0.7 };
+    double m_clipHeadroom { 0.3 };
+    double m_clipInvHeadroom { 1.0 / 0.3 };
 
     // Stage 7: True-Peak Limiter Core
     TruePeakLimiterCore m_limiter;

@@ -70,11 +70,13 @@ public:
     //! Kept for the tests that exercise an effect on its own.
     void process(AudioContext & outputContext, const double * sendBus, size_t effectIndex);
     void processInPlace(AudioContext & context);
+    void processInPlaceRange(AudioContext & context, size_t startIndex, size_t endIndex);
     //! Whether every enabled effect in the rack is back at rest. The engine uses this to decide
     //! that a silent device really can stop being processed.
     bool isSettled() const;
     //! Total latency of the enabled effects at @p sampleRate, which run in series.
     size_t latencyFrames(double sampleRate) const;
+    size_t latencyFramesRange(double sampleRate, size_t startIndex, size_t endIndex) const;
 
     std::vector<size_t> sidechainDependencies() const;
     //! Allocation-free variant: fills out (cleared first) with the sidechain source device indices.

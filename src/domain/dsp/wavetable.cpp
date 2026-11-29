@@ -34,10 +34,10 @@ const std::string & Wavetable::name() const
     return m_name;
 }
 
-float Wavetable::getSample(double phase, double position, double frequency, double sampleRate) const
+Wavetable::MipSelection Wavetable::selectMip(double frequency, double sampleRate) const
 {
     if (m_mips.empty()) {
-        return 0.0f;
+        return {};
     }
 
     const double nyquist = sampleRate * 0.5;
@@ -48,6 +48,15 @@ float Wavetable::getSample(double phase, double position, double frequency, doub
     const int level2 = std::min(level1 + 1, static_cast<int>(m_mips.size() - 1));
     const float levelT = static_cast<float>(level - static_cast<double>(level1));
 
+    return { level1, level2, levelT };
+}
+
+float Wavetable::getSampleForMip(double phase, double position, const MipSelection & mip) const
+{
+    if (m_mips.empty()) {
+        return 0.0f;
+    }
+
     const double scaledPos = position * static_cast<double>(NumWaves - 1);
     const int waveIndex1 = static_cast<int>(std::floor(scaledPos));
     const int waveIndex2 = std::min(waveIndex1 + 1, NumWaves - 1);
@@ -57,7 +66,7 @@ float Wavetable::getSample(double phase, double position, double frequency, doub
     const int i1 = static_cast<int>(std::floor(readPos));
     const float t = static_cast<float>(readPos - static_cast<double>(i1));
 
-    const auto & mip1 = m_mips[level1];
+    const auto & mip1 = m_mips[mip.level1];
     const size_t w1Offset = static_cast<size_t>(waveIndex1) * (WaveSize + 1);
     const size_t w2Offset = static_cast<size_t>(waveIndex2) * (WaveSize + 1);
 
@@ -65,16 +74,25 @@ float Wavetable::getSample(double phase, double position, double frequency, doub
     const float m1w2 = std::lerp(mip1.data[w2Offset + i1], mip1.data[w2Offset + i1 + 1], t);
     const float m1 = std::lerp(m1w1, m1w2, waveT);
 
-    if (level1 == level2) {
+    if (mip.level1 == mip.level2) {
         return m1;
     }
 
-    const auto & mip2 = m_mips[level2];
+    const auto & mip2 = m_mips[mip.level2];
     const float m2w1 = std::lerp(mip2.data[w1Offset + i1], mip2.data[w1Offset + i1 + 1], t);
     const float m2w2 = std::lerp(mip2.data[w2Offset + i1], mip2.data[w2Offset + i1 + 1], t);
     const float m2 = std::lerp(m2w1, m2w2, waveT);
 
-    return std::lerp(m1, m2, levelT);
+    return std::lerp(m1, m2, mip.levelT);
+}
+
+float Wavetable::getSample(double phase, double position, double frequency, double sampleRate) const
+{
+    if (m_mips.empty()) {
+        return 0.0f;
+    }
+
+    return getSampleForMip(phase, position, selectMip(frequency, sampleRate));
 }
 
 namespace {

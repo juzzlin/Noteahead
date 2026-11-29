@@ -18,6 +18,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 
 namespace noteahead {
 
@@ -44,7 +45,13 @@ public:
 private:
     static constexpr size_t PartialCount { 3 };
     std::array<double, PartialCount> m_phases {};
+    std::array<double, PartialCount> m_re {};
+    std::array<double, PartialCount> m_im {};
+    std::array<double, PartialCount> m_stepRe {};
+    std::array<double, PartialCount> m_stepIm {};
     double m_rateHz { 0.1 };
+    double m_lastSampleRate { -1.0 };
+    uint32_t m_renormCounter { 0 };
 };
 
 } // namespace noteahead

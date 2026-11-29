@@ -172,9 +172,14 @@ private:
     void updateFilters(double baseSampleRate, double stageSampleRate);
     void updateCachedGains();
     void prepareForAudio(double & baseSampleRate, uint8_t & factor, double & stageSampleRate);
-    void processFrame(double & left, double & right, double baseSampleRate, uint8_t factor, double stageSampleRate, double mixValue, bool needAlignedDry);
+    StageGains computeAnalogGains(double baseSampleRate, double & trimGainL, double & trimGainR);
+    void processPreStage(double & wetL, double & wetR);
+    void processPostStage(double & left, double & right, double rawDryL, double rawDryR, double alignedDryL, double alignedDryR, double wetL, double wetR, double trimGainL, double trimGainR, double peakPre, double peakPost, double mixValue, bool updateMeter);
+    void processFrame(double & left, double & right, double baseSampleRate, uint8_t factor, double stageSampleRate, double mixValue, bool needAlignedDry, bool updateMeter);
     void processToneEq(double & left, double & right);
     void processStageFrame(double & left, double & right, const StageGains & gains, double & peakPre, double & peakPost);
+    void processStageAPair(double & left, double & right, double driveAL, double driveAR, double compAL, double compAR, double & peakPre, double & peakPost);
+    void processStageNPair(double & left, double & right, const StageGains & gains, double & peakPre, double & peakPost);
     double processStageA(double sample, double driveLin, double comp, double & peakPre, double & peakPost);
     double processStageN(double sample, double driveLin, double comp, double lfDrive, double lfComp, size_t channel, double & peakPre, double & peakPost);
     void processColorFrame(double & left, double & right, double & peakPre, double & peakPost);

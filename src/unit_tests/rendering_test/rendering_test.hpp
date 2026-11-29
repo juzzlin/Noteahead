@@ -34,6 +34,8 @@ private slots:
     void test_render_analysis_shouldWriteReportBesideTheRenderedFile();
     void test_render_analyzeWithoutNormalize_shouldWriteTheFinalFileInOnePass();
     void test_render_analysisDisabled_shouldWriteNoReport();
+    void test_render_masterCalibrationReuse_shouldMatchTwoPassBitForBit();
+    void test_render_drumPadWithVoiceEqAndCalibration_shouldMatchSecondRenderBitForBit();
 };
 
 } // namespace noteahead

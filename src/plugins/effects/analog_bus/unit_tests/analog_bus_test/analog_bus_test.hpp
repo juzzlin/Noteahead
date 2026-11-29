@@ -41,6 +41,7 @@ private slots:
     void test_autoGain_reset_measuresAtOnce();
     void test_reset_restoresExactReplay();
     void test_processBlock_matchesProcessSample();
+    void test_fastTanh_accuracyAndSymmetry();
 };
 
 } // namespace noteahead

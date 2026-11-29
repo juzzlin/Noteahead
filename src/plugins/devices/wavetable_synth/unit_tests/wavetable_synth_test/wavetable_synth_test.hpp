@@ -112,6 +112,7 @@ private slots:
     void test_lfoLed_renderedSilence_shouldGoDark();
     void test_lfoLed_idleFreeRun_shouldKeepShowingTheLfo();
     void test_polyMode_repeatedHeldNote_shouldNotStackVoices();
+    void test_oscillator_mipCacheAndSilentAdvance_shouldMatchDirectLookup();
 };
 
 } // namespace noteahead

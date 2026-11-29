@@ -47,11 +47,6 @@ struct AudioEngineWorkBuffer
     std::vector<double> deviceBuffer {};
     //! Holds the signal as it stood before the fader, for devices whose sends tap pre-fader.
     std::vector<double> preFaderBuffer {};
-    std::vector<double> outputBuffer {};
-    std::vector<std::vector<double>> sendBuffers {};
-    //! The same buffers as spans, so a device can be handed them without anything allocating on the
-    //! audio thread. Rebuilt only when sendBuffers is resized.
-    std::vector<std::span<double>> sendBufferSpans {};
     //! Scratch for the insert rack's side chain sources, so asking for them on the audio thread
     //! allocates nothing once it has grown to size.
     std::vector<size_t> sidechainSources {};
@@ -141,6 +136,7 @@ public:
     //! authored values, so that nothing a song played is left behind when it stops.
     void clearParameterAutomation();
 
+    void prime(uint32_t sampleRate, uint8_t oversampleFactor);
     void reset();
     void clear();
 
@@ -193,6 +189,11 @@ public:
     void setFastRender(bool enabled);
     bool fastRender() const;
 
+    //! Caps how many slots of the master insert rack process() runs (nullopt runs all slots).
+    //! Used by single-pass master calibration to capture audio right before the master limiter/calibrator.
+    void setMasterRackProcessLimit(std::optional<size_t> maxEffects);
+    bool hasModulationSources() const;
+
     EffectRack & sendEffectRack();
     EffectRack & insertEffectRack();
 
@@ -228,11 +229,12 @@ private:
     //! anything else went last.
     void centrePitchBend(const ParameterAutomation::Target & target, double lastSent, uint64_t frame);
 
-    void ensureWorkBuffers(size_t laneCount, size_t sendCount, uint32_t bufferSize);
+    void ensureWorkBuffers(size_t laneCount, uint32_t bufferSize);
     void ensureEffectWetBuffers(size_t effectCount, uint32_t bufferSize);
     void ensureEffectActiveFlags(size_t effectCount);
     void ensureDeviceActiveFlags(size_t deviceCount);
     void ensureDeviceOutputBuffers(uint32_t bufferSize);
+    void ensureDeviceSendBuffers(size_t deviceCount, size_t sendCount, uint32_t bufferSize);
 
     void rebuildProcessingGraph();
     //! Marks which devices still feed the master directly. A device claimed as a SubMixer member
@@ -289,7 +291,22 @@ private:
     std::vector<uint8_t> m_sendBusHasSignal;
     std::vector<std::vector<double>> m_deviceOutputBuffers;
     std::vector<std::span<const double>> m_deviceOutputBufferSpans;
+    std::vector<uint8_t> m_deviceRanFlags;
+    std::vector<std::vector<std::vector<double>>> m_deviceDirectSendBuffers;
+    std::vector<std::vector<std::span<double>>> m_deviceDirectSendSpans;
+    std::vector<uint8_t> m_deviceDirectSendActiveFlags;
+    uint32_t m_deviceSendSpanSize { 0 };
     std::vector<std::vector<size_t>> m_processingLayers;
+    std::vector<std::vector<size_t>> m_dagDependents;
+    std::vector<int> m_dagInitialInDegree;
+    std::vector<size_t> m_dagInitialReady;
+    std::vector<size_t> m_dagCycleNodes;
+    std::vector<double> m_deviceCostNs;
+    std::vector<double> m_dagCriticalCost;
+    std::unique_ptr<std::atomic<int>[]> m_dagRemainingDeps;
+    std::unique_ptr<std::atomic<size_t>[]> m_dagReadyQueue;
+    size_t m_dagCapacity { 0 };
+    std::optional<size_t> m_masterRackProcessLimit {};
     std::vector<size_t> m_scratchDeps;
     std::vector<size_t> m_graphSignature;
     std::vector<size_t> m_prevGraphSignature;

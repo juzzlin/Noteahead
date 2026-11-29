@@ -20,6 +20,7 @@
 #include "../../domain/effects/effect_rack.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
+#include "../../plugins/devices/drum_synth_909/drum_synth_909_device.hpp"
 #include "../../plugins/devices/string_ensemble/string_ensemble_device.hpp"
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
@@ -62,11 +63,9 @@ constexpr uint32_t SampleRate { 48000 };
 constexpr uint32_t FrameCount { 128 };
 constexpr int BufferCount { 60 };
 
-//! Threading changes which lane a device's output is accumulated into, and the lanes are summed in
-//! a fixed order afterwards, so the additions are grouped differently. That shifts the last bits of
-//! the result — inaudible at around -180 dBFS, but it means the two paths are equal to within
-//! floating-point summation order rather than bit-identical.
-constexpr double Tolerance { 1.0e-9 };
+//! Per-device output and send buffers let serial and threaded DAG execution reduce every device in
+//! identical deterministic slot order, guaranteeing 0 ULP bit-identical output.
+constexpr double Tolerance { 0.0 };
 
 //! Populates an engine identically every time, so two renders differ only in how they were driven.
 //! The devices seed their own generators deterministically, so this is reproducible.
@@ -142,7 +141,7 @@ void compare(const std::vector<double> & a, const std::vector<double> & b)
     for (size_t i = 0; i < a.size(); i++) {
         worst = std::max(worst, std::abs(a[i] - b[i]));
     }
-    QVERIFY2(worst < Tolerance, qPrintable(QString { "worst difference %1" }.arg(worst)));
+    QVERIFY2(worst <= Tolerance, qPrintable(QString { "worst difference %1" }.arg(worst)));
 }
 
 } // namespace
@@ -163,6 +162,53 @@ void ParallelRenderTest::test_threadedRender_repeated_shouldBeDeterministic()
 {
     // Two threaded renders of the same project must agree, or an export would differ run to run.
     compare(render(true, true), render(true, true));
+}
+
+void ParallelRenderTest::test_subMixerAndDirectPadSends_serialAndThreaded_shouldBeBitIdentical()
+{
+    auto renderOffline = [](bool threaded) {
+        AudioEngine engine;
+        engine.sendEffectRack().setEffect(0, std::make_shared<Reverb>());
+
+        const auto synth = std::make_shared<SynthDevice>("Synth");
+        synth->processMidiNoteOn(48, 100);
+        engine.setDevice(0, synth);
+
+        const auto drums909 = std::make_shared<DrumSynth909Device>("TR909");
+        drums909->setSendSourceLevel(0, 0, 0.4f);
+        drums909->setReverbSend(0, 0.25f);
+        drums909->processMidiNoteOn(drums909->voiceNote(0), 127);
+        engine.setDevice(1, drums909);
+
+        const auto strings = std::make_shared<StringEnsembleDevice>("Strings");
+        strings->setReverbSend(0, 0.35f);
+        strings->processMidiNoteOn(64, 96);
+        engine.setDevice(2, strings);
+
+        const auto subMixer = std::make_shared<SubMixerDevice>("SubMixer");
+        subMixer->setMembers({ 0 });
+        engine.setDevice(3, subMixer);
+
+        engine.setIsExclusive(threaded);
+
+        std::vector<double> collected;
+        collected.reserve(static_cast<size_t>(BufferCount) * FrameCount * 2);
+        std::vector<double> buffer(static_cast<size_t>(FrameCount) * 2, 0.0);
+        for (int i = 0; i < BufferCount; i++) {
+            std::fill(buffer.begin(), buffer.end(), 0.0);
+            AudioContext context { std::span(buffer.data(), buffer.size()), FrameCount, SampleRate };
+            context.offline = true;
+            engine.process(context);
+            collected.insert(collected.end(), buffer.begin(), buffer.end());
+        }
+        return collected;
+    };
+
+    const auto serial = renderOffline(false);
+    const auto threadedA = renderOffline(true);
+    const auto threadedB = renderOffline(true);
+    compare(serial, threadedA);
+    compare(threadedA, threadedB);
 }
 
 void ParallelRenderTest::test_songLoad_realTimeBuffers_shouldReportTiming()

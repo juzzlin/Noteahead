@@ -183,12 +183,20 @@ void EffectRack::process(AudioContext & outputContext, const double * sendBus, s
 
 void EffectRack::processInPlace(AudioContext & context)
 {
+    std::lock_guard<std::recursive_mutex> lock { m_mutex };
+    processInPlaceRange(context, 0, m_effects.size());
+}
+
+void EffectRack::processInPlaceRange(AudioContext & context, size_t startIndex, size_t endIndex)
+{
     if (!m_enabled.load()) {
         return;
     }
 
     std::lock_guard<std::recursive_mutex> lock { m_mutex };
-    for (auto & effect : m_effects) {
+    const size_t clampedEnd = endIndex < m_effects.size() ? endIndex : m_effects.size();
+    for (size_t i = startIndex; i < clampedEnd; i++) {
+        auto & effect = m_effects[i];
         if (!effect || !effect->enabled())
             continue;
 
@@ -210,8 +218,16 @@ bool EffectRack::isSettled() const
 size_t EffectRack::latencyFrames(double sampleRate) const
 {
     std::lock_guard<std::recursive_mutex> lock { m_mutex };
+    return latencyFramesRange(sampleRate, 0, m_effects.size());
+}
+
+size_t EffectRack::latencyFramesRange(double sampleRate, size_t startIndex, size_t endIndex) const
+{
+    std::lock_guard<std::recursive_mutex> lock { m_mutex };
     size_t total = 0;
-    for (auto && effect : m_effects) {
+    const size_t clampedEnd = endIndex < m_effects.size() ? endIndex : m_effects.size();
+    for (size_t i = startIndex; i < clampedEnd; i++) {
+        const auto & effect = m_effects[i];
         if (effect && effect->enabled()) {
             total += effect->latencyFrames(sampleRate);
         }

@@ -132,11 +132,16 @@ void TrackingBellBank::track(std::span<const SpectralPeakDetector::Peak> peaks)
         }
     }
     // A bell whose peak has gone lets go
+    size_t activeCount = 0;
     for (auto && slot : m_slots) {
         if (slot.active && !slot.matched) {
             slot.targetGainDb = 0.0;
         }
+        if (slot.active) {
+            activeCount++;
+        }
     }
+    m_activeCount = activeCount;
 }
 
 void TrackingBellBank::advance()
@@ -145,6 +150,7 @@ void TrackingBellBank::advance()
         return;
     }
     m_framesSinceUpdate = 0;
+    size_t activeCount = 0;
     for (size_t i = 0; i < MaxBells; i++) {
         auto && slot = m_slots[i];
         if (!slot.active) {
@@ -158,8 +164,10 @@ void TrackingBellBank::advance()
             slot.gainDb = 0.0;
             continue;
         }
+        activeCount++;
         updateFilters(i);
     }
+    m_activeCount = activeCount;
 }
 
 void TrackingBellBank::updateFilters(size_t index)
@@ -173,13 +181,35 @@ void TrackingBellBank::updateFilters(size_t index)
 
 double TrackingBellBank::process(size_t path, double input)
 {
+    if (m_activeCount == 0) {
+        return input;
+    }
     double output = input;
-    for (auto && slot : m_slots) {
+    for (size_t i = 0; i < m_bellCount; i++) {
+        auto && slot = m_slots[i];
         if (slot.active) {
             output = slot.filters[path].process(output);
         }
     }
     return output;
+}
+
+void TrackingBellBank::processStereo(double & left, double & right)
+{
+    if (m_activeCount == 0) {
+        return;
+    }
+    double outL = left;
+    double outR = right;
+    for (size_t i = 0; i < m_bellCount; i++) {
+        auto && slot = m_slots[i];
+        if (slot.active) {
+            outL = slot.filters[0].process(outL);
+            outR = slot.filters[1].process(outR);
+        }
+    }
+    left = outL;
+    right = outR;
 }
 
 size_t TrackingBellBank::activeBells(std::span<Bell, MaxBells> bells) const
@@ -195,9 +225,7 @@ size_t TrackingBellBank::activeBells(std::span<Bell, MaxBells> bells) const
 
 bool TrackingBellBank::isSettled() const
 {
-    return std::none_of(m_slots.begin(), m_slots.end(), [](const Slot & slot) {
-        return slot.active;
-    });
+    return m_activeCount == 0;
 }
 
 double TrackingBellBank::q() const
@@ -217,6 +245,7 @@ void TrackingBellBank::reset()
         }
     }
     m_framesSinceUpdate = 0;
+    m_activeCount = 0;
 }
 
 } // namespace noteahead

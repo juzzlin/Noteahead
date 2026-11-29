@@ -16,8 +16,8 @@
 #ifndef LOUDNESS_ANALYZER_HPP
 #define LOUDNESS_ANALYZER_HPP
 
-#include "dbtp_meter.hpp"
-
+#include <array>
+#include <cstddef>
 #include <vector>
 
 namespace noteahead {
@@ -60,8 +60,9 @@ private:
     double m_z1s1L = 0.0, m_z2s1L = 0.0, m_z1s2L = 0.0, m_z2s2L = 0.0;
     double m_z1s1R = 0.0, m_z2s1R = 0.0, m_z1s2R = 0.0, m_z2s2R = 0.0;
 
-    DbTpMeter m_dbtpMeter {};
-    float m_maxDbTp = -70.0f;
+    std::array<double, 4> m_tpBufL {};
+    std::array<double, 4> m_tpBufR {};
+    double m_maxTruePeakLin = 0.0;
 };
 
 } // namespace noteahead

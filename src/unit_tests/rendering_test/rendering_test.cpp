@@ -10,12 +10,15 @@
 #include "../../domain/tracker/event.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/note_data.hpp"
+#include "../../domain/tracker/parameter_data.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/audio/backend/audio_file_reader.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../plugins/devices/bass_synth/bass_synth_device.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_constants.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
+#include "../../plugins/devices/drum_synth_808/drum_synth_808_device.hpp"
+#include "../../plugins/devices/drum_synth_v2/drum_synth_v2_constants.hpp"
 #include "../../plugins/devices/kick_808/kick_808_device.hpp"
 #include "../../plugins/devices/piano_synth/piano_synth_device.hpp"
 #include "../../plugins/devices/piano_synth_v2/piano_synth_v2_device.hpp"
@@ -29,6 +32,9 @@
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/devices/wavetable_synth/wavetable_synth_device.hpp"
+#include "../../plugins/effects/analog_bus/analog_bus.hpp"
+#include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
+#include "../../plugins/effects/magic_master/magic_master.hpp"
 
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/property_service.hpp"
@@ -1181,6 +1187,163 @@ void RenderingTest::test_render_analysisDisabled_shouldWriteNoReport()
     renderWithAnalysis(path, false);
 
     QVERIFY(!QFileInfo::exists(path + ".loudness.txt"));
+}
+
+void RenderingTest::test_render_masterCalibrationReuse_shouldMatchTwoPassBitForBit()
+{
+    auto renderWithMaster = [](quint64 maxTick, bool forceTwoPass) {
+        const auto audioEngine = std::make_shared<AudioEngine>();
+        const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+        const auto mixerService = std::make_shared<MixerService>();
+
+        const auto synth = std::make_shared<SynthDevice>("Noteahead Synth");
+        synth->setLpfCutoff(0.9f);
+        synth->setGain(0.6f);
+        synth->setVolume(1.0f);
+        deviceService->setDevice(0, synth);
+
+        const auto analogBus = std::make_shared<AnalogBus>();
+        if (const auto mixParam = analogBus->parameter(Constants::NahdXml::xmlKeyMix().toStdString()); mixParam) {
+            mixParam->get().update(0.75f);
+            analogBus->sync();
+        }
+        const auto magicMaster = std::make_shared<MagicMaster>();
+
+        auto & masterRack = deviceService->insertEffectRack();
+        masterRack.setEffect(0, analogBus);
+        masterRack.setEffect(1, magicMaster);
+        masterRack.setEnabled(true);
+
+        RenderWorker worker { audioEngine, deviceService, mixerService };
+        MockRenderIo::Registry registry;
+        std::mutex registryMutex;
+        worker.setAudioFileReaderFactory([&]() {
+            return std::make_unique<MockRenderIo>(&registry, &registryMutex);
+        });
+
+        RenderWorker::EventList events;
+        const auto instrument = std::make_shared<Instrument>("Noteahead Internal Device 1");
+        NoteData noteData { 0, 0 };
+        noteData.setAsNoteOn(48, 110);
+        const auto noteEvent = std::make_shared<Event>(0, noteData);
+        noteEvent->setInstrument(instrument);
+        events.push_back(noteEvent);
+
+        if (forceTwoPass) {
+            // Non-existent parameter key on MagicMaster leaves DSP state untouched while marking
+            // post-consumer automation so RenderWorker takes the full two-pass path.
+            const ParameterData noOpParam { 0, 0, magicMaster, std::string {}, ParameterAutomation::Mode::Absolute, 0.0 };
+            events.push_back(std::make_shared<Event>(0, noOpParam));
+        }
+
+        RenderWorker::Timing timing;
+        timing.beatsPerMinute = 120;
+        timing.linesPerBeat = 4;
+        timing.ticksPerLine = 6;
+
+        RenderOptions options;
+        options.bitDepth = BitDepth::Float_32;
+        options.calibrateMaster = true;
+        options.oversampleFactor = 4;
+        options.trim = true;
+        options.trimSeconds = 2;
+        options.fadeOut = true;
+        options.fadeOutTenths = 2;
+        options.silence = true;
+        options.silenceTenths = 1;
+
+        worker.render("master_reuse.wav", events, timing, maxTick, 48000, options);
+        return registry["master_reuse.wav"].data;
+    };
+
+    for (const quint64 maxTick : { quint64 { 30 }, quint64 { 120 } }) {
+        const auto reused = renderWithMaster(maxTick, false);
+        const auto twoPass = renderWithMaster(maxTick, true);
+
+        QCOMPARE(reused.size(), twoPass.size());
+        QVERIFY(!reused.empty());
+
+        float peak = 0.0f;
+        float maxDiff = 0.0f;
+        for (size_t i = 0; i < reused.size(); i++) {
+            peak = std::max(peak, std::abs(twoPass[i]));
+            maxDiff = std::max(maxDiff, std::abs(reused[i] - twoPass[i]));
+        }
+        QVERIFY(peak > 0.01f);
+        QCOMPARE(maxDiff, 0.0f);
+    }
+}
+
+void RenderingTest::test_render_drumPadWithVoiceEqAndCalibration_shouldMatchSecondRenderBitForBit()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto mixerService = std::make_shared<MixerService>();
+
+    const auto drum808 = std::make_shared<DrumSynth808Device>("Noteahead DrumSynth808");
+    const auto voiceEq = std::make_shared<Eq8BandParametric>();
+    if (const auto typeParam = voiceEq->parameter(Constants::NahdXml::xmlKeyBandType(0).toStdString()); typeParam) {
+        typeParam->get().update(static_cast<float>(SvfFilter::Type::Bell));
+    }
+    if (const auto gainParam = voiceEq->parameter(Constants::NahdXml::xmlKeyBandGain(0).toStdString()); gainParam) {
+        gainParam->get().update(0.85f);
+    }
+    if (const auto autoGainParam = voiceEq->parameter(Constants::NahdXml::xmlKeyAutoGain().toStdString()); autoGainParam) {
+        autoGainParam->get().update(1.0f);
+    }
+    voiceEq->sync();
+
+    auto & voiceRack = drum808->voiceEffectRack(static_cast<int>(DrumSynthV2::VoiceIndex::Rim));
+    voiceRack.setEffect(0, voiceEq);
+    voiceRack.setEnabled(true);
+    deviceService->setDevice(0, drum808);
+
+    const auto magicMaster = std::make_shared<MagicMaster>();
+    auto & masterRack = deviceService->insertEffectRack();
+    masterRack.setEffect(0, magicMaster);
+    masterRack.setEnabled(true);
+
+    RenderWorker worker { audioEngine, deviceService, mixerService };
+    MockRenderIo::Registry registry;
+    std::mutex registryMutex;
+    worker.setAudioFileReaderFactory([&]() {
+        return std::make_unique<MockRenderIo>(&registry, &registryMutex);
+    });
+
+    RenderWorker::EventList events;
+    const auto instrument = std::make_shared<Instrument>("Noteahead Internal Device 1");
+    NoteData rimNote { 0, 0 };
+    rimNote.setAsNoteOn(static_cast<uint8_t>(DrumSynthV2::MidiNote::Rim), 115);
+    const auto noteEvent = std::make_shared<Event>(24, rimNote);
+    noteEvent->setInstrument(instrument);
+    events.push_back(noteEvent);
+
+    RenderWorker::Timing timing;
+    timing.beatsPerMinute = 150;
+    timing.linesPerBeat = 8;
+    timing.ticksPerLine = 24;
+
+    RenderOptions options;
+    options.bitDepth = BitDepth::Float_32;
+    options.calibrateMaster = true;
+    options.oversampleFactor = 4;
+
+    worker.render("run1.wav", events, timing, 200, 48000, options);
+    worker.render("run2.wav", events, timing, 200, 48000, options);
+
+    const auto & firstRender = registry["run1.wav"].data;
+    const auto & secondRender = registry["run2.wav"].data;
+    QCOMPARE(firstRender.size(), secondRender.size());
+    QVERIFY(!firstRender.empty());
+
+    float peak = 0.0f;
+    float maxDiff = 0.0f;
+    for (size_t i = 0; i < firstRender.size(); i++) {
+        peak = std::max(peak, std::abs(firstRender[i]));
+        maxDiff = std::max(maxDiff, std::abs(firstRender[i] - secondRender[i]));
+    }
+    QVERIFY(peak > 0.001f);
+    QCOMPARE(maxDiff, 0.0f);
 }
 
 } // namespace noteahead

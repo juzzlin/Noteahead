@@ -44,15 +44,41 @@ void AnalogDrift::initialize(size_t index)
     m_rateHz = MinRateHz + RateSpreadHz * std::fmod(position * GoldenRatioFraction, 1.0);
     for (size_t i = 0; i < PartialCount; i++) {
         m_phases[i] = std::fmod(position * SilverRatioFraction * static_cast<double>(i + 1), 1.0);
+        const double angle = m_phases[i] * 2.0 * std::numbers::pi;
+        m_re[i] = std::cos(angle);
+        m_im[i] = std::sin(angle);
     }
+    m_lastSampleRate = -1.0;
+    m_renormCounter = 0;
 }
 
 double AnalogDrift::next(double sampleRate)
 {
+    if (sampleRate != m_lastSampleRate && sampleRate > 0.0) {
+        const double twoPiOverSr = 2.0 * std::numbers::pi * m_rateHz / sampleRate;
+        for (size_t i = 0; i < PartialCount; i++) {
+            const double inc = twoPiOverSr * PartialRatios[i];
+            m_stepRe[i] = std::cos(inc);
+            m_stepIm[i] = std::sin(inc);
+        }
+        m_lastSampleRate = sampleRate;
+    }
+
     double value = 0.0;
     for (size_t i = 0; i < PartialCount; i++) {
-        m_phases[i] = std::fmod(m_phases[i] + m_rateHz * PartialRatios[i] / sampleRate, 1.0);
-        value += PartialWeights[i] * std::sin(m_phases[i] * 2.0 * std::numbers::pi);
+        const double nextRe = m_re[i] * m_stepRe[i] - m_im[i] * m_stepIm[i];
+        const double nextIm = m_re[i] * m_stepIm[i] + m_im[i] * m_stepRe[i];
+        m_re[i] = nextRe;
+        m_im[i] = nextIm;
+        value += PartialWeights[i] * nextIm;
+    }
+
+    if ((++m_renormCounter & 4095u) == 0u) {
+        for (size_t i = 0; i < PartialCount; i++) {
+            const double renorm = 0.5 * (3.0 - (m_re[i] * m_re[i] + m_im[i] * m_im[i]));
+            m_re[i] *= renorm;
+            m_im[i] *= renorm;
+        }
     }
     return value;
 }

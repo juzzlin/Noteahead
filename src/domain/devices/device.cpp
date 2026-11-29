@@ -943,6 +943,14 @@ void Device::resetDeviceAudio()
 {
 }
 
+void Device::primeAudio(AudioContext & context)
+{
+    std::fill(context.buffer.begin(), context.buffer.end(), 0.0);
+    renderBlock(context);
+    std::fill(context.buffer.begin(), context.buffer.end(), 0.0);
+    processInsertEffects(context);
+}
+
 void Device::saveState()
 {
     std::lock_guard<std::recursive_mutex> lock { m_mutex };

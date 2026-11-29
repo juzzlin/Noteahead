@@ -16,6 +16,7 @@
 #include "lufs_meter.hpp"
 
 #include "../../common/constants.hpp"
+#include "../dsp/audio_context.hpp"
 
 namespace noteahead {
 
@@ -48,6 +49,16 @@ void LufsMeter::processSample(double & left, double & right)
 {
     // A meter, not a processor: the samples go on untouched.
     m_meter.processSample(left, right);
+}
+
+void LufsMeter::processBlock(AudioContext & context)
+{
+    if (context.offline) {
+        return;
+    }
+    for (uint32_t i = 0; i < context.frameCount; i++) {
+        m_meter.processSample(context.buffer[i * 2], context.buffer[i * 2 + 1]);
+    }
 }
 
 void LufsMeter::reset()
