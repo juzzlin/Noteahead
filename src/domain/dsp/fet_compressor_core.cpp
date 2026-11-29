@@ -122,6 +122,21 @@ void FetCompressorCore::setAttackScale(double scale)
     m_attackScale = std::clamp(scale, 0.25, 2.0);
 }
 
+void FetCompressorCore::setStereoLink(bool linked)
+{
+    if (linked && !m_stereoLink) {
+        const auto & deeper { m_channels[0].reductionDb <= m_channels[1].reductionDb ? m_channels[0] : m_channels[1] };
+        m_channels[0] = deeper;
+        m_channels[1] = deeper;
+    }
+    m_stereoLink = linked;
+}
+
+bool FetCompressorCore::stereoLink() const
+{
+    return m_stereoLink;
+}
+
 void FetCompressorCore::updateCoefficients()
 {
     const double rate = m_sampleRate > 0.0 ? m_sampleRate : Constants::defaultSampleRate();
@@ -172,68 +187,102 @@ double FetCompressorCore::targetReductionDb(double levelDb) const
     return solveFeedbackStep(levelDb, 0.0, 1.0, curve.ratio, curve.thresholdDb, curve.kneeDb);
 }
 
-double FetCompressorCore::processGainDb(double left, double right)
+double FetCompressorCore::processChannel(ChannelState & state, double rectified) const
+{
+    const double levelDb = rectified > 0.0 ? 20.0 * std::log10(rectified) : SilenceDb;
+
+    const auto curve = curveFor(m_ratio);
+    const double openTarget = feedbackCurveDb(levelDb - state.fast - curve.thresholdDb, curve.ratio, curve.kneeDb);
+    const double alpha = openTarget > state.fast ? m_attackCoeff : m_fastReleaseCoeff;
+    state.fast = solveFeedbackStep(levelDb, state.fast, alpha, curve.ratio, curve.thresholdDb, curve.kneeDb);
+
+    // All-Buttons-In introduces a short pre-clamp lag so the leading edge of a transient snaps
+    // through before the 20:1 limiter clamps down, while releasing instantaneously alongside state.fast.
+    if (m_ratio == Ratio::All) {
+        if (state.fast > state.allLag) {
+            state.allLag += (state.fast - state.allLag) * m_allLagCoeff;
+        } else {
+            state.allLag = state.fast;
+        }
+    } else {
+        state.allLag = state.fast;
+    }
+
+    const double activeFast = m_ratio == Ratio::All ? state.allLag : state.fast;
+    state.slow += (activeFast - state.slow) * (activeFast > state.slow ? m_slowChargeCoeff : m_slowReleaseCoeff);
+
+    const double slowShare = m_ratio == Ratio::All ? 0.20 : 0.30;
+    const double reduction = std::max(activeFast, (1.0 - slowShare) * activeFast + slowShare * state.slow);
+
+    if (state.fast < 1.0e-12) {
+        state.fast = 0.0;
+    }
+    if (state.slow < 1.0e-12) {
+        state.slow = 0.0;
+    }
+    if (state.allLag < 1.0e-12) {
+        state.allLag = 0.0;
+    }
+
+    state.reductionDb = reduction < 1.0e-9 ? 0.0 : -reduction;
+    return state.reductionDb;
+}
+
+void FetCompressorCore::processGainDb(double left, double right, double & gainDbL, double & gainDbR)
 {
     updateCoefficients();
 
     const double scL = m_hpfL.process(left);
     const double scR = m_hpfR.process(right);
-    const double rectified = std::max(std::abs(scL), std::abs(scR));
-    const double levelDb = rectified > 0.0 ? 20.0 * std::log10(rectified) : SilenceDb;
-
-    const auto curve = curveFor(m_ratio);
-    const double openTarget = feedbackCurveDb(levelDb - m_fast - curve.thresholdDb, curve.ratio, curve.kneeDb);
-    const double alpha = openTarget > m_fast ? m_attackCoeff : m_fastReleaseCoeff;
-    m_fast = solveFeedbackStep(levelDb, m_fast, alpha, curve.ratio, curve.thresholdDb, curve.kneeDb);
-
-    // All-Buttons-In introduces a short pre-clamp lag so the leading edge of a transient snaps
-    // through before the 20:1 limiter clamps down, while releasing instantaneously alongside m_fast.
-    if (m_ratio == Ratio::All) {
-        if (m_fast > m_allLag) {
-            m_allLag += (m_fast - m_allLag) * m_allLagCoeff;
-        } else {
-            m_allLag = m_fast;
-        }
+    if (m_stereoLink) {
+        const double rectified = std::max(std::abs(scL), std::abs(scR));
+        gainDbL = processChannel(m_channels[0], rectified);
+        m_channels[1] = m_channels[0];
+        gainDbR = gainDbL;
     } else {
-        m_allLag = m_fast;
+        gainDbL = processChannel(m_channels[0], std::abs(scL));
+        gainDbR = processChannel(m_channels[1], std::abs(scR));
     }
+}
 
-    const double activeFast = m_ratio == Ratio::All ? m_allLag : m_fast;
-    m_slow += (activeFast - m_slow) * (activeFast > m_slow ? m_slowChargeCoeff : m_slowReleaseCoeff);
-
-    const double slowShare = m_ratio == Ratio::All ? 0.20 : 0.30;
-    const double reduction = std::max(activeFast, (1.0 - slowShare) * activeFast + slowShare * m_slow);
-
-    if (m_fast < 1.0e-12) {
-        m_fast = 0.0;
-    }
-    if (m_slow < 1.0e-12) {
-        m_slow = 0.0;
-    }
-    if (m_allLag < 1.0e-12) {
-        m_allLag = 0.0;
-    }
-
-    m_reductionDb = reduction < 1.0e-9 ? 0.0 : -reduction;
-    return m_reductionDb;
+double FetCompressorCore::processGainDb(double left, double right)
+{
+    double gainDbL { 0.0 };
+    double gainDbR { 0.0 };
+    processGainDb(left, right, gainDbL, gainDbR);
+    return std::min(gainDbL, gainDbR);
 }
 
 double FetCompressorCore::reductionDb() const
 {
-    return m_reductionDb;
+    return std::min(m_channels[0].reductionDb, m_channels[1].reductionDb);
+}
+
+double FetCompressorCore::reductionDbL() const
+{
+    return m_channels[0].reductionDb;
+}
+
+double FetCompressorCore::reductionDbR() const
+{
+    return m_channels[1].reductionDb;
 }
 
 bool FetCompressorCore::isSettled() const
 {
-    return std::abs(m_reductionDb) < SettledDb && m_fast < SettledDb && m_slow < SettledDb && m_allLag < SettledDb;
+    for (const auto & ch : m_channels) {
+        if (std::abs(ch.reductionDb) >= SettledDb || ch.fast >= SettledDb || ch.slow >= SettledDb || ch.allLag >= SettledDb) {
+            return false;
+        }
+    }
+    return true;
 }
 
 void FetCompressorCore::reset()
 {
-    m_fast = 0.0;
-    m_slow = 0.0;
-    m_allLag = 0.0;
-    m_reductionDb = 0.0;
+    for (auto & ch : m_channels) {
+        ch = ChannelState {};
+    }
     m_hpfL.reset();
     m_hpfR.reset();
 }

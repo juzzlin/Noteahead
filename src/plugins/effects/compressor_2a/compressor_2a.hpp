@@ -53,10 +53,14 @@ public:
     const EffectPresetList & factoryPresets() const override;
 
     float reductionDb() const;
+    float reductionDbL() const;
+    float reductionDbR() const;
 
     // Parameter conversions, shared with the presets, the dialog and the tests
     static double gainDb(float position);
     static float gainPosition(double db);
+    static double lowCutHz(float position);
+    static float lowCutPosition(double hz);
 
     //! The valve output stage, at full scale 1.0.
     static double valve(double value);

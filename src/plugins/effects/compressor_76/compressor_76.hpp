@@ -61,6 +61,8 @@ public:
     const EffectPresetList & factoryPresets() const override;
 
     float reductionDb() const;
+    float reductionDbL() const;
+    float reductionDbR() const;
 
     // Parameter conversions, shared with the presets, summary, dialog, and tests
     static double inputGainDb(float position);

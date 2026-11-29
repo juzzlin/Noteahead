@@ -38,6 +38,8 @@ private slots:
     void test_gain_shouldMoveTheOutput();
     void test_valve_shouldAddASecondHarmonic();
     void test_mix_zero_shouldLeaveTheSignalAlone();
+    void test_lowCut_shouldKeepSubBassOutOfDetector();
+    void test_stereoLink_unlinked_shouldCompressChannelsIndependently();
 
     void test_isSettled_afterSilence_shouldSettle();
 };

@@ -5895,6 +5895,8 @@ void XmlSerializationTest::test_toXmlFromXml_compressor2AEffect_shouldLoadCorrec
         { C::xmlKeyPeakReduction(), 0.63f },
         { C::xmlKeyGain(), 0.71f },
         { C::xmlKeyMode(), 1.0f },
+        { C::xmlKeyHpfCutoff(), 0.55f },
+        { C::xmlKeyStereoLink(), 0.0f },
         { C::xmlKeyMix(), 0.42f },
         { C::xmlKeySolo(), 1.0f },
     };
@@ -5942,6 +5944,7 @@ void XmlSerializationTest::test_toXmlFromXml_compressor76Effect_shouldLoadCorrec
         { C::xmlKeyRatio(), static_cast<float>(Compressor76::Ratio::All) },
         { C::xmlKeyMode(), static_cast<float>(Compressor76::Character::BlueStripe) },
         { C::xmlKeyHpfCutoff(), 0.55f },
+        { C::xmlKeyStereoLink(), 0.0f },
         { C::xmlKeyMix(), 0.42f },
     };
     auto compressor = std::make_shared<Compressor76>();

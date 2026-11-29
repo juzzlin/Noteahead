@@ -243,6 +243,68 @@ void Compressor2ATest::test_mix_zero_shouldLeaveTheSignalAlone()
     QCOMPARE(process(*effect, input), input);
 }
 
+void Compressor2ATest::test_lowCut_shouldKeepSubBassOutOfDetector()
+{
+    auto effect = makeCompressor(0.6f);
+    const auto defaultHpf { effect->parameter(C::xmlKeyHpfCutoff().toStdString()) };
+    QVERIFY(defaultHpf.has_value());
+    QCOMPARE(defaultHpf->get().value(), 0.0f);
+
+    setParameter(*effect, C::xmlKeyHpfCutoff(), Compressor2A::lowCutPosition(250.0));
+
+    const auto subInput = sine(45.0, deviceLevel, 48000);
+    const auto subOutput = process(*effect, subInput);
+    const float subGr { effect->reductionDb() };
+
+    effect->reset();
+    const auto midInput = sine(1000.0, deviceLevel, 48000);
+    process(*effect, midInput);
+    const float midGr { effect->reductionDb() };
+
+    QVERIFY2(std::abs(subGr) < 0.5f, qPrintable(QString::number(subGr)));
+    QVERIFY2(midGr < -5.0f, qPrintable(QString::number(midGr)));
+
+    // Verify the audio path itself is not filtered below compression
+    const double subGainDb { db(rms(subOutput, 24000) / rms(subInput, 24000)) };
+    QVERIFY2(std::abs(subGainDb) < 0.5, qPrintable(QString::number(subGainDb)));
+}
+
+void Compressor2ATest::test_stereoLink_unlinked_shouldCompressChannelsIndependently()
+{
+    const size_t frames { 48000 };
+    std::vector<double> stereo(frames * 2, 0.0);
+    for (size_t i = 0; i < frames; i++) {
+        const double s { std::sin(2.0 * std::numbers::pi * 1000.0 * static_cast<double>(i) / rate) };
+        stereo[i * 2] = 0.25 * s; // Hot left (-12 dBFS)
+        stereo[i * 2 + 1] = 0.001 * s; // Quiet right (-60 dBFS, well below opto knee)
+    }
+
+    auto linked = makeCompressor(0.6f);
+    const auto defaultLink { linked->parameter(C::xmlKeyStereoLink().toStdString()) };
+    QVERIFY(defaultLink.has_value());
+    QCOMPARE(defaultLink->get().value(), 1.0f);
+
+    process(*linked, stereo);
+    QVERIFY(linked->reductionDbL() < -10.0f);
+    QVERIFY(std::abs(linked->reductionDbL() - linked->reductionDbR()) < 1.0e-6f);
+
+    auto unlinked = makeCompressor(0.6f);
+    setParameter(*unlinked, C::xmlKeyStereoLink(), 0.0f);
+    const auto unlinkedOut = process(*unlinked, stereo);
+
+    QVERIFY(unlinked->reductionDbL() < -10.0f);
+    QVERIFY(std::abs(unlinked->reductionDbR()) < 0.05f);
+
+    double rInRms { 0.0 };
+    double rOutRms { 0.0 };
+    for (size_t i = 24000; i < frames; i++) {
+        rInRms += stereo[i * 2 + 1] * stereo[i * 2 + 1];
+        rOutRms += unlinkedOut[i * 2 + 1] * unlinkedOut[i * 2 + 1];
+    }
+    const double rChangeDb { db(std::sqrt(rOutRms / 24000.0) / std::sqrt(rInRms / 24000.0)) };
+    QVERIFY2(std::abs(rChangeDb) < 0.2, qPrintable(QString::number(rChangeDb)));
+}
+
 void Compressor2ATest::test_isSettled_afterSilence_shouldSettle()
 {
     auto effect = makeCompressor(0.6f);

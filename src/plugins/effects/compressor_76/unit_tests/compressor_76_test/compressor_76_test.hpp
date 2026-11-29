@@ -35,6 +35,7 @@ private slots:
     void test_attack_allMode_shouldPreserveTransientSnap();
     void test_release_fastVsSlow_andProgramDependence();
     void test_lowCut_shouldKeepSubBassOutOfDetector();
+    void test_stereoLink_unlinked_shouldCompressChannelsIndependently();
 
     void test_output_shouldMoveOutputLevel();
     void test_character_blueStripeVsBlackface_shouldAddMoreHarmonicsAndPresence();

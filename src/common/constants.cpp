@@ -1877,6 +1877,11 @@ QString xmlKeyStereoMode()
     return "stereoMode";
 }
 
+QString xmlKeyStereoLink()
+{
+    return "stereoLink";
+}
+
 QString xmlKeyLinearPhase()
 {
     return "linearPhase";

@@ -19,6 +19,8 @@
 #include "dsp_component.hpp"
 #include "svf_filter.hpp"
 
+#include <array>
+
 namespace noteahead {
 
 //! Stereo-linked feedback FET gain-reduction core in the spirit of an 1176 limiting amplifier.
@@ -52,13 +54,18 @@ public:
     void setSideChainHpfHz(double hz);
     //! Scales the attack time constant (e.g. slightly faster for Blue Stripe).
     void setAttackScale(double scale);
+    void setStereoLink(bool linked);
+    bool stereoLink() const;
 
     //! Advances the sidechain filter, detector, and feedback ballistics by one frame and returns the
     //! gain reduction to apply, in dB. Never positive.
     double processGainDb(double left, double right);
+    void processGainDb(double left, double right, double & gainDbL, double & gainDbR);
 
     //! Current gain reduction in dB, for metering. Zero when idle.
     double reductionDb() const;
+    double reductionDbL() const;
+    double reductionDbR() const;
 
     //! Steady-state closed-loop reduction in positive dB for a pre-FET input at @p levelDb.
     double targetReductionDb(double levelDb) const;
@@ -76,22 +83,29 @@ private:
         double kneeDb;
     };
 
+    struct ChannelState
+    {
+        double fast { 0.0 };
+        double slow { 0.0 };
+        double allLag { 0.0 };
+        double reductionDb { 0.0 };
+    };
+
     static RatioCurve curveFor(Ratio ratio);
     void updateCoefficients();
+    double processChannel(ChannelState & state, double rectified) const;
 
     Ratio m_ratio { Ratio::FourToOne };
     double m_attackSeconds { 0.0002 };
     double m_releaseSeconds { 0.2 };
     double m_hpfHz { 0.0 };
     double m_attackScale { 1.0 };
+    bool m_stereoLink { true };
 
     SvfFilter m_hpfL;
     SvfFilter m_hpfR;
 
-    double m_fast { 0.0 };
-    double m_slow { 0.0 };
-    double m_allLag { 0.0 };
-    double m_reductionDb { 0.0 };
+    std::array<ChannelState, 2> m_channels {};
 
     double m_attackCoeff { 0.0 };
     double m_fastReleaseCoeff { 0.0 };

@@ -47,6 +47,7 @@ constexpr double fastReleaseSeconds { 0.040 };
 constexpr double slowChargeSeconds { 1.5 };
 constexpr double slowReleaseSeconds { 2.5 };
 constexpr double slowShare { 0.4 };
+constexpr double ButterworthQ { 0.7071067811865476 };
 
 constexpr double settledDb { 0.001 };
 constexpr double silenceDb { -200.0 };
@@ -68,17 +69,51 @@ void OptoCompressorCore::setLimit(bool limit)
     m_limit = limit;
 }
 
+void OptoCompressorCore::setSideChainHpfHz(double hz)
+{
+    m_hpfHz = hz > 0.0 ? hz : 0.0;
+}
+
+void OptoCompressorCore::setStereoLink(bool linked)
+{
+    if (linked && !m_stereoLink) {
+        const auto & deeper { m_channels[0].reductionDb <= m_channels[1].reductionDb ? m_channels[0] : m_channels[1] };
+        m_channels[0] = deeper;
+        m_channels[1] = deeper;
+    }
+    m_stereoLink = linked;
+}
+
+bool OptoCompressorCore::stereoLink() const
+{
+    return m_stereoLink;
+}
+
 void OptoCompressorCore::updateCoefficients()
 {
     const double rate = m_sampleRate > 0.0 ? m_sampleRate : Constants::defaultSampleRate();
-    if (rate == m_lastSampleRate) {
-        return;
+    const bool rateChanged { rate != m_lastSampleRate };
+    if (rateChanged) {
+        m_lampRelease = coefficient(lampReleaseSeconds, rate);
+        m_fastAttack = coefficient(fastAttackSeconds, rate);
+        m_fastRelease = coefficient(fastReleaseSeconds, rate);
+        m_slowCharge = coefficient(slowChargeSeconds, rate);
+        m_slowRelease = coefficient(slowReleaseSeconds, rate);
     }
-    m_lampRelease = coefficient(lampReleaseSeconds, rate);
-    m_fastAttack = coefficient(fastAttackSeconds, rate);
-    m_fastRelease = coefficient(fastReleaseSeconds, rate);
-    m_slowCharge = coefficient(slowChargeSeconds, rate);
-    m_slowRelease = coefficient(slowReleaseSeconds, rate);
+
+    if (rateChanged || m_hpfHz != m_lastHpfHz) {
+        if (m_hpfHz > 0.0) {
+            m_hpfL.calculateLowCut(m_hpfHz, rate, ButterworthQ);
+            m_hpfR.calculateLowCut(m_hpfHz, rate, ButterworthQ);
+        } else {
+            m_hpfL.setBypass();
+            m_hpfR.setBypass();
+            m_hpfL.reset();
+            m_hpfR.reset();
+        }
+        m_lastHpfHz = m_hpfHz;
+    }
+
     m_lastSampleRate = rate;
 }
 
@@ -102,51 +137,88 @@ double OptoCompressorCore::targetReductionDb(double levelDb) const
     return slope * over;
 }
 
-double OptoCompressorCore::processGainDb(double left, double right)
+double OptoCompressorCore::processChannel(ChannelState & state, double rectified) const
 {
-    updateCoefficients();
-
-    // Linked: one lamp for both channels, so the image does not move
-    const double rectified = std::max(std::abs(left), std::abs(right));
-    m_lamp = rectified > m_lamp ? rectified : m_lamp + (rectified - m_lamp) * m_lampRelease;
-    const double levelDb = m_lamp > 0.0 ? 20.0 * std::log10(m_lamp) : silenceDb;
+    state.lamp = rectified > state.lamp ? rectified : state.lamp + (rectified - state.lamp) * m_lampRelease;
+    const double levelDb = state.lamp > 0.0 ? 20.0 * std::log10(state.lamp) : silenceDb;
     const double target = targetReductionDb(levelDb);
 
-    m_fast += (target - m_fast) * (target > m_fast ? m_fastAttack : m_fastRelease);
-    m_slow += (target - m_slow) * (target > m_slow ? m_slowCharge : m_slowRelease);
+    state.fast += (target - state.fast) * (target > state.fast ? m_fastAttack : m_fastRelease);
+    state.slow += (target - state.slow) * (target > state.slow ? m_slowCharge : m_slowRelease);
 
     // While pulling down the first stage leads. Letting go, the second holds back its share of
     // what it has stored.
-    const double reduction = std::max(m_fast, (1.0 - slowShare) * m_fast + slowShare * m_slow);
-    m_reductionDb = reduction < 1.0e-9 ? 0.0 : -reduction;
-    if (m_fast < 1.0e-12) {
-        m_fast = 0.0;
+    const double reduction = std::max(state.fast, (1.0 - slowShare) * state.fast + slowShare * state.slow);
+    state.reductionDb = reduction < 1.0e-9 ? 0.0 : -reduction;
+    if (state.fast < 1.0e-12) {
+        state.fast = 0.0;
     }
-    if (m_slow < 1.0e-12) {
-        m_slow = 0.0;
+    if (state.slow < 1.0e-12) {
+        state.slow = 0.0;
     }
-    if (m_lamp < 1.0e-12) {
-        m_lamp = 0.0;
+    if (state.lamp < 1.0e-12) {
+        state.lamp = 0.0;
     }
-    return m_reductionDb;
+    return state.reductionDb;
+}
+
+void OptoCompressorCore::processGainDb(double left, double right, double & gainDbL, double & gainDbR)
+{
+    updateCoefficients();
+
+    const double scL { m_hpfL.process(left) };
+    const double scR { m_hpfR.process(right) };
+    if (m_stereoLink) {
+        const double rectified { std::max(std::abs(scL), std::abs(scR)) };
+        gainDbL = processChannel(m_channels[0], rectified);
+        m_channels[1] = m_channels[0];
+        gainDbR = gainDbL;
+    } else {
+        gainDbL = processChannel(m_channels[0], std::abs(scL));
+        gainDbR = processChannel(m_channels[1], std::abs(scR));
+    }
+}
+
+double OptoCompressorCore::processGainDb(double left, double right)
+{
+    double gainDbL { 0.0 };
+    double gainDbR { 0.0 };
+    processGainDb(left, right, gainDbL, gainDbR);
+    return std::min(gainDbL, gainDbR);
 }
 
 double OptoCompressorCore::reductionDb() const
 {
-    return m_reductionDb;
+    return std::min(m_channels[0].reductionDb, m_channels[1].reductionDb);
+}
+
+double OptoCompressorCore::reductionDbL() const
+{
+    return m_channels[0].reductionDb;
+}
+
+double OptoCompressorCore::reductionDbR() const
+{
+    return m_channels[1].reductionDb;
 }
 
 bool OptoCompressorCore::isSettled() const
 {
-    return std::abs(m_reductionDb) < settledDb && m_slow < settledDb && m_fast < settledDb;
+    for (const auto & ch : m_channels) {
+        if (std::abs(ch.reductionDb) >= settledDb || ch.slow >= settledDb || ch.fast >= settledDb) {
+            return false;
+        }
+    }
+    return true;
 }
 
 void OptoCompressorCore::reset()
 {
-    m_lamp = 0.0;
-    m_fast = 0.0;
-    m_slow = 0.0;
-    m_reductionDb = 0.0;
+    for (auto & ch : m_channels) {
+        ch = ChannelState {};
+    }
+    m_hpfL.reset();
+    m_hpfR.reset();
 }
 
 } // namespace noteahead

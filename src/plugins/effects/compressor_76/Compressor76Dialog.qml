@@ -40,6 +40,12 @@ EffectDialog {
     //! The reduction the meter's full width stands for, in dB.
     readonly property real meterRangeDb: 20
     property real currentReductionDb: 0.0
+    property real currentReductionDbL: 0.0
+    property real currentReductionDbR: 0.0
+    readonly property bool stereoLinkEnabled: {
+        effectRackController.revision;
+        return effectRackController.parameterValue(root.effectIndex, NahdXml.stereoLink) > 0.5;
+    }
 
     readonly property int ratioIndex: {
         effectRackController.revision;
@@ -91,6 +97,16 @@ EffectDialog {
                     Layout.preferredWidth: 130
                 }
 
+                Switch {
+                    text: qsTr("Stereo Link")
+                    checked: root.stereoLinkEnabled
+                    onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.stereoLink, checked ? 1 : 0)
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Link left and right detectors so one side cannot pull the stereo image off center")
+                }
+
                 Label {
                     text: qsTr("Ratio")
                     font.bold: true
@@ -133,11 +149,32 @@ EffectDialog {
                     Layout.preferredHeight: 24
 
                     Rectangle {
+                        visible: root.stereoLinkEnabled
                         anchors.left: parent.left
                         anchors.leftMargin: 2
                         anchors.verticalCenter: parent.verticalCenter
                         height: parent.height - 4
                         width: Math.min(parent.width - 4, Math.abs(root.currentReductionDb) / root.meterRangeDb * (parent.width - 4))
+                        color: themeService.accentColor
+                    }
+
+                    Rectangle {
+                        visible: !root.stereoLinkEnabled
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        y: 2
+                        height: (parent.height - 5) * 0.5
+                        width: Math.min(parent.width - 4, Math.abs(root.currentReductionDbL) / root.meterRangeDb * (parent.width - 4))
+                        color: themeService.accentColor
+                    }
+
+                    Rectangle {
+                        visible: !root.stereoLinkEnabled
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        y: 3 + (parent.height - 5) * 0.5
+                        height: (parent.height - 5) * 0.5
+                        width: Math.min(parent.width - 4, Math.abs(root.currentReductionDbR) / root.meterRangeDb * (parent.width - 4))
                         color: themeService.accentColor
                     }
 
@@ -297,7 +334,11 @@ EffectDialog {
         interval: 33 // ~30 FPS
         running: root.opened
         repeat: true
-        onTriggered: root.currentReductionDb = dialogModel.reductionDb()
+        onTriggered: {
+            root.currentReductionDb = dialogModel.reductionDb();
+            root.currentReductionDbL = dialogModel.reductionDbL();
+            root.currentReductionDbR = dialogModel.reductionDbR();
+        }
     }
 
     Compressor76DialogModel {

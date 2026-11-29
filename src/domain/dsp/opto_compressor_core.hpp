@@ -17,6 +17,9 @@
 #define OPTO_COMPRESSOR_CORE_HPP
 
 #include "dsp_component.hpp"
+#include "svf_filter.hpp"
+
+#include <array>
 
 namespace noteahead {
 
@@ -37,13 +40,20 @@ public:
     //! 0..1. Zero takes the side chain out altogether.
     void setPeakReduction(double position);
     void setLimit(bool limit);
+    //! Sidechain high-pass corner in Hz; values <= 0 bypass the filter.
+    void setSideChainHpfHz(double hz);
+    void setStereoLink(bool linked);
+    bool stereoLink() const;
 
     //! Advances the lamp and the cell by one frame and returns the gain to apply, in dB. Never
     //! positive.
     double processGainDb(double left, double right);
+    void processGainDb(double left, double right, double & gainDbL, double & gainDbR);
 
     //! Gain currently applied, in dB, for metering. Zero when nothing is being held down.
     double reductionDb() const;
+    double reductionDbL() const;
+    double reductionDbR() const;
 
     //! The static curve: the reduction, in positive dB, the cell settles to for a side chain at
     //! @p levelDb before Peak Reduction.
@@ -55,22 +65,34 @@ public:
     void reset();
 
 private:
+    struct ChannelState
+    {
+        double lamp { 0.0 };
+        //! The cell's two stages, as reduction in positive dB.
+        double fast { 0.0 };
+        double slow { 0.0 };
+        double reductionDb { 0.0 };
+    };
+
     void updateCoefficients();
+    double processChannel(ChannelState & state, double rectified) const;
 
     double m_peakReduction { 0.0 };
     bool m_limit { false };
+    double m_hpfHz { 0.0 };
+    bool m_stereoLink { true };
 
-    double m_lamp { 0.0 };
-    //! The cell's two stages, as reduction in positive dB.
-    double m_fast { 0.0 };
-    double m_slow { 0.0 };
-    double m_reductionDb { 0.0 };
+    SvfFilter m_hpfL;
+    SvfFilter m_hpfR;
+
+    std::array<ChannelState, 2> m_channels {};
 
     double m_lampRelease { 0.0 };
     double m_fastAttack { 0.0 };
     double m_fastRelease { 0.0 };
     double m_slowCharge { 0.0 };
     double m_slowRelease { 0.0 };
+    double m_lastHpfHz { -1.0 };
     double m_lastSampleRate { -1.0 };
 };
 

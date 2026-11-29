@@ -170,6 +170,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_stages { Constants::NahdXml::xmlKeyStages() }
   , m_stereoMode { Constants::NahdXml::xmlKeyStereoMode() }
   , m_stereoEnabled { Constants::NahdXml::xmlKeyStereoEnabled() }
+  , m_stereoLink { Constants::NahdXml::xmlKeyStereoLink() }
   , m_stereoPhase { Constants::NahdXml::xmlKeyStereoPhase() }
   , m_subCleanEnabled { Constants::NahdXml::xmlKeySubCleanEnabled() }
   , m_sustain { Constants::NahdXml::xmlKeySustain() }

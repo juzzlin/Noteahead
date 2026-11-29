@@ -35,4 +35,26 @@ float Compressor2ADialogModel::reductionDb() const
     return 0.0f;
 }
 
+float Compressor2ADialogModel::reductionDbL() const
+{
+    if (const auto effect = this->effect(); effect) {
+        if (const auto compressor = std::dynamic_pointer_cast<Compressor2A>(effect); compressor) {
+            return compressor->reductionDbL();
+        }
+    }
+
+    return 0.0f;
+}
+
+float Compressor2ADialogModel::reductionDbR() const
+{
+    if (const auto effect = this->effect(); effect) {
+        if (const auto compressor = std::dynamic_pointer_cast<Compressor2A>(effect); compressor) {
+            return compressor->reductionDbR();
+        }
+    }
+
+    return 0.0f;
+}
+
 } // namespace noteahead

@@ -80,6 +80,7 @@ Compressor76::Compressor76()
     addParameter(Parameter { key(C::xmlKeyRatio()), 0.0f, 0, static_cast<int>(Ratio::All), 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { key(C::xmlKeyMode()), 0.0f, 0, static_cast<int>(Character::BlueStripe), 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { key(C::xmlKeyHpfCutoff()), 0.0f, 0, 10000, 0, 100 });
+    addParameter(Parameter { key(C::xmlKeyStereoLink()), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addMixParameter(1.0f, MixLaw::Internal, 0, 10000, 100);
 
     setParameterDisplay(key(C::xmlKeyInputGain()), { .mapping = Display::Mapping::Value, .unit = "dB", .min = MinGainDb, .max = MaxGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Input") });
@@ -216,6 +217,7 @@ void Compressor76::syncParameters()
     m_core.setAttackSeconds(attackMs(valueOf(C::xmlKeyAttack())) / 1000.0);
     m_core.setReleaseSeconds(releaseMs(valueOf(C::xmlKeyRelease())) / 1000.0);
     m_core.setSideChainHpfHz(lowCutHz(valueOf(C::xmlKeyHpfCutoff())));
+    m_core.setStereoLink(valueOf(C::xmlKeyStereoLink()) > 0.5f);
     m_core.setAttackScale(m_character == Character::BlueStripe ? BlueStripeAttackScale : 1.0);
 }
 
@@ -250,12 +252,16 @@ void Compressor76::processSample(double & left, double & right)
     const auto processFrame = [&](double & frameL, double & frameR) {
         const double inL = frameL * m_inputGain;
         const double inR = frameR * m_inputGain;
-        const double grDb = m_core.processGainDb(inL, inR);
-        const double grLin = std::pow(10.0, grDb / 20.0);
-        const double grNorm = std::clamp(-grDb / 20.0, 0.0, 1.0);
+        double grDbL { 0.0 };
+        double grDbR { 0.0 };
+        m_core.processGainDb(inL, inR, grDbL, grDbR);
+        const double grLinL { std::pow(10.0, grDbL / 20.0) };
+        const double grLinR { std::pow(10.0, grDbR / 20.0) };
+        const double grNormL { std::clamp(-grDbL / 20.0, 0.0, 1.0) };
+        const double grNormR { std::clamp(-grDbR / 20.0, 0.0, 1.0) };
 
-        double wetFrameL = fetShape(inL * grLin, grNorm, isAll, blueStripe);
-        double wetFrameR = fetShape(inR * grLin, grNorm, isAll, blueStripe);
+        double wetFrameL = fetShape(inL * grLinL, grNormL, isAll, blueStripe);
+        double wetFrameR = fetShape(inR * grLinR, grNormR, isAll, blueStripe);
 
         wetFrameL = m_presenceL.process(wetFrameL);
         wetFrameR = m_presenceR.process(wetFrameR);
@@ -331,6 +337,16 @@ bool Compressor76::isSettled() const
 float Compressor76::reductionDb() const
 {
     return static_cast<float>(m_core.reductionDb());
+}
+
+float Compressor76::reductionDbL() const
+{
+    return static_cast<float>(m_core.reductionDbL());
+}
+
+float Compressor76::reductionDbR() const
+{
+    return static_cast<float>(m_core.reductionDbR());
 }
 
 const EffectPresetList & Compressor76::factoryPresets() const

@@ -176,6 +176,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString stages MEMBER m_stages CONSTANT)
     Q_PROPERTY(QString stereoMode MEMBER m_stereoMode CONSTANT)
     Q_PROPERTY(QString stereoEnabled MEMBER m_stereoEnabled CONSTANT)
+    Q_PROPERTY(QString stereoLink MEMBER m_stereoLink CONSTANT)
     Q_PROPERTY(QString stereoPhase MEMBER m_stereoPhase CONSTANT)
     Q_PROPERTY(QString subCleanEnabled MEMBER m_subCleanEnabled CONSTANT)
     Q_PROPERTY(QString sustain MEMBER m_sustain CONSTANT)
@@ -371,6 +372,7 @@ private:
     QString m_stages;
     QString m_stereoMode;
     QString m_stereoEnabled;
+    QString m_stereoLink;
     QString m_stereoPhase;
     QString m_subCleanEnabled;
     QString m_sustain;

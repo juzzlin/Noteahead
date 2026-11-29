@@ -16,6 +16,7 @@
 #include "compressor_2a.hpp"
 
 #include "../../../common/constants.hpp"
+#include "../../../common/parameter_mapper.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -27,6 +28,8 @@ namespace {
 constexpr double minGainDb { -20.0 };
 //! As much make-up as the unit's own output amplifier has: about 40 dB.
 constexpr double maxGainDb { 40.0 };
+constexpr double minLowCutHz { 20.0 };
+constexpr double maxLowCutHz { 400.0 };
 //! The second harmonic the valve stage adds: about -52 dB at a device's usual level, -32 dB at
 //! -6 dBFS.
 constexpr double valveEvenOrder { 0.1 };
@@ -47,11 +50,14 @@ Compressor2A::Compressor2A()
     addParameter(Parameter { key(C::xmlKeyPeakReduction()), 0.3f, 0, 10000, 3000, 100 });
     addParameter(Parameter { key(C::xmlKeyGain()), gainPosition(0.0), static_cast<int>(minGainDb * 100.0), static_cast<int>(maxGainDb * 100.0), 0, 100 });
     addParameter(Parameter { key(C::xmlKeyMode()), 0.0f, 0, 1, 0, 1, Parameter::Type::Discrete });
+    addParameter(Parameter { key(C::xmlKeyHpfCutoff()), 0.0f, 0, 10000, 0, 100 });
+    addParameter(Parameter { key(C::xmlKeyStereoLink()), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addMixParameter(1.0f, MixLaw::Crossfade, 0, 10000, 100);
     addSoloParameter();
 
     setParameterDisplay(key(C::xmlKeyPeakReduction()), { .mapping = Display::Mapping::Value, .unit = "", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Peak Reduction") });
     setParameterDisplay(key(C::xmlKeyGain()), { .mapping = Display::Mapping::Value, .unit = "dB", .min = minGainDb, .max = maxGainDb, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Gain") });
+    setParameterDisplay(key(C::xmlKeyHpfCutoff()), { .mapping = Display::Mapping::LogFrequencyHighPass, .unit = "Hz", .min = minLowCutHz, .max = maxLowCutHz, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Low Cut") });
 
     syncParameters();
 }
@@ -81,6 +87,22 @@ float Compressor2A::gainPosition(double db)
     return static_cast<float>(std::clamp((db - minGainDb) / (maxGainDb - minGainDb), 0.0, 1.0));
 }
 
+double Compressor2A::lowCutHz(float position)
+{
+    if (position <= 0.0001f) {
+        return 0.0;
+    }
+    return ParameterMapper::mapLogFrequency(std::clamp(static_cast<double>(position), 0.0, 1.0), minLowCutHz, maxLowCutHz);
+}
+
+float Compressor2A::lowCutPosition(double hz)
+{
+    if (hz <= 0.0) {
+        return 0.0f;
+    }
+    return static_cast<float>(std::clamp(ParameterMapper::unmapLogFrequency(hz, minLowCutHz, maxLowCutHz), 0.0, 1.0));
+}
+
 double Compressor2A::valve(double value)
 {
     return value + valveEvenOrder * value * value;
@@ -95,6 +117,8 @@ void Compressor2A::syncParameters()
     };
     m_core.setPeakReduction(static_cast<double>(valueOf(C::xmlKeyPeakReduction())));
     m_core.setLimit(static_cast<Mode>(std::lround(valueOf(C::xmlKeyMode()))) == Mode::Limit);
+    m_core.setSideChainHpfHz(lowCutHz(valueOf(C::xmlKeyHpfCutoff())));
+    m_core.setStereoLink(valueOf(C::xmlKeyStereoLink()) > 0.5f);
     m_gain = std::pow(10.0, gainDb(valueOf(C::xmlKeyGain())) / 20.0);
 }
 
@@ -108,10 +132,14 @@ void Compressor2A::processSample(double & left, double & right)
     m_dcBlockerLeft.setSampleRate(m_sampleRate);
     m_dcBlockerRight.setSampleRate(m_sampleRate);
 
-    const double gain = std::pow(10.0, m_core.processGainDb(left, right) / 20.0) * m_gain;
+    double grDbL { 0.0 };
+    double grDbR { 0.0 };
+    m_core.processGainDb(left, right, grDbL, grDbR);
+    const double gainL { std::pow(10.0, grDbL / 20.0) * m_gain };
+    const double gainR { std::pow(10.0, grDbR / 20.0) * m_gain };
     // The valve's even harmonic comes with an offset, which the coupling capacitor takes back out
-    left = m_dcBlockerLeft.process(valve(left * gain));
-    right = m_dcBlockerRight.process(valve(right * gain));
+    left = m_dcBlockerLeft.process(valve(left * gainL));
+    right = m_dcBlockerRight.process(valve(right * gainR));
 }
 
 void Compressor2A::reset()
@@ -134,6 +162,16 @@ bool Compressor2A::isSettled() const
 float Compressor2A::reductionDb() const
 {
     return static_cast<float>(m_core.reductionDb());
+}
+
+float Compressor2A::reductionDbL() const
+{
+    return static_cast<float>(m_core.reductionDbL());
+}
+
+float Compressor2A::reductionDbR() const
+{
+    return static_cast<float>(m_core.reductionDbR());
 }
 
 const EffectPresetList & Compressor2A::factoryPresets() const

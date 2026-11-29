@@ -35,4 +35,26 @@ float Compressor76DialogModel::reductionDb() const
     return 0.0f;
 }
 
+float Compressor76DialogModel::reductionDbL() const
+{
+    if (const auto effect = this->effect(); effect) {
+        if (const auto compressor = std::dynamic_pointer_cast<Compressor76>(effect); compressor) {
+            return compressor->reductionDbL();
+        }
+    }
+
+    return 0.0f;
+}
+
+float Compressor76DialogModel::reductionDbR() const
+{
+    if (const auto effect = this->effect(); effect) {
+        if (const auto compressor = std::dynamic_pointer_cast<Compressor76>(effect); compressor) {
+            return compressor->reductionDbR();
+        }
+    }
+
+    return 0.0f;
+}
+
 } // namespace noteahead

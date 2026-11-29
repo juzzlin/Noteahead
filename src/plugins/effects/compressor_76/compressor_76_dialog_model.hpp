@@ -28,6 +28,8 @@ public:
     explicit Compressor76DialogModel(QObject * parent = nullptr);
 
     Q_INVOKABLE float reductionDb() const;
+    Q_INVOKABLE float reductionDbL() const;
+    Q_INVOKABLE float reductionDbR() const;
 };
 
 } // namespace noteahead

@@ -305,6 +305,42 @@ void Compressor76Test::test_lowCut_shouldKeepSubBassOutOfDetector()
     QVERIFY2(std::abs(subGainDb - 10.0) < 0.6, qPrintable(QString::number(subGainDb)));
 }
 
+void Compressor76Test::test_stereoLink_unlinked_shouldCompressChannelsIndependently()
+{
+    const size_t frames { 48000 };
+    std::vector<double> stereo(frames * 2, 0.0);
+    for (size_t i = 0; i < frames; i++) {
+        const double s { std::sin(2.0 * std::numbers::pi * 1000.0 * static_cast<double>(i) / Rate) };
+        stereo[i * 2] = 0.5 * s; // Hot left (-6 dBFS, +20 dB over FourToOne threshold)
+        stereo[i * 2 + 1] = 0.01 * s; // Quiet right (-40 dBFS, well below -30 dB knee)
+    }
+
+    auto linked = makeCompressor(0.0, Compressor76::Ratio::FourToOne);
+    const auto defaultLink { linked->parameter(C::xmlKeyStereoLink().toStdString()) };
+    QVERIFY(defaultLink.has_value());
+    QCOMPARE(defaultLink->get().value(), 1.0f);
+
+    process(*linked, stereo);
+    QVERIFY(linked->reductionDbL() < -10.0f);
+    QVERIFY(std::abs(linked->reductionDbL() - linked->reductionDbR()) < 1.0e-6f);
+
+    auto unlinked = makeCompressor(0.0, Compressor76::Ratio::FourToOne);
+    setParameter(*unlinked, C::xmlKeyStereoLink(), 0.0f);
+    const auto unlinkedOut = process(*unlinked, stereo);
+
+    QVERIFY(unlinked->reductionDbL() < -10.0f);
+    QVERIFY(std::abs(unlinked->reductionDbR()) < 0.05f);
+
+    double rInRms { 0.0 };
+    double rOutRms { 0.0 };
+    for (size_t i = 24000; i < frames; i++) {
+        rInRms += stereo[i * 2 + 1] * stereo[i * 2 + 1];
+        rOutRms += unlinkedOut[i * 2 + 1] * unlinkedOut[i * 2 + 1];
+    }
+    const double rChangeDb { db(std::sqrt(rOutRms / 24000.0) / std::sqrt(rInRms / 24000.0)) };
+    QVERIFY2(std::abs(rChangeDb) < 0.2, qPrintable(QString::number(rChangeDb)));
+}
+
 void Compressor76Test::test_output_shouldMoveOutputLevel()
 {
     const auto level = [](double outputDb) {

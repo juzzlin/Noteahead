@@ -695,6 +695,7 @@ QString xmlKeyVpmModKeyTrack();
 QString xmlKeyVoiceMode();
 QString xmlKeyMode();
 QString xmlKeyStereoMode();
+QString xmlKeyStereoLink();
 QString xmlKeyLinearPhase();
 QString xmlKeyAutoGain();
 QString xmlKeyStereoPhase();
