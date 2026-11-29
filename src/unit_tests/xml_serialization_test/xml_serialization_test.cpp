@@ -95,6 +95,7 @@
 #include "../../plugins/effects/clipper/clipper.hpp"
 #include "../../plugins/effects/compressor_2a/compressor_2a.hpp"
 #include "../../plugins/effects/compressor_76/compressor_76.hpp"
+#include "../../plugins/effects/compressor_vca/compressor_vca.hpp"
 #include "../../plugins/effects/crossfeed/crossfeed.hpp"
 #include "../../plugins/effects/delay/delay.hpp"
 #include "../../plugins/effects/dimension/dimension.hpp"
@@ -5968,6 +5969,54 @@ void XmlSerializationTest::test_toXmlFromXml_compressor76Effect_shouldLoadCorrec
     const auto restored = std::dynamic_pointer_cast<Compressor76>(deviceServiceIn.insertEffectRack().effect(0));
     QVERIFY(restored);
     QCOMPARE(restored->typeId(), Compressor76::typeIdString());
+    for (auto && [key, value] : values) {
+        const auto p = restored->parameter(key.toStdString());
+        QVERIFY2(p, qPrintable(key));
+        QVERIFY2(std::abs(p->get().value() - value) < 0.001f, qPrintable(key + ": " + QString::number(p->get().value())));
+    }
+}
+
+void XmlSerializationTest::test_toXmlFromXml_compressorVcaEffect_shouldLoadCorrectly()
+{
+    EffectFactory::init();
+
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    namespace C = Constants::NahdXml;
+    const std::vector<std::pair<QString, float>> values {
+        { C::xmlKeyThreshold(), 0.35f },
+        { C::xmlKeyMakeup(), 0.62f },
+        { C::xmlKeyRatio(), static_cast<float>(CompressorVca::Ratio::TenToOne) },
+        { C::xmlKeyAttack(), static_cast<float>(CompressorVca::Attack::Ms30) },
+        { C::xmlKeyRelease(), static_cast<float>(CompressorVca::Release::Ms600) },
+        { C::xmlKeyMode(), static_cast<float>(CompressorVca::ReleaseMode::BpmAuto) },
+        { C::xmlKeyHpfCutoff(), 0.48f },
+        { C::xmlKeyDrive(), 0.75f },
+        { C::xmlKeyStereoLink(), 0.0f },
+        { C::xmlKeyMix(), 0.55f },
+    };
+    auto compressor = std::make_shared<CompressorVca>();
+    for (auto && [key, value] : values) {
+        if (auto p = compressor->parameter(key.toStdString()); p) {
+            p->get().setValue(value);
+        }
+    }
+    deviceServiceOut.insertEffectRack().setEffect(0, compressor);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+    const auto xml = editorServiceOut.toXml();
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<CompressorVca>(deviceServiceIn.insertEffectRack().effect(0));
+    QVERIFY(restored);
+    QCOMPARE(restored->typeId(), CompressorVca::typeIdString());
     for (auto && [key, value] : values) {
         const auto p = restored->parameter(key.toStdString());
         QVERIFY2(p, qPrintable(key));

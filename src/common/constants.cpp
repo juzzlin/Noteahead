@@ -429,6 +429,11 @@ QString compressor76()
     return "compressor76";
 }
 
+QString compressorVca()
+{
+    return "compressorVca";
+}
+
 QString multibandCompressor()
 {
     return "multibandcompressor";

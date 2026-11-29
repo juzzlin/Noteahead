@@ -31,6 +31,7 @@
 #include "../../plugins/effects/clipper/clipper.hpp"
 #include "../../plugins/effects/compressor/compressor.hpp"
 #include "../../plugins/effects/compressor_76/compressor_76.hpp"
+#include "../../plugins/effects/compressor_vca/compressor_vca.hpp"
 #include "../../plugins/effects/endless_reverb/endless_reverb.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric_presets.hpp"
@@ -1335,6 +1336,29 @@ void EffectRackControllerTest::test_availableEffects_shouldOfferTheCompressor76(
     context.controller.setEffect(0, type);
     QCOMPARE(context.controller.effectType(0), Constants::RackEffectType::compressor76());
     QCOMPARE(context.controller.effectParametersSummary(0), QString { "(4:1, Blackface, in=+0.0dB)" });
+}
+
+void EffectRackControllerTest::test_availableEffects_shouldOfferTheCompressorVca()
+{
+    auto context = createContext();
+    const auto type = QString::fromStdString(CompressorVca::typeIdString());
+    QStringList types;
+    for (auto && entry : context.controller.availableEffects()) {
+        types << entry.toMap()["typeId"].toString();
+    }
+    QVERIFY2(types.contains(type), qPrintable(types.join(", ")));
+
+    context.controller.setIsInsertRack(true);
+    context.controller.setEffect(0, type);
+    QCOMPARE(context.controller.effectType(0), Constants::RackEffectType::compressorVca());
+    QCOMPARE(context.controller.effectDisplayName(type), QString { "Compressor VCA" });
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(4:1, 10ms, Auto, thr=-18.0dB)" });
+
+    context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyMode(), static_cast<float>(CompressorVca::ReleaseMode::BpmAuto));
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(4:1, 10ms, BPM Auto, thr=-18.0dB)" });
+
+    context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyMode(), static_cast<float>(CompressorVca::ReleaseMode::Manual));
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(4:1, 10ms, 0.3s, thr=-18.0dB)" });
 }
 
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheRoomMics()

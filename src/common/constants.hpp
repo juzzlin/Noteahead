@@ -354,6 +354,7 @@ QString reverb();
 QString compressor();
 QString compressor2A();
 QString compressor76();
+QString compressorVca();
 QString multibandCompressor();
 QString delay();
 QString dimension();

@@ -94,6 +94,7 @@ set(HEADER_FILES
     dsp/true_peak_limiter_core.hpp
     dsp/true_stereo_panner.hpp
     dsp/upsampler.hpp
+    dsp/vca_compressor_core.hpp
     dsp/vocal_formant_filter.hpp
     dsp/volume.hpp
     dsp/waveguide_string.hpp
@@ -267,6 +268,7 @@ set(SOURCE_FILES
     dsp/true_peak_limiter_core.cpp
     dsp/true_stereo_panner.cpp
     dsp/upsampler.cpp
+    dsp/vca_compressor_core.cpp
     dsp/vocal_formant_filter.cpp
     dsp/volume.cpp
     dsp/waveguide_string.cpp

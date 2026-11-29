@@ -1,0 +1,14 @@
+noteahead_add_effect(
+    DOMAIN_SOURCES
+        compressor_vca.cpp
+        compressor_vca.hpp
+        compressor_vca_presets.cpp
+        compressor_vca_presets.hpp
+        compressor_vca_registration.cpp
+    VIEW_SOURCES
+        compressor_vca_dialog_model.cpp
+        compressor_vca_dialog_model.hpp
+        compressor_vca_view_registration.cpp
+    QML_FILES
+        CompressorVcaDialog.qml
+)

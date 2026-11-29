@@ -39,6 +39,7 @@ private slots:
     void test_targetSubIndex_devicesWithParts_shouldAddressThePartRack();
     void test_availableEffects_shouldOfferTheAmbience();
     void test_availableEffects_shouldOfferTheCompressor76();
+    void test_availableEffects_shouldOfferTheCompressorVca();
     void test_availableEffects_shouldOfferTheReverb224();
     void test_availableEffects_shouldOfferTheRoomMics();
     void test_availableEffects_shouldOfferTheResonanceTamer();
