@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Synth 5: five-voice polyphonic analog synthesizer inspired by the Prophet-5, with dual oscillators (Osc A -> Osc B hard sync and Osc B low-frequency mode), white noise, per-voice audio-rate Poly-Mod, switchable Rev 3 (CEM3320) and Rev 2 (SSM2040) 4-pole resonant low-pass filters, dual exponential ADSRs, global LFO + Wheel-Mod (LFO/Noise mix), 5-voice Unison with detune and note priority, glide, a single Vintage macro knob, dry output, and 22 factory presets (with eight core patches fitted to Prophet-5 Rev 2 and Rev 3 hardware recordings)
+
 * Space FX: polyphonic trance space-effects, risers, downlifters, reverse crash cymbals and cosmic texture generator with five sound engines (Cluster, FM Space, Ring Warp, Harmonic, Metal Crash), seven stereo filter modes (including continuous 5-vowel Formant morphing and 24 dB/oct resonant LP 24 / BP 24 sweeps), two BPM-synced sweep envelopes, LFO with smoothed level pumping, stereo SpaceModulator (Phaser, Flanger, Comb, FreqShift), tempo ping-pong delay, shareable +12 st ShimmerReverbCore, and 30 factory presets (Init plus 29 patches including resonant trance chorus sweeps)
 
 * Magic Master: zero-fiddling, EDM-focused six-stage automatic mastering rack effect (Sub & Phase, 7-band Auto EQ with 8 selectable EQ profiles + resonance taming, BPM-synced Multiband glue, correlation-guarded Stereo & Air, 4x oversampled Soft Clipper, and 4x boosting True-Peak Limiter with Threshold and Ceiling controls, display-only Short-Term/Integrated LUFS, Analyze Song calibration for EQ and Multiband, song-data awareness, gain-staging-preserving factory presets, and per-stage toggles and metering)

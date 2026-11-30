@@ -289,6 +289,11 @@ QString pianoSynthAcousticDeviceName()
     return "Noteahead PianoSynthAcoustic";
 }
 
+QString synth5DeviceName()
+{
+    return "Noteahead Synth5";
+}
+
 QString synthDDeviceName()
 {
     return "Noteahead SynthD";
@@ -4464,6 +4469,96 @@ QString xmlKeyStereoOffset()
 QString xmlKeyShimmer()
 {
     return "shimmer";
+}
+
+QString xmlKeyVco2SawEnabled()
+{
+    return "vco2SawEnabled";
+}
+
+QString xmlKeyVco2TriangleEnabled()
+{
+    return "vco2TriangleEnabled";
+}
+
+QString xmlKeyVco2PulseEnabled()
+{
+    return "vco2PulseEnabled";
+}
+
+QString xmlKeyVco2PulseWidth()
+{
+    return "vco2PulseWidth";
+}
+
+QString xmlKeyVco2KeyboardControl()
+{
+    return "vco2KeyboardControl";
+}
+
+QString xmlKeyPolyModFilterEnv()
+{
+    return "polyModFilterEnv";
+}
+
+QString xmlKeyPolyModOscB()
+{
+    return "polyModOscB";
+}
+
+QString xmlKeyPolyModFreqA()
+{
+    return "polyModFreqA";
+}
+
+QString xmlKeyPolyModPwA()
+{
+    return "polyModPwA";
+}
+
+QString xmlKeyPolyModFilter()
+{
+    return "polyModFilter";
+}
+
+QString xmlKeyLfoSawEnabled()
+{
+    return "lfoSawEnabled";
+}
+
+QString xmlKeyLfoTriangleEnabled()
+{
+    return "lfoTriangleEnabled";
+}
+
+QString xmlKeyLfoSquareEnabled()
+{
+    return "lfoSquareEnabled";
+}
+
+QString xmlKeyWheelModFreqA()
+{
+    return "wheelModFreqA";
+}
+
+QString xmlKeyWheelModFreqB()
+{
+    return "wheelModFreqB";
+}
+
+QString xmlKeyWheelModPwA()
+{
+    return "wheelModPwA";
+}
+
+QString xmlKeyWheelModPwB()
+{
+    return "wheelModPwB";
+}
+
+QString xmlKeyUnison()
+{
+    return "unison";
 }
 
 } // namespace NahdXml

@@ -1,0 +1,24 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        synth_5_device.cpp
+        synth_5_device.hpp
+        synth_5_presets.cpp
+        synth_5_presets.hpp
+        synth_5_registration.cpp
+    VIEW_SOURCES
+        synth_5_dialog_model.cpp
+        synth_5_dialog_model.hpp
+        synth_5_view_registration.cpp
+    QML_FILES
+        Synth5Dialog.qml
+        Synth5Dialog_Envelope.qml
+        Synth5Dialog_Filter.qml
+        Synth5Dialog_Global.qml
+        Synth5Dialog_Lfo.qml
+        Synth5Dialog_Mixer.qml
+        Synth5Dialog_OscA.qml
+        Synth5Dialog_OscB.qml
+        Synth5Dialog_PolyMod.qml
+        Synth5Dialog_Presets.qml
+        Synth5Dialog_WheelMod.qml
+)

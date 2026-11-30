@@ -136,6 +136,7 @@ QString kickSynthEdmDeviceName();
 QString kick909DeviceName();
 QString electricBassDeviceName();
 QString pianoSynthAcousticDeviceName();
+QString synth5DeviceName();
 QString synthDDeviceName();
 QString snareSynthDeviceName();
 QString subMixerDeviceName();
@@ -1255,6 +1256,25 @@ QString xmlKeyTruePeak();
 QString xmlKeyEngine();
 QString xmlKeyStereoOffset();
 QString xmlKeyShimmer();
+
+QString xmlKeyVco2SawEnabled();
+QString xmlKeyVco2TriangleEnabled();
+QString xmlKeyVco2PulseEnabled();
+QString xmlKeyVco2PulseWidth();
+QString xmlKeyVco2KeyboardControl();
+QString xmlKeyPolyModFilterEnv();
+QString xmlKeyPolyModOscB();
+QString xmlKeyPolyModFreqA();
+QString xmlKeyPolyModPwA();
+QString xmlKeyPolyModFilter();
+QString xmlKeyLfoSawEnabled();
+QString xmlKeyLfoTriangleEnabled();
+QString xmlKeyLfoSquareEnabled();
+QString xmlKeyWheelModFreqA();
+QString xmlKeyWheelModFreqB();
+QString xmlKeyWheelModPwA();
+QString xmlKeyWheelModPwB();
+QString xmlKeyUnison();
 
 } // namespace NahdXml
 } // namespace noteahead::Constants

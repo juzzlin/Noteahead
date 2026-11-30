@@ -11,6 +11,7 @@ set(HEADER_FILES
     dsp/auto_gain.hpp
     dsp/base_rate_source.hpp
     dsp/cascaded_svf.hpp
+    dsp/cem3320_filter.hpp
     dsp/compressor_core.hpp
     dsp/dc_blocker.hpp
     dsp/delay_line.hpp
@@ -86,8 +87,10 @@ set(HEADER_FILES
     dsp/speech/text_to_phonemes.hpp
     dsp/speech/text_to_phonemes_v2.hpp
     dsp/spectral_peak_detector.hpp
+    dsp/ssm2040_filter.hpp
     dsp/svf_filter.hpp
     dsp/sweep_envelope.hpp
+    dsp/synth_5_voice.hpp
     dsp/synth_d_voice.hpp
     dsp/tracking_bell_bank.hpp
     dsp/transistor_ladder_filter.hpp
@@ -185,6 +188,7 @@ set(SOURCE_FILES
     dsp/auto_gain.cpp
     dsp/base_rate_source.cpp
     dsp/cascaded_svf.cpp
+    dsp/cem3320_filter.cpp
     dsp/compressor_core.cpp
     dsp/dc_blocker.cpp
     dsp/delay_line.cpp
@@ -260,8 +264,10 @@ set(SOURCE_FILES
     dsp/speech/text_to_phonemes.cpp
     dsp/speech/text_to_phonemes_v2.cpp
     dsp/spectral_peak_detector.cpp
+    dsp/ssm2040_filter.cpp
     dsp/svf_filter.cpp
     dsp/sweep_envelope.cpp
+    dsp/synth_5_voice.cpp
     dsp/synth_d_voice.cpp
     dsp/tracking_bell_bank.cpp
     dsp/transistor_ladder_filter.cpp

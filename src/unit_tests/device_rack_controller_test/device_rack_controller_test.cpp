@@ -502,6 +502,7 @@ void DeviceRackControllerTest::test_availableDevices_shouldReturnCorrectList()
         "String Ensemble",
         "Sub Mixer",
         "Synth",
+        "Synth 5",
         "Synth D",
         "Wavetable Synth",
         "XY Pad",

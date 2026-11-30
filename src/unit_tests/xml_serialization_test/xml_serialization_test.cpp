@@ -78,6 +78,7 @@
 #include "../../plugins/devices/string_voice_v3/string_voice_v3_device.hpp"
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
+#include "../../plugins/devices/synth_5/synth_5_device.hpp"
 #include "../../plugins/devices/synth_d/synth_d_device.hpp"
 #include "../../plugins/devices/wavetable_synth/wavetable_synth_device.hpp"
 #include "../../plugins/devices/xy_pad/xy_pad_device.hpp"
@@ -4509,6 +4510,71 @@ void XmlSerializationTest::test_toXmlFromXml_kickSynthEdmDevice_shouldLoadCorrec
     QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity()))), 1.0f);
     QCOMPARE(restored->discrete(Xml::xmlKeyDriveMode()), static_cast<int>(KickSynthEdmDevice::DriveMode::Fold));
     QCOMPARE(restored->discrete(Xml::xmlKeyLfoTarget()), static_cast<int>(KickSynthEdmDevice::LfoTarget::DecayB));
+}
+
+void XmlSerializationTest::test_toXmlFromXml_synth5Device_shouldLoadCorrectly()
+{
+    namespace Xml = Constants::NahdXml;
+    DeviceFactory::init();
+
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    const std::vector<std::pair<QString, float>> knobs {
+        { Xml::xmlKeyCutoff(), 0.42f },
+        { Xml::xmlKeyResonance(), 0.71f },
+        { Xml::xmlKeyVintage(), 0.64f },
+        { Xml::xmlKeyGlide(), 0.33f },
+        { Xml::xmlKeyUnisonDetune(), 0.58f },
+        { Xml::xmlKeyModMix(), 0.37f },
+        { Xml::xmlKeyModDepth(), 0.48f },
+        { Xml::xmlKeyLfoRate(), 0.61f },
+        { Xml::xmlKeyVco2FineTune(), 0.78f },
+        { Xml::xmlKeyPolyModFilterEnv(), 0.21f },
+        { Xml::xmlKeyPolyModOscB(), 0.84f },
+    };
+    const std::vector<std::pair<QString, int>> choices {
+        { Xml::xmlKeyVco1Pitch(), -12 },
+        { Xml::xmlKeyVco2CoarseTune(), 7 },
+        { Xml::xmlKeyFilterType(), 1 },
+        { Xml::xmlKeyNotePriority(), 2 },
+        { Xml::xmlKeyPitchBendRange(), 12 },
+        { Xml::xmlKeyVco1Sync(), 1 },
+        { Xml::xmlKeyVco2SawEnabled(), 1 },
+        { Xml::xmlKeyPolyModFreqA(), 1 },
+        { Xml::xmlKeyUnison(), 1 },
+    };
+
+    auto synth = std::make_shared<Synth5Device>("Synth5");
+    for (const auto & [key, value] : knobs) {
+        synth->setKnob(key, value);
+    }
+    for (const auto & [key, value] : choices) {
+        synth->setChoice(key, value);
+    }
+    deviceServiceOut.setDevice(1, synth);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+
+    const auto xml = editorServiceOut.toXml();
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<Synth5Device>(deviceServiceIn.device(size_t { 1 }));
+    QVERIFY(restored);
+    QCOMPARE(restored->typeId(), Synth5Device::typeIdString());
+    for (const auto & [key, value] : knobs) {
+        QVERIFY2(std::abs(restored->knob(key) - value) < 0.001f, key.toStdString().c_str());
+    }
+    for (const auto & [key, value] : choices) {
+        QVERIFY2(restored->choice(key) == value, key.toStdString().c_str());
+    }
 }
 
 void XmlSerializationTest::test_toXmlFromXml_synthDDevice_shouldLoadCorrectly()
