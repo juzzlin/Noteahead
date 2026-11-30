@@ -31,6 +31,7 @@ private slots:
     void test_rmsNormalizedSets_shouldHoldLevelAcrossTheMorph();
     void test_pulseWidthSet_shouldNarrowAcrossTheMorph();
     void test_harmonicsAboveNyquist_shouldBeBandLimitedAway();
+    void test_highNotes_shouldNotAliasIntoTheAudibleBand();
 };
 
 } // namespace noteahead

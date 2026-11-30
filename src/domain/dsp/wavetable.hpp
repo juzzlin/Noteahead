@@ -32,6 +32,12 @@ public:
     static constexpr int NumWaves = 64;
     static constexpr int WaveSize = 2048; // Larger size for better quality before interpolation
     static constexpr int NumMips = 10; // MIP levels for band-limiting
+    //! Harmonics may reach above Nyquist only as far as their fold-back stays above this. Keeps a
+    //! level in use longer, and so the top octave brighter, without aliasing anyone can hear.
+    static constexpr double AudibleLimitHz = 18000.0;
+    //! The shortest crossfade between two levels, in octaves. Only sample rates too low to leave
+    //! any room above AudibleLimitHz get this short, and they then alias a little in the fade.
+    static constexpr double MinCrossfadeOctaves = 0.1;
 
     struct MipLevel
     {

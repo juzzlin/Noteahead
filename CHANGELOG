@@ -65,6 +65,8 @@ New features:
 
 Bug fixes:
 
+* Wavetable Synth: high notes no longer alias down into the audible band
+
 * Magic Master: the Auto EQ's resonance taming no longer distorts renders
 
 * Limiter: its lookahead delay is compensated, so a render on the master is no longer 5 ms late with its end cut, and its meter shows its tick marks

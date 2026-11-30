@@ -40,15 +40,28 @@ Wavetable::MipSelection Wavetable::selectMip(double frequency, double sampleRate
         return {};
     }
 
+    // At octave position y, level L tops out at Nyquist * 2^(y - L). Up to Nyquist * 2^fadeOctaves
+    // its harmonics fold back no lower than AudibleLimitHz, so L fades into L + 1 inside that window
+    // and L + 1 then plays alone until the next octave. A fade across the whole octave would keep
+    // L, at falling but audible weight, until its top harmonic folded all the way down to DC.
     const double nyquist = sampleRate * 0.5;
     const double f0 = nyquist / static_cast<double>(WaveSize / 2);
+    const double safeTopHz = sampleRate - AudibleLimitHz;
+    const double fadeOctaves = std::clamp(std::log2(safeTopHz / nyquist), MinCrossfadeOctaves, 1.0);
 
-    const double level = std::log2(std::max(frequency, f0) / f0);
-    const int level1 = std::clamp(static_cast<int>(std::floor(level)), 0, static_cast<int>(m_mips.size() - 1));
-    const int level2 = std::min(level1 + 1, static_cast<int>(m_mips.size() - 1));
-    const float levelT = static_cast<float>(level - static_cast<double>(level1));
+    const double y = std::log2(std::max(frequency, f0) / f0);
+    const auto lowest = static_cast<int>(std::floor(y));
+    const double withinOctave = y - static_cast<double>(lowest);
+    const int topLevel = static_cast<int>(m_mips.size() - 1);
 
-    return { level1, level2, levelT };
+    if (withinOctave < fadeOctaves) {
+        const int level1 = std::min(lowest, topLevel);
+        const int level2 = std::min(lowest + 1, topLevel);
+        return { level1, level2, static_cast<float>(withinOctave / fadeOctaves) };
+    }
+
+    const int level = std::min(lowest + 1, topLevel);
+    return { level, level, 0.0f };
 }
 
 float Wavetable::getSampleForMip(double phase, double position, const MipSelection & mip) const

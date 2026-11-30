@@ -15,12 +15,15 @@
 
 #include "wavetable_test.hpp"
 
+#include "../../domain/dsp/fft.hpp"
 #include "../../domain/dsp/wavetable.hpp"
+#include "../../domain/dsp/wavetable_oscillator.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 namespace noteahead {
@@ -188,13 +191,21 @@ void WavetableTest::test_existingSets_shouldMatchThePreFftGenerator()
         -0.475062609f,
     };
 
+    // The values were read through the mip selection of the time, which crossfaded over the whole
+    // octave and so aliased. This test is about the tables, so it reads them through the same pair.
+    const auto capturedMip = [](double frequency) {
+        const double level = std::log2(frequency / (SampleRate / Wavetable::WaveSize));
+        const auto level1 = static_cast<int>(std::floor(level));
+        return Wavetable::MipSelection { level1, level1 + 1, static_cast<float>(level - level1) };
+    };
+
     size_t index = 0;
     for (size_t set = 0; set < 2; set++) {
         const auto table = Wavetable::createSet(set);
         for (const double position : { 0.0, 0.25, 0.5, 0.75, 1.0 }) {
             for (const double phase : { 0.0, 0.1234, 0.5, 0.7777 }) {
                 for (const double frequency : { 55.0, 440.0, 3520.0 }) {
-                    const auto actual = table->getSample(phase, position, frequency, SampleRate);
+                    const auto actual = table->getSampleForMip(phase, position, capturedMip(frequency));
                     const auto difference = std::abs(actual - expected.at(index));
                     QVERIFY2(difference < 1.0e-5f,
                              qPrintable(QString { "%1 at position %2, phase %3, %4 Hz: expected %5, got %6" }
@@ -304,6 +315,68 @@ void WavetableTest::test_harmonicsAboveNyquist_shouldBeBandLimitedAway()
         const auto high = zeroCrossings(table, 8000.0);
         QVERIFY2(high <= low, qPrintable(QString { "%1 has %2 crossings high against %3 low" }.arg(QString::fromStdString(table->name())).arg(high).arg(low)));
         QVERIFY2(high <= 4, qPrintable(QString { "%1 still has %2 crossings at 8 kHz" }.arg(QString::fromStdString(table->name())).arg(high)));
+    }
+}
+
+void WavetableTest::test_highNotes_shouldNotAliasIntoTheAudibleBand()
+{
+    // A mip level whose top harmonic is past Nyquist folds it back down. Folds that land above the
+    // audible band are allowed; anything below 16 kHz has to stay down at the measurement floor.
+    constexpr int Size = 16384;
+    constexpr double AudibleHz = 16000.0;
+    constexpr double MaxAliasDbc = -60.0;
+
+    struct Case
+    {
+        size_t set;
+        double position;
+    };
+
+    // Saw from the Classic Morph and the narrowest pulse: the two richest top octaves on offer.
+    const std::vector<Case> cases = { { 0, 42.0 / 63.0 }, { 2, 1.0 } };
+
+    for (const double sampleRate : { 44100.0, 48000.0 }) {
+        for (auto && testCase : cases) {
+            const auto & table = allSets().at(testCase.set);
+            for (int note = 48; note <= 120; note += 2) {
+                const double frequency = 440.0 * std::pow(2.0, (note - 69) / 12.0);
+                WavetableOscillator oscillator;
+                oscillator.setSampleRate(sampleRate);
+                oscillator.setWavetable(table);
+                oscillator.setFrequency(frequency);
+                oscillator.setPosition(testCase.position);
+
+                std::vector<double> re(Size);
+                std::vector<double> im(Size, 0.0);
+                for (int i = 0; i < Size; i++) {
+                    // Blackman-Harris: sidelobes far enough down not to read as aliases.
+                    const double x = 2.0 * std::numbers::pi * i / Size;
+                    const double window = 0.35875 - 0.48829 * std::cos(x) + 0.14128 * std::cos(2.0 * x) - 0.01168 * std::cos(3.0 * x);
+                    re[i] = oscillator.nextSample() * window;
+                }
+                Fft::forward(re.data(), im.data(), Size);
+
+                const double binHz = sampleRate / Size;
+                double fundamental = 0.0;
+                double worstAlias = 0.0;
+                for (int bin = 1; bin < Size / 2; bin++) {
+                    const double binFrequency = bin * binHz;
+                    const double power = re[bin] * re[bin] + im[bin] * im[bin];
+                    const double harmonic = std::round(binFrequency / frequency);
+                    if (harmonic >= 1.0 && std::abs(binFrequency - harmonic * frequency) < 5.0 * binHz) {
+                        if (harmonic == 1.0) {
+                            fundamental = std::max(fundamental, power);
+                        }
+                    } else if (binFrequency < AudibleHz) {
+                        worstAlias = std::max(worstAlias, power);
+                    }
+                }
+
+                const double aliasDbc = 10.0 * std::log10(worstAlias / fundamental + 1e-30);
+                QVERIFY2(aliasDbc < MaxAliasDbc,
+                         qPrintable(QString { "%1 note %2 at %3 Hz aliases at %4 dBc" }.arg(QString::fromStdString(table->name())).arg(note).arg(sampleRate).arg(aliasDbc)));
+            }
+        }
     }
 }
 
