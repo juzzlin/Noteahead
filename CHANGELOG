@@ -5,59 +5,63 @@ Release date:
 
 New features:
 
-* Synth 5: five-voice polyphonic analog synthesizer inspired by the Prophet-5, with dual oscillators (Osc A -> Osc B hard sync and Osc B low-frequency mode), white noise, per-voice audio-rate Poly-Mod, switchable Rev 3 (CEM3320) and Rev 2 (SSM2040) 4-pole resonant low-pass filters, dual exponential ADSRs, global LFO + Wheel-Mod (LFO/Noise mix), 5-voice Unison with detune and note priority, glide, a single Vintage macro knob, dry output, and 22 factory presets (with eight core patches fitted to Prophet-5 Rev 2 and Rev 3 hardware recordings)
+* Synth 5: a five-voice analog polysynth inspired by the Prophet-5
+  - Rev 2 and Rev 3 filters, Poly-Mod, Wheel-Mod, Unison and a Vintage knob
+  - 22 presets, eight of them fitted to hardware recordings
 
-* Space FX: polyphonic trance space-effects, risers, downlifters, reverse crash cymbals and cosmic texture generator with five sound engines (Cluster, FM Space, Ring Warp, Harmonic, Metal Crash), seven stereo filter modes (including continuous 5-vowel Formant morphing and 24 dB/oct resonant LP 24 / BP 24 sweeps), two BPM-synced sweep envelopes, LFO with smoothed level pumping, stereo SpaceModulator (Phaser, Flanger, Comb, FreqShift), tempo ping-pong delay, shareable +12 st ShimmerReverbCore, and 30 factory presets (Init plus 29 patches including resonant trance chorus sweeps)
+* Space FX: trance risers, downlifters, reverse crashes and cosmic textures
+  - Five sound engines, seven filter modes with Formant morphing, and BPM-synced sweeps
+  - Phaser, flanger, delay and shimmer reverb built in; 30 presets
 
-* Magic Master: zero-fiddling, EDM-focused six-stage automatic mastering rack effect (Sub & Phase, 7-band Auto EQ with 8 selectable EQ profiles + resonance taming, BPM-synced Multiband glue, correlation-guarded Stereo & Air, 4x oversampled Soft Clipper, and 4x boosting True-Peak Limiter with Threshold and Ceiling controls, display-only Short-Term/Integrated LUFS, Analyze Song calibration for EQ and Multiband, song-data awareness, gain-staging-preserving factory presets, and per-stage toggles and metering)
+* Magic Master: automatic mastering for EDM in six stages
+  - Auto EQ with resonance taming, Multiband glue, Stereo & Air, Soft Clipper and True-Peak Limiter
+  - Analyze Song calibration, LUFS readout and presets
+  - Gentle halves the Auto EQ's moves, and Tame switches the resonance tamer off
 
-* True Peak Limiter: standalone 4x ITU-R BS.1770 + Catmull-Rom lookahead true-peak brickwall limiter powered by TruePeakLimiterCore with S-curve attack smoothing, Boost, BPM-synced Auto Release, true-peak hold readout, and factory presets
+* True Peak Limiter: a 4x oversampled lookahead true-peak limiter
+  - Boost, BPM-synced Auto Release and presets
 
-* Analog Bus: stereo console saturation, coloration, Baxandall + Air Tone EQ and elliptical Aspect width processor with discrete A/N console stages, selectable A->N/N->A routing, Tight 25/50 Hz HPF, Color module slot (Bus 4000, Tape, Vinyl, Lo-Fi 12), Pre/Post EQ routing, Vintage and Analog switches, measured Auto Gain, latency-matched oversampled Mix and factory presets
+* Analog Bus: console saturation, tone EQ and width for the bus
+  - A and N console stages, Color modules (Bus 4000, Tape, Vinyl, Lo-Fi 12) and Auto Gain
 
-* Speech V2: formant speech synthesizer built on a Klatt-style hybrid cascade/parallel vocal tract with 48 kHz higher-pole correction, phase dispersion, nasal pole-zero antiresonance, LF glottal source with physiological voicing dynamics, continuous punctuation prosody with S-curve diphthongs, English pronunciation with allophones and pre-fortis clipping, 15 human and synthetic/creature voice types (including Robot, Cyborg, Whisper, Demon, 8-Bit and Mutant), MIDI Pitch Bend and place-of-articulation coarticulation, kept separate from Speech
+* Speech V2: a formant speech synthesizer, kept beside Speech
+  - Klatt-style vocal tract, natural prosody and English pronunciation
+  - 15 voice types, from human to Robot, Whisper, Demon and 8-Bit
 
-* Compressor 76: feedback FET limiting amplifier with Blackface and Blue Stripe revisions, All-Buttons-In ratio, sidechain Low Cut and oversampled saturation
+* Compressor 76: a FET limiting amplifier
+  - Blackface and Blue Stripe revisions, All-Buttons-In and a sidechain Low Cut
+
+* Kick Synth EDM: a two-layer electronic kick
+  - Body, knock and click, drive and an LFO; 20 presets, 808 and 909 ones among them
+
+* Resonance Tamer: cuts narrow peaks that stick out of the spectrum, with no latency
 
 * Limiter: factory presets, Init and user presets
 
-* Resonance Tamer: finds narrow peaks that stick out of the spectrum as it plays and cuts only those, with no latency
+* Mixer: hold Stage on a strip while the device plays to gain-stage it
+  - Per-device Trim and Peak or RMS in Device Settings
 
-* Mixer: hold Stage on a strip while the device plays, and its Gain moves until the loudest part reads at the gain staging target; per-device Trim and Peak or RMS in Device Settings
+* Synth D: LFO Delay fades the LFO in after the first key
+  - Seven new presets from the patch sheets
 
-* Synth D: LFO Delay, a mod not on the instrument that fades the LFO in after the first key
+* Song Overview: edit notes and automations
+  - Drag a note to move it or its end to resize it; right-click deletes
+  - Automations drawn over the lanes; click one to edit it
+  - Focus on tracks to show only them, and Ctrl+Shift+O to open and close it
 
-* Synth D: seven new factory presets from the patch sheets: Bright Lead, Funk Bass, Hi-Hat, Space Wobble, Steel Pluck, Toms and Triangle Lead
+* Rendering: Cancel or Escape stops a render, and the elapsed time shows
 
-* Device Rack: slots can be reordered with Move Up and Move Down; a device keeps its slot number, so nothing routed to it changes
+* Device Rack: reorder slots with Move Up and Move Down
 
-* Effects: every effect dialog has the rack's on/off checkbox in its title bar, for A/B
+* Effects: an on/off checkbox in every effect dialog's title bar, for A/B
 
-* Theme: the bottom bar's note animation is drawn in the accent color, or in the old pitch gradient
+* Editor: zoom with Ctrl+wheel, Ctrl++ and Ctrl+-
 
-* Song Overview: automations are drawn over the lanes, with a checkbox to hide them; click one to edit it
+* Device and Effects Gallery: a search field; Enter picks the first match
 
-* Song Overview: drag a note to move it, or its end to change its length; right-click to delete it
+* RTA: a Graph style, and 1/12 and 1/24 octave resolutions
 
-* Song Overview: focus on tracks to show only them, at full height
-
-* Song Overview: Ctrl+Shift+O opens and closes it
-
-* Editor: zoom with Ctrl+wheel, Ctrl++ and Ctrl+-, out to 64 visible lines
-
-* Device and Effects Gallery: a search field filters by name or category, and Enter picks the first match
-
-* Kick Synth EDM: a two-layer electronic kick with body, beater knock and click side by side, drive, an LFO, 20 presets with 808 and 909 ones among them, and a live spectrum beside the waveform
-
-* RTA: a Graph style, as the equalizers draw their spectrum, and 1/12 and 1/24 octave resolutions
-
-* Magic Master: a Gentle switch on the Auto EQ halves how far it moves the bands
-
-* Magic Master: an independent Tame switch lets Auto EQ's dynamic resonance tamer be bypassed on its own, and the tamer is retuned for gentler mastering-bus duty (upper-mid/high range, tighter Q, lighter cut depth scaled by Gentle)
-
-* Rendering: a Cancel button and Escape stop an in-progress render, clean up its incomplete output file, and return to the render dialog so settings can be adjusted
-
-* Rendering: the progress dialog shows the elapsed time (00:00:00)
+* Theme: the bottom bar's note animation in the accent color or the pitch gradient
 
 Bug fixes:
 
