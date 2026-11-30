@@ -26,8 +26,15 @@ ColumnLayout {
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignTop
 
-    SectionHeading {
+    WaveShapeHeading {
+        id: heading
         text: qsTr("Oscillator B")
+        samples: {
+            synth5Controller.oscillatorPreviewRevision;
+            return synth5Controller.oscillatorPreview(1, heading.previewPoints);
+        }
+        dimmed: synth5Controller.oscBLevel === 0
+        Layout.fillWidth: true
         Layout.topMargin: 10
     }
     Knob {

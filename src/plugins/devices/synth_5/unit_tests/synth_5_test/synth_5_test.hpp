@@ -42,6 +42,8 @@ private slots:
     void test_presets_allUniqueAndPlayable();
     void test_fittedPresets_shouldMatchKeyAcousticTraits();
     void test_resetAudio_shouldRenderIdentically();
+    void test_oscillatorPreview_waveformsAndPulseWidth();
+    void test_oscillatorPreview_syncAndPolyMod();
 };
 
 } // namespace noteahead

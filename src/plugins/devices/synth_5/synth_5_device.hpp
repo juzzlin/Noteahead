@@ -95,6 +95,9 @@ public:
     int choice(const QString & key) const;
     void setChoice(const QString & key, int value);
 
+    //! Samples two cycles of Oscillator A (0) or B (1) for UI waveform previews
+    std::vector<float> oscillatorPreview(size_t oscillator, size_t points) const;
+
     //! For unit tests inspecting voice allocation
     size_t activeVoiceCount() const;
     std::vector<uint8_t> soundingNotes() const;

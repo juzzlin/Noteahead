@@ -176,6 +176,25 @@ double spectralCentroid(const std::vector<double> & x, double from, double to)
     return totalMag > 0.0 ? weighted / totalMag : 0.0;
 }
 
+double halvesDifference(const std::vector<float> & preview)
+{
+    const size_t half { preview.size() / 2 };
+    double largest { 0.0 };
+    for (size_t i { 2 }; i + 2 < half; i++) {
+        largest = std::max(largest, static_cast<double>(std::abs(preview.at(i) - preview.at(i + half))));
+    }
+    return largest;
+}
+
+double maxPreviewDiff(const std::vector<float> & a, const std::vector<float> & b)
+{
+    double largest { 0.0 };
+    for (size_t i { 0 }; i < std::min(a.size(), b.size()); i++) {
+        largest = std::max(largest, static_cast<double>(std::abs(a.at(i) - b.at(i))));
+    }
+    return largest;
+}
+
 } // namespace
 
 void Synth5Test::test_noteOnAndNoteOff_shouldPlayAndSilence()
@@ -934,6 +953,135 @@ void Synth5Test::test_panSpread_unison_shouldWidenStack()
         const auto [widthAfter, balAfter] = stereoMetrics(widened);
         QVERIFY2(widthAfter > 0.35, qPrintable(QString("widthAfter=%1").arg(widthAfter)));
         QVERIFY2(std::abs(balAfter) < 2.5, qPrintable(QString("balAfter=%1").arg(balAfter)));
+    }
+}
+
+void Synth5Test::test_oscillatorPreview_waveformsAndPulseWidth()
+{
+    // Saw on Osc A ramps upward and drops cleanly across 2 cycles within [-1, 1]
+    {
+        Synth5Device device { "Synth 5" };
+        const auto saw = device.oscillatorPreview(0, 400);
+        QCOMPARE(saw.size(), size_t { 400 });
+        QVERIFY2(halvesDifference(saw) < 0.05, qPrintable(QString::number(halvesDifference(saw))));
+
+        size_t rises { 0 };
+        size_t drops { 0 };
+        for (size_t i { 1 }; i < saw.size(); i++) {
+            QVERIFY(std::abs(saw.at(i)) <= 1.0f);
+            rises += saw.at(i) > saw.at(i - 1) ? 1 : 0;
+            drops += saw.at(i) < saw.at(i - 1) - 0.5f ? 1 : 0;
+        }
+        QVERIFY2(drops >= 1 && drops <= 2, qPrintable(QString::number(drops)));
+        QVERIFY(rises > saw.size() * 9 / 10);
+    }
+
+    // Pulse on Osc A & B narrows duty cycle cleanly without exceeding [-1, 1]
+    {
+        const auto highFraction = [](Synth5Device & device, size_t osc, const QString & pwKey, float pw, bool & inBounds) {
+            device.setKnob(pwKey, pw);
+            const auto preview = device.oscillatorPreview(osc, 400);
+            inBounds = std::ranges::all_of(preview, [](float v) { return std::abs(v) <= 1.0f; });
+            return static_cast<double>(std::ranges::count_if(preview, [](float v) { return v > 0.0f; })) / static_cast<double>(preview.size());
+        };
+
+        Synth5Device device { "Synth 5" };
+        device.setChoice(Xml::xmlKeySawEnabled(), 0);
+        device.setChoice(Xml::xmlKeyPulseEnabled(), 1);
+        bool inBounds { false };
+        const double wideA { highFraction(device, 0, Xml::xmlKeyPulseWidth(), 0.5f, inBounds) };
+        QVERIFY(inBounds);
+        const double narrowA { highFraction(device, 0, Xml::xmlKeyPulseWidth(), 0.15f, inBounds) };
+        QVERIFY(inBounds);
+        QVERIFY2(std::abs(wideA - 0.5) < 0.05, qPrintable(QString::number(wideA)));
+        QVERIFY2(narrowA < 0.22, qPrintable(QString::number(narrowA)));
+
+        device.setChoice(Xml::xmlKeyVco2SawEnabled(), 0);
+        device.setChoice(Xml::xmlKeyVco2TriangleEnabled(), 0);
+        device.setChoice(Xml::xmlKeyVco2PulseEnabled(), 1);
+        const double wideB { highFraction(device, 1, Xml::xmlKeyVco2PulseWidth(), 0.5f, inBounds) };
+        QVERIFY(inBounds);
+        const double narrowB { highFraction(device, 1, Xml::xmlKeyVco2PulseWidth(), 0.15f, inBounds) };
+        QVERIFY(inBounds);
+        QVERIFY2(std::abs(wideB - 0.5) < 0.05, qPrintable(QString::number(wideB)));
+        QVERIFY2(narrowB < 0.22, qPrintable(QString::number(narrowB)));
+    }
+
+    // Additive waveforms combine distinctly and normalize within [-1, 1]
+    {
+        Synth5Device device { "Synth 5" };
+        const auto sawOnly = device.oscillatorPreview(0, 400);
+        device.setChoice(Xml::xmlKeyPulseEnabled(), 1);
+        const auto sawPlusPulse = device.oscillatorPreview(0, 400);
+        QCOMPARE(sawPlusPulse.size(), size_t { 400 });
+        QVERIFY(maxPreviewDiff(sawOnly, sawPlusPulse) > 0.2);
+        for (const float v : sawPlusPulse) {
+            QVERIFY(std::abs(v) <= 1.0f);
+        }
+
+        device.setChoice(Xml::xmlKeyVco2SawEnabled(), 1);
+        const auto oscBSaw = device.oscillatorPreview(1, 400);
+        device.setChoice(Xml::xmlKeyVco2TriangleEnabled(), 1);
+        device.setChoice(Xml::xmlKeyVco2PulseEnabled(), 1);
+        const auto oscBAll = device.oscillatorPreview(1, 400);
+        QCOMPARE(oscBAll.size(), size_t { 400 });
+        QVERIFY(maxPreviewDiff(oscBSaw, oscBAll) > 0.2);
+        for (const float v : oscBAll) {
+            QVERIFY(std::abs(v) <= 1.0f);
+        }
+    }
+
+    // Unchecked waveforms render flat zeros; invalid index or points < 2 return empty
+    {
+        Synth5Device device { "Synth 5" };
+        device.setChoice(Xml::xmlKeySawEnabled(), 0);
+        device.setChoice(Xml::xmlKeyPulseEnabled(), 0);
+        device.setChoice(Xml::xmlKeyVco2SawEnabled(), 0);
+        device.setChoice(Xml::xmlKeyVco2TriangleEnabled(), 0);
+        device.setChoice(Xml::xmlKeyVco2PulseEnabled(), 0);
+
+        for (size_t osc : { size_t { 0 }, size_t { 1 } }) {
+            const auto flat = device.oscillatorPreview(osc, 64);
+            QCOMPARE(flat.size(), size_t { 64 });
+            QVERIFY(std::ranges::all_of(flat, [](float v) { return v == 0.0f; }));
+        }
+        QVERIFY(device.oscillatorPreview(2, 64).empty());
+        QVERIFY(device.oscillatorPreview(0, 1).empty());
+    }
+}
+
+void Synth5Test::test_oscillatorPreview_syncAndPolyMod()
+{
+    // Hard Sync repeats at Osc B's master cycle even when Osc B level is muted in the mixer
+    {
+        Synth5Device device { "Synth 5" };
+        device.setKnob(Xml::xmlKeyVco2Level(), 0.0f);
+        device.setChoice(Xml::xmlKeyVco1Pitch(), 7);
+        const auto freeOscA = device.oscillatorPreview(0, 401);
+
+        device.setChoice(Xml::xmlKeyVco1Sync(), 1);
+        const auto syncedOscA = device.oscillatorPreview(0, 401);
+        QVERIFY2(halvesDifference(syncedOscA) < 0.05, qPrintable(QString::number(halvesDifference(syncedOscA))));
+        QVERIFY2(maxPreviewDiff(freeOscA, syncedOscA) > 0.5, qPrintable(QString::number(maxPreviewDiff(freeOscA, syncedOscA))));
+    }
+
+    // Audio-rate Poly-Mod (Osc B -> Freq A and PW A) reshapes Osc A; Low Freq ignores sub-audio coupling
+    {
+        Synth5Device device { "Synth 5" };
+        device.setChoice(Xml::xmlKeySawEnabled(), 0);
+        device.setChoice(Xml::xmlKeyPulseEnabled(), 1);
+        device.setChoice(Xml::xmlKeyVco2TriangleEnabled(), 1);
+        const auto unmodulated = device.oscillatorPreview(0, 400);
+
+        device.setKnob(Xml::xmlKeyPolyModOscB(), 0.85f);
+        device.setChoice(Xml::xmlKeyPolyModFreqA(), 1);
+        device.setChoice(Xml::xmlKeyPolyModPwA(), 1);
+        const auto modulated = device.oscillatorPreview(0, 400);
+        QVERIFY2(maxPreviewDiff(unmodulated, modulated) > 0.1, qPrintable(QString::number(maxPreviewDiff(unmodulated, modulated))));
+
+        device.setChoice(Xml::xmlKeyLowFreq(), 1);
+        const auto lowFreqIgnored = device.oscillatorPreview(0, 400);
+        QVERIFY2(maxPreviewDiff(unmodulated, lowFreqIgnored) < 1.0e-5, qPrintable(QString::number(maxPreviewDiff(unmodulated, lowFreqIgnored))));
     }
 }
 

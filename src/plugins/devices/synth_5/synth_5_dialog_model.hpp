@@ -18,6 +18,8 @@
 
 #include "../../../view/controllers/device_dialog_model.hpp"
 
+#include <QList>
+
 #include <memory>
 
 namespace noteahead {
@@ -29,6 +31,7 @@ class Synth5DialogModel : public DeviceDialogModel
     Q_OBJECT
 
     Q_PROPERTY(int fineKnobScaling READ fineKnobScaling CONSTANT)
+    Q_PROPERTY(int oscillatorPreviewRevision READ oscillatorPreviewRevision NOTIFY oscillatorPreviewChanged)
 
     Q_PROPERTY(int oscACoarse READ oscACoarse WRITE setOscACoarse NOTIFY controlsChanged)
     Q_PROPERTY(bool oscASaw READ oscASaw WRITE setOscASaw NOTIFY controlsChanged)
@@ -229,11 +232,15 @@ public:
     int hpfCutoff() const;
     void setHpfCutoff(int value);
 
+    int oscillatorPreviewRevision() const;
+    Q_INVOKABLE QList<qreal> oscillatorPreview(int oscillator, int points) const;
+
     void requestSettings() override;
 
 signals:
     void controlsChanged();
     void deviceChanged();
+    void oscillatorPreviewChanged();
 
 private:
     int knob(const QString & key) const;
@@ -246,6 +253,7 @@ private:
     void setFlag(const QString & key, bool value);
 
     std::shared_ptr<Synth5Device> m_device;
+    int m_oscillatorPreviewRevision { 0 };
 };
 
 } // namespace noteahead

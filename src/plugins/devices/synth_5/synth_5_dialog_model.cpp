@@ -682,8 +682,26 @@ void Synth5DialogModel::setHpfCutoff(int value)
     setKnob(Xml::xmlKeyHpfCutoff(), value);
 }
 
+int Synth5DialogModel::oscillatorPreviewRevision() const
+{
+    return m_oscillatorPreviewRevision;
+}
+
+QList<qreal> Synth5DialogModel::oscillatorPreview(int oscillator, int points) const
+{
+    QList<qreal> preview;
+    if (m_device && oscillator >= 0 && points > 0) {
+        for (const float value : m_device->oscillatorPreview(static_cast<size_t>(oscillator), static_cast<size_t>(points))) {
+            preview.append(static_cast<qreal>(value));
+        }
+    }
+    return preview;
+}
+
 void Synth5DialogModel::requestSettings()
 {
+    m_oscillatorPreviewRevision++;
+    emit oscillatorPreviewChanged();
     emit volumeChanged();
     emit gainChanged();
     emit panChanged();

@@ -29,6 +29,7 @@ private slots:
     void test_properties_shouldRoundTripThroughDevice();
     void test_factoryPresets_shouldListAndLoad();
     void test_setDevice_shouldUpdateAndRejectOtherType();
+    void test_oscillatorPreview_controlChange_shouldNotifyAndUpdate();
 };
 
 } // namespace noteahead

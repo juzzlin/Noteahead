@@ -15,6 +15,8 @@
 
 #include "synth_5_voice.hpp"
 
+#include "../../common/constants.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -91,6 +93,33 @@ double noteToHz(double midiNote)
 double onePoleCoefficient(double seconds, double sampleRate)
 {
     return seconds > 0.0 && sampleRate > 0.0 ? 1.0 - std::exp(-1.0 / (seconds * sampleRate)) : 1.0;
+}
+
+double sampleOscA(const Synth5Voice::Settings & s, double phaseA, double pwA, double incA, double normA)
+{
+    double rawA { 0.0 };
+    if (s.oscASaw) {
+        rawA += sawSample(phaseA, incA);
+    }
+    if (s.oscAPulse) {
+        rawA += pulseSample(phaseA, pwA, incA);
+    }
+    return rawA * normA;
+}
+
+double sampleOscB(const Synth5Voice::Settings & s, double phaseB, double pwB, double incB, double normB)
+{
+    double rawB { 0.0 };
+    if (s.oscBSaw) {
+        rawB += sawSample(phaseB, incB);
+    }
+    if (s.oscBTriangle) {
+        rawB += triangleSample(phaseB);
+    }
+    if (s.oscBPulse) {
+        rawB += pulseSample(phaseB, pwB, incB);
+    }
+    return rawB * normB;
 }
 
 } // namespace
@@ -338,17 +367,7 @@ double Synth5Voice::process(const SharedModulation & sharedMod)
             m_phaseB = nextPhaseB;
         }
 
-        double rawB { 0.0 };
-        if (s.oscBSaw) {
-            rawB += sawSample(m_phaseB, incB);
-        }
-        if (s.oscBTriangle) {
-            rawB += triangleSample(m_phaseB);
-        }
-        if (s.oscBPulse) {
-            rawB += pulseSample(m_phaseB, pwB, incB);
-        }
-        m_oscBOut = rawB * normB;
+        m_oscBOut = sampleOscB(s, m_phaseB, pwB, incB, normB);
 
         const double polyMod { s.polyModFilterEnv * filterEnvVal + s.polyModOscB * m_oscBOut };
         const double noteA { baseNoteA + (s.polyModFreqA ? polyMod * MaxPolyModPitchOctaves * 12.0 : 0.0) };
@@ -364,14 +383,7 @@ double Synth5Voice::process(const SharedModulation & sharedMod)
             }
         }
 
-        double rawA { 0.0 };
-        if (s.oscASaw) {
-            rawA += sawSample(m_phaseA, incA);
-        }
-        if (s.oscAPulse) {
-            rawA += pulseSample(m_phaseA, pwA, incA);
-        }
-        const double oscAOut { rawA * normA };
+        const double oscAOut { sampleOscA(s, m_phaseA, pwA, incA, normA) };
 
         const double mix { s.oscALevel * oscAOut + s.oscBLevel * m_oscBOut + s.noiseLevel * static_cast<double>(noiseHighRate[step]) };
         const double driven { std::tanh(mix * 0.65) / 0.65 };
@@ -462,6 +474,147 @@ double Synth5Voice::glideSeconds(double knob)
 {
     const double clamped { std::clamp(knob, 0.0, 1.0) };
     return clamped > 0.0 ? 0.002 * std::pow(1000.0, clamped) : 0.0;
+}
+
+std::vector<float> Synth5Voice::oscillatorPreview(const Settings & s, size_t oscillatorIndex, size_t points)
+{
+    if (oscillatorIndex > 1 || points < 2) {
+        return {};
+    }
+
+    const int oscBWaves { (s.oscBSaw ? 1 : 0) + (s.oscBTriangle ? 1 : 0) + (s.oscBPulse ? 1 : 0) };
+    if ((oscillatorIndex == 0 && !s.oscASaw && !s.oscAPulse) || (oscillatorIndex == 1 && oscBWaves == 0)) {
+        return std::vector<float>(points, 0.0f);
+    }
+
+    constexpr double PreviewNoteHz { 130.81278265 }; // C3
+    const double previewSampleRate { static_cast<double>(Constants::defaultSampleRate()) * 4.0 };
+    const double normA { (s.oscASaw && s.oscAPulse) ? 1.0 / std::numbers::sqrt2 : 1.0 };
+    const double normB { oscBWaves > 1 ? 1.0 / std::sqrt(static_cast<double>(oscBWaves)) : 1.0 };
+
+    const bool coupledSync { oscillatorIndex == 0 && s.oscASync && !s.oscBLowFreq };
+    const bool coupledPolyMod { oscillatorIndex == 0 && !s.oscBLowFreq && oscBWaves > 0 && std::abs(s.polyModOscB) >= 0.001 && (s.polyModFreqA || s.polyModPwA) };
+    const double relSemitones { s.oscACoarseSemitones - (s.oscBCoarseSemitones + s.oscBFineSemitones) };
+
+    bool periodIsB { oscillatorIndex == 1 };
+    double freqA { PreviewNoteHz };
+    double freqB { PreviewNoteHz };
+    if (oscillatorIndex == 0) {
+        if (coupledSync) {
+            periodIsB = true;
+            freqB = PreviewNoteHz;
+            freqA = PreviewNoteHz * std::exp2(relSemitones / 12.0);
+        } else if (coupledPolyMod) {
+            if (relSemitones >= 0.0) {
+                periodIsB = true;
+                freqB = PreviewNoteHz;
+                freqA = PreviewNoteHz * std::exp2(relSemitones / 12.0);
+            } else {
+                periodIsB = false;
+                freqA = PreviewNoteHz;
+                freqB = PreviewNoteHz * std::exp2(-relSemitones / 12.0);
+            }
+        }
+    }
+
+    const double exactPeriodSamples { previewSampleRate / PreviewNoteHz };
+    const size_t cycleSamples { static_cast<size_t>(std::ceil(exactPeriodSamples)) };
+    const double incB { std::clamp(freqB / previewSampleRate, 0.0, 0.45) };
+
+    double phaseA { 0.0 };
+    double phaseB { 0.0 };
+
+    struct StepResult
+    {
+        double value;
+        bool periodWrapped;
+    };
+
+    const auto step = [&]() -> StepResult {
+        const double nextPhaseB { phaseB + incB };
+        bool bWrapped { false };
+        double syncFrac { 0.0 };
+        if (nextPhaseB >= 1.0) {
+            bWrapped = true;
+            phaseB = nextPhaseB - std::floor(nextPhaseB);
+            syncFrac = incB > 0.0 ? phaseB / incB : 0.0;
+        } else {
+            phaseB = nextPhaseB;
+        }
+
+        const double oscBOut { sampleOscB(s, phaseB, s.oscBPulseWidth, incB, normB) };
+        if (oscillatorIndex == 1) {
+            return { oscBOut, bWrapped };
+        }
+
+        const double polyMod { coupledPolyMod ? s.polyModOscB * oscBOut : 0.0 };
+        const double instFreqA { freqA * std::exp2(coupledPolyMod && s.polyModFreqA ? polyMod * MaxPolyModPitchOctaves : 0.0) };
+        const double incA { std::clamp(instFreqA / previewSampleRate, 0.0, 0.45) };
+        const double pwA { std::clamp(s.oscAPulseWidth + (coupledPolyMod && s.polyModPwA ? polyMod * MaxPolyModPw : 0.0), 0.02, 0.98) };
+
+        bool aWrapped { false };
+        if (coupledSync && bWrapped) {
+            phaseA = std::clamp(syncFrac * incA, 0.0, 0.999999);
+            aWrapped = true;
+        } else {
+            phaseA += incA;
+            if (phaseA >= 1.0) {
+                phaseA -= std::floor(phaseA);
+                aWrapped = true;
+            }
+        }
+
+        const double oscAOut { sampleOscA(s, phaseA, pwA, incA, normA) };
+        return { oscAOut, periodIsB ? bWrapped : aWrapped };
+    };
+
+    for (size_t i { 0 }; i < cycleSamples; i++) {
+        step();
+    }
+
+    const double exactWindowSamples { 2.0 * exactPeriodSamples };
+    const size_t windowSamples { static_cast<size_t>(std::ceil(exactWindowSamples)) + 2 };
+    std::vector<double> window;
+    window.reserve(windowSamples);
+    double lastValue { 0.0 };
+    for (size_t i { 0 }; i < windowSamples; i++) {
+        const auto [value, wrapped] = step();
+        lastValue = value;
+        if (wrapped) {
+            window.push_back(value);
+            break;
+        }
+    }
+    if (window.empty()) {
+        window.push_back(lastValue);
+    }
+    while (window.size() < windowSamples) {
+        window.push_back(step().value);
+    }
+
+    std::vector<float> preview(points);
+    double maxAbs { 0.0 };
+    for (size_t i { 0 }; i < points; i++) {
+        const double position { static_cast<double>(i) / static_cast<double>(points - 1) * exactWindowSamples };
+        const size_t index { std::min(static_cast<size_t>(position), window.size() - 1) };
+        const double fraction { position - static_cast<double>(index) };
+        const double next { window.at(std::min(index + 1, window.size() - 1)) };
+        const double sample { window.at(index) + (next - window.at(index)) * fraction };
+        maxAbs = std::max(maxAbs, std::abs(sample));
+        preview.at(i) = static_cast<float>(sample);
+    }
+
+    if (maxAbs > 1.0) {
+        const double scale { 1.0 / maxAbs };
+        for (float & sample : preview) {
+            sample = static_cast<float>(static_cast<double>(sample) * scale);
+        }
+    } else {
+        for (float & sample : preview) {
+            sample = std::clamp(sample, -1.0f, 1.0f);
+        }
+    }
+    return preview;
 }
 
 } // namespace noteahead

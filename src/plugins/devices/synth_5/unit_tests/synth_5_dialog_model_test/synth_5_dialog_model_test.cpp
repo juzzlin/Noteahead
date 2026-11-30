@@ -135,6 +135,42 @@ void Synth5DialogModelTest::test_setDevice_shouldUpdateAndRejectOtherType()
     QCOMPARE(deviceSpy.count(), 1);
 }
 
+void Synth5DialogModelTest::test_oscillatorPreview_controlChange_shouldNotifyAndUpdate()
+{
+    const auto device = std::make_shared<Synth5Device>("Synth 5");
+    Synth5DialogModel controller { device };
+    QSignalSpy spy { &controller, &Synth5DialogModel::oscillatorPreviewChanged };
+
+    controller.setOscASaw(false);
+    controller.setOscAPulse(true);
+    const int revAfterWave { controller.oscillatorPreviewRevision() };
+    const auto oscABefore = controller.oscillatorPreview(0, 64);
+    const int spyBefore { static_cast<int>(spy.count()) };
+
+    controller.setOscAPulseWidth(static_cast<int>(0.15f * Constants::uiInternalScaling()));
+    QVERIFY(spy.count() > spyBefore);
+    QVERIFY(controller.oscillatorPreviewRevision() > revAfterWave);
+    const auto oscAAfter = controller.oscillatorPreview(0, 64);
+    QCOMPARE(oscAAfter.size(), 64);
+    QVERIFY(oscAAfter != oscABefore);
+
+    const auto oscBBefore = controller.oscillatorPreview(1, 64);
+    const int revBeforeB { controller.oscillatorPreviewRevision() };
+    controller.setOscBTriangle(true);
+    QVERIFY(controller.oscillatorPreviewRevision() > revBeforeB);
+    const auto oscBAfter = controller.oscillatorPreview(1, 64);
+    QCOMPARE(oscBAfter.size(), 64);
+    QVERIFY(oscBAfter != oscBBefore);
+
+    controller.setOscASaw(true);
+    controller.setOscACoarse(7);
+    const auto oscABeforeSync = controller.oscillatorPreview(0, 64);
+    const int revBeforeSync { controller.oscillatorPreviewRevision() };
+    controller.setOscASync(true);
+    QVERIFY(controller.oscillatorPreviewRevision() > revBeforeSync);
+    QVERIFY(controller.oscillatorPreview(0, 64) != oscABeforeSync);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(synth_5_dialog_model_test, noteahead::Synth5DialogModelTest)

@@ -25,6 +25,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace noteahead {
 
@@ -143,6 +144,7 @@ public:
     static double attackSeconds(double knob);
     static double decayReleaseSeconds(double knob);
     static double glideSeconds(double knob);
+    static std::vector<float> oscillatorPreview(const Settings & settings, size_t oscillatorIndex, size_t points);
 
     static constexpr double LowestCutoffHz { 20.0 };
     static constexpr double HighestCutoffHz { 20000.0 };

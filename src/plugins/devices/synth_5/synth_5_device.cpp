@@ -302,6 +302,16 @@ std::vector<std::string> Synth5Device::modulationWheelTargets() const
     return { Xml::xmlKeyModDepth().toStdString() };
 }
 
+std::vector<float> Synth5Device::oscillatorPreview(size_t oscillator, size_t points) const
+{
+    Synth5Voice::Settings settings;
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        settings = m_voiceSettings;
+    }
+    return Synth5Voice::oscillatorPreview(settings, oscillator, points);
+}
+
 size_t Synth5Device::allocateVoice(uint8_t note)
 {
     for (size_t i { 0 }; i < MaxVoices; i++) {
