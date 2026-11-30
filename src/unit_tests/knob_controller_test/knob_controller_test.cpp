@@ -261,6 +261,8 @@ void KnobControllerTest::test_parse_shouldRoundTripFormattedStrings()
         { "value", "ms", 0.0, 100.0 },
         { "intensity", "%", 0.0, 1000.0 },
         { "integer", "", 1.0, 16.0 },
+        { "integer", "st", -24.0, 24.0 },
+        { "integer", " bits", 1.0, 16.0 },
         { "pan", "%", 0.0, 1.0 },
         { "fader", "", 0.0, 1.0 },
         { "volume", "", 0.0, 1.0 }
@@ -468,6 +470,36 @@ void KnobControllerTest::test_format_exponentialFromZero_shouldReadNothingAtTheB
     const auto position = controller.parse("20 ms", "exponentialFromZero", "s", 0.005, 10.0);
     QVERIFY(position.isValid());
     QCOMPARE(controller.format(position.toDouble(), "exponentialFromZero", "s", 0.005, 10.0), QString { "20.0 ms" });
+}
+
+void KnobControllerTest::test_integerMapping_shouldFormatAndParseUnits()
+{
+    const KnobController controller;
+
+    // Unitless counts have no trailing unit or decimals
+    QCOMPARE(controller.format(0.5, "integer", "", -2.0, 2.0), QString { "0" });
+    QCOMPARE(controller.format(0.0, "integer", "", -2.0, 2.0), QString { "-2" });
+    QCOMPARE(controller.format(1.0, "integer", "", 1.0, 16.0), QString { "16" });
+
+    // Semitones (-24..24 st)
+    QCOMPARE(controller.format(0.0, "integer", "st", -24.0, 24.0), QString { "-24 st" });
+    QCOMPARE(controller.format(0.25, "integer", "st", -24.0, 24.0), QString { "-12 st" });
+    QCOMPARE(controller.format(0.5, "integer", "st", -24.0, 24.0), QString { "0 st" });
+    QCOMPARE(controller.format(31.0 / 48.0, "integer", "st", -24.0, 24.0), QString { "7 st" });
+    QCOMPARE(controller.format(1.0, "integer", "st", -24.0, 24.0), QString { "24 st" });
+
+    // Leading spaces in suffix are trimmed so there is never a double space
+    QCOMPARE(controller.format(7.0 / 15.0, "integer", " bits", 1.0, 16.0), QString { "8 bits" });
+
+    // Percent sits tight against the number
+    QCOMPARE(controller.format(0.5, "integer", "%", 0.0, 100.0), QString { "50%" });
+
+    // Typed input parses back to the normalized slider position
+    QCOMPARE(controller.parse("0 st", "integer", "st", -24.0, 24.0).toDouble(), 0.5);
+    QCOMPARE(controller.parse("-12 st", "integer", "st", -24.0, 24.0).toDouble(), 0.25);
+    QVERIFY(std::abs(controller.parse("+7 st", "integer", "st", -24.0, 24.0).toDouble() - 31.0 / 48.0) < 1.0e-9);
+    QVERIFY(std::abs(controller.parse("7", "integer", "st", -24.0, 24.0).toDouble() - 31.0 / 48.0) < 1.0e-9);
+    QVERIFY(std::abs(controller.parse("8 bits", "integer", " bits", 1.0, 16.0).toDouble() - 7.0 / 15.0) < 1.0e-9);
 }
 
 } // namespace noteahead

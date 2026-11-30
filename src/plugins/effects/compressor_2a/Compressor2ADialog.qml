@@ -158,6 +158,7 @@ EffectDialog {
                 Knob {
                     label: qsTr("Peak Reduction")
                     mapping: "integer"
+                    suffix: ""
                     from: 0
                     to: 100
                     value: {

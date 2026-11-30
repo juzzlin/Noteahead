@@ -168,9 +168,17 @@ QString KnobController::format(double value, const QString & type, const QString
 
     const double mappedValue = map(value, type, min, max);
 
-    // A count is a count: no decimal, and no unit to trail it.
+    // A whole number: no decimal. A bare count carries no unit; if a unit is given, percent sits
+    // tight against the number and any other unit takes a space.
     if (type == "integer") {
-        return QString { "%1" }.arg(std::llround(mappedValue));
+        const auto rounded { std::llround(mappedValue) };
+        const QString unit { suffix.trimmed() };
+        if (unit.isEmpty()) {
+            return QString { "%1" }.arg(rounded);
+        }
+        return unit == "%"
+          ? QString { "%1%" }.arg(rounded)
+          : QString { "%1 %2" }.arg(rounded).arg(unit);
     }
     if (type == "intensity" || type == "cubicCentered" || type == "bipolar") {
         return bipolarToString(mappedValue, suffix, min, max);

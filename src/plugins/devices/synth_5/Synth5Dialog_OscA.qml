@@ -39,6 +39,7 @@ ColumnLayout {
     }
     Knob {
         label: qsTr("Frequency")
+        mapping: "integer"
         from: -24
         to: 24
         stepSize: 1

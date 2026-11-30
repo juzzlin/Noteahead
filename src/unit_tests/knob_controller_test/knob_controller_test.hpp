@@ -52,6 +52,7 @@ private slots:
     void test_parse_highPass_bypass_shouldBeTheBottom();
     void test_syncLogic_shouldHandleSyncValuesAndLabels();
     void test_map_parameterDisplay_shouldAgreeWithTheDomain();
+    void test_integerMapping_shouldFormatAndParseUnits();
 };
 
 } // namespace noteahead
