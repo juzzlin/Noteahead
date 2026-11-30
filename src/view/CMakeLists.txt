@@ -72,6 +72,8 @@ set(SOURCE_FILES
     qml/Editor/note_column_renderer.cpp
 )
 
+# Plugin sources and an AUTOMOC tracking manifest header are appended from src/plugins/CMakeLists.txt
+# so Ninja re-runs moc when a plugin folder adds or removes Q_OBJECT files.
 add_library(${ViewLibName} STATIC ${HEADER_FILES} ${SOURCE_FILES})
 
 target_include_directories(${ViewLibName} PUBLIC ..)

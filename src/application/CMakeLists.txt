@@ -148,6 +148,8 @@ set(SOURCE_FILES
     ui_logger.cpp
 )
 
+# Plugin sources and an AUTOMOC tracking manifest header are appended from src/plugins/CMakeLists.txt
+# so Ninja re-runs moc when a plugin folder adds or removes Q_OBJECT files.
 add_library(${ApplicationLibName} STATIC ${HEADER_FILES} ${SOURCE_FILES})
 target_include_directories(${ApplicationLibName} PUBLIC ..)
 target_include_directories(${ApplicationLibName} PRIVATE ../contrib/SimpleLogger/src)
