@@ -1262,6 +1262,11 @@ QString xmlKeyDecayRandom();
 QString xmlKeyColorRandom();
 QString xmlKeyLevelRandom();
 QString xmlKeyTimingRandom();
+QString xmlKeySteps();
+QString xmlKeyPulses();
+QString xmlKeyRotate();
+QString xmlKeyProbability();
+QString xmlKeyRatchet();
 
 QString xmlKeyVco2SawEnabled();
 QString xmlKeyVco2TriangleEnabled();

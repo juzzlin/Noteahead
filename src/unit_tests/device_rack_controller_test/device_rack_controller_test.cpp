@@ -496,6 +496,7 @@ void DeviceRackControllerTest::test_availableDevices_shouldReturnCorrectList()
         "Space FX",
         "Speech",
         "Speech V2",
+        "Stereo Percussions",
         "String & Voice",
         "String & Voice V2",
         "String & Voice V3",

@@ -37,6 +37,16 @@ private slots:
     void test_levelRandom_full_shouldOnlyMakeHitsQuieter();
     void test_timingRandom_full_shouldDelayWithinItsRange();
     void test_hits_moreThanMax_shouldStillPlayTheNewest();
+    void test_isPulse_euclidean_shouldSpreadPulsesEvenly();
+    void test_pattern_heldNote_shouldPlayItsPulsesInTime();
+    void test_pattern_noteOff_shouldStopThePattern();
+    void test_pattern_bpm_shouldSetTheStepLength();
+    void test_pattern_manualMode_shouldPlayOneHitPerNote();
+    void test_accent_full_shouldMakeOffBeatsQuieter();
+    void test_ratchet_full_shouldStrikeEveryStepTwice();
+    void test_probability_half_shouldPlayAboutHalfTheSteps();
+    void test_presets_every_shouldPlayWithoutClipping();
+    void test_presets_init_shouldBeTheDefaults();
 };
 
 } // namespace noteahead

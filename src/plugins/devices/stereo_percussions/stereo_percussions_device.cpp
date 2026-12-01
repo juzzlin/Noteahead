@@ -20,6 +20,7 @@
 #include "../../../common/xml/project_writer.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "stereo_percussions_presets.hpp"
 
 #include <QtGlobal>
 
@@ -74,8 +75,33 @@ const std::vector<CcParameter> & ccParameters()
         { .controller = static_cast<uint8_t>(Controller::SoundController10), .label = "Color Random", .key = Xml::xmlKeyColorRandom().toStdString() },
         { .controller = static_cast<uint8_t>(Controller::GeneralPurpose1MSB), .label = "Level Random", .key = Xml::xmlKeyLevelRandom().toStdString() },
         { .controller = static_cast<uint8_t>(Controller::GeneralPurpose2MSB), .label = "Timing Random", .key = Xml::xmlKeyTimingRandom().toStdString() },
+        { .controller = static_cast<uint8_t>(Controller::GeneralPurpose3MSB), .label = "Probability", .key = Xml::xmlKeyProbability().toStdString() },
+        { .controller = static_cast<uint8_t>(Controller::GeneralPurpose4MSB), .label = "Ratchet", .key = Xml::xmlKeyRatchet().toStdString() },
+        { .controller = static_cast<uint8_t>(Controller::EffectControl2MSB), .label = "Accent", .key = Xml::xmlKeyAccent().toStdString() },
         { .controller = static_cast<uint8_t>(Controller::GeneralPurpose5), .label = "HPF", .key = Xml::xmlKeyHpfCutoff().toStdString() },
         { .controller = static_cast<uint8_t>(Controller::EffectControl1MSB), .label = "Velocity Sensitivity", .key = Xml::xmlKeyVelocitySensitivity().toStdString() }
+    };
+    return parameters;
+}
+
+struct DiscreteParameter
+{
+    QString key;
+    int min {};
+    int max {};
+    int defaultValue {};
+};
+
+const std::vector<DiscreteParameter> & discreteParameters()
+{
+    using Device = StereoPercussionsDevice;
+    static const std::vector<DiscreteParameter> parameters {
+        { Xml::xmlKeyEngine(), 0, static_cast<int>(Device::Engine::Count) - 1, 0 },
+        { Xml::xmlKeyMode(), 0, static_cast<int>(Device::Mode::Count) - 1, static_cast<int>(Device::Mode::Manual) },
+        { Xml::xmlKeySteps(), 1, Device::MaxSteps, 16 },
+        { Xml::xmlKeyPulses(), 0, Device::MaxSteps, 7 },
+        { Xml::xmlKeyRotate(), 0, Device::MaxSteps - 1, 0 },
+        { Xml::xmlKeyRate(), 0, static_cast<int>(Device::Rate::Count) - 1, static_cast<int>(Device::Rate::Sixteenth) }
     };
     return parameters;
 }
@@ -102,6 +128,10 @@ const std::vector<StereoPercussionsDevice::KnobParameter> & StereoPercussionsDev
         { Xml::xmlKeyLevelRandom(), Section::Random, { .unit = "dB", .max = MaxLevelRandomDb, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Level Random") }, 3.0, QT_TRANSLATE_NOOP("StereoPercussions", "Level"), QT_TRANSLATE_NOOP("StereoPercussions", "How much quieter than the note a hit may be.") },
         { Xml::xmlKeyTimingRandom(), Section::Random, { .unit = "ms", .max = MaxTimingRandomMs, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Timing Random") }, 0.0, QT_TRANSLATE_NOOP("StereoPercussions", "Timing"), QT_TRANSLATE_NOOP("StereoPercussions", "How late after its note a hit may land.") },
 
+        { Xml::xmlKeyProbability(), Section::Pattern, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Probability")), 100.0, QT_TRANSLATE_NOOP("StereoPercussions", "Probability"), QT_TRANSLATE_NOOP("StereoPercussions", "How likely a step of the pattern is to play.") },
+        { Xml::xmlKeyRatchet(), Section::Pattern, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Ratchet")), 0.0, QT_TRANSLATE_NOOP("StereoPercussions", "Ratchet"), QT_TRANSLATE_NOOP("StereoPercussions", "How likely a step is to play twice, the second time halfway through the step.") },
+        { Xml::xmlKeyAccent(), Section::Pattern, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Accent")), 50.0, QT_TRANSLATE_NOOP("StereoPercussions", "Accent"), QT_TRANSLATE_NOOP("StereoPercussions", "How much quieter the steps between the beats are, up to 12 dB.") },
+
         { Xml::xmlKeyWidth(), Section::Output, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Width")), 100.0, QT_TRANSLATE_NOOP("StereoPercussions", "Width"), QT_TRANSLATE_NOOP("StereoPercussions", "Scales the pan scatter and how much a hit's two sides differ. At zero every hit is in the centre.") },
         { Xml::xmlKeyHpfCutoff(), Section::Output, { .mapping = Display::Mapping::LogFrequencyHighPass, .unit = "Hz", .min = 20.0, .max = 20000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "HPF Cutoff") }, 150.0, QT_TRANSLATE_NOOP("StereoPercussions", "HPF") },
         { Xml::xmlKeyLpfCutoff(), Section::Output, { .mapping = Display::Mapping::LogFrequency, .unit = "Hz", .min = 20.0, .max = 20000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "LPF Cutoff") }, 20000.0, QT_TRANSLATE_NOOP("StereoPercussions", "LPF") },
@@ -120,7 +150,9 @@ StereoPercussionsDevice::StereoPercussionsDevice(std::string name)
         addParameter(Parameter(key, static_cast<float>(position), 0, 10000, static_cast<int>(std::lround(position * 10000.0)), 100));
         setParameterDisplay(key, knob.display);
     }
-    addParameter(Parameter { Xml::xmlKeyEngine().toStdString(), 0.0f, 0, static_cast<int>(Engine::Count) - 1, 0, 1, Parameter::Type::Discrete });
+    for (auto && discrete : discreteParameters()) {
+        addParameter(Parameter { discrete.key.toStdString(), static_cast<float>(discrete.defaultValue), discrete.min, discrete.max, discrete.defaultValue, 1, Parameter::Type::Discrete });
+    }
 
     for (auto && filter : { &m_lpfLeft, &m_lpfRight }) {
         filter->setMode(CascadedSvf::Mode::LowPass);
@@ -179,14 +211,25 @@ std::vector<MidiCcController> StereoPercussionsDevice::deviceMidiCcControllers()
 void StereoPercussionsDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    if (m_pendingHitCount < m_pendingHits.size()) {
+    if (m_settings.mode == Mode::Pattern) {
+        // One pattern at a time: a new note starts it over from its first step, at its own pitch
+        m_pattern = { .active = true, .note = note, .velocity = velocity, .firstStepPending = true };
+    } else if (m_pendingHitCount < m_pendingHits.size()) {
         m_pendingHits.at(m_pendingHitCount++) = hitSettings(note, velocity);
     }
 }
 
-void StereoPercussionsDevice::processDeviceMidiNoteOff(uint8_t)
+void StereoPercussionsDevice::processDeviceMidiNoteOff(uint8_t note)
 {
-    // A hit is struck rather than held: it runs to the end of its decay
+    // A hit is struck rather than held: it runs to the end of its decay. Only the pattern stops.
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    if (m_pattern.active && m_pattern.note == note) {
+        if (m_pattern.firstStepPending) {
+            m_pattern.stopAfterFirstStep = true;
+        } else {
+            m_pattern = {};
+        }
+    }
 }
 
 void StereoPercussionsDevice::processDeviceMidiCc(uint8_t controller, uint8_t value, uint8_t)
@@ -228,6 +271,7 @@ void StereoPercussionsDevice::processMidiAllNotesOff()
         hit.reset();
     }
     m_pendingHitCount = 0;
+    m_pattern = {};
 }
 
 double StereoPercussionsDevice::unitRandom()
@@ -240,7 +284,7 @@ double StereoPercussionsDevice::bipolarRandom()
     return unitRandom() * 2.0 - 1.0;
 }
 
-StereoPercussionHit::Settings StereoPercussionsDevice::hitSettings(uint8_t note, uint8_t velocity)
+StereoPercussionHit::Settings StereoPercussionsDevice::hitSettings(uint8_t note, uint8_t velocity, double levelScale)
 {
     const auto & s = m_settings;
     StereoPercussionHit::Settings hit;
@@ -257,7 +301,7 @@ StereoPercussionHit::Settings StereoPercussionsDevice::hitSettings(uint8_t note,
     const double velocityGain = (1.0 - s.velocitySensitivity) + s.velocitySensitivity * raw;
     // Only ever quieter: the note sets the loudest a hit gets, so randomness never clips
     const double randomDb = -unitRandom() * s.levelRandomDb;
-    hit.level = s.level * velocityGain * std::pow(10.0, randomDb / 20.0);
+    hit.level = s.level * velocityGain * levelScale * std::pow(10.0, randomDb / 20.0);
 
     hit.pan = 0.5 + bipolarRandom() * 0.5 * s.panRandom * s.width;
     hit.decorrelation = s.width * MaxDecorrelation;
@@ -272,6 +316,81 @@ StereoPercussionHit & StereoPercussionsDevice::allocateHit()
         return *it;
     }
     return *std::ranges::min_element(m_hits, {}, &StereoPercussionHit::loudness);
+}
+
+bool StereoPercussionsDevice::isPulse(int step, int steps, int pulses, int rotate)
+{
+    if (steps <= 0 || pulses <= 0) {
+        return false;
+    }
+    const int count = std::min(pulses, steps);
+    const int rotated = ((step - rotate) % steps + steps) % steps;
+    return (rotated * count) % steps < count;
+}
+
+double StereoPercussionsDevice::stepBeats(Rate rate)
+{
+    switch (rate) {
+    case Rate::Quarter:
+        return 1.0;
+    case Rate::Eighth:
+        return 0.5;
+    case Rate::EighthTriplet:
+        return 1.0 / 3.0;
+    case Rate::Sixteenth:
+        return 0.25;
+    case Rate::SixteenthTriplet:
+        return 1.0 / 6.0;
+    case Rate::ThirtySecond:
+    case Rate::Count:
+        break;
+    }
+    return 0.125;
+}
+
+void StereoPercussionsDevice::strikeStep(double sampleRate)
+{
+    const auto & s = m_settings;
+    const int step = static_cast<int>(m_pattern.step % s.steps);
+    if (!isPulse(step, s.steps, s.pulses, s.rotate)) {
+        return;
+    }
+    // Drawn whether or not they are needed, so that turning one of them changes nothing else
+    const bool plays = unitRandom() < s.probability;
+    const bool ratchets = unitRandom() < s.ratchet;
+    if (!plays) {
+        return;
+    }
+    // On the beat counted from the note-on, which a tracker puts on the song's grid
+    const double beat = static_cast<double>(m_pattern.step) * stepBeats(s.rate);
+    const bool onBeat = std::abs(beat - std::round(beat)) < 1e-6;
+    const double levelScale = onBeat ? 1.0 : std::pow(10.0, -s.accent * MaxAccentDb / 20.0);
+    allocateHit().start(hitSettings(m_pattern.note, m_pattern.velocity, levelScale), sampleRate);
+    if (ratchets) {
+        m_pattern.ratchetPending = true;
+        m_pattern.ratchetLevel = levelScale * RatchetLevel;
+    }
+}
+
+void StereoPercussionsDevice::advancePattern(double bpm, double sampleRate)
+{
+    if (m_pattern.firstStepPending) {
+        m_pattern.firstStepPending = false;
+        strikeStep(sampleRate);
+        if (m_pattern.stopAfterFirstStep) {
+            m_pattern = {};
+            return;
+        }
+    } else if (m_pattern.ratchetPending && m_pattern.phase >= 0.5) {
+        m_pattern.ratchetPending = false;
+        allocateHit().start(hitSettings(m_pattern.note, m_pattern.velocity, m_pattern.ratchetLevel), sampleRate);
+    } else if (m_pattern.phase >= 1.0) {
+        m_pattern.phase -= 1.0;
+        m_pattern.step++;
+        m_pattern.ratchetPending = false;
+        strikeStep(sampleRate);
+    }
+    m_pattern.phase += bpm / 60.0 / stepBeats(m_settings.rate) / sampleRate;
 }
 
 void StereoPercussionsDevice::processAudio(AudioContext & context)
@@ -293,9 +412,16 @@ void StereoPercussionsDevice::processAudio(AudioContext & context)
         allocateHit().start(m_pendingHits.at(i), static_cast<double>(context.sampleRate));
     }
     m_pendingHitCount = 0;
+    if (m_settings.mode != Mode::Pattern) {
+        m_pattern = {};
+    }
 
     const double gain = linearGainInternal();
+    const double sampleRate = static_cast<double>(context.sampleRate);
     for (uint32_t i = 0; i < context.frameCount; i++) {
+        if (m_pattern.active) {
+            advancePattern(context.bpm, sampleRate);
+        }
         double left = 0.0;
         double right = 0.0;
         for (auto && hit : m_hits) {
@@ -312,7 +438,7 @@ void StereoPercussionsDevice::processAudio(AudioContext & context)
 bool StereoPercussionsDevice::hasActiveAudio() const
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    return m_pendingHitCount > 0 || std::ranges::any_of(m_hits, &StereoPercussionHit::isActive);
+    return m_pendingHitCount > 0 || m_pattern.active || std::ranges::any_of(m_hits, &StereoPercussionHit::isActive);
 }
 
 void StereoPercussionsDevice::reset()
@@ -330,6 +456,7 @@ void StereoPercussionsDevice::resetDeviceAudio()
         hit.reset();
     }
     m_pendingHitCount = 0;
+    m_pattern = {};
     // Every render draws the same hits
     m_rng.seed(RngSeed);
     for (auto && filter : { &m_lpfLeft, &m_lpfRight, &m_hpfLeft, &m_hpfRight }) {
@@ -438,11 +565,58 @@ void StereoPercussionsDevice::setEngine(Engine engine)
     setDiscrete(Xml::xmlKeyEngine(), static_cast<int>(engine));
 }
 
+StereoPercussionsDevice::Mode StereoPercussionsDevice::mode() const
+{
+    return static_cast<Mode>(discrete(Xml::xmlKeyMode()));
+}
+
+void StereoPercussionsDevice::setMode(Mode mode)
+{
+    setDiscrete(Xml::xmlKeyMode(), static_cast<int>(mode));
+}
+
+StereoPercussionsDevice::Rate StereoPercussionsDevice::rate() const
+{
+    return static_cast<Rate>(discrete(Xml::xmlKeyRate()));
+}
+
+void StereoPercussionsDevice::setRate(Rate rate)
+{
+    setDiscrete(Xml::xmlKeyRate(), static_cast<int>(rate));
+}
+
+void StereoPercussionsDevice::loadPreset(int index)
+{
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        const auto & presets = StereoPercussionsPresets::presets();
+        if (index < 0 || index >= static_cast<int>(presets.size())) {
+            return;
+        }
+        reset();
+        for (auto && [name, presetValue] : presets.at(static_cast<size_t>(index)).parameters) {
+            if (const auto p = parameter(name); p) {
+                p->get().setValue(presetValue);
+            }
+        }
+        syncParameters();
+    }
+    emit dataChanged();
+}
+
 void StereoPercussionsDevice::syncParameters()
 {
     Device::syncParameters();
     auto & s = m_settings;
     s.engine = static_cast<Engine>(std::clamp(discrete(Xml::xmlKeyEngine()), 0, static_cast<int>(Engine::Count) - 1));
+    s.mode = static_cast<Mode>(std::clamp(discrete(Xml::xmlKeyMode()), 0, static_cast<int>(Mode::Count) - 1));
+    s.steps = std::clamp(discrete(Xml::xmlKeySteps()), 1, MaxSteps);
+    s.pulses = std::clamp(discrete(Xml::xmlKeyPulses()), 0, MaxSteps);
+    s.rotate = std::clamp(discrete(Xml::xmlKeyRotate()), 0, MaxSteps - 1);
+    s.rate = static_cast<Rate>(std::clamp(discrete(Xml::xmlKeyRate()), 0, static_cast<int>(Rate::Count) - 1));
+    s.probability = percentOf(unitsOf(Xml::xmlKeyProbability()));
+    s.ratchet = percentOf(unitsOf(Xml::xmlKeyRatchet()));
+    s.accent = percentOf(unitsOf(Xml::xmlKeyAccent()));
     s.tuneHz = unitsOf(Xml::xmlKeyTune());
     s.color = percentOf(unitsOf(Xml::xmlKeyColor()));
     s.attackSeconds = secondsOf(unitsOf(Xml::xmlKeyAttack()));

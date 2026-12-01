@@ -4,5 +4,16 @@ noteahead_add_device(
         stereo_percussion_hit.hpp
         stereo_percussions_device.cpp
         stereo_percussions_device.hpp
+        stereo_percussions_presets.cpp
+        stereo_percussions_presets.hpp
         stereo_percussions_registration.cpp
+    VIEW_SOURCES
+        stereo_percussions_dialog_model.cpp
+        stereo_percussions_dialog_model.hpp
+        stereo_percussions_view_registration.cpp
+    QML_FILES
+        StereoPercussionsDialog.qml
+        StereoPercussionsDialog_Global.qml
+        StereoPercussionsDialog_Knobs.qml
+        StereoPercussionsDialog_Pattern.qml
 )

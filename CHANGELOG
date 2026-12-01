@@ -5,6 +5,10 @@ Release date:
 
 New features:
 
+* Stereo Percussions: subtle percussion that spreads across the stereo field
+  - Six synthesized engines, played chromatically; every hit gets its own pan, pitch, decay and level
+  - Manual mode, or a Euclidean pattern held by the note, with probability, ratchets and accents; 19 presets
+
 * Synth 5: a five-voice analog polysynth inspired by the Prophet-5
   - Rev 2 and Rev 3 filters, Poly-Mod, Wheel-Mod, Unison, oscillator waveform previews and a Vintage knob
   - 22 presets, eight of them fitted to hardware recordings

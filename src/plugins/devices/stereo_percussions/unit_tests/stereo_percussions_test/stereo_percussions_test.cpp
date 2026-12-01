@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../stereo_percussions_device.hpp"
+#include "../../stereo_percussions_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
@@ -159,6 +160,70 @@ double meanPeakDb(Engine engine, double tuneHz = 2000.0, double colorPercent = 5
         sumDb += decibels(std::max(peak(out.left, from, to), peak(out.right, from, to)));
     }
     return sumDb / Hits;
+}
+
+//! A held note in Pattern mode: on at 0, off at @p offSeconds
+Stereo renderPattern(StereoPercussionsDevice & device, double seconds, double offSeconds, double bpm = 120.0, uint8_t note = 60)
+{
+    Stereo out;
+    const auto frames = static_cast<uint32_t>(seconds * SampleRate);
+    std::vector<double> block(BlockFrames * 2);
+    device.processMidiNoteOn(note, 127);
+    bool held = true;
+    for (uint32_t done = 0; done < frames; done += BlockFrames) {
+        if (held && offSeconds * SampleRate <= static_cast<double>(done)) {
+            device.processMidiNoteOff(note);
+            held = false;
+        }
+        std::ranges::fill(block, 0.0);
+        AudioContext context { .buffer = block, .frameCount = BlockFrames, .sampleRate = static_cast<uint32_t>(SampleRate), .bpm = bpm };
+        device.processAudio(context);
+        for (size_t i = 0; i < BlockFrames; i++) {
+            out.left.push_back(block.at(i * 2));
+            out.right.push_back(block.at(i * 2 + 1));
+        }
+    }
+    return out;
+}
+
+//! Short centred ticks, every one alike, played by a pattern of @p pulses in @p steps
+void setPatternTicks(StereoPercussionsDevice & device, int steps, int pulses, StereoPercussionsDevice::Rate rate = StereoPercussionsDevice::Rate::Sixteenth)
+{
+    setNoRandomness(device);
+    setUnits(device, Xml::xmlKeyDecay(), 5.0);
+    setUnits(device, Xml::xmlKeyAccent(), 0.0);
+    device.setMode(StereoPercussionsDevice::Mode::Pattern);
+    device.setDiscrete(Xml::xmlKeySteps(), steps);
+    device.setDiscrete(Xml::xmlKeyPulses(), pulses);
+    device.setRate(rate);
+}
+
+//! Where each hit starts, in seconds: the first loud frame after at least 10 ms of quiet
+std::vector<double> onsets(const std::vector<double> & x)
+{
+    const double threshold = peak(x) * 0.05;
+    const auto quietFrames = static_cast<size_t>(0.01 * SampleRate);
+    std::vector<double> result;
+    size_t quiet = quietFrames;
+    for (size_t i = 0; i < x.size(); i++) {
+        if (std::abs(x.at(i)) >= threshold) {
+            if (quiet >= quietFrames) {
+                result.push_back(static_cast<double>(i) / SampleRate);
+            }
+            quiet = 0;
+        } else {
+            quiet++;
+        }
+    }
+    return result;
+}
+
+void verifyOnsets(const std::vector<double> & actual, const std::vector<double> & expected)
+{
+    QCOMPARE(actual.size(), expected.size());
+    for (size_t i = 0; i < expected.size(); i++) {
+        QVERIFY2(std::abs(actual.at(i) - expected.at(i)) < 0.001, qPrintable(QString("hit %1 at %2 s, expected %3 s").arg(i).arg(actual.at(i)).arg(expected.at(i))));
+    }
 }
 
 } // namespace
@@ -379,6 +444,121 @@ void StereoPercussionsTest::test_hits_moreThanMax_shouldStillPlayTheNewest()
         difference.push_back(out.left.at(i) - heldOut.left.at(i));
     }
     QVERIFY2(peak(difference) > 0.01, "The newest hit did not sound");
+}
+
+void StereoPercussionsTest::test_isPulse_euclidean_shouldSpreadPulsesEvenly()
+{
+    const auto pattern = [](int steps, int pulses, int rotate) {
+        QString result;
+        for (int i = 0; i < steps; i++) {
+            result += StereoPercussionsDevice::isPulse(i, steps, pulses, rotate) ? 'x' : '.';
+        }
+        return result;
+    };
+    QCOMPARE(pattern(8, 3, 0), QString { "x..x..x." });
+    QCOMPARE(pattern(16, 4, 0), QString { "x...x...x...x..." });
+    QCOMPARE(pattern(8, 3, 1), QString { ".x..x..x" });
+    QCOMPARE(pattern(4, 0, 0), QString { "...." });
+    QCOMPARE(pattern(4, 9, 0), QString { "xxxx" });
+}
+
+void StereoPercussionsTest::test_pattern_heldNote_shouldPlayItsPulsesInTime()
+{
+    StereoPercussionsDevice device { "test" };
+    setPatternTicks(device, 8, 3);
+    const auto out = renderPattern(device, 0.95, 0.95);
+    // A 16th at 120 BPM is 125 ms
+    verifyOnsets(onsets(out.left), { 0.0, 0.375, 0.75 });
+}
+
+void StereoPercussionsTest::test_pattern_noteOff_shouldStopThePattern()
+{
+    StereoPercussionsDevice device { "test" };
+    setPatternTicks(device, 4, 4);
+    const auto out = renderPattern(device, 1.0, 0.3);
+    verifyOnsets(onsets(out.left), { 0.0, 0.125, 0.25 });
+}
+
+void StereoPercussionsTest::test_pattern_bpm_shouldSetTheStepLength()
+{
+    StereoPercussionsDevice device { "test" };
+    setPatternTicks(device, 4, 4, StereoPercussionsDevice::Rate::EighthTriplet);
+    const auto out = renderPattern(device, 0.8, 0.8, 90.0);
+    // An 8th triplet at 90 BPM is 222 ms
+    const double step = 60.0 / 90.0 / 3.0;
+    verifyOnsets(onsets(out.left), { 0.0, step, 2.0 * step, 3.0 * step });
+}
+
+void StereoPercussionsTest::test_pattern_manualMode_shouldPlayOneHitPerNote()
+{
+    StereoPercussionsDevice device { "test" };
+    setPatternTicks(device, 4, 4);
+    device.setMode(StereoPercussionsDevice::Mode::Manual);
+    const auto out = renderPattern(device, 1.0, 1.0);
+    verifyOnsets(onsets(out.left), { 0.0 });
+}
+
+void StereoPercussionsTest::test_accent_full_shouldMakeOffBeatsQuieter()
+{
+    StereoPercussionsDevice device { "test" };
+    setPatternTicks(device, 4, 4);
+    setUnits(device, Xml::xmlKeyAccent(), 100.0);
+    // A sine, so that every hit at one level peaks alike
+    device.setEngine(Engine::Blip);
+    const auto out = renderPattern(device, 0.6, 0.6);
+    const auto stepFrames = static_cast<size_t>(0.125 * SampleRate);
+    const double onBeat = peak(out.left, 0, stepFrames);
+    for (size_t step = 1; step < 4; step++) {
+        const double offBeat = peak(out.left, step * stepFrames, (step + 1) * stepFrames);
+        QVERIFY2(std::abs(decibels(offBeat / onBeat) + StereoPercussionsDevice::MaxAccentDb) < 0.5, qPrintable(QString("step %1 at %2 dB").arg(step).arg(decibels(offBeat / onBeat))));
+    }
+    QVERIFY(std::abs(decibels(peak(out.left, 4 * stepFrames) / onBeat)) < 0.5);
+}
+
+void StereoPercussionsTest::test_ratchet_full_shouldStrikeEveryStepTwice()
+{
+    StereoPercussionsDevice device { "test" };
+    setPatternTicks(device, 4, 1, StereoPercussionsDevice::Rate::Quarter);
+    setUnits(device, Xml::xmlKeyRatchet(), 100.0);
+    const auto out = renderPattern(device, 0.4, 0.4);
+    // A quarter at 120 BPM is 500 ms: the second hit is halfway
+    verifyOnsets(onsets(out.left), { 0.0, 0.25 });
+}
+
+void StereoPercussionsTest::test_probability_half_shouldPlayAboutHalfTheSteps()
+{
+    StereoPercussionsDevice device { "test" };
+    setPatternTicks(device, 16, 16);
+    setUnits(device, Xml::xmlKeyProbability(), 50.0);
+    const auto out = renderPattern(device, 8.0, 8.0);
+    const auto count = onsets(out.left).size();
+    QVERIFY2(count >= 20 && count <= 44, qPrintable(QString("%1 of 64 steps played").arg(count)));
+}
+
+void StereoPercussionsTest::test_presets_every_shouldPlayWithoutClipping()
+{
+    const auto & presets = StereoPercussionsPresets::presets();
+    QVERIFY(presets.size() > 1);
+    for (size_t i = 0; i < presets.size(); i++) {
+        StereoPercussionsDevice device { "test" };
+        device.loadPreset(static_cast<int>(i));
+        // A note held for two bars: one hit in Manual mode, the pattern in Pattern mode
+        const auto out = renderPattern(device, 4.5, 4.0);
+        const double peakDb = decibels(std::max(peak(out.left), peak(out.right)));
+        QVERIFY2(peakDb < -1.0 && peakDb > -30.0, qPrintable(QString("%1 peaks at %2 dBFS").arg(QString::fromStdString(presets.at(i).name)).arg(peakDb)));
+    }
+}
+
+void StereoPercussionsTest::test_presets_init_shouldBeTheDefaults()
+{
+    StereoPercussionsDevice device { "test" };
+    device.setMode(StereoPercussionsDevice::Mode::Pattern);
+    setUnits(device, Xml::xmlKeyColor(), 90.0);
+    device.loadPreset(0);
+    const StereoPercussionsDevice defaults { "defaults" };
+    for (auto && [name, parameter] : defaults.parameters()) {
+        QCOMPARE(device.parameters().at(name).xmlValue(), parameter.xmlValue());
+    }
 }
 
 } // namespace noteahead

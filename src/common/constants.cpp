@@ -4501,6 +4501,31 @@ QString xmlKeyTimingRandom()
     return "timingRandom";
 }
 
+QString xmlKeySteps()
+{
+    return "steps";
+}
+
+QString xmlKeyPulses()
+{
+    return "pulses";
+}
+
+QString xmlKeyRotate()
+{
+    return "rotate";
+}
+
+QString xmlKeyProbability()
+{
+    return "probability";
+}
+
+QString xmlKeyRatchet()
+{
+    return "ratchet";
+}
+
 QString xmlKeyVco2SawEnabled()
 {
     return "vco2SawEnabled";

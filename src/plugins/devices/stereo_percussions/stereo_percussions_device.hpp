@@ -32,16 +32,42 @@ namespace noteahead {
 //! and rustle. One engine per patch, played chromatically. Every hit gets a pan, pitch, decay,
 //! color, level and timing of its own within the Random amounts, so no two are alike, and Width
 //! scales how far the hits scatter across the stereo field and how much their sides differ.
+//!
+//! In Manual mode every note is one hit. In Pattern mode a note plays a Euclidean rhythm from its
+//! note-on until its note-off, in time with the song.
 class StereoPercussionsDevice : public Device
 {
 public:
     using Engine = StereoPercussionHit::Engine;
+
+    //! Saved by ordinal: append only.
+    enum class Mode
+    {
+        //! Every note is one hit
+        Manual,
+        //! A note plays the pattern for as long as it is held
+        Pattern,
+        Count
+    };
+
+    //! The length of a pattern step. Saved by ordinal: append only.
+    enum class Rate
+    {
+        Quarter,
+        Eighth,
+        EighthTriplet,
+        Sixteenth,
+        SixteenthTriplet,
+        ThirtySecond,
+        Count
+    };
 
     //! Which column of the dialog a knob stands in
     enum class Section
     {
         Sound,
         Random,
+        Pattern,
         Output
     };
 
@@ -68,6 +94,18 @@ public:
     static constexpr int RootNote { 60 };
     //! How far apart a hit's two sides get at full Width
     static constexpr double MaxDecorrelation { 0.6 };
+    //! The longest pattern
+    static constexpr int MaxSteps { 32 };
+    //! How much quieter than the note an off-beat hit is at full Accent
+    static constexpr double MaxAccentDb { 12.0 };
+    //! The second hit of a ratcheted step, relative to the first
+    static constexpr double RatchetLevel { 0.7 };
+
+    //! Whether step @p step of a Euclidean rhythm of @p pulses in @p steps, delayed by @p rotate
+    //! steps, is a hit. The pulses are spread as evenly as the steps allow, the first on step 0.
+    static bool isPulse(int step, int steps, int pulses, int rotate);
+    //! How long a step is, in beats
+    static double stepBeats(Rate rate);
 
     explicit StereoPercussionsDevice(std::string name);
     ~StereoPercussionsDevice() override;
@@ -105,6 +143,13 @@ public:
 
     Engine engine() const;
     void setEngine(Engine engine);
+    Mode mode() const;
+    void setMode(Mode mode);
+    Rate rate() const;
+    void setRate(Rate rate);
+
+    //! Puts every parameter back to its default, then sets what factory preset @p index names
+    void loadPreset(int index);
 
 protected:
     void syncParameters() override;
@@ -113,6 +158,14 @@ private:
     struct Settings
     {
         Engine engine = Engine::Tick;
+        Mode mode = Mode::Manual;
+        int steps = 16;
+        int pulses = 7;
+        int rotate = 0;
+        Rate rate = Rate::Sixteenth;
+        double probability = 1.0;
+        double ratchet = 0.0;
+        double accent = 0.0;
         double tuneHz = 2000.0;
         double color = 0.5;
         double attackSeconds = 0.0;
@@ -130,9 +183,30 @@ private:
         float hpfCutoff = 0.0f;
     };
 
-    //! A hit for @p note, with this hit's share of randomness drawn
-    StereoPercussionHit::Settings hitSettings(uint8_t note, uint8_t velocity);
+    //! The pattern a held note is playing
+    struct PatternState
+    {
+        bool active = false;
+        uint8_t note = 0;
+        uint8_t velocity = 0;
+        //! Steps since the note-on, not wrapped: what tells a step on the beat
+        int64_t step = 0;
+        //! How far into the step, 0..1
+        double phase = 0.0;
+        //! The note-on's step, struck with the first frame of the next block
+        bool firstStepPending = false;
+        //! A note-off that came before the first step was struck
+        bool stopAfterFirstStep = false;
+        bool ratchetPending = false;
+        double ratchetLevel = 1.0;
+    };
+
+    //! A hit for @p note, with this hit's share of randomness drawn. @p levelScale is the accent's.
+    StereoPercussionHit::Settings hitSettings(uint8_t note, uint8_t velocity, double levelScale = 1.0);
     StereoPercussionHit & allocateHit();
+    //! Moves the pattern on by one frame, striking whatever falls on it
+    void advancePattern(double bpm, double sampleRate);
+    void strikeStep(double sampleRate);
     double unitsOf(const QString & key) const;
     float value(const std::string & key) const;
     //! -1..1
@@ -147,6 +221,7 @@ private:
     //! first block the device does not know the rate yet, and a hit started then would be out of tune.
     std::array<StereoPercussionHit::Settings, MaxHits> m_pendingHits {};
     size_t m_pendingHitCount { 0 };
+    PatternState m_pattern {};
 
     static constexpr uint32_t RngSeed { 0x5e7e0f00 };
     std::mt19937 m_rng { RngSeed };

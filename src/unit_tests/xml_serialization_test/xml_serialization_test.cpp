@@ -72,6 +72,7 @@
 #include "../../plugins/devices/space_fx/space_fx_device.hpp"
 #include "../../plugins/devices/speech/speech_device.hpp"
 #include "../../plugins/devices/speech_v2/speech_v2_device.hpp"
+#include "../../plugins/devices/stereo_percussions/stereo_percussions_device.hpp"
 #include "../../plugins/devices/string_ensemble/string_ensemble_device.hpp"
 #include "../../plugins/devices/string_voice/string_voice_device.hpp"
 #include "../../plugins/devices/string_voice_v2/string_voice_v2_device.hpp"
@@ -4510,6 +4511,64 @@ void XmlSerializationTest::test_toXmlFromXml_kickSynthEdmDevice_shouldLoadCorrec
     QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity()))), 1.0f);
     QCOMPARE(restored->discrete(Xml::xmlKeyDriveMode()), static_cast<int>(KickSynthEdmDevice::DriveMode::Fold));
     QCOMPARE(restored->discrete(Xml::xmlKeyLfoTarget()), static_cast<int>(KickSynthEdmDevice::LfoTarget::DecayB));
+}
+
+void XmlSerializationTest::test_toXmlFromXml_stereoPercussionsDevice_shouldLoadCorrectly()
+{
+    namespace Xml = Constants::NahdXml;
+    DeviceFactory::init();
+
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    const std::vector<std::pair<QString, float>> knobs {
+        { Xml::xmlKeyTune(), 0.42f },
+        { Xml::xmlKeyColor(), 0.71f },
+        { Xml::xmlKeyPitchRandom(), 0.15f },
+        { Xml::xmlKeyTimingRandom(), 0.33f },
+        { Xml::xmlKeyProbability(), 0.64f },
+        { Xml::xmlKeyRatchet(), 0.27f },
+        { Xml::xmlKeyAccent(), 0.81f },
+        { Xml::xmlKeyWidth(), 0.58f },
+    };
+    const std::vector<std::pair<QString, int>> choices {
+        { Xml::xmlKeyEngine(), static_cast<int>(StereoPercussionsDevice::Engine::Foley) },
+        { Xml::xmlKeyMode(), static_cast<int>(StereoPercussionsDevice::Mode::Pattern) },
+        { Xml::xmlKeySteps(), 12 },
+        { Xml::xmlKeyPulses(), 5 },
+        { Xml::xmlKeyRotate(), 3 },
+        { Xml::xmlKeyRate(), static_cast<int>(StereoPercussionsDevice::Rate::EighthTriplet) },
+    };
+    auto percussions = std::make_shared<StereoPercussionsDevice>("StereoPercussions");
+    for (auto && [key, value] : knobs) {
+        percussions->setKnob(key, value);
+    }
+    for (auto && [key, value] : choices) {
+        percussions->setDiscrete(key, value);
+    }
+    deviceServiceOut.setDevice(1, percussions);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+
+    const auto xml = editorServiceOut.toXml();
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<StereoPercussionsDevice>(deviceServiceIn.device(size_t { 1 }));
+    QVERIFY(restored);
+    QCOMPARE(restored->typeId(), StereoPercussionsDevice::typeIdString());
+    for (auto && [key, value] : knobs) {
+        QVERIFY2(std::abs(restored->knob(key) - value) < 0.001f, key.toStdString().c_str());
+    }
+    for (auto && [key, value] : choices) {
+        QCOMPARE(restored->discrete(key), value);
+    }
 }
 
 void XmlSerializationTest::test_toXmlFromXml_synth5Device_shouldLoadCorrectly()
