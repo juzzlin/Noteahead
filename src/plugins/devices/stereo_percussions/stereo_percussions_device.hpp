@@ -29,13 +29,14 @@
 
 namespace noteahead {
 
-//! The small percussion that fills out the sides of a mix: ticks, shakers, wood and metal, blips
-//! and rustle. One engine per patch, played chromatically. Every hit gets a pan, pitch, decay,
+//! The small percussion that fills out the sides of a mix: ticks, shakers, rims, claps, wood, metal,
+//! skins and rustle. One engine per patch, played chromatically. Every hit gets a pan, pitch, decay,
 //! color, level and timing of its own within the Random amounts, so no two are alike, and Width
 //! scales how far the hits scatter across the stereo field and how much their sides differ.
 //!
 //! In Manual mode every note is one hit. In Pattern mode a note plays a Euclidean rhythm from its
-//! note-on until its note-off, in time with the song.
+//! note-on until its note-off, in time with the song, and in ManualPattern mode it plays the steps
+//! edited by hand instead.
 class StereoPercussionsDevice : public Device
 {
 public:

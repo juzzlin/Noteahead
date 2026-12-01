@@ -751,7 +751,7 @@
 <p>Accessed via <code>View => Device rack...</code>, <code>Right-click => Song => Device Rack...</code>, or the <strong>Device Rack...</strong> button in <strong>Track Settings</strong>, the rack is the central hub for all internal instruments in Noteahead. Opening it from Track Settings is the quickest route when you are setting up a track: add the device, then pick its internal port for the track. For a track that has no device yet there is a quicker one still: click the faded device icon in the track header, or right-click the track and choose <strong>Assign a device...</strong>, add the device in the rack, and close it to be offered the new device for that track straight away. A device already in the rack is assigned through Track Settings.</p>
 <ul>
     <li><strong>Managing Devices</strong>: The rack displays all active internal devices. Each entry shows the device name and a list of all tracks currently assigned to it. Click an active device entry to open its dedicated control dialog.</li>
-    <li><strong>Dynamic Addition</strong>: Internal devices can be added to any empty slot by clicking the <strong>(+) icon</strong>. This opens the <strong>Device Gallery</strong>, where you can select from the available devices — <strong>Sampler</strong>, <strong>Synth</strong>, <strong>Synth 5</strong>, <strong>Wavetable Synth</strong>, <strong>FM Synth</strong>, <strong>JU Synth</strong>, <strong>JU Synth 08</strong>, <strong>Synth D</strong>, <strong>Bass Synth</strong>, <strong>Bass Synth TD</strong>, <strong>Electric Bass</strong>, <strong>Drum Synth</strong>, <strong>Drum Synth V2</strong>, <strong>Drum Synth 909</strong>, <strong>FM Drums</strong>, <strong>Piano Synth</strong>, <strong>Piano Synth V2</strong>, <strong>Piano Synth V3</strong>, <strong>Piano Synth Acoustic</strong>, <strong>Kick 808</strong>, <strong>Kick 909</strong>, <strong>Kick Synth</strong>, <strong>Snare Synth</strong>, <strong>String &amp; Voice</strong>, <strong>String &amp; Voice V2</strong>, <strong>String &amp; Voice V3</strong>, <strong>String Ensemble</strong>, <strong>Speech</strong>, <strong>Speech V2</strong>, <strong>Noise FX</strong>, <strong>Space FX</strong>, <strong>Sub Mixer</strong>, <strong>LFO</strong> and <strong>XY Pad</strong>, each listed with its category — or use <strong>Import Device...</strong> to create a device straight from an exported settings file, or <strong>Copy Device...</strong> to duplicate an existing one.</li>
+    <li><strong>Dynamic Addition</strong>: Internal devices can be added to any empty slot by clicking the <strong>(+) icon</strong>. This opens the <strong>Device Gallery</strong>, where you can select from the available devices — <strong>Sampler</strong>, <strong>Synth</strong>, <strong>Synth 5</strong>, <strong>Wavetable Synth</strong>, <strong>FM Synth</strong>, <strong>JU Synth</strong>, <strong>JU Synth 08</strong>, <strong>Synth D</strong>, <strong>Bass Synth</strong>, <strong>Bass Synth TD</strong>, <strong>Electric Bass</strong>, <strong>Drum Synth</strong>, <strong>Drum Synth V2</strong>, <strong>Drum Synth 808</strong>, <strong>Drum Synth 909</strong>, <strong>FM Drums</strong>, <strong>Piano Synth</strong>, <strong>Piano Synth V2</strong>, <strong>Piano Synth V3</strong>, <strong>Piano Synth Acoustic</strong>, <strong>Kick 808</strong>, <strong>Kick 909</strong>, <strong>Kick Synth</strong>, <strong>Kick Synth EDM</strong>, <strong>Snare Synth</strong>, <strong>Stereo Percussions</strong>, <strong>String &amp; Voice</strong>, <strong>String &amp; Voice V2</strong>, <strong>String &amp; Voice V3</strong>, <strong>String Ensemble</strong>, <strong>Speech</strong>, <strong>Speech V2</strong>, <strong>Noise FX</strong>, <strong>Space FX</strong>, <strong>Sub Mixer</strong>, <strong>LFO</strong> and <strong>XY Pad</strong>, each listed with its category — or use <strong>Import Device...</strong> to create a device straight from an exported settings file, or <strong>Copy Device...</strong> to duplicate an existing one.</li>
     <li><strong>Per-Slot Buttons</strong>: <strong>Insert FX</strong> opens the device's own effect rack, <strong>Sends</strong> its send levels to the master send effects, <strong>Settings</strong> the Device Settings dialog (see <em>Gain Staging</em> below), and <strong>Manage</strong> exports or imports the device's settings.</li>
     <li><strong>Level Meters</strong>: Each slot has a peak/RMS meter with a <strong>-18 dBFS marker</strong> to gain stage against. It is tapped after Gain and before the insert effects, so it shows the level your inserts actually see. See <a href="#reading-the-level-meters">Reading the Level Meters</a> below.</li>
     <li><strong>DSP Load</strong>: While the dialog is open, each slot shows the share of the audio callback its device consumes, and the footer shows the total, a peak hold and a <strong>dropout</strong> counter. The measurement only runs while the Device Rack is visible, so it costs nothing otherwise.</li>
@@ -805,7 +805,7 @@
 <h3>Playing from a MIDI Controller</h3>
 <p>Set the controller keyboard's port in <code>Settings => MIDI => Controller</code>. The controller plays the device of the track the cursor is on, and its knobs, wheels and pedals reach that device too.</p>
 <ul>
-    <li><strong>Mod wheel (CC 1)</strong>: every instrument answers it. At rest the patch plays as set; pushing the wheel takes one control from where its knob is set towards the top of its travel. The knob itself stays put, and nothing of it is saved. The Synth, Wavetable Synth and FM Synth open LFO 1 Intensity, the JU Synths their pitch LFO, String &amp; Voice and Speech their vibrato, String Ensemble, Bass Synth and Bass Synth TD the LPF cutoff, Noise FX its cutoff, Space FX its cutoff, the pianos their brightness, Kick 808 and Snare Synth their tone, Kick 909 and Kick Synth their decay, and the drum machines and the Sampler every pad's filter. Synth 5 and Synth D keep their Mod Depth, and Electric Bass gets a finger vibrato that only the wheel brings in.</li>
+    <li><strong>Mod wheel (CC 1)</strong>: every instrument answers it. At rest the patch plays as set; pushing the wheel takes one control from where its knob is set towards the top of its travel. The knob itself stays put, and nothing of it is saved. The Synth, Wavetable Synth and FM Synth open LFO 1 Intensity, the JU Synths their pitch LFO, String &amp; Voice and Speech their vibrato, String Ensemble, Bass Synth and Bass Synth TD the LPF cutoff, Noise FX its cutoff, Space FX its cutoff, the pianos their brightness, Kick 808 and Snare Synth their tone, Kick 909, Kick Synth and Kick Synth EDM their decay, Stereo Percussions its Color, and the drum machines and the Sampler every pad's filter. Synth 5 and Synth D keep their Mod Depth, and Electric Bass gets a finger vibrato that only the wheel brings in.</li>
     <li><strong>Recording controllers</strong>: while the song plays in edit mode, the controller's CCs and pitch bend are recorded on the column under the cursor, as notes are. Each move becomes a drawn MIDI CC or pitch bend automation, one per pattern played through, which is edited as any drawn curve is. A move ends once the control has been still for a second, and replaces whatever automated the same controller of the column over the lines it covers. Only those lines: an older automation of the controller that goes on past the move keeps playing from the line after it, at its own value, so delete it if the control should stay where the move left it. Pedals and footswitches (CC 64 to 69) step on the line nearest to where they were pressed or let go. Pitch bend is recorded as finely as it was played; a CC once a line. With MIDI transport sync on, the controller's transport buttons are taken as transport only, neither played nor recorded. Undo takes a move back in one step.</li>
     <li><strong>Recording velocity</strong>: notes from the controller are written with the <strong>VEL</strong> value of the toolbar, unless <strong>Override velocity when step recording</strong> or <strong>Override velocity when live recording</strong> is checked in <code>Settings => MIDI => Controller</code>; then they are written with the velocity they were played with. Step recording is with the song stopped, live recording while it plays.</li>
 </ul>
@@ -1273,6 +1273,19 @@
     <li><strong>Toms</strong>: The same drum tuned up is a tom. Load a <strong>Tom</strong> preset and turn on <strong>Chromatic</strong> to play a whole set of toms from one device, a note apart or an interval.</li>
 </ul>
 
+<h3>Kick Synth EDM</h3>
+<p>A synthesized electronic kick of two layers, <strong>A</strong> and <strong>B</strong>, each with the same controls on a tab of its own, summed into one drive and a pair of filters. One voice, as a drum machine's kick has: a new hit takes over at once, and the old one fades out under it so that a roll neither clicks nor piles up.</p>
+<ul>
+    <li><strong>Body</strong>: an oscillator from a sine to almost a square (<strong>Shape</strong>) that starts <strong>Pitch Depth</strong> semitones above <strong>Tune</strong> and falls onto it over <strong>Pitch Time</strong>; <strong>Pitch Curve</strong> bends the fall from a straight glide to a punchy drop. <strong>Phase</strong> sets where the wave starts: at 90° it starts at its peak, which is a click of its own.</li>
+    <li><strong>Amp</strong>: Attack, Hold, Decay and Curve of the body.</li>
+    <li><strong>Beater</strong>: the knock of a beater on a head, two damped modes in the low mids with a decay of their own, so a short knock can ride on a long tail. <strong>Spread</strong> adds a second mode up to two octaves above, and <strong>Drop</strong> starts the knock above its pitch.</li>
+    <li><strong>Click</strong>: the attack transient, a tick and a noise burst at the same <strong>Tone</strong>; <strong>Noise</strong> goes from one to the other, <strong>Length</strong> sets how long it lasts.</li>
+    <li><strong>Output</strong>: each layer's own Drive, LPF, HPF and Level, and an <strong>Offset</strong> that delays the layer behind the hit, to line the layers up or to flam them.</li>
+    <li><strong>Global</strong>: Gain, Fader, Pan, a <strong>Drive</strong> over both layers with <strong>Soft</strong>, <strong>Hard</strong>, <strong>Fold</strong> and <strong>Tube</strong> curves, Velocity Sensitivity, LPF and HPF Cutoff, and <strong>Chromatic</strong>, which plays the body at the note's pitch with C-3 as set while the beater and the click stay as they are.</li>
+    <li><strong>LFO</strong>: moves the tune of both layers or one of them, or a layer's Pitch Depth, Shape, Decay, Beater Tune or Level, the Drive or the LPF Cutoff. <strong>Normal</strong>, <strong>BPM</strong> or <strong>1-Shot</strong>, with a Rate Divider; <strong>Free Run</strong> keeps it running through the hits, and off, every hit restarts it.</li>
+    <li><strong>Presets</strong>: thirty factory presets, 808 and 909 ones among them, plus presets of your own.</li>
+</ul>
+
 <h3>Snare Synth</h3>
 <p>A physically modelled acoustic snare drum synthesizer. Rather than relying on simple filtered noise or static samples, Snare Synth models the acoustic interaction between the struck batter head, the bottom resonant head, the shell body, and the flexible snare wires chattering against the resonant membrane.</p>
 <ul>
@@ -1316,6 +1329,40 @@
     </li>
 </ul>
 <p>Every parameter is automatable. All but Crack, Punch and Wire Width are also controllable via MIDI CC (CC 14&ndash;28, with standard CC 74 for LPF and CC 75 for HPF).</p>
+
+<h3>Stereo Percussions</h3>
+<p>The small percussion that fills out the sides of a mix: ticks, shakers, rims, claps, wood, metal and rustle. Programming that layer hit by hit is tedious, so the device supplies the variation: every hit gets a pan, pitch, decay, color, level and timing of its own within the <strong>Random</strong> amounts, so no two are alike. A single hit is narrow; width comes from many hits landing in different places, which keeps the sum mono-compatible.</p>
+<ul>
+    <li><strong>Engine</strong>: one per patch, played chromatically, with C-4 playing it at <strong>Tune</strong>. <strong>Color</strong> shapes each engine's character:
+        <ul>
+            <li><strong>Tick</strong>: a click, ringing into a resonance.</li>
+            <li><strong>Shaker</strong>: fine sand to maraca beads.</li>
+            <li><strong>Wood</strong>: claves to a hollow wood block.</li>
+            <li><strong>Metal</strong>: a harmonic ring to an inharmonic bell.</li>
+            <li><strong>Blip</strong>: a sine falling onto its pitch, from further above as Color goes up.</li>
+            <li><strong>Foley</strong>: smooth rustle to sparse crackle.</li>
+            <li><strong>Rim</strong>: a dry sidestick to a snappy rim crack.</li>
+            <li><strong>Clap</strong>: a finger snap to a loose micro-clap.</li>
+            <li><strong>Tambourine</strong>: a dry cabasa tap to shimmering jingles.</li>
+            <li><strong>Membrane</strong>: a warm open hand tone to a tight pitched slap.</li>
+            <li><strong>FM</strong>: a rubbery knock to a glassy clang.</li>
+            <li><strong>Scrape</strong>: slow guiro ribs to a fast brush scrape.</li>
+        </ul>
+    </li>
+    <li><strong>Mode</strong>:
+        <ul>
+            <li><strong>Manual</strong>: every note is one hit, still randomized.</li>
+            <li><strong>Euclidean</strong>: a note plays a rhythm for as long as it is held, in time with the song and starting at the note. <strong>Pulses</strong> hits are spread as evenly as they go over <strong>Steps</strong>, moved later by <strong>Rotate</strong>, a step being one <strong>Rate</strong> from 1/4 to 1/32, triplets included. A new note restarts the pattern.</li>
+            <li><strong>Manual Pattern</strong>: as Euclidean, but the steps are your own. Click or drag the step strip to switch steps on and off; editing a Euclidean pattern turns it into a Manual Pattern, and <strong>Clear</strong> empties it.</li>
+        </ul>
+        The step strip shows a playhead while a pattern plays.</li>
+    <li><strong>Sound</strong>: Tune, Color, Attack and Decay.</li>
+    <li><strong>Random</strong>: how far a hit may stray in <strong>Pan</strong>, <strong>Pitch</strong>, <strong>Decay</strong>, <strong>Color</strong>, <strong>Level</strong> and <strong>Timing</strong>.</li>
+    <li><strong>Pattern</strong>: <strong>Probability</strong> that a step plays, <strong>Ratchet</strong>, the chance it plays twice, the second time halfway through the step, and <strong>Accent</strong>, up to 12 dB less on the steps between the beats.</li>
+    <li><strong>Output</strong>: <strong>Width</strong> scales the pan scatter and how much a hit's two sides differ; at zero every hit is in the centre. HPF, LPF, Level and Velocity Sensitivity.</li>
+    <li><strong>Global</strong>: Gain, Fader, Pan and Octave.</li>
+    <li><strong>Presets</strong>: thirty-four factory presets, from single hits such as <strong>Tick Scatter</strong>, <strong>Sidestick</strong> and <strong>Bongo Hit</strong> to patterns such as <strong>Shaker 16ths</strong>, <strong>Tresillo Wood</strong>, <strong>Living Room</strong> and <strong>Guiro 8ths</strong>.</li>
+</ul>
 
 <h3>String &amp; Voice</h3>
 <p>A vintage string and choir ensemble inspired by the Roland VP-330 and Behringer VC340.</p>
