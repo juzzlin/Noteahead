@@ -1,0 +1,21 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        bass_synth_td_device.cpp
+        bass_synth_td_device.hpp
+        bass_synth_td_presets.cpp
+        bass_synth_td_presets.hpp
+        bass_synth_td_registration.cpp
+        td_diode_ladder_filter.cpp
+        td_diode_ladder_filter.hpp
+    VIEW_SOURCES
+        bass_synth_td_dialog_model.cpp
+        bass_synth_td_dialog_model.hpp
+        bass_synth_td_view_registration.cpp
+    QML_FILES
+        BassSynthTdDialog.qml
+        BassSynthTdDialog_Distortion.qml
+        BassSynthTdDialog_Filter.qml
+        BassSynthTdDialog_Global.qml
+        BassSynthTdDialog_Oscillator.qml
+        BassSynthTdDialog_Presets.qml
+)

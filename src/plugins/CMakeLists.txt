@@ -147,6 +147,7 @@ function(_noteahead_generate_registrations)
 endfunction()
 
 add_subdirectory(devices/bass_synth)
+add_subdirectory(devices/bass_synth_td)
 add_subdirectory(devices/drum_synth)
 add_subdirectory(devices/drum_synth_808)
 add_subdirectory(devices/drum_synth_909)

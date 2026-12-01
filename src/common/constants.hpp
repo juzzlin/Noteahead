@@ -123,6 +123,7 @@ QString samplerDeviceName();
 QString synthDeviceName();
 QString wavetableSynthDeviceName();
 QString bassSynthDeviceName();
+QString bassSynthTdDeviceName();
 QString drumSynthDeviceName();
 QString drumSynthV2DeviceName();
 QString juSynthDeviceName();

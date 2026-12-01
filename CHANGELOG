@@ -9,6 +9,10 @@ New features:
   - Twelve synthesized engines, played chromatically; every hit gets its own pan, pitch, decay and level
   - Manual mode, or a Euclidean pattern held by the note, with probability, ratchets and accents; 34 presets
 
+* Bass Synth TD: a TB-303 / TD-3-MO inspired acid bass synthesizer, kept beside Bass Synth
+  - Asymmetric pitch-dependent 303 square wave, coupled 18 dB/oct ZDF diode ladder filter and exponential envelopes with decoupled VCA decay
+  - Post-VCA asymmetric overdrive with sample-rate-invariant Tone, true legato slide, accent sweep capacitor and 15 presets
+
 * Synth 5: a five-voice analog polysynth inspired by the Prophet-5
   - Rev 2 and Rev 3 filters, Poly-Mod, Wheel-Mod, Unison, oscillator waveform previews and a Vintage knob
   - 22 presets, eight of them fitted to hardware recordings
