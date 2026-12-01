@@ -74,11 +74,25 @@ constexpr double ScrapeNoiseQ { 1.4 };
 constexpr double ScrapeMinRidgeRate { 55.0 };
 constexpr double ScrapeMaxRidgeRate { 280.0 };
 
-//! Beads per second of the Shaker at full Color
-constexpr double ShakerBeadRate = 800.0;
-constexpr double ShakerQ = 1.2;
-//! Beads at the power of the noise peak 4 dB above it: brought down to peak alike
-constexpr double ShakerBeadBalance = 0.63;
+//! Shaker onset swell and micro-granular shell-resonance constants
+constexpr double ShakerRiseShareOfDecay { 0.22 };
+constexpr double ShakerMinRiseSeconds { 0.004 };
+constexpr double ShakerMaxRiseSeconds { 0.028 };
+constexpr double ShakerFineBeadRate { 1600.0 };
+constexpr double ShakerCoarseBeadRate { 420.0 };
+constexpr double ShakerFineBeadTauSeconds { 0.0008 };
+constexpr double ShakerCoarseBeadTauSeconds { 0.0015 };
+constexpr double ShakerBeadSmoothSeconds { 0.0005 };
+constexpr double ShakerBeadMax { 2.4 };
+constexpr double ShakerMaxBeadDepth { 0.72 };
+constexpr double ShakerHighPassRatio { 0.55 };
+constexpr double ShakerMinQ { 1.8 };
+constexpr double ShakerQRange { 0.8 };
+constexpr double ShakerRefQ { 2.2 };
+constexpr double ShakerUpperRatio { 1.62 };
+constexpr double ShakerUpperQ { 1.6 };
+constexpr double ShakerUpperWeight { 0.65 };
+constexpr double ShakerHighFreqCompHz { 14000.0 };
 //! The Tick's ring at full Color is 10 dB louder than its click alone: brought down to match
 constexpr double TickRingBalance = 0.335;
 constexpr double FoleyQ = 0.8;
@@ -98,7 +112,7 @@ constexpr double NoiseReferenceHz = 2000.0;
 
 constexpr std::array<EngineSpec, static_cast<size_t>(Engine::Count)> Specs { {
   { Engine::Tick, QT_TRANSLATE_NOOP("noteahead::StereoPercussionsDialogModel", "Tick"), QT_TRANSLATE_NOOP("StereoPercussions", "Tick: click to ring."), 0.647 },
-  { Engine::Shaker, QT_TRANSLATE_NOOP("noteahead::StereoPercussionsDialogModel", "Shaker"), QT_TRANSLATE_NOOP("StereoPercussions", "Shaker: smooth noise to discrete beads."), 1.122 },
+  { Engine::Shaker, QT_TRANSLATE_NOOP("noteahead::StereoPercussionsDialogModel", "Shaker"), QT_TRANSLATE_NOOP("StereoPercussions", "Shaker: silky fine sand to textured maraca beads."), 0.870 },
   { Engine::Wood, QT_TRANSLATE_NOOP("noteahead::StereoPercussionsDialogModel", "Wood"), QT_TRANSLATE_NOOP("StereoPercussions", "Wood: claves to hollow wood block."), 0.1158 },
   { Engine::Metal, QT_TRANSLATE_NOOP("noteahead::StereoPercussionsDialogModel", "Metal"), QT_TRANSLATE_NOOP("StereoPercussions", "Metal: harmonic ring to inharmonic bell."), 0.0698 },
   { Engine::Blip, QT_TRANSLATE_NOOP("noteahead::StereoPercussionsDialogModel", "Blip"), QT_TRANSLATE_NOOP("StereoPercussions", "Blip: how far the pitch falls at onset."), 0.4357 },
@@ -204,10 +218,19 @@ void StereoPercussionHit::start(const Settings & settings, double sampleRate)
     m_clapTail = 0.0;
     m_clapTapFrames.fill(0);
     m_ridgeCountdown = 0;
+    m_shakerRiseFrames = 0;
+    m_shakerBeadProbability = 0.0;
+    m_shakerBeadDecay = 0.0;
+    m_shakerBeadSmoothCoeff = 0.0;
+    m_shakerBeadInvMean = 1.0;
+    m_shakerBeadDepth = 0.0;
+    m_shakerSharedBeadRaw = 0.0;
+    m_shakerSharedBeadSmooth = 0.0;
+    m_shakerHasUpperBand = false;
     m_noiseCompensation = 1.0;
     m_engineGain = engineSpec(settings.engine).gain;
 
-    if (settings.engine == Engine::Shaker || settings.engine == Engine::Foley) {
+    if (settings.engine == Engine::Foley) {
         // A band-pass of constant Q lets through noise in proportion to its centre frequency, so
         // without this the noise engines would get louder the higher they are tuned
         m_engineGain *= std::sqrt(NoiseReferenceHz / m_settings.frequencyHz);
@@ -230,7 +253,11 @@ void StereoPercussionHit::start(const Settings & settings, double sampleRate)
         side.gate = 0.0;
         side.gateTarget = 0.0;
         side.grainCountdown = 0;
+        side.shakerBeadRaw = 0.0;
+        side.shakerBeadSmooth = 0.0;
         side.bandPass.reset();
+        side.shakerHighPass.reset();
+        side.shakerUpperBandPass.reset();
         for (auto && mode : side.modes) {
             mode = {};
         }
@@ -261,9 +288,7 @@ void StereoPercussionHit::start(const Settings & settings, double sampleRate)
         break;
     }
     case Engine::Shaker:
-        for (auto && side : m_sides) {
-            side.bandPass.calculateBandPass(m_settings.frequencyHz * side.detune, sampleRate, ShakerQ);
-        }
+        startShaker();
         break;
     case Engine::Foley:
         for (auto && side : m_sides) {
@@ -354,6 +379,44 @@ void StereoPercussionHit::startClap()
     setUpModes(ratios.data(), gains.data(), ratios.size(), 0.0, std::min(m_settings.decaySeconds * 0.35, 0.025));
 }
 
+void StereoPercussionHit::startShaker()
+{
+    const double color { m_settings.color };
+    const double riseSeconds { std::clamp(m_settings.decaySeconds * ShakerRiseShareOfDecay, ShakerMinRiseSeconds, ShakerMaxRiseSeconds) };
+    m_shakerRiseFrames = std::max<uint32_t>(1, static_cast<uint32_t>(riseSeconds * m_sampleRate));
+
+    const double beadRate { std::lerp(ShakerFineBeadRate, ShakerCoarseBeadRate, color) };
+    m_shakerBeadProbability = beadRate / m_sampleRate;
+    const double beadTau { std::lerp(ShakerFineBeadTauSeconds, ShakerCoarseBeadTauSeconds, color) };
+    m_shakerBeadDecay = std::exp(-1.0 / (beadTau * m_sampleRate));
+    m_shakerBeadSmoothCoeff = 1.0 - std::exp(-1.0 / (ShakerBeadSmoothSeconds * m_sampleRate));
+    const double beadMean { 0.75 * m_shakerBeadProbability / std::max(1.0 - m_shakerBeadDecay, 1.0e-9) };
+    m_shakerBeadInvMean = 1.0 / std::max(beadMean, 1.0e-9);
+    m_shakerBeadDepth = ShakerMaxBeadDepth * std::pow(color, 1.1);
+    m_shakerSharedBeadRaw = beadMean;
+    m_shakerSharedBeadSmooth = beadMean;
+
+    const double qPrimary { ShakerMinQ + ShakerQRange * color };
+    const double topHz { m_sampleRate * MaxModeShareOfRate };
+    m_shakerHasUpperBand = (m_settings.frequencyHz * ShakerUpperRatio * (1.0 + MaxSideDetune)) < topHz;
+
+    const double bwComp { std::sqrt((NoiseReferenceHz / m_settings.frequencyHz) * (1.0 + m_settings.frequencyHz / ShakerHighFreqCompHz)) };
+    const double qComp { std::sqrt(qPrimary / ShakerRefQ) };
+    const double upperComp { m_shakerHasUpperBand ? 1.0 / std::sqrt(1.0 + ShakerUpperWeight * ShakerUpperWeight * ShakerUpperRatio) : 1.0 };
+    const double beadComp { 1.0 / (1.0 + 0.30 * m_shakerBeadDepth) };
+    m_noiseCompensation = bwComp * qComp * upperComp * beadComp;
+
+    for (auto && side : m_sides) {
+        side.shakerBeadRaw = beadMean;
+        side.shakerBeadSmooth = beadMean;
+        side.shakerHighPass.calculateLowCut(std::max(20.0, m_settings.frequencyHz * ShakerHighPassRatio * side.detune), m_sampleRate, 1.0 / std::numbers::sqrt2);
+        side.bandPass.calculateBandPass(m_settings.frequencyHz * side.detune, m_sampleRate, qPrimary);
+        if (m_shakerHasUpperBand) {
+            side.shakerUpperBandPass.calculateBandPass(m_settings.frequencyHz * ShakerUpperRatio * side.detune, m_sampleRate, ShakerUpperQ);
+        }
+    }
+}
+
 void StereoPercussionHit::setUpModes(const double * ratios, const double * gains, size_t count, double decayExponent, double baseDecaySeconds)
 {
     const double topHz = m_sampleRate * MaxModeShareOfRate;
@@ -438,6 +501,37 @@ void StereoPercussionHit::updateClapTaps()
         }
         m_clapNextTap++;
     }
+}
+
+void StereoPercussionHit::updateShakerBeads()
+{
+    const auto stepBead = [this](double & raw, double & smooth) {
+        raw *= m_shakerBeadDecay;
+        if (std::abs(noise()) < m_shakerBeadProbability) {
+            raw += 0.5 + 0.5 * std::abs(noise());
+        }
+        smooth += (raw - smooth) * m_shakerBeadSmoothCoeff;
+    };
+    stepBead(m_shakerSharedBeadRaw, m_shakerSharedBeadSmooth);
+    for (auto && side : m_sides) {
+        stepBead(side.shakerBeadRaw, side.shakerBeadSmooth);
+    }
+}
+
+double StereoPercussionHit::renderShaker(Side & side, const FrameInput & frame)
+{
+    const double ownBead { std::min(side.shakerBeadSmooth * m_shakerBeadInvMean, ShakerBeadMax) };
+    const double beadEnv { std::lerp(frame.sharedShakerBead, ownBead, m_settings.decorrelation) };
+    const double modulation { (1.0 - m_shakerBeadDepth) + m_shakerBeadDepth * beadEnv };
+    const double highPassed { side.shakerHighPass.process(sideNoise(frame.sharedNoise) * modulation) };
+    double sum { side.bandPass.process(highPassed) };
+    if (m_shakerHasUpperBand) {
+        sum += side.shakerUpperBandPass.process(highPassed) * ShakerUpperWeight;
+    }
+    const double swell { m_shakerRiseFrames > 0 && m_age < m_shakerRiseFrames
+                           ? 0.5 - 0.5 * std::cos(std::numbers::pi * static_cast<double>(m_age + 1) / static_cast<double>(m_shakerRiseFrames))
+                           : 1.0 };
+    return sum * m_noiseCompensation * m_amplitude * swell;
 }
 
 double StereoPercussionHit::renderRim(Side & side, const FrameInput & frame)
@@ -554,14 +648,8 @@ double StereoPercussionHit::renderSide(Side & side, const FrameInput & frame)
         }
         return sum;
     }
-    case Engine::Shaker: {
-        const double white = sideNoise(frame.sharedNoise);
-        const double bead = mix(frame.sharedBead, nextBead(ShakerBeadRate)) * ShakerBeadBalance;
-        // Equal power: the noise and the beads are unrelated, so a straight crossfade would dip
-        // 3 dB in the middle
-        const double angle = color * std::numbers::pi * 0.5;
-        return side.bandPass.process(white * std::cos(angle) + bead * std::sin(angle)) * m_amplitude;
-    }
+    case Engine::Shaker:
+        return renderShaker(side, frame);
     case Engine::Foley: {
         const double gate = std::lerp(frame.sharedGate, side.gate, m_settings.decorrelation);
         return side.bandPass.process(sideNoise(frame.sharedNoise)) * gate * m_gateNormalization * m_amplitude;
@@ -604,6 +692,8 @@ void StereoPercussionHit::process(double & left, double & right)
         updateFoleyGrains();
     } else if (m_settings.engine == Engine::Clap) {
         updateClapTaps();
+    } else if (m_settings.engine == Engine::Shaker) {
+        updateShakerBeads();
     }
 
     double sharedRidge { 0.0 };
@@ -618,16 +708,19 @@ void StereoPercussionHit::process(double & left, double & right)
     }
 
     double sharedBead { 0.0 };
-    if (m_settings.engine == Engine::Shaker) {
-        sharedBead = nextBead(ShakerBeadRate);
-    } else if (m_settings.engine == Engine::Tambourine) {
+    if (m_settings.engine == Engine::Tambourine) {
         sharedBead = nextBead(std::lerp(TambourineMinBeadRate, TambourineMaxBeadRate, m_settings.color));
     }
+
+    const double sharedShakerBead { m_settings.engine == Engine::Shaker
+                                      ? std::min(m_shakerSharedBeadSmooth * m_shakerBeadInvMean, ShakerBeadMax)
+                                      : 0.0 };
 
     const double attack = (m_attackFrames > 0 && m_age < m_attackFrames) ? static_cast<double>(m_age + 1) / static_cast<double>(m_attackFrames) : 1.0;
     const FrameInput frame {
         .sharedNoise = noise(),
         .sharedBead = sharedBead,
+        .sharedShakerBead = sharedShakerBead,
         .excitation = m_age == 0 ? 1.0 : 0.0,
         .sharedGate = m_sharedGate,
         .sharedRidge = sharedRidge,
@@ -639,7 +732,8 @@ void StereoPercussionHit::process(double & left, double & right)
     right += outRight * attack * m_gainRight;
 
     const bool holdClapAmplitude { m_settings.engine == Engine::Clap && m_clapNextTap < m_clapTapCount };
-    if (!holdClapAmplitude) {
+    const bool holdShakerAmplitude { m_settings.engine == Engine::Shaker && m_age < m_shakerRiseFrames };
+    if (!holdClapAmplitude && !holdShakerAmplitude) {
         m_amplitude *= m_decayCoefficient;
     }
     m_burst *= m_burstCoefficient;
@@ -662,8 +756,14 @@ void StereoPercussionHit::reset()
     m_amplitude = 0.0;
     m_clapBurst = 0.0;
     m_clapTail = 0.0;
+    m_shakerSharedBeadRaw = 0.0;
+    m_shakerSharedBeadSmooth = 0.0;
     for (auto && side : m_sides) {
         side.bandPass.reset();
+        side.shakerHighPass.reset();
+        side.shakerUpperBandPass.reset();
+        side.shakerBeadRaw = 0.0;
+        side.shakerBeadSmooth = 0.0;
         for (auto && mode : side.modes) {
             mode.y1 = 0.0;
             mode.y2 = 0.0;

@@ -1266,6 +1266,8 @@ QString xmlKeyTimingRandom();
 QString xmlKeySteps();
 QString xmlKeyPulses();
 QString xmlKeyRotate();
+QString xmlKeyStepMaskLow();
+QString xmlKeyStepMaskHigh();
 QString xmlKeyProbability();
 QString xmlKeyRatchet();
 

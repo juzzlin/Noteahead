@@ -58,7 +58,7 @@ ScrollView {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
                     // The pattern's knobs do nothing in Manual mode
-                    enabled: column.index !== 2 || stereoPercussionsController.mode === 1
+                    enabled: column.index !== 2 || stereoPercussionsController.mode !== 0
 
                     SectionHeading {
                         text: root.sectionTitles[column.index]
@@ -82,6 +82,7 @@ ScrollView {
                     }
                     Knob {
                         visible: column.index === 2
+                        enabled: stereoPercussionsController.mode === 1
                         label: qsTr("Pulses")
                         from: 0
                         to: stereoPercussionsController.maxSteps
@@ -99,6 +100,7 @@ ScrollView {
                     }
                     Knob {
                         visible: column.index === 2
+                        enabled: stereoPercussionsController.mode === 1
                         label: qsTr("Rotate")
                         from: 0
                         to: stereoPercussionsController.maxSteps - 1

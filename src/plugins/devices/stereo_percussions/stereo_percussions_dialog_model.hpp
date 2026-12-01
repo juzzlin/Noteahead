@@ -47,6 +47,7 @@ class StereoPercussionsDialogModel : public DeviceDialogModel
     Q_PROPERTY(int rate READ rate WRITE setRate NOTIFY knobsChanged)
     //! The pattern, a bool per step: whether the step is a pulse
     Q_PROPERTY(QVariantList pattern READ pattern NOTIFY knobsChanged)
+    Q_PROPERTY(int playheadStep READ playheadStep NOTIFY playheadStepChanged)
     Q_PROPERTY(QString colorToolTip READ colorToolTip NOTIFY colorToolTipChanged)
 
 public:
@@ -80,7 +81,12 @@ public:
     int rate() const;
     void setRate(int rate);
     QVariantList pattern() const;
+    int playheadStep() const;
     QString colorToolTip() const;
+
+    Q_INVOKABLE void pollPlayhead();
+    Q_INVOKABLE void setStepEnabled(int step, bool enabled);
+    Q_INVOKABLE void clearManualSteps();
 
     //! A knob by its key, scaled by Constants::uiInternalScaling()
     Q_INVOKABLE int knob(const QString & key) const;
@@ -92,6 +98,7 @@ public:
 signals:
     void deviceChanged();
     void knobsChanged();
+    void playheadStepChanged();
     void translationsChanged();
     void colorToolTipChanged();
 
@@ -101,6 +108,7 @@ private:
 
     std::shared_ptr<StereoPercussionsDevice> m_device;
     int m_knobRevision { 0 };
+    int m_playheadStep { -1 };
 };
 
 } // namespace noteahead

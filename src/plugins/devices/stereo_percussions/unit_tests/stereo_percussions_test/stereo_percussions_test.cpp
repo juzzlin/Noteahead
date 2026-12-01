@@ -603,7 +603,7 @@ void StereoPercussionsTest::test_modes_nearNyquistWithDecorrelation_shouldStayCl
 {
     // Reusing a voice slot from a low note to a near-Nyquist note at full Width must never leave
     // stale resonator state or asymmetric mode counts between Left and Right
-    for (const Engine engine : { Engine::Tick, Engine::Wood, Engine::Metal, Engine::Rim, Engine::Tambourine, Engine::Membrane, Engine::Scrape }) {
+    for (const Engine engine : { Engine::Tick, Engine::Shaker, Engine::Wood, Engine::Metal, Engine::Rim, Engine::Tambourine, Engine::Membrane, Engine::Scrape }) {
         StereoPercussionsDevice device { "test" };
         setNoRandomness(device);
         device.setEngine(engine);
@@ -756,6 +756,253 @@ void StereoPercussionsTest::test_dialogModel_engineNamesAndColorToolTip_shouldMa
     QCOMPARE(knobsSpy.count(), 2);
     QCOMPARE(tipSpy.count(), 2);
     QCOMPARE(model.colorToolTip(), QString::fromUtf8(StereoPercussionHit::engineSpec(Engine::Fm).colorToolTip));
+}
+
+void StereoPercussionsTest::test_playhead_shouldTrackActiveStepAndResetOnStop()
+{
+    StereoPercussionsDevice device { "test" };
+    QCOMPARE(device.currentStep(), -1);
+
+    // Manual mode never activates the pattern playhead
+    setNoRandomness(device);
+    device.processMidiNoteOn(60, 127);
+    QCOMPARE(device.currentStep(), -1);
+    render(device, 0.1, {});
+    QCOMPARE(device.currentStep(), -1);
+    device.processMidiNoteOff(60);
+
+    // Pattern mode advances through steps in time with BPM and wraps cleanly
+    setPatternTicks(device, 4, 4, StereoPercussionsDevice::Rate::Quarter);
+    const auto renderAt120Bpm = [&device](double seconds) {
+        const auto blocks = static_cast<uint32_t>(std::ceil(seconds * SampleRate / BlockFrames));
+        std::vector<double> block(BlockFrames * 2);
+        for (uint32_t b { 0 }; b < blocks; b++) {
+            std::ranges::fill(block, 0.0);
+            AudioContext context { .buffer = block, .frameCount = BlockFrames, .sampleRate = static_cast<uint32_t>(SampleRate), .bpm = 120.0 };
+            device.processAudio(context);
+        }
+    };
+
+    device.processMidiNoteOn(60, 127);
+    QCOMPARE(device.currentStep(), 0);
+    renderAt120Bpm(0.05);
+    QCOMPARE(device.currentStep(), 0);
+    renderAt120Bpm(0.5);
+    QCOMPARE(device.currentStep(), 1);
+    renderAt120Bpm(0.5);
+    QCOMPARE(device.currentStep(), 2);
+    renderAt120Bpm(0.5);
+    QCOMPARE(device.currentStep(), 3);
+    renderAt120Bpm(0.5);
+    QCOMPARE(device.currentStep(), 0);
+
+    // Shrinking steps mid-pattern keeps currentStep within the new step count
+    renderAt120Bpm(1.5);
+    QCOMPARE(device.currentStep(), 3);
+    device.setDiscrete(Xml::xmlKeySteps(), 2);
+    QVERIFY(device.currentStep() >= 0 && device.currentStep() < 2);
+
+    device.processMidiNoteOff(60);
+    QCOMPARE(device.currentStep(), -1);
+
+    // ManualPattern tracks steps identically and clears on AllNotesOff / resetDeviceAudio / mode switch
+    device.setMode(StereoPercussionsDevice::Mode::ManualPattern);
+    device.setDiscrete(Xml::xmlKeySteps(), 4);
+    device.processMidiNoteOn(60, 127);
+    QCOMPARE(device.currentStep(), 0);
+    renderAt120Bpm(0.5);
+    QCOMPARE(device.currentStep(), 1);
+    device.processMidiAllNotesOff();
+    QCOMPARE(device.currentStep(), -1);
+
+    device.processMidiNoteOn(60, 127);
+    QCOMPARE(device.currentStep(), 0);
+    device.resetDeviceAudio();
+    QCOMPARE(device.currentStep(), -1);
+
+    device.processMidiNoteOn(60, 127);
+    QCOMPARE(device.currentStep(), 0);
+    device.setMode(StereoPercussionsDevice::Mode::Manual);
+    QCOMPARE(device.currentStep(), -1);
+
+    // Note-off arriving before the first audio block stops after step 0
+    device.setMode(StereoPercussionsDevice::Mode::Pattern);
+    device.processMidiNoteOn(60, 127);
+    QCOMPARE(device.currentStep(), 0);
+    device.processMidiNoteOff(60);
+    renderAt120Bpm(0.01);
+    QCOMPARE(device.currentStep(), -1);
+
+    // DialogModel pollPlayhead() emits only when the active step changes
+    const auto sharedDevice { std::make_shared<StereoPercussionsDevice>("modelTest") };
+    sharedDevice->setMode(StereoPercussionsDevice::Mode::Pattern);
+    sharedDevice->setDiscrete(Xml::xmlKeySteps(), 4);
+    sharedDevice->setRate(StereoPercussionsDevice::Rate::Quarter);
+    StereoPercussionsDialogModel model { sharedDevice };
+    QSignalSpy playheadSpy { &model, &StereoPercussionsDialogModel::playheadStepChanged };
+
+    model.pollPlayhead();
+    QCOMPARE(playheadSpy.count(), 0);
+    QCOMPARE(model.playheadStep(), -1);
+
+    sharedDevice->processMidiNoteOn(60, 127);
+    model.pollPlayhead();
+    QCOMPARE(playheadSpy.count(), 1);
+    QCOMPARE(model.playheadStep(), 0);
+
+    model.pollPlayhead();
+    QCOMPARE(playheadSpy.count(), 1);
+
+    const uint32_t advanceBlocks { static_cast<uint32_t>(std::ceil(0.55 * SampleRate / BlockFrames)) };
+    std::vector<double> block(BlockFrames * 2);
+    for (uint32_t b { 0 }; b < advanceBlocks; b++) {
+        std::ranges::fill(block, 0.0);
+        AudioContext context { .buffer = block, .frameCount = BlockFrames, .sampleRate = static_cast<uint32_t>(SampleRate), .bpm = 120.0 };
+        sharedDevice->processAudio(context);
+    }
+    model.pollPlayhead();
+    QCOMPARE(playheadSpy.count(), 2);
+    QCOMPARE(model.playheadStep(), 1);
+
+    sharedDevice->processMidiNoteOff(60);
+    model.pollPlayhead();
+    QCOMPARE(playheadSpy.count(), 3);
+    QCOMPARE(model.playheadStep(), -1);
+}
+
+void StereoPercussionsTest::test_manualPattern_shouldPlayEditedStepsAndRespectControls()
+{
+    // DefaultStepMask matches the default 16-step / 7-pulse Euclidean pattern
+    for (int step { 0 }; step < 16; step++) {
+        const bool maskBit { (StereoPercussionsDevice::DefaultStepMask & (uint32_t { 1 } << step)) != 0 };
+        QCOMPARE(maskBit, StereoPercussionsDevice::isPulse(step, 16, 7, 0));
+    }
+
+    StereoPercussionsDevice device { "test" };
+    setNoRandomness(device);
+    setUnits(device, Xml::xmlKeyDecay(), 5.0);
+    setUnits(device, Xml::xmlKeyAccent(), 0.0);
+
+    // stepMaskLow/High are Discrete and must stay out of automatableParameters()
+    const auto automatable { device.automatableParameters() };
+    QVERIFY(std::ranges::find(automatable, Xml::xmlKeyStepMaskLow().toStdString(), &AutomatableParameter::key) == automatable.end());
+    QVERIFY(std::ranges::find(automatable, Xml::xmlKeyStepMaskHigh().toStdString(), &AutomatableParameter::key) == automatable.end());
+
+    // Editing a step in Euclidean mode snapshots the pattern and switches to ManualPattern
+    device.setMode(StereoPercussionsDevice::Mode::Pattern);
+    device.setDiscrete(Xml::xmlKeySteps(), 8);
+    device.setDiscrete(Xml::xmlKeyPulses(), 3);
+    device.setDiscrete(Xml::xmlKeyRotate(), 1);
+    std::vector<bool> expected(8);
+    for (int i { 0 }; i < 8; i++) {
+        expected.at(static_cast<size_t>(i)) = StereoPercussionsDevice::isPulse(i, 8, 3, 1);
+    }
+    const bool toggledStep2 { !expected.at(2) };
+    expected.at(2) = toggledStep2;
+    device.setStepEnabled(2, toggledStep2);
+    QCOMPARE(device.mode(), StereoPercussionsDevice::Mode::ManualPattern);
+    for (int i { 0 }; i < 8; i++) {
+        QCOMPARE(device.isStepActive(i), expected.at(static_cast<size_t>(i)));
+    }
+
+    // Custom pattern spanning both stepMaskLow and stepMaskHigh plays exact steps
+    device.clearManualSteps();
+    device.setDiscrete(Xml::xmlKeySteps(), 24);
+    device.setRate(StereoPercussionsDevice::Rate::Sixteenth);
+    device.setStepEnabled(0, true);
+    device.setStepEnabled(5, true);
+    device.setStepEnabled(19, true);
+    const auto out { renderPattern(device, 3.0, 2.95) };
+    verifyOnsets(onsets(out.left), { 0.0, 5 * 0.125, 19 * 0.125 });
+
+    // clearManualSteps() leaves no active steps and renders silence
+    device.clearManualSteps();
+    for (int i { 0 }; i < 24; i++) {
+        QVERIFY(!device.isStepActive(i));
+    }
+    const auto silentOut { renderPattern(device, 0.6, 0.55) };
+    QVERIFY(peak(silentOut.left) < 1.0e-9);
+
+    // Accent and Ratchet still apply in ManualPattern mode
+    device.setDiscrete(Xml::xmlKeySteps(), 4);
+    device.setRate(StereoPercussionsDevice::Rate::Sixteenth);
+    device.setStepEnabled(0, true);
+    device.setStepEnabled(1, true);
+    setUnits(device, Xml::xmlKeyAccent(), 100.0);
+    const auto accentedOut { renderPattern(device, 0.4, 0.35) };
+    const auto stepFrames { static_cast<size_t>(0.125 * SampleRate) };
+    const double beatZero { peak(accentedOut.left, 0, stepFrames) };
+    const double beatOne { peak(accentedOut.left, stepFrames, 2 * stepFrames) };
+    QVERIFY2(std::abs(decibels(beatOne / beatZero) + StereoPercussionsDevice::MaxAccentDb) < 0.5,
+             qPrintable(QString { "Manual off-beat at %1 dB" }.arg(decibels(beatOne / beatZero))));
+
+    device.clearManualSteps();
+    device.setStepEnabled(0, true);
+    device.setRate(StereoPercussionsDevice::Rate::Quarter);
+    setUnits(device, Xml::xmlKeyAccent(), 0.0);
+    setUnits(device, Xml::xmlKeyRatchet(), 100.0);
+    const auto ratchetedOut { renderPattern(device, 0.4, 0.4) };
+    verifyOnsets(onsets(ratchetedOut.left), { 0.0, 0.25 });
+
+    // DialogModel exposes 3 modes, updated pattern list, and editing actions
+    const auto sharedDevice { std::make_shared<StereoPercussionsDevice>("dialogManual") };
+    StereoPercussionsDialogModel model { sharedDevice };
+    QCOMPARE(model.modeNames().size(), 3);
+    model.setMode(static_cast<int>(StereoPercussionsDevice::Mode::Pattern));
+    model.setSteps(6);
+    model.setStepEnabled(4, !sharedDevice->isStepActive(4));
+    QCOMPARE(model.mode(), static_cast<int>(StereoPercussionsDevice::Mode::ManualPattern));
+    QCOMPARE(model.pattern().size(), 6);
+    model.clearManualSteps();
+    for (const auto & stepVal : model.pattern()) {
+        QVERIFY(!stepVal.toBool());
+    }
+}
+
+void StereoPercussionsTest::test_shaker_shouldSwellSmoothlyWithoutSpikes()
+{
+    const auto rmsRange = [](const std::vector<double> & x, size_t from, size_t to) {
+        const size_t clampedTo { std::min(to, x.size()) };
+        if (clampedTo <= from) {
+            return 0.0;
+        }
+        return std::sqrt(energy(x, from, clampedTo) / static_cast<double>(clampedTo - from));
+    };
+
+    // Even at Attack = 0 ms, Shaker must swell smoothly over the first ~15 ms rather than cracking at t=0
+    StereoPercussionsDevice device { "shaker" };
+    setNoRandomness(device);
+    device.setEngine(Engine::Shaker);
+    setUnits(device, Xml::xmlKeyTune(), 6000.0);
+    setUnits(device, Xml::xmlKeyColor(), 60.0);
+    setUnits(device, Xml::xmlKeyAttack(), 0.0);
+    setUnits(device, Xml::xmlKeyDecay(), 70.0);
+    setUnits(device, Xml::xmlKeyWidth(), 100.0);
+
+    const auto out { render(device, 0.15) };
+    const double onsetRms { rmsRange(out.left, 0, static_cast<size_t>(0.002 * SampleRate)) };
+    const double swellRms { rmsRange(out.left, static_cast<size_t>(0.010 * SampleRate), static_cast<size_t>(0.025 * SampleRate)) };
+    const double swellDb { decibels(swellRms / std::max(onsetRms, 1.0e-12)) };
+    QVERIFY2(swellDb > 15.0, qPrintable(QString { "Shaker onset swell only +%1 dB" }.arg(swellDb)));
+
+    // Across all Color values, peak-to-RMS crest factor must remain controlled (no isolated Dirac spikes)
+    for (const double color : { 0.0, 50.0, 100.0 }) {
+        StereoPercussionsDevice colorDevice { "shakerColor" };
+        setNoRandomness(colorDevice);
+        colorDevice.setEngine(Engine::Shaker);
+        setUnits(colorDevice, Xml::xmlKeyTune(), 2000.0);
+        setUnits(colorDevice, Xml::xmlKeyColor(), color);
+        setUnits(colorDevice, Xml::xmlKeyDecay(), 80.0);
+        setUnits(colorDevice, Xml::xmlKeyWidth(), 0.0);
+
+        const auto colorOut { render(colorDevice, 0.15) };
+        const size_t bodyStart { static_cast<size_t>(0.010 * SampleRate) };
+        const size_t bodyEnd { static_cast<size_t>(0.040 * SampleRate) };
+        const double bodyPeak { peak(colorOut.left, bodyStart, bodyEnd) };
+        const double bodyRms { rmsRange(colorOut.left, bodyStart, bodyEnd) };
+        const double crestDb { decibels(bodyPeak / std::max(bodyRms, 1.0e-12)) };
+        QVERIFY2(crestDb < 18.0, qPrintable(QString { "Shaker crest factor too spiky at Color %1%: %2 dB" }.arg(color).arg(crestDb)));
+    }
 }
 
 } // namespace noteahead

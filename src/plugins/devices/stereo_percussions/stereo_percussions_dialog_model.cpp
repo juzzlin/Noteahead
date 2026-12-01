@@ -137,7 +137,7 @@ QString StereoPercussionsDialogModel::colorToolTip() const
 QStringList StereoPercussionsDialogModel::modeNames() const
 {
     // In Mode's order, which is what is saved
-    return { tr("Manual"), tr("Pattern") };
+    return { tr("Manual"), tr("Euclidean"), tr("Manual Pattern") };
 }
 
 QStringList StereoPercussionsDialogModel::rateNames() const
@@ -228,9 +228,37 @@ QVariantList StereoPercussionsDialogModel::pattern() const
     QVariantList result;
     const int stepCount = steps();
     for (int step = 0; step < stepCount; step++) {
-        result.push_back(StereoPercussionsDevice::isPulse(step, stepCount, pulses(), rotate()));
+        result.push_back(m_device ? m_device->isStepActive(step) : false);
     }
     return result;
+}
+
+int StereoPercussionsDialogModel::playheadStep() const
+{
+    return m_playheadStep;
+}
+
+void StereoPercussionsDialogModel::pollPlayhead()
+{
+    const int step { m_device ? m_device->currentStep() : -1 };
+    if (m_playheadStep != step) {
+        m_playheadStep = step;
+        emit playheadStepChanged();
+    }
+}
+
+void StereoPercussionsDialogModel::setStepEnabled(int step, bool enabled)
+{
+    if (m_device) {
+        m_device->setStepEnabled(step, enabled);
+    }
+}
+
+void StereoPercussionsDialogModel::clearManualSteps()
+{
+    if (m_device) {
+        m_device->clearManualSteps();
+    }
 }
 
 int StereoPercussionsDialogModel::knob(const QString & key) const
@@ -260,6 +288,7 @@ void StereoPercussionsDialogModel::requestSettings()
     m_knobRevision++;
     emit knobsChanged();
     emit colorToolTipChanged();
+    pollPlayhead();
 }
 
 } // namespace noteahead

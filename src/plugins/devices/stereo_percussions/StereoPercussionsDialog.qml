@@ -80,6 +80,7 @@ AnimatedDialog {
 
         StereoPercussionsDialog_Pattern {
             Layout.fillWidth: true
+            dialogVisible: root.visible
         }
 
         // Horizontal separator under the pattern

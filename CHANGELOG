@@ -7,7 +7,7 @@ New features:
 
 * Stereo Percussions: subtle percussion that spreads across the stereo field
   - Twelve synthesized engines, played chromatically; every hit gets its own pan, pitch, decay and level
-  - Manual mode, or a Euclidean pattern held by the note, with probability, ratchets and accents; 34 presets
+  - Manual, Euclidean, and editable Manual Pattern modes with live playhead, probability, ratchets and accents; 34 presets
 
 * Bass Synth TD: a TB-303 / TD-3-MO inspired acid bass synthesizer, kept beside Bass Synth
   - Asymmetric pitch-dependent 303 square wave, coupled 18 dB/oct ZDF diode ladder filter and exponential envelopes with decoupled VCA decay

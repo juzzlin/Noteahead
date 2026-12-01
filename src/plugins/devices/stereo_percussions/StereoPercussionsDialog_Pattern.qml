@@ -24,11 +24,26 @@ import "../Components"
 RowLayout {
     id: root
 
-    readonly property bool patternMode: stereoPercussionsController.mode === 1
+    property bool dialogVisible: false
+    readonly property bool patternMode: stereoPercussionsController.mode !== 0
+    readonly property bool manualPatternMode: stereoPercussionsController.mode === 2
+    readonly property int playheadStep: stereoPercussionsController.playheadStep
 
     Universal.theme: Universal.Dark
     Universal.accent: themeService.accentColor
     spacing: 10
+
+    Timer {
+        interval: 20
+        repeat: true
+        running: root.dialogVisible && root.patternMode
+        onTriggered: stereoPercussionsController.pollPlayhead()
+        onRunningChanged: {
+            if (!running) {
+                stereoPercussionsController.pollPlayhead();
+            }
+        }
+    }
 
     Label {
         text: qsTr("Engine:")
@@ -48,33 +63,102 @@ RowLayout {
         model: stereoPercussionsController.modeNames
         currentIndex: stereoPercussionsController.mode
         onActivated: index => stereoPercussionsController.mode = index
-        Layout.preferredWidth: 120
+        Layout.preferredWidth: 145
         ToolTip.visible: hovered
         ToolTip.delay: Constants.toolTipDelay
-        ToolTip.text: qsTr("Manual: every note is one hit. Pattern: a note plays the pattern for as long as it is held.")
+        ToolTip.text: qsTr("Manual: every note is one hit. Euclidean: a note plays an evenly spread pattern while held. Manual Pattern: click or drag steps to edit the pattern.")
     }
 
-    // The pattern, a cell per step: lit where a step plays
-    Row {
-        id: stepRow
+    // The pattern, a cell per step: lit where a step plays, with live playhead and click/drag editing
+    Item {
+        id: stepContainer
         Layout.fillWidth: true
         Layout.leftMargin: 10
-        Layout.preferredHeight: 14
-        spacing: 3
+        Layout.preferredHeight: 22
         opacity: root.patternMode ? 1.0 : 0.35
 
-        readonly property var pattern: stereoPercussionsController.pattern
-        readonly property real cellWidth: (width - spacing * Math.max(0, pattern.length - 1)) / Math.max(1, pattern.length)
+        Row {
+            id: stepRow
+            anchors.fill: parent
+            spacing: 3
 
-        Repeater {
-            model: stepRow.pattern
-            delegate: Rectangle {
-                required property var modelData
-                width: stepRow.cellWidth
-                height: stepRow.height
-                radius: 2
-                color: modelData ? themeService.accentColor : Theme.separator
+            readonly property var pattern: stereoPercussionsController.pattern
+            readonly property real cellWidth: (width - spacing * Math.max(0, pattern.length - 1)) / Math.max(1, pattern.length)
+
+            Repeater {
+                model: stepRow.pattern
+                delegate: Rectangle {
+                    required property int index
+                    required property bool modelData
+                    readonly property bool isCurrentStep: root.patternMode && root.playheadStep === index
+                    readonly property bool isBeatStart: index % 4 === 0
+
+                    width: stepRow.cellWidth
+                    height: stepRow.height
+                    radius: 2
+                    color: modelData
+                        ? (isCurrentStep ? Qt.lighter(themeService.accentColor, 1.35) : themeService.accentColor)
+                        : (isCurrentStep ? Theme.surfaceRaised : (isBeatStart ? Theme.borderMedium : Theme.separator))
+                    border.width: isCurrentStep ? 2 : (isBeatStart ? 1 : 0)
+                    border.color: isCurrentStep ? Theme.textBright : Theme.borderStrong
+                }
             }
         }
+
+        MouseArea {
+            id: stepMouseArea
+            anchors.fill: parent
+            enabled: root.patternMode
+            hoverEnabled: true
+            cursorShape: root.patternMode ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+            property bool paintValue: true
+            property int lastStep: -1
+
+            function stepAt(xPos) {
+                const stepCount = stepRow.pattern.length;
+                if (stepCount <= 0 || stepRow.width <= 0) {
+                    return -1;
+                }
+                const stride = stepRow.cellWidth + stepRow.spacing;
+                const step = Math.floor(xPos / stride);
+                return Math.max(0, Math.min(stepCount - 1, step));
+            }
+
+            onPressed: mouse => {
+                const step = stepAt(mouse.x);
+                if (step < 0) {
+                    return;
+                }
+                paintValue = !Boolean(stepRow.pattern[step]);
+                lastStep = step;
+                stereoPercussionsController.setStepEnabled(step, paintValue);
+            }
+            onPositionChanged: mouse => {
+                if (!pressed) {
+                    return;
+                }
+                const step = stepAt(mouse.x);
+                if (step >= 0 && step !== lastStep) {
+                    lastStep = step;
+                    stereoPercussionsController.setStepEnabled(step, paintValue);
+                }
+            }
+            onReleased: lastStep = -1
+            onCanceled: lastStep = -1
+
+            ToolTip.visible: containsMouse && root.patternMode
+            ToolTip.delay: Constants.toolTipDelay
+            ToolTip.text: qsTr("Click or drag steps to toggle hits. Editing in Euclidean mode switches to Manual Pattern.")
+        }
+    }
+
+    AppButton {
+        text: qsTr("Clear")
+        enabled: root.manualPatternMode
+        implicitWidth: 56
+        Layout.preferredHeight: 24
+        toolTipText: qsTr("Clear all steps in the manual pattern.")
+        onClicked: stereoPercussionsController.clearManualSteps()
     }
 }

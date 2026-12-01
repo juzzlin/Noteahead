@@ -36,7 +36,7 @@ public:
     {
         //! A click, ringing into a single resonance as Color goes up
         Tick,
-        //! Band-passed noise, from smooth to beads as Color goes up
+        //! Smooth micro-granular shell-filtered noise, from fine sand to maraca beads
         Shaker,
         //! Three modes of a struck block: claves at low Color, a hollow wood block at high
         Wood,
@@ -123,9 +123,13 @@ private:
     {
         std::array<Resonator, MaxModes> modes {};
         SvfFilter bandPass {};
+        SvfFilter shakerHighPass {};
+        SvfFilter shakerUpperBandPass {};
         double gate = 0.0;
         double gateTarget = 0.0;
         uint32_t grainCountdown = 0;
+        double shakerBeadRaw { 0.0 };
+        double shakerBeadSmooth { 0.0 };
         double detune = 1.0;
         double phase = 0.0;
         double modPhase = 0.0;
@@ -135,6 +139,7 @@ private:
     {
         double sharedNoise { 0.0 };
         double sharedBead { 0.0 };
+        double sharedShakerBead { 0.0 };
         double excitation { 0.0 };
         double sharedGate { 0.0 };
         double sharedRidge { 0.0 };
@@ -148,8 +153,11 @@ private:
     double nextBead(double rateHz);
     void setUpModes(const double * ratios, const double * gains, size_t count, double decayExponent, double baseDecaySeconds);
     void startClap();
+    void startShaker();
     void updateFoleyGrains();
+    void updateShakerBeads();
     void updateClapTaps();
+    double renderShaker(Side & side, const FrameInput & frame);
     double renderRim(Side & side, const FrameInput & frame);
     double renderClap(Side & side, const FrameInput & frame);
     double renderTambourine(Side & side, const FrameInput & frame);
@@ -191,6 +199,15 @@ private:
     double m_clapBurstCoefficient = 0.0;
     double m_clapTail = 0.0;
     uint32_t m_ridgeCountdown = 0;
+    uint32_t m_shakerRiseFrames { 0 };
+    double m_shakerBeadProbability { 0.0 };
+    double m_shakerBeadDecay { 0.0 };
+    double m_shakerBeadSmoothCoeff { 0.0 };
+    double m_shakerBeadInvMean { 1.0 };
+    double m_shakerBeadDepth { 0.0 };
+    double m_shakerSharedBeadRaw { 0.0 };
+    double m_shakerSharedBeadSmooth { 0.0 };
+    bool m_shakerHasUpperBand { false };
     bool m_active = false;
 };
 

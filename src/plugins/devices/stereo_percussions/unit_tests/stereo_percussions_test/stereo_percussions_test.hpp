@@ -52,6 +52,9 @@ private slots:
     void test_voiceStealing_shouldPreferQuieterHit();
     void test_newEngines_color_shouldShapeTimbre();
     void test_dialogModel_engineNamesAndColorToolTip_shouldMatchSpecs();
+    void test_playhead_shouldTrackActiveStepAndResetOnStop();
+    void test_manualPattern_shouldPlayEditedStepsAndRespectControls();
+    void test_shaker_shouldSwellSmoothlyWithoutSpikes();
 };
 
 } // namespace noteahead

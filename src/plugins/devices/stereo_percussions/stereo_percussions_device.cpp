@@ -101,7 +101,9 @@ const std::vector<DiscreteParameter> & discreteParameters()
         { Xml::xmlKeySteps(), 1, Device::MaxSteps, 16 },
         { Xml::xmlKeyPulses(), 0, Device::MaxSteps, 7 },
         { Xml::xmlKeyRotate(), 0, Device::MaxSteps - 1, 0 },
-        { Xml::xmlKeyRate(), 0, static_cast<int>(Device::Rate::Count) - 1, static_cast<int>(Device::Rate::Sixteenth) }
+        { Xml::xmlKeyRate(), 0, static_cast<int>(Device::Rate::Count) - 1, static_cast<int>(Device::Rate::Sixteenth) },
+        { Xml::xmlKeyStepMaskLow(), 0, 0xFFFF, static_cast<int>(Device::DefaultStepMask & 0xFFFFu) },
+        { Xml::xmlKeyStepMaskHigh(), 0, 0xFFFF, static_cast<int>((Device::DefaultStepMask >> 16) & 0xFFFFu) }
     };
     return parameters;
 }
@@ -215,9 +217,10 @@ void StereoPercussionsDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velo
         return;
     }
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    if (m_settings.mode == Mode::Pattern) {
+    if (isPatternMode(m_settings.mode)) {
         // One pattern at a time: a new note starts it over from its first step, at its own pitch
         m_pattern = { .active = true, .note = note, .velocity = velocity, .firstStepPending = true };
+        m_playheadStep.store(0, std::memory_order_relaxed);
     } else if (m_pendingHitCount < m_pendingHits.size()) {
         m_pendingHits.at(m_pendingHitCount++) = hitSettings(note, velocity);
     }
@@ -232,6 +235,7 @@ void StereoPercussionsDevice::processDeviceMidiNoteOff(uint8_t note)
             m_pattern.stopAfterFirstStep = true;
         } else {
             m_pattern = {};
+            m_playheadStep.store(-1, std::memory_order_relaxed);
         }
     }
 }
@@ -276,6 +280,7 @@ void StereoPercussionsDevice::processMidiAllNotesOff()
     }
     m_pendingHitCount = 0;
     m_pattern = {};
+    m_playheadStep.store(-1, std::memory_order_relaxed);
 }
 
 double StereoPercussionsDevice::unitRandom()
@@ -322,6 +327,11 @@ StereoPercussionHit & StereoPercussionsDevice::allocateHit()
     return *std::ranges::min_element(m_hits, {}, &StereoPercussionHit::loudness);
 }
 
+bool StereoPercussionsDevice::isPatternMode(Mode mode)
+{
+    return mode == Mode::Pattern || mode == Mode::ManualPattern;
+}
+
 bool StereoPercussionsDevice::isPulse(int step, int steps, int pulses, int rotate)
 {
     if (steps <= 0 || pulses <= 0) {
@@ -330,6 +340,27 @@ bool StereoPercussionsDevice::isPulse(int step, int steps, int pulses, int rotat
     const int count = std::min(pulses, steps);
     const int rotated = ((step - rotate) % steps + steps) % steps;
     return (rotated * count) % steps < count;
+}
+
+bool StereoPercussionsDevice::isStepActiveUnlocked(int step) const
+{
+    if (step < 0 || step >= m_settings.steps) {
+        return false;
+    }
+    if (m_settings.mode == Mode::ManualPattern) {
+        return (m_settings.stepMask & (uint32_t { 1 } << step)) != 0;
+    }
+    return isPulse(step, m_settings.steps, m_settings.pulses, m_settings.rotate);
+}
+
+void StereoPercussionsDevice::writeStepMaskParameters(uint32_t mask)
+{
+    if (const auto low = parameter(Xml::xmlKeyStepMaskLow().toStdString()); low) {
+        low->get().setFromXml(static_cast<int>(mask & 0xFFFFu));
+    }
+    if (const auto high = parameter(Xml::xmlKeyStepMaskHigh().toStdString()); high) {
+        high->get().setFromXml(static_cast<int>((mask >> 16) & 0xFFFFu));
+    }
 }
 
 double StereoPercussionsDevice::stepBeats(Rate rate)
@@ -355,8 +386,8 @@ double StereoPercussionsDevice::stepBeats(Rate rate)
 void StereoPercussionsDevice::strikeStep(double sampleRate)
 {
     const auto & s = m_settings;
-    const int step = static_cast<int>(m_pattern.step % s.steps);
-    if (!isPulse(step, s.steps, s.pulses, s.rotate)) {
+    const int step { static_cast<int>(m_pattern.step % s.steps) };
+    if (!isStepActiveUnlocked(step)) {
         return;
     }
     // Drawn whether or not they are needed, so that turning one of them changes nothing else
@@ -383,8 +414,10 @@ void StereoPercussionsDevice::advancePattern(double bpm, double sampleRate)
         strikeStep(sampleRate);
         if (m_pattern.stopAfterFirstStep) {
             m_pattern = {};
+            m_playheadStep.store(-1, std::memory_order_relaxed);
             return;
         }
+        m_playheadStep.store(static_cast<int>(m_pattern.step % m_settings.steps), std::memory_order_relaxed);
     } else {
         if (m_pattern.ratchetPending && m_pattern.phase >= 0.5) {
             m_pattern.ratchetPending = false;
@@ -394,6 +427,7 @@ void StereoPercussionsDevice::advancePattern(double bpm, double sampleRate)
             m_pattern.phase -= 1.0;
             m_pattern.step++;
             m_pattern.ratchetPending = false;
+            m_playheadStep.store(static_cast<int>(m_pattern.step % m_settings.steps), std::memory_order_relaxed);
             strikeStep(sampleRate);
         }
     }
@@ -420,8 +454,9 @@ void StereoPercussionsDevice::processAudio(AudioContext & context)
         allocateHit().start(m_pendingHits.at(i), static_cast<double>(context.sampleRate));
     }
     m_pendingHitCount = 0;
-    if (m_settings.mode != Mode::Pattern) {
+    if (!isPatternMode(m_settings.mode)) {
         m_pattern = {};
+        m_playheadStep.store(-1, std::memory_order_relaxed);
     }
 
     const double gain = linearGainInternal();
@@ -465,6 +500,7 @@ void StereoPercussionsDevice::resetDeviceAudio()
     }
     m_pendingHitCount = 0;
     m_pattern = {};
+    m_playheadStep.store(-1, std::memory_order_relaxed);
     // Every render draws the same hits
     m_rng.seed(RngSeed);
     for (auto && filter : { &m_lpfLeft, &m_lpfRight, &m_hpfLeft, &m_hpfRight }) {
@@ -593,6 +629,63 @@ void StereoPercussionsDevice::setRate(Rate rate)
     setDiscrete(Xml::xmlKeyRate(), static_cast<int>(rate));
 }
 
+int StereoPercussionsDevice::currentStep() const
+{
+    return m_playheadStep.load(std::memory_order_relaxed);
+}
+
+uint32_t StereoPercussionsDevice::stepMask() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    return m_settings.stepMask;
+}
+
+bool StereoPercussionsDevice::isStepActive(int step) const
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    return isStepActiveUnlocked(step);
+}
+
+void StereoPercussionsDevice::setStepEnabled(int step, bool enabled)
+{
+    if (step < 0 || step >= MaxSteps) {
+        return;
+    }
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        uint32_t mask { m_settings.stepMask };
+        if (m_settings.mode == Mode::Pattern) {
+            mask = 0;
+            for (int i { 0 }; i < m_settings.steps; i++) {
+                if (isPulse(i, m_settings.steps, m_settings.pulses, m_settings.rotate)) {
+                    mask |= (uint32_t { 1 } << i);
+                }
+            }
+            if (const auto modeParam = parameter(Xml::xmlKeyMode().toStdString()); modeParam) {
+                modeParam->get().setFromXml(static_cast<int>(Mode::ManualPattern));
+            }
+        }
+        if (enabled) {
+            mask |= (uint32_t { 1 } << step);
+        } else {
+            mask &= ~(uint32_t { 1 } << step);
+        }
+        writeStepMaskParameters(mask);
+        syncParameters();
+    }
+    emit dataChanged();
+}
+
+void StereoPercussionsDevice::clearManualSteps()
+{
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        writeStepMaskParameters(0);
+        syncParameters();
+    }
+    emit dataChanged();
+}
+
 void StereoPercussionsDevice::loadPreset(int index)
 {
     {
@@ -621,7 +714,15 @@ void StereoPercussionsDevice::syncParameters()
     s.steps = std::clamp(discrete(Xml::xmlKeySteps()), 1, MaxSteps);
     s.pulses = std::clamp(discrete(Xml::xmlKeyPulses()), 0, MaxSteps);
     s.rotate = std::clamp(discrete(Xml::xmlKeyRotate()), 0, MaxSteps - 1);
+    const uint32_t low { static_cast<uint32_t>(std::clamp(discrete(Xml::xmlKeyStepMaskLow()), 0, 0xFFFF)) };
+    const uint32_t high { static_cast<uint32_t>(std::clamp(discrete(Xml::xmlKeyStepMaskHigh()), 0, 0xFFFF)) };
+    s.stepMask = low | (high << 16);
     s.rate = static_cast<Rate>(std::clamp(discrete(Xml::xmlKeyRate()), 0, static_cast<int>(Rate::Count) - 1));
+    if (!isPatternMode(s.mode)) {
+        m_playheadStep.store(-1, std::memory_order_relaxed);
+    } else if (m_pattern.active) {
+        m_playheadStep.store(static_cast<int>(m_pattern.step % s.steps), std::memory_order_relaxed);
+    }
     s.probability = percentOf(unitsOf(Xml::xmlKeyProbability()));
     s.ratchet = percentOf(unitsOf(Xml::xmlKeyRatchet()));
     s.accent = percentOf(unitsOf(Xml::xmlKeyAccent()));

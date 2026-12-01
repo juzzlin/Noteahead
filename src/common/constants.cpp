@@ -4521,6 +4521,16 @@ QString xmlKeyRotate()
     return "rotate";
 }
 
+QString xmlKeyStepMaskLow()
+{
+    return "stepMaskLow";
+}
+
+QString xmlKeyStepMaskHigh()
+{
+    return "stepMaskHigh";
+}
+
 QString xmlKeyProbability()
 {
     return "probability";

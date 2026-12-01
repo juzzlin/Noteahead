@@ -23,6 +23,7 @@
 #include "stereo_percussion_hit.hpp"
 
 #include <array>
+#include <atomic>
 #include <random>
 #include <string>
 
@@ -45,8 +46,10 @@ public:
     {
         //! Every note is one hit
         Manual,
-        //! A note plays the pattern for as long as it is held
+        //! A note plays the Euclidean pattern for as long as it is held
         Pattern,
+        //! A note plays the manually edited step pattern for as long as it is held
+        ManualPattern,
         Count
     };
 
@@ -96,11 +99,15 @@ public:
     static constexpr double MaxDecorrelation { 0.6 };
     //! The longest pattern
     static constexpr int MaxSteps { 32 };
+    //! Matches the default 16-step / 7-pulse Euclidean pattern
+    static constexpr uint32_t DefaultStepMask { 0x54A9u };
     //! How much quieter than the note an off-beat hit is at full Accent
     static constexpr double MaxAccentDb { 12.0 };
     //! The second hit of a ratcheted step, relative to the first
     static constexpr double RatchetLevel { 0.7 };
 
+    //! Whether @p mode drives the internal step sequencer
+    static bool isPatternMode(Mode mode);
     //! Whether step @p step of a Euclidean rhythm of @p pulses in @p steps, delayed by @p rotate
     //! steps, is a hit. The pulses are spread as evenly as the steps allow, the first on step 0.
     static bool isPulse(int step, int steps, int pulses, int rotate);
@@ -148,6 +155,14 @@ public:
     Rate rate() const;
     void setRate(Rate rate);
 
+    //! Active playhead step (0..steps-1) when playing a pattern, or -1 when idle
+    int currentStep() const;
+    uint32_t stepMask() const;
+    bool isStepActive(int step) const;
+    //! Enables or disables @p step in the manual mask, switching Euclidean mode to ManualPattern
+    void setStepEnabled(int step, bool enabled);
+    void clearManualSteps();
+
     //! Puts every parameter back to its default, then sets what factory preset @p index names
     void loadPreset(int index);
 
@@ -162,6 +177,7 @@ private:
         int steps = 16;
         int pulses = 7;
         int rotate = 0;
+        uint32_t stepMask { DefaultStepMask };
         Rate rate = Rate::Sixteenth;
         double probability = 1.0;
         double ratchet = 0.0;
@@ -207,6 +223,8 @@ private:
     //! Moves the pattern on by one frame, striking whatever falls on it
     void advancePattern(double bpm, double sampleRate);
     void strikeStep(double sampleRate);
+    bool isStepActiveUnlocked(int step) const;
+    void writeStepMaskParameters(uint32_t mask);
     double unitsOf(const QString & key) const;
     float value(const std::string & key) const;
     //! -1..1
@@ -222,6 +240,7 @@ private:
     std::array<StereoPercussionHit::Settings, MaxHits> m_pendingHits {};
     size_t m_pendingHitCount { 0 };
     PatternState m_pattern {};
+    std::atomic<int> m_playheadStep { -1 };
 
     static constexpr uint32_t RngSeed { 0x5e7e0f00 };
     std::mt19937 m_rng { RngSeed };

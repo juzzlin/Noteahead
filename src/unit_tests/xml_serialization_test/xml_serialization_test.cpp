@@ -4570,6 +4570,29 @@ void XmlSerializationTest::test_toXmlFromXml_stereoPercussionsDevice_shouldLoadC
     for (auto && [key, value] : choices) {
         QCOMPARE(restored->discrete(key), value);
     }
+
+    // Also round-trip ManualPattern mode and the full 32-bit step mask (stepMaskLow + stepMaskHigh)
+    auto manualOut = std::make_shared<StereoPercussionsDevice>("StereoPercussionsManual");
+    manualOut->setMode(StereoPercussionsDevice::Mode::ManualPattern);
+    manualOut->setDiscrete(Xml::xmlKeySteps(), 24);
+    manualOut->setDiscrete(Xml::xmlKeyStepMaskLow(), 0x1234);
+    manualOut->setDiscrete(Xml::xmlKeyStepMaskHigh(), 0x5678);
+    deviceServiceOut.setDevice(2, manualOut);
+
+    const auto manualXml = editorServiceOut.toXml();
+    const auto manualEngineIn = std::make_shared<AudioEngine>();
+    DeviceService manualServiceIn { manualEngineIn, std::make_shared<DataService>() };
+    EditorService manualEditorIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&manualEditorIn, &EditorService::devicesDeserializationRequested, &manualServiceIn, &DeviceService::deserializeFromXml);
+
+    manualEditorIn.fromXml(manualXml);
+    const auto restoredManual = std::dynamic_pointer_cast<StereoPercussionsDevice>(manualServiceIn.device(size_t { 2 }));
+    QVERIFY(restoredManual);
+    QCOMPARE(restoredManual->mode(), StereoPercussionsDevice::Mode::ManualPattern);
+    QCOMPARE(restoredManual->discrete(Xml::xmlKeySteps()), 24);
+    QCOMPARE(restoredManual->discrete(Xml::xmlKeyStepMaskLow()), 0x1234);
+    QCOMPARE(restoredManual->discrete(Xml::xmlKeyStepMaskHigh()), 0x5678);
+    QCOMPARE(restoredManual->stepMask(), uint32_t { 0x56781234u });
 }
 
 void XmlSerializationTest::test_toXmlFromXml_bassSynthTdDevice_shouldLoadCorrectly()
