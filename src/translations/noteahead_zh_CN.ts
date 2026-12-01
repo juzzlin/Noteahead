@@ -885,6 +885,10 @@
         <translation>渲染失败：</translation>
     </message>
     <message>
+        <source>Rendering canceled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Fast render</source>
         <translation>快速渲染</translation>
     </message>
@@ -1717,6 +1721,22 @@
         <translation>混合</translation>
     </message>
     <message>
+        <source>Low Cut</source>
+        <translation type="unfinished">低切</translation>
+    </message>
+    <message>
+        <source>Keeps sub-bass out of the detector without filtering the audio. Fully down it is off</source>
+        <translation type="unfinished">在不滤波音频信号的前提下将超低频排除在检测器之外。旋至最底端即关闭</translation>
+    </message>
+    <message>
+        <source>Stereo Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link left and right detectors so one side cannot pull the stereo image off center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Solo</source>
         <translation>独奏</translation>
     </message>
@@ -1742,6 +1762,14 @@
     <message>
         <source>Character</source>
         <translation>音色特性</translation>
+    </message>
+    <message>
+        <source>Stereo Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link left and right detectors so one side cannot pull the stereo image off center</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -1843,6 +1871,10 @@
         <translation>RMS</translation>
     </message>
     <message>
+        <source>Auto Release:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Side Chain Source:</source>
         <translation>侧链源：</translation>
     </message>
@@ -1863,12 +1895,95 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>HPF</source>
+        <translation type="unfinished">HPF</translation>
+    </message>
+    <message>
         <source>LPF</source>
         <translation>LPF</translation>
     </message>
     <message>
         <source>Reduction</source>
         <translation>衰减量</translation>
+    </message>
+</context>
+<context>
+    <name>CompressorVcaDialog</name>
+    <message>
+        <source>Compressor VCA (Slot %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A bus glue VCA compressor with stepped attack and ratio controls, Classic or BPM-synced dual-stage Auto release, internal sidechain high-pass, and VCA output Drive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stereo Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link left and right RMS detectors for cohesive bus gluing, or disable for dual-mono operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation type="unfinished">起音</translation>
+    </message>
+    <message>
+        <source>Release Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Classic Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BPM-synced Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation type="unfinished">手动</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation type="unfinished">释音</translation>
+    </message>
+    <message>
+        <source>Gain Reduction</source>
+        <translation type="unfinished">增益衰减</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation type="unfinished">阈值</translation>
+    </message>
+    <message>
+        <source>Makeup</source>
+        <translation type="unfinished">补偿增益</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation type="unfinished">驱动</translation>
+    </message>
+    <message>
+        <source>Amount of VCA core and transformer output saturation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low Cut</source>
+        <translation type="unfinished">低切</translation>
+    </message>
+    <message>
+        <source>Keeps sub-bass out of the detector without filtering the audio. Fully down it is off</source>
+        <translation type="unfinished">在不滤波音频信号的前提下将超低频排除在检测器之外。旋至最底端即关闭</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation type="unfinished">混合</translation>
     </message>
 </context>
 <context>
@@ -5762,6 +5877,14 @@
         <translation type="unfinished">反相</translation>
     </message>
     <message>
+        <source>Env Source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vel to VCF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>LFO Mod</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5826,6 +5949,10 @@
     <message>
         <source>Low</source>
         <translation type="unfinished">低</translation>
+    </message>
+    <message>
+        <source>Coarse Tune</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Fine Tune</source>
@@ -6130,6 +6257,10 @@
     <message>
         <source>Env Mod</source>
         <translation type="unfinished">包络调制</translation>
+    </message>
+    <message>
+        <source>Vel to VCF</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>LFO Mod</source>
@@ -7088,7 +7219,7 @@
     </message>
     <message>
         <source>Phase</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">相位</translation>
     </message>
     <message>
         <source>Smoothing</source>
@@ -7377,8 +7508,20 @@
         <translation>软削波</translation>
     </message>
     <message>
-        <source>True-Peak</source>
-        <translation>真峰值</translation>
+        <source>Limiter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TP: On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TP: Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toggle 4x True-Peak (streaming-safe) vs Sample-Peak (punchier club output, inter-sample peaks allowed).</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Tame: On</source>
@@ -9244,7 +9387,7 @@
     <name>NoiseFxDialog_Amp</name>
     <message>
         <source>Amp</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">放大器</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -9513,7 +9656,7 @@
     </message>
     <message>
         <source>Ping-Pong</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">乒乓</translation>
     </message>
     <message>
         <source>Start</source>
@@ -10168,6 +10311,10 @@
         <translation type="unfinished">阈值</translation>
     </message>
     <message>
+        <source>Makeup</source>
+        <translation type="unfinished">补偿增益</translation>
+    </message>
+    <message>
         <source>Ratio</source>
         <translation type="unfinished">压缩比</translation>
     </message>
@@ -10497,7 +10644,7 @@
     </message>
     <message>
         <source>Phase</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">相位</translation>
     </message>
     <message>
         <source>Pitch Time</source>
@@ -10708,6 +10855,10 @@
         <translation>PWM</translation>
     </message>
     <message>
+        <source>Velocity to VCF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>VCF LFO</source>
         <translation>VCF LFO</translation>
     </message>
@@ -10781,7 +10932,7 @@
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">主体</translation>
     </message>
     <message>
         <source>Crack</source>
@@ -10817,10 +10968,6 @@
     </message>
     <message>
         <source>Pulse Width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>VCF Cutoff</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10932,12 +11079,64 @@
         <translation>OSC 3 频率</translation>
     </message>
     <message>
+        <source>Osc A Pulse Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B Fine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B Pulse Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc A Level</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B Level</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Poly-Mod Filter Env</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Poly-Mod Osc B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter Env Amount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard Tracking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Filter Attack</source>
         <translation>滤波器起音</translation>
     </message>
     <message>
         <source>Filter Decay</source>
         <translation>滤波器衰减</translation>
+    </message>
+    <message>
+        <source>Filter Release</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wheel Mod Mix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wheel Mod Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vintage</source>
+        <translation type="unfinished">复古</translation>
     </message>
     <message>
         <source>Loudness Attack</source>
@@ -11113,7 +11312,7 @@
     </message>
     <message>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">偏移</translation>
     </message>
     <message>
         <source>Input</source>
@@ -11174,6 +11373,42 @@
     <message>
         <source>Lookahead</source>
         <translation>前瞻</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished">色彩</translation>
+    </message>
+    <message>
+        <source>Pan Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pitch Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decay Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Level Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Timing Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Probability</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ratchet</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -12101,6 +12336,14 @@
     <message>
         <source>Rendering...</source>
         <translation>渲染中...</translation>
+    </message>
+    <message>
+        <source>Canceling...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">取消</translation>
     </message>
 </context>
 <context>
@@ -14137,7 +14380,7 @@ Audio files will appear next to the current project file.</source>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">主体</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
@@ -15633,6 +15876,205 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
 </context>
 <context>
+    <name>StereoPercussions</name>
+    <message>
+        <source>Tune</source>
+        <translation>调音</translation>
+    </message>
+    <message>
+        <source>The pitch, or the centre of the noise, at C-4. Other notes play it transposed.</source>
+        <translation>C-4 处的音高或噪声中心。其他音符以移调方式演奏。</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>色彩</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
+        <translation>Tick：从咔嗒到鸣响。Shaker：从平滑到颗粒。Wood：从响棒到木鱼。Metal：从谐波到钟声。Blip：音高下降多少。Foley：从平滑到噼啪声。</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>起音</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>How far from the centre a hit may land.</source>
+        <translation>击打可落在离中心多远的位置。</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>音高</translation>
+    </message>
+    <message>
+        <source>How far either way of its note a hit may be tuned.</source>
+        <translation>击打相对其音符向两侧失谐的最大幅度。</translation>
+    </message>
+    <message>
+        <source>At full, a hit may be up to twice as long or as short.</source>
+        <translation>最大时，击打可长达两倍或短至一半。</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+    <message>
+        <source>How much quieter than the note a hit may be.</source>
+        <translation>击打可比音符轻多少。</translation>
+    </message>
+    <message>
+        <source>Timing</source>
+        <translation>定时</translation>
+    </message>
+    <message>
+        <source>How late after its note a hit may land.</source>
+        <translation>击打可比其音符晚多久落下。</translation>
+    </message>
+    <message>
+        <source>Probability</source>
+        <translation>概率</translation>
+    </message>
+    <message>
+        <source>How likely a step of the pattern is to play.</source>
+        <translation>图案中一个步进演奏的概率。</translation>
+    </message>
+    <message>
+        <source>Ratchet</source>
+        <translation>Ratchet</translation>
+    </message>
+    <message>
+        <source>How likely a step is to play twice, the second time halfway through the step.</source>
+        <translation>一个步进演奏两次的概率，第二次在步进的中点。</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>重音</translation>
+    </message>
+    <message>
+        <source>How much quieter the steps between the beats are, up to 12 dB.</source>
+        <translation>拍与拍之间的步进轻多少，最多 12 dB。</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>宽度</translation>
+    </message>
+    <message>
+        <source>Scales the pan scatter and how much a hit&apos;s two sides differ. At zero every hit is in the centre.</source>
+        <translation>调整声像散布以及击打两侧的差异程度。为零时每次击打都在中央。</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Velocity</source>
+        <translation>力度</translation>
+    </message>
+</context>
+<context>
+    <name>StereoPercussionsDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>StereoPercussionsDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>全局</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+</context>
+<context>
+    <name>StereoPercussionsDialog_Knobs</name>
+    <message>
+        <source>Sound</source>
+        <translation>声音</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>随机</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>图案</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>输出</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <translation>步进</translation>
+    </message>
+    <message>
+        <source>Pulses</source>
+        <translation>脉冲</translation>
+    </message>
+    <message>
+        <source>How many of the steps play, spread over them as evenly as they go.</source>
+        <translation>演奏的步进数，尽可能均匀地分布在各步进上。</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>旋转</translation>
+    </message>
+    <message>
+        <source>Moves the pattern later by this many steps.</source>
+        <translation>将图案推迟这么多个步进。</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>速率</translation>
+    </message>
+    <message>
+        <source>How long a step is.</source>
+        <translation>一个步进的长度。</translation>
+    </message>
+</context>
+<context>
+    <name>StereoPercussionsDialog_Pattern</name>
+    <message>
+        <source>Engine:</source>
+        <translation>引擎：</translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation>模式：</translation>
+    </message>
+    <message>
+        <source>Manual: every note is one hit. Pattern: a note plays the pattern for as long as it is held.</source>
+        <translation>手动：每个音符是一次击打。图案：按住音符时持续演奏图案。</translation>
+    </message>
+</context>
+<context>
     <name>StereoWidenerDialog</name>
     <message>
         <source>Stereo Widener (Slot %1)</source>
@@ -16539,6 +16981,383 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Send levels of this device to the master send effects</source>
         <translation>此设备发送到主发送效果的电平</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation type="unfinished">确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">取消</translation>
+    </message>
+    <message>
+        <source>Oscillators</source>
+        <translation type="unfinished">振荡器</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation type="unfinished">调制</translation>
+    </message>
+    <message>
+        <source>Filter &amp; Envelopes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Envelope</name>
+    <message>
+        <source>Amplifier Envelope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter Envelope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation type="unfinished">起音</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation type="unfinished">衰减</translation>
+    </message>
+    <message>
+        <source>Sustain</source>
+        <translation type="unfinished">延持</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation type="unfinished">释音</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished">滤波器</translation>
+    </message>
+    <message>
+        <source>Rev 3 (CEM3320)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rev 2 (SSM2040)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation type="unfinished">截止频率</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation type="unfinished">共振</translation>
+    </message>
+    <message>
+        <source>Env Amount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation type="unfinished">键盘</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Global</name>
+    <message>
+        <source>Voice &amp; Keyboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unison</source>
+        <translation type="unfinished">齐奏</translation>
+    </message>
+    <message>
+        <source>Stacks all five voices on a single note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unison Detune</source>
+        <translation type="unfinished">齐奏失谐</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation type="unfinished">优先级</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last</source>
+        <translation type="unfinished">最后</translation>
+    </message>
+    <message>
+        <source>Glide</source>
+        <translation type="unfinished">滑音</translation>
+    </message>
+    <message>
+        <source>Vintage</source>
+        <translation type="unfinished">复古</translation>
+    </message>
+    <message>
+        <source>Per-voice tolerance and analog drift across oscillators, filters, and envelopes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pan Spread</source>
+        <translation type="unfinished">声像扩散</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation type="unfinished">力度灵敏度</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation type="unfinished">弯音范围</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation type="unfinished">输出</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation type="unfinished">低通截止频率</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation type="unfinished">高通截止频率</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation type="unfinished">增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation type="unfinished">推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation type="unfinished">声像</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation type="unfinished">LFO</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation type="unfinished">速率</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation type="unfinished">锯齿波</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation type="unfinished">三角波</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished">方波</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Mixer</name>
+    <message>
+        <source>Mixer</source>
+        <translation type="unfinished">混音器</translation>
+    </message>
+    <message>
+        <source>Osc A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation type="unfinished">噪声</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_OscA</name>
+    <message>
+        <source>Oscillator A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation type="unfinished">频率</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation type="unfinished">锯齿波</translation>
+    </message>
+    <message>
+        <source>Pulse</source>
+        <translation type="unfinished">脉冲</translation>
+    </message>
+    <message>
+        <source>Pulse Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation type="unfinished">同步</translation>
+    </message>
+    <message>
+        <source>Hard-syncs Oscillator A&apos;s phase to Oscillator B</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_OscB</name>
+    <message>
+        <source>Oscillator B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation type="unfinished">频率</translation>
+    </message>
+    <message>
+        <source>Fine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation type="unfinished">锯齿波</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation type="unfinished">三角波</translation>
+    </message>
+    <message>
+        <source>Pulse</source>
+        <translation type="unfinished">脉冲</translation>
+    </message>
+    <message>
+        <source>Pulse Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low Freq</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drops Oscillator B to sub-audio rates for use as a per-voice modulation source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation type="unfinished">键盘</translation>
+    </message>
+    <message>
+        <source>Tracks keyboard pitch; off holds Oscillator B at a fixed pitch</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_PolyMod</name>
+    <message>
+        <source>Poly-Mod Sources</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter Env</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Destinations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Freq A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PW A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished">滤波器</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation type="unfinished">预设：</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">保存</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation type="unfinished">将当前设置保存为自定义预设</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">删除</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation type="unfinished">删除所选的自定义预设</translation>
+    </message>
+    <message>
+        <source>A five-voice analog synthesizer after the Prophet-5</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_WheelMod</name>
+    <message>
+        <source>Wheel-Mod</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source Mix (LFO / Noise)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation type="unfinished">调制深度</translation>
+    </message>
+    <message>
+        <source>Freq A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Freq B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PW A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PW B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished">滤波器</translation>
     </message>
 </context>
 <context>
@@ -18202,6 +19021,14 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>已启用 4 倍过采样真峰值检测及手动单级恢复。</translation>
     </message>
     <message>
+        <source>Sample-peak detection enabled with BPM-synced dual-stage recovery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sample-peak detection enabled with manual single-stage recovery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reduction</source>
         <translation>衰减量</translation>
     </message>
@@ -19288,6 +20115,10 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
 <context>
     <name>noteahead::RenderWorker</name>
     <message>
+        <source>Calibration canceled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Enable Magic Master on Master Effects to calibrate.</source>
         <translation>请先在主效果架中启用 Magic Master 再进行校准。</translation>
     </message>
@@ -19365,6 +20196,41 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Side</source>
         <translation>侧向</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::StereoPercussionsDialogModel</name>
+    <message>
+        <source>Tick</source>
+        <translation>Tick</translation>
+    </message>
+    <message>
+        <source>Shaker</source>
+        <translation>Shaker</translation>
+    </message>
+    <message>
+        <source>Wood</source>
+        <translation>木材</translation>
+    </message>
+    <message>
+        <source>Metal</source>
+        <translation>金属</translation>
+    </message>
+    <message>
+        <source>Blip</source>
+        <translation>Blip</translation>
+    </message>
+    <message>
+        <source>Foley</source>
+        <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>手动</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>图案</translation>
     </message>
 </context>
 <context>

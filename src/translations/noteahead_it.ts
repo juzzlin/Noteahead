@@ -885,6 +885,10 @@
         <translation>Render non riuscito: </translation>
     </message>
     <message>
+        <source>Rendering canceled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Fast render</source>
         <translation>Render veloce</translation>
     </message>
@@ -1717,6 +1721,22 @@
         <translation>Mix</translation>
     </message>
     <message>
+        <source>Low Cut</source>
+        <translation type="unfinished">Taglio bassi</translation>
+    </message>
+    <message>
+        <source>Keeps sub-bass out of the detector without filtering the audio. Fully down it is off</source>
+        <translation type="unfinished">Esclude i sub-bassi dal rilevatore senza filtrare l&apos;audio. Tutto giù è disattivato</translation>
+    </message>
+    <message>
+        <source>Stereo Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link left and right detectors so one side cannot pull the stereo image off center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Solo</source>
         <translation>Solo</translation>
     </message>
@@ -1742,6 +1762,14 @@
     <message>
         <source>Character</source>
         <translation>Carattere</translation>
+    </message>
+    <message>
+        <source>Stereo Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link left and right detectors so one side cannot pull the stereo image off center</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -1843,6 +1871,10 @@
         <translation>RMS</translation>
     </message>
     <message>
+        <source>Auto Release:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Side Chain Source:</source>
         <translation>Sorgente side chain:</translation>
     </message>
@@ -1863,12 +1895,95 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>HPF</source>
+        <translation type="unfinished">HPF</translation>
+    </message>
+    <message>
         <source>LPF</source>
         <translation>LPF</translation>
     </message>
     <message>
         <source>Reduction</source>
         <translation>Riduzione</translation>
+    </message>
+</context>
+<context>
+    <name>CompressorVcaDialog</name>
+    <message>
+        <source>Compressor VCA (Slot %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A bus glue VCA compressor with stepped attack and ratio controls, Classic or BPM-synced dual-stage Auto release, internal sidechain high-pass, and VCA output Drive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation type="unfinished">Rapporto</translation>
+    </message>
+    <message>
+        <source>Stereo Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link left and right RMS detectors for cohesive bus gluing, or disable for dual-mono operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation type="unfinished">Attacco</translation>
+    </message>
+    <message>
+        <source>Release Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Classic Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BPM-synced Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation type="unfinished">Manuale</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation type="unfinished">Rilascio</translation>
+    </message>
+    <message>
+        <source>Gain Reduction</source>
+        <translation type="unfinished">Riduzione del guadagno</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation type="unfinished">Soglia</translation>
+    </message>
+    <message>
+        <source>Makeup</source>
+        <translation type="unfinished">Compensazione</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation type="unfinished">Drive</translation>
+    </message>
+    <message>
+        <source>Amount of VCA core and transformer output saturation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low Cut</source>
+        <translation type="unfinished">Taglio bassi</translation>
+    </message>
+    <message>
+        <source>Keeps sub-bass out of the detector without filtering the audio. Fully down it is off</source>
+        <translation type="unfinished">Esclude i sub-bassi dal rilevatore senza filtrare l&apos;audio. Tutto giù è disattivato</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation type="unfinished">Mix</translation>
     </message>
 </context>
 <context>
@@ -5763,6 +5878,14 @@
         <translation type="unfinished">Inverti</translation>
     </message>
     <message>
+        <source>Env Source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vel to VCF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>LFO Mod</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5827,6 +5950,10 @@
     <message>
         <source>Low</source>
         <translation type="unfinished">Bassi</translation>
+    </message>
+    <message>
+        <source>Coarse Tune</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Fine Tune</source>
@@ -6131,6 +6258,10 @@
     <message>
         <source>Env Mod</source>
         <translation type="unfinished">Mod. inviluppo</translation>
+    </message>
+    <message>
+        <source>Vel to VCF</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>LFO Mod</source>
@@ -7089,7 +7220,7 @@
     </message>
     <message>
         <source>Phase</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fase</translation>
     </message>
     <message>
         <source>Smoothing</source>
@@ -7378,8 +7509,20 @@
         <translation>Soft Clipper</translation>
     </message>
     <message>
-        <source>True-Peak</source>
-        <translation>True-Peak</translation>
+        <source>Limiter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TP: On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TP: Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toggle 4x True-Peak (streaming-safe) vs Sample-Peak (punchier club output, inter-sample peaks allowed).</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Tame: On</source>
@@ -9245,7 +9388,7 @@
     <name>NoiseFxDialog_Amp</name>
     <message>
         <source>Amp</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -9514,7 +9657,7 @@
     </message>
     <message>
         <source>Ping-Pong</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ping-Pong</translation>
     </message>
     <message>
         <source>Start</source>
@@ -10169,6 +10312,10 @@
         <translation type="unfinished">Soglia</translation>
     </message>
     <message>
+        <source>Makeup</source>
+        <translation type="unfinished">Compensazione</translation>
+    </message>
+    <message>
         <source>Ratio</source>
         <translation type="unfinished">Rapporto</translation>
     </message>
@@ -10498,7 +10645,7 @@
     </message>
     <message>
         <source>Phase</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fase</translation>
     </message>
     <message>
         <source>Pitch Time</source>
@@ -10709,6 +10856,10 @@
         <translation>PWM</translation>
     </message>
     <message>
+        <source>Velocity to VCF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>VCF LFO</source>
         <translation>VCF LFO</translation>
     </message>
@@ -10782,7 +10933,7 @@
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Corpo</translation>
     </message>
     <message>
         <source>Crack</source>
@@ -10818,10 +10969,6 @@
     </message>
     <message>
         <source>Pulse Width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>VCF Cutoff</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10933,12 +11080,64 @@
         <translation>Frequenza OSC 3</translation>
     </message>
     <message>
+        <source>Osc A Pulse Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B Fine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B Pulse Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc A Level</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B Level</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Poly-Mod Filter Env</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Poly-Mod Osc B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter Env Amount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard Tracking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Filter Attack</source>
         <translation>Attack del filtro</translation>
     </message>
     <message>
         <source>Filter Decay</source>
         <translation>Decay del filtro</translation>
+    </message>
+    <message>
+        <source>Filter Release</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wheel Mod Mix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wheel Mod Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vintage</source>
+        <translation type="unfinished">Vintage</translation>
     </message>
     <message>
         <source>Loudness Attack</source>
@@ -11114,7 +11313,7 @@
     </message>
     <message>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ritardo</translation>
     </message>
     <message>
         <source>Input</source>
@@ -11175,6 +11374,42 @@
     <message>
         <source>Lookahead</source>
         <translation>Anticipo</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished">Colore</translation>
+    </message>
+    <message>
+        <source>Pan Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pitch Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decay Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Level Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Timing Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Probability</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ratchet</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -12102,6 +12337,14 @@
     <message>
         <source>Rendering...</source>
         <translation>Render in corso...</translation>
+    </message>
+    <message>
+        <source>Canceling...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Annulla</translation>
     </message>
 </context>
 <context>
@@ -14139,7 +14382,7 @@ I file audio compariranno accanto al file di progetto corrente.</translation>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Corpo</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
@@ -15635,6 +15878,205 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>StereoPercussions</name>
+    <message>
+        <source>Tune</source>
+        <translation>Accordatura</translation>
+    </message>
+    <message>
+        <source>The pitch, or the centre of the noise, at C-4. Other notes play it transposed.</source>
+        <translation>L&apos;intonazione, o il centro del rumore, a C-4. Le altre note la suonano trasposta.</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Colore</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
+        <translation>Tick: dal clic alla risonanza. Shaker: da morbido a granuli. Wood: dalle claves al wood block. Metal: da armonico a campana. Blip: quanto scende l&apos;intonazione. Foley: da morbido a crepitio.</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attacco</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decadimento</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panning</translation>
+    </message>
+    <message>
+        <source>How far from the centre a hit may land.</source>
+        <translation>Quanto lontano dal centro può cadere un colpo.</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Intonazione</translation>
+    </message>
+    <message>
+        <source>How far either way of its note a hit may be tuned.</source>
+        <translation>Di quanto un colpo può essere stonato rispetto alla sua nota, in entrambe le direzioni.</translation>
+    </message>
+    <message>
+        <source>At full, a hit may be up to twice as long or as short.</source>
+        <translation>Al massimo, un colpo può durare fino al doppio o alla metà.</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Livello</translation>
+    </message>
+    <message>
+        <source>How much quieter than the note a hit may be.</source>
+        <translation>Di quanto un colpo può essere più piano della nota.</translation>
+    </message>
+    <message>
+        <source>Timing</source>
+        <translation>Timing</translation>
+    </message>
+    <message>
+        <source>How late after its note a hit may land.</source>
+        <translation>Quanto in ritardo rispetto alla sua nota può cadere un colpo.</translation>
+    </message>
+    <message>
+        <source>Probability</source>
+        <translation>Probabilità</translation>
+    </message>
+    <message>
+        <source>How likely a step of the pattern is to play.</source>
+        <translation>Probabilità che un passo del pattern suoni.</translation>
+    </message>
+    <message>
+        <source>Ratchet</source>
+        <translation>Ratchet</translation>
+    </message>
+    <message>
+        <source>How likely a step is to play twice, the second time halfway through the step.</source>
+        <translation>Probabilità che un passo suoni due volte, la seconda a metà del passo.</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>Accento</translation>
+    </message>
+    <message>
+        <source>How much quieter the steps between the beats are, up to 12 dB.</source>
+        <translation>Di quanto sono più piani i passi tra i battiti, fino a 12 dB.</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Larghezza</translation>
+    </message>
+    <message>
+        <source>Scales the pan scatter and how much a hit&apos;s two sides differ. At zero every hit is in the centre.</source>
+        <translation>Scala la dispersione del panning e quanto differiscono i due lati di un colpo. A zero ogni colpo è al centro.</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Velocity</source>
+        <translation>Velocity</translation>
+    </message>
+</context>
+<context>
+    <name>StereoPercussionsDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+</context>
+<context>
+    <name>StereoPercussionsDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Globale</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Guadagno</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panning</translation>
+    </message>
+</context>
+<context>
+    <name>StereoPercussionsDialog_Knobs</name>
+    <message>
+        <source>Sound</source>
+        <translation>Suono</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Casuale</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Pattern</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Uscita</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <translation>Passi</translation>
+    </message>
+    <message>
+        <source>Pulses</source>
+        <translation>Impulsi</translation>
+    </message>
+    <message>
+        <source>How many of the steps play, spread over them as evenly as they go.</source>
+        <translation>Quanti passi suonano, distribuiti nel modo più uniforme possibile.</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Rotazione</translation>
+    </message>
+    <message>
+        <source>Moves the pattern later by this many steps.</source>
+        <translation>Sposta il pattern più tardi di questo numero di passi.</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Velocità</translation>
+    </message>
+    <message>
+        <source>How long a step is.</source>
+        <translation>Quanto dura un passo.</translation>
+    </message>
+</context>
+<context>
+    <name>StereoPercussionsDialog_Pattern</name>
+    <message>
+        <source>Engine:</source>
+        <translation>Motore:</translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation>Modo:</translation>
+    </message>
+    <message>
+        <source>Manual: every note is one hit. Pattern: a note plays the pattern for as long as it is held.</source>
+        <translation>Manuale: ogni nota è un colpo. Pattern: una nota suona il pattern finché è tenuta.</translation>
+    </message>
+</context>
+<context>
     <name>StereoWidenerDialog</name>
     <message>
         <source>Stereo Widener (Slot %1)</source>
@@ -16541,6 +16983,383 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     <message>
         <source>Send levels of this device to the master send effects</source>
         <translation>Livelli di mandata di questo dispositivo agli effetti di mandata master</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation type="unfinished">OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Annulla</translation>
+    </message>
+    <message>
+        <source>Oscillators</source>
+        <translation type="unfinished">Oscillatori</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation type="unfinished">Modulazione</translation>
+    </message>
+    <message>
+        <source>Filter &amp; Envelopes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Envelope</name>
+    <message>
+        <source>Amplifier Envelope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter Envelope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation type="unfinished">Attacco</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation type="unfinished">Decadimento</translation>
+    </message>
+    <message>
+        <source>Sustain</source>
+        <translation type="unfinished">Sostegno</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation type="unfinished">Rilascio</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished">Filtro</translation>
+    </message>
+    <message>
+        <source>Rev 3 (CEM3320)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rev 2 (SSM2040)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation type="unfinished">Taglio</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation type="unfinished">Risonanza</translation>
+    </message>
+    <message>
+        <source>Env Amount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation type="unfinished">Tastiera</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Global</name>
+    <message>
+        <source>Voice &amp; Keyboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unison</source>
+        <translation type="unfinished">Unisono</translation>
+    </message>
+    <message>
+        <source>Stacks all five voices on a single note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unison Detune</source>
+        <translation type="unfinished">Scordatura dell&apos;unisono</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation type="unfinished">Priorità</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last</source>
+        <translation type="unfinished">Ultima</translation>
+    </message>
+    <message>
+        <source>Glide</source>
+        <translation type="unfinished">Glide</translation>
+    </message>
+    <message>
+        <source>Vintage</source>
+        <translation type="unfinished">Vintage</translation>
+    </message>
+    <message>
+        <source>Per-voice tolerance and analog drift across oscillators, filters, and envelopes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pan Spread</source>
+        <translation type="unfinished">Espansione del panning</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation type="unfinished">Sensibilità alla velocity</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation type="unfinished">Intervallo pitch bend</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation type="unfinished">Uscita</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation type="unfinished">Taglio LPF</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation type="unfinished">Taglio HPF</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation type="unfinished">Guadagno</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation type="unfinished">Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation type="unfinished">Panning</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Lfo</name>
+    <message>
+        <source>LFO</source>
+        <translation type="unfinished">LFO</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation type="unfinished">Velocità</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation type="unfinished">Dente di sega</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation type="unfinished">Triangolare</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished">Quadra</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Mixer</name>
+    <message>
+        <source>Mixer</source>
+        <translation type="unfinished">Mixer</translation>
+    </message>
+    <message>
+        <source>Osc A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation type="unfinished">Rumore</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_OscA</name>
+    <message>
+        <source>Oscillator A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation type="unfinished">Frequenza</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation type="unfinished">Dente di sega</translation>
+    </message>
+    <message>
+        <source>Pulse</source>
+        <translation type="unfinished">Impulso</translation>
+    </message>
+    <message>
+        <source>Pulse Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation type="unfinished">Sync</translation>
+    </message>
+    <message>
+        <source>Hard-syncs Oscillator A&apos;s phase to Oscillator B</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_OscB</name>
+    <message>
+        <source>Oscillator B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation type="unfinished">Frequenza</translation>
+    </message>
+    <message>
+        <source>Fine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation type="unfinished">Dente di sega</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation type="unfinished">Triangolare</translation>
+    </message>
+    <message>
+        <source>Pulse</source>
+        <translation type="unfinished">Impulso</translation>
+    </message>
+    <message>
+        <source>Pulse Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low Freq</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drops Oscillator B to sub-audio rates for use as a per-voice modulation source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation type="unfinished">Tastiera</translation>
+    </message>
+    <message>
+        <source>Tracks keyboard pitch; off holds Oscillator B at a fixed pitch</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_PolyMod</name>
+    <message>
+        <source>Poly-Mod Sources</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter Env</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Destinations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Freq A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PW A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished">Filtro</translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation type="unfinished">Preset:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Salva</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation type="unfinished">Salva le impostazioni attuali come preset personale</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">Elimina</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation type="unfinished">Elimina il preset personale selezionato</translation>
+    </message>
+    <message>
+        <source>A five-voice analog synthesizer after the Prophet-5</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Synth5Dialog_WheelMod</name>
+    <message>
+        <source>Wheel-Mod</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source Mix (LFO / Noise)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation type="unfinished">Profondità di modulazione</translation>
+    </message>
+    <message>
+        <source>Freq A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Freq B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PW A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PW B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished">Filtro</translation>
     </message>
 </context>
 <context>
@@ -18204,6 +19023,14 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
         <translation>Rilevamento True Peak 4x attivo con recupero manuale a singolo stadio.</translation>
     </message>
     <message>
+        <source>Sample-peak detection enabled with BPM-synced dual-stage recovery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sample-peak detection enabled with manual single-stage recovery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reduction</source>
         <translation>Riduzione</translation>
     </message>
@@ -19290,6 +20117,10 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
 <context>
     <name>noteahead::RenderWorker</name>
     <message>
+        <source>Calibration canceled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Enable Magic Master on Master Effects to calibrate.</source>
         <translation>Attiva Magic Master negli effetti master per calibrare.</translation>
     </message>
@@ -19367,6 +20198,41 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     <message>
         <source>Side</source>
         <translation>Side</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::StereoPercussionsDialogModel</name>
+    <message>
+        <source>Tick</source>
+        <translation>Tick</translation>
+    </message>
+    <message>
+        <source>Shaker</source>
+        <translation>Shaker</translation>
+    </message>
+    <message>
+        <source>Wood</source>
+        <translation>Legno</translation>
+    </message>
+    <message>
+        <source>Metal</source>
+        <translation>Metallo</translation>
+    </message>
+    <message>
+        <source>Blip</source>
+        <translation>Blip</translation>
+    </message>
+    <message>
+        <source>Foley</source>
+        <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Manuale</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Pattern</translation>
     </message>
 </context>
 <context>
