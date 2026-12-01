@@ -1,0 +1,386 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+#include "stereo_percussions_test.hpp"
+
+#include "../../../../../common/constants.hpp"
+#include "../../../../../domain/dsp/audio_context.hpp"
+#include "../../stereo_percussions_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
+
+#include <QTest>
+
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+namespace noteahead {
+
+namespace {
+
+namespace Xml = Constants::NahdXml;
+using Engine = StereoPercussionsDevice::Engine;
+
+constexpr double SampleRate = 44100.0;
+constexpr uint32_t BlockFrames = 64;
+
+struct Stereo
+{
+    std::vector<double> left;
+    std::vector<double> right;
+};
+
+struct NoteAt
+{
+    double seconds;
+    uint8_t note = 60;
+    uint8_t velocity = 127;
+};
+
+void setUnits(StereoPercussionsDevice & device, const QString & key, double units)
+{
+    const auto & knobs = StereoPercussionsDevice::knobParameters();
+    const auto it = std::ranges::find(knobs, key, &StereoPercussionsDevice::KnobParameter::key);
+    QVERIFY(it != knobs.end());
+    device.setKnob(key, static_cast<float>(it->display.toPosition(units)));
+}
+
+//! Every hit the same and in the centre, so that what a test measures is the engine
+void setNoRandomness(StereoPercussionsDevice & device)
+{
+    for (auto && key : { Xml::xmlKeyPanSpread(), Xml::xmlKeyPitchRandom(), Xml::xmlKeyDecayRandom(), Xml::xmlKeyColorRandom(), Xml::xmlKeyLevelRandom(), Xml::xmlKeyTimingRandom() }) {
+        setUnits(device, key, 0.0);
+    }
+}
+
+//! Renders @p seconds, striking each note at the first block that starts at or after its time
+Stereo render(StereoPercussionsDevice & device, double seconds, const std::vector<NoteAt> & notes = { { 0.0 } })
+{
+    Stereo out;
+    const auto frames = static_cast<uint32_t>(seconds * SampleRate);
+    std::vector<double> block(BlockFrames * 2);
+    size_t next = 0;
+    for (uint32_t done = 0; done < frames; done += BlockFrames) {
+        while (next < notes.size() && notes.at(next).seconds * SampleRate <= static_cast<double>(done)) {
+            device.processMidiNoteOn(notes.at(next).note, notes.at(next).velocity);
+            next++;
+        }
+        std::ranges::fill(block, 0.0);
+        AudioContext context { .buffer = block, .frameCount = BlockFrames, .sampleRate = static_cast<uint32_t>(SampleRate) };
+        device.processAudio(context);
+        for (size_t i = 0; i < BlockFrames; i++) {
+            out.left.push_back(block.at(i * 2));
+            out.right.push_back(block.at(i * 2 + 1));
+        }
+    }
+    return out;
+}
+
+std::vector<NoteAt> evenlySpaced(size_t count, double spacingSeconds)
+{
+    std::vector<NoteAt> notes;
+    for (size_t i = 0; i < count; i++) {
+        notes.push_back({ static_cast<double>(i) * spacingSeconds });
+    }
+    return notes;
+}
+
+double peak(const std::vector<double> & x, size_t from = 0, size_t to = SIZE_MAX)
+{
+    double result = 0.0;
+    for (size_t i = from; i < std::min(to, x.size()); i++) {
+        result = std::max(result, std::abs(x.at(i)));
+    }
+    return result;
+}
+
+double energy(const std::vector<double> & x, size_t from = 0, size_t to = SIZE_MAX)
+{
+    double result = 0.0;
+    for (size_t i = from; i < std::min(to, x.size()); i++) {
+        result += x.at(i) * x.at(i);
+    }
+    return result;
+}
+
+double decibels(double gain)
+{
+    return 20.0 * std::log10(std::max(gain, 1.0e-12));
+}
+
+QString engineName(int engine)
+{
+    static const std::vector<QString> names { "Tick", "Shaker", "Wood", "Metal", "Blip", "Foley" };
+    return names.at(static_cast<size_t>(engine));
+}
+
+//! The pitch over [from, to) seconds, from the spacing of the upward zero crossings
+double pitchHz(const std::vector<double> & x, double from, double to)
+{
+    std::vector<double> crossings;
+    for (size_t i = static_cast<size_t>(from * SampleRate) + 1; i < std::min(x.size(), static_cast<size_t>(to * SampleRate)); i++) {
+        if (x.at(i - 1) < 0.0 && x.at(i) >= 0.0) {
+            crossings.push_back(static_cast<double>(i - 1) + x.at(i - 1) / (x.at(i - 1) - x.at(i)));
+        }
+    }
+    if (crossings.size() < 2) {
+        return 0.0;
+    }
+    return SampleRate * static_cast<double>(crossings.size() - 1) / (crossings.back() - crossings.front());
+}
+
+//! The mean peak of 16 hits: the noise engines differ from one hit to the next
+double meanPeakDb(Engine engine, double tuneHz = 2000.0, double colorPercent = 50.0)
+{
+    constexpr size_t Hits = 16;
+    constexpr double Spacing = 0.5;
+    StereoPercussionsDevice device { "Test" };
+    setNoRandomness(device);
+    device.setEngine(engine);
+    setUnits(device, Xml::xmlKeyTune(), tuneHz);
+    setUnits(device, Xml::xmlKeyColor(), colorPercent);
+    const auto out = render(device, Hits * Spacing, evenlySpaced(Hits, Spacing));
+    double sumDb = 0.0;
+    for (size_t hit = 0; hit < Hits; hit++) {
+        const auto from = static_cast<size_t>(static_cast<double>(hit) * Spacing * SampleRate);
+        const auto to = static_cast<size_t>((static_cast<double>(hit) + 1.0) * Spacing * SampleRate);
+        sumDb += decibels(std::max(peak(out.left, from, to), peak(out.right, from, to)));
+    }
+    return sumDb / Hits;
+}
+
+} // namespace
+
+void StereoPercussionsTest::test_engines_defaultHit_shouldPeakNearTheSameLevel()
+{
+    // Switching engine must not jump in level, and a hit at full velocity has to sit well below
+    // full scale: this is the quiet layer under the rest of the mix
+    for (int engine = 0; engine < static_cast<int>(Engine::Count); engine++) {
+        const double peakDb = meanPeakDb(static_cast<Engine>(engine));
+        QVERIFY2(peakDb > -10.5 && peakDb < -9.5, qPrintable(QString { "%1 peaks at %2 dBFS" }.arg(engineName(engine)).arg(peakDb)));
+    }
+}
+
+void StereoPercussionsTest::test_engines_tuneAndColor_shouldKeepTheirLevel()
+{
+    // Tune and Color change the sound, not how loud it is: a hit tuned high must not clip
+    for (int engine = 0; engine < static_cast<int>(Engine::Count); engine++) {
+        for (const double tuneHz : { 500.0, 2000.0, 8000.0 }) {
+            for (const double color : { 0.0, 50.0, 100.0 }) {
+                const double peakDb = meanPeakDb(static_cast<Engine>(engine), tuneHz, color);
+                QVERIFY2(peakDb > -16.0 && peakDb < -5.0, qPrintable(QString { "%1 at %2 Hz, Color %3 % peaks at %4 dBFS" }.arg(engineName(engine)).arg(tuneHz).arg(color).arg(peakDb)));
+            }
+        }
+    }
+}
+
+void StereoPercussionsTest::test_engines_hit_shouldEndAfterItsDecay()
+{
+    for (int engine = 0; engine < static_cast<int>(Engine::Count); engine++) {
+        StereoPercussionsDevice device { "Test" };
+        setNoRandomness(device);
+        device.setEngine(static_cast<Engine>(engine));
+        setUnits(device, Xml::xmlKeyDecay(), 80.0);
+        const auto out = render(device, 0.4);
+        QVERIFY2(!device.hasActiveAudio(), qPrintable(engineName(engine) + " is still sounding"));
+        const auto tail = static_cast<size_t>(0.3 * SampleRate);
+        QVERIFY2(peak(out.left, tail) < 1.0e-3, qPrintable(engineName(engine) + " has a tail"));
+    }
+}
+
+void StereoPercussionsTest::test_noteOn_chromatic_shouldTransposeFromTune()
+{
+    // A Blip with no fall is a plain sine at the note's pitch, which is what makes the tuning readable
+    for (const auto & [note, expectedHz] : std::vector<std::pair<uint8_t, double>> { { 60, 1000.0 }, { 72, 2000.0 }, { 55, 1000.0 * std::exp2(-5.0 / 12.0) } }) {
+        StereoPercussionsDevice device { "Test" };
+        setNoRandomness(device);
+        device.setEngine(Engine::Blip);
+        setUnits(device, Xml::xmlKeyColor(), 0.0);
+        setUnits(device, Xml::xmlKeyWidth(), 0.0);
+        setUnits(device, Xml::xmlKeyTune(), 1000.0);
+        setUnits(device, Xml::xmlKeyDecay(), 1000.0);
+        const auto out = render(device, 0.1, { { 0.0, note } });
+        const auto measured = pitchHz(out.left, 0.01, 0.1);
+        QVERIFY2(std::abs(measured / expectedHz - 1.0) < 0.005, qPrintable(QString { "Note %1 plays %2 Hz, expected %3" }.arg(note).arg(measured).arg(expectedHz)));
+    }
+}
+
+void StereoPercussionsTest::test_width_zero_shouldBeMono()
+{
+    for (int engine = 0; engine < static_cast<int>(Engine::Count); engine++) {
+        StereoPercussionsDevice device { "Test" };
+        device.setEngine(static_cast<Engine>(engine));
+        setUnits(device, Xml::xmlKeyWidth(), 0.0);
+        const auto out = render(device, 1.0, evenlySpaced(8, 0.1));
+        QVERIFY(peak(out.left) > 0.0);
+        for (size_t i = 0; i < out.left.size(); i++) {
+            QVERIFY2(out.left.at(i) == out.right.at(i), qPrintable(engineName(engine) + QString { " differs at %1" }.arg(i)));
+        }
+    }
+}
+
+void StereoPercussionsTest::test_width_full_shouldScatterHitsAcrossTheField()
+{
+    StereoPercussionsDevice device { "Test" };
+    setNoRandomness(device);
+    setUnits(device, Xml::xmlKeyPanSpread(), 100.0);
+    setUnits(device, Xml::xmlKeyDecay(), 30.0);
+    constexpr size_t Hits = 40;
+    constexpr double Spacing = 0.1;
+    const auto out = render(device, Hits * Spacing, evenlySpaced(Hits, Spacing));
+
+    double leftmost = 1.0;
+    double rightmost = 0.0;
+    for (size_t hit = 0; hit < Hits; hit++) {
+        const auto from = static_cast<size_t>(static_cast<double>(hit) * Spacing * SampleRate);
+        const auto to = static_cast<size_t>((static_cast<double>(hit) + 1.0) * Spacing * SampleRate);
+        const double left = energy(out.left, from, to);
+        const double right = energy(out.right, from, to);
+        const double position = right / (left + right);
+        leftmost = std::min(leftmost, position);
+        rightmost = std::max(rightmost, position);
+    }
+    QVERIFY2(leftmost < 0.2, qPrintable(QString { "No hit further left than %1" }.arg(leftmost)));
+    QVERIFY2(rightmost > 0.8, qPrintable(QString { "No hit further right than %1" }.arg(rightmost)));
+}
+
+void StereoPercussionsTest::test_width_full_shouldStayMonoCompatible()
+{
+    // The two sides differ, but never against each other: summed to mono, nothing cancels
+    for (int engine = 0; engine < static_cast<int>(Engine::Count); engine++) {
+        StereoPercussionsDevice device { "Test" };
+        device.setEngine(static_cast<Engine>(engine));
+        setUnits(device, Xml::xmlKeyPanSpread(), 100.0);
+        const auto out = render(device, 2.0, evenlySpaced(20, 0.1));
+        double sum = 0.0;
+        for (size_t i = 0; i < out.left.size(); i++) {
+            sum += (out.left.at(i) + out.right.at(i)) * (out.left.at(i) + out.right.at(i));
+        }
+        const double ratio = sum / (energy(out.left) + energy(out.right));
+        QVERIFY2(ratio > 0.9, qPrintable(engineName(engine) + QString { " keeps %1 of its energy in mono" }.arg(ratio)));
+    }
+}
+
+void StereoPercussionsTest::test_hits_default_shouldDifferFromEachOther()
+{
+    StereoPercussionsDevice device { "Test" };
+    const auto out = render(device, 0.4, { { 0.0 }, { 0.2 } });
+    const auto offset = static_cast<size_t>(0.2 * SampleRate);
+    double difference = 0.0;
+    for (size_t i = 0; i < offset; i++) {
+        difference = std::max(difference, std::abs(out.left.at(i) - out.left.at(i + offset)));
+    }
+    QVERIFY2(difference > 1.0e-3, qPrintable(QString { "Two hits differ by at most %1" }.arg(difference)));
+}
+
+void StereoPercussionsTest::test_render_afterReset_shouldRepeatExactly()
+{
+    // A song has to render the same every time, randomness and all
+    StereoPercussionsDevice device { "Test" };
+    setUnits(device, Xml::xmlKeyTimingRandom(), 10.0);
+    const auto notes = evenlySpaced(10, 0.05);
+    const auto first = render(device, 0.6, notes);
+    device.resetAudio();
+    const auto second = render(device, 0.6, notes);
+    QCOMPARE(first.left, second.left);
+    QCOMPARE(first.right, second.right);
+}
+
+void StereoPercussionsTest::test_levelRandom_full_shouldOnlyMakeHitsQuieter()
+{
+    const auto setUp = [](StereoPercussionsDevice & device) {
+        setNoRandomness(device);
+        device.setEngine(Engine::Blip);
+        setUnits(device, Xml::xmlKeyWidth(), 0.0);
+        setUnits(device, Xml::xmlKeyDecay(), 50.0);
+    };
+    StereoPercussionsDevice reference { "Reference" };
+    setUp(reference);
+    const double referencePeak = peak(render(reference, 0.2).left);
+
+    StereoPercussionsDevice device { "Test" };
+    setUp(device);
+    setUnits(device, Xml::xmlKeyLevelRandom(), 12.0);
+    constexpr size_t Hits = 30;
+    constexpr double Spacing = 0.2;
+    const auto out = render(device, Hits * Spacing, evenlySpaced(Hits, Spacing));
+    double quietest = referencePeak;
+    for (size_t hit = 0; hit < Hits; hit++) {
+        const auto from = static_cast<size_t>(static_cast<double>(hit) * Spacing * SampleRate);
+        const auto to = static_cast<size_t>((static_cast<double>(hit) + 1.0) * Spacing * SampleRate);
+        const double hitPeak = peak(out.left, from, to);
+        QVERIFY2(hitPeak <= referencePeak * 1.0001, qPrintable(QString { "Hit %1 peaks %2 dB above the note" }.arg(hit).arg(decibels(hitPeak / referencePeak))));
+        quietest = std::min(quietest, hitPeak);
+    }
+    QVERIFY2(decibels(quietest / referencePeak) < -6.0, qPrintable(QString { "The quietest hit is only %1 dB down" }.arg(decibels(quietest / referencePeak))));
+}
+
+void StereoPercussionsTest::test_timingRandom_full_shouldDelayWithinItsRange()
+{
+    StereoPercussionsDevice device { "Test" };
+    setNoRandomness(device);
+    setUnits(device, Xml::xmlKeyTimingRandom(), 30.0);
+    setUnits(device, Xml::xmlKeyDecay(), 20.0);
+    constexpr size_t Hits = 30;
+    constexpr double Spacing = 0.1;
+    const auto out = render(device, Hits * Spacing, evenlySpaced(Hits, Spacing));
+    double earliest = 1.0;
+    double latest = 0.0;
+    for (size_t hit = 0; hit < Hits; hit++) {
+        // Notes land on block starts, which is where the delay is counted from
+        const auto noteFrame = static_cast<size_t>(std::ceil(static_cast<double>(hit) * Spacing * SampleRate / BlockFrames)) * BlockFrames;
+        size_t onset = noteFrame;
+        while (onset < out.left.size() && std::abs(out.left.at(onset)) < 1.0e-6) {
+            onset++;
+        }
+        const double delaySeconds = static_cast<double>(onset - noteFrame) / SampleRate;
+        earliest = std::min(earliest, delaySeconds);
+        latest = std::max(latest, delaySeconds);
+    }
+    QVERIFY2(latest <= 0.031, qPrintable(QString { "A hit came %1 ms late" }.arg(latest * 1000.0)));
+    QVERIFY2(latest - earliest > 0.015, qPrintable(QString { "Hits spread over only %1 ms" }.arg((latest - earliest) * 1000.0)));
+}
+
+void StereoPercussionsTest::test_hits_moreThanMax_shouldStillPlayTheNewest()
+{
+    StereoPercussionsDevice device { "Test" };
+    setNoRandomness(device);
+    device.setEngine(Engine::Blip);
+    setUnits(device, Xml::xmlKeyDecay(), 2000.0);
+    std::vector<NoteAt> notes;
+    for (size_t i = 0; i < StereoPercussionsDevice::MaxHits; i++) {
+        notes.push_back({ 0.0, 40 });
+    }
+    // Far above the held notes, so that the new hit is easy to pick out
+    notes.push_back({ 0.1, 96 });
+    const auto out = render(device, 0.2, notes);
+
+    // What is left after taking out the held notes' 40 is the new note's high sine
+    StereoPercussionsDevice held { "Held" };
+    setNoRandomness(held);
+    held.setEngine(Engine::Blip);
+    setUnits(held, Xml::xmlKeyDecay(), 2000.0);
+    notes.pop_back();
+    const auto heldOut = render(held, 0.2, notes);
+    std::vector<double> difference;
+    for (size_t i = static_cast<size_t>(0.11 * SampleRate); i < out.left.size(); i++) {
+        difference.push_back(out.left.at(i) - heldOut.left.at(i));
+    }
+    QVERIFY2(peak(difference) > 0.01, "The newest hit did not sound");
+}
+
+} // namespace noteahead
+
+NOTEAHEAD_GUILESS_TEST_MAIN(stereo_percussions_test, noteahead::StereoPercussionsTest)

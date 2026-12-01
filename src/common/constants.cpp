@@ -294,6 +294,11 @@ QString synth5DeviceName()
     return "Noteahead Synth5";
 }
 
+QString stereoPercussionsDeviceName()
+{
+    return "Noteahead StereoPercussions";
+}
+
 QString synthDDeviceName()
 {
     return "Noteahead SynthD";
@@ -4469,6 +4474,31 @@ QString xmlKeyStereoOffset()
 QString xmlKeyShimmer()
 {
     return "shimmer";
+}
+
+QString xmlKeyPitchRandom()
+{
+    return "pitchRandom";
+}
+
+QString xmlKeyDecayRandom()
+{
+    return "decayRandom";
+}
+
+QString xmlKeyColorRandom()
+{
+    return "colorRandom";
+}
+
+QString xmlKeyLevelRandom()
+{
+    return "levelRandom";
+}
+
+QString xmlKeyTimingRandom()
+{
+    return "timingRandom";
 }
 
 QString xmlKeyVco2SawEnabled()
