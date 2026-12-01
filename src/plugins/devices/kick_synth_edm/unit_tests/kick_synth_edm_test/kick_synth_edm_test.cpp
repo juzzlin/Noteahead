@@ -218,6 +218,92 @@ void KickSynthEdmTest::test_layer_clickNoise_shouldBeSampleRateInvariant()
     QVERIFY2(std::abs(e44 - e96) < 1.5, qPrintable(QString { "44k=%1 96k=%2" }.arg(e44).arg(e96)));
 }
 
+void KickSynthEdmTest::test_layer_clickTick_shouldStayCrispAtLongLengthAndAcrossSampleRates()
+{
+    auto settings { bodyOnly() };
+    settings.bodyLevel = 0.0;
+    settings.clickLevel = 1.0;
+    settings.clickNoise = 0.0;
+    settings.clickToneHz = 9500.0;
+    settings.clickLengthSeconds = 0.018;
+
+    KickEdmLayer layer {};
+    layer.setSettings(settings);
+    const auto longTick { render(layer, 0.03, 1.0, 0.0, 88200.0) };
+    const double pk { peak(longTick) };
+    QVERIFY2(pk >= 0.8 && pk <= 1.2, qPrintable(QString { "peak=%1" }.arg(pk)));
+
+    const auto windowEnergy = [](const std::vector<double> & sig, double fromS, double toS, double sr) {
+        double energy { 1.0e-20 };
+        const auto from { static_cast<size_t>(fromS * sr) };
+        const auto to { std::min(sig.size(), static_cast<size_t>(toS * sr)) };
+        for (size_t i = from; i < to; i++) {
+            energy += sig.at(i) * sig.at(i);
+        }
+        return 10.0 * std::log10(energy / sr);
+    };
+    const double earlyDb { windowEnergy(longTick, 0.0, 0.003, 88200.0) };
+    const double tailDb { windowEnergy(longTick, 0.003, 0.015, 88200.0) };
+    QVERIFY2(earlyDb - tailDb > 30.0, qPrintable(QString { "early=%1 tail=%2" }.arg(earlyDb).arg(tailDb)));
+
+    settings.clickToneHz = 4000.0;
+    settings.clickLengthSeconds = 0.003;
+    KickEdmLayer l44 {};
+    l44.setSettings(settings);
+    const auto out44 { render(l44, 0.02, 1.0, 0.0, 44100.0) };
+
+    KickEdmLayer l88 {};
+    l88.setSettings(settings);
+    const auto out88 { render(l88, 0.02, 1.0, 0.0, 88200.0) };
+
+    const double e44 { windowEnergy(out44, 0.0, 0.02, 44100.0) };
+    const double e88 { windowEnergy(out88, 0.0, 0.02, 88200.0) };
+    QVERIFY2(std::abs(e44 - e88) < 0.5, qPrintable(QString { "e44=%1 e88=%2" }.arg(e44).arg(e88)));
+}
+
+void KickSynthEdmTest::test_layer_clickNoise_shouldStayBalancedAcrossClickToneAndBeDeterministic()
+{
+    auto settings { bodyOnly() };
+    settings.bodyLevel = 0.0;
+    settings.clickLevel = 1.0;
+    settings.clickNoise = 1.0;
+    settings.clickLengthSeconds = 0.02;
+
+    double minRmsDb { 100.0 };
+    double maxRmsDb { -100.0 };
+    for (const double toneHz : { 1000.0, 4000.0, 12000.0 }) {
+        settings.clickToneHz = toneHz;
+        KickEdmLayer layer {};
+        layer.setSettings(settings);
+        const auto out { render(layer, 0.02, 1.0, 0.0, 88200.0) };
+        const double pk { peak(out) };
+        QVERIFY2(pk <= 1.5, qPrintable(QString { "tone=%1 peak=%2" }.arg(toneHz).arg(pk)));
+
+        double sumSq { 0.0 };
+        const size_t n { static_cast<size_t>(0.010 * 88200.0) };
+        for (size_t i = 0; i < n; i++) {
+            sumSq += out.at(i) * out.at(i);
+        }
+        const double rmsDb { 10.0 * std::log10(sumSq / static_cast<double>(n) + 1.0e-20) };
+        minRmsDb = std::min(minRmsDb, rmsDb);
+        maxRmsDb = std::max(maxRmsDb, rmsDb);
+    }
+    QVERIFY2(maxRmsDb - minRmsDb < 5.0, qPrintable(QString { "spread=%1dB" }.arg(maxRmsDb - minRmsDb)));
+
+    // Two back-to-back hits must start with the exact same noise transient
+    settings.clickToneHz = 4000.0;
+    KickEdmLayer deterministic {};
+    deterministic.setSettings(settings);
+    const auto hit1 { render(deterministic, 0.06, 1.0, 0.0, 44100.0) };
+    QVERIFY(!deterministic.isActive());
+    const auto hit2 { render(deterministic, 0.06, 1.0, 0.0, 44100.0) };
+    double maxDiff { 0.0 };
+    for (size_t i = 0; i < 200; i++) {
+        maxDiff = std::max(maxDiff, std::abs(hit1.at(i) - hit2.at(i)));
+    }
+    QVERIFY2(maxDiff < 1.0e-9, qPrintable(QString::number(maxDiff)));
+}
+
 void KickSynthEdmTest::test_layer_zeroBodyLevel_shouldDeactivateAfterTransient()
 {
     auto settings { bodyOnly() };
@@ -357,6 +443,30 @@ void KickSynthEdmTest::test_device_tubeDrive_shouldBeSmoothThroughZero()
     QVERIFY(maxPos > 1.0e-3 && maxNeg > 1.0e-3);
     const double ratio { std::max(maxPos, maxNeg) / std::min(maxPos, maxNeg) };
     QVERIFY2(ratio < 1.1, qPrintable(QString::number(ratio)));
+}
+
+void KickSynthEdmTest::test_device_tubeDrive_shouldPreservePositiveAttackHeadroom()
+{
+    KickSynthEdmDevice device { "Kick" };
+    device.setDiscrete(Xml::xmlKeyDriveMode(), static_cast<int>(KickSynthEdmDevice::DriveMode::Tube));
+    device.setKnob(Xml::xmlKeyDrive(), 0.45f);
+    setLayerKnob(device, 0, Xml::xmlKeyClickLevel(), 60.0);
+    setLayerKnob(device, 0, Xml::xmlKeyClickNoise(), 0.0);
+    setLayerKnob(device, 0, Xml::xmlKeyClickTone(), 3000.0);
+    setLayerKnob(device, 0, Xml::xmlKeyClickLength(), 3.0);
+    const auto out { renderDevice(device, 0.25) };
+
+    double posTransientPeak { 0.0 };
+    const size_t transientSamples { static_cast<size_t>(0.008 * SampleRate) };
+    for (size_t i = 0; i < transientSamples; i++) {
+        posTransientPeak = std::max(posTransientPeak, out.at(i));
+    }
+    double maxNegBody { 0.0 };
+    for (size_t i = 0; i < out.size(); i++) {
+        maxNegBody = std::max(maxNegBody, -out.at(i));
+    }
+    QVERIFY(maxNegBody > 0.1);
+    QVERIFY2(posTransientPeak >= 0.85 * maxNegBody, qPrintable(QString { "pos=%1 neg=%2" }.arg(posTransientPeak).arg(maxNegBody)));
 }
 
 void KickSynthEdmTest::test_device_oversampling_shouldPreserveOffsetAndStayClean()
@@ -514,6 +624,58 @@ void KickSynthEdmTest::test_presets_909ClickLength_shouldNotClampAt50Ms()
     QVERIFY(paramIt != params.end());
     const double ms { paramIt->display.toUnits(pos) };
     QVERIFY2(std::abs(ms - 69.0) < 0.5, qPrintable(QString::number(ms)));
+}
+
+void KickSynthEdmTest::test_presets_909_shouldHaveCrispClickNotMidrangeKnock()
+{
+    const auto & presets { KickSynthEdmPresets::presets() };
+    const auto findPreset = [&](const std::string & name) {
+        const auto it { std::ranges::find(presets, name, &SynthPreset::name) };
+        return it != presets.end() ? static_cast<int>(std::distance(presets.begin(), it)) : -1;
+    };
+    const int shortIndex { findPreset("909 Short") };
+    const int longIndex { findPreset("909 Long") };
+    QVERIFY(shortIndex >= 0);
+    QVERIFY(longIndex >= 0);
+
+    const auto rmsDb = [](const std::vector<double> & sig, double fromS, double toS) {
+        double sumSq { 0.0 };
+        const size_t from { static_cast<size_t>(fromS * SampleRate) };
+        const size_t to { std::min(sig.size(), static_cast<size_t>(toS * SampleRate)) };
+        for (size_t i = from; i < to; i++) {
+            sumSq += sig.at(i) * sig.at(i);
+        }
+        return 10.0 * std::log10(sumSq / std::max<size_t>(1, to - from) + 1.0e-20);
+    };
+
+    KickSynthEdmDevice initDevice { "Init" };
+    const auto initOut { renderDevice(initDevice, 0.5) };
+    const double initBodyRmsDb { rmsDb(initOut, 0.010, 0.150) };
+
+    KickSynthEdmDevice shortDev { "Short" };
+    shortDev.loadPreset(shortIndex);
+    const auto shortOut { renderDevice(shortDev, 0.6) };
+
+    KickSynthEdmDevice longDev { "Long" };
+    longDev.loadPreset(longIndex);
+    const auto longOut { renderDevice(longDev, 0.6) };
+
+    for (const auto * out : { &shortOut, &longOut }) {
+        const double clickHighDb { bandEnergyDb(*out, 2000.0, 8000.0, 0.0, 0.010) };
+        const double midKnockDb { bandEnergyDb(*out, 450.0, 1200.0, 0.0, 0.010) };
+        QVERIFY2(clickHighDb >= midKnockDb - 6.0, qPrintable(QString { "hi=%1 mid=%2" }.arg(clickHighDb).arg(midKnockDb)));
+    }
+
+    const double shortBodyRmsDb { rmsDb(shortOut, 0.010, 0.150) };
+    QVERIFY2(std::abs(shortBodyRmsDb - initBodyRmsDb) < 3.0, qPrintable(QString { "shortBody=%1 initBody=%2" }.arg(shortBodyRmsDb).arg(initBodyRmsDb)));
+
+    const double shortEarlyDb { rmsDb(shortOut, 0.010, 0.080) };
+    const double shortLateDb { rmsDb(shortOut, 0.250, 0.350) };
+    QVERIFY2(shortEarlyDb - shortLateDb > 20.0, qPrintable(QString { "early=%1 late=%2" }.arg(shortEarlyDb).arg(shortLateDb)));
+
+    const double shortTailDb { rmsDb(shortOut, 0.300, 0.450) };
+    const double longTailDb { rmsDb(longOut, 0.300, 0.450) };
+    QVERIFY2(longTailDb - shortTailDb > 10.0, qPrintable(QString { "long=%1 short=%2" }.arg(longTailDb).arg(shortTailDb)));
 }
 
 void KickSynthEdmTest::test_presets_every_shouldPeakNearInit()

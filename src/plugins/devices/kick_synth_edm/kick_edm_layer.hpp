@@ -120,8 +120,12 @@ private:
         double beaterGlide { 0.0 };
 
         double tickPhase { 0.0 };
+        double tickAmplitude { 0.0 };
+        double tickSweep { 0.0 };
         double clickAmplitude { 0.0 };
         SvfFilter noiseBandPass {};
+        SvfFilter noiseHighPass {};
+        uint32_t noiseState { 0x9E3779B9u };
 
         //! 1 while the voice plays, falling to 0 once a new hit has taken over
         double fade { 1.0 };
@@ -130,7 +134,6 @@ private:
 
     void startVoice(Voice & voice);
     double renderVoice(Voice & voice);
-    double nextNoise();
     void updateCoefficients();
     void configureEnvelope(DrumAmpEnvelope & envelope) const;
 
@@ -143,8 +146,6 @@ private:
     CascadedSvf m_lpf {};
     CascadedSvf m_hpf {};
 
-    uint32_t m_noiseState { 0x12345678u };
-
     // Per-sample steps worked out from the settings
     double m_pitchStep { 0.0 };
     double m_pitchCurvature { 0.0 };
@@ -154,8 +155,13 @@ private:
     double m_beaterGlidePerSample { 0.0 };
     double m_beaterRatio { 1.0 };
     double m_beaterSecondLevel { 0.0 };
+    double m_tickDecayPerSample { 0.0 };
+    double m_tickSweepDecayPerSample { 0.0 };
+    double m_tickStartHz { 0.0 };
+    double m_tickEndHz { 0.0 };
+    double m_tickNormalisation { 1.0 };
     double m_clickDecayPerSample { 0.0 };
-    double m_noiseGain { 2.5 };
+    double m_noiseGain { 1.0 };
     double m_driveGain { 1.0 };
     double m_driveNormalisation { 1.0 };
     double m_fadeStep { 0.0 };

@@ -29,7 +29,6 @@ constexpr double TwoPi = 2.0 * std::numbers::pi;
 constexpr double T60ToTau { 6.907755 };
 
 constexpr double SilenceThreshold { 1.0e-7 };
-constexpr double ReferenceSampleRate { 44100.0 };
 constexpr double FilterTailSeconds { 0.025 };
 constexpr double ButterworthResonance { 1.0 - 1.0 / std::numbers::sqrt2 };
 
@@ -53,9 +52,33 @@ constexpr double MaxBeaterSecondLevel { 0.7 };
 //! The beater's pitch drop is over in a quarter of its decay: the knock lands on its pitch
 constexpr double BeaterGlideShare { 0.25 };
 
-//! Band-passed white noise is far quieter than a tick of the same amplitude
-constexpr double NoiseGain { 2.5 };
-constexpr double NoiseBandPassQ { 0.7 };
+//! Click transient tick and bandwidth-normalised noise constants
+constexpr uint32_t ClickNoiseSeed { 0x9E3779B9u };
+constexpr double TargetClickNoiseRms { 0.45 };
+constexpr double NoiseBandPassQ { 1.0 };
+constexpr double NoiseHighPassQ { 1.0 / std::numbers::sqrt2 };
+constexpr double NoiseHighPassRatio { 0.5 };
+//! Continuous-time ENBW / f0 for BP(Q = 1.0) * HP(0.5 * f0, Q = 1 / sqrt(2))
+constexpr double NoiseEnbwRatio { 1.4429 };
+constexpr double NoiseNyquistKneeHz { 15000.0 };
+//! Soft-caps tick decay so effective Q stays crisp rather than ringing into a knock or whistle
+constexpr double TickMaxCyclesFactor { 4.5 };
+constexpr double TickMinCapTauSeconds { 0.00015 };
+constexpr double TickMaxCapTauSeconds { 0.0022 };
+constexpr double TickSweepStartRatio { 2.2 };
+constexpr double TickSweepEndRatio { 0.45 };
+constexpr double TickSweepTauShare { 0.65 };
+constexpr double TickMaxStartHz { 18000.0 };
+constexpr double TickMaxNyquistRatio { 0.36 };
+
+double nextNoise(uint32_t & state)
+{
+    // xorshift32: cheap, and the same every hit, which tests and preview rely on
+    state ^= state << 13;
+    state ^= state >> 17;
+    state ^= state << 5;
+    return static_cast<double>(state) / 2147483648.0 - 1.0;
+}
 
 double perSampleDecay(double t60Seconds, double sampleRate)
 {
@@ -131,7 +154,6 @@ void KickEdmLayer::updateCoefficients()
 
     if (rateChanged) {
         m_fadeStep = 1.0 / (RetriggerFadeSeconds * sr);
-        m_noiseGain = NoiseGain * std::sqrt(sr / ReferenceSampleRate);
     }
 
     if (rateChanged || m_settings.pitchTimeSeconds != m_lastPitchTimeSeconds) {
@@ -161,9 +183,32 @@ void KickEdmLayer::updateCoefficients()
         m_lastBeaterSpread = m_settings.beaterSpread;
     }
 
-    if (rateChanged || m_settings.clickLengthSeconds != m_lastClickLengthSeconds) {
+    const bool clickLengthChanged { rateChanged || m_settings.clickLengthSeconds != m_lastClickLengthSeconds };
+    const bool clickToneChanged { rateChanged || m_settings.clickToneHz != m_lastClickToneHz };
+    if (clickLengthChanged) {
         m_clickDecayPerSample = perSampleDecay(m_settings.clickLengthSeconds, sr);
-        m_lastClickLengthSeconds = m_settings.clickLengthSeconds;
+    }
+    if (clickLengthChanged || clickToneChanged) {
+        const double clickTone { std::max(1.0, m_settings.clickToneHz) };
+        const double tauLen { std::max(1.0e-5, m_settings.clickLengthSeconds / T60ToTau) };
+        const double tauCap { std::clamp(TickMaxCyclesFactor / (std::numbers::pi * clickTone), TickMinCapTauSeconds, TickMaxCapTauSeconds) };
+        const double tauTick { std::min(tauLen, tauCap) };
+        const double tauSweep { tauTick * TickSweepTauShare };
+        m_tickDecayPerSample = std::exp(-1.0 / (tauTick * sr));
+        m_tickSweepDecayPerSample = std::exp(-1.0 / (tauSweep * sr));
+
+        const double maxHz { sr * TickMaxNyquistRatio };
+        m_tickStartHz = std::min(clickTone * TickSweepStartRatio, std::min(TickMaxStartHz, maxHz));
+        m_tickEndHz = std::min(clickTone * TickSweepEndRatio, maxHz);
+        const double effHz { m_tickEndHz + (m_tickStartHz - m_tickEndHz) * 0.78 };
+        const double d { 1.0 / std::max(1.0e-6, TwoPi * effHz * tauTick) };
+        const double rawPeak { std::exp(-d * std::atan(1.0 / d)) / std::sqrt(1.0 + d * d) };
+        m_tickNormalisation = 1.0 / std::max(0.15, rawPeak);
+    }
+    if (clickToneChanged) {
+        const double clickTone { std::max(1.0, m_settings.clickToneHz) };
+        const double effectiveBw { (NoiseEnbwRatio * clickTone) / (1.0 + clickTone / NoiseNyquistKneeHz) };
+        m_noiseGain = TargetClickNoiseRms * std::sqrt(1.5 * sr / std::max(1.0, effectiveBw));
     }
 
     if (m_settings.drive != m_lastDrive) {
@@ -182,23 +227,25 @@ void KickEdmLayer::updateCoefficients()
         || m_settings.decaySeconds != m_lastDecaySeconds
         || m_settings.decayCurve != m_lastDecayCurve
     };
-    const bool clickToneChanged { rateChanged || m_settings.clickToneHz != m_lastClickToneHz };
     if (envChanged || clickToneChanged) {
+        const double clickTone { std::max(1.0, m_settings.clickToneHz) };
         for (auto && voice : m_voices) {
             if (envChanged) {
                 configureEnvelope(voice.envelope);
             }
             if (clickToneChanged) {
-                voice.noiseBandPass.calculateBandPass(std::min(m_settings.clickToneHz, sr * 0.45), sr, NoiseBandPassQ);
+                voice.noiseBandPass.calculateBandPass(std::min(clickTone, sr * 0.45), sr, NoiseBandPassQ);
+                voice.noiseHighPass.calculateLowCut(std::min(clickTone * NoiseHighPassRatio, sr * 0.45), sr, NoiseHighPassQ);
             }
         }
         m_lastAttackSeconds = m_settings.attackSeconds;
         m_lastHoldSeconds = m_settings.holdSeconds;
         m_lastDecaySeconds = m_settings.decaySeconds;
         m_lastDecayCurve = m_settings.decayCurve;
-        m_lastClickToneHz = m_settings.clickToneHz;
     }
 
+    m_lastClickLengthSeconds = m_settings.clickLengthSeconds;
+    m_lastClickToneHz = m_settings.clickToneHz;
     m_lastSampleRate = sr;
 }
 
@@ -218,6 +265,8 @@ void KickEdmLayer::trigger(double velocity, double transposeSemitones)
     voice.envelope.reset();
     // Silent until its offset is over: nextSample() starts it then
     voice.beaterAmplitude = 0.0;
+    voice.tickAmplitude = 0.0;
+    voice.tickSweep = 0.0;
     voice.clickAmplitude = 0.0;
     if (voice.pendingSamples == 0) {
         startVoice(voice);
@@ -234,25 +283,19 @@ void KickEdmLayer::startVoice(Voice & voice)
     voice.beaterPhases = {};
     voice.beaterAmplitude = 1.0;
     voice.beaterGlide = 1.0;
-    // A quarter cycle in, the tick starts at its peak: the click is the step
-    voice.tickPhase = 0.25;
+    voice.tickPhase = 0.0;
+    voice.tickAmplitude = 1.0;
+    voice.tickSweep = 1.0;
     voice.clickAmplitude = 1.0;
+    voice.noiseState = ClickNoiseSeed;
     voice.noiseBandPass.reset();
+    voice.noiseHighPass.reset();
 
     // The hit it takes over from is faded out under it rather than cut
     auto && other = m_voices.at(&voice == &m_voices.at(0) ? 1 : 0);
     if (other.active) {
         other.fadingOut = true;
     }
-}
-
-double KickEdmLayer::nextNoise()
-{
-    // xorshift32: cheap, and the same every time, which the tests and the preview rely on
-    m_noiseState ^= m_noiseState << 13;
-    m_noiseState ^= m_noiseState >> 17;
-    m_noiseState ^= m_noiseState << 5;
-    return static_cast<double>(m_noiseState) / 2147483648.0 - 1.0;
 }
 
 double KickEdmLayer::renderVoice(Voice & voice)
@@ -284,7 +327,7 @@ double KickEdmLayer::renderVoice(Voice & voice)
 
     // Beater: two damped modes that land on their pitch from Drop above it
     double beater { 0.0 };
-    if (voice.beaterAmplitude > SilenceThreshold) {
+    if (m_settings.beaterLevel > 0.0 && voice.beaterAmplitude > SilenceThreshold) {
         const double beaterHz { m_settings.beaterTuneHz * std::exp2(m_settings.beaterDropSemitones * voice.beaterGlide / 12.0) };
         voice.beaterPhases.at(0) += std::min(beaterHz, sr * 0.45) / sr;
         voice.beaterPhases.at(1) += std::min(beaterHz * m_beaterRatio, sr * 0.45) / sr;
@@ -296,16 +339,28 @@ double KickEdmLayer::renderVoice(Voice & voice)
         voice.beaterGlide *= m_beaterGlidePerSample;
     }
 
-    // Click: a tick and a noise burst at the same tone, mixed by Noise
+    // Click: a micro-swept impulse tick and a bandwidth-normalised noise burst, mixed by Noise
     double click { 0.0 };
-    if (voice.clickAmplitude > SilenceThreshold) {
-        voice.tickPhase += std::min(m_settings.clickToneHz, sr * 0.45) / sr;
-        voice.tickPhase -= std::floor(voice.tickPhase);
-        const double tick { std::sin(TwoPi * voice.tickPhase) };
-        const double noise { voice.noiseBandPass.process(nextNoise()) * m_noiseGain };
+    if (m_settings.clickLevel > 0.0) {
         const double mix { std::clamp(m_settings.clickNoise, 0.0, 1.0) };
-        click = ((1.0 - mix) * tick + mix * noise) * voice.clickAmplitude;
-        voice.clickAmplitude *= m_clickDecayPerSample;
+        double tick { 0.0 };
+        if (mix < 1.0 && voice.tickAmplitude > SilenceThreshold) {
+            // Evaluate before advancing phase so sample 0 is zero and polarity is sample-rate invariant
+            tick = std::sin(TwoPi * voice.tickPhase) * voice.tickAmplitude * m_tickNormalisation;
+            const double tickHz { m_tickEndHz + (m_tickStartHz - m_tickEndHz) * voice.tickSweep };
+            voice.tickPhase += tickHz / sr;
+            voice.tickPhase -= std::floor(voice.tickPhase);
+            voice.tickAmplitude *= m_tickDecayPerSample;
+            voice.tickSweep *= m_tickSweepDecayPerSample;
+        }
+        double noise { 0.0 };
+        if (mix > 0.0 && voice.clickAmplitude > SilenceThreshold) {
+            noise = voice.noiseHighPass.process(voice.noiseBandPass.process(nextNoise(voice.noiseState))) * m_noiseGain * voice.clickAmplitude;
+        }
+        if (voice.clickAmplitude > SilenceThreshold) {
+            voice.clickAmplitude *= m_clickDecayPerSample;
+        }
+        click = (1.0 - mix) * tick + mix * noise;
     }
 
     double out { (body * m_settings.bodyLevel + beater * m_settings.beaterLevel + click * m_settings.clickLevel) * voice.velocity };
@@ -320,7 +375,11 @@ double KickEdmLayer::renderVoice(Voice & voice)
     }
 
     const bool bodyActive { m_settings.bodyLevel > 0.0 && voice.envelope.isActive() };
-    if (!bodyActive && voice.beaterAmplitude <= SilenceThreshold && voice.clickAmplitude <= SilenceThreshold) {
+    const bool beaterActive { m_settings.beaterLevel > 0.0 && voice.beaterAmplitude > SilenceThreshold };
+    const bool clickActive { m_settings.clickLevel > 0.0
+                             && ((m_settings.clickNoise < 1.0 && voice.tickAmplitude > SilenceThreshold)
+                                 || (m_settings.clickNoise > 0.0 && voice.clickAmplitude > SilenceThreshold)) };
+    if (!bodyActive && !beaterActive && !clickActive) {
         voice.active = false;
     }
     return out;
@@ -370,13 +429,16 @@ void KickEdmLayer::reset()
         voice.pendingSamples = 0;
         voice.envelope.reset();
         voice.beaterAmplitude = 0.0;
+        voice.tickAmplitude = 0.0;
+        voice.tickSweep = 0.0;
         voice.clickAmplitude = 0.0;
+        voice.noiseState = ClickNoiseSeed;
         voice.noiseBandPass.reset();
+        voice.noiseHighPass.reset();
     }
     m_lpf.reset();
     m_hpf.reset();
     m_filterTailSamples = 0;
-    m_noiseState = 0x12345678u;
 }
 
 double KickEdmLayer::envelopeSeconds() const

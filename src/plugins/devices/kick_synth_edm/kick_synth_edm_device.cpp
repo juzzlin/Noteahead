@@ -47,8 +47,9 @@ constexpr uint32_t LfoControlPeriod = 32;
 constexpr double MaxSoftDriveGain { 30.0 };
 constexpr double MaxHardDriveGain { 16.0 };
 constexpr double MaxFoldDriveGain { 6.0 };
-//! Asymmetric slope ratio for Tube negative half-cycles (matched slope at 0, C2 smooth)
-constexpr double TubeNegativeShare { 0.45 };
+//! Asymmetric slope ratio for Tube positive half-cycles (matched slope at 0, C2 smooth): gentler
+//! positive knee preserves positive kick attack headroom while negative cycles saturate earlier.
+constexpr double TubePositiveShare { 0.60 };
 constexpr double MinDriveGain { 1.0e-3 };
 constexpr double ButterworthResonance { 1.0 - 1.0 / std::numbers::sqrt2 };
 
@@ -363,27 +364,27 @@ void KickSynthEdmDevice::updateDriveCache()
     if (drive <= 0.0) {
         m_driveGain = 0.0;
         m_driveNorm = 1.0;
-        m_tubeNegGain = 0.0;
+        m_tubePosGain = 0.0;
         return;
     }
     switch (m_driveMode) {
     case DriveMode::Hard:
         m_driveGain = 1.0 + (MaxHardDriveGain - 1.0) * drive * drive;
         m_driveNorm = 1.0;
-        m_tubeNegGain = 0.0;
+        m_tubePosGain = 0.0;
         break;
     case DriveMode::Fold:
         m_driveGain = 1.0 + (MaxFoldDriveGain - 1.0) * drive * drive;
         m_driveNorm = 1.0;
-        m_tubeNegGain = 0.0;
+        m_tubePosGain = 0.0;
         break;
     case DriveMode::Tube:
         m_driveGain = MaxSoftDriveGain * drive * drive;
         if (m_driveGain >= MinDriveGain) {
-            m_tubeNegGain = m_driveGain * TubeNegativeShare;
-            m_driveNorm = TubeNegativeShare / std::tanh(m_tubeNegGain);
+            m_tubePosGain = m_driveGain * TubePositiveShare;
+            m_driveNorm = TubePositiveShare / std::tanh(m_tubePosGain);
         } else {
-            m_tubeNegGain = 0.0;
+            m_tubePosGain = 0.0;
             m_driveNorm = 1.0;
         }
         break;
@@ -391,7 +392,7 @@ void KickSynthEdmDevice::updateDriveCache()
     case DriveMode::Count:
         m_driveGain = MaxSoftDriveGain * drive * drive;
         m_driveNorm = m_driveGain >= MinDriveGain ? 1.0 / std::tanh(m_driveGain) : 1.0;
-        m_tubeNegGain = 0.0;
+        m_tubePosGain = 0.0;
         break;
     }
 }
@@ -411,8 +412,8 @@ double KickSynthEdmDevice::outputDrive(double input) const
             return input;
         }
         return input >= 0.0
-          ? std::tanh(m_driveGain * input) * m_driveNorm
-          : (std::tanh(m_tubeNegGain * input) / TubeNegativeShare) * m_driveNorm;
+          ? (std::tanh(m_tubePosGain * input) / TubePositiveShare) * m_driveNorm
+          : std::tanh(m_driveGain * input) * m_driveNorm;
     case DriveMode::Soft:
     case DriveMode::Count:
         break;

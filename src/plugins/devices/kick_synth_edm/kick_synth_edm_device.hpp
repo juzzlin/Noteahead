@@ -212,7 +212,7 @@ private:
     DriveMode m_driveMode { DriveMode::Soft };
     double m_driveGain { 0.0 };
     double m_driveNorm { 1.0 };
-    double m_tubeNegGain { 0.0 };
+    double m_tubePosGain { 0.0 };
 
     TrueStereoPanner m_panner {};
     DcBlocker m_dcBlockerL {};

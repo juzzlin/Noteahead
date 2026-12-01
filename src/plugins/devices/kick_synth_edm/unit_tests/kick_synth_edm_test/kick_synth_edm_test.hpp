@@ -30,6 +30,8 @@ private slots:
     void test_layer_beater_shouldAddLowMidKnock();
     void test_layer_click_shouldAddHighs();
     void test_layer_clickNoise_shouldBeSampleRateInvariant();
+    void test_layer_clickTick_shouldStayCrispAtLongLengthAndAcrossSampleRates();
+    void test_layer_clickNoise_shouldStayBalancedAcrossClickToneAndBeDeterministic();
     void test_layer_zeroBodyLevel_shouldDeactivateAfterTransient();
     void test_layer_retrigger_shouldNotJump();
     void test_layer_offset_shouldDelayTheLayer();
@@ -39,6 +41,7 @@ private slots:
     void test_device_chromatic_shouldTransposeTheBody();
     void test_device_driveModes_every_shouldStayBounded();
     void test_device_tubeDrive_shouldBeSmoothThroughZero();
+    void test_device_tubeDrive_shouldPreservePositiveAttackHeadroom();
     void test_device_oversampling_shouldPreserveOffsetAndStayClean();
     void test_device_raveKnock_randomLfo_shouldVaryAcrossHits();
     void test_device_trap808_chromatic_shouldPlayConcertCAtRootNote();
@@ -48,6 +51,7 @@ private slots:
     void test_device_automatableParameters_shouldGroupTheLayers();
     void test_presets_count_shouldBeThirtyAndInit();
     void test_presets_909ClickLength_shouldNotClampAt50Ms();
+    void test_presets_909_shouldHaveCrispClickNotMidrangeKnock();
     void test_presets_every_shouldPeakNearInit();
     void test_presets_every_shouldFallSilent();
     void test_preview_render_shouldDrawTheHit();
