@@ -99,6 +99,8 @@ class EditorService : public QObject
     Q_PROPERTY(quint64 songPosition READ songPosition NOTIFY songPositionChanged)
     Q_PROPERTY(quint64 patternAtCurrentSongPosition READ patternAtCurrentSongPosition NOTIFY patternAtCurrentSongPositionChanged)
     Q_PROPERTY(quint64 songLength READ songLength WRITE setSongLength NOTIFY songLengthChanged)
+    //! Changes whenever a mute at a play order position does, for QML bindings to depend on
+    Q_PROPERTY(int positionMutesRevision READ positionMutesRevision NOTIFY positionMutesChanged)
 
     Q_PROPERTY(double scrollBarHandleSize READ scrollBarHandleSize NOTIFY scrollBarHandleSizeChanged)
     Q_PROPERTY(double scrollBarStepSize READ scrollBarStepSize NOTIFY scrollBarStepSizeChanged)
@@ -409,6 +411,17 @@ public:
     virtual Q_INVOKABLE void setPatternAtSongPosition(quint64 songPosition, quint64 pattern);
     virtual Q_INVOKABLE bool isSkipped(quint64 songPosition) const;
     virtual Q_INVOKABLE void setSkipped(quint64 songPosition, bool skipped);
+
+    //! Mutes stored with a play order position, apart from the mixer's: see Song. Setting one is an
+    //! undoable edit.
+    Q_INVOKABLE bool isTrackMutedAtPosition(quint64 songPosition, quint64 trackIndex) const;
+    Q_INVOKABLE void setTrackMutedAtPosition(quint64 songPosition, quint64 trackIndex, bool muted);
+    Q_INVOKABLE bool isColumnMutedAtPosition(quint64 songPosition, quint64 trackIndex, quint64 columnIndex) const;
+    Q_INVOKABLE void setColumnMutedAtPosition(quint64 songPosition, quint64 trackIndex, quint64 columnIndex, bool muted);
+    //! Whether the position leaves the column's notes out, by its own mute or its track's
+    Q_INVOKABLE bool isColumnSilencedAtPosition(quint64 songPosition, quint64 trackIndex, quint64 columnIndex) const;
+    Q_INVOKABLE bool hasMutesAtPosition(quint64 songPosition) const;
+    int positionMutesRevision() const;
     virtual Q_INVOKABLE quint64 songLength() const;
     virtual Q_INVOKABLE void setSongLength(quint64 songLength);
     virtual Q_INVOKABLE quint64 maxSongLength() const;
@@ -527,6 +540,7 @@ signals:
     void songChanged();
     void songLengthChanged();
     void skippedChanged();
+    void positionMutesChanged();
 
     void errorTextRequested(QString text);
     void statusTextRequested(QString text);
@@ -548,6 +562,9 @@ private:
     void clampCursorLine(quint64 oldLineCount, quint64 newLineCount);
 
     void setSongPositionInternal(quint64 songPosition, bool updateTime, bool allowExtend = true);
+    //! Sets a position mute as it is, without an undo step: what the undo steps call.
+    void applyPositionMute(size_t songPosition, size_t trackIndex, std::optional<size_t> columnIndex, bool muted);
+    void notifyPositionMutesChanged();
 
     void createPatternIfDoesNotExist(quint64 patternIndex);
 
@@ -612,6 +629,7 @@ private:
 
     SongS m_song;
     std::unique_ptr<UndoStack> m_undoStack;
+    int m_positionMutesRevision { 0 };
 
     SelectionServiceS m_selectionService;
     SettingsServiceS m_settingsService;

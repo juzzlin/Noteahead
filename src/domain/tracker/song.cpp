@@ -331,6 +331,7 @@ bool Song::deleteColumn(size_t trackIndex)
         std::ranges::for_each(m_patterns, [=](const auto & pattern) {
             pattern.second->deleteColumn(trackIndex);
         });
+        removeMissingPositionMutes();
         return true;
     }
     return false;
@@ -343,6 +344,7 @@ bool Song::deleteColumn(size_t trackIndex, size_t columnIndex)
         std::ranges::for_each(m_patterns, [=](const auto & pattern) {
             pattern.second->deleteColumn(trackIndex, columnIndex);
         });
+        removeMissingPositionMutes();
         return true;
     }
     return false;
@@ -499,6 +501,59 @@ void Song::removePatternFromPlayOrder(size_t position)
     m_playOrder->removePattern(position);
 }
 
+bool Song::isTrackMutedAtPosition(size_t position, size_t trackIndex) const
+{
+    return m_playOrder->isTrackMuted(position, trackIndex);
+}
+
+void Song::setTrackMutedAtPosition(size_t position, size_t trackIndex, bool muted)
+{
+    m_playOrder->setTrackMuted(position, trackIndex, muted);
+}
+
+bool Song::isColumnMutedAtPosition(size_t position, size_t trackIndex, size_t columnIndex) const
+{
+    return m_playOrder->isColumnMuted(position, trackIndex, columnIndex);
+}
+
+void Song::setColumnMutedAtPosition(size_t position, size_t trackIndex, size_t columnIndex, bool muted)
+{
+    m_playOrder->setColumnMuted(position, trackIndex, columnIndex, muted);
+}
+
+bool Song::isColumnSilencedAtPosition(size_t position, size_t trackIndex, size_t columnIndex) const
+{
+    return m_playOrder->isTrackMuted(position, trackIndex) || m_playOrder->isColumnMuted(position, trackIndex, columnIndex);
+}
+
+bool Song::hasMutesAtPosition(size_t position) const
+{
+    return m_playOrder->hasMutes(position);
+}
+
+PlayOrder::TrackSet Song::mutedTracksAtPosition(size_t position) const
+{
+    return m_playOrder->mutedTracks(position);
+}
+
+PlayOrder::ColumnSet Song::mutedColumnsAtPosition(size_t position) const
+{
+    return m_playOrder->mutedColumns(position);
+}
+
+void Song::removeMissingPositionMutes()
+{
+    PlayOrder::TrackSet tracks;
+    PlayOrder::ColumnSet columns;
+    for (auto && trackIndex : trackIndices()) {
+        tracks.insert(trackIndex);
+        for (auto && columnIndex : columnIndices(trackIndex)) {
+            columns.insert({ trackIndex, columnIndex });
+        }
+    }
+    m_playOrder->removeMissingMutes(tracks, columns);
+}
+
 size_t Song::addTrackToRightOf(size_t trackIndex)
 {
     size_t newIndex = 0;
@@ -523,6 +578,7 @@ bool Song::deleteTrack(size_t trackIndex)
         std::ranges::for_each(m_patterns, [trackIndex](const auto & pattern) {
             pattern.second->deleteTrack(trackIndex);
         });
+        removeMissingPositionMutes();
         return true;
     }
     return false;
@@ -1100,6 +1156,34 @@ Song::EventList Song::renderEndOfSong(EventListCR eventList, size_t tick) const
     return processedEventList;
 }
 
+Song::EventList Song::applyPositionMutes(EventListCR events, size_t position, size_t startTick) const
+{
+    EventList processedEvents;
+    // An unmapped note-off first, in every column the position silences: a note held over from the
+    // position before stops where this one starts. generateNoteOffs() maps it onto whatever is still
+    // sounding there, and removeNonMappedNoteOffs() drops it where nothing is.
+    for (auto && trackIndex : trackIndices()) {
+        for (auto && columnIndex : columnIndices(trackIndex)) {
+            if (isColumnSilencedAtPosition(position, trackIndex, columnIndex)) {
+                NoteData noteOff { trackIndex, columnIndex };
+                noteOff.setAsNoteOff();
+                processedEvents.push_back(std::make_shared<Event>(startTick, noteOff));
+            }
+        }
+    }
+    // Only the notes are left out, as the mixer's mute leaves them out: the column's automations
+    // and settings still play, so that what follows the position starts from where it should.
+    for (auto && event : events) {
+        if (const auto noteData = event->noteData(); noteData && noteData->type() == NoteData::Type::NoteOn) {
+            if (isColumnSilencedAtPosition(position, noteData->track(), noteData->column())) {
+                continue;
+            }
+        }
+        processedEvents.push_back(event);
+    }
+    return processedEvents;
+}
+
 Song::EventsAndTick Song::renderPatterns(AutomationServiceS automationService, EventListCR eventList, size_t tick, size_t startPosition, size_t endPosition) const
 {
     m_tickToSongPositionMap.clear();
@@ -1111,7 +1195,10 @@ Song::EventsAndTick Song::renderPatterns(AutomationServiceS automationService, E
         const auto patternIndex = m_playOrder->positionToPattern(songPosition);
         juzzlin::L(TAG).debug() << "Rendering position " << songPosition << " as pattern " << patternIndex;
         const auto & pattern = m_patterns.at(patternIndex);
-        const auto patternEventList = pattern->renderToEvents(automationService, tick, m_ticksPerLine, m_linesPerBeat);
+        auto patternEventList = pattern->renderToEvents(automationService, tick, m_ticksPerLine, m_linesPerBeat);
+        if (m_playOrder->hasMutes(songPosition)) {
+            patternEventList = applyPositionMutes(patternEventList, songPosition, tick);
+        }
         std::ranges::copy(patternEventList, std::back_inserter(processedEventList));
         updateTickToSongPositionMapping(tick, songPosition, patternIndex, pattern->lineCount());
         tick += pattern->lineCount() * m_ticksPerLine;
@@ -1474,17 +1561,20 @@ void Song::deserializeFromXml(ProjectReader & reader, MixerDeserializationCallba
 void Song::deserializePlayOrder(ProjectReader & reader)
 {
     juzzlin::L(TAG).trace() << "Reading PlayOrder started";
+    std::optional<size_t> position;
     while (!(reader.isEndElement() && !reader.name().compare(Constants::NahdXml::xmlKeyPlayOrder()))) {
         juzzlin::L(TAG).trace() << "PlayOrder: Current element: " << reader.name().toString().toStdString();
         if (reader.isStartElement() && !reader.name().compare(Constants::NahdXml::xmlKeyPosition())) {
-            deserializePosition(reader);
+            position = deserializePosition(reader);
+        } else if (reader.isStartElement() && position) {
+            deserializePositionMute(reader, *position);
         }
         reader.readNext();
     }
     juzzlin::L(TAG).trace() << "Reading PlayOrder ended";
 }
 
-void Song::deserializePosition(ProjectReader & reader)
+size_t Song::deserializePosition(ProjectReader & reader)
 {
     juzzlin::L(TAG).trace() << "Reading Position started";
     const auto index = *Utils::Xml::readUIntAttribute(reader, Constants::NahdXml::xmlKeyIndex());
@@ -1493,6 +1583,22 @@ void Song::deserializePosition(ProjectReader & reader)
     setPatternAtSongPosition(index, pattern);
     m_playOrder->setSkipped(index, skipped);
     juzzlin::L(TAG).trace() << "Reading Position ended";
+    return index;
+}
+
+void Song::deserializePositionMute(ProjectReader & reader, size_t position)
+{
+    if (!reader.name().compare(Constants::NahdXml::xmlKeyMutedTrack())) {
+        if (const auto track = Utils::Xml::readUIntAttribute(reader, Constants::NahdXml::xmlKeyTrackAttr()); track) {
+            m_playOrder->setTrackMuted(position, *track, true);
+        }
+    } else if (!reader.name().compare(Constants::NahdXml::xmlKeyMutedColumn())) {
+        const auto track = Utils::Xml::readUIntAttribute(reader, Constants::NahdXml::xmlKeyTrackAttr());
+        const auto column = Utils::Xml::readUIntAttribute(reader, Constants::NahdXml::xmlKeyColumnAttr());
+        if (track && column) {
+            m_playOrder->setColumnMuted(position, *track, *column, true);
+        }
+    }
 }
 
 void Song::deserializePatterns(ProjectReader & reader)

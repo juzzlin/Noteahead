@@ -47,6 +47,7 @@ SongOverviewController::SongOverviewController(EditorServiceS editorService, Pla
         connect(editor, &EditorService::lineDataChanged, this, refresh);
         connect(editor, &EditorService::songLengthChanged, this, refresh);
         connect(editor, &EditorService::skippedChanged, this, refresh);
+        connect(editor, &EditorService::positionMutesChanged, this, refresh);
         connect(editor, &EditorService::patternAtCurrentSongPositionChanged, this, refresh);
         connect(editor, &EditorService::currentLineCountChanged, this, refresh);
         connect(editor, &EditorService::patternCreated, this, refresh);
@@ -201,6 +202,7 @@ QVariantMap SongOverviewController::targetAt(int row, int lane, double line, dou
         target["noteStartLine"] = note->startLine;
         target["noteLengthLines"] = note->lengthLines;
         target["noteLimitLine"] = static_cast<double>(note->limitLine);
+        addPositionMutes(target, overviewRow, note->track, note->column);
         return target;
     }
 
@@ -215,7 +217,31 @@ QVariantMap SongOverviewController::targetAt(int row, int lane, double line, dou
         }
     }
     target["column"] = column;
+    addPositionMutes(target, overviewRow, track.index, column);
     return target;
+}
+
+void SongOverviewController::addPositionMutes(QVariantMap & target, const SongOverview::Row & row, size_t track, size_t column) const
+{
+    if (const auto lane = m_overview.trackPosition(track); lane) {
+        target["trackName"] = QString::fromStdString(m_overview.tracks.at(*lane).name);
+    }
+    target["trackMutedAtPosition"] = row.mutedTracks.contains(track);
+    target["columnMutedAtPosition"] = row.mutedColumns.contains({ track, column });
+    if (m_editorService && m_editorService->song()) {
+        target["columnCount"] = static_cast<int>(m_editorService->song()->columnCount(track));
+    }
+    target["columnNumber"] = columnNumber(track, column);
+}
+
+int SongOverviewController::columnNumber(size_t track, size_t column) const
+{
+    if (m_editorService && m_editorService->song()) {
+        if (const auto position = m_editorService->song()->columnPositionByIndex(track, column); position) {
+            return static_cast<int>(*position) + 1;
+        }
+    }
+    return 1;
 }
 
 QVariantList SongOverviewController::notesStartingIn(int row, double fromLine, double toLine) const
@@ -230,7 +256,7 @@ QVariantList SongOverviewController::notesStartingIn(int row, double fromLine, d
         return notes;
     }
     for (auto && note : pattern->second.notes) {
-        if (note.startLine < fromLine || note.startLine >= toLine || !isColumnAudible(note.track, note.column)) {
+        if (note.startLine < fromLine || note.startLine >= toLine || !isColumnAudible(note.track, note.column) || overviewRow.isSilenced(note.track, note.column)) {
             continue;
         }
         if (const auto lane = m_overview.trackPosition(note.track); lane.has_value()) {

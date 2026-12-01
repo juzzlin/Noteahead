@@ -2,6 +2,7 @@ set(HEADER_FILES
     command/automation_command.hpp
     command/composite_command.hpp
     command/note_edit_command.hpp
+    command/position_mute_command.hpp
     command/undo_stack.hpp
     instrument_request.hpp
     models/audio_settings_model.hpp
@@ -78,6 +79,7 @@ set(SOURCE_FILES
     command/automation_command.cpp
     command/composite_command.cpp
     command/note_edit_command.cpp
+    command/position_mute_command.cpp
     command/undo_stack.cpp
     instrument_request.cpp
     models/audio_settings_model.cpp

@@ -32,6 +32,7 @@
 #include "instrument.hpp"
 #include "metadata.hpp"
 #include "note_data.hpp"
+#include "play_order.hpp"
 #include "song_settings.hpp"
 
 namespace noteahead {
@@ -47,7 +48,6 @@ class Line;
 class LineEvent;
 class NoteData;
 class Pattern;
-class PlayOrder;
 class ProjectReader;
 class ProjectWriter;
 class SideChainService;
@@ -151,6 +151,18 @@ public:
     void setSkipped(size_t position, bool skipped);
     void insertPatternToPlayOrder(size_t position);
     void removePatternFromPlayOrder(size_t position);
+
+    //! Mutes stored with a position of the play order, apart from the mixer's: the notes of a muted
+    //! track or column are left out of that position when the song is rendered. See PlayOrder.
+    bool isTrackMutedAtPosition(size_t position, size_t trackIndex) const;
+    void setTrackMutedAtPosition(size_t position, size_t trackIndex, bool muted);
+    bool isColumnMutedAtPosition(size_t position, size_t trackIndex, size_t columnIndex) const;
+    void setColumnMutedAtPosition(size_t position, size_t trackIndex, size_t columnIndex, bool muted);
+    //! Whether the position leaves out the notes of the column, by its own mute or its track's
+    bool isColumnSilencedAtPosition(size_t position, size_t trackIndex, size_t columnIndex) const;
+    bool hasMutesAtPosition(size_t position) const;
+    PlayOrder::TrackSet mutedTracksAtPosition(size_t position) const;
+    PlayOrder::ColumnSet mutedColumnsAtPosition(size_t position) const;
 
     size_t addTrackToRightOf(size_t trackIndex);
     size_t addTrackToLeftOf(size_t trackIndex);
@@ -281,7 +293,11 @@ private:
     void load(const std::string & filename);
 
     void deserializePlayOrder(ProjectReader & reader);
-    void deserializePosition(ProjectReader & reader);
+    //! @return The position read
+    size_t deserializePosition(ProjectReader & reader);
+    void deserializePositionMute(ProjectReader & reader, size_t position);
+    //! Forgets the position mutes of tracks and columns that no longer exist
+    void removeMissingPositionMutes();
     void deserializePatterns(ProjectReader & reader);
 
     using TrackAndColumn = std::pair<int, int>;
@@ -306,6 +322,9 @@ private:
     EventList renderEndOfSong(EventListCR eventList, size_t tick) const;
 
     using EventsAndTick = std::pair<EventList, size_t>;
+    //! @p events, the pattern rendered at @p position from @p startTick, without the notes the
+    //! position mutes, and with a note-off where each muted column starts.
+    EventList applyPositionMutes(EventListCR events, size_t position, size_t startTick) const;
     EventsAndTick renderPatterns(AutomationServiceS automationService, EventListCR eventList, size_t tick, size_t startPosition, size_t endPosition) const;
     EventList renderContent(AutomationServiceS automationService, SideChainServiceS sideChainService, size_t startPosition, size_t endPosition) const;
 

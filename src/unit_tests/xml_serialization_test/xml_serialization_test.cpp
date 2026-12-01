@@ -257,6 +257,46 @@ void XmlSerializationTest::test_toXmlFromXml_playOrder_shouldBeCorrect()
     QCOMPARE(editorServiceIn.patternAtSongPosition(3), 33);
 }
 
+void XmlSerializationTest::test_toXmlFromXml_positionMutes_shouldBeCorrect()
+{
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    editorServiceOut.setSongLength(3);
+    editorServiceOut.setTrackMutedAtPosition(1, 2, true);
+    editorServiceOut.setColumnMutedAtPosition(2, 0, 0, true);
+    editorServiceOut.setTrackMutedAtPosition(2, 3, true);
+    editorServiceOut.setSkipped(2, true);
+
+    const auto xml = editorServiceOut.toXml();
+    QVERIFY(xml.contains(Constants::NahdXml::xmlKeyMutedTrack()));
+    QVERIFY(xml.contains(Constants::NahdXml::xmlKeyMutedColumn()));
+
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    editorServiceIn.fromXml(xml);
+
+    QCOMPARE(editorServiceIn.songLength(), 3);
+    QVERIFY(!editorServiceIn.hasMutesAtPosition(0));
+    QVERIFY(editorServiceIn.isTrackMutedAtPosition(1, 2));
+    QVERIFY(!editorServiceIn.isTrackMutedAtPosition(2, 2));
+    QVERIFY(editorServiceIn.isColumnMutedAtPosition(2, 0, 0));
+    QVERIFY(!editorServiceIn.isColumnMutedAtPosition(1, 0, 0));
+    QVERIFY(editorServiceIn.isTrackMutedAtPosition(2, 3));
+    QVERIFY(editorServiceIn.isSkipped(2));
+}
+
+void XmlSerializationTest::test_toXml_noPositionMutes_shouldWriteNoMuteElements()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    editorService.setSongLength(3);
+    // Muted and unmuted again leaves nothing behind
+    editorService.setTrackMutedAtPosition(1, 2, true);
+    editorService.setTrackMutedAtPosition(1, 2, false);
+
+    const auto xml = editorService.toXml();
+
+    QVERIFY(!xml.contains(Constants::NahdXml::xmlKeyMutedTrack()));
+    QVERIFY(!xml.contains(Constants::NahdXml::xmlKeyMutedColumn()));
+}
+
 void XmlSerializationTest::test_toXmlFromXml_songProperties_shouldBeCorrect()
 {
     EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };

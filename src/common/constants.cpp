@@ -999,6 +999,16 @@ QString xmlKeySkipped()
     return "skipped";
 }
 
+QString xmlKeyMutedTrack()
+{
+    return "MutedTrack";
+}
+
+QString xmlKeyMutedColumn()
+{
+    return "MutedColumn";
+}
+
 QString xmlKeyLength()
 {
     return "length";

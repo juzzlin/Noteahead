@@ -610,8 +610,16 @@
 <ul>
     <li><strong>Move:</strong> drag a note sideways to move it by lines, up or down to move it by semitones. It keeps its length unless the next note cuts it short, and a note it ended keeps its own.</li>
     <li><strong>Length:</strong> drag a note's end to make it longer or shorter, with a note-off; it cannot reach past the next note.</li>
-    <li><strong>Delete:</strong> right-click a note and choose <strong>Delete</strong>; its note-off goes with it, and a note it ended keeps its length.</li>
+    <li><strong>Delete:</strong> right-click a note and choose <strong>Delete note</strong>; its note-off goes with it, and a note it ended keeps its length.</li>
     <li>An edit changes the pattern, so every position that plays it changes; while dragging, the note is outlined at each of them.</li>
+</ul>
+<h4>Muting at one position</h4>
+<p>A track or a column can be muted at one position of the play order only, so that a pattern played twice can leave its drums out the second time, a build can bring the parts in one by one, and none of it needs a copy of the pattern. These mutes are part of the song and saved with it. They are apart from the <strong>M</strong> and <strong>S</strong> buttons, which stay the mixer's own mute and solo for the whole song, there to audition with.</p>
+<ul>
+    <li><strong>Setting one:</strong> right-click a lane in the overview and choose <strong>Mute <em>track</em> at position <em>N</em></strong>, or <strong>Mute column <em>N</em> at position <em>N</em></strong> on a track of several columns. In the editor, the <strong>Track</strong> and <strong>Column</strong> menus of the right-click menu mute the track or column under the cursor at the position shown. The same item unmutes. Each is one undo step, and none can be set during playback.</li>
+    <li><strong>Seeing them:</strong> a track muted at a position is hatched red and labelled <strong>MUTED</strong> there, its notes drawn as outlines; a muted column is marked with a red line along the top of the lane and named, its notes drawn as outlines. Every position that mutes something has a red line and an <strong>M</strong> in the play order strip, so it shows even when the lane is scrolled out of view or not in focus. Muted notes do not light up as the playhead passes. In the editor a column muted at the position shown is tinted red and says <strong>Muted at position <em>N</em></strong>.</li>
+    <li><strong>Each position on its own:</strong> muting position 5 mutes position 5 only; nothing carries over to the next. Inserting or removing positions takes their mutes along, a new position starts with nothing muted, and deleting a track or a column forgets its mutes.</li>
+    <li><strong>What is left out:</strong> the notes, as with the mixer's mute. Automations, MIDI CC and Pitch Bend still play, so the part comes back where it should. A note held into a muted position stops where the position starts. The mutes apply to playback, audio export, stems and MIDI export alike, and a muted note does not trigger a MIDI side-chain.</li>
 </ul>
 <h3>Audio Overview</h3>
 <p>A map of the project's signal flow, from <strong>View &gt; Audio Overview</strong>. Every populated device slot is drawn with its insert chain, its sends, and where it goes: straight to the master, or through the Sub Mixer that claimed it.</p>

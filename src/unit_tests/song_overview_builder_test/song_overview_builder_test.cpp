@@ -24,6 +24,7 @@
 #include "../../view/controllers/song_overview_controller.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QCoreApplication>
 #include <QTest>
 
 #include <algorithm>
@@ -482,6 +483,72 @@ void SongOverviewBuilderTest::test_controller_notesStartingIn_shouldReturnTheNot
     QCOMPARE(context.controller->notesStartingIn(0, 1.0, 4.0).size(), 0);
     // A skipped position plays nothing
     QCOMPARE(context.controller->notesStartingIn(2, 0.0, 5.0).size(), 0);
+}
+
+void SongOverviewBuilderTest::test_build_positionMutes_shouldBeOnTheirRowsOnly()
+{
+    Song song;
+    song.setLength(3);
+    song.setTrackMutedAtPosition(1, 2, true);
+    song.setColumnMutedAtPosition(2, 0, 0, true);
+
+    const auto overview = SongOverview::build(song);
+
+    QVERIFY(!overview.rows.at(0).hasMutes());
+    QVERIFY(overview.rows.at(1).isSilenced(2, 0));
+    QVERIFY(!overview.rows.at(1).isSilenced(0, 0));
+    QVERIFY(overview.rows.at(2).isSilenced(0, 0));
+    QVERIFY(!overview.rows.at(2).isSilenced(2, 0));
+}
+
+void SongOverviewBuilderTest::test_controller_notesStartingIn_positionMuted_shouldLeaveTheMutedNotesOut()
+{
+    const auto context = createControllerContext();
+    context.song->setLength(2);
+    setNoteOn(*context.song, 0, 0, 0, 0, 60, 100);
+    setNoteOn(*context.song, 0, 1, 0, 0, 64, 100);
+    context.song->setTrackMutedAtPosition(1, 0, true);
+    context.controller->setActive(true);
+
+    QCOMPARE(context.controller->notesStartingIn(0, 0.0, 1.0).size(), 2);
+    // Only the other track's note lights up where track 0 is muted
+    const auto notes = context.controller->notesStartingIn(1, 0.0, 1.0);
+    QCOMPARE(notes.size(), 1);
+    QCOMPARE(notes.at(0).toMap()["pitch"].toInt(), 64);
+}
+
+void SongOverviewBuilderTest::test_controller_targetAt_positionMuted_shouldSayWhatIsMuted()
+{
+    const auto context = createControllerContext();
+    context.song->setLength(2);
+    context.song->addColumn(2);
+    context.song->setColumnMutedAtPosition(1, 2, 0, true);
+    context.controller->setActive(true);
+
+    const auto target = context.controller->targetAt(1, 2, 3.0, 60.0, 0.5);
+
+    QVERIFY(target["valid"].toBool());
+    QCOMPARE(target["position"].toULongLong(), quint64 { 1 });
+    QVERIFY(!target["trackMutedAtPosition"].toBool());
+    QVERIFY(target["columnMutedAtPosition"].toBool());
+    QCOMPARE(target["columnNumber"].toInt(), 1);
+    QCOMPARE(target["columnCount"].toInt(), 2);
+
+    const auto other = context.controller->targetAt(0, 2, 3.0, 60.0, 0.5);
+    QVERIFY(!other["columnMutedAtPosition"].toBool());
+}
+
+void SongOverviewBuilderTest::test_controller_positionMuted_shouldRebuild()
+{
+    const auto context = createControllerContext();
+    context.song->setLength(2);
+    context.controller->setActive(true);
+    QVERIFY(!context.controller->overview().rows.at(1).hasMutes());
+
+    context.editorService->setTrackMutedAtPosition(1, 3, true);
+    QCoreApplication::processEvents();
+
+    QVERIFY(context.controller->overview().rows.at(1).isSilenced(3, 0));
 }
 
 } // namespace noteahead

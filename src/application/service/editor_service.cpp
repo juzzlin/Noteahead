@@ -39,6 +39,7 @@
 #include "../command/automation_command.hpp"
 #include "../command/composite_command.hpp"
 #include "../command/note_edit_command.hpp"
+#include "../command/position_mute_command.hpp"
 #include "../instrument_request.hpp"
 #include "../note_converter.hpp"
 #include "audio_service.hpp"
@@ -146,6 +147,7 @@ void EditorService::setSong(SongS song)
     seedSongSettings();
     m_undoStack->clear();
     emit songChanged();
+    notifyPositionMutesChanged();
     emit beatsPerMinuteChanged();
     emit linesPerBeatChanged();
     emit currentLineCountChanged();
@@ -1584,6 +1586,7 @@ void EditorService::requestColumnDeletion(quint64 trackIndex)
         ensureCursorIsOnLiveColumn(trackIndex);
         notifyPositionChange(oldPosition);
         emit columnDeleted(trackIndex);
+        notifyPositionMutesChanged();
         updateScrollBar();
         setIsModified(true);
     }
@@ -1611,6 +1614,7 @@ void EditorService::requestCurrentColumnDeletion()
         ensureCursorIsOnLiveColumn(trackIndex);
         notifyPositionChange(oldPosition);
         emit columnDeleted(trackIndex);
+        notifyPositionMutesChanged();
         updateScrollBar();
         setIsModified(true);
     } else {
@@ -1688,6 +1692,7 @@ void EditorService::requestTrackDeletion()
         notifyPositionChange(oldPosition); // Re-focuses the previous track
         if (m_song->deleteTrack(trackToDelete)) {
             emit trackDeleted(trackToDelete);
+            notifyPositionMutesChanged();
             updateScrollBar();
             setIsModified(true);
         }
@@ -3571,6 +3576,7 @@ void EditorService::insertPatternToPlayOrder()
     }
     m_undoStack->clear();
     m_song->insertPatternToPlayOrder(m_state.songPosition);
+    notifyPositionMutesChanged();
     emit songLengthChanged();
     emit songPositionChanged(m_state.songPosition);
     emit patternAtCurrentSongPositionChanged();
@@ -3585,6 +3591,7 @@ void EditorService::removePatternFromPlayOrder()
     }
     m_undoStack->clear();
     m_song->removePatternFromPlayOrder(m_state.songPosition);
+    notifyPositionMutesChanged();
     if (songPosition() >= m_song->length()) {
         setSongPosition(m_song->length() - 1);
     }
@@ -3603,6 +3610,77 @@ quint64 EditorService::patternAtSongPosition(quint64 songPosition) const
 bool EditorService::isSkipped(quint64 songPosition) const
 {
     return m_song->isSkipped(songPosition);
+}
+
+bool EditorService::isTrackMutedAtPosition(quint64 songPosition, quint64 trackIndex) const
+{
+    return m_song->isTrackMutedAtPosition(songPosition, trackIndex);
+}
+
+void EditorService::setTrackMutedAtPosition(quint64 songPosition, quint64 trackIndex, bool muted)
+{
+    if (m_song->isTrackMutedAtPosition(songPosition, trackIndex) == muted || songPosition >= m_song->length() || !m_song->trackPositionByIndex(trackIndex)) {
+        return;
+    }
+    m_undoStack->push(std::make_shared<PositionMuteCommand>([this](size_t position, size_t track, std::optional<size_t> column, bool mute) {
+        applyPositionMute(position, track, column, mute);
+    },
+                                                            songPosition, trackIndex, std::nullopt, muted));
+}
+
+bool EditorService::isColumnMutedAtPosition(quint64 songPosition, quint64 trackIndex, quint64 columnIndex) const
+{
+    return m_song->isColumnMutedAtPosition(songPosition, trackIndex, columnIndex);
+}
+
+void EditorService::setColumnMutedAtPosition(quint64 songPosition, quint64 trackIndex, quint64 columnIndex, bool muted)
+{
+    if (m_song->isColumnMutedAtPosition(songPosition, trackIndex, columnIndex) == muted || songPosition >= m_song->length() || !m_song->columnPositionByIndex(trackIndex, columnIndex)) {
+        return;
+    }
+    m_undoStack->push(std::make_shared<PositionMuteCommand>([this](size_t position, size_t track, std::optional<size_t> column, bool mute) {
+        applyPositionMute(position, track, column, mute);
+    },
+                                                            songPosition, trackIndex, columnIndex, muted));
+}
+
+bool EditorService::isColumnSilencedAtPosition(quint64 songPosition, quint64 trackIndex, quint64 columnIndex) const
+{
+    return m_song->isColumnSilencedAtPosition(songPosition, trackIndex, columnIndex);
+}
+
+bool EditorService::hasMutesAtPosition(quint64 songPosition) const
+{
+    return m_song->hasMutesAtPosition(songPosition);
+}
+
+int EditorService::positionMutesRevision() const
+{
+    return m_positionMutesRevision;
+}
+
+void EditorService::applyPositionMute(size_t songPosition, size_t trackIndex, std::optional<size_t> columnIndex, bool muted)
+{
+    // An undo step can outlive its track or column, which may have been deleted since
+    if (columnIndex) {
+        if (!m_song->columnPositionByIndex(trackIndex, *columnIndex)) {
+            return;
+        }
+        m_song->setColumnMutedAtPosition(songPosition, trackIndex, *columnIndex, muted);
+    } else {
+        if (!m_song->trackPositionByIndex(trackIndex)) {
+            return;
+        }
+        m_song->setTrackMutedAtPosition(songPosition, trackIndex, muted);
+    }
+    setIsModified(true);
+    notifyPositionMutesChanged();
+}
+
+void EditorService::notifyPositionMutesChanged()
+{
+    m_positionMutesRevision++;
+    emit positionMutesChanged();
 }
 
 void EditorService::setSkipped(quint64 songPosition, bool skipped)
@@ -3624,6 +3702,7 @@ void EditorService::setSongLength(quint64 songLength)
 {
     if (m_song->length() != songLength && songLength <= maxSongLength()) {
         m_song->setLength(songLength);
+        notifyPositionMutesChanged();
         emit songLengthChanged();
         updateDuration();
         if (songPosition() >= m_song->length()) {

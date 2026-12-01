@@ -57,6 +57,47 @@ void EditorServiceUndoTest::test_undoRedo_noteOn_shouldUndoAndRedo()
     QVERIFY(editorService.canUndo());
 }
 
+void EditorServiceUndoTest::test_undoRedo_trackMutedAtPosition_shouldUndoAndRedo()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    editorService.setSongLength(2);
+    QSignalSpy changedSpy { &editorService, &EditorService::positionMutesChanged };
+
+    editorService.setTrackMutedAtPosition(1, 0, true);
+    QVERIFY(editorService.isTrackMutedAtPosition(1, 0));
+    QVERIFY(editorService.isColumnSilencedAtPosition(1, 0, 0));
+    QVERIFY(editorService.isModified());
+    QCOMPARE(changedSpy.count(), 1);
+
+    editorService.undo();
+    QVERIFY(!editorService.isTrackMutedAtPosition(1, 0));
+    QVERIFY(!editorService.isColumnSilencedAtPosition(1, 0, 0));
+    QCOMPARE(changedSpy.count(), 2);
+
+    editorService.redo();
+    QVERIFY(editorService.isTrackMutedAtPosition(1, 0));
+    QCOMPARE(changedSpy.count(), 3);
+}
+
+void EditorServiceUndoTest::test_undoRedo_columnMutedAtPosition_shouldUndoAndRedo()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+
+    editorService.setColumnMutedAtPosition(0, 1, 0, true);
+    QVERIFY(editorService.isColumnMutedAtPosition(0, 1, 0));
+    QVERIFY(!editorService.isTrackMutedAtPosition(0, 1));
+
+    // Setting what is already set is no step of its own
+    editorService.setColumnMutedAtPosition(0, 1, 0, true);
+    editorService.undo();
+    QVERIFY(!editorService.isColumnMutedAtPosition(0, 1, 0));
+    QVERIFY(!editorService.canUndo());
+
+    // Past the song's end there is nothing to mute
+    editorService.setColumnMutedAtPosition(5, 1, 0, true);
+    QVERIFY(!editorService.isColumnMutedAtPosition(5, 1, 0));
+}
+
 void EditorServiceUndoTest::test_undoRedo_automationDelete_shouldUndoAndRedo()
 {
     const auto automationService = std::make_shared<AutomationService>(std::make_shared<PropertyService>());

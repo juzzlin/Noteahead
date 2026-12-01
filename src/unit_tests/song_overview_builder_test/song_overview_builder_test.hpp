@@ -53,6 +53,10 @@ private slots:
     void test_controller_playhead_whenStopped_shouldFollowTheEditor();
     void test_controller_inactive_shouldNotBuild();
     void test_controller_notesStartingIn_shouldReturnTheNotesOfTheLines();
+    void test_build_positionMutes_shouldBeOnTheirRowsOnly();
+    void test_controller_notesStartingIn_positionMuted_shouldLeaveTheMutedNotesOut();
+    void test_controller_targetAt_positionMuted_shouldSayWhatIsMuted();
+    void test_controller_positionMuted_shouldRebuild();
 };
 
 } // namespace noteahead

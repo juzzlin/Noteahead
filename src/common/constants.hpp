@@ -493,6 +493,9 @@ QString xmlKeyPlayOrder();
 QString xmlKeyPatternAttr();
 QString xmlKeyPosition();
 QString xmlKeySkipped();
+//! A track or a column muted at one play order position, as a child of its Position
+QString xmlKeyMutedTrack();
+QString xmlKeyMutedColumn();
 QString xmlKeyLength();
 QString xmlKeyTimeSpent();
 

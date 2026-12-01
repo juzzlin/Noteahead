@@ -20,7 +20,9 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace noteahead {
@@ -86,6 +88,13 @@ struct SongOverview
         bool skipped { false };
         size_t startLine { 0 };
         size_t lineCount { 0 };
+        //! What the position mutes of its own: those notes are left out when it plays
+        std::set<size_t> mutedTracks {};
+        std::set<std::pair<size_t, size_t>> mutedColumns {};
+
+        //! Whether the position leaves out the notes of the column, by its own mute or its track's
+        bool isSilenced(size_t track, size_t column) const;
+        bool hasMutes() const;
     };
 
     //! A lane. Its pitch range is its own notes', at least an octave, so a lane of a few drums is

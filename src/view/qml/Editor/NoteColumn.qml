@@ -80,6 +80,40 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
     }
+    // The play order position shown leaves this column's notes out, by its own mute or its
+    // track's: tinted, and said so, so that a silent column is not a mystery. Mouse events pass
+    // through, as nothing here handles them.
+    Rectangle {
+        id: positionMuteOverlay
+        readonly property bool silenced: {
+            editorService.positionMutesRevision;
+            return editorService.isColumnSilencedAtPosition(editorService.songPosition, rootItem._trackIndex, rootItem._index);
+        }
+        visible: silenced
+        anchors.fill: lineContainer
+        color: Qt.rgba(0.85, 0.15, 0.15, 0.12)
+        border.color: Qt.rgba(1.0, 0.42, 0.42, 0.8)
+        border.width: 1
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: positionMuteLabel.implicitHeight + 4
+            color: Qt.rgba(0.55, 0.08, 0.08, 0.9)
+            Text {
+                id: positionMuteLabel
+                anchors.fill: parent
+                anchors.leftMargin: 4
+                anchors.rightMargin: 4
+                verticalAlignment: Text.AlignVCenter
+                text: qsTr("Muted at position %1").arg(editorService.songPosition)
+                color: "#ffd0d0"
+                font.pixelSize: 11
+                font.bold: true
+                elide: Text.ElideRight
+            }
+        }
+    }
     Rectangle {
         id: border
         color: themeService.trackBorderColor

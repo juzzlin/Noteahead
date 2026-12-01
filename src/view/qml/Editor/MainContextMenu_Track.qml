@@ -26,6 +26,17 @@ Menu {
         text: qsTr("Settings...")
         onTriggered: UiService.requestTrackSettingsDialog(editorService.position.track)
     }
+    // Muted at the play order position shown only, apart from the Mute button. Not a checkable
+    // action: triggering one would break the binding of its check mark.
+    Action {
+        readonly property bool muted: {
+            editorService.positionMutesRevision;
+            return editorService.isTrackMutedAtPosition(editorService.songPosition, editorService.position.track);
+        }
+        text: (muted ? qsTr("Unmute at position %1") : qsTr("Mute at position %1")).arg(editorService.songPosition)
+        enabled: !UiService.isPlaying()
+        onTriggered: editorService.setTrackMutedAtPosition(editorService.songPosition, editorService.position.track, !muted)
+    }
     MenuSeparator {}
     Action {
         text: qsTr("Cut")

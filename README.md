@@ -233,7 +233,7 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
   - Every device side by side as channel strips, with the same Gain, Fader and Pan as the device's own dialog, its meter and clip LED, and shortcuts to the device, its insert rack and its sends.
   - Gain Stage: hold it while a device plays and its Gain moves until the loudest part reads at the gain staging target, by Peak or RMS, with a per-device trim.
 - Song Overview
-  - The whole song at a glance: a lane per track with its notes drawn as a piano roll, the play order running across them. A playhead follows the song and lights up each note it reaches with a circle sized by its velocity; clicking a note puts the editor on it.
+  - The whole song at a glance: a lane per track with its notes drawn as a piano roll, the play order running across them. A playhead follows the song and lights up each note it reaches with a circle sized by its velocity; clicking a note puts the editor on it. Tracks and columns can be muted at one play order position only, for builds and breakdowns without copying patterns, and what is muted where is marked in red.
 - Audio Overview
   - A signal-flow map of the whole project, drawn as the engine actually runs it. Each device's chain is laid out in its real order, so a device whose fader sits after its inserts reads differently from one whose fader comes first, and sends leave from the tap they are taken at, labelled pre- or post-fader. Hovering a device lights its whole route to the master and dims the rest; clicking a box opens that device's editor.
 

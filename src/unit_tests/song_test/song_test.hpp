@@ -52,6 +52,13 @@ private slots:
     void test_renderToEvents_noteOff_shouldMapNoteOff();
     void test_renderToEvents_autoNoteOffOffsetLongerThanNoteGap_shouldNotLeaveNotesHanging();
     void test_renderToEvents_playOrderSet_shouldRenderMultiplePatterns();
+    void test_renderToEvents_trackMutedAtPosition_shouldLeaveOutItsNotesOnlyThere();
+    void test_renderToEvents_columnMutedAtPosition_shouldLeaveOutOnlyThatColumn();
+    void test_renderToEvents_noteHeldIntoMutedPosition_shouldStopWhereThePositionStarts();
+    void test_renderToEvents_noteHeldOutOfMutedPosition_shouldNotSound();
+    void test_renderToEvents_startedAtMutedPosition_shouldPlayNothingThere();
+    void test_deleteTrack_withPositionMutes_shouldForgetThem();
+    void test_deleteColumn_withPositionMutes_shouldForgetThem();
     void test_renderToEvents_singleEvent_shouldRenderEvent();
     void test_renderToEvents_sameColumn_shouldAddNoteOff();
 

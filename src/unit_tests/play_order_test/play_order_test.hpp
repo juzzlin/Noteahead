@@ -47,6 +47,14 @@ private slots:
     void test_removeMissingPatterns_shouldRemoveNonExistentPatterns();
     void test_insertPattern_atEnd_shouldIncreaseLengthByOne();
     void test_insertPattern_inMiddle_shouldIncreaseLengthByOne();
+
+    void test_setTrackMuted_shouldMuteOnlyAtItsPosition();
+    void test_setColumnMuted_shouldMuteOnlyThatColumnAtItsPosition();
+    void test_setTrackMuted_false_shouldUnmute();
+    void test_hasMutes_shouldSayWhetherThePositionMutesAnything();
+    void test_insertPattern_withMutes_shouldMoveThemAlong();
+    void test_removePattern_withMutes_shouldMoveThemAlong();
+    void test_removeMissingMutes_shouldForgetGoneTracksAndColumns();
 };
 
 } // namespace noteahead

@@ -25,6 +25,17 @@ Menu {
         text: qsTr("Settings...")
         onTriggered: UiService.requestColumnSettingsDialog(editorService.position.track, editorService.position.column)
     }
+    // Muted at the play order position shown only, apart from the Mute button. Not a checkable
+    // action: triggering one would break the binding of its check mark.
+    Action {
+        readonly property bool muted: {
+            editorService.positionMutesRevision;
+            return editorService.isColumnMutedAtPosition(editorService.songPosition, editorService.position.track, editorService.position.column);
+        }
+        text: (muted ? qsTr("Unmute at position %1") : qsTr("Mute at position %1")).arg(editorService.songPosition)
+        enabled: !UiService.isPlaying()
+        onTriggered: editorService.setColumnMutedAtPosition(editorService.songPosition, editorService.position.track, editorService.position.column, !muted)
+    }
     MenuSeparator {}
     Action {
         text: qsTr("Cut")

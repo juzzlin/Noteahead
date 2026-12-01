@@ -34,6 +34,7 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -603,6 +604,157 @@ void SongTest::test_renderToEvents_playOrderSet_shouldRenderMultiplePatterns()
     QCOMPARE(noteOff->noteData()->type(), NoteData::Type::NoteOff);
     QCOMPARE(noteOff->noteData()->note(), 60);
     QCOMPARE(noteOff->noteData()->velocity(), 0);
+}
+
+namespace {
+
+struct RenderedNote
+{
+    size_t tick;
+    size_t track;
+    size_t column;
+    uint8_t note;
+
+    bool operator==(const RenderedNote &) const = default;
+};
+
+std::vector<RenderedNote> renderedNotes(const Song & song, NoteData::Type type, size_t startPosition = 0)
+{
+    std::vector<RenderedNote> notes;
+    const auto events = song.renderToEvents(std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<SideChainService>(), startPosition);
+    for (auto && event : events) {
+        if (const auto noteData = event->noteData(); noteData && noteData->type() == type && noteData->note()) {
+            notes.push_back({ event->tick(), noteData->track(), noteData->column(), *noteData->note() });
+        }
+    }
+    std::ranges::sort(notes, [](auto && a, auto && b) {
+        return std::tie(a.tick, a.track, a.column) < std::tie(b.tick, b.track, b.column);
+    });
+    return notes;
+}
+
+//! A note-on as the editor writes one, with its track and column in it
+void setNoteOn(Song & song, size_t track, size_t column, size_t line, uint8_t note)
+{
+    NoteData noteData { track, column };
+    noteData.setAsNoteOn(note, 100);
+    song.setNoteDataAtPosition(noteData, { 0, track, column, line, 0 });
+}
+
+} // namespace
+
+void SongTest::test_renderToEvents_trackMutedAtPosition_shouldLeaveOutItsNotesOnlyThere()
+{
+    Song song;
+    setNoteOn(song, 0, 0, 0, 60);
+    setNoteOn(song, 1, 0, 0, 64);
+    song.setLength(3);
+    song.setTrackMutedAtPosition(1, 0, true);
+
+    const size_t patternTicks = song.lineCount(0) * song.ticksPerLine();
+    const auto noteOns = renderedNotes(song, NoteData::Type::NoteOn);
+
+    const std::vector<RenderedNote> expected {
+        { 0, 0, 0, 60 },
+        { 0, 1, 0, 64 },
+        // Position 1 plays track 1 alone
+        { patternTicks, 1, 0, 64 },
+        { 2 * patternTicks, 0, 0, 60 },
+        { 2 * patternTicks, 1, 0, 64 },
+    };
+    QCOMPARE(noteOns, expected);
+}
+
+void SongTest::test_renderToEvents_columnMutedAtPosition_shouldLeaveOutOnlyThatColumn()
+{
+    Song song;
+    song.addColumn(0);
+    setNoteOn(song, 0, 0, 0, 60);
+    setNoteOn(song, 0, 1, 0, 67);
+    song.setLength(2);
+    song.setColumnMutedAtPosition(1, 0, 1, true);
+
+    const size_t patternTicks = song.lineCount(0) * song.ticksPerLine();
+    const auto noteOns = renderedNotes(song, NoteData::Type::NoteOn);
+
+    const std::vector<RenderedNote> expected {
+        { 0, 0, 0, 60 },
+        { 0, 0, 1, 67 },
+        { patternTicks, 0, 0, 60 },
+    };
+    QCOMPARE(noteOns, expected);
+}
+
+void SongTest::test_renderToEvents_noteHeldIntoMutedPosition_shouldStopWhereThePositionStarts()
+{
+    Song song;
+    // Held to the end of its pattern: nothing ends it until the next position's note would
+    setNoteOn(song, 0, 0, 0, 60);
+    song.setLength(2);
+    song.setTrackMutedAtPosition(1, 0, true);
+
+    const size_t patternTicks = song.lineCount(0) * song.ticksPerLine();
+
+    QCOMPARE(renderedNotes(song, NoteData::Type::NoteOn), (std::vector<RenderedNote> { { 0, 0, 0, 60 } }));
+    QCOMPARE(renderedNotes(song, NoteData::Type::NoteOff), (std::vector<RenderedNote> { { patternTicks, 0, 0, 60 } }));
+}
+
+void SongTest::test_renderToEvents_noteHeldOutOfMutedPosition_shouldNotSound()
+{
+    Song song;
+    setNoteOn(song, 0, 0, 0, 60);
+    song.setLength(2);
+    song.setTrackMutedAtPosition(0, 0, true);
+
+    const size_t patternTicks = song.lineCount(0) * song.ticksPerLine();
+
+    // Only position 1's note, and only its own note-off at the end of the song
+    const auto noteOns = renderedNotes(song, NoteData::Type::NoteOn);
+    QCOMPARE(noteOns, (std::vector<RenderedNote> { { patternTicks, 0, 0, 60 } }));
+    const auto noteOffs = renderedNotes(song, NoteData::Type::NoteOff);
+    QCOMPARE(noteOffs.size(), 1);
+    QVERIFY(noteOffs.at(0).tick > patternTicks);
+}
+
+void SongTest::test_renderToEvents_startedAtMutedPosition_shouldPlayNothingThere()
+{
+    Song song;
+    setNoteOn(song, 0, 0, 0, 60);
+    song.setLength(3);
+    song.setTrackMutedAtPosition(1, 0, true);
+
+    const size_t patternTicks = song.lineCount(0) * song.ticksPerLine();
+
+    QCOMPARE(renderedNotes(song, NoteData::Type::NoteOn, 1), (std::vector<RenderedNote> { { 2 * patternTicks, 0, 0, 60 } }));
+}
+
+void SongTest::test_deleteTrack_withPositionMutes_shouldForgetThem()
+{
+    Song song;
+    song.setLength(2);
+    song.setTrackMutedAtPosition(1, 1, true);
+    song.setColumnMutedAtPosition(1, 1, 0, true);
+    song.setTrackMutedAtPosition(1, 2, true);
+
+    QVERIFY(song.deleteTrack(1));
+
+    QVERIFY(!song.isTrackMutedAtPosition(1, 1));
+    QVERIFY(!song.isColumnMutedAtPosition(1, 1, 0));
+    QVERIFY(song.isTrackMutedAtPosition(1, 2));
+}
+
+void SongTest::test_deleteColumn_withPositionMutes_shouldForgetThem()
+{
+    Song song;
+    song.addColumn(0);
+    song.addColumn(0);
+    song.setColumnMutedAtPosition(0, 0, 1, true);
+    song.setColumnMutedAtPosition(0, 0, 2, true);
+
+    QVERIFY(song.deleteColumn(0, 1));
+
+    QVERIFY(!song.isColumnMutedAtPosition(0, 0, 1));
+    QVERIFY(song.isColumnMutedAtPosition(0, 0, 2));
 }
 
 void SongTest::test_renderToEvents_singleEvent_shouldRenderEvent()

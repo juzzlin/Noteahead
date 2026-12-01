@@ -5,6 +5,9 @@ Release date:
 
 New features:
 
+* Mute a track or a column at one play order position only
+  - Set from the Song Overview or the editor's menus, saved with the song and marked in red where it applies
+
 * Stereo Percussions: subtle percussion that spreads across the stereo field
   - Twelve synthesized engines, played chromatically; every hit gets its own pan, pitch, decay and level
   - Manual, Euclidean, and editable Manual Pattern modes with live playhead, probability, ratchets and accents; 34 presets

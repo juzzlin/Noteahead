@@ -18,6 +18,7 @@
 
 #include <cstddef>
 #include <set>
+#include <utility>
 #include <vector>
 
 namespace noteahead {
@@ -51,14 +52,41 @@ public:
     using PatternSet = std::set<size_t>;
     void removeMissingPatterns(const PatternSet & validPatterns);
 
+    //! A track or a column muted at one position only, whatever the mixer says. Each position has
+    //! its own: nothing carries over to the next, and inserting, removing or moving positions takes
+    //! their mutes along. A position past the end has none.
+    using TrackSet = std::set<size_t>;
+    using TrackAndColumn = std::pair<size_t, size_t>;
+    using ColumnSet = std::set<TrackAndColumn>;
+    bool isTrackMuted(size_t position, size_t track) const;
+    void setTrackMuted(size_t position, size_t track, bool muted);
+    bool isColumnMuted(size_t position, size_t track, size_t column) const;
+    void setColumnMuted(size_t position, size_t track, size_t column, bool muted);
+    TrackSet mutedTracks(size_t position) const;
+    ColumnSet mutedColumns(size_t position) const;
+    //! Whether the position mutes anything
+    bool hasMutes(size_t position) const;
+    //! Forgets the mutes of tracks and columns that are gone, everywhere. Track and column indices
+    //! are identities that a new track or column may take again, so a stale mute would silence it.
+    void removeMissingMutes(const TrackSet & validTracks, const ColumnSet & validColumns);
+
     void serializeToXml(ProjectWriter & writer) const;
     void serializeToXml(ProjectWriter & writer, size_t lastPosition) const;
 
 private:
     void serializePosition(ProjectWriter & writer, size_t position) const;
+    void extendTo(size_t position);
 
     size_t m_defaultPatternIndex;
-    using PlayOrderItem = std::pair<size_t, bool>;
+
+    struct PlayOrderItem
+    {
+        size_t pattern = 0;
+        bool skipped = false;
+        TrackSet mutedTracks {};
+        ColumnSet mutedColumns {};
+    };
+
     std::vector<PlayOrderItem> m_playOrder;
 };
 

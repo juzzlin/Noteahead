@@ -73,6 +73,8 @@ private slots:
     void test_toXmlFromXml_noteData_pan_panOnly_shouldSaveAndLoad();
 
     void test_toXmlFromXml_playOrder_shouldBeCorrect();
+    void test_toXmlFromXml_positionMutes_shouldBeCorrect();
+    void test_toXml_noPositionMutes_shouldWriteNoMuteElements();
     void test_toXmlFromXml_removeTrack_shouldLoadSong();
     void test_toXmlFromXml_songProperties_shouldBeCorrect();
     void test_toXmlFromXml_songMetadata_shouldRoundTrip();

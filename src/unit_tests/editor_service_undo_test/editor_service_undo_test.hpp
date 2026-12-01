@@ -26,6 +26,8 @@ class EditorServiceUndoTest : public QObject
 
 private slots:
     void test_undoRedo_noteOn_shouldUndoAndRedo();
+    void test_undoRedo_trackMutedAtPosition_shouldUndoAndRedo();
+    void test_undoRedo_columnMutedAtPosition_shouldUndoAndRedo();
     void test_undoRedo_automationDelete_shouldUndoAndRedo();
     void test_requestAutomationDelete_otherKind_shouldDeleteNothing();
     void test_undoRedo_commitAutomationAdd_shouldUndoAndRedoTheWholeAutomation();

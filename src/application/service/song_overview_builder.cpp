@@ -132,7 +132,7 @@ SongOverview buildOverview(const Song & song, const AutomationService * automati
     for (size_t position = 0; position < song.length(); position++) {
         const size_t patternIndex = song.patternAtSongPosition(position);
         const size_t lineCount = song.hasPattern(patternIndex) ? song.lineCount(patternIndex) : 0;
-        overview.rows.push_back({ .position = position, .pattern = patternIndex, .skipped = song.isSkipped(position), .startLine = overview.totalLines, .lineCount = lineCount });
+        overview.rows.push_back({ .position = position, .pattern = patternIndex, .skipped = song.isSkipped(position), .startLine = overview.totalLines, .lineCount = lineCount, .mutedTracks = song.mutedTracksAtPosition(position), .mutedColumns = song.mutedColumnsAtPosition(position) });
         overview.totalLines += lineCount;
         if (overview.patterns.contains(patternIndex) || !song.hasPattern(patternIndex)) {
             continue;
@@ -206,6 +206,16 @@ std::optional<SongOverview::Note> SongOverview::noteAt(size_t row, size_t track,
         }
     }
     return {};
+}
+
+bool SongOverview::Row::isSilenced(size_t track, size_t column) const
+{
+    return mutedTracks.contains(track) || mutedColumns.contains({ track, column });
+}
+
+bool SongOverview::Row::hasMutes() const
+{
+    return !mutedTracks.empty() || !mutedColumns.empty();
 }
 
 std::optional<size_t> SongOverview::rowAt(double songLine) const

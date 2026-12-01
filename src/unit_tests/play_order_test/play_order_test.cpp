@@ -173,6 +173,110 @@ void PlayOrderTest::test_insertPattern_inMiddle_shouldIncreaseLengthByOne()
     QCOMPARE(playOrder.positionToPattern(2), 1);
 }
 
+void PlayOrderTest::test_setTrackMuted_shouldMuteOnlyAtItsPosition()
+{
+    PlayOrder playOrder;
+    playOrder.setLength(3, 0);
+
+    playOrder.setTrackMuted(1, 2, true);
+
+    QVERIFY(!playOrder.isTrackMuted(0, 2));
+    QVERIFY(playOrder.isTrackMuted(1, 2));
+    QVERIFY(!playOrder.isTrackMuted(2, 2));
+    QVERIFY(!playOrder.isTrackMuted(1, 1));
+    // A track mute is not a mute of its columns
+    QVERIFY(!playOrder.isColumnMuted(1, 2, 0));
+    // Past the end
+    QVERIFY(!playOrder.isTrackMuted(99, 2));
+}
+
+void PlayOrderTest::test_setColumnMuted_shouldMuteOnlyThatColumnAtItsPosition()
+{
+    PlayOrder playOrder;
+    playOrder.setLength(2, 0);
+
+    playOrder.setColumnMuted(1, 3, 1, true);
+
+    QVERIFY(playOrder.isColumnMuted(1, 3, 1));
+    QVERIFY(!playOrder.isColumnMuted(1, 3, 0));
+    QVERIFY(!playOrder.isColumnMuted(0, 3, 1));
+    QVERIFY(!playOrder.isTrackMuted(1, 3));
+}
+
+void PlayOrderTest::test_setTrackMuted_false_shouldUnmute()
+{
+    PlayOrder playOrder;
+    playOrder.setTrackMuted(0, 1, true);
+    playOrder.setColumnMuted(0, 1, 0, true);
+
+    playOrder.setTrackMuted(0, 1, false);
+    playOrder.setColumnMuted(0, 1, 0, false);
+
+    QVERIFY(!playOrder.isTrackMuted(0, 1));
+    QVERIFY(!playOrder.isColumnMuted(0, 1, 0));
+    QVERIFY(!playOrder.hasMutes(0));
+}
+
+void PlayOrderTest::test_hasMutes_shouldSayWhetherThePositionMutesAnything()
+{
+    PlayOrder playOrder;
+    playOrder.setLength(3, 0);
+    playOrder.setTrackMuted(1, 0, true);
+    playOrder.setColumnMuted(2, 0, 1, true);
+
+    QVERIFY(!playOrder.hasMutes(0));
+    QVERIFY(playOrder.hasMutes(1));
+    QVERIFY(playOrder.hasMutes(2));
+    QVERIFY(!playOrder.hasMutes(3));
+}
+
+void PlayOrderTest::test_insertPattern_withMutes_shouldMoveThemAlong()
+{
+    PlayOrder playOrder;
+    playOrder.setLength(2, 0);
+    playOrder.setTrackMuted(1, 4, true);
+    playOrder.setColumnMuted(1, 5, 2, true);
+
+    playOrder.insertPattern(1, 7);
+
+    // The new position starts with nothing muted
+    QVERIFY(!playOrder.hasMutes(1));
+    QVERIFY(playOrder.isTrackMuted(2, 4));
+    QVERIFY(playOrder.isColumnMuted(2, 5, 2));
+}
+
+void PlayOrderTest::test_removePattern_withMutes_shouldMoveThemAlong()
+{
+    PlayOrder playOrder;
+    playOrder.setLength(3, 0);
+    playOrder.setTrackMuted(0, 1, true);
+    playOrder.setTrackMuted(2, 4, true);
+
+    playOrder.removePattern(0);
+
+    QCOMPARE(playOrder.length(), 2);
+    QVERIFY(!playOrder.hasMutes(0));
+    QVERIFY(playOrder.isTrackMuted(1, 4));
+    QCOMPARE(playOrder.mutedTracks(1), PlayOrder::TrackSet { 4 });
+}
+
+void PlayOrderTest::test_removeMissingMutes_shouldForgetGoneTracksAndColumns()
+{
+    PlayOrder playOrder;
+    playOrder.setLength(2, 0);
+    playOrder.setTrackMuted(0, 1, true);
+    playOrder.setTrackMuted(1, 2, true);
+    playOrder.setColumnMuted(0, 1, 0, true);
+    playOrder.setColumnMuted(1, 1, 1, true);
+
+    playOrder.removeMissingMutes({ 1 }, { { 1, 0 } });
+
+    QVERIFY(playOrder.isTrackMuted(0, 1));
+    QVERIFY(!playOrder.isTrackMuted(1, 2));
+    QVERIFY(playOrder.isColumnMuted(0, 1, 0));
+    QVERIFY(!playOrder.isColumnMuted(1, 1, 1));
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(play_order_test, noteahead::PlayOrderTest)

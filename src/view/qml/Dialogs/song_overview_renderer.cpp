@@ -78,6 +78,14 @@ const QColor TextColor { "#dddddd" };
 const QColor SubtleText { "#8a8a8a" };
 const QColor FaintText { "#5a5a5a" };
 const QColor SkippedShade { 0, 0, 0, 150 };
+// What a position mutes of its own, made hard to miss: a muted note that is not heard should not
+// look as if it were
+const QColor MutedTint { 200, 40, 40, 45 };
+const QColor MutedHatch { 230, 70, 70, 110 };
+const QColor MutedText { "#ff6b6b" };
+const QColor MutedNoteOutline { 150, 150, 150, 170 };
+constexpr qreal ColumnMuteBarHeight { 3.0 };
+constexpr qreal StripMuteBarHeight { 3.0 };
 
 double distanceToSegment(const QPointF & point, const QPointF & a, const QPointF & b)
 {
@@ -693,9 +701,23 @@ void SongOverviewRenderer::paintLanes(QPainter * painter) const
             const double x = std::round(left) + 0.5;
             painter->drawLine(QPointF { x, top }, QPointF { x, top + laneHeight });
 
+            const bool trackMuted = row.mutedTracks.contains(track.index);
             if (const auto pattern = overview.patterns.find(row.pattern); pattern != overview.patterns.end()) {
                 for (auto && note : pattern->second.notes) {
                     if (note.track != track.index) {
+                        continue;
+                    }
+                    if (row.isSilenced(note.track, note.column)) {
+                        // Left out where this position plays: an outline only
+                        const QRectF bar {
+                            songLineX(rowStart + note.startLine),
+                            scale.top + (scale.highest - note.pitch) * scale.pixelsPerSemitone + (scale.pixelsPerSemitone - barHeight) / 2.0,
+                            std::max(note.lengthLines * m_pixelsPerLine, 1.0),
+                            barHeight
+                        };
+                        painter->setPen(QPen { MutedNoteOutline, 1.0 });
+                        painter->setBrush(Qt::NoBrush);
+                        painter->drawRect(bar.adjusted(0.5, 0.5, -0.5, -0.5));
                         continue;
                     }
                     QColor color = trackColour;
@@ -725,12 +747,48 @@ void SongOverviewRenderer::paintLanes(QPainter * painter) const
                 }
             }
 
+            paintPositionMutes(painter, row, track.index, QRectF { left, top, rowWidth, laneHeight }, trackMuted);
+
             if (row.skipped) {
                 painter->fillRect(QRectF { left, top, rowWidth, laneHeight }, SkippedShade);
             }
         }
     }
     painter->restore();
+}
+
+void SongOverviewRenderer::paintPositionMutes(QPainter * painter, const SongOverview::Row & row, size_t track, const QRectF & block, bool trackMuted) const
+{
+    QStringList columnNumbers;
+    for (auto && [mutedTrack, mutedColumn] : row.mutedColumns) {
+        if (mutedTrack == track) {
+            columnNumbers.append(QString::number(m_controller->columnNumber(mutedTrack, mutedColumn)));
+        }
+    }
+    if (!trackMuted && columnNumbers.isEmpty()) {
+        return;
+    }
+    QString label;
+    if (trackMuted) {
+        painter->fillRect(block, MutedTint);
+        painter->fillRect(block, QBrush { MutedHatch, Qt::BDiagPattern });
+        label = tr("MUTED");
+    } else {
+        // Only some of the lane is left out, so only an edge of it is marked
+        painter->fillRect(QRectF { block.left(), block.top(), block.width(), ColumnMuteBarHeight }, MutedText);
+        label = columnNumbers.size() == 1 ? tr("Column %1 muted").arg(columnNumbers.front()) : tr("Columns %1 muted").arg(columnNumbers.join(", "));
+    }
+    QFont font = painter->font();
+    font.setPixelSize(10);
+    font.setBold(true);
+    const QFontMetricsF metrics { font };
+    const QRectF textRect = block.adjusted(4.0, ColumnMuteBarHeight + 1.0, -4.0, 0.0);
+    if (textRect.width() >= metrics.horizontalAdvance(label.left(1)) + 4.0) {
+        painter->setFont(font);
+        painter->setPen(MutedText);
+        painter->drawText(QRectF { textRect.left(), textRect.top(), textRect.width(), metrics.height() }, Qt::AlignLeft | Qt::AlignTop,
+                          metrics.elidedText(label, Qt::ElideRight, textRect.width()));
+    }
 }
 
 void SongOverviewRenderer::paintCurves(QPainter * painter, const std::vector<SongOverview::Curve> & curves, size_t track, double rowStart, const LaneGeometry & geometry, double firstLine, double lastLine) const
@@ -834,6 +892,16 @@ void SongOverviewRenderer::paintStrip(QPainter * painter) const
                 painter->setPen(SubtleText);
                 painter->drawText(QRectF { nameLeft, bottom.top(), bottom.right() - nameLeft, bottom.height() }, Qt::AlignLeft | Qt::AlignVCenter,
                                   metrics.elidedText(name, Qt::ElideRight, bottom.right() - nameLeft));
+            }
+        }
+        if (row.hasMutes()) {
+            // Something here is muted at this position only: marked on the strip, so it shows
+            // even where the lane that is muted is scrolled out of view or hidden by focus
+            painter->fillRect(QRectF { block.left(), block.bottom() - StripMuteBarHeight, block.width(), StripMuteBarHeight }, MutedText);
+            if (block.width() >= 16.0) {
+                painter->setFont(smallFont);
+                painter->setPen(MutedText);
+                painter->drawText(block.adjusted(0.0, 1.0, -4.0, 0.0), Qt::AlignRight | Qt::AlignTop, tr("M"));
             }
         }
         if (row.skipped) {

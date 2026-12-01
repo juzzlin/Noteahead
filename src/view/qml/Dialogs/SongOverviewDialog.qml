@@ -358,7 +358,7 @@ AnimatedDialog {
                 Layout.fillWidth: true
                 spacing: 12
                 Label {
-                    text: qsTr("The song as it plays: a lane per track, the play order across. Click a note to go to it in the editor, or a lane to go to that line on its track; double-click to also close this. Ctrl+wheel zooms.") + " " + qsTr("The button by a track's name focuses on it.") + " " + qsTr("Drag a note to move it, or its end to change its length.") + " " + qsTr("Right-click a note to delete it.")
+                    text: qsTr("The song as it plays: a lane per track, the play order across. Click a note to go to it in the editor, or a lane to go to that line on its track; double-click to also close this. Ctrl+wheel zooms.") + " " + qsTr("The button by a track's name focuses on it.") + " " + qsTr("Drag a note to move it, or its end to change its length.") + " " + qsTr("Right-click a lane to mute its track or column at that position only, or a note to delete it.")
                     wrapMode: Text.WordWrap
                     color: Theme.textSecondary
                     font.pixelSize: 12
@@ -498,18 +498,55 @@ AnimatedDialog {
                         }
                     }
 
-                    // A right-clicked note's menu, while stopped
+                    // A right-clicked lane's menu, while stopped: the mutes of the position under
+                    // the pointer, and for a note its deletion
                     Menu {
-                        id: noteMenu
+                        id: laneMenu
                         property var target: ({})
+                        readonly property bool isNote: target.isNote === true
+                        readonly property bool hasColumns: (target.columnCount || 1) > 1
                         Universal.theme: Universal.Dark
                         Universal.accent: themeService.accentColor
                         // Not a plain MenuItem: its own click handling can drop clicks while the
                         // audio engine runs, which MenuItemDelegate works around
                         MenuItemDelegate {
-                            text: qsTr("Delete")
+                            text: laneMenu.target.trackMutedAtPosition === true
+                                  ? qsTr("Unmute %1 at position %2").arg(laneMenu.target.trackName || "").arg(laneMenu.target.position)
+                                  : qsTr("Mute %1 at position %2").arg(laneMenu.target.trackName || "").arg(laneMenu.target.position)
                             onTriggered: {
-                                const t = noteMenu.target;
+                                const t = laneMenu.target;
+                                if (!UiService.isPlaying()) {
+                                    editorService.setTrackMutedAtPosition(t.position, t.track, t.trackMutedAtPosition !== true);
+                                }
+                                root.setHover({});
+                            }
+                        }
+                        // Collapsed by hand: a menu's ListView still reserves the height of a merely
+                        // invisible row
+                        MenuItemDelegate {
+                            visible: laneMenu.hasColumns
+                            height: visible ? implicitHeight : 0
+                            text: laneMenu.target.columnMutedAtPosition === true
+                                  ? qsTr("Unmute column %1 at position %2").arg(laneMenu.target.columnNumber).arg(laneMenu.target.position)
+                                  : qsTr("Mute column %1 at position %2").arg(laneMenu.target.columnNumber).arg(laneMenu.target.position)
+                            onTriggered: {
+                                const t = laneMenu.target;
+                                if (!UiService.isPlaying()) {
+                                    editorService.setColumnMutedAtPosition(t.position, t.track, t.column, t.columnMutedAtPosition !== true);
+                                }
+                                root.setHover({});
+                            }
+                        }
+                        MenuSeparator {
+                            visible: laneMenu.isNote
+                            height: visible ? implicitHeight : 0
+                        }
+                        MenuItemDelegate {
+                            visible: laneMenu.isNote
+                            height: visible ? implicitHeight : 0
+                            text: qsTr("Delete note")
+                            onTriggered: {
+                                const t = laneMenu.target;
                                 if (!UiService.isPlaying() && t.isNote === true) {
                                     editorService.requestNoteDelete(t.pattern, t.track, t.column, t.line);
                                 }
@@ -546,10 +583,11 @@ AnimatedDialog {
                                 return;
                             }
                             if (mouse.button === Qt.RightButton) {
-                                const noteTarget = renderer.hitTest(mouse.x, mouse.y, false);
-                                if (noteTarget.isNote === true) {
-                                    noteMenu.target = noteTarget;
-                                    noteMenu.popup();
+                                const laneTarget = renderer.hitTest(mouse.x, mouse.y, false);
+                                // On a lane, not on the strip or a track's name
+                                if (laneTarget.valid === true && laneTarget.isTrack !== true && laneTarget.lane >= 0) {
+                                    laneMenu.target = laneTarget;
+                                    laneMenu.popup();
                                 }
                                 return;
                             }
@@ -617,7 +655,7 @@ AnimatedDialog {
                             root.setHover({});
                         }
                         ToolTip.visible: containsMouse && root.noteDrag === null && root.pan === null && (root.hover.isNote === true || root.hover.isTrack === true || root.hover.isCurve === true)
-                        ToolTip.text: root.hover.isFocusButton === true ? root.focusToolTip(root.hover.track) : root.hover.isTrack === true ? root.trackToolTip(root.hover.track) : root.hover.isCurve === true ? root.hover.trackName + "  " + root.curveName(root.hover) : root.hover.isNote === true ? root.hover.trackName + "  " + root.hover.noteName + "  " + qsTr("Line") + " " + root.hover.line : ""
+                        ToolTip.text: root.hover.isFocusButton === true ? root.focusToolTip(root.hover.track) : root.hover.isTrack === true ? root.trackToolTip(root.hover.track) : root.hover.isCurve === true ? root.hover.trackName + "  " + root.curveName(root.hover) : root.hover.isNote === true ? root.hover.trackName + "  " + root.hover.noteName + "  " + qsTr("Line") + " " + root.hover.line + ((root.hover.trackMutedAtPosition === true || root.hover.columnMutedAtPosition === true) ? "  " + qsTr("(muted at position %1)").arg(root.hover.position) : "") : ""
                         ToolTip.delay: Constants.toolTipDelay
                         ToolTip.timeout: Constants.toolTipTimeout
                     }

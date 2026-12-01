@@ -76,6 +76,8 @@ public:
 
     //! Whether the mixer lets the column be heard, so that what is muted can be drawn dimmed.
     bool isColumnAudible(size_t track, size_t column) const;
+    //! The column as the editor numbers it: from 1, in the order shown.
+    int columnNumber(size_t track, size_t column) const;
 
     //! Where each position that plays @p pattern starts on the song's timeline, in lines: where an
     //! edit of the pattern shows.
@@ -86,7 +88,8 @@ public:
     //! strip) keeps the cursor's track. Keys: valid, position, pattern, track, column, line, isNote,
     //! and for a note trackName, noteName, pitch,
     //! noteStartLine, noteLengthLines and
-    //! noteLimitLine.
+    //! noteLimitLine. On a lane also trackMutedAtPosition and columnMutedAtPosition, what the
+    //! position mutes of its own, and columnNumber and columnCount, the column as the editor shows it.
     Q_INVOKABLE QVariantMap targetAt(int row, int lane, double line, double pitch, double pitchTolerance) const;
 
     //! The audible notes of @p row that start in [@p fromLine, @p toLine), as maps of lane, pitch,
@@ -113,6 +116,7 @@ private:
     void updatePlayheadFromEditor();
     void updatePlayheadFromTick(quint64 tick);
     void setPlayhead(int row, double line);
+    void addPositionMutes(QVariantMap & target, const SongOverview::Row & row, size_t track, size_t column) const;
 
     EditorServiceS m_editorService;
     PlayerServiceS m_playerService;

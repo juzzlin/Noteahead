@@ -200,6 +200,9 @@ private:
     void paintTrackColumn(QPainter * painter) const;
     void paintFocusButton(QPainter * painter, const QRectF & rect, bool marked) const;
     void paintLanes(QPainter * painter) const;
+    //! What @p row mutes of @p track's lane, over its @p block: a muted track hatched and labelled,
+    //! a muted column marked along the top with its number.
+    void paintPositionMutes(QPainter * painter, const SongOverview::Row & row, size_t track, const QRectF & block, bool trackMuted) const;
     //! The curves of @p track in the row starting at @p rowStart, over the lane at @p top.
     void paintCurves(QPainter * painter, const std::vector<SongOverview::Curve> & curves, size_t track, double rowStart, const LaneGeometry & geometry, double firstLine, double lastLine) const;
     //! The curve of the lane at @p lane in @p row nearest content point @p point, within reach.
