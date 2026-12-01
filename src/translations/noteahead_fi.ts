@@ -1387,6 +1387,144 @@
     </message>
 </context>
 <context>
+    <name>BassSynthTdDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Distortion</name>
+    <message>
+        <source>Distortion</source>
+        <translation>Särö</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Sävy</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Taso</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>Suodin</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF cutoff</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonanssi</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF cutoff</translation>
+    </message>
+    <message>
+        <source>Env Mod</source>
+        <translation>Verhokäyrämodulaatio</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Yleiset</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>Aksentti</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Slide</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>Pitch bend -alue</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Oscillator</name>
+    <message>
+        <source>Oscillator</source>
+        <translation>Oskillaattori</translation>
+    </message>
+    <message>
+        <source>VCO Waveform</source>
+        <translation>VCO-aaltomuoto</translation>
+    </message>
+    <message>
+        <source>Tuning</source>
+        <translation>Viritys</translation>
+    </message>
+    <message>
+        <source>Sub Octave</source>
+        <translation>Sub-oktaavi</translation>
+    </message>
+    <message>
+        <source>Sub Level</source>
+        <translation>Sub-taso</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Esiasetus:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Poista valittu oma esiasetus</translation>
+    </message>
+    <message>
+        <source>A TB-303 / TD-3-MO inspired acid bass synthesizer</source>
+        <translation>TB-303:n ja TD-3-MO:n innoittama acid-bassosyntetisaattori</translation>
+    </message>
+</context>
+<context>
     <name>BitCrusherDialog</name>
     <message>
         <source>Bit Crusher (Slot %1)</source>
@@ -4894,7 +5032,7 @@
     </message>
     <message>
         <source>FM</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">FM</translation>
     </message>
     <message>
         <source>How much the noise modulates the target operator&apos;s phase.</source>
@@ -7830,6 +7968,14 @@
         <translation>Asetukset...</translation>
     </message>
     <message>
+        <source>Unmute at position %1</source>
+        <translation>Poista vaimennus sijainnissa %1</translation>
+    </message>
+    <message>
+        <source>Mute at position %1</source>
+        <translation>Vaimenna sijainnissa %1</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Leikkaa</translation>
     </message>
@@ -8223,6 +8369,14 @@
     <message>
         <source>Settings...</source>
         <translation>Asetukset...</translation>
+    </message>
+    <message>
+        <source>Unmute at position %1</source>
+        <translation>Poista vaimennus sijainnissa %1</translation>
+    </message>
+    <message>
+        <source>Mute at position %1</source>
+        <translation>Vaimenna sijainnissa %1</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -9717,6 +9871,13 @@
     <message>
         <source>Ring Mod</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NoteColumn</name>
+    <message>
+        <source>Muted at position %1</source>
+        <translation>Vaimennettu sijainnissa %1</translation>
     </message>
 </context>
 <context>
@@ -11405,11 +11566,11 @@
     </message>
     <message>
         <source>Probability</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Todennäköisyys</translation>
     </message>
     <message>
         <source>Ratchet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ratchet</translation>
     </message>
 </context>
 <context>
@@ -14506,12 +14667,20 @@ Audio files will appear next to the current project file.</source>
         <translation>Kappale soittojärjestyksessä: kaista kullekin raidalle, soittojärjestys vasemmalta oikealle. Napsauta nuottia siirtyäksesi siihen editorissa tai kaistaa siirtyäksesi sen raidan riville; kaksoisnapsautus myös sulkee tämän. Ctrl+rulla zoomaa.</translation>
     </message>
     <message>
+        <source>Right-click a lane to mute its track or column at that position only, or a note to delete it.</source>
+        <translation>Vaimenna kaistan raita tai sarake vain siinä sijainnissa napsauttamalla kaistaa hiiren oikealla, tai poista nuotti napsauttamalla sitä.</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>Pysäytä</translation>
     </message>
     <message>
         <source>Play</source>
         <translation>Toista</translation>
+    </message>
+    <message>
+        <source>(muted at position %1)</source>
+        <translation>(vaimennettu sijainnissa %1)</translation>
     </message>
     <message>
         <source>Pitch Bend</source>
@@ -14534,20 +14703,32 @@ Audio files will appear next to the current project file.</source>
         <translation>Kohdista tähän raitaan: vain kohdistetut raidat näytetään, täydellä korkeudella. Ctrl+napsautus valitsee useita.</translation>
     </message>
     <message>
-        <source>Right-click a note to delete it.</source>
-        <translation>Poista nuotti napsauttamalla sitä hiiren oikealla.</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Poista</translation>
-    </message>
-    <message>
         <source>Automations</source>
         <translation>Automaatiot</translation>
     </message>
     <message>
         <source>Draw the automations over the notes of their tracks, as the editor&apos;s curves</source>
         <translation>Piirrä automaatiot raitojensa nuottien päälle, kuten editorin käyrät</translation>
+    </message>
+    <message>
+        <source>Unmute %1 at position %2</source>
+        <translation>Poista vaimennus: %1 sijainnissa %2</translation>
+    </message>
+    <message>
+        <source>Mute %1 at position %2</source>
+        <translation>Vaimenna %1 sijainnissa %2</translation>
+    </message>
+    <message>
+        <source>Unmute column %1 at position %2</source>
+        <translation>Poista sarakkeen %1 vaimennus sijainnissa %2</translation>
+    </message>
+    <message>
+        <source>Mute column %1 at position %2</source>
+        <translation>Vaimenna sarake %1 sijainnissa %2</translation>
+    </message>
+    <message>
+        <source>Delete note</source>
+        <translation>Poista nuotti</translation>
     </message>
     <message>
         <source>Line</source>
@@ -15900,8 +16081,8 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>Tick: napsahduksesta soivaan.</translation>
     </message>
     <message>
-        <source>Shaker: smooth noise to discrete beads.</source>
-        <translation>Shaker: tasaisesta kohinasta yksittäisiin helmiin.</translation>
+        <source>Shaker: silky fine sand to textured maraca beads.</source>
+        <translation>Shaker: silkkisestä hienosta hiekasta rouheisiin marakassihelmiin.</translation>
     </message>
     <message>
         <source>Wood: claves to hollow wood block.</source>
@@ -16120,8 +16301,20 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>Tila:</translation>
     </message>
     <message>
-        <source>Manual: every note is one hit. Pattern: a note plays the pattern for as long as it is held.</source>
-        <translation>Käsin: jokainen nuotti on yksi isku. Kuvio: nuotti soittaa kuviota niin kauan kuin sitä pidetään pohjassa.</translation>
+        <source>Manual: every note is one hit. Euclidean: a note plays an evenly spread pattern while held. Manual Pattern: click or drag steps to edit the pattern.</source>
+        <translation>Käsin: jokainen nuotti on yksi isku. Euklidinen: pidetty nuotti soittaa tasaisesti jaettua kuviota. Oma kuvio: muokkaa kuviota napsauttamalla tai vetämällä askeleita.</translation>
+    </message>
+    <message>
+        <source>Click or drag steps to toggle hits. Editing in Euclidean mode switches to Manual Pattern.</source>
+        <translation>Napsauta tai vedä askeleita lisätäksesi tai poistaaksesi iskuja. Muokkaus Euklidisessa tilassa vaihtaa Omaan kuvioon.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Tyhjennä</translation>
+    </message>
+    <message>
+        <source>Clear all steps in the manual pattern.</source>
+        <translation>Tyhjennä oman kuvion kaikki askeleet.</translation>
     </message>
 </context>
 <context>
@@ -20182,6 +20375,25 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>noteahead::SongOverviewRenderer</name>
+    <message>
+        <source>MUTED</source>
+        <translation>VAIMENNETTU</translation>
+    </message>
+    <message>
+        <source>Column %1 muted</source>
+        <translation>Sarake %1 vaimennettu</translation>
+    </message>
+    <message>
+        <source>Columns %1 muted</source>
+        <translation>Sarakkeet %1 vaimennettu</translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation>M</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::StereoFieldRenderer</name>
     <message>
         <source>MONO</source>
@@ -20303,8 +20515,12 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>Käsin</translation>
     </message>
     <message>
-        <source>Pattern</source>
-        <translation>Kuvio</translation>
+        <source>Euclidean</source>
+        <translation>Euklidinen</translation>
+    </message>
+    <message>
+        <source>Manual Pattern</source>
+        <translation>Oma kuvio</translation>
     </message>
 </context>
 <context>

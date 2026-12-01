@@ -1387,6 +1387,144 @@
     </message>
 </context>
 <context>
+    <name>BassSynthTdDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Distortion</name>
+    <message>
+        <source>Distortion</source>
+        <translation>失真</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>驱动</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>音色</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>滤波器</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>低通截止频率</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>共振</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>高通截止频率</translation>
+    </message>
+    <message>
+        <source>Env Mod</source>
+        <translation>包络调制</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>全局</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>重音</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>滑音</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>弯音范围</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Oscillator</name>
+    <message>
+        <source>Oscillator</source>
+        <translation>振荡器</translation>
+    </message>
+    <message>
+        <source>VCO Waveform</source>
+        <translation>VCO 波形</translation>
+    </message>
+    <message>
+        <source>Tuning</source>
+        <translation>调音</translation>
+    </message>
+    <message>
+        <source>Sub Octave</source>
+        <translation>低八度</translation>
+    </message>
+    <message>
+        <source>Sub Level</source>
+        <translation>超低频电平</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>预设：</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>将当前设置保存为自定义预设</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>删除所选的自定义预设</translation>
+    </message>
+    <message>
+        <source>A TB-303 / TD-3-MO inspired acid bass synthesizer</source>
+        <translation>受 TB-303 / TD-3-MO 启发的 Acid 贝斯合成器</translation>
+    </message>
+</context>
+<context>
     <name>BitCrusherDialog</name>
     <message>
         <source>Bit Crusher (Slot %1)</source>
@@ -4893,7 +5031,7 @@
     </message>
     <message>
         <source>FM</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">FM</translation>
     </message>
     <message>
         <source>How much the noise modulates the target operator&apos;s phase.</source>
@@ -7829,6 +7967,14 @@
         <translation>设置...</translation>
     </message>
     <message>
+        <source>Unmute at position %1</source>
+        <translation>在位置 %1 取消静音</translation>
+    </message>
+    <message>
+        <source>Mute at position %1</source>
+        <translation>在位置 %1 静音</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>剪切</translation>
     </message>
@@ -8222,6 +8368,14 @@
     <message>
         <source>Settings...</source>
         <translation>设置...</translation>
+    </message>
+    <message>
+        <source>Unmute at position %1</source>
+        <translation>在位置 %1 取消静音</translation>
+    </message>
+    <message>
+        <source>Mute at position %1</source>
+        <translation>在位置 %1 静音</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -9716,6 +9870,13 @@
     <message>
         <source>Ring Mod</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NoteColumn</name>
+    <message>
+        <source>Muted at position %1</source>
+        <translation>在位置 %1 静音</translation>
     </message>
 </context>
 <context>
@@ -11404,11 +11565,11 @@
     </message>
     <message>
         <source>Probability</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">概率</translation>
     </message>
     <message>
         <source>Ratchet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ratchet</translation>
     </message>
 </context>
 <context>
@@ -14504,12 +14665,20 @@ Audio files will appear next to the current project file.</source>
         <translation>按播放顺序显示乐曲：每个音轨一条通道，播放顺序从左到右。单击音符可在编辑器中跳转到该音符，单击通道可跳转到该音轨的那一行；双击还会关闭此窗口。Ctrl+滚轮缩放。</translation>
     </message>
     <message>
+        <source>Right-click a lane to mute its track or column at that position only, or a note to delete it.</source>
+        <translation>右键单击某条通道，可仅在该位置静音其音轨或列；右键单击音符可将其删除。</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
         <source>Play</source>
         <translation>播放</translation>
+    </message>
+    <message>
+        <source>(muted at position %1)</source>
+        <translation>（在位置 %1 静音）</translation>
     </message>
     <message>
         <source>Pitch Bend</source>
@@ -14532,20 +14701,32 @@ Audio files will appear next to the current project file.</source>
         <translation>聚焦此轨道：只显示已聚焦的轨道，并占满高度。Ctrl+单击可选择多个。</translation>
     </message>
     <message>
-        <source>Right-click a note to delete it.</source>
-        <translation>右键单击音符可将其删除。</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>删除</translation>
-    </message>
-    <message>
         <source>Automations</source>
         <translation>自动化</translation>
     </message>
     <message>
         <source>Draw the automations over the notes of their tracks, as the editor&apos;s curves</source>
         <translation>将自动化绘制在其音轨的音符之上，如同编辑器中的曲线</translation>
+    </message>
+    <message>
+        <source>Unmute %1 at position %2</source>
+        <translation>在位置 %2 取消静音 %1</translation>
+    </message>
+    <message>
+        <source>Mute %1 at position %2</source>
+        <translation>在位置 %2 静音 %1</translation>
+    </message>
+    <message>
+        <source>Unmute column %1 at position %2</source>
+        <translation>在位置 %2 取消静音第 %1 列</translation>
+    </message>
+    <message>
+        <source>Mute column %1 at position %2</source>
+        <translation>在位置 %2 静音第 %1 列</translation>
+    </message>
+    <message>
+        <source>Delete note</source>
+        <translation>删除音符</translation>
     </message>
     <message>
         <source>Line</source>
@@ -15898,8 +16079,8 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>Tick：从咔嗒到鸣响。</translation>
     </message>
     <message>
-        <source>Shaker: smooth noise to discrete beads.</source>
-        <translation>Shaker：从平滑噪声到离散颗粒。</translation>
+        <source>Shaker: silky fine sand to textured maraca beads.</source>
+        <translation>Shaker：从丝滑细沙到有质感的沙锤颗粒。</translation>
     </message>
     <message>
         <source>Wood: claves to hollow wood block.</source>
@@ -16118,8 +16299,20 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>模式：</translation>
     </message>
     <message>
-        <source>Manual: every note is one hit. Pattern: a note plays the pattern for as long as it is held.</source>
-        <translation>手动：每个音符是一次击打。图案：按住音符时持续演奏图案。</translation>
+        <source>Manual: every note is one hit. Euclidean: a note plays an evenly spread pattern while held. Manual Pattern: click or drag steps to edit the pattern.</source>
+        <translation>手动：每个音符是一次击打。欧几里得：按住的音符演奏均匀分布的图案。自定义图案：单击或拖动步来编辑图案。</translation>
+    </message>
+    <message>
+        <source>Click or drag steps to toggle hits. Editing in Euclidean mode switches to Manual Pattern.</source>
+        <translation>单击或拖动步来开关击打。在欧几里得模式下编辑会切换到自定义图案。</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>清除</translation>
+    </message>
+    <message>
+        <source>Clear all steps in the manual pattern.</source>
+        <translation>清除自定义图案中的所有步。</translation>
     </message>
 </context>
 <context>
@@ -20180,6 +20373,25 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
 </context>
 <context>
+    <name>noteahead::SongOverviewRenderer</name>
+    <message>
+        <source>MUTED</source>
+        <translation>已静音</translation>
+    </message>
+    <message>
+        <source>Column %1 muted</source>
+        <translation>第 %1 列已静音</translation>
+    </message>
+    <message>
+        <source>Columns %1 muted</source>
+        <translation>第 %1 列已静音</translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation>M</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::StereoFieldRenderer</name>
     <message>
         <source>MONO</source>
@@ -20301,8 +20513,12 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>手动</translation>
     </message>
     <message>
-        <source>Pattern</source>
-        <translation>图案</translation>
+        <source>Euclidean</source>
+        <translation>欧几里得</translation>
+    </message>
+    <message>
+        <source>Manual Pattern</source>
+        <translation>自定义图案</translation>
     </message>
 </context>
 <context>

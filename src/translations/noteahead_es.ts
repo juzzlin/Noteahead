@@ -1387,6 +1387,144 @@
     </message>
 </context>
 <context>
+    <name>BassSynthTdDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Distortion</name>
+    <message>
+        <source>Distortion</source>
+        <translation>Distorsión</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Nivel</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>Filtro</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>Corte del LPF</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonancia</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>Corte del HPF</translation>
+    </message>
+    <message>
+        <source>Env Mod</source>
+        <translation>Mod. de envolvente</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Caída</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Global</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Ganancia</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Paneo</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>Acento</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Deslizamiento</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>Rango de pitch bend</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Oscillator</name>
+    <message>
+        <source>Oscillator</source>
+        <translation>Oscilador</translation>
+    </message>
+    <message>
+        <source>VCO Waveform</source>
+        <translation>Forma de onda del VCO</translation>
+    </message>
+    <message>
+        <source>Tuning</source>
+        <translation>Afinación</translation>
+    </message>
+    <message>
+        <source>Sub Octave</source>
+        <translation>Suboctava</translation>
+    </message>
+    <message>
+        <source>Sub Level</source>
+        <translation>Nivel del sub</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Preajuste:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Guardar los ajustes actuales como preajuste propio</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Eliminar el preajuste propio seleccionado</translation>
+    </message>
+    <message>
+        <source>A TB-303 / TD-3-MO inspired acid bass synthesizer</source>
+        <translation>Un sintetizador de bajo acid inspirado en el TB-303 y el TD-3-MO</translation>
+    </message>
+</context>
+<context>
     <name>BitCrusherDialog</name>
     <message>
         <source>Bit Crusher (Slot %1)</source>
@@ -4894,7 +5032,7 @@
     </message>
     <message>
         <source>FM</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">FM</translation>
     </message>
     <message>
         <source>How much the noise modulates the target operator&apos;s phase.</source>
@@ -7830,6 +7968,14 @@
         <translation>Ajustes...</translation>
     </message>
     <message>
+        <source>Unmute at position %1</source>
+        <translation>Quitar el silencio en la posición %1</translation>
+    </message>
+    <message>
+        <source>Mute at position %1</source>
+        <translation>Silenciar en la posición %1</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Cortar</translation>
     </message>
@@ -8223,6 +8369,14 @@
     <message>
         <source>Settings...</source>
         <translation>Ajustes...</translation>
+    </message>
+    <message>
+        <source>Unmute at position %1</source>
+        <translation>Quitar el silencio en la posición %1</translation>
+    </message>
+    <message>
+        <source>Mute at position %1</source>
+        <translation>Silenciar en la posición %1</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -9717,6 +9871,13 @@
     <message>
         <source>Ring Mod</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NoteColumn</name>
+    <message>
+        <source>Muted at position %1</source>
+        <translation>Silenciado en la posición %1</translation>
     </message>
 </context>
 <context>
@@ -11405,11 +11566,11 @@
     </message>
     <message>
         <source>Probability</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Probabilidad</translation>
     </message>
     <message>
         <source>Ratchet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ratchet</translation>
     </message>
 </context>
 <context>
@@ -14506,12 +14667,20 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
         <translation>La canción tal como suena: un carril por pista, el orden de reproducción de izquierda a derecha. Haz clic en una nota para ir a ella en el editor, o en un carril para ir a esa línea de su pista; con doble clic, además se cierra esto. Ctrl+rueda hace zoom.</translation>
     </message>
     <message>
+        <source>Right-click a lane to mute its track or column at that position only, or a note to delete it.</source>
+        <translation>Haz clic derecho en un carril para silenciar su pista o columna solo en esa posición, o en una nota para borrarla.</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
     <message>
         <source>Play</source>
         <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>(muted at position %1)</source>
+        <translation>(silenciado en la posición %1)</translation>
     </message>
     <message>
         <source>Pitch Bend</source>
@@ -14534,20 +14703,32 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
         <translation>Enfocar esta pista: solo se muestran las pistas enfocadas, a toda altura. Ctrl+clic para elegir varias.</translation>
     </message>
     <message>
-        <source>Right-click a note to delete it.</source>
-        <translation>Haz clic derecho en una nota para borrarla.</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Eliminar</translation>
-    </message>
-    <message>
         <source>Automations</source>
         <translation>Automatizaciones</translation>
     </message>
     <message>
         <source>Draw the automations over the notes of their tracks, as the editor&apos;s curves</source>
         <translation>Dibujar las automatizaciones sobre las notas de sus pistas, como las curvas del editor</translation>
+    </message>
+    <message>
+        <source>Unmute %1 at position %2</source>
+        <translation>Quitar el silencio de %1 en la posición %2</translation>
+    </message>
+    <message>
+        <source>Mute %1 at position %2</source>
+        <translation>Silenciar %1 en la posición %2</translation>
+    </message>
+    <message>
+        <source>Unmute column %1 at position %2</source>
+        <translation>Quitar el silencio de la columna %1 en la posición %2</translation>
+    </message>
+    <message>
+        <source>Mute column %1 at position %2</source>
+        <translation>Silenciar la columna %1 en la posición %2</translation>
+    </message>
+    <message>
+        <source>Delete note</source>
+        <translation>Eliminar nota</translation>
     </message>
     <message>
         <source>Line</source>
@@ -15900,8 +16081,8 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
         <translation>Tick: de clic a resonancia.</translation>
     </message>
     <message>
-        <source>Shaker: smooth noise to discrete beads.</source>
-        <translation>Shaker: de ruido suave a cuentas sueltas.</translation>
+        <source>Shaker: silky fine sand to textured maraca beads.</source>
+        <translation>Shaker: de arena fina y sedosa a cuentas de maraca con textura.</translation>
     </message>
     <message>
         <source>Wood: claves to hollow wood block.</source>
@@ -16120,8 +16301,20 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
         <translation>Modo:</translation>
     </message>
     <message>
-        <source>Manual: every note is one hit. Pattern: a note plays the pattern for as long as it is held.</source>
-        <translation>Manual: cada nota es un golpe. Patrón: una nota toca el patrón mientras se mantiene.</translation>
+        <source>Manual: every note is one hit. Euclidean: a note plays an evenly spread pattern while held. Manual Pattern: click or drag steps to edit the pattern.</source>
+        <translation>Manual: cada nota es un golpe. Euclidiano: una nota mantenida toca un patrón repartido de forma uniforme. Patrón propio: haz clic o arrastra sobre los pasos para editar el patrón.</translation>
+    </message>
+    <message>
+        <source>Click or drag steps to toggle hits. Editing in Euclidean mode switches to Manual Pattern.</source>
+        <translation>Haz clic o arrastra sobre los pasos para activar o quitar golpes. Editar en modo euclidiano cambia a Patrón propio.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Vaciar</translation>
+    </message>
+    <message>
+        <source>Clear all steps in the manual pattern.</source>
+        <translation>Vacía todos los pasos del patrón propio.</translation>
     </message>
 </context>
 <context>
@@ -20182,6 +20375,25 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>noteahead::SongOverviewRenderer</name>
+    <message>
+        <source>MUTED</source>
+        <translation>SILENCIADO</translation>
+    </message>
+    <message>
+        <source>Column %1 muted</source>
+        <translation>Columna %1 silenciada</translation>
+    </message>
+    <message>
+        <source>Columns %1 muted</source>
+        <translation>Columnas %1 silenciadas</translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation>M</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::StereoFieldRenderer</name>
     <message>
         <source>MONO</source>
@@ -20303,8 +20515,12 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
         <translation>Manual</translation>
     </message>
     <message>
-        <source>Pattern</source>
-        <translation>Patrón</translation>
+        <source>Euclidean</source>
+        <translation>Euclidiano</translation>
+    </message>
+    <message>
+        <source>Manual Pattern</source>
+        <translation>Patrón propio</translation>
     </message>
 </context>
 <context>
