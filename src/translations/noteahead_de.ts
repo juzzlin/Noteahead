@@ -15980,8 +15980,8 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
         <translation>LPF</translation>
     </message>
     <message>
-        <source>Velocity</source>
-        <translation>Velocity</translation>
+        <source>Velocity Sensitivity</source>
+        <translation>Velocity-Empfindlichkeit</translation>
     </message>
 </context>
 <context>

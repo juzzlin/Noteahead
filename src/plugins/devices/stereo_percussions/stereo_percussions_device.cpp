@@ -136,7 +136,7 @@ const std::vector<StereoPercussionsDevice::KnobParameter> & StereoPercussionsDev
         { Xml::xmlKeyHpfCutoff(), Section::Output, { .mapping = Display::Mapping::LogFrequencyHighPass, .unit = "Hz", .min = 20.0, .max = 20000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "HPF Cutoff") }, 150.0, QT_TRANSLATE_NOOP("StereoPercussions", "HPF") },
         { Xml::xmlKeyLpfCutoff(), Section::Output, { .mapping = Display::Mapping::LogFrequency, .unit = "Hz", .min = 20.0, .max = 20000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "LPF Cutoff") }, 20000.0, QT_TRANSLATE_NOOP("StereoPercussions", "LPF") },
         { Xml::xmlKeyLevel(), Section::Output, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Level")), 100.0, QT_TRANSLATE_NOOP("StereoPercussions", "Level") },
-        { Xml::xmlKeyVelocitySensitivity(), Section::Output, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity Sensitivity")), 70.0, QT_TRANSLATE_NOOP("StereoPercussions", "Velocity") },
+        { Xml::xmlKeyVelocitySensitivity(), Section::Output, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity Sensitivity")), 70.0, QT_TRANSLATE_NOOP("StereoPercussions", "Velocity Sensitivity") },
     };
     return parameters;
 }

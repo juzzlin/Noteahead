@@ -15980,8 +15980,8 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <translation>LPF</translation>
     </message>
     <message>
-        <source>Velocity</source>
-        <translation>Velocity</translation>
+        <source>Velocity Sensitivity</source>
+        <translation>Velocity-gevoeligheid</translation>
     </message>
 </context>
 <context>

@@ -15980,8 +15980,8 @@ Um apóstrofo marca a sílaba tônica: A&apos;merica</translation>
         <translation>LPF</translation>
     </message>
     <message>
-        <source>Velocity</source>
-        <translation>Velocidade</translation>
+        <source>Velocity Sensitivity</source>
+        <translation>Sensibilidade à velocidade</translation>
     </message>
 </context>
 <context>

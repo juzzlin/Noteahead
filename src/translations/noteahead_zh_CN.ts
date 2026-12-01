@@ -15978,8 +15978,8 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>LPF</translation>
     </message>
     <message>
-        <source>Velocity</source>
-        <translation>力度</translation>
+        <source>Velocity Sensitivity</source>
+        <translation>力度灵敏度</translation>
     </message>
 </context>
 <context>

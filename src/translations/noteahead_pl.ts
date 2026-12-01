@@ -15982,8 +15982,8 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
         <translation>LPF</translation>
     </message>
     <message>
-        <source>Velocity</source>
-        <translation>Velocity</translation>
+        <source>Velocity Sensitivity</source>
+        <translation>Czułość velocity</translation>
     </message>
 </context>
 <context>

@@ -15980,8 +15980,8 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>LPF</translation>
     </message>
     <message>
-        <source>Velocity</source>
-        <translation>Voimakkuus</translation>
+        <source>Velocity Sensitivity</source>
+        <translation>Voimakkuusherkkyys</translation>
     </message>
 </context>
 <context>

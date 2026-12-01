@@ -15980,8 +15980,8 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
         <translation>LPF</translation>
     </message>
     <message>
-        <source>Velocity</source>
-        <translation>Velocity</translation>
+        <source>Velocity Sensitivity</source>
+        <translation>Sensibilità alla velocity</translation>
     </message>
 </context>
 <context>

@@ -15980,8 +15980,8 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
         <translation>LPF</translation>
     </message>
     <message>
-        <source>Velocity</source>
-        <translation>Vélocité</translation>
+        <source>Velocity Sensitivity</source>
+        <translation>Sensibilité à la vélocité</translation>
     </message>
 </context>
 <context>
