@@ -54,4 +54,7 @@ ColumnLayout {
         onMoved: v => stereoPercussionsController.pan = v
         Layout.fillWidth: true
     }
+    OctaveKnob {
+        controller: stereoPercussionsController
+    }
 }

@@ -15892,8 +15892,56 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>Väri</translation>
     </message>
     <message>
-        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
-        <translation>Tick: napsahduksesta soivaan. Shaker: tasaisesta helmiin. Wood: klaveista puupalikkaan. Metal: harmonisesta kelloon. Blip: kuinka paljon sävelkorkeus laskee. Foley: tasaisesta rätinään.</translation>
+        <source>Shapes the active engine&apos;s character.</source>
+        <translation>Muovaa aktiivisen moottorin luonnetta.</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring.</source>
+        <translation>Tick: napsahduksesta soivaan.</translation>
+    </message>
+    <message>
+        <source>Shaker: smooth noise to discrete beads.</source>
+        <translation>Shaker: tasaisesta kohinasta yksittäisiin helmiin.</translation>
+    </message>
+    <message>
+        <source>Wood: claves to hollow wood block.</source>
+        <translation>Wood: klaveista onttoon puupalikkaan.</translation>
+    </message>
+    <message>
+        <source>Metal: harmonic ring to inharmonic bell.</source>
+        <translation>Metal: harmonisesta soinnista epäharmoniseen kelloon.</translation>
+    </message>
+    <message>
+        <source>Blip: how far the pitch falls at onset.</source>
+        <translation>Blip: kuinka paljon sävelkorkeus laskee alussa.</translation>
+    </message>
+    <message>
+        <source>Foley: smooth rustle to sparse crackle.</source>
+        <translation>Foley: pehmeästä kahinasta harvaan rätinään.</translation>
+    </message>
+    <message>
+        <source>Rim: dry wooden sidestick to snappy rim crack.</source>
+        <translation>Rim: kuivasta puukapulasta napakkaan reunaiskuun.</translation>
+    </message>
+    <message>
+        <source>Clap: crisp finger snap to loose multi-tap micro-clap.</source>
+        <translation>Clap: terävästä sormennapsautuksesta leveään mikro-taputukseen.</translation>
+    </message>
+    <message>
+        <source>Tambourine: dry cabasa tap to shimmering metallic jingles.</source>
+        <translation>Tambourine: kuivasta cabasa-iskusta kimalteleviin metallikulkusiin.</translation>
+    </message>
+    <message>
+        <source>Membrane: warm open hand tone to tight pitched slap.</source>
+        <translation>Membrane: lämpimästä avoimesta kalvoäänestä tiukkaan läimäykseen.</translation>
+    </message>
+    <message>
+        <source>FM: rubbery woody knock to glassy inharmonic clang.</source>
+        <translation>FM: kumimaisesta koputuksesta lasimaiseen FM-helähdykseen.</translation>
+    </message>
+    <message>
+        <source>Scrape: slow coarse guiro ribs to fast fine brush scrape.</source>
+        <translation>Scrape: hitaista karkeista guiro-harjanteista nopeaan harjaraapaisuun.</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20225,6 +20273,30 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Foley</source>
         <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Rim</source>
+        <translation>Rim</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>Tamburiini</translation>
+    </message>
+    <message>
+        <source>Membrane</source>
+        <translation>Kalvo</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>Scrape</source>
+        <translation>Raapaisu</translation>
     </message>
     <message>
         <source>Manual</source>

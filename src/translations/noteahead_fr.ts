@@ -15892,8 +15892,56 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
         <translation>Couleur</translation>
     </message>
     <message>
-        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
-        <translation>Tick : du clic à la résonance. Shaker : du doux aux billes. Wood : des claves au wood-block. Metal : de l&apos;harmonique à la cloche. Blip : de combien la hauteur chute. Foley : du doux au crépitement.</translation>
+        <source>Shapes the active engine&apos;s character.</source>
+        <translation>Façonne le caractère du moteur actif.</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring.</source>
+        <translation>Tick : du clic à la résonance.</translation>
+    </message>
+    <message>
+        <source>Shaker: smooth noise to discrete beads.</source>
+        <translation>Shaker : du souffle lisse aux billes distinctes.</translation>
+    </message>
+    <message>
+        <source>Wood: claves to hollow wood block.</source>
+        <translation>Wood : des claves au wood-block creux.</translation>
+    </message>
+    <message>
+        <source>Metal: harmonic ring to inharmonic bell.</source>
+        <translation>Metal : de la résonance harmonique à la cloche inharmonique.</translation>
+    </message>
+    <message>
+        <source>Blip: how far the pitch falls at onset.</source>
+        <translation>Blip : ampleur de la chute de hauteur à l&apos;attaque.</translation>
+    </message>
+    <message>
+        <source>Foley: smooth rustle to sparse crackle.</source>
+        <translation>Foley : du bruissement doux au crépitement épars.</translation>
+    </message>
+    <message>
+        <source>Rim: dry wooden sidestick to snappy rim crack.</source>
+        <translation>Rim : du sidestick sec au claquement de cercle incisif.</translation>
+    </message>
+    <message>
+        <source>Clap: crisp finger snap to loose multi-tap micro-clap.</source>
+        <translation>Clap : du claquement de doigts sec au micro-clap multiple.</translation>
+    </message>
+    <message>
+        <source>Tambourine: dry cabasa tap to shimmering metallic jingles.</source>
+        <translation>Tambourine : du toucher sec de cabasa aux cymbalettes scintillantes.</translation>
+    </message>
+    <message>
+        <source>Membrane: warm open hand tone to tight pitched slap.</source>
+        <translation>Membrane : d&apos;un son ouvert chaleureux à une claque tendue.</translation>
+    </message>
+    <message>
+        <source>FM: rubbery woody knock to glassy inharmonic clang.</source>
+        <translation>FM : d&apos;un coup boisé souple à un timbre FM cristallin.</translation>
+    </message>
+    <message>
+        <source>Scrape: slow coarse guiro ribs to fast fine brush scrape.</source>
+        <translation>Scrape : de crans de guiro lents au frottement fin et rapide.</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20225,6 +20273,30 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>Foley</source>
         <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Rim</source>
+        <translation>Rim</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>Tambourin</translation>
+    </message>
+    <message>
+        <source>Membrane</source>
+        <translation>Membrane</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>Scrape</source>
+        <translation>Grattement</translation>
     </message>
     <message>
         <source>Manual</source>

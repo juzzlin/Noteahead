@@ -16,6 +16,7 @@
 #include "stereo_percussions_dialog_model.hpp"
 
 #include "../../../common/constants.hpp"
+#include "stereo_percussion_hit.hpp"
 #include "stereo_percussions_device.hpp"
 #include "stereo_percussions_presets.hpp"
 
@@ -120,7 +121,17 @@ QVariantList StereoPercussionsDialogModel::knobColumns() const
 QStringList StereoPercussionsDialogModel::engineNames() const
 {
     // In Engine's order, which is what is saved
-    return { tr("Tick"), tr("Shaker"), tr("Wood"), tr("Metal"), tr("Blip"), tr("Foley") };
+    QStringList names;
+    for (auto && spec : StereoPercussionHit::engineSpecs()) {
+        names.append(QCoreApplication::translate("noteahead::StereoPercussionsDialogModel", spec.name));
+    }
+    return names;
+}
+
+QString StereoPercussionsDialogModel::colorToolTip() const
+{
+    const auto activeEngine { static_cast<StereoPercussionHit::Engine>(engine()) };
+    return QCoreApplication::translate("StereoPercussions", StereoPercussionHit::engineSpec(activeEngine).colorToolTip);
 }
 
 QStringList StereoPercussionsDialogModel::modeNames() const
@@ -149,8 +160,6 @@ void StereoPercussionsDialogModel::setDiscrete(const QString & key, int value)
 {
     if (m_device && m_device->discrete(key) != value) {
         m_device->setDiscrete(key, value);
-        m_knobRevision++;
-        emit knobsChanged();
     }
 }
 
@@ -240,6 +249,7 @@ void StereoPercussionsDialogModel::retranslate()
 {
     DeviceDialogModel::retranslate();
     emit translationsChanged();
+    emit colorToolTipChanged();
 }
 
 void StereoPercussionsDialogModel::requestSettings()
@@ -249,6 +259,7 @@ void StereoPercussionsDialogModel::requestSettings()
     emit panChanged();
     m_knobRevision++;
     emit knobsChanged();
+    emit colorToolTipChanged();
 }
 
 } // namespace noteahead

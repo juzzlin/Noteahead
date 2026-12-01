@@ -18,9 +18,11 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../stereo_percussions_device.hpp"
+#include "../../stereo_percussions_dialog_model.hpp"
 #include "../../stereo_percussions_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QSignalSpy>
 #include <QTest>
 
 #include <algorithm>
@@ -123,8 +125,7 @@ double decibels(double gain)
 
 QString engineName(int engine)
 {
-    static const std::vector<QString> names { "Tick", "Shaker", "Wood", "Metal", "Blip", "Foley" };
-    return names.at(static_cast<size_t>(engine));
+    return QString::fromUtf8(StereoPercussionHit::engineSpec(static_cast<Engine>(engine)).name);
 }
 
 //! The pitch over [from, to) seconds, from the spacing of the upward zero crossings
@@ -559,6 +560,202 @@ void StereoPercussionsTest::test_presets_init_shouldBeTheDefaults()
     for (auto && [name, parameter] : defaults.parameters()) {
         QCOMPARE(device.parameters().at(name).xmlValue(), parameter.xmlValue());
     }
+}
+
+void StereoPercussionsTest::test_noteOn_velocityZero_shouldActAsNoteOff()
+{
+    // Manual mode: velocity 0 note-on must not trigger a spurious hit on key release
+    {
+        StereoPercussionsDevice device { "test" };
+        setNoRandomness(device);
+        device.setEngine(Engine::Blip);
+        setUnits(device, Xml::xmlKeyVelocitySensitivity(), 0.0);
+        setUnits(device, Xml::xmlKeyDecay(), 20.0);
+        device.processMidiNoteOn(60, 127);
+        QVERIFY(device.hasActiveAudio());
+        const auto hitOnly { render(device, 0.25, {}) };
+        QVERIFY(!device.hasActiveAudio());
+
+        device.processMidiNoteOn(60, 0);
+        QVERIFY(!device.hasActiveAudio());
+        const auto afterRelease { render(device, 0.1, {}) };
+        QVERIFY(peak(afterRelease.left) < 1.0e-6);
+        QVERIFY(peak(hitOnly.left) > 0.1);
+    }
+
+    // Pattern mode: velocity 0 note-on stops the held Euclidean pattern immediately
+    {
+        StereoPercussionsDevice device { "test" };
+        setPatternTicks(device, 4, 4);
+        device.processMidiNoteOn(60, 127);
+        // Render long enough for the first step's 5 ms tick to complete and go silent before releasing
+        const auto stepZero { render(device, 0.06, {}) };
+        QCOMPARE(onsets(stepZero.left).size(), size_t { 1 });
+
+        device.processMidiNoteOn(60, 0);
+        const auto afterRelease { render(device, 0.4, {}) };
+        QVERIFY(peak(afterRelease.left) < 1.0e-5);
+        QVERIFY(!device.hasActiveAudio());
+    }
+}
+
+void StereoPercussionsTest::test_modes_nearNyquistWithDecorrelation_shouldStayCleanAndSymmetric()
+{
+    // Reusing a voice slot from a low note to a near-Nyquist note at full Width must never leave
+    // stale resonator state or asymmetric mode counts between Left and Right
+    for (const Engine engine : { Engine::Tick, Engine::Wood, Engine::Metal, Engine::Rim, Engine::Tambourine, Engine::Membrane, Engine::Scrape }) {
+        StereoPercussionsDevice device { "test" };
+        setNoRandomness(device);
+        device.setEngine(engine);
+        setUnits(device, Xml::xmlKeyWidth(), 100.0);
+        setUnits(device, Xml::xmlKeyDecay(), 40.0);
+        setUnits(device, Xml::xmlKeyTune(), 200.0);
+        // Play once and let it finish cleanly so the next hit reuses slot 0 without resetAudio()
+        QVERIFY(peak(render(device, 0.25, { { 0.0, 48 } }).left) > 0.01);
+        QVERIFY(!device.hasActiveAudio());
+
+        for (const double tuneHz : { 7722.0, 16000.0 }) {
+            setUnits(device, Xml::xmlKeyTune(), tuneHz);
+            constexpr size_t Hits { 16 };
+            constexpr double Spacing { 0.1 };
+            const auto highOut { render(device, Hits * Spacing, evenlySpaced(Hits, Spacing)) };
+            QVERIFY(!device.hasActiveAudio());
+            for (size_t i { 0 }; i < highOut.left.size(); i++) {
+                QVERIFY2(std::isfinite(highOut.left.at(i)) && std::isfinite(highOut.right.at(i)),
+                         qPrintable(engineName(static_cast<int>(engine)) + " produced non-finite sample near Nyquist"));
+            }
+            const double eLeft { energy(highOut.left) };
+            const double eRight { energy(highOut.right) };
+            if (eLeft > 1.0e-9 || eRight > 1.0e-9) {
+                const double ratio { std::min(eLeft, eRight) / std::max(eLeft, eRight) };
+                QVERIFY2(ratio > 0.75,
+                         qPrintable(QString { "%1 asymmetric L/R near Nyquist (%2 Hz): ratio=%3" }.arg(engineName(static_cast<int>(engine))).arg(tuneHz).arg(ratio)));
+            }
+        }
+    }
+}
+
+void StereoPercussionsTest::test_voiceStealing_shouldPreferQuieterHit()
+{
+    const auto configure { [](StereoPercussionsDevice & dev) {
+        setNoRandomness(dev);
+        dev.setEngine(Engine::Blip);
+        setUnits(dev, Xml::xmlKeyWidth(), 0.0);
+        setUnits(dev, Xml::xmlKeyColor(), 0.0);
+        setUnits(dev, Xml::xmlKeyTune(), 440.0);
+        setUnits(dev, Xml::xmlKeyHpfCutoff(), 20.0);
+        setUnits(dev, Xml::xmlKeyVelocitySensitivity(), 100.0);
+        setUnits(dev, Xml::xmlKeyDecay(), 2000.0);
+    } };
+
+    StereoPercussionsDevice device { "test" };
+    configure(device);
+
+    std::vector<NoteAt> overflow;
+    // Push 31 loud hits first (slots 0..30), then a newer quiet ghost hit into slot 31 (higher m_amplitude at t=0.02s, much lower level), then trigger one steal
+    for (size_t i { 0 }; i < StereoPercussionsDevice::MaxHits - 1; i++) {
+        overflow.push_back({ 0.0, 60, 127 });
+    }
+    overflow.push_back({ 0.01, 36, 10 });
+    overflow.push_back({ 0.02, 72, 127 });
+    const auto withSteal { render(device, 0.12, overflow) };
+
+    // Compare against replacing the quiet ghost hit directly: all 31 loud note-60 voices must remain intact
+    StereoPercussionsDevice reference { "ref" };
+    configure(reference);
+    std::vector<NoteAt> noGhost(StereoPercussionsDevice::MaxHits - 1, NoteAt { 0.0, 60, 127 });
+    noGhost.push_back({ 0.02, 72, 127 });
+    const auto withoutGhost { render(reference, 0.12, noGhost) };
+
+    double postStealDiff { 0.0 };
+    for (size_t i { static_cast<size_t>(0.03 * SampleRate) }; i < withSteal.left.size(); i++) {
+        postStealDiff = std::max(postStealDiff, std::abs(withSteal.left.at(i) - withoutGhost.left.at(i)));
+    }
+    QVERIFY2(postStealDiff < 1.0e-9, qPrintable(QString { "Loud voice was stolen (diff=%1)" }.arg(postStealDiff)));
+}
+
+void StereoPercussionsTest::test_newEngines_color_shouldShapeTimbre()
+{
+    for (const Engine engine : { Engine::Rim, Engine::Clap, Engine::Tambourine, Engine::Membrane, Engine::Fm, Engine::Scrape }) {
+        StereoPercussionsDevice lowColor { "low" };
+        setNoRandomness(lowColor);
+        lowColor.setEngine(engine);
+        setUnits(lowColor, Xml::xmlKeyWidth(), 0.0);
+        setUnits(lowColor, Xml::xmlKeyColor(), 0.0);
+        const auto outLow { render(lowColor, 0.2) };
+
+        StereoPercussionsDevice highColor { "high" };
+        setNoRandomness(highColor);
+        highColor.setEngine(engine);
+        setUnits(highColor, Xml::xmlKeyWidth(), 0.0);
+        setUnits(highColor, Xml::xmlKeyColor(), 100.0);
+        const auto outHigh { render(highColor, 0.2) };
+
+        double diffEnergy { 0.0 };
+        for (size_t i { 0 }; i < outLow.left.size(); i++) {
+            const double d { outHigh.left.at(i) - outLow.left.at(i) };
+            diffEnergy += d * d;
+        }
+        const double relDiff { diffEnergy / std::max(energy(outLow.left), 1.0e-12) };
+        QVERIFY2(relDiff > 0.15, qPrintable(QString { "%1 Color barely changes waveform (relDiff=%2)" }.arg(engineName(static_cast<int>(engine))).arg(relDiff)));
+    }
+
+    // Clap at 100 % Color spreads energy across taps later than 0 % finger snap
+    StereoPercussionsDevice snap { "snap" };
+    setNoRandomness(snap);
+    snap.setEngine(Engine::Clap);
+    setUnits(snap, Xml::xmlKeyWidth(), 0.0);
+    setUnits(snap, Xml::xmlKeyDecay(), 80.0);
+    setUnits(snap, Xml::xmlKeyColor(), 0.0);
+    const auto snapOut { render(snap, 0.15) };
+
+    StereoPercussionsDevice clap { "clap" };
+    setNoRandomness(clap);
+    clap.setEngine(Engine::Clap);
+    setUnits(clap, Xml::xmlKeyWidth(), 0.0);
+    setUnits(clap, Xml::xmlKeyDecay(), 80.0);
+    setUnits(clap, Xml::xmlKeyColor(), 100.0);
+    const auto clapOut { render(clap, 0.15) };
+
+    const auto midStart { static_cast<size_t>(0.015 * SampleRate) };
+    const auto midEnd { static_cast<size_t>(0.05 * SampleRate) };
+    QVERIFY(energy(clapOut.left, midStart, midEnd) > energy(snapOut.left, midStart, midEnd) * 1.5);
+
+    // Membrane at higher Color starts higher in pitch and sweeps down
+    StereoPercussionsDevice drum { "drum" };
+    setNoRandomness(drum);
+    drum.setEngine(Engine::Membrane);
+    setUnits(drum, Xml::xmlKeyWidth(), 0.0);
+    setUnits(drum, Xml::xmlKeyTune(), 200.0);
+    setUnits(drum, Xml::xmlKeyColor(), 100.0);
+    setUnits(drum, Xml::xmlKeyDecay(), 250.0);
+    const auto drumOut { render(drum, 0.12) };
+    QVERIFY(pitchHz(drumOut.left, 0.0, 0.02) > pitchHz(drumOut.left, 0.06, 0.12) * 1.08);
+}
+
+void StereoPercussionsTest::test_dialogModel_engineNamesAndColorToolTip_shouldMatchSpecs()
+{
+    const auto device { std::make_shared<StereoPercussionsDevice>("test") };
+    StereoPercussionsDialogModel model { device };
+
+    const auto names { model.engineNames() };
+    QCOMPARE(names.size(), static_cast<qsizetype>(Engine::Count));
+    for (int i { 0 }; i < static_cast<int>(Engine::Count); i++) {
+        QCOMPARE(names.at(i), QString::fromUtf8(StereoPercussionHit::engineSpec(static_cast<Engine>(i)).name));
+    }
+
+    QSignalSpy knobsSpy { &model, &StereoPercussionsDialogModel::knobsChanged };
+    QSignalSpy tipSpy { &model, &StereoPercussionsDialogModel::colorToolTipChanged };
+
+    model.setEngine(static_cast<int>(Engine::Clap));
+    QCOMPARE(knobsSpy.count(), 1);
+    QCOMPARE(tipSpy.count(), 1);
+    QCOMPARE(model.colorToolTip(), QString::fromUtf8(StereoPercussionHit::engineSpec(Engine::Clap).colorToolTip));
+
+    model.setEngine(static_cast<int>(Engine::Fm));
+    QCOMPARE(knobsSpy.count(), 2);
+    QCOMPARE(tipSpy.count(), 2);
+    QCOMPARE(model.colorToolTip(), QString::fromUtf8(StereoPercussionHit::engineSpec(Engine::Fm).colorToolTip));
 }
 
 } // namespace noteahead

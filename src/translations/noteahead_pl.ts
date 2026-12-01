@@ -15894,8 +15894,56 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
         <translation>Kolor</translation>
     </message>
     <message>
-        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
-        <translation>Tick: od kliknięcia do dzwonienia. Shaker: od gładkiego do ziarenek. Wood: od claves do wood blocka. Metal: od harmonicznego do dzwonu. Blip: jak daleko opada wysokość. Foley: od gładkiego do trzasków.</translation>
+        <source>Shapes the active engine&apos;s character.</source>
+        <translation>Kształtuje charakter aktywnego silnika.</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring.</source>
+        <translation>Tick: od kliknięcia do dzwonienia.</translation>
+    </message>
+    <message>
+        <source>Shaker: smooth noise to discrete beads.</source>
+        <translation>Shaker: od gładkiego szumu do pojedynczych ziarenek.</translation>
+    </message>
+    <message>
+        <source>Wood: claves to hollow wood block.</source>
+        <translation>Wood: od klawesów do pustego wood blocka.</translation>
+    </message>
+    <message>
+        <source>Metal: harmonic ring to inharmonic bell.</source>
+        <translation>Metal: od harmonicznego wybrzmienia do nieharmonicznego dzwonu.</translation>
+    </message>
+    <message>
+        <source>Blip: how far the pitch falls at onset.</source>
+        <translation>Blip: jak daleko opada wysokość na początku uderzenia.</translation>
+    </message>
+    <message>
+        <source>Foley: smooth rustle to sparse crackle.</source>
+        <translation>Foley: od miękkiego szelestu do rzadkich trzasków.</translation>
+    </message>
+    <message>
+        <source>Rim: dry wooden sidestick to snappy rim crack.</source>
+        <translation>Rim: od suchego sidesticka do ostrego strzału w obręcz.</translation>
+    </message>
+    <message>
+        <source>Clap: crisp finger snap to loose multi-tap micro-clap.</source>
+        <translation>Clap: od wyraźnego pstryknięcia do luźnego mikro-klaśnięcia.</translation>
+    </message>
+    <message>
+        <source>Tambourine: dry cabasa tap to shimmering metallic jingles.</source>
+        <translation>Tambourine: od suchego stuknięcia cabasy do lśniących blaszek.</translation>
+    </message>
+    <message>
+        <source>Membrane: warm open hand tone to tight pitched slap.</source>
+        <translation>Membrane: od ciepłego otwartego tonu do zwartego uderzenia.</translation>
+    </message>
+    <message>
+        <source>FM: rubbery woody knock to glassy inharmonic clang.</source>
+        <translation>FM: od sprężystego stuknięcia do szklistego dźwięku FM.</translation>
+    </message>
+    <message>
+        <source>Scrape: slow coarse guiro ribs to fast fine brush scrape.</source>
+        <translation>Scrape: od wolnych ząbków guiro do szybkiego szurnięcia szczotką.</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20227,6 +20275,30 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Foley</source>
         <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Rim</source>
+        <translation>Rim</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>Tamburyn</translation>
+    </message>
+    <message>
+        <source>Membrane</source>
+        <translation>Membrana</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>Scrape</source>
+        <translation>Skrobanie</translation>
     </message>
     <message>
         <source>Manual</source>

@@ -143,6 +143,7 @@ ScrollView {
                                 stereoPercussionsController.knobRevision;
                                 return stereoPercussionsController.knob(modelData.key);
                             }
+                            readonly property string resolvedToolTip: modelData.key === NahdXml.color ? stereoPercussionsController.colorToolTip : modelData.toolTip
                             Layout.fillWidth: true
 
                             Knob {
@@ -155,9 +156,9 @@ ScrollView {
                                 value: knobItem.knobValue
                                 onMoved: v => stereoPercussionsController.setKnob(knobItem.modelData.key, v)
                                 Layout.fillWidth: true
-                                ToolTip.visible: hovered && knobItem.modelData.toolTip !== ""
+                                ToolTip.visible: hovered && knobItem.resolvedToolTip !== ""
                                 ToolTip.delay: Constants.toolTipDelay
-                                ToolTip.text: knobItem.modelData.toolTip
+                                ToolTip.text: knobItem.resolvedToolTip
                             }
                             FilterKnob {
                                 visible: knobItem.isFilter

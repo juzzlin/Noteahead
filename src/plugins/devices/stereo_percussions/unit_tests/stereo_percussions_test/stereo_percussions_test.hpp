@@ -47,6 +47,11 @@ private slots:
     void test_probability_half_shouldPlayAboutHalfTheSteps();
     void test_presets_every_shouldPlayWithoutClipping();
     void test_presets_init_shouldBeTheDefaults();
+    void test_noteOn_velocityZero_shouldActAsNoteOff();
+    void test_modes_nearNyquistWithDecorrelation_shouldStayCleanAndSymmetric();
+    void test_voiceStealing_shouldPreferQuieterHit();
+    void test_newEngines_color_shouldShapeTimbre();
+    void test_dialogModel_engineNamesAndColorToolTip_shouldMatchSpecs();
 };
 
 } // namespace noteahead

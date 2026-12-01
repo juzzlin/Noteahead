@@ -37,7 +37,7 @@ RowLayout {
         model: stereoPercussionsController.engineNames
         currentIndex: stereoPercussionsController.engine
         onActivated: index => stereoPercussionsController.engine = index
-        Layout.preferredWidth: 120
+        Layout.preferredWidth: 150
     }
 
     Label {

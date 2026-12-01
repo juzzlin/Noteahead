@@ -19,6 +19,7 @@
 #include "../../../domain/dsp/svf_filter.hpp"
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace noteahead {
@@ -45,8 +46,34 @@ public:
         Blip,
         //! Noise rustling in grains: denser and rougher as Color goes up
         Foley,
+        //! Coupled rim/shell resonators + crack: dry sidestick at low Color, snappy rim at high
+        Rim,
+        //! Band-passed bursts and snap mode: finger snap at low Color, multi-tap micro-clap at high
+        Clap,
+        //! High inharmonic jingle modes excited by envelope-scaled rattle impulses
+        Tambourine,
+        //! Circular membrane Bessel modes with tension-drop pitch chirp and hand-slap transient
+        Membrane,
+        //! Two-operator phase modulation with decaying modulation index
+        Fm,
+        //! Ridge impulses across hollow wood-body resonators and friction band-pass
+        Scrape,
         Count
     };
+
+    struct EngineSpec
+    {
+        Engine engine { Engine::Tick };
+        //! Untranslated name in the "noteahead::StereoPercussionsDialogModel" context
+        const char * name { nullptr };
+        //! Untranslated Color knob tooltip in the "StereoPercussions" context
+        const char * colorToolTip { nullptr };
+        //! Calibrates the engine's default hit mean peak near -10 dBFS
+        double gain { 1.0 };
+    };
+
+    static const std::array<EngineSpec, static_cast<size_t>(Engine::Count)> & engineSpecs();
+    static const EngineSpec & engineSpec(Engine engine);
 
     struct Settings
     {
@@ -98,18 +125,38 @@ private:
         SvfFilter bandPass {};
         double gate = 0.0;
         double gateTarget = 0.0;
+        uint32_t grainCountdown = 0;
         double detune = 1.0;
         double phase = 0.0;
+        double modPhase = 0.0;
+    };
+
+    struct FrameInput
+    {
+        double sharedNoise { 0.0 };
+        double sharedBead { 0.0 };
+        double excitation { 0.0 };
+        double sharedGate { 0.0 };
+        double sharedRidge { 0.0 };
     };
 
     double noise();
     //! One side's share of @p shared and @p own, as far apart as Decorrelation says
     double mix(double shared, double own) const;
     double sideNoise(double shared);
-    //! The Shaker's next bead: mostly silence, now and then an impulse
-    double nextBead();
-    void setUpModes(const double * ratios, const double * gains, size_t count, double decayExponent);
-    double renderSide(Side & side, double sharedNoise, double sharedBead, double excitation, double sharedGate);
+    //! Next rattle bead at @p rateHz: mostly silence, now and then a power-normalized impulse
+    double nextBead(double rateHz);
+    void setUpModes(const double * ratios, const double * gains, size_t count, double decayExponent, double baseDecaySeconds);
+    void startClap();
+    void updateFoleyGrains();
+    void updateClapTaps();
+    double renderRim(Side & side, const FrameInput & frame);
+    double renderClap(Side & side, const FrameInput & frame);
+    double renderTambourine(Side & side, const FrameInput & frame);
+    double renderMembrane(Side & side, const FrameInput & frame);
+    double renderFm(Side & side) const;
+    double renderScrape(Side & side, const FrameInput & frame);
+    double renderSide(Side & side, const FrameInput & frame);
 
     Settings m_settings {};
     double m_sampleRate = 44100.0;
@@ -126,14 +173,24 @@ private:
     double m_burstCoefficient = 0.0;
     double m_chirp = 0.0;
     double m_chirpCoefficient = 0.0;
+    double m_modEnv = 0.0;
+    double m_modEnvCoefficient = 0.0;
     double m_gainLeft = 0.0;
     double m_gainRight = 0.0;
     double m_engineGain = 1.0;
+    double m_noiseCompensation = 1.0;
     uint32_t m_grainCountdown = 0;
     double m_sharedGate = 0.0;
     double m_sharedGateTarget = 0.0;
     double m_gateCoefficient = 0.0;
     double m_gateNormalization = 1.0;
+    std::array<uint32_t, 4> m_clapTapFrames {};
+    size_t m_clapTapCount = 0;
+    size_t m_clapNextTap = 0;
+    double m_clapBurst = 0.0;
+    double m_clapBurstCoefficient = 0.0;
+    double m_clapTail = 0.0;
+    uint32_t m_ridgeCountdown = 0;
     bool m_active = false;
 };
 

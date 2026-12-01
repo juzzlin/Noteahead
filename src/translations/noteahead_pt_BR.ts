@@ -15892,8 +15892,56 @@ Um apóstrofo marca a sílaba tônica: A&apos;merica</translation>
         <translation>Cor</translation>
     </message>
     <message>
-        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
-        <translation>Tick: de clique a ressonância. Shaker: de suave a contas. Wood: de claves a bloco. Metal: de harmônico a sino. Blip: o quanto a afinação cai. Foley: de suave a estalos.</translation>
+        <source>Shapes the active engine&apos;s character.</source>
+        <translation>Molda o caráter do motor ativo.</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring.</source>
+        <translation>Tick: de clique a ressonância.</translation>
+    </message>
+    <message>
+        <source>Shaker: smooth noise to discrete beads.</source>
+        <translation>Shaker: de ruído suave a contas distintas.</translation>
+    </message>
+    <message>
+        <source>Wood: claves to hollow wood block.</source>
+        <translation>Wood: de claves a bloco oco de madeira.</translation>
+    </message>
+    <message>
+        <source>Metal: harmonic ring to inharmonic bell.</source>
+        <translation>Metal: de ressonância harmônica a sino inarmônico.</translation>
+    </message>
+    <message>
+        <source>Blip: how far the pitch falls at onset.</source>
+        <translation>Blip: o quanto a afinação cai no ataque.</translation>
+    </message>
+    <message>
+        <source>Foley: smooth rustle to sparse crackle.</source>
+        <translation>Foley: de farfalhar suave a estalos esparsos.</translation>
+    </message>
+    <message>
+        <source>Rim: dry wooden sidestick to snappy rim crack.</source>
+        <translation>Rim: de sidestick seco a estalo firme na borda.</translation>
+    </message>
+    <message>
+        <source>Clap: crisp finger snap to loose multi-tap micro-clap.</source>
+        <translation>Clap: de estalo de dedo seco a micropalma múltipla.</translation>
+    </message>
+    <message>
+        <source>Tambourine: dry cabasa tap to shimmering metallic jingles.</source>
+        <translation>Tambourine: de toque seco de cabaça a platinelas metálicas brilhantes.</translation>
+    </message>
+    <message>
+        <source>Membrane: warm open hand tone to tight pitched slap.</source>
+        <translation>Membrane: de som aberto encorpado a tapa firme afinado.</translation>
+    </message>
+    <message>
+        <source>FM: rubbery woody knock to glassy inharmonic clang.</source>
+        <translation>FM: de batida amadeirada a timbre FM cristalino.</translation>
+    </message>
+    <message>
+        <source>Scrape: slow coarse guiro ribs to fast fine brush scrape.</source>
+        <translation>Scrape: de ranhuras lentas de reco-reco a raspagem rápida e fina.</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20225,6 +20273,30 @@ Um apóstrofo marca a sílaba tônica: A&apos;merica</translation>
     <message>
         <source>Foley</source>
         <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Rim</source>
+        <translation>Rim</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>Pandeiro</translation>
+    </message>
+    <message>
+        <source>Membrane</source>
+        <translation>Membrana</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>Scrape</source>
+        <translation>Raspagem</translation>
     </message>
     <message>
         <source>Manual</source>

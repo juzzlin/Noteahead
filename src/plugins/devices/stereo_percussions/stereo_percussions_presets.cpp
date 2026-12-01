@@ -131,6 +131,24 @@ std::vector<SynthPreset> createPresets()
         { .name = "Living Room", .engine = Engine::Foley, .tuneHz = 2500.0, .color = 40.0, .decayMs = 200.0, .pitchRandomSemitones = 1.0, .timingRandomMs = 12.0, .mode = Mode::Pattern, .probability = 75.0 },
         { .name = "Rustle 32nds", .engine = Engine::Foley, .tuneHz = 4000.0, .color = 60.0, .decayMs = 120.0, .mode = Mode::Pattern, .steps = 32, .pulses = 13, .rate = Rate::ThirtySecond, .probability = 60.0, .accent = 70.0 },
         { .name = "Crackle", .engine = Engine::Foley, .tuneHz = 6000.0, .color = 90.0, .decayMs = 30.0, .mode = Mode::Pattern, .steps = 32, .pulses = 32, .rate = Rate::ThirtySecond, .probability = 35.0 },
+
+        // New sound types: single hits and patterns
+        { .name = "Sidestick", .engine = Engine::Rim, .tuneHz = 1100.0, .color = 15.0, .decayMs = 45.0 },
+        { .name = "Finger Snap", .engine = Engine::Clap, .tuneHz = 2200.0, .color = 5.0, .decayMs = 45.0 },
+        { .name = "Cabasa Tap", .engine = Engine::Tambourine, .tuneHz = 4500.0, .color = 20.0, .decayMs = 55.0 },
+        { .name = "Bongo Hit", .engine = Engine::Membrane, .tuneHz = 360.0, .color = 35.0, .decayMs = 140.0, .pitchRandomSemitones = 0.4 },
+        { .name = "FM Knock", .engine = Engine::Fm, .tuneHz = 520.0, .color = 20.0, .decayMs = 95.0, .pitchRandomSemitones = 0.5 },
+        { .name = "Guiro Stroke", .engine = Engine::Scrape, .tuneHz = 1600.0, .color = 30.0, .decayMs = 130.0 },
+
+        { .name = "Rim Groove", .engine = Engine::Rim, .tuneHz = 1400.0, .color = 70.0, .decayMs = 55.0, .mode = Mode::Pattern, .steps = 16, .pulses = 7, .rotate = 1, .accent = 55.0 },
+        { .name = "Micro Claps", .engine = Engine::Clap, .tuneHz = 2400.0, .color = 80.0, .decayMs = 85.0, .timingRandomMs = 4.0, .mode = Mode::Pattern, .steps = 16, .pulses = 5, .probability = 80.0, .ratchet = 15.0 },
+        { .name = "Snap Offbeats", .engine = Engine::Clap, .tuneHz = 2600.0, .color = 10.0, .decayMs = 45.0, .mode = Mode::Pattern, .steps = 8, .pulses = 4, .rotate = 1, .rate = Rate::Eighth, .accent = 45.0 },
+        { .name = "Tambourine 16ths", .engine = Engine::Tambourine, .tuneHz = 5500.0, .color = 85.0, .decayMs = 90.0, .mode = Mode::Pattern, .steps = 16, .pulses = 13, .probability = 90.0, .accent = 65.0 },
+        { .name = "Bongo Trio", .engine = Engine::Membrane, .tuneHz = 320.0, .color = 45.0, .decayMs = 150.0, .pitchRandomSemitones = 2.0, .mode = Mode::Pattern, .steps = 8, .pulses = 5, .accent = 50.0 },
+        { .name = "Darbuka Slap", .engine = Engine::Membrane, .tuneHz = 420.0, .color = 90.0, .decayMs = 110.0, .pitchRandomSemitones = 0.8, .mode = Mode::Pattern, .steps = 12, .pulses = 7, .rate = Rate::SixteenthTriplet, .ratchet = 20.0, .accent = 60.0 },
+        { .name = "Glitch FM", .engine = Engine::Fm, .tuneHz = 1800.0, .color = 90.0, .decayMs = 120.0, .pitchRandomSemitones = 3.0, .mode = Mode::Pattern, .steps = 16, .pulses = 9, .probability = 70.0, .ratchet = 25.0 },
+        { .name = "Rubbery FM", .engine = Engine::Fm, .tuneHz = 280.0, .color = 25.0, .decayMs = 130.0, .pitchRandomSemitones = 1.5, .mode = Mode::Pattern, .steps = 8, .pulses = 3, .accent = 40.0 },
+        { .name = "Guiro 8ths", .engine = Engine::Scrape, .tuneHz = 1800.0, .color = 55.0, .decayMs = 110.0, .mode = Mode::Pattern, .steps = 16, .pulses = 6, .rate = Rate::Eighth, .accent = 50.0 },
     };
     std::vector<SynthPreset> presets;
     for (auto && patch : patches) {

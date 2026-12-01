@@ -15892,8 +15892,56 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <translation>Kleur</translation>
     </message>
     <message>
-        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
-        <translation>Tick: van klik naar klank. Shaker: van zacht naar korrels. Wood: van claves naar houtblok. Metal: van harmonisch naar bel. Blip: hoe ver de toonhoogte valt. Foley: van zacht naar geknetter.</translation>
+        <source>Shapes the active engine&apos;s character.</source>
+        <translation>Vormt het karakter van de actieve engine.</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring.</source>
+        <translation>Tick: van klik naar klank.</translation>
+    </message>
+    <message>
+        <source>Shaker: smooth noise to discrete beads.</source>
+        <translation>Shaker: van zachte ruis naar losse korrels.</translation>
+    </message>
+    <message>
+        <source>Wood: claves to hollow wood block.</source>
+        <translation>Wood: van claves naar hol houtblok.</translation>
+    </message>
+    <message>
+        <source>Metal: harmonic ring to inharmonic bell.</source>
+        <translation>Metal: van harmonische klank naar inharmonische bel.</translation>
+    </message>
+    <message>
+        <source>Blip: how far the pitch falls at onset.</source>
+        <translation>Blip: hoe ver de toonhoogte bij aanzet daalt.</translation>
+    </message>
+    <message>
+        <source>Foley: smooth rustle to sparse crackle.</source>
+        <translation>Foley: van zacht geritsel naar los geknetter.</translation>
+    </message>
+    <message>
+        <source>Rim: dry wooden sidestick to snappy rim crack.</source>
+        <translation>Rim: van droge sidestick naar felle randtik.</translation>
+    </message>
+    <message>
+        <source>Clap: crisp finger snap to loose multi-tap micro-clap.</source>
+        <translation>Clap: van strakke vingerknip naar losse micro-klap.</translation>
+    </message>
+    <message>
+        <source>Tambourine: dry cabasa tap to shimmering metallic jingles.</source>
+        <translation>Tambourine: van droge cabasa-tik naar glinsterende schellen.</translation>
+    </message>
+    <message>
+        <source>Membrane: warm open hand tone to tight pitched slap.</source>
+        <translation>Membrane: van warme open veltoon naar strakke slap.</translation>
+    </message>
+    <message>
+        <source>FM: rubbery woody knock to glassy inharmonic clang.</source>
+        <translation>FM: van rubberachtige klop naar glazige FM-klank.</translation>
+    </message>
+    <message>
+        <source>Scrape: slow coarse guiro ribs to fast fine brush scrape.</source>
+        <translation>Scrape: van trage grove guiro-ribbels naar snelle fijne veeg.</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20225,6 +20273,30 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>Foley</source>
         <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Rim</source>
+        <translation>Rim</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>Tamboerijn</translation>
+    </message>
+    <message>
+        <source>Membrane</source>
+        <translation>Membraan</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>Scrape</source>
+        <translation>Schraap</translation>
     </message>
     <message>
         <source>Manual</source>

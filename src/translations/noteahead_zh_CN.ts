@@ -15890,8 +15890,56 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>色彩</translation>
     </message>
     <message>
-        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
-        <translation>Tick：从咔嗒到鸣响。Shaker：从平滑到颗粒。Wood：从响棒到木鱼。Metal：从谐波到钟声。Blip：音高下降多少。Foley：从平滑到噼啪声。</translation>
+        <source>Shapes the active engine&apos;s character.</source>
+        <translation>塑造当前引擎的音色特征。</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring.</source>
+        <translation>Tick：从咔嗒到鸣响。</translation>
+    </message>
+    <message>
+        <source>Shaker: smooth noise to discrete beads.</source>
+        <translation>Shaker：从平滑噪声到离散颗粒。</translation>
+    </message>
+    <message>
+        <source>Wood: claves to hollow wood block.</source>
+        <translation>Wood：从响棒到空心木鱼。</translation>
+    </message>
+    <message>
+        <source>Metal: harmonic ring to inharmonic bell.</source>
+        <translation>Metal：从谐波鸣响到非谐波钟声。</translation>
+    </message>
+    <message>
+        <source>Blip: how far the pitch falls at onset.</source>
+        <translation>Blip：起音时音高下降的幅度。</translation>
+    </message>
+    <message>
+        <source>Foley: smooth rustle to sparse crackle.</source>
+        <translation>Foley：从柔和沙沙声到稀疏噼啪声。</translation>
+    </message>
+    <message>
+        <source>Rim: dry wooden sidestick to snappy rim crack.</source>
+        <translation>Rim：从干脆木质边击到清脆鼓框裂响。</translation>
+    </message>
+    <message>
+        <source>Clap: crisp finger snap to loose multi-tap micro-clap.</source>
+        <translation>Clap：从清脆响指到松散多重微拍掌。</translation>
+    </message>
+    <message>
+        <source>Tambourine: dry cabasa tap to shimmering metallic jingles.</source>
+        <translation>Tambourine：从干爽卡巴萨敲击到闪亮金属铃片。</translation>
+    </message>
+    <message>
+        <source>Membrane: warm open hand tone to tight pitched slap.</source>
+        <translation>Membrane：从温暖开放鼓音到紧凑带音高拍击。</translation>
+    </message>
+    <message>
+        <source>FM: rubbery woody knock to glassy inharmonic clang.</source>
+        <translation>FM：从弹性木敲击到通透非谐波FM金属声。</translation>
+    </message>
+    <message>
+        <source>Scrape: slow coarse guiro ribs to fast fine brush scrape.</source>
+        <translation>Scrape：从慢速粗糙刮瓜齿到快速细腻鼓刷摩擦。</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20223,6 +20271,30 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Foley</source>
         <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Rim</source>
+        <translation>边击</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>拍手</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>铃鼓</translation>
+    </message>
+    <message>
+        <source>Membrane</source>
+        <translation>鼓膜</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>Scrape</source>
+        <translation>刮擦</translation>
     </message>
     <message>
         <source>Manual</source>

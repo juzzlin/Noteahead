@@ -15892,8 +15892,56 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
         <translation>Farbe</translation>
     </message>
     <message>
-        <source>Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.</source>
-        <translation>Tick: vom Klick zum Klingen. Shaker: von weich zu Perlen. Wood: von Claves zum Holzblock. Metal: von harmonisch zur Glocke. Blip: wie weit die Tonhöhe fällt. Foley: von weich zu Knistern.</translation>
+        <source>Shapes the active engine&apos;s character.</source>
+        <translation>Formt den Klangcharakter der aktiven Engine.</translation>
+    </message>
+    <message>
+        <source>Tick: click to ring.</source>
+        <translation>Tick: vom Klick zum Klingen.</translation>
+    </message>
+    <message>
+        <source>Shaker: smooth noise to discrete beads.</source>
+        <translation>Shaker: von weichem Rauschen zu einzelnen Perlen.</translation>
+    </message>
+    <message>
+        <source>Wood: claves to hollow wood block.</source>
+        <translation>Wood: von Claves zum hohlen Holzblock.</translation>
+    </message>
+    <message>
+        <source>Metal: harmonic ring to inharmonic bell.</source>
+        <translation>Metal: vom harmonischen Klang zur inharmonischen Glocke.</translation>
+    </message>
+    <message>
+        <source>Blip: how far the pitch falls at onset.</source>
+        <translation>Blip: wie weit die Tonhöhe am Einsatz fällt.</translation>
+    </message>
+    <message>
+        <source>Foley: smooth rustle to sparse crackle.</source>
+        <translation>Foley: von weichem Rascheln zu lockerem Knistern.</translation>
+    </message>
+    <message>
+        <source>Rim: dry wooden sidestick to snappy rim crack.</source>
+        <translation>Rim: von trockenem Sidestick zu knackigem Rim-Schlag.</translation>
+    </message>
+    <message>
+        <source>Clap: crisp finger snap to loose multi-tap micro-clap.</source>
+        <translation>Clap: vom klaren Fingerschnippen zum lockeren Mikro-Clap.</translation>
+    </message>
+    <message>
+        <source>Tambourine: dry cabasa tap to shimmering metallic jingles.</source>
+        <translation>Tambourine: vom trockenen Cabasa-Schlag zu schimmernden Schellen.</translation>
+    </message>
+    <message>
+        <source>Membrane: warm open hand tone to tight pitched slap.</source>
+        <translation>Membrane: vom warmen offenen Trommelton zum straffen Slap.</translation>
+    </message>
+    <message>
+        <source>FM: rubbery woody knock to glassy inharmonic clang.</source>
+        <translation>FM: vom gummiartigen Klopfen zum glasigen FM-Klang.</translation>
+    </message>
+    <message>
+        <source>Scrape: slow coarse guiro ribs to fast fine brush scrape.</source>
+        <translation>Scrape: von langsamen groben Guiro-Rillen zu schnellem Besenwischen.</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20225,6 +20273,30 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     <message>
         <source>Foley</source>
         <translation>Foley</translation>
+    </message>
+    <message>
+        <source>Rim</source>
+        <translation>Rim</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Tambourine</source>
+        <translation>Tamburin</translation>
+    </message>
+    <message>
+        <source>Membrane</source>
+        <translation>Membran</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>Scrape</source>
+        <translation>Scrape</translation>
     </message>
     <message>
         <source>Manual</source>

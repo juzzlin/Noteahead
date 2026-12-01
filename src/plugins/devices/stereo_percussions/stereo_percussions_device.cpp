@@ -117,7 +117,7 @@ const std::vector<StereoPercussionsDevice::KnobParameter> & StereoPercussionsDev
     };
     static const std::vector<KnobParameter> parameters {
         { Xml::xmlKeyTune(), Section::Sound, { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = 50.0, .max = 16000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Tune") }, 2000.0, QT_TRANSLATE_NOOP("StereoPercussions", "Tune"), QT_TRANSLATE_NOOP("StereoPercussions", "The pitch, or the centre of the noise, at C-4. Other notes play it transposed.") },
-        { Xml::xmlKeyColor(), Section::Sound, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Color")), 50.0, QT_TRANSLATE_NOOP("StereoPercussions", "Color"), QT_TRANSLATE_NOOP("StereoPercussions", "Tick: click to ring. Shaker: smooth to beads. Wood: claves to block. Metal: harmonic to bell. Blip: how far the pitch falls. Foley: smooth to crackle.") },
+        { Xml::xmlKeyColor(), Section::Sound, percent(QT_TRANSLATE_NOOP("ParameterDisplay", "Color")), 50.0, QT_TRANSLATE_NOOP("StereoPercussions", "Color"), QT_TRANSLATE_NOOP("StereoPercussions", "Shapes the active engine's character.") },
         { Xml::xmlKeyAttack(), Section::Sound, { .mapping = Display::Mapping::Cubic, .unit = "ms", .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Attack") }, 0.0, QT_TRANSLATE_NOOP("StereoPercussions", "Attack") },
         { Xml::xmlKeyDecay(), Section::Sound, { .mapping = Display::Mapping::Exponential, .unit = "ms", .min = 5.0, .max = 2000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Decay") }, 80.0, QT_TRANSLATE_NOOP("StereoPercussions", "Decay") },
 
@@ -210,6 +210,10 @@ std::vector<MidiCcController> StereoPercussionsDevice::deviceMidiCcControllers()
 
 void StereoPercussionsDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
 {
+    if (velocity == 0) {
+        processDeviceMidiNoteOff(note);
+        return;
+    }
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
     if (m_settings.mode == Mode::Pattern) {
         // One pattern at a time: a new note starts it over from its first step, at its own pitch
@@ -381,16 +385,20 @@ void StereoPercussionsDevice::advancePattern(double bpm, double sampleRate)
             m_pattern = {};
             return;
         }
-    } else if (m_pattern.ratchetPending && m_pattern.phase >= 0.5) {
-        m_pattern.ratchetPending = false;
-        allocateHit().start(hitSettings(m_pattern.note, m_pattern.velocity, m_pattern.ratchetLevel), sampleRate);
-    } else if (m_pattern.phase >= 1.0) {
-        m_pattern.phase -= 1.0;
-        m_pattern.step++;
-        m_pattern.ratchetPending = false;
-        strikeStep(sampleRate);
+    } else {
+        if (m_pattern.ratchetPending && m_pattern.phase >= 0.5) {
+            m_pattern.ratchetPending = false;
+            allocateHit().start(hitSettings(m_pattern.note, m_pattern.velocity, m_pattern.ratchetLevel), sampleRate);
+        }
+        if (m_pattern.phase >= 1.0) {
+            m_pattern.phase -= 1.0;
+            m_pattern.step++;
+            m_pattern.ratchetPending = false;
+            strikeStep(sampleRate);
+        }
     }
-    m_pattern.phase += bpm / 60.0 / stepBeats(m_settings.rate) / sampleRate;
+    const double safeBpm { std::max(1.0, bpm) };
+    m_pattern.phase += safeBpm / 60.0 / stepBeats(m_settings.rate) / sampleRate;
 }
 
 void StereoPercussionsDevice::processAudio(AudioContext & context)
