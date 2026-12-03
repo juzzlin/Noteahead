@@ -100,10 +100,13 @@ public:
     //! What the Device Rack shows beside a device: the tracks it plays on, or for a SubMixer the
     //! tracks its members play on.
     Q_INVOKABLE QString usageSummary(int slotIndex) const;
-    Q_INVOKABLE QVariantList availableDevices() const;
-    //! Every device the gallery offers, by the name it is shown under: the one list both the gallery
-    //! and the dialogs' titles read, so a device's name is set in one place.
-    static QVariantList deviceTypes();
+    //! The gallery's entries that @p filter finds: see deviceTypes()
+    Q_INVOKABLE QVariantList availableDevices(const QString & filter = {}) const;
+    //! Every device the gallery offers that @p filter finds (all of them for an empty one), by the
+    //! name it is shown under: the one list both the gallery and the dialogs' titles read, so a
+    //! device's name is set in one place. Each has its name, typeId, category and, when only a
+    //! keyword found it, that keyword as matchedKeyword.
+    static QVariantList deviceTypes(const QString & filter = {});
     //! The name a device type is shown under, "Bass Synth", or empty for a type not in the gallery.
     static QString displayNameOf(const QString & typeId);
     //! The name the device in a slot is shown under, or its type's internal name for one the

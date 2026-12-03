@@ -32,6 +32,10 @@ private slots:
     void test_effectParametersSummary_emptySlot_shouldReturnEmptyString();
     void test_availableEffects_shouldBeSortedByName();
     void test_availableEffects_shouldHaveCategories();
+    void test_availableEffects_filter_shouldKeepOnlyTheMatches();
+    void test_availableEffects_keywordFilter_shouldReportTheKeyword();
+    void test_availableEffects_nameFilter_shouldReportNoKeyword();
+    void test_availableEffects_excludingFilter_shouldLeaveOutTheMatches();
     void test_availableEffects_shouldOfferTheMonitoringEffects();
     void test_partSend_shouldAddressOnePadOnly();
     void test_partSend_negativeSubIndex_shouldBeTheDeviceItself();

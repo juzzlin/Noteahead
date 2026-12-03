@@ -1281,6 +1281,57 @@ void EffectRackControllerTest::test_partSend_negativeSubIndex_shouldBeTheDeviceI
     QVERIFY(!sends.hasPartSends("Synth"));
 }
 
+void EffectRackControllerTest::test_availableEffects_filter_shouldKeepOnlyTheMatches()
+{
+    auto context = createContext();
+
+    const auto all = context.controller.availableEffects();
+    const auto filtered = context.controller.availableEffects("reverb");
+    QVERIFY(!filtered.isEmpty());
+    QVERIFY(filtered.size() < all.size());
+    for (auto && entry : filtered) {
+        const auto map = entry.toMap();
+        const auto text = (map["name"].toString() + " " + map["category"].toString() + " " + map["keywords"].toStringList().join(" ")).toLower();
+        QVERIFY2(text.contains("reverb"), qPrintable(map["name"].toString()));
+    }
+    QVERIFY(context.controller.availableEffects("no such effect anywhere").isEmpty());
+}
+
+void EffectRackControllerTest::test_availableEffects_keywordFilter_shouldReportTheKeyword()
+{
+    auto context = createContext();
+
+    // "glue" is in neither Analog Bus's name nor its category
+    QVariantMap analogBus;
+    for (auto && entry : context.controller.availableEffects("glue")) {
+        if (const auto map = entry.toMap(); map["name"].toString() == "Analog Bus") {
+            analogBus = map;
+        }
+    }
+    QCOMPARE(analogBus["matchedKeyword"].toString(), QString { "glue" });
+}
+
+void EffectRackControllerTest::test_availableEffects_nameFilter_shouldReportNoKeyword()
+{
+    auto context = createContext();
+
+    const auto effects = context.controller.availableEffects("analog bus");
+    QCOMPARE(effects.size(), 1);
+    QCOMPARE(effects.at(0).toMap()["matchedKeyword"].toString(), QString {});
+}
+
+void EffectRackControllerTest::test_availableEffects_excludingFilter_shouldLeaveOutTheMatches()
+{
+    auto context = createContext();
+
+    QStringList names;
+    for (auto && entry : context.controller.availableEffects("reverb -224")) {
+        names << entry.toMap()["name"].toString();
+    }
+    QVERIFY2(names.contains("Reverb"), qPrintable(names.join(", ")));
+    QVERIFY2(!names.contains("Reverb 224"), qPrintable(names.join(", ")));
+}
+
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheMonitoringEffects()
 {
     auto context = createContext();

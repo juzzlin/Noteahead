@@ -36,6 +36,7 @@ void registerAnalogBusEffectView()
       .typeId = AnalogBus::typeIdString(),
       .type = Constants::RackEffectType::analogBus(),
       .category = PluginCatalog::EffectCategory::Distortion,
+      .keywords = { "glue", "console", "bus", "tape", "warmth", "saturation", "mix bus" },
       .dialogFile = "AnalogBusDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           namespace C = Constants::NahdXml;

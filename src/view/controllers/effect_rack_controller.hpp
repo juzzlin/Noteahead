@@ -223,7 +223,10 @@ public:
 
     Q_INVOKABLE void importSettings(const QUrl & fileUrl);
     bool importSettings(ProjectReader & reader);
-    Q_INVOKABLE QVariantList availableEffects() const;
+    //! The gallery's entries that @p filter finds (all of them for an empty one), in the order of
+    //! their names. Each has its name, typeId, category and, when only a keyword found it, that
+    //! keyword as matchedKeyword.
+    Q_INVOKABLE QVariantList availableEffects(const QString & filter = {}) const;
     //! The dialog file of an effect type that registers itself, or empty for one that does not yet.
     Q_INVOKABLE QString effectDialogFile(const QString & effectType) const;
 

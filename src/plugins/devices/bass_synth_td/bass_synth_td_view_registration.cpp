@@ -28,6 +28,7 @@ void registerBassSynthTdDeviceView()
       .name = "Bass Synth TD",
       .typeId = BassSynthTdDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "acid", "303", "TB-303", "TD-3", "monophonic", "slide", "accent" },
       .dialogFile = "BassSynthTdDialog.qml",
       .controllerProperty = "bassSynthTdController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<BassSynthTdDialogModel>(std::make_shared<BassSynthTdDevice>("Default BassSynthTd")); },

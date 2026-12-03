@@ -18,6 +18,7 @@
 #include "../plugins/plugin_catalog.hpp"
 
 #include "../../application/service/device_service.hpp"
+#include "../../application/service/gallery_search.hpp"
 #include "../../application/service/editor_service.hpp"
 #include "../../common/constants.hpp"
 #include "../../domain/devices/device_factory.hpp"
@@ -370,9 +371,9 @@ QString DeviceRackController::usageSummary(int slotIndex) const
     return usageTrackNames(slotIndex).join(", ");
 }
 
-QVariantList DeviceRackController::availableDevices() const
+QVariantList DeviceRackController::availableDevices(const QString & filter) const
 {
-    return deviceTypes();
+    return deviceTypes(filter);
 }
 
 QString DeviceRackController::deviceDisplayName(int slotIndex) const
@@ -393,7 +394,7 @@ QString DeviceRackController::displayNameOf(const QString & typeId)
     return {};
 }
 
-QVariantList DeviceRackController::deviceTypes()
+QVariantList DeviceRackController::deviceTypes(const QString & filter)
 {
     QVariantList list;
 
@@ -406,15 +407,21 @@ QVariantList DeviceRackController::deviceTypes()
     const auto mixers = tr("Mixers");
     const auto modulators = tr("Modulators");
 
-    const auto addDevice = [&](const QString & name, const QString & typeId, const QString & category) {
+    const auto addDevice = [&](const QString & name, const QString & typeId, const QString & category, const QStringList & keywords) {
+        const auto match = GallerySearch::match({ name, category, keywords }, filter);
+        if (!match) {
+            return;
+        }
         QVariantMap map;
         map["name"] = name;
         map["typeId"] = typeId;
         map["category"] = category;
+        map["keywords"] = keywords;
+        map["matchedKeyword"] = match->keyword.value_or(QString {});
         list.append(map);
     };
 
-    addDevice("Sub Mixer", QString::fromStdString(SubMixerDevice::typeIdString()), mixers);
+    addDevice("Sub Mixer", QString::fromStdString(SubMixerDevice::typeIdString()), mixers, { "group", "bus", "submix", "sum" });
 
     // The devices that register themselves
     for (auto && device : PluginCatalog::devices()) {
@@ -437,7 +444,7 @@ QVariantList DeviceRackController::deviceTypes()
             }
             return synths;
         }();
-        addDevice(device.name, QString::fromStdString(device.typeId), category);
+        addDevice(device.name, QString::fromStdString(device.typeId), category, device.keywords);
     }
 
     // One flat list read top to bottom, so in the order of the names: a list kept in order by hand

@@ -17,6 +17,7 @@
 #define PLUGIN_CATALOG_HPP
 
 #include <QString>
+#include <QStringList>
 
 #include <functional>
 #include <memory>
@@ -80,6 +81,9 @@ public:
         //! Effect::type(), which is what a rack slot reports.
         QString type;
         EffectCategory category;
+        //! What the gallery's filter finds it by beyond its name and category, in English: what it
+        //! does, how it sounds, and the hardware it models.
+        QStringList keywords {};
         //! The dialog's file name, beside the other dialogs in the QML module.
         QString dialogFile;
         //! The one-line parameter summary the rack lists show, or empty when it cannot be made.
@@ -104,6 +108,9 @@ public:
         QString name;
         std::string typeId;
         DeviceCategory category;
+        //! What the gallery's filter finds it by beyond its name and category, in English: what it
+        //! does, how it sounds, and the hardware it models.
+        QStringList keywords {};
         //! The dialog's file name, beside the other dialogs in the QML module.
         QString dialogFile;
         //! The context property the dialog reaches its controller by.

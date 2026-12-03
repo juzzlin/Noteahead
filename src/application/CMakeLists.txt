@@ -31,6 +31,7 @@ set(HEADER_FILES
     service/audio_analysis_worker.hpp
     service/audio_overview_service.hpp
     service/gain_staging_service.hpp
+    service/gallery_search.hpp
     service/audio_service.hpp
     service/drum_hit_preview.hpp
     service/dummy_audio_service.hpp
@@ -106,6 +107,7 @@ set(SOURCE_FILES
     service/audio_analysis_worker.cpp
     service/audio_overview_service.cpp
     service/gain_staging_service.cpp
+    service/gallery_search.cpp
     service/audio_service.cpp
     service/drum_hit_preview.cpp
     service/dummy_audio_service.cpp

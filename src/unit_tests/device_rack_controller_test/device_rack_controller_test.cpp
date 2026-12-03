@@ -539,6 +539,36 @@ void DeviceRackControllerTest::test_availableDevices_shouldHaveCategories()
     QCOMPARE(categoryOf("Kick 808"), QString { "Drums" });
 }
 
+void DeviceRackControllerTest::test_availableDevices_filter_shouldKeepOnlyTheMatches()
+{
+    DeviceRackController controller { nullptr, {}, nullptr };
+
+    const auto all = controller.availableDevices();
+    const auto filtered = controller.availableDevices("kick");
+    QVERIFY(!filtered.isEmpty());
+    QVERIFY(filtered.size() < all.size());
+    for (auto && entry : filtered) {
+        const auto map = entry.toMap();
+        const auto text = (map["name"].toString() + " " + map["category"].toString() + " " + map["keywords"].toStringList().join(" ")).toLower();
+        QVERIFY2(text.contains("kick"), qPrintable(map["name"].toString()));
+    }
+    QVERIFY(controller.availableDevices("no such device anywhere").isEmpty());
+}
+
+void DeviceRackControllerTest::test_availableDevices_keywordFilter_shouldReportTheKeyword()
+{
+    DeviceRackController controller { nullptr, {}, nullptr };
+
+    // "acid" is in neither Bass Synth TD's name nor its category
+    QVariantMap bassSynthTd;
+    for (auto && entry : controller.availableDevices("acid")) {
+        if (const auto map = entry.toMap(); map["name"].toString() == "Bass Synth TD") {
+            bassSynthTd = map;
+        }
+    }
+    QCOMPARE(bassSynthTd["matchedKeyword"].toString(), QString { "acid" });
+}
+
 void DeviceRackControllerTest::test_deviceMeterLevels_shouldReportPreInsertLevel()
 {
     const auto audioEngine = std::make_shared<AudioEngine>();

@@ -34,6 +34,7 @@ void registerCompressor2aEffectView()
       .typeId = Constants::RackEffectType::compressor2A().toStdString(),
       .type = Constants::RackEffectType::compressor2A(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "LA-2A", "opto", "optical", "leveling", "tube", "vocal" },
       .dialogFile = "Compressor2ADialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto peakReduction { effect->parameter(Constants::NahdXml::xmlKeyPeakReduction().toStdString()) };

@@ -34,12 +34,6 @@ AnimatedDialog {
     onAboutToShow: filterField.text = ""
     onOpened: filterField.forceActiveFocus()
 
-    //! Whether @p entry's name or category contains every word typed, in any case
-    function matches(entry, filter: string): bool {
-        const haystack = (entry.name + " " + entry.category).toLowerCase();
-        return filter.toLowerCase().split(/\s+/).every(word => haystack.indexOf(word) !== -1);
-    }
-
     Universal.theme: Universal.Dark
     Universal.accent: themeService.accentColor
 
@@ -54,12 +48,15 @@ AnimatedDialog {
         spacing: 0
         TextField {
             id: filterField
-            placeholderText: qsTr("Filter effects by name or category")
+            placeholderText: qsTr("Filter effects by name, category or keyword")
             Layout.fillWidth: true
             Layout.leftMargin: 24
             // Centred on the buttons, which the box's padding keeps off the row's centre
             Layout.topMargin: buttonBox.topPadding - buttonBox.bottomPadding
             selectByMouse: true
+            ToolTip.visible: hovered
+            ToolTip.delay: Constants.toolTipDelay
+            ToolTip.text: qsTr("word: anywhere, also inside a word") + "\n" + qsTr("foo bar, foo+bar: both, in any order") + "\n" + qsTr("-word: not at all") + "\n" + qsTr("\"two words\": together, in this order") + "\n" + qsTr("a OR b, a | b: either")
             // Enter takes the first match, so typing a few letters of a name is enough
             onAccepted: {
                 if (effectListView.count > 0) {
@@ -122,11 +119,9 @@ AnimatedDialog {
         ListView {
             id: effectListView
             model: {
-                // The categories are translated in C++
+                // The categories are translated in C++, and the filtering is done there
                 languageService.activeLanguage;
-                const entries = effectRackController.availableEffects();
-                const filter = filterField.text.trim();
-                return filter === "" ? entries : entries.filter(entry => root.matches(entry, filter));
+                return effectRackController.availableEffects(filterField.text);
             }
             property int hoveredIndex: -1
             Layout.fillWidth: true
@@ -171,6 +166,16 @@ AnimatedDialog {
                         // The highlighted row is filled with the accent, so the category would vanish
                         color: entryRow.highlighted ? "white" : themeService.accentColor
                         font.pixelSize: 11
+                        anchors.baseline: nameText.baseline
+                    }
+                    // The keyword that found it, when the name and category did not: a hit for a
+                    // word the row does not show would otherwise look wrong
+                    Text {
+                        visible: modelData.matchedKeyword !== ""
+                        text: "· " + modelData.matchedKeyword
+                        color: entryRow.highlighted ? "white" : Theme.textSecondary
+                        font.pixelSize: 11
+                        font.italic: true
                         anchors.baseline: nameText.baseline
                     }
                 }

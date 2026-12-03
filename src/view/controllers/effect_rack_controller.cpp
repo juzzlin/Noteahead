@@ -18,6 +18,7 @@
 #include "../plugins/plugin_catalog.hpp"
 #include "effect_dialog_model.hpp"
 
+#include "../../application/service/gallery_search.hpp"
 #include "../../application/service/preset_service.hpp"
 #include "../../common/constants.hpp"
 #include "../../common/parameter_mapper.hpp"
@@ -412,7 +413,7 @@ void EffectRackController::moveEffectToBottom(int index)
     }
 }
 
-QVariantList EffectRackController::availableEffects() const
+QVariantList EffectRackController::availableEffects(const QString & filter) const
 {
     QVariantList list;
 
@@ -426,18 +427,24 @@ QVariantList EffectRackController::availableEffects() const
     const auto utility = tr("Utility");
     const auto meters = tr("Meters");
 
-    const auto addEffect = [&](const QString & name, const std::string & typeId, const QString & category) {
+    const auto addEffect = [&](const QString & name, const std::string & typeId, const QString & category, const QStringList & keywords) {
+        const auto match = GallerySearch::match({ name, category, keywords }, filter);
+        if (!match) {
+            return;
+        }
         QVariantMap map;
         map["name"] = name;
         map["typeId"] = QString::fromStdString(typeId);
         map["category"] = category;
+        map["keywords"] = keywords;
+        map["matchedKeyword"] = match->keyword.value_or(QString {});
         list.append(map);
     };
 
-    addEffect("dBTP Meter", DbTpMeter::typeIdString(), meters);
-    addEffect("LUFS Meter", LufsMeter::typeIdString(), meters);
-    addEffect("RTA", Constants::RackEffectType::rta().toStdString(), meters);
-    addEffect("Stereo Field Meter", Constants::RackEffectType::stereoFieldMeter().toStdString(), meters);
+    addEffect("dBTP Meter", DbTpMeter::typeIdString(), meters, { "true peak", "peak", "level", "loudness", "mastering" });
+    addEffect("LUFS Meter", LufsMeter::typeIdString(), meters, { "loudness", "ebu r128", "level", "streaming", "mastering" });
+    addEffect("RTA", Constants::RackEffectType::rta().toStdString(), meters, { "spectrum", "analyzer", "frequency", "fft" });
+    addEffect("Stereo Field Meter", Constants::RackEffectType::stereoFieldMeter().toStdString(), meters, { "correlation", "phase", "width", "mono" });
 
     // The effects that register themselves
     for (auto && effect : PluginCatalog::effects()) {
@@ -462,7 +469,7 @@ QVariantList EffectRackController::availableEffects() const
             }
             return utility;
         }();
-        addEffect(effect.name, effect.typeId, category);
+        addEffect(effect.name, effect.typeId, category, effect.keywords);
     }
 
     // Sorted here rather than by hand at the call sites above: the gallery is one flat list, so the
