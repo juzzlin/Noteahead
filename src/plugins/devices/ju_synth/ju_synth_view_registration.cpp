@@ -28,6 +28,7 @@ void registerJuSynthDeviceView()
       .name = "JU Synth",
       .typeId = JuSynthDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "Juno-60", "Juno", "JU-06A", "polysynth", "chorus", "pads" },
       .dialogFile = "JuSynthDialog.qml",
       .controllerProperty = "juSynthController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<JuSynthDialogModel>(std::make_shared<JuSynthDevice>("Default JuSynth")); },

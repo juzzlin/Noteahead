@@ -29,6 +29,7 @@ void registerSynthDeviceView()
       .name = "Synth",
       .typeId = SynthDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "VA", "virtual analog", "polysynth", "VPM", "minilogue xd" },
       .dialogFile = "SynthDialog.qml",
       .controllerProperty = "synthController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<SynthDialogModel>(std::make_shared<SynthDevice>("Default Synth")); },

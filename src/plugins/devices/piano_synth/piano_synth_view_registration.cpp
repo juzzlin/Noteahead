@@ -28,6 +28,7 @@ void registerPianoSynthDeviceView()
       .name = "Piano Synth",
       .typeId = PianoSynthDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Keys,
+      .keywords = { "waveguide", "physical model", "string" },
       .dialogFile = "PianoSynthDialog.qml",
       .controllerProperty = "pianoSynthController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<PianoSynthDialogModel>(std::make_shared<PianoSynthDevice>("Default PianoSynth")); },

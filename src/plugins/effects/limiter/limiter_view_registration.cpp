@@ -32,6 +32,7 @@ void registerLimiterEffectView()
       .typeId = Constants::RackEffectType::limiter().toStdString(),
       .type = Constants::RackEffectType::limiter(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "brickwall", "loudness", "ceiling", "mastering" },
       .dialogFile = "LimiterDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto threshold = effect->parameter(Constants::NahdXml::xmlKeyThreshold().toStdString());

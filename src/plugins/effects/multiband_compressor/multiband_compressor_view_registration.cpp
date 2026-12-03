@@ -36,6 +36,7 @@ void registerMultibandCompressorEffectView()
       .typeId = Constants::RackEffectType::multibandCompressor().toStdString(),
       .type = Constants::RackEffectType::multibandCompressor(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "crossover", "mastering", "OTT", "bands" },
       .dialogFile = "MultibandCompressorDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext & context) -> QString {
           const auto lowerCrossover { effect->parameter(Constants::NahdXml::xmlKeyCrossoverFreq(0).toStdString()) };

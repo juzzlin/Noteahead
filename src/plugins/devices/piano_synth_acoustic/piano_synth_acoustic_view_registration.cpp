@@ -28,6 +28,7 @@ void registerPianoSynthAcousticDeviceView()
       .name = "Piano Synth Acoustic",
       .typeId = PianoSynthAcousticDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Keys,
+      .keywords = { "grand piano", "CFX", "concert grand", "physical model" },
       .dialogFile = "PianoSynthAcousticDialog.qml",
       .controllerProperty = "pianoSynthAcousticController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<PianoSynthAcousticDialogModel>(std::make_shared<PianoSynthAcousticDevice>("Default PianoSynth Acoustic")); },

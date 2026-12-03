@@ -29,6 +29,7 @@ void registerVintagePassiveEqEffectView()
       .typeId = Constants::RackEffectType::vintagePassiveEq().toStdString(),
       .type = Constants::RackEffectType::vintagePassiveEq(),
       .category = PluginCatalog::EffectCategory::EqAndFilter,
+      .keywords = { "Pultec", "EQP-1A", "program EQ", "low end trick" },
       .dialogFile = "VintagePassiveEqDialog.qml",
       .summary = [](const std::shared_ptr<Effect> &, const PluginCatalog::SummaryContext &) -> QString {
           return "(Passive)";

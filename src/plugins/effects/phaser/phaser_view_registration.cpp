@@ -34,6 +34,7 @@ void registerPhaserEffectView()
       .typeId = Constants::RackEffectType::phaser().toStdString(),
       .type = Constants::RackEffectType::phaser(),
       .category = PluginCatalog::EffectCategory::Modulation,
+      .keywords = { "all-pass", "sweep", "notch", "swirl" },
       .dialogFile = "PhaserDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto stages = effect->parameter(Constants::NahdXml::xmlKeyStages().toStdString());

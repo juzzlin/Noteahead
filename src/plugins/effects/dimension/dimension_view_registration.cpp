@@ -31,6 +31,7 @@ void registerDimensionEffectView()
       .typeId = Constants::RackEffectType::dimension().toStdString(),
       .type = Constants::RackEffectType::dimension(),
       .category = PluginCatalog::EffectCategory::Modulation,
+      .keywords = { "width", "mono to stereo", "chorus", "stereo" },
       .dialogFile = "DimensionDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto detune { effect->parameter(Constants::NahdXml::xmlKeyDetune().toStdString()) };

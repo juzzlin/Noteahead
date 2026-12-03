@@ -35,6 +35,7 @@ void registerDynamicEqEffectView()
       .typeId = DynamicEq::typeIdString(),
       .type = QString::fromStdString(DynamicEq::typeIdString()),
       .category = PluginCatalog::EffectCategory::EqAndFilter,
+      .keywords = { "de-esser", "sibilance", "compressor", "sidechain", "resonance" },
       .dialogFile = "DynamicEqDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext & context) -> QString {
           if (const auto eq = std::dynamic_pointer_cast<DynamicEq>(effect)) {

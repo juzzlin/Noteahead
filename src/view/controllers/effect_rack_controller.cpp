@@ -442,8 +442,8 @@ QVariantList EffectRackController::availableEffects(const QString & filter) cons
     };
 
     addEffect("dBTP Meter", DbTpMeter::typeIdString(), meters, { "true peak", "peak", "level", "loudness", "mastering" });
-    addEffect("LUFS Meter", LufsMeter::typeIdString(), meters, { "loudness", "ebu r128", "level", "streaming", "mastering" });
-    addEffect("RTA", Constants::RackEffectType::rta().toStdString(), meters, { "spectrum", "analyzer", "frequency", "fft" });
+    addEffect("LUFS Meter", LufsMeter::typeIdString(), meters, { "loudness", "EBU R128", "level", "streaming", "mastering" });
+    addEffect("RTA", Constants::RackEffectType::rta().toStdString(), meters, { "spectrum", "analyzer", "frequency", "FFT" });
     addEffect("Stereo Field Meter", Constants::RackEffectType::stereoFieldMeter().toStdString(), meters, { "correlation", "phase", "width", "mono" });
 
     // The effects that register themselves

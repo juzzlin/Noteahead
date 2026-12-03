@@ -32,6 +32,7 @@ void registerWaveDesignerEffectView()
       .typeId = Constants::RackEffectType::waveDesigner().toStdString(),
       .type = Constants::RackEffectType::waveDesigner(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "transient", "attack", "sustain", "punch", "transient shaper" },
       .dialogFile = "WaveDesignerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto attack = effect->parameter(Constants::NahdXml::xmlKeyAttack().toStdString());

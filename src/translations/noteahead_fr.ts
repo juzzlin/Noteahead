@@ -2453,12 +2453,32 @@
 <context>
     <name>DeviceGalleryDialog</name>
     <message>
-        <source>Filter devices by name or category</source>
-        <translation>Filtrer les appareils par nom ou catégorie</translation>
-    </message>
-    <message>
         <source>Device Gallery</source>
         <translation>Galerie d&apos;appareils</translation>
+    </message>
+    <message>
+        <source>Filter devices by name, category or keyword</source>
+        <translation>Filtrer les appareils par nom, catégorie ou mot-clé</translation>
+    </message>
+    <message>
+        <source>word: anywhere, also inside a word</source>
+        <translation>mot : n&apos;importe où, même à l&apos;intérieur d&apos;un mot</translation>
+    </message>
+    <message>
+        <source>foo bar, foo+bar: both, in any order</source>
+        <translation>foo bar, foo+bar : les deux, dans n&apos;importe quel ordre</translation>
+    </message>
+    <message>
+        <source>-word: not at all</source>
+        <translation>-mot : nulle part</translation>
+    </message>
+    <message>
+        <source>&quot;two words&quot;: together, in this order</source>
+        <translation>"deux mots" : ensemble, dans cet ordre</translation>
+    </message>
+    <message>
+        <source>a OR b, a | b: either</source>
+        <translation>a OR b, a | b : l&apos;un ou l&apos;autre</translation>
     </message>
     <message>
         <source>Import...</source>
@@ -4406,12 +4426,32 @@
 <context>
     <name>EffectsGalleryDialog</name>
     <message>
-        <source>Filter effects by name or category</source>
-        <translation>Filtrer les effets par nom ou catégorie</translation>
-    </message>
-    <message>
         <source>Effects Gallery</source>
         <translation>Galerie d&apos;effets</translation>
+    </message>
+    <message>
+        <source>Filter effects by name, category or keyword</source>
+        <translation>Filtrer les effets par nom, catégorie ou mot-clé</translation>
+    </message>
+    <message>
+        <source>word: anywhere, also inside a word</source>
+        <translation>mot : n&apos;importe où, même à l&apos;intérieur d&apos;un mot</translation>
+    </message>
+    <message>
+        <source>foo bar, foo+bar: both, in any order</source>
+        <translation>foo bar, foo+bar : les deux, dans n&apos;importe quel ordre</translation>
+    </message>
+    <message>
+        <source>-word: not at all</source>
+        <translation>-mot : nulle part</translation>
+    </message>
+    <message>
+        <source>&quot;two words&quot;: together, in this order</source>
+        <translation>"deux mots" : ensemble, dans cet ordre</translation>
+    </message>
+    <message>
+        <source>a OR b, a | b: either</source>
+        <translation>a OR b, a | b : l&apos;un ou l&apos;autre</translation>
     </message>
     <message>
         <source>Import...</source>

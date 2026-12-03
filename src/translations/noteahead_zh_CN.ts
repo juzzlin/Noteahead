@@ -2452,12 +2452,32 @@
 <context>
     <name>DeviceGalleryDialog</name>
     <message>
-        <source>Filter devices by name or category</source>
-        <translation>按名称或类别筛选设备</translation>
-    </message>
-    <message>
         <source>Device Gallery</source>
         <translation>设备库</translation>
+    </message>
+    <message>
+        <source>Filter devices by name, category or keyword</source>
+        <translation>按名称、类别或关键词筛选设备</translation>
+    </message>
+    <message>
+        <source>word: anywhere, also inside a word</source>
+        <translation>词：任意位置，也可在词内部</translation>
+    </message>
+    <message>
+        <source>foo bar, foo+bar: both, in any order</source>
+        <translation>foo bar, foo+bar：两者都有，顺序不限</translation>
+    </message>
+    <message>
+        <source>-word: not at all</source>
+        <translation>-词：完全不包含</translation>
+    </message>
+    <message>
+        <source>&quot;two words&quot;: together, in this order</source>
+        <translation>"两个词"：相连，按此顺序</translation>
+    </message>
+    <message>
+        <source>a OR b, a | b: either</source>
+        <translation>a OR b, a | b：任一即可</translation>
     </message>
     <message>
         <source>Import...</source>
@@ -4405,12 +4425,32 @@
 <context>
     <name>EffectsGalleryDialog</name>
     <message>
-        <source>Filter effects by name or category</source>
-        <translation>按名称或类别筛选效果</translation>
-    </message>
-    <message>
         <source>Effects Gallery</source>
         <translation>效果库</translation>
+    </message>
+    <message>
+        <source>Filter effects by name, category or keyword</source>
+        <translation>按名称、类别或关键词筛选效果</translation>
+    </message>
+    <message>
+        <source>word: anywhere, also inside a word</source>
+        <translation>词：任意位置，也可在词内部</translation>
+    </message>
+    <message>
+        <source>foo bar, foo+bar: both, in any order</source>
+        <translation>foo bar, foo+bar：两者都有，顺序不限</translation>
+    </message>
+    <message>
+        <source>-word: not at all</source>
+        <translation>-词：完全不包含</translation>
+    </message>
+    <message>
+        <source>&quot;two words&quot;: together, in this order</source>
+        <translation>"两个词"：相连，按此顺序</translation>
+    </message>
+    <message>
+        <source>a OR b, a | b: either</source>
+        <translation>a OR b, a | b：任一即可</translation>
     </message>
     <message>
         <source>Import...</source>

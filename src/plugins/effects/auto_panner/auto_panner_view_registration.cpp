@@ -33,6 +33,7 @@ void registerAutoPannerEffectView()
       .typeId = Constants::RackEffectType::autoPanner().toStdString(),
       .type = Constants::RackEffectType::autoPanner(),
       .category = PluginCatalog::EffectCategory::Modulation,
+      .keywords = { "lfo", "ping pong", "stereo" },
       .dialogFile = "AutoPannerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto sync = effect->parameter(Constants::NahdXml::xmlKeySync().toStdString());

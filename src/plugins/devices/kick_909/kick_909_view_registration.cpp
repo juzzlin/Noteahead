@@ -28,6 +28,7 @@ void registerKick909DeviceView()
       .name = "Kick 909",
       .typeId = Kick909Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "TR-909", "RD-9", "bass drum", "techno" },
       .dialogFile = "Kick909Dialog.qml",
       .controllerProperty = "kick909Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<Kick909DialogModel>(std::make_shared<Kick909Device>("Default Kick909")); },

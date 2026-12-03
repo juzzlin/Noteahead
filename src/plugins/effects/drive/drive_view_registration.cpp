@@ -31,6 +31,7 @@ void registerDriveEffectView()
       .typeId = Constants::RackEffectType::drive().toStdString(),
       .type = Constants::RackEffectType::drive(),
       .category = PluginCatalog::EffectCategory::Distortion,
+      .keywords = { "overdrive", "saturation", "fold", "soft clip" },
       .dialogFile = "DriveDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto drive = effect->parameter(Constants::NahdXml::xmlKeyDriveDb().toStdString());

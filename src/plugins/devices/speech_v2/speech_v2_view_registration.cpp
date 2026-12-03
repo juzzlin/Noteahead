@@ -28,6 +28,7 @@ void registerSpeechV2DeviceView()
       .name = "Speech V2",
       .typeId = SpeechV2Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::StringsAndVoice,
+      .keywords = { "talk", "formant", "vocal", "words", "Klatt" },
       .dialogFile = "SpeechV2Dialog.qml",
       .controllerProperty = "speechV2Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<SpeechV2DialogModel>(std::make_shared<SpeechV2Device>("Default Speech V2")); },

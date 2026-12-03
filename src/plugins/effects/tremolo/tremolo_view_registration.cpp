@@ -33,6 +33,7 @@ void registerTremoloEffectView()
       .typeId = Constants::RackEffectType::tremolo().toStdString(),
       .type = Constants::RackEffectType::tremolo(),
       .category = PluginCatalog::EffectCategory::Modulation,
+      .keywords = { "amplitude", "lfo", "chop", "pulse" },
       .dialogFile = "TremoloDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto sync = effect->parameter(Constants::NahdXml::xmlKeySync().toStdString());

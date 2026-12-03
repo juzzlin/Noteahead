@@ -32,6 +32,7 @@ void registerAllPassFilterEffectView()
       .typeId = AllPassFilter::typeIdString(),
       .type = QString::fromStdString(AllPassFilter::typeIdString()),
       .category = PluginCatalog::EffectCategory::EqAndFilter,
+      .keywords = { "phase", "phase rotation", "alignment" },
       .dialogFile = "AllPassFilterDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto freq = effect->parameter(Constants::NahdXml::xmlKeyFrequency().toStdString());

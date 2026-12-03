@@ -29,6 +29,7 @@ void registerFmDrumsDeviceView()
       .name = "FM Drums",
       .typeId = FmDrumsDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "drum machine", "kit", "metallic", "percussion" },
       .dialogFile = "FmDrumsDialog.qml",
       .controllerProperty = "fmDrumsController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS & deviceService) { return std::make_shared<FmDrumsDialogModel>(deviceService); },

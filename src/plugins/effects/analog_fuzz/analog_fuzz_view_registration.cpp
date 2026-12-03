@@ -34,6 +34,7 @@ void registerAnalogFuzzEffectView()
       .typeId = Constants::RackEffectType::analogFuzz().toStdString(),
       .type = Constants::RackEffectType::analogFuzz(),
       .category = PluginCatalog::EffectCategory::Distortion,
+      .keywords = { "filter drive", "overdrive", "synth", "resonance" },
       .dialogFile = "AnalogFuzzDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto drive = effect->parameter(Constants::NahdXml::xmlKeyDrive().toStdString());

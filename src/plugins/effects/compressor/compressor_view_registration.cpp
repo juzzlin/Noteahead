@@ -35,6 +35,7 @@ void registerCompressorEffectView()
       .typeId = Constants::RackEffectType::compressor().toStdString(),
       .type = Constants::RackEffectType::compressor(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "ratio", "threshold", "sidechain", "knee" },
       .dialogFile = "CompressorDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext & context) -> QString {
           const auto attack { effect->parameter(Constants::NahdXml::xmlKeyAttack().toStdString()) };

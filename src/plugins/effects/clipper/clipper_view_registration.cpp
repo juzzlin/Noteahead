@@ -32,6 +32,7 @@ void registerClipperEffectView()
       .typeId = Constants::RackEffectType::clipper().toStdString(),
       .type = Constants::RackEffectType::clipper(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "soft clip", "hard clip", "loudness", "peak" },
       .dialogFile = "ClipperDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           if (const auto threshold = effect->parameter(Constants::NahdXml::xmlKeyThreshold().toStdString()); threshold) {

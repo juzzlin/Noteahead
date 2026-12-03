@@ -34,6 +34,7 @@ void registerResonanceTamerEffectView()
       .typeId = ResonanceTamer::typeIdString(),
       .type = QString::fromStdString(ResonanceTamer::typeIdString()),
       .category = PluginCatalog::EffectCategory::EqAndFilter,
+      .keywords = { "soothe", "harsh", "dynamic EQ", "sibilance" },
       .dialogFile = "ResonanceTamerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           if (const auto tamer = std::dynamic_pointer_cast<ResonanceTamer>(effect)) {

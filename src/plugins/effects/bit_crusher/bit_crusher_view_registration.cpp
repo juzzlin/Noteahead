@@ -30,6 +30,7 @@ void registerBitCrusherEffectView()
       .typeId = Constants::RackEffectType::bitCrusher().toStdString(),
       .type = Constants::RackEffectType::bitCrusher(),
       .category = PluginCatalog::EffectCategory::Distortion,
+      .keywords = { "lo-fi", "bit depth", "sample rate", "decimate", "aliasing", "8-bit" },
       .dialogFile = "BitCrusherDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto bits = effect->parameter(Constants::NahdXml::xmlKeyBitDepth().toStdString());

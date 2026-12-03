@@ -29,6 +29,7 @@ void registerGateEffectView()
       .typeId = Constants::RackEffectType::gate().toStdString(),
       .type = Constants::RackEffectType::gate(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "noise gate", "expander", "threshold" },
       .dialogFile = "GateDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto threshold = effect->parameter(Constants::NahdXml::xmlKeyThreshold().toStdString());

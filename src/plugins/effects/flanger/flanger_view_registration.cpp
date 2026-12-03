@@ -32,6 +32,7 @@ void registerFlangerEffectView()
       .typeId = Flanger::typeIdString(),
       .type = Constants::RackEffectType::flanger(),
       .category = PluginCatalog::EffectCategory::Modulation,
+      .keywords = { "jet", "whoosh", "comb", "sweep" },
       .dialogFile = "FlangerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto rate = effect->parameter(Constants::NahdXml::xmlKeyLfoRate().toStdString());

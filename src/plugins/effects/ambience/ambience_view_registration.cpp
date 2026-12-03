@@ -31,6 +31,7 @@ void registerAmbienceEffectView()
       .typeId = Ambience::typeIdString(),
       .type = Constants::RackEffectType::ambience(),
       .category = PluginCatalog::EffectCategory::Space,
+      .keywords = { "room", "reverb", "glue", "short", "diffusion", "mix" },
       .dialogFile = "AmbienceDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           namespace C = Constants::NahdXml;

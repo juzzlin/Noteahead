@@ -32,6 +32,7 @@ void registerRoomMicsEffectView()
       .typeId = RoomMics::typeIdString(),
       .type = Constants::RackEffectType::roomMics(),
       .category = PluginCatalog::EffectCategory::Space,
+      .keywords = { "microphone", "drums", "ambience", "overheads" },
       .dialogFile = "RoomMicsDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto roomMics = std::dynamic_pointer_cast<RoomMics>(effect);

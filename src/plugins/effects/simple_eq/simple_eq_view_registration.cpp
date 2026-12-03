@@ -31,6 +31,7 @@ void registerSimpleEqEffectView()
       .typeId = Constants::RackEffectType::simpleEq().toStdString(),
       .type = Constants::RackEffectType::simpleEq(),
       .category = PluginCatalog::EffectCategory::EqAndFilter,
+      .keywords = { "smile", "loudness", "one knob", "easy" },
       .dialogFile = "SimpleEqDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           if (const auto amount = effect->parameter(Constants::NahdXml::xmlKeyAmount().toStdString()); amount) {

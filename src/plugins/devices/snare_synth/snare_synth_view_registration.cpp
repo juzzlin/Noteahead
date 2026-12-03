@@ -28,6 +28,7 @@ void registerSnareSynthDeviceView()
       .name = "Snare Synth",
       .typeId = SnareSynthDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "snare drum", "acoustic", "physical model" },
       .dialogFile = "SnareSynthDialog.qml",
       .controllerProperty = "snareSynthController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<SnareSynthDialogModel>(std::make_shared<SnareSynthDevice>("Default SnareSynth")); },

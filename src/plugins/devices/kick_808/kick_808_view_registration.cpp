@@ -28,6 +28,7 @@ void registerKick808DeviceView()
       .name = "Kick 808",
       .typeId = Kick808Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "TR-808", "bass drum", "boom", "sub", "808 bass" },
       .dialogFile = "Kick808Dialog.qml",
       .controllerProperty = "kick808Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<Kick808DialogModel>(std::make_shared<Kick808Device>("Default Kick808")); },

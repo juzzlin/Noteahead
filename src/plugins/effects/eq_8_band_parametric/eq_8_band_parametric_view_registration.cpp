@@ -35,6 +35,7 @@ void registerEq8BandParametricEffectView()
       .typeId = Constants::RackEffectType::eq8BandParametric().toStdString(),
       .type = Constants::RackEffectType::eq8BandParametric(),
       .category = PluginCatalog::EffectCategory::EqAndFilter,
+      .keywords = { "bell", "shelf", "notch", "low cut", "high cut" },
       .dialogFile = "Eq8BandParametricDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           QString modeName { EffectSummary::tr("Mid + Side") };

@@ -29,6 +29,7 @@ void registerXyPadDeviceView()
       .name = "XY Pad",
       .typeId = XyPadDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Modulators,
+      .keywords = { "performance", "modulation", "macro", "touch" },
       .dialogFile = "XyPadDialog.qml",
       .controllerProperty = "xyPadController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS & deviceService) { return std::make_shared<XyPadDialogModel>(deviceService); },

@@ -34,6 +34,7 @@ void registerSaturatorEffectView()
       .typeId = Constants::RackEffectType::saturator().toStdString(),
       .type = Constants::RackEffectType::saturator(),
       .category = PluginCatalog::EffectCategory::Distortion,
+      .keywords = { "saturation", "tape", "tube", "warmth" },
       .dialogFile = "SaturatorDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto drive = effect->parameter(Constants::NahdXml::xmlKeyDriveDb().toStdString());

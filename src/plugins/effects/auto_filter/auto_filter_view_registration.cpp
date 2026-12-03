@@ -34,6 +34,7 @@ void registerAutoFilterEffectView()
       .typeId = Constants::RackEffectType::autoFilter().toStdString(),
       .type = Constants::RackEffectType::autoFilter(),
       .category = PluginCatalog::EffectCategory::Modulation,
+      .keywords = { "sweep", "lfo", "envelope follower", "wah", "cutoff", "resonance" },
       .dialogFile = "AutoFilterDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto filterType = effect->parameter(Constants::NahdXml::xmlKeyFilterType().toStdString());

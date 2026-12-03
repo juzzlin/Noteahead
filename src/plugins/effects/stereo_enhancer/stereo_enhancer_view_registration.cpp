@@ -31,6 +31,7 @@ void registerStereoEnhancerEffectView()
       .typeId = Constants::RackEffectType::stereoEnhancer().toStdString(),
       .type = Constants::RackEffectType::stereoEnhancer(),
       .category = PluginCatalog::EffectCategory::Stereo,
+      .keywords = { "psychoacoustic", "presence", "bass", "EQ" },
       .dialogFile = "StereoEnhancerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto bass = effect->parameter(Constants::NahdXml::xmlKeyBassGain().toStdString());

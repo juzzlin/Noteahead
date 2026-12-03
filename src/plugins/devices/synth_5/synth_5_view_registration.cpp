@@ -28,6 +28,7 @@ void registerSynth5DeviceView()
       .name = "Synth 5",
       .typeId = Synth5Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "Prophet-5", "Prophet", "Sequential", "poly mod", "polysynth" },
       .dialogFile = "Synth5Dialog.qml",
       .controllerProperty = "synth5Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<Synth5DialogModel>(std::make_shared<Synth5Device>("Default Synth 5")); },

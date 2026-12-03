@@ -29,6 +29,7 @@ void registerCrossfeedEffectView()
       .typeId = Constants::RackEffectType::crossfeed().toStdString(),
       .type = Constants::RackEffectType::crossfeed(),
       .category = PluginCatalog::EffectCategory::Stereo,
+      .keywords = { "headphones", "speakers", "bs2b", "listening" },
       .dialogFile = "CrossfeedDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           if (const auto amount = effect->parameter(Constants::NahdXml::xmlKeyAmount().toStdString()); amount) {

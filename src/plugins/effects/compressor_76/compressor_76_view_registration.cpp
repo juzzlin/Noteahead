@@ -34,6 +34,7 @@ void registerCompressor76EffectView()
       .typeId = Compressor76::typeIdString(),
       .type = Constants::RackEffectType::compressor76(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "1176", "FET", "all buttons", "limiter", "vocal", "drums" },
       .dialogFile = "Compressor76Dialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto ratioParam { effect->parameter(Constants::NahdXml::xmlKeyRatio().toStdString()) };

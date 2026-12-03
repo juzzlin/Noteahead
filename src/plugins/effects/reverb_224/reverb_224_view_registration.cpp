@@ -34,6 +34,7 @@ void registerReverb224EffectView()
       .typeId = Reverb224::typeIdString(),
       .type = Constants::RackEffectType::reverb224(),
       .category = PluginCatalog::EffectCategory::Space,
+      .keywords = { "Lexicon 224", "plate", "hall", "vintage", "digital", "Blade Runner" },
       .dialogFile = "Reverb224Dialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           namespace C = Constants::NahdXml;

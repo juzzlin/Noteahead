@@ -31,6 +31,7 @@ void registerPannerEffectView()
       .typeId = Constants::RackEffectType::panner().toStdString(),
       .type = Constants::RackEffectType::panner(),
       .category = PluginCatalog::EffectCategory::Stereo,
+      .keywords = { "balance", "position" },
       .dialogFile = "PannerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto pan = effect->parameter(Constants::NahdXml::xmlKeyPan().toStdString());

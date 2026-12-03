@@ -32,6 +32,7 @@ void registerAirBandEqEffectView()
       .typeId = Constants::RackEffectType::airBandEq().toStdString(),
       .type = Constants::RackEffectType::airBandEq(),
       .category = PluginCatalog::EffectCategory::EqAndFilter,
+      .keywords = { "presence", "high shelf", "500 series", "sparkle", "mastering" },
       .dialogFile = "AirBandEqDialog.qml",
       .summary = [](const std::shared_ptr<Effect> &, const PluginCatalog::SummaryContext &) -> QString {
           return "(Air)";

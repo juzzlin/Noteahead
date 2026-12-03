@@ -29,6 +29,7 @@ void registerDrumSynthV2DeviceView()
       .name = "Drum Synth V2",
       .typeId = DrumSynthV2Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "drum machine", "kit", "analog", "kick", "snare", "rim" },
       .dialogFile = "DrumSynthV2Dialog.qml",
       .controllerProperty = "drumSynthV2Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS & deviceService) { return std::make_shared<DrumSynthV2DialogModel>(deviceService); },

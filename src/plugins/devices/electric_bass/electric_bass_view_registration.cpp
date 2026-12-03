@@ -28,6 +28,7 @@ void registerElectricBassDeviceView()
       .name = "Electric Bass",
       .typeId = ElectricBassDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "bass guitar", "physical model", "fingered", "5-string", "pickup" },
       .dialogFile = "ElectricBassDialog.qml",
       .controllerProperty = "electricBassController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<ElectricBassDialogModel>(std::make_shared<ElectricBassDevice>("Default ElectricBass")); },

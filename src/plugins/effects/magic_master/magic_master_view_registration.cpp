@@ -36,6 +36,7 @@ void registerMagicMasterEffectView()
       .typeId = MagicMaster::typeIdString(),
       .type = Constants::RackEffectType::magicMaster(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "mastering", "auto", "EDM", "loudness", "one knob" },
       .dialogFile = "MagicMasterDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           namespace C = Constants::NahdXml;

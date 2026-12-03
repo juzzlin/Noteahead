@@ -32,6 +32,7 @@ void registerReferenceEffectView()
       .typeId = Constants::RackEffectType::reference().toStdString(),
       .type = Constants::RackEffectType::reference(),
       .category = PluginCatalog::EffectCategory::Utility,
+      .keywords = { "car", "phone", "club", "translation", "mix check" },
       .dialogFile = "ReferenceDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           // The system being checked against, named: like the monitor's fold, a reference left

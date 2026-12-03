@@ -43,6 +43,7 @@ private slots:
     void test_availableDevices_shouldReturnCorrectList();
     void test_availableDevices_shouldHaveCategories();
     void test_availableDevices_filter_shouldKeepOnlyTheMatches();
+    void test_availableDevices_shouldHaveKeywordsOfTheirOwn();
     void test_availableDevices_keywordFilter_shouldReportTheKeyword();
     void test_deviceMeterLevels_shouldReportPreInsertLevel();
     void test_deviceMeterLevels_afterSlotChanged_shouldFollowTheActiveGate();

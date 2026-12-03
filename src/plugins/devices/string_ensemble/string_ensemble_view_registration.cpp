@@ -28,6 +28,7 @@ void registerStringEnsembleDeviceView()
       .name = "String Ensemble",
       .typeId = StringEnsembleDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::StringsAndVoice,
+      .keywords = { "Solina", "string machine", "divide-down", "pads" },
       .dialogFile = "StringEnsembleDialog.qml",
       .controllerProperty = "stringEnsembleController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<StringEnsembleDialogModel>(std::make_shared<StringEnsembleDevice>("Default StringEnsemble")); },

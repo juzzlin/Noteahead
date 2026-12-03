@@ -35,6 +35,7 @@ void registerStereoWidenerEffectView()
       .typeId = Constants::RackEffectType::stereoWidener().toStdString(),
       .type = Constants::RackEffectType::stereoWidener(),
       .category = PluginCatalog::EffectCategory::Stereo,
+      .keywords = { "width", "multiband", "mid side", "M/S", "imager" },
       .dialogFile = "StereoWidenerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto lowWidth { effect->parameter(Constants::NahdXml::xmlKeyBandWidth(0).toStdString()) };

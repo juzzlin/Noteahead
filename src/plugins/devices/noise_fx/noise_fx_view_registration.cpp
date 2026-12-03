@@ -28,6 +28,7 @@ void registerNoiseFxDeviceView()
       .name = "Noise FX",
       .typeId = NoiseFxDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "riser", "downlifter", "sweep", "wind", "white noise", "transition" },
       .dialogFile = "NoiseFxDialog.qml",
       .controllerProperty = "noiseFxController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<NoiseFxDialogModel>(std::make_shared<NoiseFxDevice>("Default Noise FX")); },

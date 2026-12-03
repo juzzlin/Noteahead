@@ -31,6 +31,7 @@ void registerEarlyReflectionsEffectView()
       .typeId = Constants::RackEffectType::earlyReflections().toStdString(),
       .type = Constants::RackEffectType::earlyReflections(),
       .category = PluginCatalog::EffectCategory::Space,
+      .keywords = { "room", "pre-delay", "depth" },
       .dialogFile = "EarlyReflectionsDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto size { effect->parameter(Constants::NahdXml::xmlKeySize().toStdString()) };

@@ -28,6 +28,7 @@ void registerJuSynth08DeviceView()
       .name = "JU Synth 08",
       .typeId = JuSynth08Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "Jupiter-8", "Jupiter", "polysynth", "unison", "brass", "pads" },
       .dialogFile = "JuSynth08Dialog.qml",
       .controllerProperty = "juSynth08Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<JuSynth08DialogModel>(std::make_shared<JuSynth08Device>("Default JU Synth 08")); },

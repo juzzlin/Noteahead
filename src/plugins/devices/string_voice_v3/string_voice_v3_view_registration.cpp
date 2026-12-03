@@ -28,6 +28,7 @@ void registerStringVoiceV3DeviceView()
       .name = "String & Voice V3",
       .typeId = StringVoiceV3Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::StringsAndVoice,
+      .keywords = { "VP-330", "VC340", "choir", "vocoder", "ensemble" },
       .dialogFile = "StringVoiceV3Dialog.qml",
       .controllerProperty = "stringVoiceV3Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<StringVoiceV3DialogModel>(std::make_shared<StringVoiceV3Device>("Default StringVoiceV3")); },

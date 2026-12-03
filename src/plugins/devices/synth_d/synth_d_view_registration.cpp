@@ -28,6 +28,7 @@ void registerSynthDDeviceView()
       .name = "Synth D",
       .typeId = SynthDDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "Model D", "Minimoog", "Moog", "monophonic", "bass", "lead" },
       .dialogFile = "SynthDDialog.qml",
       .controllerProperty = "synthDController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<SynthDDialogModel>(std::make_shared<SynthDDevice>("Default Synth D")); },

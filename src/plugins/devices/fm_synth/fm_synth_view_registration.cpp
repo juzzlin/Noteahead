@@ -29,6 +29,7 @@ void registerFmSynthDeviceView()
       .name = "FM Synth",
       .typeId = FmSynthDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "DX", "4-op", "operators", "electric piano", "bell" },
       .dialogFile = "FmSynthDialog.qml",
       .controllerProperty = "fmSynthController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<FmSynthDialogModel>(std::make_shared<FmSynthDevice>("Default FmSynth")); },

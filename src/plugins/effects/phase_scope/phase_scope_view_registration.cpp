@@ -34,6 +34,7 @@ void registerPhaseScopeEffectView()
       .typeId = Constants::RackEffectType::phaseScope().toStdString(),
       .type = QString::fromStdString(PhaseScope::typeIdString()),
       .category = PluginCatalog::EffectCategory::Meters,
+      .keywords = { "polarity", "invert", "alignment", "goniometer", "swap", "vectorscope" },
       .dialogFile = "PhaseScopeDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           // Only what is set away from neutral, which is what tells two of them apart

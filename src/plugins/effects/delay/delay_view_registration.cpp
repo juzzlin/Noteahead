@@ -32,6 +32,7 @@ void registerDelayEffectView()
       .typeId = Constants::RackEffectType::delay().toStdString(),
       .type = Constants::RackEffectType::delay(),
       .category = PluginCatalog::EffectCategory::Space,
+      .keywords = { "echo", "ping pong", "tape echo", "tempo sync", "feedback" },
       .dialogFile = "DelayDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto sync = effect->parameter(Constants::NahdXml::xmlKeyDelaySync().toStdString());

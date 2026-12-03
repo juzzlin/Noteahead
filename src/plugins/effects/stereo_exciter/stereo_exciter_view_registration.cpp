@@ -35,6 +35,7 @@ void registerStereoExciterEffectView()
       .typeId = Constants::RackEffectType::stereoExciter().toStdString(),
       .type = Constants::RackEffectType::stereoExciter(),
       .category = PluginCatalog::EffectCategory::Stereo,
+      .keywords = { "aural exciter", "harmonics", "brightness", "presence" },
       .dialogFile = "StereoExciterDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto tune = effect->parameter(Constants::NahdXml::xmlKeyTune().toStdString());

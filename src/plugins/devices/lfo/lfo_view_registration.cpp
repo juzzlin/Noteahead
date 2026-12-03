@@ -29,6 +29,7 @@ void registerLfoDeviceView()
       .name = "LFO",
       .typeId = LfoDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Modulators,
+      .keywords = { "modulation", "automation", "wobble", "sync" },
       .dialogFile = "LfoDialog.qml",
       .controllerProperty = "lfoController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS & deviceService) { return std::make_shared<LfoDialogModel>(deviceService); },

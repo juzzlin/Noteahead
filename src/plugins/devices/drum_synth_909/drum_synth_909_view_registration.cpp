@@ -29,6 +29,7 @@ void registerDrumSynth909DeviceView()
       .name = "Drum Synth 909",
       .typeId = DrumSynth909Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "TR-909", "RD-9", "drum machine", "kit", "techno", "house" },
       .dialogFile = "DrumSynth909Dialog.qml",
       .controllerProperty = "drumSynth909Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS & deviceService) { return std::make_shared<DrumSynth909DialogModel>(deviceService); },

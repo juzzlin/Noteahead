@@ -34,6 +34,7 @@ void registerCompressorVcaEffectView()
       .typeId = CompressorVca::typeIdString(),
       .type = Constants::RackEffectType::compressorVca(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "SSL", "bus compressor", "G-Bus", "glue", "mix bus" },
       .dialogFile = "CompressorVcaDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           namespace C = Constants::NahdXml;

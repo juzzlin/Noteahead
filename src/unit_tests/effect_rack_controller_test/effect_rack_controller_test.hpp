@@ -33,6 +33,7 @@ private slots:
     void test_availableEffects_shouldBeSortedByName();
     void test_availableEffects_shouldHaveCategories();
     void test_availableEffects_filter_shouldKeepOnlyTheMatches();
+    void test_availableEffects_shouldHaveKeywordsOfTheirOwn();
     void test_availableEffects_keywordFilter_shouldReportTheKeyword();
     void test_availableEffects_nameFilter_shouldReportNoKeyword();
     void test_availableEffects_excludingFilter_shouldLeaveOutTheMatches();

@@ -28,6 +28,7 @@ void registerPianoSynthV2DeviceView()
       .name = "Piano Synth V2",
       .typeId = PianoSynthV2Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Keys,
+      .keywords = { "CP-80", "electric grand", "physical model" },
       .dialogFile = "PianoSynthV2Dialog.qml",
       .controllerProperty = "pianoSynthV2Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<PianoSynthV2DialogModel>(std::make_shared<PianoSynthV2Device>("Default PianoSynth V2")); },

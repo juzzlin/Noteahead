@@ -1,6 +1,7 @@
 #include "effect_rack_controller_test.hpp"
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
+#include "../../application/service/gallery_search.hpp"
 #include "../../application/service/preset_service.hpp"
 #include "../../common/constants.hpp"
 #include "../../common/parameter_mapper.hpp"
@@ -1279,6 +1280,29 @@ void EffectRackControllerTest::test_partSend_negativeSubIndex_shouldBeTheDeviceI
     QCOMPARE(sends.partSend("Synth", -1, 3), 0.25f);
     // A Synth has no parts of its own, so the tab has nothing to show for it.
     QVERIFY(!sends.hasPartSends("Synth"));
+}
+
+void EffectRackControllerTest::test_availableEffects_shouldHaveKeywordsOfTheirOwn()
+{
+    auto context = createContext();
+
+    // A keyword is what the name and category do not say: one they already say only hides a
+    // missing one, and the gallery would report it for a hit that needs no explaining
+    for (auto && entry : context.controller.availableEffects()) {
+        const auto map = entry.toMap();
+        const auto name = map["name"].toString();
+        const auto keywords = map["keywords"].toStringList();
+        QVERIFY2(!keywords.isEmpty(), qPrintable(name + " has no keywords"));
+        const auto nameAndCategory = GallerySearch::normalized(name) + " " + GallerySearch::normalized(map["category"].toString());
+        QStringList seen;
+        for (auto && keyword : keywords) {
+            const auto normalized = GallerySearch::normalized(keyword);
+            QVERIFY2(!normalized.isEmpty(), qPrintable(name + ": an empty keyword"));
+            QVERIFY2(!nameAndCategory.contains(normalized), qPrintable(name + ": \"" + keyword + "\" is in its name or category"));
+            QVERIFY2(!seen.contains(normalized), qPrintable(name + ": \"" + keyword + "\" twice"));
+            seen << normalized;
+        }
+    }
 }
 
 void EffectRackControllerTest::test_availableEffects_filter_shouldKeepOnlyTheMatches()

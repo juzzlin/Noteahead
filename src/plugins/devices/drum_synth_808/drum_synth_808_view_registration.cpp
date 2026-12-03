@@ -29,6 +29,7 @@ void registerDrumSynth808DeviceView()
       .name = "Drum Synth 808",
       .typeId = DrumSynth808Device::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "TR-808", "RD-8", "drum machine", "kit", "cowbell", "clap" },
       .dialogFile = "DrumSynth808Dialog.qml",
       .controllerProperty = "drumSynth808Controller",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS & deviceService) { return std::make_shared<DrumSynth808DialogModel>(deviceService); },

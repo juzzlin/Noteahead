@@ -32,6 +32,7 @@ void registerTruePeakLimiterEffectView()
       .typeId = TruePeakLimiter::typeIdString(),
       .type = Constants::RackEffectType::truePeakLimiter(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "brickwall", "ISP", "intersample", "oversampled", "mastering" },
       .dialogFile = "TruePeakLimiterDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto threshold = effect->parameter(Constants::NahdXml::xmlKeyThreshold().toStdString());

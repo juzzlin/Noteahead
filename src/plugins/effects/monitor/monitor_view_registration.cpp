@@ -29,6 +29,7 @@ void registerMonitorEffectView()
       .typeId = Constants::RackEffectType::monitor().toStdString(),
       .type = Constants::RackEffectType::monitor(),
       .category = PluginCatalog::EffectCategory::Utility,
+      .keywords = { "mono", "mono check", "side", "solo", "phase" },
       .dialogFile = "MonitorDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           // Named in full and in capitals: a monitor left folded is the one setting in the rack

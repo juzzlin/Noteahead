@@ -29,6 +29,7 @@ void registerWavetableSynthDeviceView()
       .name = "Wavetable Synth",
       .typeId = WavetableSynthDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "morph", "digital", "pads", "formant" },
       .dialogFile = "WavetableSynthDialog.qml",
       .controllerProperty = "wavetableSynthController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<WavetableSynthDialogModel>(std::make_shared<WavetableSynthDevice>("Default WavetableSynth")); },

@@ -5,6 +5,9 @@ Release date:
 
 New features:
 
+* Search the Effects and Device Galleries by keyword, e.g. glue, sidechain, LA-2A or 303
+  - foo+bar, -word, "two words" and OR work as in a search engine
+
 * Mute a track or a column at one play order position only
   - Set from the Song Overview or the editor's menus, saved with the song and marked in red where it applies
 

@@ -28,6 +28,7 @@ void registerKickSynthEdmDeviceView()
       .name = "Kick Synth EDM",
       .typeId = KickSynthEdmDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "bass drum", "electronic", "layers", "techno", "house", "psytrance" },
       .dialogFile = "KickSynthEdmDialog.qml",
       .controllerProperty = "kickSynthEdmController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<KickSynthEdmDialogModel>(std::make_shared<KickSynthEdmDevice>("Default KickSynthEdm")); },

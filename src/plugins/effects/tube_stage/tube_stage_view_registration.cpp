@@ -34,6 +34,7 @@ void registerTubeStageEffectView()
       .typeId = Constants::RackEffectType::tubeStage().toStdString(),
       .type = Constants::RackEffectType::tubeStage(),
       .category = PluginCatalog::EffectCategory::Distortion,
+      .keywords = { "valve", "preamp", "warmth", "triode" },
       .dialogFile = "TubeStageDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto drive = effect->parameter(Constants::NahdXml::xmlKeyDriveDb().toStdString());

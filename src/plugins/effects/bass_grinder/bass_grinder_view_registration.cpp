@@ -34,6 +34,7 @@ void registerBassGrinderEffectView()
       .typeId = Constants::RackEffectType::bassGrinder().toStdString(),
       .type = Constants::RackEffectType::bassGrinder(),
       .category = PluginCatalog::EffectCategory::Distortion,
+      .keywords = { "preamp", "kick", "grit", "overdrive" },
       .dialogFile = "BassGrinderDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto drive = effect->parameter(Constants::NahdXml::xmlKeyDrive().toStdString());

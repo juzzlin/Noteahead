@@ -31,6 +31,7 @@ void registerDoublerEffectView()
       .typeId = Constants::RackEffectType::doubler().toStdString(),
       .type = Constants::RackEffectType::doubler(),
       .category = PluginCatalog::EffectCategory::Stereo,
+      .keywords = { "ADT", "double tracking", "width", "vocal", "thicken" },
       .dialogFile = "DoublerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto time { effect->parameter(Constants::NahdXml::xmlKeyDelayTime().toStdString()) };

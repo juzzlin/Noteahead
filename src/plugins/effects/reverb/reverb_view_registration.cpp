@@ -29,6 +29,7 @@ void registerReverbEffectView()
       .typeId = Constants::RackEffectType::reverb().toStdString(),
       .type = Constants::RackEffectType::reverb(),
       .category = PluginCatalog::EffectCategory::Space,
+      .keywords = { "hall", "room", "plate", "tail" },
       .dialogFile = "ReverbDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto preDelay = effect->parameter(Constants::NahdXml::xmlKeyPreDelay().toStdString());

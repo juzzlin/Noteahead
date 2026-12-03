@@ -28,6 +28,7 @@ void registerStereoPercussionsDeviceView()
       .name = "Stereo Percussions",
       .typeId = StereoPercussionsDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Drums,
+      .keywords = { "shaker", "tick", "ear candy", "euclidean", "wide" },
       .dialogFile = "StereoPercussionsDialog.qml",
       .controllerProperty = "stereoPercussionsController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<StereoPercussionsDialogModel>(std::make_shared<StereoPercussionsDevice>("Default StereoPercussions")); },

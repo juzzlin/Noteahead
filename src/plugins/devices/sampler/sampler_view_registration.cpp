@@ -27,6 +27,7 @@ void registerSamplerDeviceView()
       .name = "Sampler",
       .typeId = SamplerDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Samplers,
+      .keywords = { "samples", "WAV", "FLAC", "pads", "drums", "one shot", "record" },
       .dialogFile = "SamplerDialog.qml",
       .controllerProperty = "samplerController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<SamplerDialogModel>(std::make_shared<SamplerDevice>("Default Sampler")); },

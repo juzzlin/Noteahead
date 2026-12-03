@@ -31,6 +31,7 @@ void registerEndlessReverbEffectView()
       .typeId = Constants::RackEffectType::endless().toStdString(),
       .type = Constants::RackEffectType::endless(),
       .category = PluginCatalog::EffectCategory::Space,
+      .keywords = { "ambient", "freeze", "infinite", "shimmer", "pad", "FDN" },
       .dialogFile = "EndlessReverbDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto preDelay = effect->parameter(Constants::NahdXml::xmlKeyPreDelay().toStdString());

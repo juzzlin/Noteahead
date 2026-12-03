@@ -32,6 +32,7 @@ void registerChorusEffectView()
       .typeId = Chorus::typeIdString(),
       .type = Constants::RackEffectType::chorus(),
       .category = PluginCatalog::EffectCategory::Modulation,
+      .keywords = { "ensemble", "thicken", "detune", "width" },
       .dialogFile = "ChorusDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           const auto rate = effect->parameter(Constants::NahdXml::xmlKeyRate().toStdString());

@@ -2454,12 +2454,32 @@
 <context>
     <name>DeviceGalleryDialog</name>
     <message>
-        <source>Filter devices by name or category</source>
-        <translation>Filtruj urządzenia według nazwy lub kategorii</translation>
-    </message>
-    <message>
         <source>Device Gallery</source>
         <translation>Galeria urządzeń</translation>
+    </message>
+    <message>
+        <source>Filter devices by name, category or keyword</source>
+        <translation>Filtruj urządzenia według nazwy, kategorii lub słowa kluczowego</translation>
+    </message>
+    <message>
+        <source>word: anywhere, also inside a word</source>
+        <translation>słowo: gdziekolwiek, także wewnątrz słowa</translation>
+    </message>
+    <message>
+        <source>foo bar, foo+bar: both, in any order</source>
+        <translation>foo bar, foo+bar: oba, w dowolnej kolejności</translation>
+    </message>
+    <message>
+        <source>-word: not at all</source>
+        <translation>-słowo: nigdzie</translation>
+    </message>
+    <message>
+        <source>&quot;two words&quot;: together, in this order</source>
+        <translation>"dwa słowa": razem, w tej kolejności</translation>
+    </message>
+    <message>
+        <source>a OR b, a | b: either</source>
+        <translation>a OR b, a | b: jedno lub drugie</translation>
     </message>
     <message>
         <source>Import...</source>
@@ -4407,12 +4427,32 @@
 <context>
     <name>EffectsGalleryDialog</name>
     <message>
-        <source>Filter effects by name or category</source>
-        <translation>Filtruj efekty według nazwy lub kategorii</translation>
-    </message>
-    <message>
         <source>Effects Gallery</source>
         <translation>Galeria efektów</translation>
+    </message>
+    <message>
+        <source>Filter effects by name, category or keyword</source>
+        <translation>Filtruj efekty według nazwy, kategorii lub słowa kluczowego</translation>
+    </message>
+    <message>
+        <source>word: anywhere, also inside a word</source>
+        <translation>słowo: gdziekolwiek, także wewnątrz słowa</translation>
+    </message>
+    <message>
+        <source>foo bar, foo+bar: both, in any order</source>
+        <translation>foo bar, foo+bar: oba, w dowolnej kolejności</translation>
+    </message>
+    <message>
+        <source>-word: not at all</source>
+        <translation>-słowo: nigdzie</translation>
+    </message>
+    <message>
+        <source>&quot;two words&quot;: together, in this order</source>
+        <translation>"dwa słowa": razem, w tej kolejności</translation>
+    </message>
+    <message>
+        <source>a OR b, a | b: either</source>
+        <translation>a OR b, a | b: jedno lub drugie</translation>
     </message>
     <message>
         <source>Import...</source>

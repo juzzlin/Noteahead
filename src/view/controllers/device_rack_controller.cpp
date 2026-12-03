@@ -421,7 +421,7 @@ QVariantList DeviceRackController::deviceTypes(const QString & filter)
         list.append(map);
     };
 
-    addDevice("Sub Mixer", QString::fromStdString(SubMixerDevice::typeIdString()), mixers, { "group", "bus", "submix", "sum" });
+    addDevice("Sub Mixer", QString::fromStdString(SubMixerDevice::typeIdString()), mixers, { "group", "bus", "sum", "stem" });
 
     // The devices that register themselves
     for (auto && device : PluginCatalog::devices()) {

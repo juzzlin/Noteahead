@@ -32,6 +32,7 @@ void registerGainEffectView()
       .typeId = Gain::typeIdString(),
       .type = Constants::RackEffectType::gain(),
       .category = PluginCatalog::EffectCategory::Utility,
+      .keywords = { "volume", "trim", "level" },
       .dialogFile = "GainDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           if (const auto gain = std::dynamic_pointer_cast<Gain>(effect); gain) {

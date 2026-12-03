@@ -33,6 +33,7 @@ void registerAutoDuckerEffectView()
       .typeId = Constants::RackEffectType::autoDucker().toStdString(),
       .type = Constants::RackEffectType::autoDucker(),
       .category = PluginCatalog::EffectCategory::Dynamics,
+      .keywords = { "sidechain", "pump", "ride", "level", "ducking" },
       .dialogFile = "AutoDuckerDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext & context) -> QString {
           const auto amount { effect->parameter(Constants::NahdXml::xmlKeyAmount().toStdString()) };

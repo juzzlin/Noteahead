@@ -28,6 +28,7 @@ void registerSpaceFxDeviceView()
       .name = "Space FX",
       .typeId = SpaceFxDevice::typeIdString(),
       .category = PluginCatalog::DeviceCategory::Synths,
+      .keywords = { "trance", "riser", "downlifter", "reverse cymbal", "cosmic", "sweep" },
       .dialogFile = "SpaceFxDialog.qml",
       .controllerProperty = "spaceFxController",
       .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<SpaceFxDialogModel>(std::make_shared<SpaceFxDevice>("Default Space FX")); },

@@ -34,6 +34,7 @@ void registerEq32BandGraphicalEffectView()
       .typeId = Constants::RackEffectType::eq32BandGraphical().toStdString(),
       .type = Constants::RackEffectType::eq32BandGraphical(),
       .category = PluginCatalog::EffectCategory::EqAndFilter,
+      .keywords = { "third octave", "mastering", "sliders" },
       .dialogFile = "Eq32BandGraphicalDialog.qml",
       .summary = [](const std::shared_ptr<Effect> & effect, const PluginCatalog::SummaryContext &) -> QString {
           QString modeName { EffectSummary::tr("Stereo") };
