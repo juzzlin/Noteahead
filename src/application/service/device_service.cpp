@@ -138,12 +138,31 @@ void DeviceService::setDevice(size_t slotIndex, DeviceS device)
     emit dataChanged();
 }
 
+void DeviceService::setNewDeviceDefaults(NewDeviceDefaults defaults)
+{
+    m_newDeviceDefaults = defaults;
+}
+
+DeviceService::NewDeviceDefaults DeviceService::newDeviceDefaults() const
+{
+    return m_newDeviceDefaults;
+}
+
+void DeviceService::addDevice(size_t slotIndex, DeviceS device)
+{
+    device->setFaderPosition(m_newDeviceDefaults.faderPosition);
+    device->setSendTap(m_newDeviceDefaults.sendTap);
+    setDevice(slotIndex, std::move(device));
+}
+
 void DeviceService::replaceDevice(size_t slotIndex, DeviceS device)
 {
     if (const auto previous = this->device(slotIndex); previous && device) {
         device->adoptChannelStripFrom(*previous);
+        setDevice(slotIndex, std::move(device));
+    } else if (device) {
+        addDevice(slotIndex, std::move(device));
     }
-    setDevice(slotIndex, std::move(device));
 }
 
 void DeviceService::clearDevice(size_t slotIndex)

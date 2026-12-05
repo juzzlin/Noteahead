@@ -39,6 +39,8 @@
 #include "../../plugins/effects/gain/gain.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QRegularExpression>
+
 #include <atomic>
 #include <condition_variable>
 #include <mutex>
@@ -493,20 +495,88 @@ void DeviceServiceTest::test_replaceDevice_shouldGiveTheNewDeviceItsOwnUuid()
     QVERIFY(service.device(0)->uuid() != synth->uuid());
 }
 
-void DeviceServiceTest::test_replaceDevice_emptySlot_shouldJustSetTheDevice()
+void DeviceServiceTest::test_replaceDevice_emptySlot_shouldUseNewDeviceDefaults()
 {
     const auto audioEngine = std::make_shared<AudioEngine>();
     const auto dataService = std::make_shared<DataService>();
     DeviceService service { audioEngine, dataService };
+    service.setNewDeviceDefaults({ Device::FaderPosition::PostInserts, Device::SendTap::PreFader });
 
     QVERIFY(!service.device(0));
 
     service.replaceDevice(0, DeviceFactory::createDevice(SynthDevice::typeIdString(), "TestSynth"));
 
+    // With no strip to keep, replacing is adding
     const auto device = service.device(0);
     QVERIFY(device);
     QCOMPARE(device->typeId(), SynthDevice::typeIdString());
     QCOMPARE(device->volume(), Constants::faderUnityPosition());
+    QCOMPARE(device->faderPosition(), Device::FaderPosition::PostInserts);
+    QCOMPARE(device->sendTap(), Device::SendTap::PreFader);
+}
+
+void DeviceServiceTest::test_addDevice_newDeviceDefaults_shouldSetChannelStrip()
+{
+    DeviceService service { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    service.setNewDeviceDefaults({ Device::FaderPosition::PostInserts, Device::SendTap::PreFader });
+
+    service.addDevice(0, DeviceFactory::createDevice(SynthDevice::typeIdString(), "TestSynth"));
+
+    QCOMPARE(service.device(0)->faderPosition(), Device::FaderPosition::PostInserts);
+    QCOMPARE(service.device(0)->sendTap(), Device::SendTap::PreFader);
+}
+
+void DeviceServiceTest::test_addDevice_noDefaultsSet_shouldKeepPreInsertsAndPostFader()
+{
+    DeviceService service { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+
+    service.addDevice(0, DeviceFactory::createDevice(SynthDevice::typeIdString(), "TestSynth"));
+
+    QCOMPARE(service.device(0)->faderPosition(), Device::FaderPosition::PreInserts);
+    QCOMPARE(service.device(0)->sendTap(), Device::SendTap::PostFader);
+}
+
+void DeviceServiceTest::test_deserializeFromXml_projectWithoutChannelStrip_shouldIgnoreNewDeviceDefaults()
+{
+    DeviceService service { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    service.setDevice(0, DeviceFactory::createDevice(SynthDevice::typeIdString(), "TestSynth"));
+    QString xml;
+    NahdXmlWriter writer { xml };
+    service.serializeToXml(writer);
+
+    // Projects saved before the channel strip existed have neither parameter
+    const QRegularExpression strip { QString { "<%1 %2=\"(%3|%4)\"[^>]*/>" }.arg(Constants::NahdXml::xmlKeyParameter(), Constants::NahdXml::xmlKeyName(), Constants::NahdXml::xmlKeyFaderPosition(), Constants::NahdXml::xmlKeySendTap()) };
+    QCOMPARE(xml.count(strip), 2);
+    xml.remove(strip);
+
+    DeviceService loaded { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    loaded.setNewDeviceDefaults({ Device::FaderPosition::PostInserts, Device::SendTap::PreFader });
+    NahdXmlReader reader { xml };
+    QVERIFY(reader.readNextStartElement());
+    loaded.deserializeFromXml(reader);
+
+    // The defaults are for devices the user adds, so an old song keeps sounding the way it did
+    QVERIFY(loaded.device(0));
+    QCOMPARE(loaded.device(0)->faderPosition(), Device::FaderPosition::PreInserts);
+    QCOMPARE(loaded.device(0)->sendTap(), Device::SendTap::PostFader);
+}
+
+void DeviceServiceTest::test_deserializeFromXml_savedChannelStrip_shouldWinOverNewDeviceDefaults()
+{
+    DeviceService service { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    service.setNewDeviceDefaults({ Device::FaderPosition::PostInserts, Device::SendTap::PreFader });
+    service.addDevice(0, DeviceFactory::createDevice(SynthDevice::typeIdString(), "TestSynth"));
+    QString xml;
+    NahdXmlWriter writer { xml };
+    service.serializeToXml(writer);
+
+    DeviceService loaded { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    NahdXmlReader reader { xml };
+    QVERIFY(reader.readNextStartElement());
+    loaded.deserializeFromXml(reader);
+
+    QCOMPARE(loaded.device(0)->faderPosition(), Device::FaderPosition::PostInserts);
+    QCOMPARE(loaded.device(0)->sendTap(), Device::SendTap::PreFader);
 }
 
 void DeviceServiceTest::test_replaceDevice_subMixerMember_shouldKeepMembership()

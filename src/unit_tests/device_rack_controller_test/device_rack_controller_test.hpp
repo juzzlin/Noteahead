@@ -38,6 +38,7 @@ private slots:
 
     void test_revision_burstOfChanges_shouldRefreshOncePerFrame();
     void test_setDevice_shouldAddDeviceAndNotify();
+    void test_setDevice_newDeviceDefaults_shouldSetChannelStrip();
     void test_replaceDevice_shouldKeepInsertEffectsAndNotify();
     void test_clearDevice_shouldRemoveDeviceAndNotify();
     void test_availableDevices_shouldReturnCorrectList();

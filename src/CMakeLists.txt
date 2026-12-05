@@ -171,6 +171,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/SettingsDialog_AudioSettings.qml
     ${QML_BASE_DIR}/Dialogs/SettingsDialog_GeneralSettings.qml
     ${QML_BASE_DIR}/Dialogs/SettingsDialog_MidiSettings.qml
+    ${QML_BASE_DIR}/Dialogs/SettingsDialog_MixingSettings.qml
     ${QML_BASE_DIR}/Dialogs/SettingsDialog_ThemeSettings.qml
     ${QML_BASE_DIR}/Dialogs/ShortcutsDialog.qml
     ${QML_BASE_DIR}/Dialogs/SideChainTargetDelegate.qml

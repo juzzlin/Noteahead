@@ -773,7 +773,7 @@
 <ul>
     <li><strong>The filled bar is RMS</strong> — the average level, smoothed over 0.3 seconds. This is the reading that tracks how loud something sounds.</li>
     <li><strong>The thin white line is peak</strong> — the highest single sample. It falls back at 20 dB per second, so a transient stays readable instead of flashing past.</li>
-    <li><strong>The marker</strong> is the gain staging target: <strong>-18 dBFS</strong> by default, and settable under <code>Edit => Settings</code> (-20 for SMPTE, or -14 and -12, are the other common choices).</li>
+    <li><strong>The marker</strong> is the gain staging target: <strong>-18 dBFS</strong> by default, and settable under <code>Settings => Mixing => Gain Staging</code> (-20 for SMPTE, or -14 and -12, are the other common choices).</li>
 </ul>
 <p>The bar always sits below the line, and that is normal rather than a sign of anything being wrong. The distance between them is the <strong>crest factor</strong> of the material itself: a square wave has none, a sine sits 3 dB below its peak, white noise about 5 dB, and a sparse kick or snare 15 dB or more — partly because the RMS window averages in the quiet between the hits while the peak line is still holding the last one. Gain cannot close that gap, because it scales both readings by the same amount.</p>
 <p>The <strong>Fader does not move this meter at all</strong>. The tap sits after Gain but before both the fader and the insert effects, so the meter always tells you how hard the inserts are being driven, no matter how you ride the fader afterwards. The <strong>clip LED</strong> beside it works the other way round: it watches what the device finally hands over, after the fader and the inserts.</p>
@@ -788,11 +788,12 @@
 <p>The Fader runs from <strong>-inf</strong> to <strong>+10 dB</strong>, with unity gain three quarters of the way up its throw, so a device can be pushed past unity without reaching for Gain. Sampler pads and the voices of Drum Synth V2, Drum Synth 909 and FM Drums have the same fader. Each rack row carries a <strong>clip LED</strong> next to its meter: it lights red as soon as that device's output touches full scale and stays lit until you click it, so a single overshoot cannot slip past while you are looking elsewhere.</p>
 <p>The <strong>Settings</strong> button on a rack slot opens the <strong>Device Settings</strong> dialog, which decides where those two stages sit:</p>
 <ul>
-    <li><strong>Fader position - Before insert effects</strong>: the fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before the setting existed and stays the default, so existing projects sound unchanged.</li>
+    <li><strong>Fader position - Before insert effects</strong>: the fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before the setting existed, so projects made back then load this way.</li>
     <li><strong>Fader position - After insert effects</strong>: the insert effects run at the level Gain sets, and the fader only balances what comes out of them. This is the setting to choose if you want to gain stage first and balance afterwards without disturbing the dynamics.</li>
     <li><strong>Send tap - Post-fader</strong> (default): sends follow the fader, so pulling a device down takes its reverb with it and the wet/dry ratio stays put.</li>
     <li><strong>Send tap - Pre-fader</strong>: sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</li>
 </ul>
+<p>A device you add to an empty slot starts with the <strong>Fader position</strong> and <strong>Send tap</strong> set under <code>Settings => Mixing => New Devices</code>, Before insert effects and Post-fader unless you change them. Devices already in a project keep their own, so changing these never changes a song, and replacing a device keeps the slot's settings.</p>
 
 <h4>Automating a device's volume: Expression</h4>
 <p>Every internal device has a third volume stage, <strong>Expression</strong> on <strong>MIDI CC 11</strong>. It has no knob: it is there to be automated. It scales whatever the device finally hands over, from silence at CC 0 up to the full level the Fader lets through at CC 127, and it starts at CC 127 — so a project that never touches it sounds exactly as it always did.</p>
@@ -803,7 +804,7 @@
 
 <h3>Gain Stage</h3>
 <p>Each Mixer strip has a <strong>Stage</strong> button under its level meter. Hold it while the device plays, and its Gain knob moves until the loudest part played since the press reads at the gain staging target; let go when it has settled. Remembering the loudest part means the gain settles on the biggest hit rather than creeping up through the gaps between hits, and nothing moves until the device has made a sound. Gain stays within its ±30 dB range.</p>
-<p>Each step, ten a second, covers a share of the remaining distance: <strong>Gain staging speed</strong> under <code>Edit => Settings</code>, 20 % by default. Much above 30 % it can overshoot.</p>
+<p>Each step, ten a second, covers a share of the remaining distance: <strong>Gain staging speed</strong> under <code>Settings => Mixing => Gain Staging</code>, 20 % by default. Much above 30 % it can overshoot.</p>
 <p>The <strong>Gain Staging</strong> section of the Device Settings dialog sets how each device is staged:</p>
 <ul>
     <li><strong>Measure - Peak</strong> (default): stages by the peak line, the right choice for drums and anything with sharp transients.</li>
@@ -1581,7 +1582,8 @@
     <li><strong>Note Animation</strong>: how the bottom bar draws the notes played. <strong>Gradient</strong> colors them by pitch, red through yellow to green; <strong>Accent</strong>, the default, draws them all in the accent color. Each theme preset sets it.</li>
     <li><strong>Column Flash</strong>: flashes a column's background in its track color when it plays a note. On by default.</li>
 </ul>
-<p>Under <code>Settings => General</code>: the number of lines visible in the editor, the track header font size, <strong>Pattern Peek</strong>, how automations are drawn (<strong>Tint</strong> or <strong>Curve</strong>, and the curve's line thickness), the gain staging target the Device Rack meters mark, and the speed of <a href="#gain-stage">Gain Stage</a>.</p>
+<p>Under <code>Settings => General</code>: the number of lines visible in the editor, the track header font size, <strong>Pattern Peek</strong>, and how automations are drawn (<strong>Tint</strong> or <strong>Curve</strong>, and the curve's line thickness).</p>
+<p>Under <code>Settings => Mixing</code>: the <strong>Fader position</strong> and <strong>Send tap</strong> new devices start with, the gain staging target the Device Rack meters mark, and the speed of <a href="#gain-stage">Gain Stage</a>.</p>
 
 <p class="footer">Noteahead is licensed under the GNU GPLv3.</p>
 <p class="footer">Noteahead contains no samples or recordings of any instrument: every sound is synthesized, its models fitted to measurements. Roland, Behringer, Moog, Yamaha, Korg, Lexicon, Universal Audio and the other company and product names mentioned are trademarks of their respective owners, used only to identify products. Noteahead is not affiliated with or endorsed by any of them.</p>

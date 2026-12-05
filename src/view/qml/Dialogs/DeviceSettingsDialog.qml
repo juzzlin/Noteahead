@@ -152,7 +152,7 @@ AnimatedDialog {
             }
 
             Label {
-                text: faderPositionCombo.currentIndex === 0 ? qsTr("The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before this setting existed, and is kept as the default so older projects sound unchanged.") : qsTr("The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.")
+                text: faderPositionCombo.currentIndex === 0 ? qsTr("The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.") : qsTr("The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.")
                 font.pixelSize: 12
                 opacity: 0.7
                 Layout.fillWidth: true

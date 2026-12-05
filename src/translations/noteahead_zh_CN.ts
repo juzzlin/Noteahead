@@ -2473,7 +2473,7 @@
     </message>
     <message>
         <source>&quot;two words&quot;: together, in this order</source>
-        <translation>"两个词"：相连，按此顺序</translation>
+        <translation>&quot;两个词&quot;：相连，按此顺序</translation>
     </message>
     <message>
         <source>a OR b, a | b: either</source>
@@ -2744,12 +2744,12 @@
         <translation>在插入效果之后</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before this setting existed, and is kept as the default so older projects sound unchanged.</source>
-        <translation>推子馈入插入效果，因此移动它会改变压缩器或饱和器被推动的力度。这是本设置出现之前设备的行为方式，保留为默认值以使旧项目听感不变。</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>插入效果以 Gain 设定的电平运行，推子只平衡它们的输出。先为设备设定好增益，再在不影响其动态的前提下做平衡。</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
+        <translation>推子馈入插入效果，因此移动它会改变压缩器或饱和器被推动的力度。本设置出现之前创建的项目按此方式加载。</translation>
     </message>
     <message>
         <source>Effect Sends</source>
@@ -4446,7 +4446,7 @@
     </message>
     <message>
         <source>&quot;two words&quot;: together, in this order</source>
-        <translation>"两个词"：相连，按此顺序</translation>
+        <translation>&quot;两个词&quot;：相连，按此顺序</translation>
     </message>
     <message>
         <source>a OR b, a | b: either</source>
@@ -13488,6 +13488,10 @@
         <translation>音频</translation>
     </message>
     <message>
+        <source>Mixing</source>
+        <translation>混音</translation>
+    </message>
+    <message>
         <source>Theme</source>
         <translation>主题</translation>
     </message>
@@ -13700,26 +13704,6 @@ Audio files will appear next to the current project file.</source>
         <translation>在底栏左半部分显示键盘提示。关闭时通知将占用整条栏</translation>
     </message>
     <message>
-        <source>Device Rack</source>
-        <translation>设备架</translation>
-    </message>
-    <message>
-        <source>Gain staging target (dBFS):</source>
-        <translation>增益分级目标 (dBFS)：</translation>
-    </message>
-    <message>
-        <source>Where the marker sits on the Device Rack level meters, i.e. the level a gain staged device should read. Common choices are -18 (EBU R128), -20 (SMPTE), -14 and -12.</source>
-        <translation>标记在设备架电平表上的位置，即经过增益分级的设备应达到的电平。常用值为 -18（EBU R128）、-20（SMPTE）、-14 和 -12。</translation>
-    </message>
-    <message>
-        <source>Gain staging speed (%):</source>
-        <translation>增益分级速度 (%)：</translation>
-    </message>
-    <message>
-        <source>How much of the way to the target Gain moves every tenth of a second while Stage is held in the Mixer. Above about 30 it can overshoot.</source>
-        <translation>按住调音台中的“分级”时，Gain 每十分之一秒走完到目标距离的多少。超过约 30 可能会过冲。</translation>
-    </message>
-    <message>
         <source>Session Timer</source>
         <translation>会话计时器</translation>
     </message>
@@ -13865,6 +13849,81 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Internal devices get every change, so renders stay exact.</source>
         <translation>内部设备会收到每一次变化，因此渲染保持精确。</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_MixingSettings</name>
+    <message>
+        <source>Mixing</source>
+        <translation>混音</translation>
+    </message>
+    <message>
+        <source>New Devices</source>
+        <translation>新设备</translation>
+    </message>
+    <message>
+        <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
+        <translation>添加到空插槽的设备的初始设置。项目中已有的设备保留各自的设置，因此更改这些设置永远不会改变歌曲。</translation>
+    </message>
+    <message>
+        <source>Fader position:</source>
+        <translation>推子位置：</translation>
+    </message>
+    <message>
+        <source>Before insert effects</source>
+        <translation>在插入效果之前</translation>
+    </message>
+    <message>
+        <source>After insert effects</source>
+        <translation>在插入效果之后</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
+        <translation>推子馈入插入效果，因此移动它会改变压缩器或饱和器被推动的力度。本设置出现之前创建的项目按此方式加载。</translation>
+    </message>
+    <message>
+        <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
+        <translation>插入效果以 Gain 设定的电平运行，推子只平衡它们的输出。先为设备设定好增益，再在不影响其动态的前提下做平衡。</translation>
+    </message>
+    <message>
+        <source>Send tap:</source>
+        <translation>发送取样点：</translation>
+    </message>
+    <message>
+        <source>Post-fader</source>
+        <translation>推子后</translation>
+    </message>
+    <message>
+        <source>Pre-fader</source>
+        <translation>推子前</translation>
+    </message>
+    <message>
+        <source>Sends follow the fader, so pulling the device down takes its reverb with it and the wet/dry ratio stays put.</source>
+        <translation>发送跟随推子，因此拉低设备时其混响也随之降低，干湿比保持不变。</translation>
+    </message>
+    <message>
+        <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
+        <translation>无论推子如何变化，发送都保持自身电平，因此拉低设备时它会变得更「湿」。</translation>
+    </message>
+    <message>
+        <source>Gain Staging</source>
+        <translation>增益分级</translation>
+    </message>
+    <message>
+        <source>Gain staging target (dBFS):</source>
+        <translation>增益分级目标 (dBFS)：</translation>
+    </message>
+    <message>
+        <source>Where the marker sits on the Device Rack level meters, i.e. the level a gain staged device should read. Common choices are -18 (EBU R128), -20 (SMPTE), -14 and -12.</source>
+        <translation>标记在设备架电平表上的位置，即经过增益分级的设备应达到的电平。常用值为 -18（EBU R128）、-20（SMPTE）、-14 和 -12。</translation>
+    </message>
+    <message>
+        <source>Gain staging speed (%):</source>
+        <translation>增益分级速度 (%)：</translation>
+    </message>
+    <message>
+        <source>How much of the way to the target Gain moves every tenth of a second while Stage is held in the Mixer. Above about 30 it can overshoot.</source>
+        <translation>按住调音台中的“分级”时，Gain 每十分之一秒走完到目标距离的多少。超过约 30 可能会过冲。</translation>
     </message>
 </context>
 <context>

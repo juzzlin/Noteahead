@@ -42,7 +42,11 @@ private slots:
     void test_replaceDevice_shouldKeepEffectIds();
     void test_replaceDevice_shouldGiveTheNewDeviceItsOwnUuid();
     void test_deviceUuid_newDevices_shouldBeUnique();
-    void test_replaceDevice_emptySlot_shouldJustSetTheDevice();
+    void test_replaceDevice_emptySlot_shouldUseNewDeviceDefaults();
+    void test_addDevice_newDeviceDefaults_shouldSetChannelStrip();
+    void test_addDevice_noDefaultsSet_shouldKeepPreInsertsAndPostFader();
+    void test_deserializeFromXml_projectWithoutChannelStrip_shouldIgnoreNewDeviceDefaults();
+    void test_deserializeFromXml_savedChannelStrip_shouldWinOverNewDeviceDefaults();
     void test_replaceDevice_subMixerMember_shouldKeepMembership();
     void test_copyDevice_shouldDuplicateParametersIntoTargetSlot();
     void test_copyDevice_shouldRenewEffectIds();

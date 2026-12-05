@@ -418,6 +418,19 @@ void DeviceRackControllerTest::test_setDevice_shouldAddDeviceAndNotify()
     QCOMPARE(QString::fromStdString(deviceService->device(0)->typeId()), typeId);
 }
 
+void DeviceRackControllerTest::test_setDevice_newDeviceDefaults_shouldSetChannelStrip()
+{
+    const auto deviceService = std::make_shared<DeviceService>(std::make_shared<AudioEngine>(), std::make_shared<DataService>());
+    deviceService->setNewDeviceDefaults({ Device::FaderPosition::PostInserts, Device::SendTap::PreFader });
+    DeviceRackController controller { deviceService, {}, std::make_shared<MockEditorService>() };
+
+    controller.setDevice(0, QString::fromStdString(SynthDevice::typeIdString()));
+
+    // Adding from the gallery is what the Mixing settings are for
+    QCOMPARE(deviceService->device(0)->faderPosition(), Device::FaderPosition::PostInserts);
+    QCOMPARE(deviceService->device(0)->sendTap(), Device::SendTap::PreFader);
+}
+
 void DeviceRackControllerTest::test_replaceDevice_shouldKeepInsertEffectsAndNotify()
 {
     const auto audioEngine = std::make_shared<AudioEngine>();

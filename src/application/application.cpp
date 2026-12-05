@@ -888,6 +888,14 @@ void Application::connectPlayerService()
         m_audioEngine->midiOutput().setMaxRate(m_settingsService->modulatorMidiRate());
     });
 
+    const auto applyNewDeviceDefaults = [this] {
+        m_deviceService->setNewDeviceDefaults({ static_cast<Device::FaderPosition>(m_settingsService->newDeviceFaderPosition()),
+                                                static_cast<Device::SendTap>(m_settingsService->newDeviceSendTap()) });
+    };
+    applyNewDeviceDefaults();
+    connect(m_settingsService.get(), &SettingsService::newDeviceFaderPositionChanged, this, applyNewDeviceDefaults);
+    connect(m_settingsService.get(), &SettingsService::newDeviceSendTapChanged, this, applyNewDeviceDefaults);
+
     connect(m_playerService.get(), &PlayerService::songRequested, this, [this] {
         m_playerService->setSong(m_editorService->song());
     });

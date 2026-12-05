@@ -153,6 +153,11 @@ void setGainStagingTargetDb(int gainStagingTargetDb);
 int gainStagingSpeedPercent(int defaultGainStagingSpeedPercent);
 void setGainStagingSpeedPercent(int gainStagingSpeedPercent);
 
+int newDeviceFaderPosition(int defaultFaderPosition);
+void setNewDeviceFaderPosition(int position);
+int newDeviceSendTap(int defaultSendTap);
+void setNewDeviceSendTap(int tap);
+
 int idleTimeoutMinutes(int defaultIdleTimeoutMinutes);
 void setIdleTimeoutMinutes(int idleTimeoutMinutes);
 

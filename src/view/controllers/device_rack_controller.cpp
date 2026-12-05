@@ -222,7 +222,7 @@ void DeviceRackController::setDevice(int slotIndex, const QString & typeId)
 {
     const auto name = Constants::internalDevicePortPrefix().toStdString() + " " + std::to_string(slotIndex + 1);
     if (const auto device = DeviceFactory::createDevice(typeId.toStdString(), name); device) {
-        m_deviceService->setDevice(static_cast<size_t>(slotIndex), std::move(device));
+        m_deviceService->addDevice(static_cast<size_t>(slotIndex), std::move(device));
         m_editorService->setIsModified(true);
         m_revision++;
         emit revisionChanged();

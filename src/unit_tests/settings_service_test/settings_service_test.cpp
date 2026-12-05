@@ -238,6 +238,15 @@ void SettingsServiceTest::test_mixerOutputMeterView_unset_shouldDefaultToLevel()
     QCOMPARE(settingsService.mixerOutputMeterView(), Constants::defaultMixerOutputMeterView());
 }
 
+void SettingsServiceTest::test_newDeviceChannelStrip_unset_shouldDefaultToPreInsertsAndPostFader()
+{
+    // What a device has always started with, so nothing changes until the user picks otherwise
+    SettingsService settingsService;
+
+    QCOMPARE(settingsService.newDeviceFaderPosition(), 0);
+    QCOMPARE(settingsService.newDeviceSendTap(), 0);
+}
+
 void SettingsServiceTest::test_setters_shouldPersistAcrossInstances()
 {
     {
@@ -247,6 +256,8 @@ void SettingsServiceTest::test_setters_shouldPersistAcrossInstances()
         settingsService.setTrackHeaderFontSize(18);
         settingsService.setAutoNoteOffOffset(125);
         settingsService.setGainStagingTargetDb(-20);
+        settingsService.setNewDeviceFaderPosition(1);
+        settingsService.setNewDeviceSendTap(1);
         settingsService.setAutomationDisplayMode(static_cast<int>(Constants::AutomationDisplayMode::Tint));
         settingsService.setAutomationCurveThicknessTenths(25);
         settingsService.setMixerOutputMeterView("loudness");
@@ -259,6 +270,8 @@ void SettingsServiceTest::test_setters_shouldPersistAcrossInstances()
     QCOMPARE(reloadedSettingsService.trackHeaderFontSize(), 18);
     QCOMPARE(reloadedSettingsService.autoNoteOffOffset(), 125);
     QCOMPARE(reloadedSettingsService.gainStagingTargetDb(), -20);
+    QCOMPARE(reloadedSettingsService.newDeviceFaderPosition(), 1);
+    QCOMPARE(reloadedSettingsService.newDeviceSendTap(), 1);
     QCOMPARE(reloadedSettingsService.automationDisplayMode(), static_cast<int>(Constants::AutomationDisplayMode::Tint));
     QCOMPARE(reloadedSettingsService.automationCurveThicknessTenths(), 25);
     QCOMPARE(reloadedSettingsService.mixerOutputMeterView(), QString { "loudness" });

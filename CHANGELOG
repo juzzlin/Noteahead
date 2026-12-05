@@ -5,6 +5,9 @@ Release date:
 
 New features:
 
+* Settings => Mixing: the fader position and send tap a newly added device starts with
+  - Songs keep their own settings; gain staging settings moved here from General
+
 * Search the Effects and Device Galleries by keyword, e.g. glue, sidechain, LA-2A or 303
   - foo+bar, -word, "two words" and OR work as in a search engine
 

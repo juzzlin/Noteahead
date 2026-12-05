@@ -71,6 +71,8 @@ SettingsService::SettingsService()
   , m_playbackOversampleFactor { Settings::playbackOversampleFactor() }
   , m_gainStagingTargetDb { Settings::gainStagingTargetDb(Constants::defaultGainStagingTargetDb()) }
   , m_gainStagingSpeedPercent { Settings::gainStagingSpeedPercent(Constants::defaultGainStagingSpeedPercent()) }
+  , m_newDeviceFaderPosition { std::clamp(Settings::newDeviceFaderPosition(0), 0, 1) }
+  , m_newDeviceSendTap { std::clamp(Settings::newDeviceSendTap(0), 0, 1) }
   , m_idleTimeoutMinutes { std::clamp(Settings::idleTimeoutMinutes(Constants::defaultIdleTimeoutMinutes()), Constants::minIdleTimeoutMinutes(), Constants::maxIdleTimeoutMinutes()) }
   , m_mixerOutputMeterView { Settings::mixerOutputMeterView(Constants::defaultMixerOutputMeterView()) }
   , m_automationDisplayMode { Settings::automationDisplayMode(Constants::defaultAutomationDisplayMode()) }
@@ -593,6 +595,34 @@ void SettingsService::setGainStagingSpeedPercent(int speedPercent)
         m_gainStagingSpeedPercent = speedPercent;
         Settings::setGainStagingSpeedPercent(speedPercent);
         emit gainStagingSpeedPercentChanged();
+    }
+}
+
+int SettingsService::newDeviceFaderPosition() const
+{
+    return m_newDeviceFaderPosition;
+}
+
+void SettingsService::setNewDeviceFaderPosition(int position)
+{
+    if (m_newDeviceFaderPosition != position) {
+        m_newDeviceFaderPosition = position;
+        Settings::setNewDeviceFaderPosition(position);
+        emit newDeviceFaderPositionChanged();
+    }
+}
+
+int SettingsService::newDeviceSendTap() const
+{
+    return m_newDeviceSendTap;
+}
+
+void SettingsService::setNewDeviceSendTap(int tap)
+{
+    if (m_newDeviceSendTap != tap) {
+        m_newDeviceSendTap = tap;
+        Settings::setNewDeviceSendTap(tap);
+        emit newDeviceSendTapChanged();
     }
 }
 

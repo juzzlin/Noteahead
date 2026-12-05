@@ -2474,7 +2474,7 @@
     </message>
     <message>
         <source>&quot;two words&quot;: together, in this order</source>
-        <translation>"duas palavras": juntas, nesta ordem</translation>
+        <translation>&quot;duas palavras&quot;: juntas, nesta ordem</translation>
     </message>
     <message>
         <source>a OR b, a | b: either</source>
@@ -2745,12 +2745,12 @@
         <translation>Depois dos efeitos de inserção</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before this setting existed, and is kept as the default so older projects sound unchanged.</source>
-        <translation>O fader alimenta os efeitos de inserção, então movê-lo altera com que intensidade um compressor ou saturador é atacado. Era assim que os dispositivos se comportavam antes desta configuração existir, e ela é mantida como padrão para que projetos antigos soem inalterados.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>Os efeitos de inserção funcionam no nível definido pelo Gain, e o fader apenas equilibra o que sai deles. Ajuste primeiro o ganho do dispositivo e depois equilibre sem perturbar a sua dinâmica.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
+        <translation>O fader alimenta os efeitos de inserção, então movê-lo altera com que intensidade um compressor ou saturador é atacado. Projetos criados antes desta configuração existir são carregados assim.</translation>
     </message>
     <message>
         <source>Effect Sends</source>
@@ -4447,7 +4447,7 @@
     </message>
     <message>
         <source>&quot;two words&quot;: together, in this order</source>
-        <translation>"duas palavras": juntas, nesta ordem</translation>
+        <translation>&quot;duas palavras&quot;: juntas, nesta ordem</translation>
     </message>
     <message>
         <source>a OR b, a | b: either</source>
@@ -13490,6 +13490,10 @@
         <translation>Áudio</translation>
     </message>
     <message>
+        <source>Mixing</source>
+        <translation>Mixagem</translation>
+    </message>
+    <message>
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
@@ -13702,26 +13706,6 @@ Os arquivos de áudio aparecerão ao lado do arquivo do projeto atual.</translat
         <translation>Mostrar as dicas de teclado na metade esquerda da barra inferior. Quando desativado, as notificações usam a barra inteira</translation>
     </message>
     <message>
-        <source>Device Rack</source>
-        <translation>Rack de dispositivos</translation>
-    </message>
-    <message>
-        <source>Gain staging target (dBFS):</source>
-        <translation>Alvo de gain staging (dBFS):</translation>
-    </message>
-    <message>
-        <source>Where the marker sits on the Device Rack level meters, i.e. the level a gain staged device should read. Common choices are -18 (EBU R128), -20 (SMPTE), -14 and -12.</source>
-        <translation>Onde o marcador fica nos medidores do rack de dispositivos, ou seja, o nível que um dispositivo bem nivelado deveria indicar. Escolhas comuns são -18 (EBU R128), -20 (SMPTE), -14 e -12.</translation>
-    </message>
-    <message>
-        <source>Gain staging speed (%):</source>
-        <translation>Velocidade do gain staging (%):</translation>
-    </message>
-    <message>
-        <source>How much of the way to the target Gain moves every tenth of a second while Stage is held in the Mixer. Above about 30 it can overshoot.</source>
-        <translation>Quanto do caminho até o alvo o Gain percorre a cada décimo de segundo enquanto Ajustar é segurado no mixer. Acima de cerca de 30 pode passar do ponto.</translation>
-    </message>
-    <message>
         <source>Session Timer</source>
         <translation>Temporizador de sessão</translation>
     </message>
@@ -13867,6 +13851,81 @@ Os arquivos de áudio aparecerão ao lado do arquivo do projeto atual.</translat
     <message>
         <source>Internal devices get every change, so renders stay exact.</source>
         <translation>Dispositivos internos recebem cada mudança, então os renders continuam exatos.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_MixingSettings</name>
+    <message>
+        <source>Mixing</source>
+        <translation>Mixagem</translation>
+    </message>
+    <message>
+        <source>New Devices</source>
+        <translation>Novos dispositivos</translation>
+    </message>
+    <message>
+        <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
+        <translation>Como começa um dispositivo adicionado a um slot vazio. Os dispositivos que já estão em um projeto mantêm suas próprias configurações, então mudar estas nunca muda uma música.</translation>
+    </message>
+    <message>
+        <source>Fader position:</source>
+        <translation>Posição do fader:</translation>
+    </message>
+    <message>
+        <source>Before insert effects</source>
+        <translation>Antes dos efeitos de inserção</translation>
+    </message>
+    <message>
+        <source>After insert effects</source>
+        <translation>Depois dos efeitos de inserção</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
+        <translation>O fader alimenta os efeitos de inserção, então movê-lo altera com que intensidade um compressor ou saturador é atacado. Projetos criados antes desta configuração existir são carregados assim.</translation>
+    </message>
+    <message>
+        <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
+        <translation>Os efeitos de inserção funcionam no nível definido pelo Gain, e o fader apenas equilibra o que sai deles. Ajuste primeiro o ganho do dispositivo e depois equilibre sem perturbar a sua dinâmica.</translation>
+    </message>
+    <message>
+        <source>Send tap:</source>
+        <translation>Ponto de envio:</translation>
+    </message>
+    <message>
+        <source>Post-fader</source>
+        <translation>Pós-fader</translation>
+    </message>
+    <message>
+        <source>Pre-fader</source>
+        <translation>Pré-fader</translation>
+    </message>
+    <message>
+        <source>Sends follow the fader, so pulling the device down takes its reverb with it and the wet/dry ratio stays put.</source>
+        <translation>Os envios seguem o fader, então abaixar o dispositivo leva o reverb junto e a relação wet/dry permanece a mesma.</translation>
+    </message>
+    <message>
+        <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
+        <translation>Os envios mantêm o seu nível independentemente do fader, então o dispositivo fica mais molhado à medida que você o abaixa.</translation>
+    </message>
+    <message>
+        <source>Gain Staging</source>
+        <translation>Gain staging</translation>
+    </message>
+    <message>
+        <source>Gain staging target (dBFS):</source>
+        <translation>Alvo de gain staging (dBFS):</translation>
+    </message>
+    <message>
+        <source>Where the marker sits on the Device Rack level meters, i.e. the level a gain staged device should read. Common choices are -18 (EBU R128), -20 (SMPTE), -14 and -12.</source>
+        <translation>Onde o marcador fica nos medidores do rack de dispositivos, ou seja, o nível que um dispositivo bem nivelado deveria indicar. Escolhas comuns são -18 (EBU R128), -20 (SMPTE), -14 e -12.</translation>
+    </message>
+    <message>
+        <source>Gain staging speed (%):</source>
+        <translation>Velocidade do gain staging (%):</translation>
+    </message>
+    <message>
+        <source>How much of the way to the target Gain moves every tenth of a second while Stage is held in the Mixer. Above about 30 it can overshoot.</source>
+        <translation>Quanto do caminho até o alvo o Gain percorre a cada décimo de segundo enquanto Ajustar é segurado no mixer. Acima de cerca de 30 pode passar do ponto.</translation>
     </message>
 </context>
 <context>

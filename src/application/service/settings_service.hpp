@@ -61,6 +61,8 @@ class SettingsService : public QObject
     //! Level the Device Rack's meter marker sits at, in dBFS.
     Q_PROPERTY(int gainStagingTargetDb READ gainStagingTargetDb WRITE setGainStagingTargetDb NOTIFY gainStagingTargetDbChanged)
     Q_PROPERTY(int gainStagingSpeedPercent READ gainStagingSpeedPercent WRITE setGainStagingSpeedPercent NOTIFY gainStagingSpeedPercentChanged)
+    Q_PROPERTY(int newDeviceFaderPosition READ newDeviceFaderPosition WRITE setNewDeviceFaderPosition NOTIFY newDeviceFaderPositionChanged)
+    Q_PROPERTY(int newDeviceSendTap READ newDeviceSendTap WRITE setNewDeviceSendTap NOTIFY newDeviceSendTapChanged)
     Q_PROPERTY(int idleTimeoutMinutes READ idleTimeoutMinutes WRITE setIdleTimeoutMinutes NOTIFY idleTimeoutMinutesChanged)
     //! Which reading the Mixer's OUT region shows, as a view id from OutputMeter.qml. Mixer-wide
     //! rather than per strip: a column of strips is only comparable when all of them show the same
@@ -194,6 +196,14 @@ public:
     virtual Q_INVOKABLE int gainStagingSpeedPercent() const;
     virtual Q_INVOKABLE void setGainStagingSpeedPercent(int speedPercent);
 
+    //! Fader position a device added to an empty slot starts with, as a Device::FaderPosition
+    //! ordinal. Loaded projects keep what they saved, so this only ever affects new devices.
+    virtual Q_INVOKABLE int newDeviceFaderPosition() const;
+    virtual Q_INVOKABLE void setNewDeviceFaderPosition(int position);
+    //! Send tap a device added to an empty slot starts with, as a Device::SendTap ordinal.
+    virtual Q_INVOKABLE int newDeviceSendTap() const;
+    virtual Q_INVOKABLE void setNewDeviceSendTap(int tap);
+
     //! Minutes without input or playback after which the session timer stops counting.
     virtual Q_INVOKABLE int idleTimeoutMinutes() const;
     virtual Q_INVOKABLE void setIdleTimeoutMinutes(int minutes);
@@ -238,6 +248,8 @@ signals:
     void playbackOversampleFactorChanged();
     void gainStagingTargetDbChanged();
     void gainStagingSpeedPercentChanged();
+    void newDeviceFaderPositionChanged();
+    void newDeviceSendTapChanged();
     void idleTimeoutMinutesChanged();
     void mixerOutputMeterViewChanged();
     void automationDisplayModeChanged();
@@ -285,6 +297,8 @@ private:
     int m_playbackOversampleFactor;
     int m_gainStagingTargetDb;
     int m_gainStagingSpeedPercent;
+    int m_newDeviceFaderPosition;
+    int m_newDeviceSendTap;
     int m_idleTimeoutMinutes;
     QString m_mixerOutputMeterView;
     int m_automationDisplayMode;

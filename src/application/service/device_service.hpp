@@ -59,11 +59,26 @@ public:
 
     using DeviceS = std::shared_ptr<Device>;
     void setDevice(size_t slotIndex, DeviceS device);
+
+    //! The channel strip a device added to an empty slot starts with. Set from the settings.
+    struct NewDeviceDefaults
+    {
+        Device::FaderPosition faderPosition = Device::FaderPosition::PreInserts;
+        Device::SendTap sendTap = Device::SendTap::PostFader;
+    };
+    void setNewDeviceDefaults(NewDeviceDefaults defaults);
+    NewDeviceDefaults newDeviceDefaults() const;
+
+    //! Puts a device the user has just added into a slot, set up with newDeviceDefaults().
+    //!
+    //! Only the user adding a device goes through here. A loaded project or imported device keeps
+    //! the channel strip it was saved with, so the defaults never change an existing song.
+    void addDevice(size_t slotIndex, DeviceS device);
     //! Swaps the instrument in a slot while keeping everything the slot carries around it: the
     //! insert effects, the sends and the mixer settings, all adopted from the outgoing device.
     //!
     //! The slot never falls empty, so SubMixer membership -- which is by slot index -- survives on
-    //! both sides. Falls back to a plain setDevice() when the slot was empty to begin with.
+    //! both sides. Falls back to addDevice() when the slot was empty to begin with.
     void replaceDevice(size_t slotIndex, DeviceS device);
     void clearDevice(size_t slotIndex);
 
@@ -320,6 +335,8 @@ private:
     //! nothing held the slot and nothing wrote it back. Keeping the element verbatim makes opening
     //! and saving a project here harmless to whatever it carries that this version cannot show.
     std::map<size_t, QString> m_unknownDevices;
+
+    NewDeviceDefaults m_newDeviceDefaults;
 
     //! Slots in the order the rack draws them. See slotAt().
     using SlotOrder = std::vector<size_t>;

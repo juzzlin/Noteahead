@@ -39,6 +39,8 @@ const auto mixerOutputMeterViewKey = "mixerOutputMeterView";
 const auto automationCurveThicknessTenthsKey = "automationCurveThicknessTenths";
 const auto gainStagingTargetDbKey = "gainStagingTargetDb";
 const auto gainStagingSpeedPercentKey = "gainStagingSpeedPercent";
+const auto newDeviceFaderPositionKey = "newDeviceFaderPosition";
+const auto newDeviceSendTapKey = "newDeviceSendTap";
 const auto idleTimeoutMinutesKey = "idleTimeoutMinutes";
 const auto recordingEnabledKey = "recordingEnabled";
 const auto jackSyncEnabledKey = "jackSyncEnabled";
@@ -843,6 +845,40 @@ void setGainStagingSpeedPercent(int gainStagingSpeedPercent)
     QSettings settings;
     settings.beginGroup(settingsGroupAudio);
     settings.setValue(gainStagingSpeedPercentKey, gainStagingSpeedPercent);
+    settings.endGroup();
+}
+
+int newDeviceFaderPosition(int defaultFaderPosition)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    const auto position = settings.value(newDeviceFaderPositionKey, defaultFaderPosition).toInt();
+    settings.endGroup();
+    return position;
+}
+
+void setNewDeviceFaderPosition(int position)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    settings.setValue(newDeviceFaderPositionKey, position);
+    settings.endGroup();
+}
+
+int newDeviceSendTap(int defaultSendTap)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    const auto tap = settings.value(newDeviceSendTapKey, defaultSendTap).toInt();
+    settings.endGroup();
+    return tap;
+}
+
+void setNewDeviceSendTap(int tap)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    settings.setValue(newDeviceSendTapKey, tap);
     settings.endGroup();
 }
 

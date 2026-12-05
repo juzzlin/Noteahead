@@ -83,6 +83,17 @@ AnimatedDialog {
                 }
             }
             ScrollView {
+                id: mixingScrollView
+                clip: true
+                ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                rightPadding: 10
+                SettingsDialog_MixingSettings {
+                    width: mixingScrollView.availableWidth
+                    height: Math.max(implicitHeight, mixingScrollView.availableHeight)
+                }
+            }
+            ScrollView {
                 id: themeScrollView
                 clip: true
                 ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -105,6 +116,9 @@ AnimatedDialog {
             }
             AppTabButton {
                 text: qsTr("Audio")
+            }
+            AppTabButton {
+                text: qsTr("Mixing")
             }
             AppTabButton {
                 text: qsTr("Theme")

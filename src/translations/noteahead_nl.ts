@@ -2474,7 +2474,7 @@
     </message>
     <message>
         <source>&quot;two words&quot;: together, in this order</source>
-        <translation>"twee woorden": samen, in deze volgorde</translation>
+        <translation>&quot;twee woorden&quot;: samen, in deze volgorde</translation>
     </message>
     <message>
         <source>a OR b, a | b: either</source>
@@ -2745,12 +2745,12 @@
         <translation>Na de insert-effecten</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before this setting existed, and is kept as the default so older projects sound unchanged.</source>
-        <translation>De fader voedt de insert-effecten, dus hem verplaatsen verandert hoe hard een compressor of saturator wordt aangestuurd. Zo gedroegen apparaten zich voordat deze instelling bestond, en dit blijft de standaard zodat oudere projecten onveranderd klinken.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>De insert-effecten draaien op het niveau dat Gain instelt, en de fader balanceert alleen wat eruit komt. Stel eerst het niveau van het apparaat in en balanceer daarna zonder de dynamiek te verstoren.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
+        <translation>De fader voedt de insert-effecten, dus hem verplaatsen verandert hoe hard een compressor of saturator wordt aangestuurd. Projecten die vóór deze instelling zijn gemaakt, laden zo.</translation>
     </message>
     <message>
         <source>Effect Sends</source>
@@ -4447,7 +4447,7 @@
     </message>
     <message>
         <source>&quot;two words&quot;: together, in this order</source>
-        <translation>"twee woorden": samen, in deze volgorde</translation>
+        <translation>&quot;twee woorden&quot;: samen, in deze volgorde</translation>
     </message>
     <message>
         <source>a OR b, a | b: either</source>
@@ -13490,6 +13490,10 @@
         <translation>Audio</translation>
     </message>
     <message>
+        <source>Mixing</source>
+        <translation>Mixen</translation>
+    </message>
+    <message>
         <source>Theme</source>
         <translation>Thema</translation>
     </message>
@@ -13702,26 +13706,6 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Toetsenbordtips tonen in de linkerhelft van de onderbalk. Uitgeschakeld gebruiken meldingen de hele balk</translation>
     </message>
     <message>
-        <source>Device Rack</source>
-        <translation>Apparatenrek</translation>
-    </message>
-    <message>
-        <source>Gain staging target (dBFS):</source>
-        <translation>Gain staging-doel (dBFS):</translation>
-    </message>
-    <message>
-        <source>Where the marker sits on the Device Rack level meters, i.e. the level a gain staged device should read. Common choices are -18 (EBU R128), -20 (SMPTE), -14 and -12.</source>
-        <translation>Waar de markering staat op de niveaumeters van het apparatenrek, oftewel het niveau dat een goed uitgestuurd apparaat zou moeten aangeven. Gebruikelijke keuzes zijn -18 (EBU R128), -20 (SMPTE), -14 en -12.</translation>
-    </message>
-    <message>
-        <source>Gain staging speed (%):</source>
-        <translation>Gain staging-snelheid (%):</translation>
-    </message>
-    <message>
-        <source>How much of the way to the target Gain moves every tenth of a second while Stage is held in the Mixer. Above about 30 it can overshoot.</source>
-        <translation>Welk deel van de weg naar het doel Gain elke tiende seconde aflegt terwijl Afstemmen in de mixer ingedrukt is. Boven ongeveer 30 kan het doorschieten.</translation>
-    </message>
-    <message>
         <source>Session Timer</source>
         <translation>Sessietimer</translation>
     </message>
@@ -13867,6 +13851,81 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     <message>
         <source>Internal devices get every change, so renders stay exact.</source>
         <translation>Interne apparaten krijgen elke wijziging, zodat renders exact blijven.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_MixingSettings</name>
+    <message>
+        <source>Mixing</source>
+        <translation>Mixen</translation>
+    </message>
+    <message>
+        <source>New Devices</source>
+        <translation>Nieuwe apparaten</translation>
+    </message>
+    <message>
+        <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
+        <translation>Hoe een apparaat begint dat aan een leeg slot wordt toegevoegd. Apparaten die al in een project staan, houden hun eigen instellingen, dus deze wijzigen verandert nooit een nummer.</translation>
+    </message>
+    <message>
+        <source>Fader position:</source>
+        <translation>Faderpositie:</translation>
+    </message>
+    <message>
+        <source>Before insert effects</source>
+        <translation>Vóór de insert-effecten</translation>
+    </message>
+    <message>
+        <source>After insert effects</source>
+        <translation>Na de insert-effecten</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
+        <translation>De fader voedt de insert-effecten, dus hem verplaatsen verandert hoe hard een compressor of saturator wordt aangestuurd. Projecten die vóór deze instelling zijn gemaakt, laden zo.</translation>
+    </message>
+    <message>
+        <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
+        <translation>De insert-effecten draaien op het niveau dat Gain instelt, en de fader balanceert alleen wat eruit komt. Stel eerst het niveau van het apparaat in en balanceer daarna zonder de dynamiek te verstoren.</translation>
+    </message>
+    <message>
+        <source>Send tap:</source>
+        <translation>Send-aftakking:</translation>
+    </message>
+    <message>
+        <source>Post-fader</source>
+        <translation>Post-fader</translation>
+    </message>
+    <message>
+        <source>Pre-fader</source>
+        <translation>Pre-fader</translation>
+    </message>
+    <message>
+        <source>Sends follow the fader, so pulling the device down takes its reverb with it and the wet/dry ratio stays put.</source>
+        <translation>De sends volgen de fader, dus het apparaat omlaag trekken neemt zijn reverb mee en de wet/dry-verhouding blijft gelijk.</translation>
+    </message>
+    <message>
+        <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
+        <translation>De sends behouden hun niveau wat de fader ook doet, dus het apparaat wordt natter naarmate je het omlaag trekt.</translation>
+    </message>
+    <message>
+        <source>Gain Staging</source>
+        <translation>Gain staging</translation>
+    </message>
+    <message>
+        <source>Gain staging target (dBFS):</source>
+        <translation>Gain staging-doel (dBFS):</translation>
+    </message>
+    <message>
+        <source>Where the marker sits on the Device Rack level meters, i.e. the level a gain staged device should read. Common choices are -18 (EBU R128), -20 (SMPTE), -14 and -12.</source>
+        <translation>Waar de markering staat op de niveaumeters van het apparatenrek, oftewel het niveau dat een goed uitgestuurd apparaat zou moeten aangeven. Gebruikelijke keuzes zijn -18 (EBU R128), -20 (SMPTE), -14 en -12.</translation>
+    </message>
+    <message>
+        <source>Gain staging speed (%):</source>
+        <translation>Gain staging-snelheid (%):</translation>
+    </message>
+    <message>
+        <source>How much of the way to the target Gain moves every tenth of a second while Stage is held in the Mixer. Above about 30 it can overshoot.</source>
+        <translation>Welk deel van de weg naar het doel Gain elke tiende seconde aflegt terwijl Afstemmen in de mixer ingedrukt is. Boven ongeveer 30 kan het doorschieten.</translation>
     </message>
 </context>
 <context>

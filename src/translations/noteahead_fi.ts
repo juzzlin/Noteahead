@@ -2474,7 +2474,7 @@
     </message>
     <message>
         <source>&quot;two words&quot;: together, in this order</source>
-        <translation>"kaksi sanaa": yhdessä, tässä järjestyksessä</translation>
+        <translation>&quot;kaksi sanaa&quot;: yhdessä, tässä järjestyksessä</translation>
     </message>
     <message>
         <source>a OR b, a | b: either</source>
@@ -2745,12 +2745,12 @@
         <translation>Insert-efektien jälkeen</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before this setting existed, and is kept as the default so older projects sound unchanged.</source>
-        <translation>Liuku syöttää insert-efektejä, joten sen liikuttaminen muuttaa sitä, kuinka kovaa kompressoria tai saturaattoria ajetaan. Näin laitteet käyttäytyivät ennen tämän asetuksen olemassaoloa, ja tämä on säilytetty oletuksena, jotta vanhemmat projektit kuulostavat muuttumattomilta.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>Insert-efektit toimivat Gainin asettamalla tasolla, ja liuku vain tasapainottaa niistä ulos tulevan. Aseta laitteen vahvistustaso ensin, tasapainota sitten häiritsemättä sen dynamiikkaa.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
+        <translation>Liuku syöttää insert-efektejä, joten sen liikuttaminen muuttaa sitä, kuinka kovaa kompressoria tai saturaattoria ajetaan. Ennen tätä asetusta tehdyt projektit latautuvat näin.</translation>
     </message>
     <message>
         <source>Effect Sends</source>
@@ -4447,7 +4447,7 @@
     </message>
     <message>
         <source>&quot;two words&quot;: together, in this order</source>
-        <translation>"kaksi sanaa": yhdessä, tässä järjestyksessä</translation>
+        <translation>&quot;kaksi sanaa&quot;: yhdessä, tässä järjestyksessä</translation>
     </message>
     <message>
         <source>a OR b, a | b: either</source>
@@ -13490,6 +13490,10 @@
         <translation>Ääni</translation>
     </message>
     <message>
+        <source>Mixing</source>
+        <translation>Miksaus</translation>
+    </message>
+    <message>
         <source>Theme</source>
         <translation>Teema</translation>
     </message>
@@ -13702,26 +13706,6 @@ Audio files will appear next to the current project file.</source>
         <translation>Näytä näppäinvinkit alapalkin vasemmassa puoliskossa. Pois päältä ilmoitukset käyttävät koko palkin</translation>
     </message>
     <message>
-        <source>Device Rack</source>
-        <translation>Laiteräkki</translation>
-    </message>
-    <message>
-        <source>Gain staging target (dBFS):</source>
-        <translation>Vahvistustason tavoite (dBFS):</translation>
-    </message>
-    <message>
-        <source>Where the marker sits on the Device Rack level meters, i.e. the level a gain staged device should read. Common choices are -18 (EBU R128), -20 (SMPTE), -14 and -12.</source>
-        <translation>Missä kohtaa merkki on laiteräkin tasomittareissa, eli taso jonka oikein vahvistetun laitteen tulisi näyttää. Yleisiä valintoja ovat -18 (EBU R128), -20 (SMPTE), -14 ja -12.</translation>
-    </message>
-    <message>
-        <source>Gain staging speed (%):</source>
-        <translation>Tasoituksen nopeus (%):</translation>
-    </message>
-    <message>
-        <source>How much of the way to the target Gain moves every tenth of a second while Stage is held in the Mixer. Above about 30 it can overshoot.</source>
-        <translation>Kuinka suuren osan matkasta tavoitteeseen Gain kulkee joka sekunnin kymmenys, kun Tasoita-painiketta pidetään Mikserissä pohjassa. Yli noin 30:n se voi mennä yli.</translation>
-    </message>
-    <message>
         <source>Session Timer</source>
         <translation>Istuntoajastin</translation>
     </message>
@@ -13867,6 +13851,81 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Internal devices get every change, so renders stay exact.</source>
         <translation>Sisäiset laitteet saavat jokaisen muutoksen, joten renderöinnit pysyvät tarkkoina.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_MixingSettings</name>
+    <message>
+        <source>Mixing</source>
+        <translation>Miksaus</translation>
+    </message>
+    <message>
+        <source>New Devices</source>
+        <translation>Uudet laitteet</translation>
+    </message>
+    <message>
+        <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
+        <translation>Miten tyhjään paikkaan lisätty laite aloittaa. Projektissa jo olevat laitteet pitävät omat asetuksensa, joten näiden muuttaminen ei koskaan muuta kappaletta.</translation>
+    </message>
+    <message>
+        <source>Fader position:</source>
+        <translation>Liu&apos;un sijainti:</translation>
+    </message>
+    <message>
+        <source>Before insert effects</source>
+        <translation>Ennen insert-efektejä</translation>
+    </message>
+    <message>
+        <source>After insert effects</source>
+        <translation>Insert-efektien jälkeen</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
+        <translation>Liuku syöttää insert-efektejä, joten sen liikuttaminen muuttaa sitä, kuinka kovaa kompressoria tai saturaattoria ajetaan. Ennen tätä asetusta tehdyt projektit latautuvat näin.</translation>
+    </message>
+    <message>
+        <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
+        <translation>Insert-efektit toimivat Gainin asettamalla tasolla, ja liuku vain tasapainottaa niistä ulos tulevan. Aseta laitteen vahvistustaso ensin, tasapainota sitten häiritsemättä sen dynamiikkaa.</translation>
+    </message>
+    <message>
+        <source>Send tap:</source>
+        <translation>Lähdön ottopiste:</translation>
+    </message>
+    <message>
+        <source>Post-fader</source>
+        <translation>Liu&apos;un jälkeen</translation>
+    </message>
+    <message>
+        <source>Pre-fader</source>
+        <translation>Ennen liukua</translation>
+    </message>
+    <message>
+        <source>Sends follow the fader, so pulling the device down takes its reverb with it and the wet/dry ratio stays put.</source>
+        <translation>Lähdöt seuraavat liukua, joten laitteen vetäminen alas vie sen kaiun mukanaan ja wet/dry-suhde pysyy paikallaan.</translation>
+    </message>
+    <message>
+        <source>Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</source>
+        <translation>Lähdöt pitävät tasonsa riippumatta liu&apos;usta, joten laite muuttuu märemmäksi kun vedät sitä alas.</translation>
+    </message>
+    <message>
+        <source>Gain Staging</source>
+        <translation>Vahvistustasot</translation>
+    </message>
+    <message>
+        <source>Gain staging target (dBFS):</source>
+        <translation>Vahvistustason tavoite (dBFS):</translation>
+    </message>
+    <message>
+        <source>Where the marker sits on the Device Rack level meters, i.e. the level a gain staged device should read. Common choices are -18 (EBU R128), -20 (SMPTE), -14 and -12.</source>
+        <translation>Missä kohtaa merkki on laiteräkin tasomittareissa, eli taso jonka oikein vahvistetun laitteen tulisi näyttää. Yleisiä valintoja ovat -18 (EBU R128), -20 (SMPTE), -14 ja -12.</translation>
+    </message>
+    <message>
+        <source>Gain staging speed (%):</source>
+        <translation>Tasoituksen nopeus (%):</translation>
+    </message>
+    <message>
+        <source>How much of the way to the target Gain moves every tenth of a second while Stage is held in the Mixer. Above about 30 it can overshoot.</source>
+        <translation>Kuinka suuren osan matkasta tavoitteeseen Gain kulkee joka sekunnin kymmenys, kun Tasoita-painiketta pidetään Mikserissä pohjassa. Yli noin 30:n se voi mennä yli.</translation>
     </message>
 </context>
 <context>
