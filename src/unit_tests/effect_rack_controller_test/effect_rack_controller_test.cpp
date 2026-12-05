@@ -1545,6 +1545,9 @@ void EffectRackControllerTest::test_availableEffects_shouldOfferTheMagicMaster()
 
     context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyTruePeak(), 0.0f);
     QCOMPARE(context.controller.effectParametersSummary(0), QString { "(thresh=-6.0 dB, ceil=-1.2 dBFS) [5/6]" });
+
+    context.controller.setParameterValue(0, Constants::NahdXml::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::AcousticAmbient));
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(Acoustic / Ambient, thresh=-6.0 dB, ceil=-1.2 dBFS) [5/6]" });
 }
 
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheReverb224()

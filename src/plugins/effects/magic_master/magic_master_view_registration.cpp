@@ -67,7 +67,8 @@ void registerMagicMasterEffectView()
           const bool tpOn { !truePeakParam || truePeakParam->get().shownValue() > 0.5f };
           const QString ceilUnit { tpOn ? QStringLiteral("dBTP") : QStringLiteral("dBFS") };
           static constexpr std::array<const char *, MagicMaster::EqProfileCount> profileNames {
-              "EDM", "Club Bass", "Festival", "House Warm", "Techno Punch", "Trance Air", "Synthwave", "Flat (Pink)"
+              "EDM", "Club Bass", "Festival", "House Warm", "Techno Punch", "Trance Air", "Synthwave", "Flat (Pink)",
+              "Pop / Vocal", "Acoustic / Ambient", "Hip-Hop / Trap", "Lo-Fi / Vintage"
           };
           const size_t profileIdx { eqProfileParam
                                       ? std::clamp(static_cast<size_t>(std::lround(eqProfileParam->get().shownValue())), size_t { 0 }, profileNames.size() - 1)

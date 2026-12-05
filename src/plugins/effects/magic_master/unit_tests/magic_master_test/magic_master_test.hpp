@@ -46,6 +46,7 @@ private slots:
     void test_toneLow_pultecContour_shouldBoostSubWeightWhileClearing220HzMud();
     void test_presets_shouldProduceDistinctBassPunchAndTonalBalance();
     void test_presets_shouldKeepLufsConsistentWhileShapingTone();
+    void test_newProfiles_shouldVoiceDistinctContoursAndDynamics();
     void test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid();
     void test_reset_shouldBeDeterministicWhilePreservingContextAndCalibration();
     void test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks();

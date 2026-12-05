@@ -932,7 +932,7 @@ void MagicMasterTest::test_factoryPresets_shouldPreserveThresholdAndCeilingAndBe
     mm.setSampleRate(Rate);
 
     const auto & presets { mm.factoryPresets() };
-    QCOMPARE(presets.size(), size_t { 25 });
+    QCOMPARE(presets.size(), size_t { 13 });
     QCOMPARE(presets.front().name, std::string { "Init" });
 
     std::set<std::string> seen;
@@ -1229,30 +1229,30 @@ void MagicMasterTest::test_presets_shouldProduceDistinctBassPunchAndTonalBalance
         };
     };
 
-    BandDb clubBass {};
-    BandDb festival {};
+    BandDb dnb {};
+    BandDb bigRoom {};
     BandDb techno {};
     BandDb trance {};
-    BandDb warm {};
+    BandDb deepHouse {};
     BandDb transparent {};
-    measurePreset("Club Bass", clubBass);
-    measurePreset("Festival Scoop", festival);
+    measurePreset("Drum & Bass Weight", dnb);
+    measurePreset("Big Room Drop", bigRoom);
     measurePreset("Techno Raw", techno);
-    measurePreset("Trance Bright", trance);
-    measurePreset("Club Warm", warm);
+    measurePreset("Uplifting Trance", trance);
+    measurePreset("Deep House Groove", deepHouse);
     measurePreset("Transparent", transparent);
 
-    QVERIFY2(clubBass.low - trance.low > 2.5, qPrintable(QString { "clubBass.low=%1 trance.low=%2" }.arg(clubBass.low).arg(trance.low)));
-    QVERIFY2(trance.high - warm.high > 3.0, qPrintable(QString { "trance.high=%1 warm.high=%2" }.arg(trance.high).arg(warm.high)));
+    QVERIFY2(dnb.low - trance.low > 2.5, qPrintable(QString { "dnb.low=%1 trance.low=%2" }.arg(dnb.low).arg(trance.low)));
+    QVERIFY2(trance.high - deepHouse.high > 3.0, qPrintable(QString { "trance.high=%1 deepHouse.high=%2" }.arg(trance.high).arg(deepHouse.high)));
 
-    const double festivalScoop { 0.5 * (festival.low + festival.high) - festival.mid };
+    const double bigRoomScoop { 0.5 * (bigRoom.low + bigRoom.high) - bigRoom.mid };
     const double transparentScoop { 0.5 * (transparent.low + transparent.high) - transparent.mid };
-    QVERIFY2(festivalScoop - transparentScoop > 2.5, qPrintable(QString { "festivalScoop=%1 transparentScoop=%2" }.arg(festivalScoop).arg(transparentScoop)));
+    QVERIFY2(bigRoomScoop - transparentScoop > 2.5, qPrintable(QString { "bigRoomScoop=%1 transparentScoop=%2" }.arg(bigRoomScoop).arg(transparentScoop)));
 
     const double technoTilt { techno.mid - techno.high };
-    const double warmTilt { warm.mid - warm.high };
-    QVERIFY2(std::abs(techno.low - warm.low) > 1.0 || std::abs(technoTilt - warmTilt) > 1.5,
-             qPrintable(QString { "techno=(%1,%2,%3) warm=(%4,%5,%6)" }.arg(techno.low).arg(techno.mid).arg(techno.high).arg(warm.low).arg(warm.mid).arg(warm.high)));
+    const double deepHouseTilt { deepHouse.mid - deepHouse.high };
+    QVERIFY2(std::abs(techno.low - deepHouse.low) > 1.0 || std::abs(technoTilt - deepHouseTilt) > 1.5,
+             qPrintable(QString { "techno=(%1,%2,%3) deepHouse=(%4,%5,%6)" }.arg(techno.low).arg(techno.mid).arg(techno.high).arg(deepHouse.low).arg(deepHouse.mid).arg(deepHouse.high)));
 }
 
 void MagicMasterTest::test_presets_shouldKeepLufsConsistentWhileShapingTone()
@@ -1319,11 +1319,11 @@ void MagicMasterTest::test_presets_shouldKeepLufsConsistentWhileShapingTone()
     };
 
     const std::array<ToneCase, 5> toneCases { {
-      { "Club Bass", 3.5, -1.0, -0.5 },
-      { "Festival Scoop", 3.0, -2.0, 2.5 },
-      { "Techno Raw", 3.5, 1.5, -1.0 },
-      { "Trance Bright", -0.5, 0.5, 3.0 },
-      { "Club Warm", 2.0, 0.5, -2.0 },
+      { "Drum & Bass Weight", 3.0, -1.5, 1.0 },
+      { "Big Room Drop", 3.0, -2.5, 1.5 },
+      { "Techno Raw", 2.5, 1.0, -1.0 },
+      { "Uplifting Trance", 1.0, -1.5, 2.5 },
+      { "Deep House Groove", 2.0, -0.5, -2.5 },
     } };
     for (const auto & tc : toneCases) {
         const double lufs { runToneOnly(tc.low, tc.mid, tc.high) };
@@ -1332,22 +1332,11 @@ void MagicMasterTest::test_presets_shouldKeepLufsConsistentWhileShapingTone()
     }
 
     // Part 2: Full-chain mastering presets on a wideband mix should stay close in LUFS
-    const std::array<const char *, 17> presetNames {
-        "Acid 303 Punch",
+    const std::array<const char *, 6> presetNames {
         "Big Room Drop",
-        "Club Bass",
-        "Club Warm",
         "Deep House Groove",
         "Drum & Bass Weight",
-        "Dubstep Bass Heavy",
-        "EDM Standard",
-        "Festival Scoop",
-        "Hardstyle & Hardcore",
-        "Melodic Techno",
-        "Progressive House",
-        "Psytrance Rolling",
         "Techno Raw",
-        "Trance Bright",
         "Transparent",
         "Uplifting Trance",
     };
@@ -1372,6 +1361,101 @@ void MagicMasterTest::test_presets_shouldKeepLufsConsistentWhileShapingTone()
         summary += QString { "%1=%2 " }.arg(name).arg(lufs, 0, 'f', 2);
     }
     QVERIFY2(maxLufs - minLufs < 2.0, qPrintable(QString { "spread=%1 LU (%2)" }.arg(maxLufs - minLufs).arg(summary)));
+}
+
+void MagicMasterTest::test_newProfiles_shouldVoiceDistinctContoursAndDynamics()
+{
+    QCOMPARE(static_cast<int>(MagicMaster::EqProfile::Edm), 0);
+    QCOMPARE(static_cast<int>(MagicMaster::EqProfile::FlatPink), 7);
+    QCOMPARE(static_cast<int>(MagicMaster::EqProfile::PopVocal), 8);
+    QCOMPARE(static_cast<int>(MagicMaster::EqProfile::AcousticAmbient), 9);
+    QCOMPARE(static_cast<int>(MagicMaster::EqProfile::HipHopTrap), 10);
+    QCOMPARE(static_cast<int>(MagicMaster::EqProfile::LoFiVintage), 11);
+    QCOMPARE(MagicMaster::EqProfileCount, size_t { 12 });
+
+    const size_t frames { 4096 };
+    for (size_t i = 0; i < MagicMaster::EqProfileCount; i++) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        setParam(mm, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-10.0));
+        setParam(mm, C::xmlKeyCeiling(), MagicMaster::ceilingPosition(-1.0));
+        setParam(mm, C::xmlKeyEqProfile(), static_cast<float>(i));
+        QCOMPARE(mm.eqProfile(), static_cast<MagicMaster::EqProfile>(i));
+
+        auto audio { makeEdmSignal(frames, 0.35) };
+        AudioContext ctx { .buffer = audio, .frameCount = static_cast<uint32_t>(frames), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+
+        const double ceilLin { std::pow(10.0, (-1.0 + 0.1) / 20.0) };
+        for (const double s : audio) {
+            QVERIFY(std::isfinite(s));
+            QVERIFY(std::abs(s) <= ceilLin);
+        }
+    }
+
+    const SongContext emptyContext {};
+    const auto edm { MagicMaster::eqProfileContour(MagicMaster::EqProfile::Edm, emptyContext) };
+    const auto clubBass { MagicMaster::eqProfileContour(MagicMaster::EqProfile::ClubBass, emptyContext) };
+    const auto houseWarm { MagicMaster::eqProfileContour(MagicMaster::EqProfile::HouseWarm, emptyContext) };
+    const auto flatPink { MagicMaster::eqProfileContour(MagicMaster::EqProfile::FlatPink, emptyContext) };
+    const auto popVocal { MagicMaster::eqProfileContour(MagicMaster::EqProfile::PopVocal, emptyContext) };
+    const auto acoustic { MagicMaster::eqProfileContour(MagicMaster::EqProfile::AcousticAmbient, emptyContext) };
+    const auto hipHop { MagicMaster::eqProfileContour(MagicMaster::EqProfile::HipHopTrap, emptyContext) };
+    const auto lofi { MagicMaster::eqProfileContour(MagicMaster::EqProfile::LoFiVintage, emptyContext) };
+
+    // Pop / Vocal: tighter 40 Hz sub than EDM, clearer 1.4 kHz & 4.8 kHz presence than Club Bass
+    QVERIFY(popVocal[0] < edm[0]);
+    QVERIFY(popVocal[4] > clubBass[4]);
+    QVERIFY(popVocal[5] > clubBass[5]);
+
+    // Acoustic / Ambient: gentle 85/200 Hz warmth and smoother 4.8 kHz rolloff vs Flat (Pink)
+    QVERIFY(acoustic[1] > flatPink[1]);
+    QVERIFY(acoustic[2] > flatPink[2]);
+    QVERIFY(acoustic[5] < flatPink[5]);
+
+    // Hip-Hop / Trap: deep 40 Hz sub, negative 200 Hz mud clearance, brighter top-end than Club Bass
+    QVERIFY(hipHop[0] >= 6.0);
+    QVERIFY(hipHop[2] < 0.0);
+    QVERIFY(hipHop[4] > clubBass[4]);
+    QVERIFY(hipHop[5] > clubBass[5]);
+    QVERIFY(hipHop[6] > clubBass[6]);
+
+    // Lo-Fi / Vintage: tamed 40 Hz sub, warmer 200/500 Hz body and stronger HF rolloff than House Warm
+    QVERIFY(lofi[0] < 0.0);
+    QVERIFY(lofi[2] > houseWarm[2]);
+    QVERIFY(lofi[3] > houseWarm[3]);
+    QVERIFY(lofi[5] < houseWarm[5]);
+    QVERIFY(lofi[6] < houseWarm[6]);
+
+    // Clipper headroom: Acoustic / Ambient shaves less than Hip-Hop / Trap on a hot mix
+    const auto runProfileClipGr = [&](MagicMaster::EqProfile profile) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        setParam(mm, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-10.0));
+        setParam(mm, C::xmlKeyCeiling(), MagicMaster::ceilingPosition(-1.0));
+        setParam(mm, C::xmlKeyEqProfile(), static_cast<float>(profile));
+        auto audio { makeEdmSignal(static_cast<size_t>(Rate), 0.75) };
+        AudioContext ctx { .buffer = audio, .frameCount = static_cast<uint32_t>(Rate), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+        return std::abs(mm.clipperReductionDb());
+    };
+    const float acousticClipGr { runProfileClipGr(MagicMaster::EqProfile::AcousticAmbient) };
+    const float trapClipGr { runProfileClipGr(MagicMaster::EqProfile::HipHopTrap) };
+    QVERIFY2(acousticClipGr < trapClipGr, qPrintable(QString { "acousticClipGr=%1 trapClipGr=%2" }.arg(acousticClipGr).arg(trapClipGr)));
+
+    // Stereo width: Lo-Fi / Vintage narrows relative to Trance Air on stereo material
+    const auto runProfileWidth = [&](MagicMaster::EqProfile profile) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        setParam(mm, C::xmlKeyEqProfile(), static_cast<float>(profile));
+        auto audio { makeEdmSignal(static_cast<size_t>(Rate / 2), 0.35) };
+        AudioContext ctx { .buffer = audio, .frameCount = static_cast<uint32_t>(Rate / 2), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+        return mm.stereoWidthPercent();
+    };
+    const float lofiWidth { runProfileWidth(MagicMaster::EqProfile::LoFiVintage) };
+    const float tranceWidth { runProfileWidth(MagicMaster::EqProfile::TranceAir) };
+    QVERIFY2(lofiWidth < tranceWidth, qPrintable(QString { "lofiWidth=%1 tranceWidth=%2" }.arg(lofiWidth).arg(tranceWidth)));
 }
 
 } // namespace noteahead

@@ -59,10 +59,14 @@ public:
         TechnoPunch,
         TranceAir,
         Synthwave,
-        FlatPink
+        FlatPink,
+        PopVocal,
+        AcousticAmbient,
+        HipHopTrap,
+        LoFiVintage
     };
     static constexpr size_t EqBandCount { 7 };
-    static constexpr size_t EqProfileCount { 8 };
+    static constexpr size_t EqProfileCount { 12 };
     //! How much of the full correction the Auto EQ makes when Gentle is on: of the share of each
     //! difference it corrects, and of the most it moves a band
     static constexpr double GentleEqStrength { 0.5 };

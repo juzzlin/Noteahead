@@ -350,7 +350,7 @@ EffectDialog {
                 }
 
                 ComboBox {
-                    implicitWidth: 126
+                    implicitWidth: 156
                     model: [
                         qsTr("EDM"),
                         qsTr("Club Bass"),
@@ -359,7 +359,11 @@ EffectDialog {
                         qsTr("Techno Punch"),
                         qsTr("Trance Air"),
                         qsTr("Synthwave"),
-                        qsTr("Flat (Pink)")
+                        qsTr("Flat (Pink)"),
+                        qsTr("Pop / Vocal"),
+                        qsTr("Acoustic / Ambient"),
+                        qsTr("Hip-Hop / Trap"),
+                        qsTr("Lo-Fi / Vintage")
                     ]
                     currentIndex: {
                         effectRackController.revision;

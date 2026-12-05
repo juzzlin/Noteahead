@@ -124,6 +124,26 @@ constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicing
     { 20.0, 1.0, 1.0, -0.5 },
     { -0.04, -0.06, -5.0 },
     { 2.8, 3.5 } },
+  // PopVocal
+  { { 2.5, 3.0, 0.5, 0.2, 0.6, 0.2, -3.5 },
+    { 20.0, 1.0, 0.95, 0.2 },
+    { 0.02, 0.06, 1.5 },
+    { 1.8, 3.2 } },
+  // AcousticAmbient
+  { { 1.0, 2.0, 1.5, 0.8, 0.0, -1.8, -6.0 },
+    { 30.0, 0.65, 0.65, -1.8 },
+    { 0.05, 0.06, -14.0 },
+    { 3.5, 4.5 } },
+  // HipHopTrap
+  { { 6.5, 4.0, -1.0, -0.5, 0.5, 0.0, -4.0 },
+    { 34.0, 0.85, 0.78, 0.4 },
+    { -0.02, 0.08, 1.5 },
+    { 0.7, 2.4 } },
+  // LoFiVintage
+  { { -1.0, 1.5, 2.8, 1.8, -0.4, -4.2, -10.5 },
+    { 14.0, 1.25, 1.05, 0.5 },
+    { -0.08, -0.10, -14.0 },
+    { 1.6, 5.0 } },
 } };
 
 const ProfileVoicing & profileVoicing(MagicMaster::EqProfile profile)
@@ -159,7 +179,7 @@ MagicMaster::MagicMaster()
 
     addParameter(Parameter { C::xmlKeyThreshold().toStdString(), 0.75f, -2400, 0, -600, 100 });
     addParameter(Parameter { C::xmlKeyCeiling().toStdString(), 0.8f, -600, 0, -120, 100 });
-    addParameter(Parameter { C::xmlKeyEqProfile().toStdString(), 0.0f, 0, static_cast<int>(EqProfile::FlatPink), 0, 1, Parameter::Type::Discrete });
+    addParameter(Parameter { C::xmlKeyEqProfile().toStdString(), 0.0f, 0, static_cast<int>(EqProfileCount) - 1, 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeySubCleanEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyEqEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     // Off by default, so a project saved before it corrects as much as it did
