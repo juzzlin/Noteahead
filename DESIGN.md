@@ -243,10 +243,12 @@ architecture without breaking it.
   detection, S-curve attack smoothing and BPM-synced auto release), keeping peak-limiting behaviour
   identical between the two.
 - **Profiles voice the full mastering chain, not only Auto EQ.** Each `EqProfile` reads from a
-  single `ProfileVoicing` table covering the 7-band Auto EQ target contour (0.25 dB deadband,
-  `CalibratedEqSlope = 0.85` / `LiveEqSlope = 0.75`, ±4.5 / ±6.0 dB max range), Multiband low
-  attack/ratio/push/makeup trim (with K-weighted zero-centered `makeupTrimDb` trims), Stereo & Air
-  mid/high width trim and HF sheen level, and Soft Clipper ceiling offset and knee. Auto EQ's
+  single `ProfileVoicing` table covering the 7-band Auto EQ musical target contour (aligned with
+  real mastered warmth and high-frequency rolloff rather than flat pink noise; 0.25 dB deadband,
+  `CalibratedEqSlope = 0.85` / `LiveEqSlope = 0.75`, ±4.5 / ±6.0 dB max range with the 13 kHz Air
+  upward boost capped at `AirMaxBoostDb = 2.5` dB while downward cuts retain full headroom), Multiband
+  low attack/ratio/push/makeup trim (with K-weighted zero-centered `makeupTrimDb` trims), Stereo &
+  Air mid/high width trim and HF sheen level, and Soft Clipper ceiling offset and knee. Auto EQ's
   post-filter + K-weighted `AutoGain` band shift (`m_eqBandShiftDb`) is added to calibrated
   `multibandRefRmsDb` before thresholding so Multiband Glue does not compress away Auto EQ bass or
   air moves.

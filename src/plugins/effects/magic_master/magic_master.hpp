@@ -67,6 +67,8 @@ public:
     //! difference it corrects, and of the most it moves a band
     static constexpr double GentleEqStrength { 0.5 };
     static constexpr double MaxToneGainDb { 6.0 };
+    //! Upward boost cap on the 13 kHz Air band (full strength); downward cuts keep full range
+    static constexpr double AirMaxBoostDb { 2.5 };
     static constexpr double CalibratedEqSlope { 0.85 };
     static constexpr double LiveEqSlope { 0.75 };
 

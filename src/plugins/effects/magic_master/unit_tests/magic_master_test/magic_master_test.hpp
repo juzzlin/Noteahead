@@ -36,6 +36,7 @@ private slots:
     void test_calibration_shouldLockEqAndMultibandAndRespectCeiling();
     void test_computeAutoEqGains_fullStrength_shouldMatchTheFormula();
     void test_computeAutoEqGains_gentle_shouldHalveEveryBandIncludingTheCap();
+    void test_autoEq_balancedEdmMix_shouldNotOverBrightenOrStripBass();
     void test_eqGentle_default_shouldBeOff();
     void test_eqGentle_calibrated_shouldRecalculateWithoutRescan();
     void test_resonanceEnabled_defaultAndPresetExempt();

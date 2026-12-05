@@ -45,7 +45,7 @@ constexpr double MaxCeilingDb { 0.0 };
 
 constexpr std::array<double, 7> EqCenterHz { 40.0, 85.0, 200.0, 500.0, 1400.0, 4800.0, 13000.0 };
 constexpr std::array<double, 7> EqQ { 0.707, 1.1, 1.0, 1.0, 1.0, 1.0, 0.707 };
-constexpr std::array<double, 7> EqDetectorQ { 1.2, 1.3, 1.3, 1.3, 1.3, 1.3, 1.2 };
+constexpr std::array<double, 7> EqDetectorQ { 1.4, 1.4, 1.3, 1.3, 1.3, 1.3, 1.4 };
 
 constexpr double ToneLowHz { 100.0 };
 constexpr double ToneLowQ { 0.65 };
@@ -83,42 +83,42 @@ struct ProfileVoicing
 
 constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicings { {
   // Edm
-  { { 2.5, 1.5, -1.0, -0.5, 0.0, 0.5, 0.0 },
+  { { 4.0, 3.5, 0.8, 0.2, -0.3, -1.7, -5.5 },
     { 22.0, 1.0, 1.0, 0.0, { 0.0, 0.0, 0.0 } },
     { 0.0, 0.0, 0.0 },
     { 2.0, 3.0 } },
   // ClubBass
-  { { 5.5, 3.5, -2.0, -1.5, -0.5, 0.0, -1.0 },
+  { { 6.5, 5.0, -0.3, -0.8, -0.8, -2.5, -7.0 },
     { 28.0, 1.0, 0.72, -0.8, { 1.5, -0.3, -0.2 } },
     { -0.04, -0.04, -3.0 },
     { 1.5, 3.5 } },
   // Festival
-  { { 4.5, 3.0, -3.0, -2.0, 0.5, 2.5, 1.5 },
+  { { 5.5, 4.5, -1.2, -1.2, 0.2, 0.0, -3.5 },
     { 36.0, 0.85, 1.05, 0.6, { 1.0, -0.8, 0.5 } },
     { 0.06, 0.14, 3.0 },
     { 0.8, 2.5 } },
   // HouseWarm
-  { { 2.0, 3.0, 1.0, 0.5, -0.5, -1.5, -3.0 },
+  { { 3.5, 4.5, 2.0, 1.0, -0.8, -3.2, -8.5 },
     { 16.0, 1.15, 0.90, 0.3, { 0.8, 0.3, -0.6 } },
     { 0.03, -0.03, -4.0 },
     { 2.5, 4.0 } },
   // TechnoPunch
-  { { 3.0, 4.0, -2.5, 1.0, 2.0, 1.5, -1.5 },
+  { { 4.5, 5.5, -1.0, 0.8, 1.2, -1.0, -6.5 },
     { 42.0, 0.75, 1.15, 0.8, { 1.2, 0.2, -0.7 } },
     { -0.06, -0.08, -4.0 },
     { 0.4, 2.0 } },
   // TranceAir
-  { { 1.5, 0.5, -2.0, -1.0, 1.0, 2.5, 3.5 },
+  { { 3.0, 2.5, -0.5, -0.5, 0.5, 0.5, -2.5 },
     { 18.0, 0.90, 1.10, 0.2, { -0.9, -0.4, 0.8 } },
     { 0.08, 0.18, 4.5 },
     { 2.2, 3.2 } },
   // Synthwave
-  { { 1.5, 2.5, 1.5, 0.5, -0.5, 1.0, -2.0 },
+  { { 3.0, 4.0, 2.2, 1.0, -0.5, -1.8, -7.5 },
     { 24.0, 1.10, 0.85, 0.4, { 0.5, 0.2, -0.4 } },
     { 0.07, 0.08, -2.0 },
     { 1.8, 4.0 } },
   // FlatPink
-  { { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 },
+  { { 0.0, 0.0, 0.0, 0.0, 0.0, -0.5, -4.5 },
     { 20.0, 1.0, 1.0, -0.5, { 0.0, 0.0, 0.0 } },
     { -0.04, -0.06, -5.0 },
     { 2.8, 3.5 } },
@@ -584,11 +584,14 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
     std::array<double, EqBandCount> eqDb {};
     const auto contour { eqProfileContour(profile, context) };
     const double maxMove { (context.arrangementDensity <= 0.3 ? 4.5 : 6.0) * strength };
+    const double maxAirBoost { AirMaxBoostDb * strength };
     for (size_t b = 0; b < EqBandCount; b++) {
         const double err { contour[b] - measuredRelDb[b] };
         if (std::abs(err) > 0.25) {
             const double excess { std::abs(err) - 0.25 };
-            eqDb[b] = std::clamp((err >= 0.0 ? excess : -excess) * slope * strength, -maxMove, maxMove);
+            const double raw { (err >= 0.0 ? excess : -excess) * slope * strength };
+            const double upLimit { b == EqBandCount - 1 ? std::min(maxMove, maxAirBoost) : maxMove };
+            eqDb[b] = std::clamp(raw, -maxMove, upLimit);
         }
     }
     return eqDb;
@@ -790,8 +793,8 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_stHighSplitR.setSampleRate(sr);
         m_stLowAllPassR.setSampleRate(sr);
 
-        constexpr size_t NormBins { 256 };
-        const double fMin { 20.0 };
+        constexpr size_t NormBins { 384 };
+        const double fMin { 5.0 };
         const double fMax { std::max(fMin * 2.0, 0.48 * sr) };
         const double logMin { std::log(fMin) };
         const double logSpan { std::log(fMax) - logMin };

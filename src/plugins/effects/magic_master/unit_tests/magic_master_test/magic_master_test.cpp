@@ -18,6 +18,8 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/utility/loudness_analyzer.hpp"
+#include "../../../../../domain/utility/mix_advisor.hpp"
+#include "../../../../../domain/utility/spectrum_analyzer.hpp"
 #include "../../magic_master.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
@@ -552,16 +554,21 @@ void MagicMasterTest::test_calibration_shouldLockEqAndMultibandAndRespectCeiling
 
 void MagicMasterTest::test_computeAutoEqGains_fullStrength_shouldMatchTheFormula()
 {
-    // EDM's contour is { 2.5, 1.5, -1, -0.5, 0, 0.5, 0 }; against a flat mix with the sub 6 dB
-    // down, each difference past the 0.25 dB dead zone is corrected by the slope, up to 6 dB
+    // EDM's contour is { 4.0, 3.5, 0.8, 0.2, -0.3, -1.7, -5.5 }; each difference past the 0.25 dB
+    // dead zone is corrected by the slope, with Air upward boost capped at AirMaxBoostDb (+2.5 dB)
     SongContext context;
     context.arrangementDensity = 0.5;
-    const std::array<double, MagicMaster::EqBandCount> measured { -6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    const std::array<double, MagicMaster::EqBandCount> measured { -6.0, 0.0, 0.0, 0.0, 0.0, 0.0, -12.0 };
     const auto gains { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
-    const std::array<double, MagicMaster::EqBandCount> expected { 6.0, 0.9375, -0.5625, -0.1875, 0.0, 0.1875, 0.0 };
+    const std::array<double, MagicMaster::EqBandCount> expected { 6.0, 2.4375, 0.4125, 0.0, -0.0375, -1.0875, MagicMaster::AirMaxBoostDb };
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(gains[b] - expected[b]) < 1.0e-9, qPrintable(QString { "band %1 got=%2 exp=%3" }.arg(b).arg(gains[b]).arg(expected[b])));
     }
+
+    // Excess Air energy still receives full downward cut headroom (-6.0 dB max)
+    const std::array<double, MagicMaster::EqBandCount> hotAir { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0 };
+    const auto cutGains { MagicMaster::computeAutoEqGains(hotAir, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    QVERIFY2(cutGains[MagicMaster::EqBandCount - 1] < -5.0, qPrintable(QString { "hotAir cut=%1" }.arg(cutGains[MagicMaster::EqBandCount - 1])));
 }
 
 void MagicMasterTest::test_computeAutoEqGains_gentle_shouldHalveEveryBandIncludingTheCap()
@@ -575,6 +582,95 @@ void MagicMasterTest::test_computeAutoEqGains_gentle_shouldHalveEveryBandIncludi
     QCOMPARE(full[0], 6.0);
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(gentle[b] - full[b] * 0.5) < 1.0e-9, qPrintable(QString { "band %1 gentle=%2 full=%3" }.arg(b).arg(gentle[b]).arg(full[b])));
+    }
+}
+
+void MagicMasterTest::test_autoEq_balancedEdmMix_shouldNotOverBrightenOrStripBass()
+{
+    const size_t totalFrames { static_cast<size_t>(Rate * 4.0) };
+    const size_t tailStartFrame { static_cast<size_t>(Rate * 1.5) };
+    std::mt19937 rng { 42 };
+    std::uniform_real_distribution<double> dist { -1.0, 1.0 };
+    std::array<double, 7> bL {};
+    std::array<double, 7> bR {};
+    double lp1L { 0.0 };
+    double lp1R { 0.0 };
+    double lp2L { 0.0 };
+    double lp2R { 0.0 };
+    const double a1 { 1.0 - std::exp(-2.0 * std::numbers::pi * 5500.0 / Rate) };
+    const double a2 { 1.0 - std::exp(-2.0 * std::numbers::pi * 10000.0 / Rate) };
+    std::vector<double> input(totalFrames * 2, 0.0);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const auto pink = [](double w, std::array<double, 7> & b) {
+            b[0] = 0.99886 * b[0] + w * 0.0555179;
+            b[1] = 0.99332 * b[1] + w * 0.0750759;
+            b[2] = 0.96900 * b[2] + w * 0.1538520;
+            b[3] = 0.86650 * b[3] + w * 0.3104856;
+            b[4] = 0.55000 * b[4] + w * 0.5329522;
+            b[5] = -0.7616 * b[5] - w * 0.0168980;
+            const double out { b[0] + b[1] + b[2] + b[3] + b[4] + b[5] + b[6] + w * 0.5362 };
+            b[6] = w * 0.115926;
+            return out * 0.035;
+        };
+        const double wC { dist(rng) };
+        const double wS { dist(rng) };
+        const double pL { pink(0.8 * wC + 0.6 * wS, bL) };
+        const double pR { pink(0.8 * wC - 0.6 * wS, bR) };
+        lp1L += a1 * (pL - lp1L);
+        lp1R += a1 * (pR - lp1R);
+        lp2L += a2 * (lp1L - lp2L);
+        lp2R += a2 * (lp1R - lp2R);
+
+        const double t { static_cast<double>(i) / Rate };
+        const double beat { std::fmod(t, 60.0 / 128.0) };
+        const double kick { 0.16 * std::exp(-beat * 20.0) * std::sin(2.0 * std::numbers::pi * (48.0 + 110.0 * std::exp(-beat * 35.0)) * beat) };
+        const double sub { 0.08 * std::sin(2.0 * std::numbers::pi * 55.0 * t) };
+        input[i * 2] = lp2L + kick + sub;
+        input[i * 2 + 1] = lp2R + kick + sub;
+    }
+
+    const auto analyzeTail = [&](std::span<const double> buf) {
+        std::vector<float> floats(buf.size());
+        for (size_t i = 0; i < buf.size(); i++) {
+            floats[i] = static_cast<float>(buf[i]);
+        }
+        SpectrumAnalyzer analyzer { Rate, 2 };
+        analyzer.process(floats.data(), floats.size());
+        return analyzer.calculate();
+    };
+
+    std::vector<float> inputFloats(input.size());
+    for (size_t i = 0; i < input.size(); i++) {
+        inputFloats[i] = static_cast<float>(input[i]);
+    }
+
+    for (const bool calibrated : { true, false }) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        disableAllStages(mm);
+        setParam(mm, C::xmlKeySubCleanEnabled(), 1.0f);
+        setParam(mm, C::xmlKeyEqEnabled(), 1.0f);
+        if (calibrated) {
+            mm.setCalibration(mm.calibrateFromStereo(inputFloats, static_cast<uint32_t>(Rate)));
+        }
+
+        auto processed { input };
+        for (size_t pos = 0; pos < totalFrames; pos += 512) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(512, totalFrames - pos)) };
+            AudioContext ctx { .buffer = std::span<double> { processed.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mm.process(ctx);
+        }
+
+        const auto spec { analyzeTail(std::span<const double> { processed.data() + tailStartFrame * 2, (totalFrames - tailStartFrame) * 2 }) };
+        QVERIFY(spec.isValid);
+        const float tilt { MixAdvisor::fitTiltDbPerOctave(spec.bands) };
+
+        QVERIFY2(mm.autoEqBandDb(6) <= static_cast<float>(MagicMaster::AirMaxBoostDb) + 0.05f,
+                 qPrintable(QString { "calibrated=%1 airBand=%2" }.arg(calibrated).arg(mm.autoEqBandDb(6))));
+        const float maxTilt { calibrated ? -0.35f : -0.25f };
+        QVERIFY2(tilt < maxTilt, qPrintable(QString { "calibrated=%1 tilt=%2" }.arg(calibrated).arg(tilt)));
+        QVERIFY2(spec.bassDb > spec.highDb + 3.0f,
+                 qPrintable(QString { "calibrated=%1 bass=%2 high=%3" }.arg(calibrated).arg(spec.bassDb).arg(spec.highDb)));
     }
 }
 
