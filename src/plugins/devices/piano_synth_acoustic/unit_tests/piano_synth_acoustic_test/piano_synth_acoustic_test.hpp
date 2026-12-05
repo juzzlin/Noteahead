@@ -39,6 +39,8 @@ private slots:
     void test_device_restrike_pedalDown_shouldNotStackVoicesForever();
     void test_device_voiceStealing_fullPolyphonyChord_shouldKeepAllChordNotes();
     void test_device_hasActiveAudio_shouldGoIdleAfterNoteDecays();
+    void test_soundboard_knock_shouldHavePositiveStereoCorrelationAndTrackPan();
+    void test_soundboard_stretchSweep_shouldNotResetOrThrow();
     void test_keyboard_peaks_shouldFollowTheRecording();
     void test_presets_every_shouldPeakNearInit();
 };

@@ -18,6 +18,7 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/modal_grand_string.hpp"
+#include "../../../../../domain/dsp/piano_soundboard.hpp"
 #include "../../piano_synth_acoustic_device.hpp"
 #include "../../piano_synth_acoustic_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
@@ -26,6 +27,7 @@
 
 #include <cmath>
 #include <complex>
+#include <tuple>
 #include <vector>
 
 namespace noteahead {
@@ -367,6 +369,70 @@ void PianoSynthAcousticTest::test_device_hasActiveAudio_shouldGoIdleAfterNoteDec
     QVERIFY(device.hasActiveAudio());
     device.resetAudio();
     QVERIFY(!device.hasActiveAudio());
+}
+
+void PianoSynthAcousticTest::test_soundboard_knock_shouldHavePositiveStereoCorrelationAndTrackPan()
+{
+    const auto renderKnock = [](uint8_t note, double panSpread) {
+        PianoSoundboard sb;
+        sb.setSampleRate(SampleRate);
+        sb.setTuning(1.0, 1.0, panSpread);
+        sb.knock(note, 1.0);
+        double ll { 0.0 };
+        double rr { 0.0 };
+        double lr { 0.0 };
+        for (int i = 0; i < 4800; i++) {
+            double l { 0.0 };
+            double r { 0.0 };
+            sb.process(0.0, 1.0, 0.0, l, r);
+            ll += l * l;
+            rr += r * r;
+            lr += l * r;
+        }
+        return std::tuple { ll, rr, lr / std::sqrt(std::max(1.0e-24, ll * rr)) };
+    };
+
+    const auto [llCenter, rrCenter, corrCenter] = renderKnock(60, 0.6);
+    QVERIFY2(corrCenter > 0.85, std::to_string(corrCenter).c_str());
+
+    const auto [llBass, rrBass, corrBass] = renderKnock(28, 0.6);
+    QVERIFY(corrBass > 0.85);
+    QVERIFY(llBass > rrBass * 1.5);
+
+    const auto [llTreble, rrTreble, corrTreble] = renderKnock(96, 0.6);
+    QVERIFY(corrTreble > 0.85);
+    QVERIFY(rrTreble > llTreble * 1.5);
+
+    const auto [llMono, rrMono, corrMono] = renderKnock(28, 0.0);
+    QVERIFY(std::abs(llMono - rrMono) < 1.0e-12);
+    QVERIFY(corrMono > 0.9999);
+}
+
+void PianoSynthAcousticTest::test_soundboard_stretchSweep_shouldNotResetOrThrow()
+{
+    PianoSoundboard sb;
+    sb.setSampleRate(SampleRate);
+    std::bitset<128> open;
+    open.set(21);
+    open.set(60);
+    open.set(108);
+    sb.setOpenStrings(open);
+
+    double maxTail { 0.0 };
+    for (int step = 0; step <= 20; step++) {
+        sb.setTuning(static_cast<double>(step) / 20.0, 1.0, 0.6);
+        for (int s = 0; s < 128; s++) {
+            double l { 0.0 };
+            double r { 0.0 };
+            sb.process(s == 0 && step == 0 ? 1.0 : 0.0, 0.0, 1.0, l, r);
+            QVERIFY(std::isfinite(l) && std::isfinite(r));
+            if (step > 0) {
+                maxTail = std::max(maxTail, std::max(std::abs(l), std::abs(r)));
+            }
+        }
+    }
+    // Tuning sweep preserves open-string ring rather than wiping delay buffers
+    QVERIFY(maxTail > 1.0e-5);
 }
 
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()

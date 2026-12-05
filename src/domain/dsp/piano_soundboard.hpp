@@ -70,15 +70,18 @@ private:
         double closedGain { 0.0 };
         double lowpass { 0.0 };
         double energy { 0.0 };
-        double pan { 0.5 };
+        double panL { 0.7071067811865475 };
+        double panR { 0.7071067811865475 };
     };
 
     void tune();
 
     std::array<double, BodyModes> m_bodyA1 {};
     std::array<double, BodyModes> m_bodyA2 {};
-    std::array<double, BodyModes> m_bodyY1 {};
-    std::array<double, BodyModes> m_bodyY2 {};
+    std::array<double, BodyModes> m_bodyY1L {};
+    std::array<double, BodyModes> m_bodyY2L {};
+    std::array<double, BodyModes> m_bodyY1R {};
+    std::array<double, BodyModes> m_bodyY2R {};
 
     std::array<Comb, StringCount> m_combs {};
     std::bitset<128> m_open;
