@@ -352,6 +352,118 @@ void MagicMasterTest::test_multibandStage_shouldPassQuietSignalAndCompressHotSig
     QVERIFY2(minGr < -0.2f, qPrintable(QString { "minMbGr=%1" }.arg(minGr)));
 }
 
+void MagicMasterTest::test_multibandBeforeAutoEq_shouldStayIndependentOfAutoEqAndPreserveTilt()
+{
+    const size_t totalFrames { static_cast<size_t>(Rate * 4.0) };
+    const size_t tailStartFrame { static_cast<size_t>(Rate * 1.5) };
+    std::mt19937 rng { 42 };
+    std::uniform_real_distribution<double> dist { -1.0, 1.0 };
+    std::array<double, 7> bL {};
+    std::array<double, 7> bR {};
+    double lp1L { 0.0 };
+    double lp1R { 0.0 };
+    double lp2L { 0.0 };
+    double lp2R { 0.0 };
+    const double a1 { 1.0 - std::exp(-2.0 * std::numbers::pi * 5500.0 / Rate) };
+    const double a2 { 1.0 - std::exp(-2.0 * std::numbers::pi * 10000.0 / Rate) };
+    std::vector<double> input(totalFrames * 2, 0.0);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const auto pink = [](double w, std::array<double, 7> & b) {
+            b[0] = 0.99886 * b[0] + w * 0.0555179;
+            b[1] = 0.99332 * b[1] + w * 0.0750759;
+            b[2] = 0.96900 * b[2] + w * 0.1538520;
+            b[3] = 0.86650 * b[3] + w * 0.3104856;
+            b[4] = 0.55000 * b[4] + w * 0.5329522;
+            b[5] = -0.7616 * b[5] - w * 0.0168980;
+            const double out { b[0] + b[1] + b[2] + b[3] + b[4] + b[5] + b[6] + w * 0.5362 };
+            b[6] = w * 0.115926;
+            return out * 0.035;
+        };
+        const double wC { dist(rng) };
+        const double wS { dist(rng) };
+        const double pL { pink(0.8 * wC + 0.6 * wS, bL) };
+        const double pR { pink(0.8 * wC - 0.6 * wS, bR) };
+        lp1L += a1 * (pL - lp1L);
+        lp1R += a1 * (pR - lp1R);
+        lp2L += a2 * (lp1L - lp2L);
+        lp2R += a2 * (lp1R - lp2R);
+
+        const double t { static_cast<double>(i) / Rate };
+        const double beat { std::fmod(t, 60.0 / 128.0) };
+        const double kick { 0.16 * std::exp(-beat * 20.0) * std::sin(2.0 * std::numbers::pi * (48.0 + 110.0 * std::exp(-beat * 35.0)) * beat) };
+        const double sub { 0.08 * std::sin(2.0 * std::numbers::pi * 55.0 * t) };
+        input[i * 2] = lp2L + kick + sub;
+        input[i * 2 + 1] = lp2R + kick + sub;
+    }
+
+    std::vector<float> inputFloats(input.size());
+    for (size_t i = 0; i < input.size(); i++) {
+        inputFloats[i] = static_cast<float>(input[i]);
+    }
+
+    const auto runConfigured = [&](bool eqOn, std::array<float, 3> & outMbGr) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        disableAllStages(mm);
+        setParam(mm, C::xmlKeySubCleanEnabled(), 1.0f);
+        setParam(mm, C::xmlKeyMultibandEnabled(), 1.0f);
+        setParam(mm, C::xmlKeyEqEnabled(), eqOn ? 1.0f : 0.0f);
+        mm.setCalibration(mm.calibrateFromStereo(inputFloats, static_cast<uint32_t>(Rate)));
+
+        auto processed { input };
+        for (size_t pos = 0; pos < totalFrames; pos += 512) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(512, totalFrames - pos)) };
+            AudioContext ctx { .buffer = std::span<double> { processed.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mm.process(ctx);
+        }
+        outMbGr = { mm.multibandReductionDb(0), mm.multibandReductionDb(1), mm.multibandReductionDb(2) };
+
+        std::vector<float> tailFloats((totalFrames - tailStartFrame) * 2);
+        for (size_t i = 0; i < tailFloats.size(); i++) {
+            tailFloats[i] = static_cast<float>(processed[tailStartFrame * 2 + i]);
+        }
+        SpectrumAnalyzer sa { Rate, 2 };
+        sa.process(tailFloats.data(), tailFloats.size());
+        return sa.calculate();
+    };
+
+    const auto subCleanOnlySpec = [&] {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        disableAllStages(mm);
+        setParam(mm, C::xmlKeySubCleanEnabled(), 1.0f);
+        auto processed { input };
+        for (size_t pos = 0; pos < totalFrames; pos += 512) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(512, totalFrames - pos)) };
+            AudioContext ctx { .buffer = std::span<double> { processed.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mm.process(ctx);
+        }
+        std::vector<float> tailFloats((totalFrames - tailStartFrame) * 2);
+        for (size_t i = 0; i < tailFloats.size(); i++) {
+            tailFloats[i] = static_cast<float>(processed[tailStartFrame * 2 + i]);
+        }
+        SpectrumAnalyzer sa { Rate, 2 };
+        sa.process(tailFloats.data(), tailFloats.size());
+        return sa.calculate();
+    }();
+
+    std::array<float, 3> grEqOn {};
+    std::array<float, 3> grEqOff {};
+    std::ignore = runConfigured(true, grEqOn);
+    const auto mbOnlySpec { runConfigured(false, grEqOff) };
+
+    for (size_t b = 0; b < 3; b++) {
+        QVERIFY2(std::abs(grEqOn[b] - grEqOff[b]) < 1.0e-5f,
+                 qPrintable(QString { "band %1 eqOnGr=%2 eqOffGr=%3" }.arg(b).arg(grEqOn[b]).arg(grEqOff[b])));
+    }
+
+    const float tiltIn { MixAdvisor::fitTiltDbPerOctave(subCleanOnlySpec.bands) };
+    const float tiltOut { MixAdvisor::fitTiltDbPerOctave(mbOnlySpec.bands) };
+    QVERIFY2(std::abs(tiltOut - tiltIn) < 0.25f, qPrintable(QString { "tiltIn=%1 tiltOut=%2" }.arg(tiltIn).arg(tiltOut)));
+    QVERIFY2(mbOnlySpec.bassDb > subCleanOnlySpec.bassDb - 0.8f,
+             qPrintable(QString { "bassIn=%1 bassOut=%2" }.arg(subCleanOnlySpec.bassDb).arg(mbOnlySpec.bassDb)));
+}
+
 void MagicMasterTest::test_boostingLimiter_shouldHoldFixedBoostAndRespectTruePeakCeiling()
 {
     MagicMaster mm;

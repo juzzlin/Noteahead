@@ -480,7 +480,86 @@ EffectDialog {
                     }
                 }
 
-                // Stage 2: Auto EQ
+                // Stage 2: Multiband
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 0
+                    Layout.preferredHeight: Math.max(122, Math.round(root.height * 0.23))
+                    color: Theme.surfacePanel
+                    border.color: root.mbEnabled ? themeService.accentColor : Theme.borderSubtle
+                    opacity: root.mbEnabled ? 1.0 : 0.55
+                    radius: 2
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 5
+                        spacing: 2
+
+                        Label {
+                            text: qsTr("Multiband")
+                            font.pixelSize: 11
+                            font.bold: true
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Switch {
+                            checked: root.mbEnabled
+                            leftPadding: 0
+                            rightPadding: 0
+                            topPadding: 0
+                            bottomPadding: 0
+                            onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.multibandEnabled, checked ? 1 : 0)
+                            Layout.alignment: Qt.AlignHCenter
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Layout.minimumHeight: 20
+                            color: Theme.surfaceSunken
+                            border.color: Theme.borderSubtle
+                            radius: 2
+                            Row {
+                                anchors.centerIn: parent
+                                height: parent.height - 6
+                                spacing: 5
+                                Repeater {
+                                    model: [root.currentMbLowGrDb, root.currentMbMidGrDb, root.currentMbHighGrDb]
+                                    Rectangle {
+                                        width: 10
+                                        height: parent.height
+                                        color: Theme.surfacePanel
+                                        Rectangle {
+                                            anchors.top: parent.top
+                                            width: parent.width
+                                            height: Math.min(parent.height, (Math.abs(modelData) / 12.0) * parent.height)
+                                            color: themeService.accentColor
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Label {
+                            text: "L " + Math.abs(root.currentMbLowGrDb).toFixed(1) + " M " + Math.abs(root.currentMbMidGrDb).toFixed(1)
+                            font.family: "Monospace"
+                            font.pixelSize: 10
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            text: "H " + root.currentMbHighGrDb.toFixed(1) + "dB"
+                            font.family: "Monospace"
+                            font.pixelSize: 10
+                            color: Theme.textSecondary
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                    }
+                }
+
+                // Stage 3: Auto EQ
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 0
@@ -616,85 +695,6 @@ EffectDialog {
                             font.pixelSize: 10
                             color: Theme.textSecondary
                             opacity: root.resonanceEnabled ? 1.0 : 0.45
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-                    }
-                }
-
-                // Stage 3: Multiband
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 0
-                    Layout.preferredHeight: Math.max(122, Math.round(root.height * 0.23))
-                    color: Theme.surfacePanel
-                    border.color: root.mbEnabled ? themeService.accentColor : Theme.borderSubtle
-                    opacity: root.mbEnabled ? 1.0 : 0.55
-                    radius: 2
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 5
-                        spacing: 2
-
-                        Label {
-                            text: qsTr("Multiband")
-                            font.pixelSize: 11
-                            font.bold: true
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-                        Switch {
-                            checked: root.mbEnabled
-                            leftPadding: 0
-                            rightPadding: 0
-                            topPadding: 0
-                            bottomPadding: 0
-                            onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.multibandEnabled, checked ? 1 : 0)
-                            Layout.alignment: Qt.AlignHCenter
-                        }
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.minimumHeight: 20
-                            color: Theme.surfaceSunken
-                            border.color: Theme.borderSubtle
-                            radius: 2
-                            Row {
-                                anchors.centerIn: parent
-                                height: parent.height - 6
-                                spacing: 5
-                                Repeater {
-                                    model: [root.currentMbLowGrDb, root.currentMbMidGrDb, root.currentMbHighGrDb]
-                                    Rectangle {
-                                        width: 10
-                                        height: parent.height
-                                        color: Theme.surfacePanel
-                                        Rectangle {
-                                            anchors.top: parent.top
-                                            width: parent.width
-                                            height: Math.min(parent.height, (Math.abs(modelData) / 12.0) * parent.height)
-                                            color: themeService.accentColor
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Label {
-                            text: "L " + Math.abs(root.currentMbLowGrDb).toFixed(1) + " M " + Math.abs(root.currentMbMidGrDb).toFixed(1)
-                            font.family: "Monospace"
-                            font.pixelSize: 10
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-                        Label {
-                            text: "H " + root.currentMbHighGrDb.toFixed(1) + "dB"
-                            font.family: "Monospace"
-                            font.pixelSize: 10
-                            color: Theme.textSecondary
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             Layout.fillWidth: true

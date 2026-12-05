@@ -39,7 +39,7 @@ New features:
   - Phaser, flanger, delay and shimmer reverb built in; 30 presets
 
 * Magic Master: automatic mastering for EDM in six stages
-  - Auto EQ with resonance taming, Multiband glue, LUFS-compensated post-compressor 3-band Tone EQ, Stereo & Air, Soft Clipper and True-Peak Limiter
+  - Multiband glue, Auto EQ with resonance taming, LUFS-compensated post-EQ 3-band Tone EQ, Stereo & Air, Soft Clipper and True-Peak Limiter
   - Analyze Song calibration (saved with the song), LUFS readout and whole-chain voiced presets across profiles; 25 presets
   - Gentle halves the Auto EQ's moves, and Tame switches the resonance tamer off
 
@@ -97,6 +97,8 @@ Bug fixes:
 * Magic Master: the Auto EQ's resonance taming no longer distorts renders
 
 * Magic Master: Auto EQ now targets natural musical warmth and HF rolloff with a +2.5 dB upward Air cap instead of pulling balanced mixes toward flat pink noise
+
+* Magic Master: Multiband Glue now runs before Auto EQ with balanced Low/Mid/High ratios and neutral makeup so it glues dynamics without thinning bass or fighting EQ moves
 
 * Limiter: its lookahead delay is compensated, so a render on the master is no longer 5 ms late with its end cut, and its meter shows its tick marks
 

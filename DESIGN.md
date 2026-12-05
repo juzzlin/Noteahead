@@ -247,18 +247,18 @@ architecture without breaking it.
   real mastered warmth and high-frequency rolloff rather than flat pink noise; 0.25 dB deadband,
   `CalibratedEqSlope = 0.85` / `LiveEqSlope = 0.75`, ±4.5 / ±6.0 dB max range with the 13 kHz Air
   upward boost capped at `AirMaxBoostDb = 2.5` dB while downward cuts retain full headroom), Multiband
-  low attack/ratio/push/makeup trim (with K-weighted zero-centered `makeupTrimDb` trims), Stereo &
-  Air mid/high width trim and HF sheen level, and Soft Clipper ceiling offset and knee. Auto EQ's
-  post-filter + K-weighted `AutoGain` band shift (`m_eqBandShiftDb`) is added to calibrated
-  `multibandRefRmsDb` before thresholding so Multiband Glue does not compress away Auto EQ bass or
-  air moves.
-- **Post-Multiband 3-Band Tone EQ shapes output weight at steady loudness.** A lightweight 3-band EQ
+  low attack/ratio/push/threshold balance (running cleanly as Stage 2 before Auto EQ with neutral
+  ratio-matched band makeup and a +4 dB crest alignment on the Peak-detected High band), Stereo &
+  Air mid/high width trim and HF sheen level, and Soft Clipper ceiling offset and knee. Running
+  Multiband before Auto EQ lets Multiband act directly on the calibrated input spectrum without EQ
+  compensation heuristics and lets Auto EQ shape final tonal balance cleanly.
+- **Post-EQ 3-Band Tone EQ shapes output weight at steady loudness.** A lightweight 3-band EQ
   (`Low` 100 Hz low shelf, `Mid` 1.1 kHz bell, `High` 6.5 kHz high shelf, ±6 dB) sits directly
-  after Stage 3 Multiband Glue and before Stage 4 Stereo & Air, bypassing cleanly when settled at
-  0.0 dB. Both Auto EQ and Post-Multiband Tone EQ compute static ITU-R BS.1770-4 K-weighted
-  compensation via `AutoGain::kWeightedCompensationDb()` so switching presets or adjusting knobs
-  preserves LUFS loudness without reducing bass-punch contrast. Factory presets dial in both
-  `EqProfile` and Tone EQ offsets without altering the user's exempt gain-staging controls.
+  after Stage 3 Auto EQ and before Stage 4 Stereo & Air, bypassing cleanly when settled at
+  0.0 dB. Both Auto EQ and Tone EQ compute static ITU-R BS.1770-4 K-weighted compensation via
+  `AutoGain::kWeightedCompensationDb()` so switching presets or adjusting knobs preserves LUFS
+  loudness without reducing bass-punch contrast. Factory presets dial in both `EqProfile` and
+  Tone EQ offsets without altering the user's exempt gain-staging controls.
 - **Gain staging is explicit and exempt from presets.** An automatic loudness servo drifts between
   breakdowns and drops, so Threshold and Ceiling are user-set while Short-Term/Integrated LUFS and
   True Peak are display-only. `Effect::presetExemptValues()` is virtual so `MagicMaster` exempts
@@ -266,7 +266,7 @@ architecture without breaking it.
   loading factory or user presets switches mastering profiles, stage toggles and post-compressor
   Tone EQ without disturbing gain staging or Tame/Gentle/True-Peak preferences, while `.nahd` save
   and load still persist every parameter normally.
-- **Auto EQ's embedded resonance tamer is surgical and independently bypassable.** Stage 2's
+- **Auto EQ's embedded resonance tamer is surgical and independently bypassable.** Stage 3's
   `SpectralPeakDetector` + `TrackingBellBank` focuses on upper-mid/high harshness (`1200–11000 Hz`,
   `4` bells, `Q = 9.0`, `40 ms` attack, `180 ms` release, `1.5–2.0 dB` max depth halved by
   `Gentle`) so lead fundamentals and low-mid body are left untouched. Its `resonanceEnabled` (`Tame`)

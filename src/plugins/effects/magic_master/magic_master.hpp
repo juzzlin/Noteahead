@@ -243,7 +243,21 @@ private:
     double m_subHpfHz { 28.0 };
     double m_monoBassHz { 125.0 };
 
-    // Stage 2: Auto EQ & Dynamic Resonance Tamer
+    // Stage 2: Multiband Glue
+    LinkwitzRileyCrossover m_mbLowSplitL;
+    LinkwitzRileyCrossover m_mbHighSplitL;
+    LinkwitzRileyCrossover m_mbLowAllPassL;
+    LinkwitzRileyCrossover m_mbLowSplitR;
+    LinkwitzRileyCrossover m_mbHighSplitR;
+    LinkwitzRileyCrossover m_mbLowAllPassR;
+    std::array<CompressorCore, MbBandCount> m_mbComps {};
+    std::array<double, MbBandCount> m_mbBandPower {};
+    std::array<double, MbBandCount> m_mbThresholdsDb { -18.0, -18.0, -20.0 };
+    std::array<double, MbBandCount> m_mbMakeupsLin { 1.0, 1.0, 1.0 };
+    double m_mbRmsCoeff { 0.0 };
+    size_t m_mbThresholdCounter { 0 };
+
+    // Stage 3: Auto EQ & Dynamic Resonance Tamer
     std::array<EqBandFilters, EqBandCount> m_eqBands {};
     std::array<double, EqBandCount> m_eqGainDb {};
     std::array<double, EqBandCount> m_eqEnvPower {};
@@ -257,22 +271,7 @@ private:
     SpectralPeakDetector m_peakDetector;
     TrackingBellBank m_resonanceBank;
 
-    // Stage 3: Multiband Glue
-    LinkwitzRileyCrossover m_mbLowSplitL;
-    LinkwitzRileyCrossover m_mbHighSplitL;
-    LinkwitzRileyCrossover m_mbLowAllPassL;
-    LinkwitzRileyCrossover m_mbLowSplitR;
-    LinkwitzRileyCrossover m_mbHighSplitR;
-    LinkwitzRileyCrossover m_mbLowAllPassR;
-    std::array<CompressorCore, MbBandCount> m_mbComps {};
-    std::array<double, MbBandCount> m_mbBandPower {};
-    std::array<double, MbBandCount> m_mbThresholdsDb { -18.0, -18.0, -20.0 };
-    std::array<double, MbBandCount> m_mbMakeupsLin { 1.0, 1.0, 1.0 };
-    std::array<double, MbBandCount> m_eqBandShiftDb {};
-    double m_mbRmsCoeff { 0.0 };
-    size_t m_mbThresholdCounter { 0 };
-
-    // Stage 3b: Post-Multiband 3-Band Tone EQ
+    // Stage 3b: Post-EQ 3-Band Tone EQ
     SvfFilter m_toneLowL;
     SvfFilter m_toneLowR;
     SvfFilter m_toneMidL;
@@ -307,7 +306,7 @@ private:
     double m_sheenEnvCoeff { 0.0 };
     double m_sheenMixLin { 0.1 };
 
-    // Stage 6: Fixed 4x Soft Clipper (with 1-sample 4x alignment -> 69 base frames latency)
+    // Stage 5: Fixed 4x Soft Clipper (with 1-sample 4x alignment -> 69 base frames latency)
     Upsampler m_clipUpL;
     Upsampler m_clipUpR;
     Decimator m_clipDownL;
@@ -321,7 +320,7 @@ private:
     double m_clipHeadroom { 0.3 };
     double m_clipInvHeadroom { 1.0 / 0.3 };
 
-    // Stage 7: True-Peak Limiter Core
+    // Stage 6: True-Peak Limiter Core
     TruePeakLimiterCore m_limiter;
 
     // Output metering & settle tracking
