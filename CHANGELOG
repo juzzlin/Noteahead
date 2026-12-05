@@ -5,6 +5,11 @@ Release date:
 
 New features:
 
+* Piano Synth Acoustic: expanded pedal physics, sympathetic strings and transient detail
+  - Continuous CC 64 half-pedaling and re-pedaling (damper catch), Sostenuto pedal (CC 66), silently held key sympathetic resonance and stronger singing tail under Una Corda (CC 67)
+  - Thiran allpass and inharmonic dispersion sympathetic strings, key-/hardness-tracked hammer-felt transient, bass/pedal mechanical noise, soundboard early reflections, fortissimo bass tension pitch glide and deterministic strike micro-variation
+  - Responds to MIDI Program Change on the automation layer and exposes Fader (CC 7), Pan (CC 10) and Sostenuto (CC 66)
+
 * Kick 909 & Drum Synth 909: Authentic / Enhanced Decay Mode switch on the kick
   - Authentic switches Decay to the vintage TR-909 curve (~0.10–0.44 s); Enhanced keeps the RD-9's extended range (~0.23–1.74 s) as the default so existing songs sound unchanged
 
@@ -84,6 +89,8 @@ New features:
 * Theme: the bottom bar's note animation in the accent color or the pitch gradient
 
 Bug fixes:
+
+* Piano Synth Acoustic: fixed chord voice stealing under full polyphony (raised to 64 voices), idle settling so silent instances stop processing, soundboard knock stereo polarity and key panning, MIDI Note On with velocity 0, velocity floor and soft-hammer normalization, live Release updates while notes are held, symmetric bichord detuning, RT-safe stretch tuning and sample-rate-change invariance
 
 * Wavetable Synth: high notes no longer alias down into the audible band
 
