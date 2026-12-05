@@ -141,6 +141,8 @@ std::vector<MidiCcController> PianoSynthAcousticDevice::deviceMidiCcControllers(
 {
     using namespace MidiCcMapping;
     std::vector<MidiCcController> controllers {
+        faderMidiCcController(),
+        { static_cast<uint8_t>(Controller::PanMSB), "Pan" },
         { static_cast<uint8_t>(Controller::SustainPedal), "Sustain" },
         { static_cast<uint8_t>(Controller::SoftPedal), "Soft Pedal" }
     };
@@ -152,6 +154,11 @@ std::vector<MidiCcController> PianoSynthAcousticDevice::deviceMidiCcControllers(
 
 void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
 {
+    if (velocity == 0) {
+        processDeviceMidiNoteOff(note);
+        return;
+    }
+
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
 
     // A key struck again while its string still sounds: the string it left is handed to its damper,
@@ -253,6 +260,11 @@ void PianoSynthAcousticDevice::processDeviceMidiCc(uint8_t controller, uint8_t v
     }
 }
 
+void PianoSynthAcousticDevice::processMidiProgramChange(uint8_t program, uint8_t)
+{
+    applyPreset(program, false);
+}
+
 void PianoSynthAcousticDevice::processMidiAllNotesOff()
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
@@ -319,7 +331,7 @@ void PianoSynthAcousticDevice::updateOpenStrings()
         open.set(static_cast<size_t>(note));
     }
     for (const auto & voice : m_voices) {
-        if (voice.active) {
+        if (voice.active && voice.string.note() < open.size()) {
             open.reset(voice.string.note());
         }
     }

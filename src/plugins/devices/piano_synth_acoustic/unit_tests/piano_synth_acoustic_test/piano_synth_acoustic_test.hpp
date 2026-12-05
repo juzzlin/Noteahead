@@ -41,6 +41,9 @@ private slots:
     void test_device_hasActiveAudio_shouldGoIdleAfterNoteDecays();
     void test_soundboard_knock_shouldHavePositiveStereoCorrelationAndTrackPan();
     void test_soundboard_stretchSweep_shouldNotResetOrThrow();
+    void test_device_noteOnVelocityZero_shouldReleaseNote();
+    void test_device_programChange_shouldApplyPresetOnAutomationLayer();
+    void test_device_midiCcControllers_shouldExposeFaderAndPan();
     void test_keyboard_peaks_shouldFollowTheRecording();
     void test_presets_every_shouldPeakNearInit();
 };

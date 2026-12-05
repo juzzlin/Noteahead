@@ -58,6 +58,7 @@ void PianoSynthAcousticDialogModel::setDevice(std::shared_ptr<PianoSynthAcoustic
         }
         m_device = std::move(device);
         connectDeviceSignals();
+        applyScopeActive();
         emit deviceChanged();
         requestSettings();
     }
@@ -76,7 +77,6 @@ void PianoSynthAcousticDialogModel::loadFactoryPreset(int index)
 {
     if (m_device) {
         m_device->loadPreset(index);
-        requestSettings();
     }
 }
 

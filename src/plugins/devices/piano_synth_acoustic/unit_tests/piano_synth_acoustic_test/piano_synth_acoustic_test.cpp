@@ -25,6 +25,7 @@
 
 #include <QTest>
 
+#include <algorithm>
 #include <cmath>
 #include <complex>
 #include <tuple>
@@ -433,6 +434,38 @@ void PianoSynthAcousticTest::test_soundboard_stretchSweep_shouldNotResetOrThrow(
     }
     // Tuning sweep preserves open-string ring rather than wiping delay buffers
     QVERIFY(maxTail > 1.0e-5);
+}
+
+void PianoSynthAcousticTest::test_device_noteOnVelocityZero_shouldReleaseNote()
+{
+    PianoSynthAcousticDevice device { "Piano" };
+    device.processMidiNoteOn(60, 100);
+    std::vector<double> x;
+    renderDevice(device, 0.1, x);
+    device.processMidiNoteOn(60, 0);
+    renderDevice(device, 0.5, x);
+    QVERIFY(db(rms(x, 0.5, 0.6)) < db(rms(x, 0.02, 0.1)) - 25.0);
+}
+
+void PianoSynthAcousticTest::test_device_programChange_shouldApplyPresetOnAutomationLayer()
+{
+    PianoSynthAcousticDevice device { "Piano" };
+    device.setKnob(Xml::xmlKeyHardness(), 0.25f);
+    device.processMidiProgramChange(1, 0);
+    // Automation layer moved the live value without overwriting the authored value
+    QVERIFY(device.knob(Xml::xmlKeyHardness()) > 0.7f);
+    device.clearAutomation();
+    QVERIFY(std::abs(device.knob(Xml::xmlKeyHardness()) - 0.25f) < 1.0e-5f);
+}
+
+void PianoSynthAcousticTest::test_device_midiCcControllers_shouldExposeFaderAndPan()
+{
+    PianoSynthAcousticDevice device { "Piano" };
+    const auto controllers { device.deviceMidiCcControllers() };
+    const bool hasVolume { std::ranges::any_of(controllers, [](const auto & c) { return c.number == 7; }) };
+    const bool hasPan { std::ranges::any_of(controllers, [](const auto & c) { return c.number == 10; }) };
+    QVERIFY(hasVolume);
+    QVERIFY(hasPan);
 }
 
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
