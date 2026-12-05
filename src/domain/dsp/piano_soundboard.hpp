@@ -88,6 +88,7 @@ private:
     double m_decayScale { 1.0 };
     double m_panSpread { 0.6 };
     double m_bodyEnergy { 0.0 };
+    double m_bodyEnergyAlpha { 0.002 };
     bool m_combsActive { false };
 };
 

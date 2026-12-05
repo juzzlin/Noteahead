@@ -341,6 +341,34 @@ void PianoSynthAcousticTest::test_device_voiceStealing_fullPolyphonyChord_should
     }
 }
 
+void PianoSynthAcousticTest::test_device_hasActiveAudio_shouldGoIdleAfterNoteDecays()
+{
+    PianoSynthAcousticDevice device { "Piano" };
+    QVERIFY(!device.hasActiveAudio());
+
+    device.processMidiNoteOn(60, 100);
+    QVERIFY(device.hasActiveAudio());
+
+    std::vector<double> x;
+    renderDevice(device, 0.1, x);
+    device.processMidiNoteOff(60);
+
+    bool wentIdle { false };
+    for (int step = 0; step < 30; step++) {
+        renderDevice(device, 0.2, x);
+        if (!device.hasActiveAudio()) {
+            wentIdle = true;
+            break;
+        }
+    }
+    QVERIFY2(wentIdle, "PianoSynthAcousticDevice never settled to idle after NoteOff");
+
+    device.processMidiNoteOn(60, 100);
+    QVERIFY(device.hasActiveAudio());
+    device.resetAudio();
+    QVERIFY(!device.hasActiveAudio());
+}
+
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
 {
     double referenceMean = 0.0;

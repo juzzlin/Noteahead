@@ -38,6 +38,7 @@ private slots:
     void test_device_restrike_shouldKeepOneVoicePerStrike();
     void test_device_restrike_pedalDown_shouldNotStackVoicesForever();
     void test_device_voiceStealing_fullPolyphonyChord_shouldKeepAllChordNotes();
+    void test_device_hasActiveAudio_shouldGoIdleAfterNoteDecays();
     void test_keyboard_peaks_shouldFollowTheRecording();
     void test_presets_every_shouldPeakNearInit();
 };

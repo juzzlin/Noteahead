@@ -46,7 +46,8 @@ constexpr double CombLowpass = 0.7;
 constexpr double CombLowpassDelay = (1.0 - CombLowpass) / CombLowpass;
 //! How fast a string dies when its damper comes down
 constexpr double DampedSeconds = 0.1;
-constexpr double Silence = 1.0e-12;
+constexpr double Silence = 1.0e-14;
+constexpr double BodyEnergyTauSeconds = 0.015;
 
 } // namespace
 
@@ -56,6 +57,7 @@ void PianoSoundboard::setSampleRate(double sampleRate)
         return;
     }
     m_sampleRate = sampleRate;
+    m_bodyEnergyAlpha = 1.0 - std::exp(-1.0 / (BodyEnergyTauSeconds * sampleRate));
     for (size_t i = 0; i < Body.size(); i++) {
         const double r = std::exp(-6.91 / (Body.at(i).t60 * sampleRate));
         m_bodyA1.at(i) = 2.0 * r * std::cos(2.0 * Pi * Body.at(i).hz / sampleRate);
@@ -119,41 +121,45 @@ void PianoSoundboard::knock(uint8_t note, double strength)
 void PianoSoundboard::setOpenStrings(const std::bitset<128> & open)
 {
     m_open = open;
-    if (open.any()) {
-        m_combsActive = true;
-    }
 }
 
 void PianoSoundboard::process(double strings, double knockLevel, double resonance, double & left, double & right)
 {
     if (m_bodyEnergy > Silence) {
-        double body = 0.0;
-        double side = 0.0;
+        double rawBody { 0.0 };
+        double rawSide { 0.0 };
         for (size_t i = 0; i < Body.size(); i++) {
-            const double y = m_bodyA1.at(i) * m_bodyY1.at(i) + m_bodyA2.at(i) * m_bodyY2.at(i);
+            const double y { m_bodyA1.at(i) * m_bodyY1.at(i) + m_bodyA2.at(i) * m_bodyY2.at(i) };
             m_bodyY2.at(i) = m_bodyY1.at(i);
             m_bodyY1.at(i) = y;
-            body += y;
-            side += i % 2 ? -y : y;
+            rawBody += y;
+            rawSide += i % 2 ? -y : y;
         }
-        body *= KnockGain * knockLevel;
-        side *= 0.3 * KnockGain * knockLevel;
+        const double scaledKnock { KnockGain * knockLevel };
+        const double body { rawBody * scaledKnock };
+        const double side { rawSide * (0.3 * scaledKnock) };
         left += body + side;
         right += body - side;
-        m_bodyEnergy += 0.001 * (body * body - m_bodyEnergy);
+        m_bodyEnergy += m_bodyEnergyAlpha * (rawBody * rawBody - m_bodyEnergy);
+        if (m_bodyEnergy <= Silence) {
+            m_bodyY1.fill(0.0);
+            m_bodyY2.fill(0.0);
+            m_bodyEnergy = 0.0;
+        }
     }
 
-    if (!m_combsActive) {
+    const bool hasInput { std::abs(strings) > 1.0e-12 };
+    if (!m_combsActive && (!hasInput || m_open.none())) {
         return;
     }
-    bool any = false;
+    bool any { false };
     const double input = strings * Coupling;
     double l = 0.0;
     double r = 0.0;
     for (int i = 0; i < StringCount; i++) {
         auto & comb = m_combs.at(i);
         const bool open = m_open.test(static_cast<size_t>(LowestNote + i));
-        if (!open && comb.energy < Silence) {
+        if ((!open || !hasInput) && comb.energy < Silence) {
             continue;
         }
         any = true;
@@ -194,7 +200,7 @@ void PianoSoundboard::reset()
         comb.lowpass = 0.0;
         comb.energy = 0.0;
     }
-    m_combsActive = m_open.any();
+    m_combsActive = false;
 }
 
 } // namespace noteahead
