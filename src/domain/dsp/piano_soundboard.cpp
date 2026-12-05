@@ -103,6 +103,14 @@ void PianoSoundboard::setSampleRate(double sampleRate)
         comb.lowpass = 0.0;
         comb.energy = 0.0;
     }
+    const auto reflLength { static_cast<size_t>(std::ceil(0.020 * sampleRate)) + 8 };
+    m_reflL.assign(reflLength, 0.0);
+    m_reflR.assign(reflLength, 0.0);
+    m_reflWrite = 0;
+    m_reflLpCoeff = 1.0 - std::exp(-2.0 * Pi * 3200.0 / sampleRate);
+    m_reflLpL = 0.0;
+    m_reflLpR = 0.0;
+    m_reflectionTailSamples = 0;
     m_combsActive = false;
     tune();
 }
@@ -181,9 +189,27 @@ void PianoSoundboard::tune()
         comb.panL = std::cos(0.5 * Pi * pan);
         comb.panR = std::sin(0.5 * Pi * pan);
     }
+
+    constexpr std::array<double, 4> tapSec { 0.0019, 0.0033, 0.0057, 0.0091 };
+    const int maxTap { std::max(1, static_cast<int>(m_reflL.size()) - 2) };
+    for (size_t t = 0; t < tapSec.size(); t++) {
+        const double skew { ((t % 2) == 0 ? 1.0 : -1.0) * 0.00018 * m_panSpread };
+        m_reflTapL.at(t) = std::clamp(static_cast<int>(std::lround((tapSec.at(t) + skew) * m_sampleRate)), 1, maxTap);
+        m_reflTapR.at(t) = std::clamp(static_cast<int>(std::lround((tapSec.at(t) - skew) * m_sampleRate)), 1, maxTap);
+    }
 }
 
-void PianoSoundboard::knock(uint8_t note, double strength)
+double PianoSoundboard::nextNoise()
+{
+    uint32_t x { m_rngState };
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    m_rngState = x;
+    return static_cast<double>(static_cast<int32_t>(x)) / 2147483648.0;
+}
+
+void PianoSoundboard::knock(uint8_t note, double strength, double hardness)
 {
     if (m_sampleRate <= 0.0) {
         return;
@@ -191,8 +217,10 @@ void PianoSoundboard::knock(uint8_t note, double strength)
     const double noteHz = 440.0 * std::exp2((static_cast<int>(note) - 69) / 12.0);
     const double keyPan { ModalGrandString::keyPan(note, m_panSpread) };
     const double knockPan { 0.5 + 0.55 * (keyPan - 0.5) };
-    const double baseL { std::cos(0.5 * Pi * knockPan) * Sqrt2 };
-    const double baseR { std::sin(0.5 * Pi * knockPan) * Sqrt2 };
+    const double panL { std::cos(0.5 * Pi * knockPan) };
+    const double panR { std::sin(0.5 * Pi * knockPan) };
+    const double baseL { panL * Sqrt2 };
+    const double baseR { panR * Sqrt2 };
     for (size_t i = 0; i < Body.size(); i++) {
         // A key nearer a resonance in pitch is struck nearer where that resonance moves the board,
         // while every strike also shakes the low woody plate modes
@@ -208,6 +236,45 @@ void PianoSoundboard::knock(uint8_t note, double strength)
         m_bodyY2R.at(i) -= impulse * std::max(0.0, baseR - width);
     }
     m_bodyEnergy = std::max(m_bodyEnergy, strength * strength);
+
+    // Broadband hammer-felt impact chiff tracked by key register and hammer hardness
+    const double keySpan { std::clamp((static_cast<double>(note) - 21.0) / 87.0, 0.0, 1.0) };
+    const double h { std::clamp(hardness, 0.0, 1.0) };
+    const double centerHz { std::clamp(450.0 * std::pow(3200.0 / 450.0, keySpan) * std::exp2(0.8 * (h - 0.5)), 250.0, 0.40 * m_sampleRate) };
+    m_feltG = std::tan(Pi * centerHz / m_sampleRate);
+    const double feltSeconds { std::clamp(0.009 - 0.004 * keySpan - 0.002 * (h - 0.5), 0.004, 0.011) };
+    m_feltDecay = std::exp(-1.0 / (feltSeconds * m_sampleRate));
+    m_feltPanL = baseL;
+    m_feltPanR = baseR;
+    m_feltLevel = std::min(0.18, m_feltLevel + 0.055 * strength * (0.35 + 1.3 * h));
+}
+
+void PianoSoundboard::dampNoise(uint8_t note, double energy)
+{
+    if (m_sampleRate <= 0.0 || note >= 72 || energy <= 1.0e-5) {
+        return;
+    }
+    const double keyPan { ModalGrandString::keyPan(note, m_panSpread) };
+    const double knockPan { 0.5 + 0.55 * (keyPan - 0.5) };
+    m_mechPanL = std::cos(0.5 * Pi * knockPan) * Sqrt2;
+    m_mechPanR = std::sin(0.5 * Pi * knockPan) * Sqrt2;
+    m_mechLpCoeff = 1.0 - std::exp(-2.0 * Pi * 260.0 / m_sampleRate);
+    m_mechDecay = std::exp(-1.0 / (0.020 * m_sampleRate));
+    m_mechResScale = 0.0;
+    m_mechLevel = std::min(0.025, m_mechLevel + 0.008 * std::min(1.0, std::sqrt(energy)));
+}
+
+void PianoSoundboard::pedalNoise(bool down)
+{
+    if (m_sampleRate <= 0.0) {
+        return;
+    }
+    m_mechPanL = 1.0;
+    m_mechPanR = 1.0;
+    m_mechLpCoeff = 1.0 - std::exp(-2.0 * Pi * (down ? 220.0 : 160.0) / m_sampleRate);
+    m_mechDecay = std::exp(-1.0 / (0.035 * m_sampleRate));
+    m_mechResScale = 0.7;
+    m_mechLevel = std::min(0.025, m_mechLevel + 0.006);
 }
 
 void PianoSoundboard::setOpenStrings(const std::bitset<128> & fullOpen, double pedalLevel, const std::bitset<128> & occupied)
@@ -221,6 +288,44 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
 {
     if (m_sampleRate <= 0.0) {
         return;
+    }
+
+    const double dryL { left };
+    const double dryR { right };
+    if (std::abs(dryL) + std::abs(dryR) > 1.0e-12) {
+        m_reflectionTailSamples = static_cast<int>(m_reflL.size());
+    }
+    if (m_reflectionTailSamples > 0 && !m_reflL.empty()) {
+        const int rSize { static_cast<int>(m_reflL.size()) };
+        m_reflL.at(static_cast<size_t>(m_reflWrite)) = dryL;
+        m_reflR.at(static_cast<size_t>(m_reflWrite)) = dryR;
+
+        constexpr std::array<double, 4> tapWeights { 0.40, -0.28, 0.20, -0.14 };
+        double sumL { 0.0 };
+        double sumR { 0.0 };
+        for (size_t t = 0; t < tapWeights.size(); t++) {
+            int idxL { m_reflWrite - m_reflTapL.at(t) };
+            if (idxL < 0) {
+                idxL += rSize;
+            }
+            int idxR { m_reflWrite - m_reflTapR.at(t) };
+            if (idxR < 0) {
+                idxR += rSize;
+            }
+            sumL += tapWeights.at(t) * m_reflL.at(static_cast<size_t>(idxL));
+            sumR += tapWeights.at(t) * m_reflR.at(static_cast<size_t>(idxR));
+        }
+        m_reflWrite = (m_reflWrite + 1) % rSize;
+
+        m_reflLpL += m_reflLpCoeff * (sumL - m_reflLpL);
+        m_reflLpR += m_reflLpCoeff * (sumR - m_reflLpR);
+        const double bleed { 0.15 * m_panSpread };
+        left += 0.08 * (m_reflLpL * (1.0 - bleed) + m_reflLpR * bleed);
+        right += 0.08 * (m_reflLpR * (1.0 - bleed) + m_reflLpL * bleed);
+
+        if (std::abs(dryL) + std::abs(dryR) <= 1.0e-12) {
+            --m_reflectionTailSamples;
+        }
     }
 
     if (m_bodyEnergy > Silence) {
@@ -248,6 +353,43 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
             m_bodyY1R.fill(0.0);
             m_bodyY2R.fill(0.0);
             m_bodyEnergy = 0.0;
+        }
+    }
+
+    if (m_feltLevel > Silence) {
+        const double n { nextNoise() };
+        constexpr double FeltK { 1.2 };
+        const double a1 { 1.0 / (1.0 + m_feltG * (m_feltG + FeltK)) };
+        const double a2 { m_feltG * a1 };
+        const double a3 { m_feltG * a2 };
+        const double v3 { n - m_feltIc2 };
+        const double v1 { a1 * m_feltIc1 + a2 * v3 };
+        const double v2 { m_feltIc2 + a2 * m_feltIc1 + a3 * v3 };
+        m_feltIc1 = 2.0 * v1 - m_feltIc1;
+        m_feltIc2 = 2.0 * v2 - m_feltIc2;
+
+        const double felt { v1 * m_feltLevel * knockLevel };
+        left += felt * m_feltPanL;
+        right += felt * m_feltPanR;
+        m_feltLevel *= m_feltDecay;
+        if (m_feltLevel <= Silence) {
+            m_feltLevel = 0.0;
+            m_feltIc1 = 0.0;
+            m_feltIc2 = 0.0;
+        }
+    }
+
+    if (m_mechLevel > Silence) {
+        const double n { nextNoise() };
+        m_mechLp += m_mechLpCoeff * (n - m_mechLp);
+        const double mechGain { m_mechLevel * knockLevel * ((1.0 - m_mechResScale) + m_mechResScale * (0.3 + 0.7 * resonance)) };
+        const double mech { m_mechLp * mechGain };
+        left += mech * m_mechPanL;
+        right += mech * m_mechPanR;
+        m_mechLevel *= m_mechDecay;
+        if (m_mechLevel <= Silence) {
+            m_mechLevel = 0.0;
+            m_mechLp = 0.0;
         }
     }
 
@@ -303,7 +445,7 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
 
 bool PianoSoundboard::isActive() const
 {
-    return m_bodyEnergy > Silence || m_combsActive;
+    return m_bodyEnergy > Silence || m_feltLevel > Silence || m_mechLevel > Silence || m_reflectionTailSamples > 0 || m_combsActive;
 }
 
 void PianoSoundboard::reset()
@@ -313,6 +455,18 @@ void PianoSoundboard::reset()
     m_bodyY1R.fill(0.0);
     m_bodyY2R.fill(0.0);
     m_bodyEnergy = 0.0;
+    m_rngState = 0x9e3779b9u;
+    m_feltLevel = 0.0;
+    m_feltIc1 = 0.0;
+    m_feltIc2 = 0.0;
+    m_mechLevel = 0.0;
+    m_mechLp = 0.0;
+    std::ranges::fill(m_reflL, 0.0);
+    std::ranges::fill(m_reflR, 0.0);
+    m_reflWrite = 0;
+    m_reflLpL = 0.0;
+    m_reflLpR = 0.0;
+    m_reflectionTailSamples = 0;
     for (auto && comb : m_combs) {
         std::ranges::fill(comb.line, 0.0);
         comb.write = 0;

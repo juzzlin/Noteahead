@@ -46,8 +46,12 @@ public:
     //! @p brightness / @p inharmonicity shape the loop filter and dispersion
     void setTuning(double stretch, double decayScale, double panSpread, double release = 0.3, double brightness = 0.5, double inharmonicity = 0.5);
 
-    //! The hammer strikes @p note with @p strength
-    void knock(uint8_t note, double strength);
+    //! The hammer strikes @p note with @p strength and @p hardness (0..1)
+    void knock(uint8_t note, double strength, double hardness = 0.5);
+    //! Soft felt puff when a bass or tenor damper settles back onto vibrating strings
+    void dampNoise(uint8_t note, double energy);
+    //! Mechanical breath when the sustain pedal rail lifts or drops
+    void pedalNoise(bool down);
 
     //! Which strings are free to ring: @p fullOpen holds keys without dampers or held by a finger or
     //! sostenuto; @p pedalLevel lifts the rest (0..1); @p occupied masks keys currently sounded by
@@ -87,6 +91,7 @@ private:
     };
 
     void tune();
+    double nextNoise();
 
     std::array<double, BodyModes> m_bodyA1 {};
     std::array<double, BodyModes> m_bodyA2 {};
@@ -111,6 +116,33 @@ private:
     double m_bodyEnergyAlpha { 0.002 };
     double m_energyAlpha { 0.001 };
     bool m_combsActive { false };
+
+    uint32_t m_rngState { 0x9e3779b9u };
+    double m_feltLevel { 0.0 };
+    double m_feltDecay { 0.99 };
+    double m_feltG { 0.1 };
+    double m_feltIc1 { 0.0 };
+    double m_feltIc2 { 0.0 };
+    double m_feltPanL { 0.7071067811865475 };
+    double m_feltPanR { 0.7071067811865475 };
+
+    double m_mechLevel { 0.0 };
+    double m_mechDecay { 0.99 };
+    double m_mechLpCoeff { 0.05 };
+    double m_mechLp { 0.0 };
+    double m_mechResScale { 0.0 };
+    double m_mechPanL { 0.7071067811865475 };
+    double m_mechPanR { 0.7071067811865475 };
+
+    std::vector<double> m_reflL {};
+    std::vector<double> m_reflR {};
+    int m_reflWrite { 0 };
+    std::array<int, 4> m_reflTapL {};
+    std::array<int, 4> m_reflTapR {};
+    double m_reflLpCoeff { 0.35 };
+    double m_reflLpL { 0.0 };
+    double m_reflLpR { 0.0 };
+    int m_reflectionTailSamples { 0 };
 };
 
 } // namespace noteahead

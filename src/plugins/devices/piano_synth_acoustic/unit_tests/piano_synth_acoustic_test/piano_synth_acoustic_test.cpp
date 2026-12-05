@@ -847,6 +847,39 @@ void PianoSynthAcousticTest::test_string_softPedal_shouldIncreaseSlowTailRatio()
     QVERIFY2(softRatio > normalRatio + 2.0, (std::to_string(softRatio) + " vs " + std::to_string(normalRatio)).c_str());
 }
 
+void PianoSynthAcousticTest::test_soundboard_feltTransient_shouldAddHighFrequencyArticulationOnTreble()
+{
+    const auto bandDb = [](double hardness) {
+        PianoSoundboard sb;
+        sb.setSampleRate(SampleRate);
+        sb.setTuning(1.0, 1.0, 0.6);
+        sb.knock(96, 1.0, hardness);
+        constexpr int N { 720 }; // First 15 ms at 48 kHz
+        std::vector<double> mono(N, 0.0);
+        for (int i = 0; i < N; i++) {
+            double l { 0.0 };
+            double r { 0.0 };
+            sb.process(0.0, 1.0, 0.0, l, r);
+            mono.at(static_cast<size_t>(i)) = 0.5 * (l + r);
+        }
+        double energy { 0.0 };
+        for (double hz = 3500.0; hz <= 7500.0; hz += 250.0) {
+            std::complex<double> sum {};
+            const double w { 2.0 * M_PI * hz / SampleRate };
+            for (int i = 0; i < N; i++) {
+                sum += mono.at(static_cast<size_t>(i)) * std::polar(1.0, -w * static_cast<double>(i));
+            }
+            const double mag { std::abs(sum) / static_cast<double>(N) };
+            energy += mag * mag;
+        }
+        return db(std::sqrt(energy));
+    };
+
+    const double hardAttackDb { bandDb(0.9) };
+    const double softAttackDb { bandDb(0.1) };
+    QVERIFY2(hardAttackDb > softAttackDb + 8.0, (std::to_string(hardAttackDb) + " vs soft " + std::to_string(softAttackDb)).c_str());
+}
+
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
 {
     double referenceMean = 0.0;

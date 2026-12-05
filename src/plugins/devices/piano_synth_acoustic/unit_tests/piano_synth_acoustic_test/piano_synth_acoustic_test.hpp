@@ -56,6 +56,7 @@ private slots:
     void test_device_sostenutoPedal_shouldHoldOnlyPreviouslyPressedKeys();
     void test_device_silentHeldChord_shouldResonateSympathetically();
     void test_string_softPedal_shouldIncreaseSlowTailRatio();
+    void test_soundboard_feltTransient_shouldAddHighFrequencyArticulationOnTreble();
     void test_keyboard_peaks_shouldFollowTheRecording();
     void test_presets_every_shouldPeakNearInit();
 };

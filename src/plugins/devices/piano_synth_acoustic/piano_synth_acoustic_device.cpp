@@ -204,7 +204,7 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t vel
     const double vNorm { std::clamp(static_cast<double>(v), 1.0 / 127.0, 1.0) };
     const double vRef { vNorm / (100.0 / 127.0) };
     const double knockStrength { std::pow(100.0 / 127.0, 1.5) * std::pow(vRef, 0.5 + 1.5 * static_cast<double>(m_stringSettings.velocitySensitivity)) * (m_softPedal ? 0.72 : 1.0) };
-    m_soundboard.knock(note, knockStrength);
+    m_soundboard.knock(note, knockStrength, static_cast<double>(m_stringSettings.hardness));
     m_openStringsDirty = true;
 }
 
@@ -218,6 +218,9 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOff(uint8_t note)
     for (auto && voice : m_voices) {
         if (voice.active && !voice.retired && voice.string.note() == note) {
             voice.pendingRelease = true;
+            if (!sostHeld && m_sustainLevel < 0.2 && !voice.string.isDamped()) {
+                m_soundboard.dampNoise(note, voice.string.energy());
+            }
             voice.string.setDamper(sostHeld ? 0.0 : (1.0 - m_sustainLevel), m_stringSettings.release);
         }
     }
@@ -226,10 +229,21 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOff(uint8_t note)
 
 void PianoSynthAcousticDevice::updateSustainPedal(double level)
 {
-    m_sustainLevel = std::clamp(level, 0.0, 1.0);
+    const double clamped { std::clamp(level, 0.0, 1.0) };
+    const bool wasDown { m_sustainLevel >= 0.5 };
+    const bool nowDown { clamped >= 0.5 };
+    m_sustainLevel = clamped;
+    m_soundboard.setSampleRate(sampleRate());
+    if (nowDown != wasDown) {
+        m_soundboard.pedalNoise(nowDown);
+    }
     for (auto && voice : m_voices) {
         if (voice.active && !voice.retired && voice.pendingRelease) {
-            const bool sostHeld { m_sostenutoPedal && voice.string.note() < m_sostenutoKeys.size() && m_sostenutoKeys.test(voice.string.note()) };
+            const uint8_t note { voice.string.note() };
+            const bool sostHeld { m_sostenutoPedal && note < m_sostenutoKeys.size() && m_sostenutoKeys.test(note) };
+            if (!sostHeld && clamped < 0.2 && !voice.string.isDamped()) {
+                m_soundboard.dampNoise(note, voice.string.energy());
+            }
             voice.string.setDamper(sostHeld ? 0.0 : (1.0 - m_sustainLevel), m_stringSettings.release);
         }
     }
