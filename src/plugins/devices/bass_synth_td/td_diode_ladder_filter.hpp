@@ -38,13 +38,13 @@ public:
     static constexpr double BypassMaxResonance { 0.001 };
     static constexpr double BypassBlendWidth { 0.009 };
 
-    static constexpr double MaxResonanceFeedback { 9.05 };
+    static constexpr double MaxResonanceFeedback { 8.4 };
     static constexpr double OscillationFrequencyRatio { 1.2677 };
-    static constexpr double PassbandCompensationExponent { 0.56 };
+    static constexpr double PassbandCompensationExponent { 0.58 };
     static constexpr double ResonanceCutoffShift { 0.22 };
     static constexpr double StageCoupling { 0.5 };
-    static constexpr double FeedbackHighPassHz { 25.0 };
-    static constexpr double SaturationHeadroom { 1.6 };
+    static constexpr double FeedbackHighPassHz { 6.0 };
+    static constexpr double SaturationHeadroom { 1.25 };
 
 private:
     double m_cutoff { 1.0 };

@@ -787,6 +787,60 @@ void BassSynthTdTest::test_noteOn_velocityZero_shouldReleaseVoice()
     QVERIFY(!synth.hasActiveAudio());
 }
 
+void BassSynthTdTest::test_lowCutoffSweep_shouldSustainDeepSweetResonanceAndSmoothTravel()
+{
+    constexpr uint32_t SampleRate { 48000 };
+
+    // 1. Low cutoff (0.15 -> ~56 Hz) retains strong singing resonance instead of phase-canceling below ~80 Hz
+    const auto lowFundamentalDb { [&](float resonance) {
+        BassSynthTdDevice synth { "Test BassSynthTd" };
+        synth.setWaveform(PolyBlepOscillator::Waveform::Saw);
+        synth.setSubLevel(0.0f);
+        synth.setLpfCutoff(0.15f);
+        synth.setLpfResonance(resonance);
+        synth.setEnvMod(0.0f);
+        synth.setDecay(1.0f);
+        synth.setAccent(0.0f);
+        synth.setDistDrive(0.0f);
+        synth.setVolume(1.0f);
+        synth.setGain(0.5f);
+        synth.processMidiNoteOn(36, 100);
+        const auto left { renderLeft(synth, 0.25, SampleRate) };
+        const double mag { harmonicMagnitude(left, 2048, left.size(), midiFreqHz(36), SampleRate) };
+        return 20.0 * std::log10(std::max(mag, 1.0e-12));
+    } };
+
+    const double res0Db { lowFundamentalDb(0.0f) };
+    const double res85Db { lowFundamentalDb(0.85f) };
+    QVERIFY2(res85Db - res0Db > 6.0,
+             QString("Expected strong low-cutoff resonant lift at 65 Hz: res0=%1 dB res85=%2 dB").arg(res0Db).arg(res85Db).toUtf8().constData());
+
+    // 2. With EnvMod and moderate Resonance, sweep brightness increases strictly monotonically across the mid-bottom zone
+    const auto sweepBrightness { [&](float cutoff) {
+        BassSynthTdDevice synth { "Test BassSynthTd" };
+        synth.setWaveform(PolyBlepOscillator::Waveform::Saw);
+        synth.setSubLevel(0.0f);
+        synth.setLpfCutoff(cutoff);
+        synth.setLpfResonance(0.6f);
+        synth.setEnvMod(0.25f);
+        synth.setDecay(0.3f);
+        synth.setAccent(0.0f);
+        synth.setDistDrive(0.0f);
+        synth.setVolume(1.0f);
+        synth.setGain(0.5f);
+        synth.processMidiNoteOn(36, 100);
+        const auto left { renderLeft(synth, 0.20, SampleRate) };
+        return brightnessRatio(left, 512, left.size());
+    } };
+
+    const double b15 { sweepBrightness(0.15f) };
+    const double b30 { sweepBrightness(0.30f) };
+    const double b45 { sweepBrightness(0.45f) };
+    const double b60 { sweepBrightness(0.60f) };
+    QVERIFY2(b30 > b15 && b45 > b30 && b60 > b45,
+             QString("Expected monotonic sweep brightness: 0.15=%1 0.30=%2 0.45=%3 0.60=%4").arg(b15).arg(b30).arg(b45).arg(b60).toUtf8().constData());
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(bass_synth_td_test, noteahead::BassSynthTdTest)

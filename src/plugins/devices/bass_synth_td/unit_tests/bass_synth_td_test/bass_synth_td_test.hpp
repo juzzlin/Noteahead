@@ -45,6 +45,7 @@ private slots:
     void test_envelopes_shouldBeExponentialAndDecoupleVcaFromFastFilterDecay();
     void test_distortion_shouldBeAsymmetricPostVcaAndSampleRateInvariant();
     void test_accent_shouldShortenFilterDecayAndBoostResonantSweep();
+    void test_lowCutoffSweep_shouldSustainDeepSweetResonanceAndSmoothTravel();
     void test_noteOn_velocityZero_shouldReleaseVoice();
 };
 

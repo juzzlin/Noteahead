@@ -138,7 +138,7 @@ BassSynthTdDevice::BassSynthTdDevice(std::string name)
 
     m_voice.filterEg.setSustainLevel(0.0);
     m_voice.filterEg.setAttackTime(0.002);
-    m_voice.filterEg.setCurve(0.65);
+    m_voice.filterEg.setCurve(0.50);
     m_voice.filterEg.setAttackCurve(0.25);
     m_voice.ampEg.setSustainLevel(0.0);
     m_voice.ampEg.setAttackTime(0.0025);
@@ -362,9 +362,7 @@ void BassSynthTdDevice::processAudio(AudioContext & context)
     const double accentTargetGain { static_cast<double>(m_accent) * (0.28 + 0.52 * static_cast<double>(m_lpfResonance)) };
     const float accentAmp { m_voice.accent ? (1.0f + m_accent * 0.35f) : 1.0f };
     const double mixNorm { 1.0 / (1.0 + 0.5 * static_cast<double>(m_subLevel)) };
-    const double topFade { 1.0 - std::clamp((static_cast<double>(m_lpfCutoff) - 0.85) / 0.15, 0.0, 1.0) };
-    const double bottomFade { std::clamp((static_cast<double>(m_lpfCutoff) - 0.35) / 0.20, 0.0, 1.0) };
-    const double baseCutoff { static_cast<double>(m_lpfCutoff) - static_cast<double>(m_envMod) * 0.14 * topFade * bottomFade };
+    const double baseCutoff { static_cast<double>(m_lpfCutoff) };
 
     // The pan holds still for the block
     const double panAngle { static_cast<double>(panInternal()) * std::numbers::pi * 0.5 };
@@ -402,10 +400,10 @@ void BassSynthTdDevice::processAudio(AudioContext & context)
 
             const double mix { (vcoVal + subVal) * mixNorm };
 
-            // Filter + bipolar EnvMod + resonance-coupled accent sweep
+            // Filter + EnvMod + resonance-coupled accent sweep
             const double accentTarget { m_voice.accent ? accentTargetGain * filterEnv : 0.0 };
             m_voice.accentSweep += (accentTarget - m_voice.accentSweep) * (accentTarget > m_voice.accentSweep ? accentRiseCoeff : accentFallCoeff);
-            const double cutoffMod { filterEnv * static_cast<double>(m_envMod) * 0.85 + m_voice.accentSweep };
+            const double cutoffMod { filterEnv * static_cast<double>(m_envMod) * 0.95 + m_voice.accentSweep };
 
             m_voice.lpf.setCutoff(std::clamp(baseCutoff + cutoffMod, 0.0, 1.0));
             m_voice.hpf.setCutoff(m_hpfCutoff);
