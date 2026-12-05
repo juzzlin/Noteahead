@@ -47,6 +47,8 @@ private slots:
     void test_device_releaseChangeWhileHeld_shouldAffectDamperTime();
     void test_string_sampleRateChange_shouldPreserveAmplitude();
     void test_string_bichordDetune_shouldCenterAroundNominalPitch();
+    void test_device_velocityDynamics_shouldSpanRealisticDynamicRange();
+    void test_string_softHammer_shouldNotBoostFundamental();
     void test_keyboard_peaks_shouldFollowTheRecording();
     void test_presets_every_shouldPeakNearInit();
 };

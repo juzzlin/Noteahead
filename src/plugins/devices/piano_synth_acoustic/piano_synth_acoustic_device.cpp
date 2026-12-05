@@ -183,7 +183,10 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t vel
     voice.retired = false;
     voice.justStruck = voice.active;
     m_soundboard.setSampleRate(sampleRate());
-    m_soundboard.knock(note, std::pow(static_cast<double>(v), 1.5));
+    const double vNorm { std::clamp(static_cast<double>(v), 1.0 / 127.0, 1.0) };
+    const double vRef { vNorm / (100.0 / 127.0) };
+    const double knockStrength { std::pow(100.0 / 127.0, 1.5) * std::pow(vRef, 0.5 + 1.5 * static_cast<double>(m_stringSettings.velocitySensitivity)) * (m_softPedal ? 0.72 : 1.0) };
+    m_soundboard.knock(note, knockStrength);
     m_openStringsDirty = true;
 }
 

@@ -340,7 +340,9 @@ void PianoSynthAcousticTest::test_device_voiceStealing_fullPolyphonyChord_should
     };
     for (int note : chord) {
         const double expectedHz { noteHz(note) * std::exp2(ModalGrandString::stretchCents(note) / 1200.0) };
-        QVERIFY2(toneMag(expectedHz) > 5.0e-3, std::to_string(note).c_str());
+        const double mag { toneMag(expectedHz) };
+        const double sideMag { toneMag(expectedHz * 1.03) };
+        QVERIFY2(mag > 1.5e-3 && mag > 4.0 * sideMag, (std::to_string(note) + " mag=" + std::to_string(mag) + " side=" + std::to_string(sideMag)).c_str());
     }
 }
 
@@ -574,6 +576,41 @@ void PianoSynthAcousticTest::test_string_bichordDetune_shouldCenterAroundNominal
     QVERIFY(std::abs(1200.0 * std::log2(peakHz(x, nominalHz) / nominalHz)) < 0.8);
 }
 
+void PianoSynthAcousticTest::test_device_velocityDynamics_shouldSpanRealisticDynamicRange()
+{
+    PianoSynthAcousticDevice fff { "Piano" };
+    PianoSynthAcousticDevice pp { "Piano" };
+    PianoSynthAcousticDevice ppp { "Piano" };
+    const double peak127 { notePeakDb(fff, 60, 127) };
+    const double peak16 { notePeakDb(pp, 60, 16) };
+    const double peak1 { notePeakDb(ppp, 60, 1) };
+    QVERIFY2(peak127 - peak16 > 20.0, std::to_string(peak127 - peak16).c_str());
+    QVERIFY2(peak16 - peak1 > 10.0, std::to_string(peak16 - peak1).c_str());
+}
+
+void PianoSynthAcousticTest::test_string_softHammer_shouldNotBoostFundamental()
+{
+    const auto fundamentalMag = [](float hardness) {
+        ModalGrandString string;
+        string.setSampleRate(SampleRate);
+        auto settings = noUnison();
+        settings.hardness = hardness;
+        settings.stretch = 0.0f;
+        string.strike(48, 100.0f / 127.0f, settings, false);
+        const auto x { renderString(string, 0.3) };
+        std::complex<double> sum {};
+        const double w { 2.0 * M_PI * noteHz(48) / SampleRate };
+        for (size_t i = 0; i < x.size(); i++) {
+            const double window { 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(x.size())) };
+            sum += x.at(i) * window * std::polar(1.0, -w * static_cast<double>(i));
+        }
+        return std::abs(sum) / static_cast<double>(x.size());
+    };
+    const double defaultDb { db(fundamentalMag(0.5f)) };
+    const double softDb { db(fundamentalMag(0.1f)) };
+    QVERIFY2(softDb <= defaultDb + 0.25, std::to_string(softDb - defaultDb).c_str());
+}
+
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
 {
     double referenceMean = 0.0;
@@ -601,7 +638,8 @@ void PianoSynthAcousticTest::test_presets_every_shouldPeakNearInit()
         if (i == 0) {
             initPeak = level;
         }
-        QVERIFY2(std::abs(level - initPeak) < 1.5, PianoSynthAcousticPresets::presets().at(i).name.c_str());
+        const std::string msg { PianoSynthAcousticPresets::presets().at(i).name + " diff=" + std::to_string(level - initPeak) };
+        QVERIFY2(std::abs(level - initPeak) < 1.5, msg.c_str());
     }
 }
 

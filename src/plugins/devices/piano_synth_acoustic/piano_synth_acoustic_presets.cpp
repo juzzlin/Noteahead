@@ -76,7 +76,7 @@ const std::vector<SynthPreset> & PianoSynthAcousticPresets::presets()
         { .name = "Equal Tempered", .parameters = parameters({ .stretch = 0.0f }) },
         // A strip of felt between the hammers and the strings, as an upright's practice rail lays
         // down: soft, short and intimate
-        { .name = "Felt", .parameters = parameters({ .hardness = 0.08f, .knock = 0.25f, .decay = 0.3f, .brightness = 0.3f, .release = 0.45f, .resonance = 0.3f, .panSpread = 0.4f, .gainDb = 4.9 }) },
+        { .name = "Felt", .parameters = parameters({ .hardness = 0.08f, .knock = 0.25f, .decay = 0.3f, .brightness = 0.3f, .release = 0.45f, .resonance = 0.3f, .panSpread = 0.4f, .gainDb = 6.9 }) },
         // The unisons let go and the dampers worn: a bar-room upright
         { .name = "Honky Tonk", .parameters = parameters({ .hardness = 0.7f, .knock = 0.7f, .decay = 0.4f, .inharmonicity = 0.8f, .detune = 1.0f, .release = 0.55f, .gainDb = -1.6 }) },
         // Older, softer hammers: round, for ballads

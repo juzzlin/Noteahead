@@ -304,9 +304,10 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
     m_damperCountdown = 0;
     m_energy = 0.0;
 
-    const double v = std::clamp(static_cast<double>(velocity), 0.01, 1.0) / ReferenceVelocity;
-    double hammerHz = HammerHz * std::exp2(3.0 * (static_cast<double>(settings.hardness) - 0.5)) * std::pow(v, HammerVelocityExponent);
-    double level = 1.0 - static_cast<double>(settings.velocitySensitivity) * (1.0 - std::pow(v, LevelVelocityExponent));
+    const double velNorm { std::clamp(static_cast<double>(velocity), 1.0 / 127.0, 1.0) };
+    const double v { velNorm / ReferenceVelocity };
+    double hammerHz { HammerHz * std::exp2(3.0 * (static_cast<double>(settings.hardness) - 0.5)) * std::pow(v, HammerVelocityExponent) };
+    double level { std::pow(v, 2.4 * static_cast<double>(settings.velocitySensitivity)) };
     if (softPedal) {
         hammerHz *= SoftPedalHammer;
         level *= SoftPedalLevel;
@@ -326,13 +327,15 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
     // too slowly to be heard as anything but life in the tail, and the top of the knob is a bar piano
     const double unisonCents = MaxUnisonCents * static_cast<double>(settings.detune * settings.detune);
 
-    // The partials' levels first, to bring the note to one energy whatever its spectrum
+    // Normalise against the reference hammer so softening the hammer or playing softly
+    // rolls off upper partials without artificially boosting the fundamental
     const double limit = std::min(MaxPartialHz, 0.45 * m_sampleRate);
     std::array<double, MaxPartials> frequencies {};
     std::array<double, MaxPartials> levels {};
     int partials = 0;
     double strongest = 0.0;
-    double energy = 0.0;
+    double refEnergy = 0.0;
+    double actualEnergy = 0.0;
     for (int k = 1; k <= MaxPartials; k++) {
         // Stiffness pulls the fundamental sharp too, so the series is divided by its own first term
         const double f = k * f0 * std::sqrt((1.0 + b * k * k) / (1.0 + b));
@@ -340,9 +343,12 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
             break;
         }
         frequencies.at(partials) = f;
-        levels.at(partials) = partialLevel(n, k, f, hammerHz);
-        strongest = std::max(strongest, levels.at(partials));
-        energy += levels.at(partials) * levels.at(partials);
+        const double lvl { partialLevel(n, k, f, hammerHz) };
+        const double refLvl { partialLevel(n, k, f, HammerHz) };
+        levels.at(partials) = lvl;
+        strongest = std::max(strongest, lvl);
+        refEnergy += refLvl * refLvl;
+        actualEnergy += lvl * lvl;
         partials++;
     }
     if (!partials) {
@@ -351,9 +357,9 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
     }
 
     const double keyGain { level * std::pow(10.0, interpolate(KeyLevelDb, n, false) / 20.0) };
-    const double gain { keyGain / std::sqrt(energy) };
+    const double gain { keyGain / std::sqrt(std::max(1.0e-18, refEnergy)) };
     // Seed initial RMS stereo power so simultaneous chord notes do not look silent during voice stealing
-    m_energy = 0.25 * keyGain * keyGain;
+    m_energy = 0.25 * keyGain * keyGain * (actualEnergy / std::max(1.0e-18, refEnergy));
     const double pan = keyPan(n, static_cast<double>(settings.panSpread));
     const double spread = 0.15 * static_cast<double>(settings.panSpread);
     const double span = std::clamp((static_cast<double>(n) - 21.0) / 87.0, 0.0, 1.0);
@@ -398,7 +404,10 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
     m_energyAlpha = 1.0 - std::exp(-1.0 / (EnergyTauSeconds * m_sampleRate));
     m_damperSigma = 0.0;
     m_attackPhase = 0.0;
-    const double contactSeconds = (0.85 / hammerHz) * std::clamp(std::pow(ReferenceHz / f0, 0.25), 0.45, 2.2);
+    const double baseContact { 0.0011 * std::clamp(std::pow(ReferenceHz / f0, 0.28), 0.45, 2.4) };
+    const double hardnessFactor { std::exp2(-0.65 * (static_cast<double>(settings.hardness) - 0.5)) };
+    const double velocityFactor { std::pow(v, -0.25) };
+    const double contactSeconds { std::clamp(baseContact * hardnessFactor * velocityFactor, 0.00045, 0.0075) };
     m_attackStep = 1.0 / std::max(1.0, contactSeconds * m_sampleRate);
     m_pruneCounter = 0;
     m_active = m_modeCount > 0;
