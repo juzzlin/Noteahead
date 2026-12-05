@@ -29,19 +29,19 @@ SectionBox {
         spacing: 10
 
         SectionBox {
-            title: qsTr("New Devices")
+            title: qsTr("New Device Defaults")
             Layout.fillWidth: true
             GridLayout {
                 columns: 2
                 anchors.left: parent.left
                 anchors.right: parent.right
                 Label {
-                    text: qsTr("How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.")
-                    font.pixelSize: 12
-                    opacity: 0.7
-                    wrapMode: Text.WordWrap
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    color: themeService.accentColor
+                    text: qsTr("How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.")
                 }
                 Label {
                     text: qsTr("Fader position:")
@@ -55,14 +55,10 @@ SectionBox {
                     model: [qsTr("Before insert effects"), qsTr("After insert effects")]
                     currentIndex: settingsService.newDeviceFaderPosition
                     onActivated: index => settingsService.newDeviceFaderPosition = index
-                }
-                Label {
-                    text: faderPositionComboBox.currentIndex === 0 ? qsTr("The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.") : qsTr("The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.")
-                    font.pixelSize: 12
-                    opacity: 0.7
-                    wrapMode: Text.WordWrap
-                    Layout.columnSpan: 2
-                    Layout.fillWidth: true
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: faderPositionComboBox.currentIndex === 0 ? qsTr("The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven.") : qsTr("The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.")
                 }
                 Label {
                     text: qsTr("Send tap:")
@@ -76,14 +72,10 @@ SectionBox {
                     model: [qsTr("Post-fader"), qsTr("Pre-fader")]
                     currentIndex: settingsService.newDeviceSendTap
                     onActivated: index => settingsService.newDeviceSendTap = index
-                }
-                Label {
-                    text: sendTapComboBox.currentIndex === 0 ? qsTr("Sends follow the fader, so pulling the device down takes its reverb with it and the wet/dry ratio stays put.") : qsTr("Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.")
-                    font.pixelSize: 12
-                    opacity: 0.7
-                    wrapMode: Text.WordWrap
-                    Layout.columnSpan: 2
-                    Layout.fillWidth: true
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: sendTapComboBox.currentIndex === 0 ? qsTr("Sends follow the fader, so pulling the device down takes its reverb with it and the wet/dry ratio stays put.") : qsTr("Sends keep their level whatever the fader does, so the device gets wetter as you pull it down.")
                 }
             }
         }

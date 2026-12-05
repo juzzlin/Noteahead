@@ -13858,8 +13858,8 @@ Audio files will appear next to the current project file.</source>
         <translation>混音</translation>
     </message>
     <message>
-        <source>New Devices</source>
-        <translation>新设备</translation>
+        <source>New Device Defaults</source>
+        <translation>新设备默认值</translation>
     </message>
     <message>
         <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
@@ -13878,12 +13878,12 @@ Audio files will appear next to the current project file.</source>
         <translation>在插入效果之后</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
-        <translation>推子馈入插入效果，因此移动它会改变压缩器或饱和器被推动的力度。本设置出现之前创建的项目按此方式加载。</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>插入效果以 Gain 设定的电平运行，推子只平衡它们的输出。先为设备设定好增益，再在不影响其动态的前提下做平衡。</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven.</source>
+        <translation>推子馈入插入效果，因此移动它会改变压缩器或饱和器被推动的力度。</translation>
     </message>
     <message>
         <source>Send tap:</source>

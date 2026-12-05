@@ -13862,8 +13862,8 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Miksowanie</translation>
     </message>
     <message>
-        <source>New Devices</source>
-        <translation>Nowe urządzenia</translation>
+        <source>New Device Defaults</source>
+        <translation>Domyślne ustawienia nowych urządzeń</translation>
     </message>
     <message>
         <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
@@ -13882,12 +13882,12 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Po efektach insert</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
-        <translation>Suwak zasila efekty insert, więc jego przesunięcie zmienia, jak mocno wysterowany jest kompresor lub saturator. Projekty utworzone przed pojawieniem się tego ustawienia wczytują się w ten sposób.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>Efekty insert pracują na poziomie ustawionym przez Gain, a suwak jedynie równoważy to, co z nich wychodzi. Najpierw ustaw poziom urządzenia, potem równoważ, nie naruszając jego dynamiki.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven.</source>
+        <translation>Suwak zasila efekty insert, więc jego przesunięcie zmienia, jak mocno wysterowany jest kompresor lub saturator.</translation>
     </message>
     <message>
         <source>Send tap:</source>

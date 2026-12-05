@@ -13860,8 +13860,8 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
         <translation>Mezcla</translation>
     </message>
     <message>
-        <source>New Devices</source>
-        <translation>Dispositivos nuevos</translation>
+        <source>New Device Defaults</source>
+        <translation>Valores predeterminados de dispositivos nuevos</translation>
     </message>
     <message>
         <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
@@ -13880,12 +13880,12 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
         <translation>Después de los efectos de inserción</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
-        <translation>El fader alimenta los efectos de inserción, así que moverlo cambia con cuánta fuerza se ataca un compresor o un saturador. Los proyectos creados antes de que existiera este ajuste se cargan así.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>Los efectos de inserción funcionan al nivel que fija Gain, y el fader solo equilibra lo que sale de ellos. Ajusta primero la ganancia del dispositivo y luego equilibra sin alterar su dinámica.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven.</source>
+        <translation>El fader alimenta los efectos de inserción, así que moverlo cambia con cuánta fuerza se ataca un compresor o un saturador.</translation>
     </message>
     <message>
         <source>Send tap:</source>

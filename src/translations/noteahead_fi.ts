@@ -13860,8 +13860,8 @@ Audio files will appear next to the current project file.</source>
         <translation>Miksaus</translation>
     </message>
     <message>
-        <source>New Devices</source>
-        <translation>Uudet laitteet</translation>
+        <source>New Device Defaults</source>
+        <translation>Uusien laitteiden oletukset</translation>
     </message>
     <message>
         <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
@@ -13880,12 +13880,12 @@ Audio files will appear next to the current project file.</source>
         <translation>Insert-efektien jälkeen</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
-        <translation>Liuku syöttää insert-efektejä, joten sen liikuttaminen muuttaa sitä, kuinka kovaa kompressoria tai saturaattoria ajetaan. Ennen tätä asetusta tehdyt projektit latautuvat näin.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>Insert-efektit toimivat Gainin asettamalla tasolla, ja liuku vain tasapainottaa niistä ulos tulevan. Aseta laitteen vahvistustaso ensin, tasapainota sitten häiritsemättä sen dynamiikkaa.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven.</source>
+        <translation>Liuku syöttää insert-efektejä, joten sen liikuttaminen muuttaa sitä, kuinka kovaa kompressoria tai saturaattoria ajetaan.</translation>
     </message>
     <message>
         <source>Send tap:</source>

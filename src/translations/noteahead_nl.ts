@@ -13860,8 +13860,8 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Mixen</translation>
     </message>
     <message>
-        <source>New Devices</source>
-        <translation>Nieuwe apparaten</translation>
+        <source>New Device Defaults</source>
+        <translation>Standaarden voor nieuwe apparaten</translation>
     </message>
     <message>
         <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
@@ -13880,12 +13880,12 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Na de insert-effecten</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
-        <translation>De fader voedt de insert-effecten, dus hem verplaatsen verandert hoe hard een compressor of saturator wordt aangestuurd. Projecten die vóór deze instelling zijn gemaakt, laden zo.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>De insert-effecten draaien op het niveau dat Gain instelt, en de fader balanceert alleen wat eruit komt. Stel eerst het niveau van het apparaat in en balanceer daarna zonder de dynamiek te verstoren.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven.</source>
+        <translation>De fader voedt de insert-effecten, dus hem verplaatsen verandert hoe hard een compressor of saturator wordt aangestuurd.</translation>
     </message>
     <message>
         <source>Send tap:</source>

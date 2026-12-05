@@ -13860,8 +13860,8 @@ I file audio compariranno accanto al file di progetto corrente.</translation>
         <translation>Mixaggio</translation>
     </message>
     <message>
-        <source>New Devices</source>
-        <translation>Nuovi dispositivi</translation>
+        <source>New Device Defaults</source>
+        <translation>Valori predefiniti dei nuovi dispositivi</translation>
     </message>
     <message>
         <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
@@ -13880,12 +13880,12 @@ I file audio compariranno accanto al file di progetto corrente.</translation>
         <translation>Dopo gli effetti insert</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
-        <translation>Il fader alimenta gli effetti insert, quindi spostarlo cambia quanto forte viene attaccato un compressore o un saturatore. I progetti creati prima che esistesse questa impostazione si caricano così.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>Gli effetti insert lavorano al livello impostato da Gain, e il fader bilancia solo ciò che ne esce. Imposta prima il livello del dispositivo, poi bilancia senza alterarne la dinamica.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven.</source>
+        <translation>Il fader alimenta gli effetti insert, quindi spostarlo cambia quanto forte viene attaccato un compressore o un saturatore.</translation>
     </message>
     <message>
         <source>Send tap:</source>

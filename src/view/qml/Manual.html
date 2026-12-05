@@ -793,7 +793,7 @@
     <li><strong>Send tap - Post-fader</strong> (default): sends follow the fader, so pulling a device down takes its reverb with it and the wet/dry ratio stays put.</li>
     <li><strong>Send tap - Pre-fader</strong>: sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</li>
 </ul>
-<p>A device you add to an empty slot starts with the <strong>Fader position</strong> and <strong>Send tap</strong> set under <code>Settings => Mixing => New Devices</code>, Before insert effects and Post-fader unless you change them. Devices already in a project keep their own, so changing these never changes a song, and replacing a device keeps the slot's settings.</p>
+<p>A device you add to an empty slot starts with the <strong>Fader position</strong> and <strong>Send tap</strong> set under <code>Settings => Mixing => New Device Defaults</code>, Before insert effects and Post-fader unless you change them. Devices already in a project keep their own, so changing these never changes a song, and replacing a device keeps the slot's settings.</p>
 
 <h4>Automating a device's volume: Expression</h4>
 <p>Every internal device has a third volume stage, <strong>Expression</strong> on <strong>MIDI CC 11</strong>. It has no knob: it is there to be automated. It scales whatever the device finally hands over, from silence at CC 0 up to the full level the Fader lets through at CC 127, and it starts at CC 127 — so a project that never touches it sounds exactly as it always did.</p>

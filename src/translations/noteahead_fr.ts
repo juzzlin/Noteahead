@@ -13860,8 +13860,8 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Mixage</translation>
     </message>
     <message>
-        <source>New Devices</source>
-        <translation>Nouveaux dispositifs</translation>
+        <source>New Device Defaults</source>
+        <translation>Valeurs par défaut des nouveaux dispositifs</translation>
     </message>
     <message>
         <source>How a device added to an empty slot starts. Devices already in a project keep their own settings, so changing these never changes a song.</source>
@@ -13880,12 +13880,12 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Après les effets d&apos;insert</translation>
     </message>
     <message>
-        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. Projects made before this setting existed load this way.</source>
-        <translation>Le fader alimente les effets d&apos;insert : le déplacer change donc l&apos;intensité avec laquelle un compresseur ou un saturateur est attaqué. Les projets créés avant l&apos;existence de ce réglage se chargent ainsi.</translation>
-    </message>
-    <message>
         <source>The insert effects run at the level Gain sets, and the fader only balances what comes out of them. Gain stage the device first, then balance without disturbing its dynamics.</source>
         <translation>Les effets d&apos;insert fonctionnent au niveau défini par Gain, et le fader ne fait qu&apos;équilibrer ce qui en sort. Réglez d&apos;abord le niveau du dispositif, puis équilibrez sans perturber sa dynamique.</translation>
+    </message>
+    <message>
+        <source>The fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven.</source>
+        <translation>Le fader alimente les effets d&apos;insert : le déplacer change donc l&apos;intensité avec laquelle un compresseur ou un saturateur est attaqué.</translation>
     </message>
     <message>
         <source>Send tap:</source>
