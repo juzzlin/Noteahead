@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-noteahead-project">
+    <comment>Noteahead project</comment>
+    <sub-class-of type="application/xml"/>
+    <icon name="noteahead"/>
+    <glob pattern="*.nahd"/>
+    <magic priority="60">
+      <match type="string" value="applicationName=&quot;Noteahead&quot;" offset="0:256"/>
+    </magic>
+  </mime-type>
+</mime-info>

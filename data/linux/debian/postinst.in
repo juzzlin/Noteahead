@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+# The package installs under @CMAKE_INSTALL_PREFIX@, where the shared-mime-info and
+# desktop-file-utils triggers do not look, so register the .nahd type and the handler here.
+if [ "$1" = "configure" ]; then
+    if command -v update-mime-database >/dev/null 2>&1; then
+        update-mime-database "@CMAKE_INSTALL_PREFIX@/share/mime" || true
+    fi
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q "@CMAKE_INSTALL_PREFIX@/share/applications" || true
+    fi
+fi
+
+exit 0

@@ -2,9 +2,10 @@
 Name=Noteahead
 GenericName=MIDI tracker and sequencer application
 Comment=Music creation application
-Exec=noteahead
+Exec=noteahead %f
 Icon=noteahead
 Type=Application
-Categories=Audio;
+Categories=AudioVideo;Audio;
+MimeType=application/x-noteahead-project;
 StartupNotify=true
 

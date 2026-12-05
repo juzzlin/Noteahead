@@ -15,6 +15,9 @@
   </description>
   <screenshots>
   </screenshots>
+  <provides>
+    <mediatype>application/x-noteahead-project</mediatype>
+  </provides>
   <url type="homepage">https://github.com/juzzlin/Noteahead</url>
   <update_contact>jussi.lind@iki.fi</update_contact>
   <releases>

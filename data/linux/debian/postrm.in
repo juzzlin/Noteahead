@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+# Drop the .nahd type and the handler that postinst registered.
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    # dpkg has removed packages/ if ours was its only file, and the database cannot be rebuilt without it
+    if command -v update-mime-database >/dev/null 2>&1 && [ -d "@CMAKE_INSTALL_PREFIX@/share/mime" ]; then
+        mkdir -p "@CMAKE_INSTALL_PREFIX@/share/mime/packages"
+        update-mime-database "@CMAKE_INSTALL_PREFIX@/share/mime" || true
+        rmdir --ignore-fail-on-non-empty "@CMAKE_INSTALL_PREFIX@/share/mime/packages"
+    fi
+    if command -v update-desktop-database >/dev/null 2>&1 && [ -d "@CMAKE_INSTALL_PREFIX@/share/applications" ]; then
+        update-desktop-database -q "@CMAKE_INSTALL_PREFIX@/share/applications" || true
+    fi
+fi
+
+exit 0

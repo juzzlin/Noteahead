@@ -1,6 +1,7 @@
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION bin)
 install(FILES ${CMAKE_SOURCE_DIR}/data/linux/noteahead.desktop DESTINATION share/applications)
 install(FILES ${CMAKE_SOURCE_DIR}/data/linux/noteahead.appdata.xml DESTINATION share/metainfo)
+install(FILES ${CMAKE_SOURCE_DIR}/data/linux/noteahead.xml DESTINATION share/mime/packages)
 install(FILES ${CMAKE_SOURCE_DIR}/data/linux/noteahead.png DESTINATION share/pixmaps)
 install(FILES ${CMAKE_SOURCE_DIR}/data/linux/noteahead.png DESTINATION share/icons/hicolor/256x256/apps)
 
@@ -38,6 +39,14 @@ set(QT_TRANSLATION_PACKAGES qt6-translations-l10n)
 set(CPACK_DEBIAN_PACKAGE_DEPENDS ${QML_RUNTIME_PACKAGES} ${QT_TRANSLATION_PACKAGES})
 set(CPACK_DEBIAN_PACKAGE_VERSION ${APPLICATION_VERSION})
 set(CPACK_PACKAGING_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
+
+# Register the .nahd MIME type and the desktop file's handler under the install prefix
+foreach(MAINTAINER_SCRIPT postinst postrm)
+    configure_file(${CMAKE_SOURCE_DIR}/data/linux/debian/${MAINTAINER_SCRIPT}.in ${CMAKE_BINARY_DIR}/debian/${MAINTAINER_SCRIPT} @ONLY
+        FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+endforeach()
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA ${CMAKE_BINARY_DIR}/debian/postinst ${CMAKE_BINARY_DIR}/debian/postrm)
+set(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION TRUE)
 
 if(DISTRO_VERSION)
     message(STATUS "Distro version: ${DISTRO_VERSION}")
