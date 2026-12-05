@@ -75,6 +75,8 @@ public:
     //! The damper lands on the strings, unless the key has none
     void damp();
     void damp(float release);
+    //! Continuously positions the damper from 0 (lifted/caught) to 1 (fully resting)
+    void setDamper(double amount, float release);
     //! Gently damps an oscillating string (e.g. absorbed by a pedaled restrike)
     void dampGentle(double seconds);
 
@@ -116,6 +118,7 @@ private:
         std::array<double, MaxModes> right {};
         std::array<double, MaxModes> omega {};
         std::array<double, MaxModes> sigma {};
+        std::array<double, MaxModes> baseSigma {};
     };
 
     void addMode(double frequency, double sigma, double amplitude, double pan, double spread);
@@ -131,6 +134,7 @@ private:
     uint8_t m_note { 0 };
     bool m_active { false };
     bool m_damped { false };
+    double m_damperAmount { 0.0 };
     //! The decay rate the damper adds, per second, and how long it takes to land
     double m_damperSigma { 0.0 };
     int m_damperCountdown { 0 };

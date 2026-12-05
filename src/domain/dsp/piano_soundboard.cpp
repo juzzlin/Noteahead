@@ -210,9 +210,11 @@ void PianoSoundboard::knock(uint8_t note, double strength)
     m_bodyEnergy = std::max(m_bodyEnergy, strength * strength);
 }
 
-void PianoSoundboard::setOpenStrings(const std::bitset<128> & open)
+void PianoSoundboard::setOpenStrings(const std::bitset<128> & fullOpen, double pedalLevel, const std::bitset<128> & occupied)
 {
-    m_open = open;
+    m_open = fullOpen;
+    m_pedalLevel = std::clamp(pedalLevel, 0.0, 1.0);
+    m_occupied = occupied;
 }
 
 void PianoSoundboard::process(double strings, double knockLevel, double resonance, double & left, double & right)
@@ -250,7 +252,8 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
     }
 
     const bool hasInput { std::abs(strings) > 1.0e-12 };
-    if (!m_combsActive && (!hasInput || m_open.none())) {
+    const bool anyOpen { m_open.any() || m_pedalLevel > 0.001 };
+    if (!m_combsActive && (!hasInput || !anyOpen)) {
         return;
     }
     bool any { false };
@@ -258,7 +261,9 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
     double r = 0.0;
     for (int i = 0; i < StringCount; i++) {
         auto & comb = m_combs.at(i);
-        const bool open = m_open.test(static_cast<size_t>(LowestNote + i));
+        const auto noteIndex { static_cast<size_t>(LowestNote + i) };
+        const double openAmount { m_occupied.test(noteIndex) ? 0.0 : (m_open.test(noteIndex) ? 1.0 : m_pedalLevel) };
+        const bool open { openAmount > 0.001 };
         if ((!open || !hasInput) && comb.energy < Silence) {
             continue;
         }
@@ -280,7 +285,11 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
         }
         comb.lowpass += comb.lpCoeff * (stage - comb.lowpass);
         const double damped { (1.0 - comb.lpBlend) * stage + comb.lpBlend * comb.lowpass };
-        const double y { (open ? strings * comb.coupling : 0.0) + (open ? comb.openGain : comb.closedGain) * damped };
+        const double damperWeight { (1.0 - openAmount) * (1.0 - openAmount) * (1.0 - openAmount) };
+        const double gain { openAmount >= 0.999
+                              ? comb.openGain
+                              : (openAmount <= 0.001 ? comb.closedGain : comb.openGain * std::pow(comb.closedGain / std::max(1.0e-12, comb.openGain), damperWeight)) };
+        const double y { (open ? strings * comb.coupling * openAmount : 0.0) + gain * damped };
         comb.line.at(comb.write) = y;
         comb.write = (comb.write + 1) % size;
         comb.energy += m_energyAlpha * (y * y - comb.energy);

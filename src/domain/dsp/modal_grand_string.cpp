@@ -72,10 +72,9 @@ constexpr double LossPerPartial = 0.085;
 constexpr double ReferenceVelocity = 100.0 / 127.0;
 //! How the hammer hardens as it is thrown harder: felt stiffens under compression
 constexpr double HammerVelocityExponent = 0.85;
-constexpr double LevelVelocityExponent = 1.8;
-//! The soft pedal moves the hammers onto fresher felt
+//! The soft pedal moves the hammers onto fewer strings and softer felt
 constexpr double SoftPedalHammer = 0.7;
-constexpr double SoftPedalLevel = 0.7;
+constexpr double SoftPedalLevel = 0.78;
 
 constexpr double MaxPartialHz = 18000.0;
 //! Partials quieter than this against the strongest are not worth a resonator
@@ -257,6 +256,7 @@ void ModalGrandString::setSampleRate(double sampleRate)
             m_modes.right[i] = m_modes.right[last];
             m_modes.omega[i] = m_modes.omega[last];
             m_modes.sigma[i] = m_modes.sigma[last];
+            m_modes.baseSigma[i] = m_modes.baseSigma[last];
             continue;
         }
         const double sigma { m_modes.sigma.at(i) };
@@ -284,6 +284,7 @@ void ModalGrandString::addMode(double frequency, double sigma, double amplitude,
     }
     const int i = m_modeCount++;
     m_modes.omega.at(i) = frequency;
+    m_modes.baseSigma.at(i) = sigma;
     setPole(i, sigma);
     // Each mode opens on its own rising zero crossing, as a string set moving by a blow does
     const double omega = 2.0 * Pi * frequency / m_sampleRate;
@@ -301,6 +302,7 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
     m_note = note;
     m_modeCount = 0;
     m_damped = false;
+    m_damperAmount = 0.0;
     m_damperCountdown = 0;
     m_energy = 0.0;
 
@@ -308,21 +310,24 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
     const double v { velNorm / ReferenceVelocity };
     double hammerHz { HammerHz * std::exp2(3.0 * (static_cast<double>(settings.hardness) - 0.5)) * std::pow(v, HammerVelocityExponent) };
     double level { std::pow(v, 2.4 * static_cast<double>(settings.velocitySensitivity)) };
+    const int n = static_cast<int>(note);
+    const int strings = stringCount(n);
+    const double cents = stretchCents(n) * static_cast<double>(settings.stretch);
+    const double f0 = noteHz(n) * std::exp2(cents / 1200.0);
+    double share = fastShare(f0);
     if (softPedal) {
         hammerHz *= SoftPedalHammer;
         level *= SoftPedalLevel;
+        if (strings >= 2) {
+            share *= 0.48;
+        }
     }
 
-    const int n = static_cast<int>(note);
-    const double cents = stretchCents(n) * static_cast<double>(settings.stretch);
-    const double f0 = noteHz(n) * std::exp2(cents / 1200.0);
     const double b = inharmonicity(n) * 2.0 * static_cast<double>(settings.inharmonicity);
     const double decayScale = std::exp2(2.0 * (static_cast<double>(settings.decay) - 0.5));
     const double lossScale = std::pow(4.0, 1.0 - 2.0 * static_cast<double>(settings.brightness));
     const double slowSigma = 6.91 / (slowDecaySeconds(f0) * decayScale);
     const double fastSigma = 6.91 / (fastDecaySeconds(f0) * decayScale);
-    const double share = fastShare(f0);
-    const int strings = stringCount(n);
     // Squared, so the default is the third of a cent a concert grand's unisons are kept to, which beats
     // too slowly to be heard as anything but life in the tail, and the top of the knob is a bar piano
     const double unisonCents = MaxUnisonCents * static_cast<double>(settings.detune * settings.detune);
@@ -420,14 +425,46 @@ void ModalGrandString::damp()
 
 void ModalGrandString::damp(float release)
 {
-    if (!m_active || m_damped || m_note >= LowestUndampedNote) {
+    setDamper(1.0, release);
+}
+
+void ModalGrandString::setDamper(double amount, float release)
+{
+    if (!m_active || m_note >= LowestUndampedNote) {
         return;
     }
+    const double clampedAmount { std::clamp(amount, 0.0, 1.0) };
+    if (clampedAmount <= 0.001) {
+        if (m_damped || m_damperAmount > 0.0) {
+            m_damped = false;
+            m_damperCountdown = 0;
+            m_damperAmount = 0.0;
+            m_damperSigma = 0.0;
+            for (int i = 0; i < m_modeCount; i++) {
+                setPole(i, m_modes.baseSigma.at(i));
+            }
+        }
+        return;
+    }
+
+    // Taper damper authority smoothly across MIDI 84..89 approaching the undamped treble notes
+    const double noteTaper { m_note <= 83 ? 1.0 : 1.0 - 0.65 * static_cast<double>(m_note - 83) / 6.0 };
     const double rel { std::clamp(static_cast<double>(release), 0.0, 1.0) };
     const double damperSeconds { MinDamperSeconds * std::pow(MaxDamperSeconds / MinDamperSeconds, rel) * std::pow(ReferenceHz / std::max(20.0, m_f0), 0.3) };
-    m_damperSigma = 6.91 / damperSeconds;
+    const double amount3 { clampedAmount * clampedAmount * clampedAmount };
+    const double targetSigma { (6.91 / damperSeconds) * noteTaper * amount3 };
+
+    const bool wasDamped { m_damped || m_damperAmount > 0.001 };
     m_damped = true;
-    m_damperCountdown = std::max(1, static_cast<int>(DamperDelaySeconds * m_sampleRate));
+    m_damperAmount = clampedAmount;
+    m_damperSigma = targetSigma;
+    if (!wasDamped) {
+        m_damperCountdown = std::max(1, static_cast<int>(DamperDelaySeconds * m_sampleRate));
+    } else if (m_damperCountdown == 0) {
+        for (int i = 0; i < m_modeCount; i++) {
+            setPole(i, m_modes.baseSigma.at(i) + m_damperSigma * (1.0 + m_modes.omega.at(i) / DamperHzCorner));
+        }
+    }
 }
 
 void ModalGrandString::dampGentle(double seconds)
@@ -438,14 +475,15 @@ void ModalGrandString::dampGentle(double seconds)
     const double newSigma { 6.91 / std::max(0.02, seconds) };
     if (!m_damped) {
         m_damped = true;
+        m_damperAmount = 1.0;
         m_damperSigma = newSigma;
         m_damperCountdown = std::max(1, static_cast<int>(DamperDelaySeconds * m_sampleRate));
     } else if (newSigma > m_damperSigma) {
-        const double delta { newSigma - m_damperSigma };
+        m_damperAmount = 1.0;
         m_damperSigma = newSigma;
         if (m_damperCountdown == 0) {
             for (int i = 0; i < m_modeCount; i++) {
-                setPole(i, m_modes.sigma.at(i) + delta * (1.0 + m_modes.omega.at(i) / DamperHzCorner));
+                setPole(i, m_modes.baseSigma.at(i) + m_damperSigma * (1.0 + m_modes.omega.at(i) / DamperHzCorner));
             }
         }
     }
@@ -459,7 +497,7 @@ void ModalGrandString::process(double & left, double & right)
 
     if (m_damperCountdown > 0 && --m_damperCountdown == 0) {
         for (int i = 0; i < m_modeCount; i++) {
-            setPole(i, m_modes.sigma.at(i) + m_damperSigma * (1.0 + m_modes.omega.at(i) / DamperHzCorner));
+            setPole(i, m_modes.baseSigma.at(i) + m_damperSigma * (1.0 + m_modes.omega.at(i) / DamperHzCorner));
         }
     }
 
@@ -500,6 +538,7 @@ void ModalGrandString::process(double & left, double & right)
                 m.right[i] = m.right[last];
                 m.omega[i] = m.omega[last];
                 m.sigma[i] = m.sigma[last];
+                m.baseSigma[i] = m.baseSigma[last];
             } else {
                 i++;
             }
@@ -538,6 +577,7 @@ void ModalGrandString::reset()
     m_modeCount = 0;
     m_active = false;
     m_damped = false;
+    m_damperAmount = 0.0;
     m_damperCountdown = 0;
     m_energy = 0.0;
     m_attackPhase = 1.0;

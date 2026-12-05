@@ -51,6 +51,11 @@ private slots:
     void test_string_softHammer_shouldNotBoostFundamental();
     void test_soundboard_trebleSympathetic_shouldRingCleanly();
     void test_soundboard_sampleRateInvariance_shouldMatchDecayBetween48kAnd96k();
+    void test_device_halfPedal_shouldDampBetweenFullAndDry();
+    void test_device_rePedal_shouldCatchDampingTail();
+    void test_device_sostenutoPedal_shouldHoldOnlyPreviouslyPressedKeys();
+    void test_device_silentHeldChord_shouldResonateSympathetically();
+    void test_string_softPedal_shouldIncreaseSlowTailRatio();
     void test_keyboard_peaks_shouldFollowTheRecording();
     void test_presets_every_shouldPeakNearInit();
 };

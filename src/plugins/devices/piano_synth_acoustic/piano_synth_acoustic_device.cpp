@@ -38,6 +38,17 @@ namespace Xml = Constants::NahdXml;
 //! Brings a note struck at the recording's velocity to about where the recording has it
 constexpr double OutputGain = 0.25;
 
+double sustainFromCc(uint8_t value)
+{
+    if (value < 8) {
+        return 0.0;
+    }
+    if (value >= 120) {
+        return 1.0;
+    }
+    return static_cast<double>(value - 8) / static_cast<double>(120 - 8);
+}
+
 struct CcParameter
 {
     uint8_t controller {};
@@ -144,6 +155,7 @@ std::vector<MidiCcController> PianoSynthAcousticDevice::deviceMidiCcControllers(
         faderMidiCcController(),
         { static_cast<uint8_t>(Controller::PanMSB), "Pan" },
         { static_cast<uint8_t>(Controller::SustainPedal), "Sustain" },
+        { static_cast<uint8_t>(Controller::Sostenuto), "Sostenuto" },
         { static_cast<uint8_t>(Controller::SoftPedal), "Soft Pedal" }
     };
     for (const auto & parameter : ccParameters()) {
@@ -161,16 +173,21 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t vel
 
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
 
+    if (note < m_heldKeys.size()) {
+        m_heldKeys.set(note);
+    }
+
     // A key struck again while its string still sounds: the string it left is handed to its damper,
     // or absorbed smoothly on a pedaled strike, and the new strike gets a string of its own
     if (const int sounding = findVoice(note); sounding >= 0) {
         auto & previous = m_voices.at(static_cast<size_t>(sounding));
         previous.retired = true;
-        if (m_sustainPedal) {
-            previous.pendingRelease = true;
+        previous.pendingRelease = true;
+        const bool sostHeld { m_sostenutoPedal && previous.string.note() < m_sostenutoKeys.size() && m_sostenutoKeys.test(previous.string.note()) };
+        if (m_sustainLevel >= 0.5 || sostHeld) {
             previous.string.dampGentle(0.15);
         } else {
-            damp(previous);
+            previous.string.setDamper(1.0 - m_sustainLevel, m_stringSettings.release);
         }
     }
 
@@ -182,6 +199,7 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t vel
     voice.pendingRelease = false;
     voice.retired = false;
     voice.justStruck = voice.active;
+    voice.mutedSympathy = voice.active && voice.string.energy() > 1.0e-6;
     m_soundboard.setSampleRate(sampleRate());
     const double vNorm { std::clamp(static_cast<double>(v), 1.0 / 127.0, 1.0) };
     const double vRef { vNorm / (100.0 / 127.0) };
@@ -193,13 +211,26 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t vel
 void PianoSynthAcousticDevice::processDeviceMidiNoteOff(uint8_t note)
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    if (note < m_heldKeys.size()) {
+        m_heldKeys.reset(note);
+    }
+    const bool sostHeld { m_sostenutoPedal && note < m_sostenutoKeys.size() && m_sostenutoKeys.test(note) };
     for (auto && voice : m_voices) {
         if (voice.active && !voice.retired && voice.string.note() == note) {
-            if (m_sustainPedal) {
-                voice.pendingRelease = true;
-            } else {
-                damp(voice);
-            }
+            voice.pendingRelease = true;
+            voice.string.setDamper(sostHeld ? 0.0 : (1.0 - m_sustainLevel), m_stringSettings.release);
+        }
+    }
+    m_openStringsDirty = true;
+}
+
+void PianoSynthAcousticDevice::updateSustainPedal(double level)
+{
+    m_sustainLevel = std::clamp(level, 0.0, 1.0);
+    for (auto && voice : m_voices) {
+        if (voice.active && !voice.retired && voice.pendingRelease) {
+            const bool sostHeld { m_sostenutoPedal && voice.string.note() < m_sostenutoKeys.size() && m_sostenutoKeys.test(voice.string.note()) };
+            voice.string.setDamper(sostHeld ? 0.0 : (1.0 - m_sustainLevel), m_stringSettings.release);
         }
     }
     m_openStringsDirty = true;
@@ -207,15 +238,7 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOff(uint8_t note)
 
 void PianoSynthAcousticDevice::liftSustainPedal()
 {
-    if (m_sustainPedal) {
-        for (auto && voice : m_voices) {
-            if (voice.active && voice.pendingRelease) {
-                damp(voice);
-            }
-        }
-    }
-    m_sustainPedal = false;
-    m_openStringsDirty = true;
+    updateSustainPedal(0.0);
 }
 
 void PianoSynthAcousticDevice::processDeviceMidiCc(uint8_t controller, uint8_t value, uint8_t)
@@ -229,13 +252,21 @@ void PianoSynthAcousticDevice::processDeviceMidiCc(uint8_t controller, uint8_t v
         if (controller == static_cast<uint8_t>(Controller::ResetAllControllers)) {
             changed |= clearAutomationInternal();
             m_softPedal = false;
+            m_sostenutoPedal = false;
+            m_sostenutoKeys.reset();
             liftSustainPedal();
         } else if (controller == static_cast<uint8_t>(Controller::SustainPedal)) {
-            if (value >= 64) {
-                m_sustainPedal = true;
+            updateSustainPedal(sustainFromCc(value));
+        } else if (controller == static_cast<uint8_t>(Controller::Sostenuto)) {
+            const bool down { value >= 64 };
+            if (down && !m_sostenutoPedal) {
+                m_sostenutoPedal = true;
+                m_sostenutoKeys = m_heldKeys;
                 m_openStringsDirty = true;
-            } else {
-                liftSustainPedal();
+            } else if (!down && m_sostenutoPedal) {
+                m_sostenutoPedal = false;
+                m_sostenutoKeys.reset();
+                updateSustainPedal(m_sustainLevel);
             }
         } else if (controller == static_cast<uint8_t>(Controller::SoftPedal)) {
             m_softPedal = value >= 64;
@@ -271,9 +302,13 @@ void PianoSynthAcousticDevice::processMidiProgramChange(uint8_t program, uint8_t
 void PianoSynthAcousticDevice::processMidiAllNotesOff()
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    m_sustainPedal = false;
+    m_sustainLevel = 0.0;
+    m_sostenutoPedal = false;
+    m_sostenutoKeys.reset();
+    m_heldKeys.reset();
     for (auto && voice : m_voices) {
         if (voice.active) {
+            voice.retired = true;
             damp(voice);
         }
     }
@@ -326,19 +361,25 @@ int PianoSynthAcousticDevice::allocateVoice()
 
 void PianoSynthAcousticDevice::updateOpenStrings()
 {
-    // With the pedal down every damper is up; without it only the top keys, which have none. A key
-    // that is sounding is a string of its own and is left out
-    std::bitset<128> open;
-    const int from = m_sustainPedal ? PianoSoundboard::LowestNote : ModalGrandString::LowestUndampedNote;
-    for (int note = from; note <= PianoSoundboard::HighestNote; note++) {
-        open.set(static_cast<size_t>(note));
+    // Undamped treble strings, physically held silent/decayed keys, and sostenuto-captured keys stay
+    // open regardless of sustain pedal; the remaining strings scale with sustain pedal travel.
+    // Actively sounding keys are masked out so they do not double in the comb bank.
+    std::bitset<128> fullOpen;
+    for (int note = ModalGrandString::LowestUndampedNote; note <= PianoSoundboard::HighestNote; note++) {
+        fullOpen.set(static_cast<size_t>(note));
     }
+    fullOpen |= m_heldKeys;
+    if (m_sostenutoPedal) {
+        fullOpen |= m_sostenutoKeys;
+    }
+    std::bitset<128> occupied;
     for (const auto & voice : m_voices) {
-        if (voice.active && voice.string.note() < open.size()) {
-            open.reset(voice.string.note());
+        if (voice.active && voice.string.note() < occupied.size() && voice.string.energy() > 1.0e-6) {
+            occupied.set(voice.string.note());
         }
     }
-    m_soundboard.setOpenStrings(open);
+    fullOpen &= ~occupied;
+    m_soundboard.setOpenStrings(fullOpen, m_sustainLevel, occupied);
     m_openStringsDirty = false;
 }
 
@@ -367,11 +408,22 @@ void PianoSynthAcousticDevice::processAudio(AudioContext & context)
             voice.string.setSampleRate(rate);
         }
     }
-    // A string that has died since the last buffer frees its key for the sympathetic strings
+    // A string that has died or fallen below sympathetic threshold frees its key for the soundboard
     for (auto && voice : m_voices) {
-        if (voice.active && !voice.string.isActive()) {
-            voice.active = false;
-            m_openStringsDirty = true;
+        if (voice.active) {
+            if (!voice.string.isActive()) {
+                voice.active = false;
+                voice.pendingRelease = false;
+                voice.retired = false;
+                voice.mutedSympathy = false;
+                m_openStringsDirty = true;
+            } else {
+                const bool shouldMute { voice.string.energy() > 1.0e-6 };
+                if (shouldMute != voice.mutedSympathy) {
+                    voice.mutedSympathy = shouldMute;
+                    m_openStringsDirty = true;
+                }
+            }
         }
     }
     if (m_openStringsDirty) {
@@ -407,6 +459,7 @@ void PianoSynthAcousticDevice::processAudio(AudioContext & context)
             voice.active = false;
             voice.pendingRelease = false;
             voice.retired = false;
+            voice.mutedSympathy = false;
             m_openStringsDirty = true;
         }
     }
@@ -435,11 +488,15 @@ void PianoSynthAcousticDevice::resetDeviceAudio()
         voice.pendingRelease = false;
         voice.retired = false;
         voice.justStruck = false;
+        voice.mutedSympathy = false;
     }
-    m_sustainPedal = false;
+    m_sustainLevel = 0.0;
     m_softPedal = false;
+    m_sostenutoPedal = false;
+    m_heldKeys.reset();
+    m_sostenutoKeys.reset();
     m_soundboard.reset();
-    m_openStringsDirty = true;
+    updateOpenStrings();
     m_lpfL.reset();
     m_lpfR.reset();
     m_hpfL.reset();
@@ -562,7 +619,7 @@ void PianoSynthAcousticDevice::setKnob(const QString & key, float value)
 bool PianoSynthAcousticDevice::sustainPedal() const
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    return m_sustainPedal;
+    return m_sustainLevel >= 0.5;
 }
 
 int PianoSynthAcousticDevice::activeVoiceCount() const

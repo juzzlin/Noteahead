@@ -49,9 +49,10 @@ public:
     //! The hammer strikes @p note with @p strength
     void knock(uint8_t note, double strength);
 
-    //! Which strings are free to ring: the dampers that are up, less the keys that are sounding, which
-    //! are strings of their own
-    void setOpenStrings(const std::bitset<128> & open);
+    //! Which strings are free to ring: @p fullOpen holds keys without dampers or held by a finger or
+    //! sostenuto; @p pedalLevel lifts the rest (0..1); @p occupied masks keys currently sounded by
+    //! active struck strings
+    void setOpenStrings(const std::bitset<128> & fullOpen, double pedalLevel = 0.0, const std::bitset<128> & occupied = {});
 
     //! Adds the soundboard to @p left and @p right. @p strings is what the struck strings put into
     //! it, @p knockLevel and @p resonance how much of each is heard
@@ -96,6 +97,8 @@ private:
 
     std::array<Comb, StringCount> m_combs {};
     std::bitset<128> m_open;
+    std::bitset<128> m_occupied;
+    double m_pedalLevel { 0.0 };
 
     double m_sampleRate { 0.0 };
     double m_stretch { 1.0 };

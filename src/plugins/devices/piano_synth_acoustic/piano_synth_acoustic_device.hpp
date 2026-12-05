@@ -24,6 +24,7 @@
 #include "../../../domain/dsp/true_stereo_panner.hpp"
 
 #include <array>
+#include <bitset>
 #include <optional>
 #include <string>
 #include <vector>
@@ -89,16 +90,19 @@ private:
     {
         ModalGrandString string;
         bool active { false };
-        //! The key is up but the pedal holds the damper off
+        //! The key is up (released by finger)
         bool pendingRelease { false };
         //! The key has been struck again: this string rings out but no longer answers to it
         bool retired { false };
         //! Struck on the current block before audio renders; prevents stealing a simultaneous chord note
         bool justStruck { false };
+        //! Struck string is still loud enough to suppress sympathetic doubling on the same key
+        bool mutedSympathy { false };
     };
 
     float value(const QString & key) const;
     void damp(Voice & voice);
+    void updateSustainPedal(double level);
     //! Lets the pedal up, releasing the notes it was holding: for a pedal-up and for Reset All
     //! Controllers alike, so that a reset never leaves held notes ringing.
     void liftSustainPedal();
@@ -123,8 +127,11 @@ private:
     float m_resonance { 0.5f };
     float m_lpfCutoff { 1.0f };
     float m_hpfCutoff { 0.0f };
-    bool m_sustainPedal { false };
+    double m_sustainLevel { 0.0 };
     bool m_softPedal { false };
+    bool m_sostenutoPedal { false };
+    std::bitset<128> m_heldKeys {};
+    std::bitset<128> m_sostenutoKeys {};
     bool m_openStringsDirty { true };
 };
 

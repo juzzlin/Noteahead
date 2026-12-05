@@ -697,6 +697,156 @@ void PianoSynthAcousticTest::test_soundboard_sampleRateInvariance_shouldMatchDec
     QVERIFY2(std::abs(drop48 - drop96) < 0.5, (std::to_string(drop48) + " vs " + std::to_string(drop96)).c_str());
 }
 
+void PianoSynthAcousticTest::test_device_halfPedal_shouldDampBetweenFullAndDry()
+{
+    const auto tailDb = [](uint8_t cc64Value) {
+        PianoSynthAcousticDevice device { "Piano" };
+        device.processDeviceMidiCc(64, cc64Value, 0);
+        device.processMidiNoteOn(60, 100);
+        std::vector<double> x;
+        renderDevice(device, 0.1, x);
+        device.processMidiNoteOff(60);
+        renderDevice(device, 0.7, x);
+        return db(rms(x, 0.4, 0.8));
+    };
+
+    const double dryDb { tailDb(0) };
+    const double halfDb { tailDb(64) };
+    const double fullDb { tailDb(127) };
+    QVERIFY2(halfDb > dryDb + 4.0, (std::to_string(halfDb) + " vs dry " + std::to_string(dryDb)).c_str());
+    QVERIFY2(fullDb > halfDb + 4.0, (std::to_string(fullDb) + " vs half " + std::to_string(halfDb)).c_str());
+}
+
+void PianoSynthAcousticTest::test_device_rePedal_shouldCatchDampingTail()
+{
+    const auto tailAfterRePedalDb = [](bool pressAgain) {
+        PianoSynthAcousticDevice device { "Piano" };
+        device.processMidiNoteOn(60, 100);
+        std::vector<double> x;
+        renderDevice(device, 0.1, x);
+        device.processMidiNoteOff(60);
+        // Let dampers land (~8 ms delay) and start damping before catching the string on re-pedal
+        renderDevice(device, 0.035, x);
+        if (pressAgain) {
+            device.processDeviceMidiCc(64, 127, 0);
+        }
+        renderDevice(device, 0.45, x);
+        return db(rms(x, 0.35, 0.55));
+    };
+
+    const double dryDb { tailAfterRePedalDb(false) };
+    const double caughtDb { tailAfterRePedalDb(true) };
+    QVERIFY2(caughtDb > dryDb + 10.0, (std::to_string(caughtDb) + " vs dry " + std::to_string(dryDb)).c_str());
+}
+
+void PianoSynthAcousticTest::test_device_sostenutoPedal_shouldHoldOnlyPreviouslyPressedKeys()
+{
+    PianoSynthAcousticDevice device { "Piano" };
+    device.processMidiNoteOn(60, 100);
+    std::vector<double> x;
+    renderDevice(device, 0.05, x);
+    // Sostenuto captures held note 60, then note 64 is struck afterwards
+    device.processDeviceMidiCc(66, 127, 0);
+    device.processMidiNoteOff(60);
+    device.processMidiNoteOn(64, 100);
+    renderDevice(device, 0.05, x);
+    device.processMidiNoteOff(64);
+
+    // Let non-sostenuto note 64 damp out cleanly while note 60 keeps ringing
+    renderDevice(device, 0.35, x);
+    std::vector<double> tailMono;
+    std::vector<double> block(512 * 2);
+    const auto frames { static_cast<uint32_t>(0.25 * SampleRate) };
+    for (uint32_t done = 0; done < frames; done += 512) {
+        std::ranges::fill(block, 0.0);
+        AudioContext context { .buffer = block, .frameCount = 512, .sampleRate = static_cast<uint32_t>(SampleRate) };
+        device.processAudio(context);
+        for (size_t i = 0; i < 512; i++) {
+            tailMono.push_back(0.5 * (block.at(i * 2) + block.at(i * 2 + 1)));
+        }
+    }
+    const auto toneDb = [&](int note) {
+        const double hz { noteHz(note) * std::exp2(ModalGrandString::stretchCents(note) / 1200.0) };
+        std::complex<double> sum {};
+        const double w { 2.0 * M_PI * hz / SampleRate };
+        for (size_t i = 0; i < tailMono.size(); i++) {
+            const double win { 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(tailMono.size())) };
+            sum += tailMono.at(i) * win * std::polar(1.0, -w * static_cast<double>(i));
+        }
+        return db(std::abs(sum) / static_cast<double>(tailMono.size()));
+    };
+    const double c4Db { toneDb(60) };
+    const double e4Db { toneDb(64) };
+    QVERIFY2(c4Db > e4Db + 20.0, (std::to_string(c4Db) + " vs " + std::to_string(e4Db)).c_str());
+
+    // Releasing sostenuto damps note 60 normally
+    device.processDeviceMidiCc(66, 0, 0);
+    std::vector<double> released;
+    renderDevice(device, 0.5, released);
+    QVERIFY(db(rms(released, 0.35, 0.5)) < c4Db - 10.0);
+}
+
+void PianoSynthAcousticTest::test_device_silentHeldChord_shouldResonateSympathetically()
+{
+    const auto chordRingDb = [](bool keepChordHeld) {
+        PianoSynthAcousticDevice device { "Piano" };
+        for (int n : { 60, 64, 67 }) {
+            device.processMidiNoteOn(static_cast<uint8_t>(n), 1);
+        }
+        if (!keepChordHeld) {
+            for (int n : { 60, 64, 67 }) {
+                device.processMidiNoteOff(static_cast<uint8_t>(n));
+            }
+        }
+        std::vector<double> x;
+        renderDevice(device, 0.25, x);
+
+        // Strike C2 (fundamental 65.4 Hz, harmonics at 261.6 Hz, 327 Hz, 392 Hz), then release C2
+        device.processMidiNoteOn(36, 110);
+        renderDevice(device, 0.45, x);
+        device.processMidiNoteOff(36);
+        renderDevice(device, 0.3, x);
+
+        std::vector<double> tailMono;
+        std::vector<double> block(512 * 2);
+        const auto frames { static_cast<uint32_t>(0.3 * SampleRate) };
+        for (uint32_t done = 0; done < frames; done += 512) {
+            std::ranges::fill(block, 0.0);
+            AudioContext context { .buffer = block, .frameCount = 512, .sampleRate = static_cast<uint32_t>(SampleRate) };
+            device.processAudio(context);
+            for (size_t i = 0; i < 512; i++) {
+                tailMono.push_back(0.5 * (block.at(i * 2) + block.at(i * 2 + 1)));
+            }
+        }
+        const double hz { noteHz(60) * std::exp2(ModalGrandString::stretchCents(60) / 1200.0) };
+        std::complex<double> sum {};
+        const double w { 2.0 * M_PI * hz / SampleRate };
+        for (size_t i = 0; i < tailMono.size(); i++) {
+            const double win { 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(tailMono.size())) };
+            sum += tailMono.at(i) * win * std::polar(1.0, -w * static_cast<double>(i));
+        }
+        return db(std::abs(sum) / static_cast<double>(tailMono.size()));
+    };
+
+    const double heldRingDb { chordRingDb(true) };
+    const double dryRingDb { chordRingDb(false) };
+    QVERIFY2(heldRingDb > dryRingDb + 20.0, (std::to_string(heldRingDb) + " vs dry " + std::to_string(dryRingDb)).c_str());
+}
+
+void PianoSynthAcousticTest::test_string_softPedal_shouldIncreaseSlowTailRatio()
+{
+    const auto tailOverAttackDb = [](bool softPedal) {
+        ModalGrandString string;
+        string.setSampleRate(SampleRate);
+        string.strike(60, 100.0f / 127.0f, noUnison(), softPedal);
+        const auto x { renderString(string, 1.4) };
+        return db(rms(x, 0.8, 1.3)) - db(rms(x, 0.01, 0.08));
+    };
+    const double softRatio { tailOverAttackDb(true) };
+    const double normalRatio { tailOverAttackDb(false) };
+    QVERIFY2(softRatio > normalRatio + 2.0, (std::to_string(softRatio) + " vs " + std::to_string(normalRatio)).c_str());
+}
+
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
 {
     double referenceMean = 0.0;
