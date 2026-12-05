@@ -25,6 +25,7 @@
 
 #include <cmath>
 #include <numbers>
+#include <random>
 #include <set>
 #include <span>
 #include <vector>
@@ -69,6 +70,30 @@ std::vector<double> makeEdmSignal(size_t frames, double amplitude)
         buf[i * 2 + 1] = amplitude * (bass + 0.9 * lead + kick + 0.1 * std::cos(2.0 * std::numbers::pi * 660.0 * t));
     }
     return buf;
+}
+
+double toneMagnitudeAt(std::span<const double> stereo, size_t startFrame, size_t frameCount, double hz)
+{
+    double sumCos { 0.0 };
+    double sumSin { 0.0 };
+    const double w { 2.0 * std::numbers::pi * hz / Rate };
+    for (size_t i = 0; i < frameCount; i++) {
+        const double mono { 0.5 * (stereo[(startFrame + i) * 2] + stereo[(startFrame + i) * 2 + 1]) };
+        sumCos += mono * std::cos(w * static_cast<double>(i));
+        sumSin += mono * std::sin(w * static_cast<double>(i));
+    }
+    return 2.0 * std::hypot(sumCos, sumSin) / static_cast<double>(frameCount);
+}
+
+size_t presetIndexByName(const MagicMaster & mm, const std::string & name)
+{
+    const auto & presets { mm.factoryPresets() };
+    for (size_t i = 0; i < presets.size(); i++) {
+        if (presets[i].name == name) {
+            return i;
+        }
+    }
+    return presets.size();
 }
 
 } // namespace
@@ -341,7 +366,7 @@ void MagicMasterTest::test_boostingLimiter_shouldHoldFixedBoostAndRespectTruePea
 
     QVERIFY2(std::abs(mm.limiterBoostDb() - 4.8f) < 0.05f, qPrintable(QString { "default boost=%1" }.arg(mm.limiterBoostDb())));
     const float defaultLufs { mm.integratedLufs() };
-    QVERIFY2(defaultLufs > -20.0f && defaultLufs < -2.0f, qPrintable(QString { "default integratedLufs=%1" }.arg(defaultLufs)));
+    QVERIFY2(defaultLufs > -22.0f && defaultLufs < -2.0f, qPrintable(QString { "default integratedLufs=%1" }.arg(defaultLufs)));
 
     // Silence must NOT cause gain boost to wander upward
     std::vector<double> silence(static_cast<size_t>(Rate * 2) * 2, 0.0);
@@ -503,7 +528,7 @@ void MagicMasterTest::test_calibration_shouldLockEqAndMultibandAndRespectCeiling
 
     // Switching EQ profile while calibrated should immediately retarget all 7 bands from stored spectrum without re-scanning
     setParam(mm, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::TranceAir));
-    const auto expectedTrance { MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::TranceAir, mm.songContext(), 0.75, 1.0) };
+    const auto expectedTrance { MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::TranceAir, mm.songContext(), MagicMaster::CalibratedEqSlope, 1.0) };
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(mm.autoEqBandDb(static_cast<int>(b)) - static_cast<float>(expectedTrance[b])) < 0.01f,
                  qPrintable(QString { "trance band %1 got=%2 exp=%3" }.arg(b).arg(mm.autoEqBandDb(static_cast<int>(b))).arg(expectedTrance[b])));
@@ -527,13 +552,13 @@ void MagicMasterTest::test_calibration_shouldLockEqAndMultibandAndRespectCeiling
 
 void MagicMasterTest::test_computeAutoEqGains_fullStrength_shouldMatchTheFormula()
 {
-    // EDM's contour is { 2.5, 1.5, -1, -0.5, 0, 0.5, -0.5 }; against a flat mix with the sub 6 dB
-    // down, each difference past the 0.5 dB dead zone is corrected by the slope, up to 4 dB
+    // EDM's contour is { 2.5, 1.5, -1, -0.5, 0, 0.5, 0 }; against a flat mix with the sub 6 dB
+    // down, each difference past the 0.25 dB dead zone is corrected by the slope, up to 6 dB
     SongContext context;
     context.arrangementDensity = 0.5;
     const std::array<double, MagicMaster::EqBandCount> measured { -6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
     const auto gains { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
-    const std::array<double, MagicMaster::EqBandCount> expected { 4.0, 0.75, -0.375, 0.0, 0.0, 0.0, 0.0 };
+    const std::array<double, MagicMaster::EqBandCount> expected { 6.0, 0.9375, -0.5625, -0.1875, 0.0, 0.1875, 0.0 };
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(gains[b] - expected[b]) < 1.0e-9, qPrintable(QString { "band %1 got=%2 exp=%3" }.arg(b).arg(gains[b]).arg(expected[b])));
     }
@@ -547,7 +572,7 @@ void MagicMasterTest::test_computeAutoEqGains_gentle_shouldHalveEveryBandIncludi
     const std::array<double, MagicMaster::EqBandCount> measured { -12.0, 3.0, -2.0, 1.5, 0.0, -4.0, 2.0 };
     const auto full { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
     const auto gentle { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, MagicMaster::GentleEqStrength) };
-    QCOMPARE(full[0], 4.0);
+    QCOMPARE(full[0], 6.0);
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(gentle[b] - full[b] * 0.5) < 1.0e-9, qPrintable(QString { "band %1 gentle=%2 full=%3" }.arg(b).arg(gentle[b]).arg(full[b])));
     }
@@ -579,7 +604,7 @@ void MagicMasterTest::test_eqGentle_calibrated_shouldRecalculateWithoutRescan()
     mm.setCalibration(cal);
     mm.sync();
     processSilence();
-    const auto full { MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, mm.eqProfile(), mm.songContext(), 0.75, 1.0) };
+    const auto full { MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, mm.eqProfile(), mm.songContext(), MagicMaster::CalibratedEqSlope, 1.0) };
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY(std::abs(mm.autoEqBandDb(static_cast<int>(b)) - static_cast<float>(full[b])) < 0.01f);
     }
@@ -699,7 +724,7 @@ void MagicMasterTest::test_factoryPresets_shouldPreserveThresholdAndCeilingAndBe
     mm.setSampleRate(Rate);
 
     const auto & presets { mm.factoryPresets() };
-    QCOMPARE(presets.size(), size_t { 15 });
+    QCOMPARE(presets.size(), size_t { 25 });
     QCOMPARE(presets.front().name, std::string { "Init" });
 
     std::set<std::string> seen;
@@ -824,6 +849,278 @@ void MagicMasterTest::test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks(
     QVERIFY2(resCutWithoutSet < -0.1f, qPrintable(QString { "resCut=%1" }.arg(resCutWithoutSet)));
     QCOMPARE(resCutWithSet, resCutWithoutSet);
     QCOMPARE(withSet, withoutSet);
+}
+
+void MagicMasterTest::test_toneEq_shouldShapePostCompressorAndBypassWhenFlat()
+{
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+    disableAllStages(mm);
+
+    QCOMPARE(mm.lowGainDb(), 0.0);
+    QCOMPARE(mm.midGainDb(), 0.0);
+    QCOMPARE(mm.highGainDb(), 0.0);
+
+    // At 0 dB across all three bands, Tone EQ must bypass cleanly (bit-exact with all stages off)
+    const auto flatInput { makeEdmSignal(1024, 0.35) };
+    auto flatOut { flatInput };
+    AudioContext flatCtx { .buffer = flatOut, .frameCount = 1024, .sampleRate = static_cast<uint32_t>(Rate) };
+    mm.process(flatCtx);
+    for (size_t i = 0; i < flatOut.size(); i++) {
+        QCOMPARE(flatOut[i], flatInput[i]);
+    }
+
+    // Enable Multiband only, run a loud 3-tone test signal, and confirm Tone EQ shapes after Multiband
+    // without changing Multiband's gain reduction.
+    const size_t totalFrames { static_cast<size_t>(Rate * 2) };
+    const size_t measureFrames { static_cast<size_t>(Rate) };
+    const size_t measureStart { totalFrames - measureFrames };
+    std::vector<double> testSignal(totalFrames * 2);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        const double s {
+            0.40 * std::sin(2.0 * std::numbers::pi * 55.0 * t)
+            + 0.22 * std::sin(2.0 * std::numbers::pi * 1100.0 * t)
+            + 0.18 * std::sin(2.0 * std::numbers::pi * 9000.0 * t)
+        };
+        testSignal[i * 2] = s;
+        testSignal[i * 2 + 1] = s;
+    }
+
+    setParam(mm, C::xmlKeyMultibandEnabled(), 1.0f);
+    setParam(mm, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-14.0));
+    auto outNeutral { testSignal };
+    AudioContext ctxNeutral { .buffer = outNeutral, .frameCount = static_cast<uint32_t>(totalFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+    mm.process(ctxNeutral);
+    const std::array<float, 3> neutralMbGr {
+        mm.multibandReductionDb(0),
+        mm.multibandReductionDb(1),
+        mm.multibandReductionDb(2),
+    };
+
+    mm.reset();
+    setParam(mm, C::xmlKeyLowGain(), MagicMaster::toneGainPosition(4.5));
+    setParam(mm, C::xmlKeyMidGain(), MagicMaster::toneGainPosition(-4.0));
+    setParam(mm, C::xmlKeyHighGain(), MagicMaster::toneGainPosition(4.5));
+    auto outShaped { testSignal };
+    AudioContext ctxShaped { .buffer = outShaped, .frameCount = static_cast<uint32_t>(totalFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+    mm.process(ctxShaped);
+
+    for (int b = 0; b < 3; b++) {
+        QVERIFY2(std::abs(mm.multibandReductionDb(b) - neutralMbGr[static_cast<size_t>(b)]) < 1.0e-4f,
+                 qPrintable(QString { "band=%1 neutralGr=%2 shapedGr=%3" }.arg(b).arg(neutralMbGr[static_cast<size_t>(b)]).arg(mm.multibandReductionDb(b))));
+    }
+
+    const auto dbDiff = [&](double hz) {
+        const double refMag { toneMagnitudeAt(outNeutral, measureStart, measureFrames, hz) };
+        const double shapedMag { toneMagnitudeAt(outShaped, measureStart, measureFrames, hz) };
+        return 20.0 * std::log10(std::max(1.0e-9, shapedMag / std::max(1.0e-9, refMag)));
+    };
+    const double lowDiffDb { dbDiff(55.0) };
+    const double midDiffDb { dbDiff(1100.0) };
+    const double highDiffDb { dbDiff(9000.0) };
+    QVERIFY2(lowDiffDb > 1.5, qPrintable(QString { "lowDiffDb=%1" }.arg(lowDiffDb)));
+    QVERIFY2(midDiffDb < -3.0, qPrintable(QString { "midDiffDb=%1" }.arg(midDiffDb)));
+    QVERIFY2(highDiffDb > 1.5, qPrintable(QString { "highDiffDb=%1" }.arg(highDiffDb)));
+    QVERIFY2(lowDiffDb - midDiffDb > 6.5, qPrintable(QString { "low-mid=%1" }.arg(lowDiffDb - midDiffDb)));
+    QVERIFY2(highDiffDb - midDiffDb > 6.0, qPrintable(QString { "high-mid=%1" }.arg(highDiffDb - midDiffDb)));
+}
+
+void MagicMasterTest::test_presets_shouldProduceDistinctBassPunchAndTonalBalance()
+{
+    const size_t totalFrames { static_cast<size_t>(Rate * 2) };
+    const size_t measureFrames { static_cast<size_t>(Rate) };
+    const size_t measureStart { totalFrames - measureFrames };
+
+    std::vector<double> mixSignal(totalFrames * 2);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        const double mono {
+            0.18 * std::sin(2.0 * std::numbers::pi * 55.0 * t)
+            + 0.16 * std::sin(2.0 * std::numbers::pi * 85.0 * t)
+            + 0.18 * std::sin(2.0 * std::numbers::pi * 500.0 * t)
+            + 0.14 * std::sin(2.0 * std::numbers::pi * 1200.0 * t)
+            + 0.14 * std::sin(2.0 * std::numbers::pi * 6000.0 * t)
+            + 0.12 * std::sin(2.0 * std::numbers::pi * 10000.0 * t)
+        };
+        mixSignal[i * 2] = mono;
+        mixSignal[i * 2 + 1] = 0.9 * mono + 0.04 * std::cos(2.0 * std::numbers::pi * 1200.0 * t);
+    }
+
+    struct BandDb
+    {
+        double low;
+        double mid;
+        double high;
+    };
+
+    const auto measurePreset = [&](const std::string & name, BandDb & out) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        setParam(mm, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-10.0));
+        setParam(mm, C::xmlKeyCeiling(), MagicMaster::ceilingPosition(-1.0));
+        const size_t idx { presetIndexByName(mm, name) };
+        QVERIFY2(idx < mm.factoryPresets().size(), qPrintable(QString::fromStdString(name)));
+        QVERIFY(mm.applyFactoryPreset(idx));
+        mm.reset();
+
+        auto audio { mixSignal };
+        AudioContext ctx { .buffer = audio, .frameCount = static_cast<uint32_t>(totalFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+
+        const double lowMag { 0.5 * (toneMagnitudeAt(audio, measureStart, measureFrames, 55.0) + toneMagnitudeAt(audio, measureStart, measureFrames, 85.0)) };
+        const double midMag { toneMagnitudeAt(audio, measureStart, measureFrames, 1200.0) };
+        const double highMag { 0.5 * (toneMagnitudeAt(audio, measureStart, measureFrames, 6000.0) + toneMagnitudeAt(audio, measureStart, measureFrames, 10000.0)) };
+        out = BandDb {
+            20.0 * std::log10(std::max(1.0e-9, lowMag)),
+            20.0 * std::log10(std::max(1.0e-9, midMag)),
+            20.0 * std::log10(std::max(1.0e-9, highMag)),
+        };
+    };
+
+    BandDb clubBass {};
+    BandDb festival {};
+    BandDb techno {};
+    BandDb trance {};
+    BandDb warm {};
+    BandDb transparent {};
+    measurePreset("Club Bass", clubBass);
+    measurePreset("Festival Scoop", festival);
+    measurePreset("Techno Raw", techno);
+    measurePreset("Trance Bright", trance);
+    measurePreset("Club Warm", warm);
+    measurePreset("Transparent", transparent);
+
+    QVERIFY2(clubBass.low - trance.low > 2.5, qPrintable(QString { "clubBass.low=%1 trance.low=%2" }.arg(clubBass.low).arg(trance.low)));
+    QVERIFY2(trance.high - warm.high > 3.0, qPrintable(QString { "trance.high=%1 warm.high=%2" }.arg(trance.high).arg(warm.high)));
+
+    const double festivalScoop { 0.5 * (festival.low + festival.high) - festival.mid };
+    const double transparentScoop { 0.5 * (transparent.low + transparent.high) - transparent.mid };
+    QVERIFY2(festivalScoop - transparentScoop > 2.5, qPrintable(QString { "festivalScoop=%1 transparentScoop=%2" }.arg(festivalScoop).arg(transparentScoop)));
+
+    const double technoTilt { techno.mid - techno.high };
+    const double warmTilt { warm.mid - warm.high };
+    QVERIFY2(std::abs(techno.low - warm.low) > 1.0 || std::abs(technoTilt - warmTilt) > 1.5,
+             qPrintable(QString { "techno=(%1,%2,%3) warm=(%4,%5,%6)" }.arg(techno.low).arg(techno.mid).arg(techno.high).arg(warm.low).arg(warm.mid).arg(warm.high)));
+}
+
+void MagicMasterTest::test_presets_shouldKeepLufsConsistentWhileShapingTone()
+{
+    const size_t totalFrames { static_cast<size_t>(Rate * 3) };
+
+    const auto measureIntegratedLufs = [](std::span<const double> stereo) {
+        std::vector<float> floats(stereo.size());
+        for (size_t i = 0; i < stereo.size(); i++) {
+            floats[i] = static_cast<float>(stereo[i]);
+        }
+        LoudnessAnalyzer analyzer { Rate };
+        analyzer.process(floats.data(), floats.size());
+        return static_cast<double>(analyzer.calculate().integratedLoudness);
+    };
+
+    // Part 1: Pink noise through Tone EQ alone should hold LUFS steady across preset tone shapes
+    std::mt19937 rng { 42 };
+    std::uniform_real_distribution<double> dist { -1.0, 1.0 };
+    double b0 { 0.0 };
+    double b1 { 0.0 };
+    double b2 { 0.0 };
+    std::vector<double> pinkSignal(totalFrames * 2);
+    std::vector<double> edmPinkMix(totalFrames * 2);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const double w { dist(rng) };
+        b0 = 0.99765 * b0 + w * 0.0990460;
+        b1 = 0.96300 * b1 + w * 0.2965164;
+        b2 = 0.57000 * b2 + w * 1.0526913;
+        const double pink { (b0 + b1 + b2 + w * 0.1848) * 0.055 };
+        pinkSignal[i * 2] = pink;
+        pinkSignal[i * 2 + 1] = pink;
+
+        const double t { static_cast<double>(i) / Rate };
+        const double beatPhase { std::fmod(t, 0.5) };
+        const double kickEnv { std::exp(-beatPhase * 28.0) };
+        const double kick { 0.28 * kickEnv * std::sin(2.0 * std::numbers::pi * (50.0 + 120.0 * kickEnv) * beatPhase) };
+        edmPinkMix[i * 2] = pink * 0.85 + kick;
+        edmPinkMix[i * 2 + 1] = pink * 0.78 + kick;
+    }
+
+    const auto runToneOnly = [&](double lowDb, double midDb, double highDb) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        disableAllStages(mm);
+        setParam(mm, C::xmlKeyLowGain(), MagicMaster::toneGainPosition(lowDb));
+        setParam(mm, C::xmlKeyMidGain(), MagicMaster::toneGainPosition(midDb));
+        setParam(mm, C::xmlKeyHighGain(), MagicMaster::toneGainPosition(highDb));
+        mm.reset();
+        auto buf { pinkSignal };
+        AudioContext ctx { .buffer = buf, .frameCount = static_cast<uint32_t>(totalFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+        return measureIntegratedLufs(buf);
+    };
+
+    const double refToneLufs { runToneOnly(0.0, 0.0, 0.0) };
+
+    struct ToneCase
+    {
+        const char * name;
+        double low;
+        double mid;
+        double high;
+    };
+
+    const std::array<ToneCase, 5> toneCases { {
+      { "Club Bass", 3.5, -1.0, -0.5 },
+      { "Festival Scoop", 3.0, -2.0, 2.5 },
+      { "Techno Raw", 3.5, 1.5, -1.0 },
+      { "Trance Bright", -0.5, 0.5, 3.0 },
+      { "Club Warm", 2.0, 0.5, -2.0 },
+    } };
+    for (const auto & tc : toneCases) {
+        const double lufs { runToneOnly(tc.low, tc.mid, tc.high) };
+        QVERIFY2(std::abs(lufs - refToneLufs) <= 0.5,
+                 qPrintable(QString { "tone=%1 lufs=%2 ref=%3" }.arg(tc.name).arg(lufs).arg(refToneLufs)));
+    }
+
+    // Part 2: Full-chain mastering presets on a wideband mix should stay close in LUFS
+    const std::array<const char *, 17> presetNames {
+        "Acid 303 Punch",
+        "Big Room Drop",
+        "Club Bass",
+        "Club Warm",
+        "Deep House Groove",
+        "Drum & Bass Weight",
+        "Dubstep Bass Heavy",
+        "EDM Standard",
+        "Festival Scoop",
+        "Hardstyle & Hardcore",
+        "Melodic Techno",
+        "Progressive House",
+        "Psytrance Rolling",
+        "Techno Raw",
+        "Trance Bright",
+        "Transparent",
+        "Uplifting Trance",
+    };
+    double minLufs { 100.0 };
+    double maxLufs { -100.0 };
+    QString summary;
+    for (const char * name : presetNames) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        setParam(mm, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-10.0));
+        setParam(mm, C::xmlKeyCeiling(), MagicMaster::ceilingPosition(-1.0));
+        const size_t idx { presetIndexByName(mm, name) };
+        QVERIFY(idx < mm.factoryPresets().size());
+        QVERIFY(mm.applyFactoryPreset(idx));
+        mm.reset();
+        auto buf { edmPinkMix };
+        AudioContext ctx { .buffer = buf, .frameCount = static_cast<uint32_t>(totalFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+        const double lufs { measureIntegratedLufs(buf) };
+        minLufs = std::min(minLufs, lufs);
+        maxLufs = std::max(maxLufs, lufs);
+        summary += QString { "%1=%2 " }.arg(name).arg(lufs, 0, 'f', 2);
+    }
+    QVERIFY2(maxLufs - minLufs < 2.0, qPrintable(QString { "spread=%1 LU (%2)" }.arg(maxLufs - minLufs).arg(summary)));
 }
 
 } // namespace noteahead

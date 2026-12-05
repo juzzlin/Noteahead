@@ -40,11 +40,18 @@ public:
     //! gridFrequencies(), back to unity.
     static double compensationDb(const Grid & magnitudesDb);
 
+    //! ITU-R BS.1770-4 K-weighted (LUFS-aligned) gain in dB that keeps perceived loudness steady
+    //! across @p magnitudesDb sampled at @p frequenciesHz.
+    static double kWeightedCompensationDb(const Grid & magnitudesDb, const Grid & frequenciesHz);
+
     //! Ramps to @p gainDb, or jumps there when no sample rate is known yet.
     void setTargetDb(double gainDb, double sampleRate);
 
     //! Jumps to the target, for a reset: nothing is playing to click.
     void reset();
+
+    //! True when settled at unity gain (1.0) with no active ramp.
+    bool isUnity() const;
 
     //! The gain for the next frame, as a linear factor. Exactly 1 once settled at 0 dB, so an
     //! equalizer with auto gain off stays bit for bit what it was.

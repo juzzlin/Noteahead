@@ -118,7 +118,7 @@ signals:
     void progressChanged(double progress);
     void finished(bool success, QString message);
     void canceled();
-    void calibrationFinished(bool success, QString message);
+    void calibrationFinished(bool success, QString message, bool applied);
 
 private:
     void cleanupAfterRender();
@@ -133,7 +133,8 @@ private:
                                   std::optional<size_t> stopBeforeSlot = std::nullopt,
                                   std::vector<double> * preMasterCapture = nullptr,
                                   quint64 extraTrailingFrames = 0,
-                                  std::vector<quint32> * preMasterBlockSizes = nullptr);
+                                  std::vector<quint32> * preMasterBlockSizes = nullptr,
+                                  bool * calibrationApplied = nullptr);
     void handleEvent(const Event & event);
 
     //! How long a note lasts, in beats, or nothing when the render does not say.

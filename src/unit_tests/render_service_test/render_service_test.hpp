@@ -19,6 +19,7 @@ private slots:
     void test_renderMaster_masterLatency_shouldBeTakenOut();
     void test_renderMaster_disabledLatency_shouldNotBeTakenOut();
     void test_calibrateMasterEffects_shouldCalibrateWithoutEmittingRenderingFinished();
+    void test_calibrateMasterEffects_silentSong_shouldNotMarkModified();
     void test_renderMaster_vsIndividualTracks_shouldCalibrateOnlyOnMaster();
     void test_cancelRender_whenIdle_shouldBeNoOp();
     void test_cancelRender_duringRenderMaster_shouldCancelCleanlyAndAllowRetry();

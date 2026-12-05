@@ -33,6 +33,32 @@ constexpr double MaxCompensationDb = 24.0;
 // being turned is followed without an audible lag.
 constexpr double RampSeconds = 0.02;
 
+double kWeightPower(double hz)
+{
+    if (hz <= 0.0) {
+        return 0.0;
+    }
+
+    // ITU-R BS.1770-4 continuous-time two-stage K-weighting power response (matching LoudnessMeter)
+    constexpr double f1 { 1681.974450955533 };
+    constexpr double g1Db { 3.999843853973347 };
+    constexpr double q1 { 0.7071067811865476 };
+    const double vh { std::pow(10.0, g1Db / 20.0) };
+    const double vb { std::pow(vh, 0.4996667741545416) };
+    const double u { hz / f1 };
+    const double u2 { u * u };
+    const double num1 { (1.0 - vh * u2) * (1.0 - vh * u2) + (vb * u / q1) * (vb * u / q1) };
+    const double den1 { (1.0 - u2) * (1.0 - u2) + (u / q1) * (u / q1) };
+
+    constexpr double f2 { 38.13547087602444 };
+    constexpr double q2 { 0.5003270373238773 };
+    const double v { hz / f2 };
+    const double v2 { v * v };
+    const double stage2 { (v2 * v2) / ((1.0 - v2) * (1.0 - v2) + (v / q2) * (v / q2)) };
+
+    return (num1 / den1) * stage2;
+}
+
 } // namespace
 
 AutoGain::Grid AutoGain::gridFrequencies(double sampleRate)
@@ -57,10 +83,29 @@ double AutoGain::compensationDb(const Grid & magnitudesDb)
     return std::clamp(-10.0 * std::log10(power), -MaxCompensationDb, MaxCompensationDb);
 }
 
+double AutoGain::kWeightedCompensationDb(const Grid & magnitudesDb, const Grid & frequenciesHz)
+{
+    double refPower { 0.0 };
+    double eqPower { 0.0 };
+    for (size_t i = 0; i < GridSize; i++) {
+        const double w { kWeightPower(frequenciesHz[i]) };
+        refPower += w;
+        eqPower += w * std::pow(10.0, magnitudesDb[i] / 10.0);
+    }
+    if (refPower <= 0.0 || eqPower <= 0.0) {
+        return 0.0;
+    }
+    return std::clamp(-10.0 * std::log10(eqPower / refPower), -MaxCompensationDb, MaxCompensationDb);
+}
+
 void AutoGain::setTargetDb(double gainDb, double sampleRate)
 {
     // Exactly 1 at 0 dB rather than whatever pow() makes of it
     m_target = gainDb == 0.0 ? 1.0 : std::pow(10.0, gainDb / 20.0);
+    if (m_target == m_gain) {
+        reset();
+        return;
+    }
     if (sampleRate <= 0.0) {
         reset();
         return;
@@ -74,6 +119,11 @@ void AutoGain::reset()
     m_gain = m_target;
     m_step = 0.0;
     m_framesLeft = 0;
+}
+
+bool AutoGain::isUnity() const
+{
+    return m_framesLeft == 0 && m_gain == 1.0 && m_target == 1.0;
 }
 
 double AutoGain::next()

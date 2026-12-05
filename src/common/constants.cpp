@@ -1075,6 +1075,36 @@ QString xmlKeyMasterEffects()
     return "MasterEffects";
 }
 
+QString xmlKeyMasterCalibration()
+{
+    return "MasterCalibration";
+}
+
+QString xmlKeyHasMeasuredSpectrum()
+{
+    return "hasMeasuredSpectrum";
+}
+
+QString xmlKeyMeasuredSpectrum()
+{
+    return "measuredSpectrum";
+}
+
+QString xmlKeyAutoEq()
+{
+    return "autoEq";
+}
+
+QString xmlKeyMultibandRefRms()
+{
+    return "multibandRefRms";
+}
+
+QString xmlKeyMeasuredInputLufs()
+{
+    return "measuredInputLufs";
+}
+
 QString xmlKeyInsertEffects()
 {
     return "InsertEffects";

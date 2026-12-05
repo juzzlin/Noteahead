@@ -68,6 +68,29 @@ void AutoGainTest::test_compensationDb_extreme_shouldBeClamped()
     QCOMPARE(AutoGain::compensationDb(uniformGrid(-60.0)), 24.0);
 }
 
+void AutoGainTest::test_kWeightedCompensationDb_shouldMatchLufsCurve()
+{
+    const auto freqs { AutoGain::gridFrequencies(48000.0) };
+
+    QCOMPARE(AutoGain::kWeightedCompensationDb(uniformGrid(0.0), freqs), 0.0);
+    QVERIFY(std::abs(AutoGain::kWeightedCompensationDb(uniformGrid(6.0), freqs) + 6.0) < 1.0e-9);
+    QVERIFY(std::abs(AutoGain::kWeightedCompensationDb(uniformGrid(-4.0), freqs) - 4.0) < 1.0e-9);
+
+    auto lowBoost { uniformGrid(0.0) };
+    auto highBoost { uniformGrid(0.0) };
+    for (size_t i = 0; i < AutoGain::GridSize; i++) {
+        if (freqs[i] < 100.0) {
+            lowBoost[i] = 6.0;
+        }
+        if (freqs[i] > 4000.0) {
+            highBoost[i] = 6.0;
+        }
+    }
+    const double lowComp { AutoGain::kWeightedCompensationDb(lowBoost, freqs) };
+    const double highComp { AutoGain::kWeightedCompensationDb(highBoost, freqs) };
+    QVERIFY2(highComp < lowComp - 1.0, qPrintable(QString { "highComp=%1 lowComp=%2" }.arg(highComp).arg(lowComp)));
+}
+
 void AutoGainTest::test_gridFrequencies_lowSampleRate_shouldStayBelowNyquist()
 {
     const auto standard = AutoGain::gridFrequencies(48000.0);
@@ -85,6 +108,26 @@ void AutoGainTest::test_next_atUnity_shouldBeExactlyOne()
     for (int i = 0; i < 2000; i++) {
         QCOMPARE(gain.next(), 1.0);
     }
+}
+
+void AutoGainTest::test_isUnity_shouldTrackSettledUnityAndActiveRamps()
+{
+    AutoGain gain;
+    QVERIFY(gain.isUnity());
+
+    gain.setTargetDb(0.0, 48000.0);
+    QVERIFY(gain.isUnity());
+
+    gain.setTargetDb(-3.0, 48000.0);
+    QVERIFY(!gain.isUnity());
+    gain.next();
+
+    gain.setTargetDb(0.0, 48000.0);
+    QVERIFY(!gain.isUnity());
+    for (int i = 0; i < 960; i++) {
+        gain.next();
+    }
+    QVERIFY(gain.isUnity());
 }
 
 void AutoGainTest::test_next_newTarget_shouldRampAndLandOnIt()

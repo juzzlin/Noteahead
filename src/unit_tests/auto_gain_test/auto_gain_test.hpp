@@ -29,8 +29,10 @@ private slots:
     void test_compensationDb_uniformBoost_shouldCancelIt();
     void test_compensationDb_narrowBoost_shouldCutLittle();
     void test_compensationDb_extreme_shouldBeClamped();
+    void test_kWeightedCompensationDb_shouldMatchLufsCurve();
     void test_gridFrequencies_lowSampleRate_shouldStayBelowNyquist();
     void test_next_atUnity_shouldBeExactlyOne();
+    void test_isUnity_shouldTrackSettledUnityAndActiveRamps();
     void test_next_newTarget_shouldRampAndLandOnIt();
     void test_setTargetDb_noSampleRate_shouldJump();
     void test_reset_midRamp_shouldJumpToTarget();

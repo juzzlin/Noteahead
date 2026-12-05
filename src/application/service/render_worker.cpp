@@ -626,8 +626,9 @@ void RenderWorker::calibrateMasterOnly(const noteahead::RenderWorker::EventList 
 
     QString statusMessage;
     bool ok { false };
+    bool calibrationApplied { false };
     try {
-        ok = runMasterCalibrationPass(events, timing, maxTick, sampleRate, oversampleFactor, 0.0, 1.0, statusMessage);
+        ok = runMasterCalibrationPass(events, timing, maxTick, sampleRate, oversampleFactor, 0.0, 1.0, statusMessage, std::nullopt, nullptr, 0, nullptr, &calibrationApplied);
     } catch (const std::exception & e) {
         juzzlin::L(TAG).error() << "Calibration failed: " << e.what();
         statusMessage = QString::fromStdString(e.what());
@@ -640,7 +641,7 @@ void RenderWorker::calibrateMasterOnly(const noteahead::RenderWorker::EventList 
     }
 
     guard.release();
-    emit calibrationFinished(ok, statusMessage);
+    emit calibrationFinished(ok, statusMessage, ok && calibrationApplied);
 }
 
 bool RenderWorker::runMasterCalibrationPass(const EventList & events,
@@ -654,8 +655,12 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
                                             std::optional<size_t> stopBeforeSlot,
                                             std::vector<double> * preMasterCapture,
                                             quint64 extraTrailingFrames,
-                                            std::vector<quint32> * preMasterBlockSizes)
+                                            std::vector<quint32> * preMasterBlockSizes,
+                                            bool * calibrationApplied)
 {
+    if (calibrationApplied) {
+        *calibrationApplied = false;
+    }
     std::vector<std::shared_ptr<MasterCalibrationConsumer>> consumers;
     for (const auto & effect : m_deviceService->insertEffectRack().effects()) {
         if (effect && effect->enabled()) {
@@ -884,6 +889,9 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     emit progressChanged(progressEnd);
 
     if (result.valid) {
+        if (calibrationApplied) {
+            *calibrationApplied = true;
+        }
         for (const auto & consumer : consumers) {
             consumer->setCalibration(result);
         }

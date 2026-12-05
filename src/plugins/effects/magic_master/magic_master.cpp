@@ -47,6 +47,89 @@ constexpr std::array<double, 7> EqCenterHz { 40.0, 85.0, 200.0, 500.0, 1400.0, 4
 constexpr std::array<double, 7> EqQ { 0.707, 1.1, 1.0, 1.0, 1.0, 1.0, 0.707 };
 constexpr std::array<double, 7> EqDetectorQ { 1.2, 1.3, 1.3, 1.3, 1.3, 1.3, 1.2 };
 
+constexpr double ToneLowHz { 100.0 };
+constexpr double ToneLowQ { 0.65 };
+constexpr double ToneMidHz { 1100.0 };
+constexpr double ToneMidQ { 0.60 };
+constexpr double ToneHighHz { 6500.0 };
+constexpr double ToneHighQ { 0.65 };
+
+struct ProfileVoicing
+{
+    std::array<double, MagicMaster::EqBandCount> contour;
+
+    struct
+    {
+        double lowAttackMs;
+        double lowRatioScale;
+        double lowPushScale;
+        double thresholdTrimDb;
+        std::array<double, 3> makeupTrimDb;
+    } mb;
+
+    struct
+    {
+        double midWidthTrim;
+        double highWidthTrim;
+        double sheenLevelOffsetDb;
+    } stereo;
+
+    struct
+    {
+        double clipCeilingOffsetDb;
+        double clipKneeDb;
+    } clipper;
+};
+
+constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicings { {
+  // Edm
+  { { 2.5, 1.5, -1.0, -0.5, 0.0, 0.5, 0.0 },
+    { 22.0, 1.0, 1.0, 0.0, { 0.0, 0.0, 0.0 } },
+    { 0.0, 0.0, 0.0 },
+    { 2.0, 3.0 } },
+  // ClubBass
+  { { 5.5, 3.5, -2.0, -1.5, -0.5, 0.0, -1.0 },
+    { 28.0, 1.0, 0.72, -0.8, { 1.5, -0.3, -0.2 } },
+    { -0.04, -0.04, -3.0 },
+    { 1.5, 3.5 } },
+  // Festival
+  { { 4.5, 3.0, -3.0, -2.0, 0.5, 2.5, 1.5 },
+    { 36.0, 0.85, 1.05, 0.6, { 1.0, -0.8, 0.5 } },
+    { 0.06, 0.14, 3.0 },
+    { 0.8, 2.5 } },
+  // HouseWarm
+  { { 2.0, 3.0, 1.0, 0.5, -0.5, -1.5, -3.0 },
+    { 16.0, 1.15, 0.90, 0.3, { 0.8, 0.3, -0.6 } },
+    { 0.03, -0.03, -4.0 },
+    { 2.5, 4.0 } },
+  // TechnoPunch
+  { { 3.0, 4.0, -2.5, 1.0, 2.0, 1.5, -1.5 },
+    { 42.0, 0.75, 1.15, 0.8, { 1.2, 0.2, -0.7 } },
+    { -0.06, -0.08, -4.0 },
+    { 0.4, 2.0 } },
+  // TranceAir
+  { { 1.5, 0.5, -2.0, -1.0, 1.0, 2.5, 3.5 },
+    { 18.0, 0.90, 1.10, 0.2, { -0.9, -0.4, 0.8 } },
+    { 0.08, 0.18, 4.5 },
+    { 2.2, 3.2 } },
+  // Synthwave
+  { { 1.5, 2.5, 1.5, 0.5, -0.5, 1.0, -2.0 },
+    { 24.0, 1.10, 0.85, 0.4, { 0.5, 0.2, -0.4 } },
+    { 0.07, 0.08, -2.0 },
+    { 1.8, 4.0 } },
+  // FlatPink
+  { { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 },
+    { 20.0, 1.0, 1.0, -0.5, { 0.0, 0.0, 0.0 } },
+    { -0.04, -0.06, -5.0 },
+    { 2.8, 3.5 } },
+} };
+
+const ProfileVoicing & profileVoicing(MagicMaster::EqProfile profile)
+{
+    const size_t idx { std::min(static_cast<size_t>(profile), MagicMaster::EqProfileCount - 1) };
+    return ProfileVoicings[idx];
+}
+
 } // namespace
 
 void MagicMaster::CorrelationTracker::update(double left, double right, double coeff)
@@ -81,6 +164,9 @@ MagicMaster::MagicMaster()
     addParameter(Parameter { C::xmlKeyEqGentle().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyResonanceEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyMultibandEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { C::xmlKeyLowGain().toStdString(), 0.5f, -600, 600, 0, 100 });
+    addParameter(Parameter { C::xmlKeyMidGain().toStdString(), 0.5f, -600, 600, 0, 100 });
+    addParameter(Parameter { C::xmlKeyHighGain().toStdString(), 0.5f, -600, 600, 0, 100 });
     addParameter(Parameter { C::xmlKeyStereoEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyClipperEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyLimiterEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
@@ -89,6 +175,9 @@ MagicMaster::MagicMaster()
     using Display = ParameterDisplay;
     setParameterDisplay(C::xmlKeyThreshold().toStdString(), { .mapping = Display::Mapping::Value, .unit = "dB", .min = MinThresholdDb, .max = MaxThresholdDb, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Threshold") });
     setParameterDisplay(C::xmlKeyCeiling().toStdString(), { .mapping = Display::Mapping::Value, .unit = "dBTP", .min = MinCeilingDb, .max = MaxCeilingDb, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Ceiling") });
+    setParameterDisplay(C::xmlKeyLowGain().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -MaxToneGainDb, .max = MaxToneGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Low") });
+    setParameterDisplay(C::xmlKeyMidGain().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -MaxToneGainDb, .max = MaxToneGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mid") });
+    setParameterDisplay(C::xmlKeyHighGain().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -MaxToneGainDb, .max = MaxToneGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "High") });
 
     for (auto & meter : m_meterAutoEqBandDb) {
         meter.store(0.0f, std::memory_order_relaxed);
@@ -105,6 +194,8 @@ MagicMaster::MagicMaster()
     m_limiter.setTruePeak(m_truePeakEnabled);
 
     updateStageConfigurations(true);
+    m_eqAutoGain.reset();
+    m_toneAutoGain.reset();
     m_quietFrames = InitialQuietFrames;
 }
 
@@ -131,6 +222,9 @@ std::vector<std::string> MagicMaster::modulationPriority() const
     return {
         C::xmlKeyThreshold().toStdString(),
         C::xmlKeyCeiling().toStdString(),
+        C::xmlKeyLowGain().toStdString(),
+        C::xmlKeyMidGain().toStdString(),
+        C::xmlKeyHighGain().toStdString(),
     };
 }
 
@@ -250,6 +344,12 @@ void MagicMaster::setCalibration(const MasterCalibration & calibration)
     }
     m_calibrationDirty.store(true, std::memory_order_release);
     m_meterIsCalibrated.store(calibration.valid, std::memory_order_relaxed);
+    if (!calibration.valid) {
+        for (auto & meter : m_meterAutoEqBandDb) {
+            meter.store(0.0f, std::memory_order_relaxed);
+        }
+        m_meterAutoEqMaxMoveDb.store(0.0f, std::memory_order_relaxed);
+    }
 }
 
 void MagicMaster::clearCalibration()
@@ -288,6 +388,21 @@ double MagicMaster::eqStrength() const
     return m_eqGentle ? GentleEqStrength : 1.0;
 }
 
+double MagicMaster::lowGainDb() const
+{
+    return m_toneLowDb;
+}
+
+double MagicMaster::midGainDb() const
+{
+    return m_toneMidDb;
+}
+
+double MagicMaster::highGainDb() const
+{
+    return m_toneHighDb;
+}
+
 bool MagicMaster::resonanceEnabled() const
 {
     return m_resonanceEnabled;
@@ -314,9 +429,7 @@ void MagicMaster::pullPendingSnapshots()
                 setBpm(static_cast<float>(m_activeSongContext.bpm));
             }
             if (m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
-                m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75, eqStrength());
-                m_eqGainDb = m_activeCalibration.autoEqBandDb;
-                updateAutoEqCoefficients();
+                recalculateCalibratedEq();
             }
         }
     }
@@ -329,11 +442,14 @@ void MagicMaster::pullPendingSnapshots()
             m_meterIsCalibrated.store(m_activeCalibration.valid, std::memory_order_relaxed);
             if (m_activeCalibration.valid) {
                 if (m_activeCalibration.hasMeasuredSpectrum) {
-                    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75, eqStrength());
+                    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength());
                 }
                 m_eqGainDb = m_activeCalibration.autoEqBandDb;
                 updateAutoEqCoefficients();
+            } else {
+                m_eqGainDb.fill(0.0);
             }
+            publishAutoEqMeters();
             updateMultibandThresholds();
         }
     }
@@ -346,6 +462,10 @@ void MagicMaster::syncParameters()
     const double prevThresholdDb { m_thresholdDb };
     const double prevCeilingDb { m_ceilingDb };
     const EqProfile prevEqProfile { m_eqProfile };
+    const double prevToneLowDb { m_toneLowDb };
+    const double prevToneMidDb { m_toneMidDb };
+    const double prevToneHighDb { m_toneHighDb };
+    const bool prevEqEnabled { m_eqEnabled };
     const bool prevEqGentle { m_eqGentle };
     const bool prevResonanceEnabled { m_resonanceEnabled };
     const bool prevLimiterEnabled { m_limiterEnabled };
@@ -374,6 +494,15 @@ void MagicMaster::syncParameters()
     if (const auto p { parameter(C::xmlKeyMultibandEnabled().toStdString()) }; p) {
         m_multibandEnabled = p->get().value() > 0.5f;
     }
+    if (const auto p { parameter(C::xmlKeyLowGain().toStdString()) }; p) {
+        m_toneLowDb = toneGainDb(p->get().value());
+    }
+    if (const auto p { parameter(C::xmlKeyMidGain().toStdString()) }; p) {
+        m_toneMidDb = toneGainDb(p->get().value());
+    }
+    if (const auto p { parameter(C::xmlKeyHighGain().toStdString()) }; p) {
+        m_toneHighDb = toneGainDb(p->get().value());
+    }
     if (const auto p { parameter(C::xmlKeyStereoEnabled().toStdString()) }; p) {
         m_stereoEnabled = p->get().value() > 0.5f;
     }
@@ -387,17 +516,30 @@ void MagicMaster::syncParameters()
         m_truePeakEnabled = p->get().value() > 0.5f;
     }
 
-    if (std::abs(m_thresholdDb - prevThresholdDb) > 1.0e-9 || std::abs(m_ceilingDb - prevCeilingDb) > 1.0e-9) {
-        updateMultibandThresholds();
-        updateClipperLevels();
-    } else if (m_limiterEnabled != prevLimiterEnabled) {
-        updateClipperLevels();
+    if (std::abs(m_toneLowDb - prevToneLowDb) > 1.0e-9
+        || std::abs(m_toneMidDb - prevToneMidDb) > 1.0e-9
+        || std::abs(m_toneHighDb - prevToneHighDb) > 1.0e-9) {
+        updateToneEqCoefficients();
     }
 
     // A scan measured the spectrum, not the gains: a profile or a strength picked afterwards is
     // applied to it at once, with no new scan
     if ((m_eqProfile != prevEqProfile || m_eqGentle != prevEqGentle) && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
         recalculateCalibratedEq();
+    }
+
+    if (std::abs(m_thresholdDb - prevThresholdDb) > 1.0e-9
+        || std::abs(m_ceilingDb - prevCeilingDb) > 1.0e-9
+        || m_eqProfile != prevEqProfile
+        || m_eqGentle != prevEqGentle
+        || m_eqEnabled != prevEqEnabled) {
+        updateMultibandThresholds();
+    }
+    if (std::abs(m_thresholdDb - prevThresholdDb) > 1.0e-9
+        || std::abs(m_ceilingDb - prevCeilingDb) > 1.0e-9
+        || m_limiterEnabled != prevLimiterEnabled
+        || m_eqProfile != prevEqProfile) {
+        updateClipperLevels();
     }
 
     if (prevResonanceEnabled && !m_resonanceEnabled) {
@@ -417,19 +559,7 @@ void MagicMaster::syncParameters()
 
 std::array<double, MagicMaster::EqBandCount> MagicMaster::eqProfileContour(EqProfile profile, const SongContext & context)
 {
-    // Band centers: 40 Hz, 85 Hz, 200 Hz, 500 Hz, 1.4 kHz, 4.8 kHz, 13 kHz
-    static constexpr std::array<std::array<double, EqBandCount>, EqProfileCount> BaseContours { {
-      { 2.5, 1.5, -1.0, -0.5, 0.0, 0.5, -0.5 }, // Edm
-      { 4.0, 2.5, -1.5, -1.0, 0.0, 0.0, -1.0 }, // ClubBass
-      { 3.5, 2.0, -2.0, -1.0, 0.5, 1.5, 0.5 }, // Festival
-      { 2.0, 2.0, 0.5, 0.0, -0.5, -1.0, -2.0 }, // HouseWarm
-      { 2.5, 1.5, -1.5, 0.5, 1.0, 0.5, -1.5 }, // TechnoPunch
-      { 2.0, 1.0, -1.5, -0.5, 0.5, 1.5, 1.5 }, // TranceAir
-      { 2.0, 2.0, 0.5, -0.5, 0.0, 0.5, -1.0 }, // Synthwave
-      { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 }, // FlatPink
-    } };
-    const size_t idx { std::min(static_cast<size_t>(profile), EqProfileCount - 1) };
-    auto contour { BaseContours[idx] };
+    auto contour { profileVoicing(profile).contour };
     if (profile != EqProfile::FlatPink) {
         if (context.hasSubOr808) {
             contour[0] -= 0.5;
@@ -453,22 +583,19 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
 {
     std::array<double, EqBandCount> eqDb {};
     const auto contour { eqProfileContour(profile, context) };
-    const double maxMove { (context.arrangementDensity <= 0.3 ? 3.0 : 4.0) * strength };
+    const double maxMove { (context.arrangementDensity <= 0.3 ? 4.5 : 6.0) * strength };
     for (size_t b = 0; b < EqBandCount; b++) {
         const double err { contour[b] - measuredRelDb[b] };
-        if (std::abs(err) > 0.5) {
-            const double excess { std::abs(err) - 0.5 };
+        if (std::abs(err) > 0.25) {
+            const double excess { std::abs(err) - 0.25 };
             eqDb[b] = std::clamp((err >= 0.0 ? excess : -excess) * slope * strength, -maxMove, maxMove);
         }
     }
     return eqDb;
 }
 
-void MagicMaster::recalculateCalibratedEq()
+void MagicMaster::publishAutoEqMeters()
 {
-    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, 0.75, eqStrength());
-    m_eqGainDb = m_activeCalibration.autoEqBandDb;
-    updateAutoEqCoefficients();
     double maxEqMove { 0.0 };
     for (size_t b = 0; b < EqBandCount; b++) {
         const float bandDb { m_eqEnabled ? static_cast<float>(m_eqGainDb[b]) : 0.0f };
@@ -480,13 +607,23 @@ void MagicMaster::recalculateCalibratedEq()
     m_meterAutoEqMaxMoveDb.store(static_cast<float>(maxEqMove), std::memory_order_relaxed);
 }
 
+void MagicMaster::recalculateCalibratedEq()
+{
+    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength());
+    m_eqGainDb = m_activeCalibration.autoEqBandDb;
+    updateAutoEqCoefficients();
+    updateMultibandThresholds();
+    publishAutoEqMeters();
+}
+
 void MagicMaster::updateClipperLevels()
 {
+    const auto & voicing { profileVoicing(m_eqProfile) };
     const double clipCeilingDb { m_limiterEnabled
-                                   ? std::min(0.0, std::min(m_thresholdDb, m_ceilingDb) + 2.0)
+                                   ? std::min(0.0, std::min(m_thresholdDb, m_ceilingDb) + voicing.clipper.clipCeilingOffsetDb)
                                    : m_ceilingDb };
     m_clipCeilingLin = std::max(1.0e-5, static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(clipCeilingDb))));
-    const double kneeDb { m_limiterEnabled ? 3.0 : 2.5 };
+    const double kneeDb { m_limiterEnabled ? voicing.clipper.clipKneeDb : std::min(2.5, voicing.clipper.clipKneeDb) };
     m_clipKneeLin = m_clipCeilingLin * static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(-kneeDb)));
     m_clipHeadroom = m_clipCeilingLin - m_clipKneeLin;
     m_clipInvHeadroom = m_clipHeadroom > 0.0 ? 1.0 / m_clipHeadroom : 0.0;
@@ -530,25 +667,94 @@ void MagicMaster::updateAutoEqCoefficients()
         }
         magnitudesDb[gi] = 20.0 * std::log10(std::max(1.0e-6, mag));
     }
-    const double compDb { AutoGain::compensationDb(magnitudesDb) };
+    const double compDb { AutoGain::kWeightedCompensationDb(magnitudesDb, gridFreqs) };
     m_eqAutoGain.setTargetDb(compDb, sr);
+
+    static constexpr std::array<std::array<double, 2>, MbBandCount> MbProbeHz { {
+      { 45.0, 85.0 },
+      { 320.0, 1200.0 },
+      { 4800.0, 10000.0 },
+    } };
+    for (size_t mb = 0; mb < MbBandCount; mb++) {
+        double sumDb { 0.0 };
+        for (const double probeHz : MbProbeHz[mb]) {
+            double mag { 1.0 };
+            for (size_t b = 0; b < EqBandCount; b++) {
+                mag *= m_eqBands[b].filterL.magnitudeAt(probeHz, sr);
+            }
+            sumDb += 20.0 * std::log10(std::max(1.0e-6, mag));
+        }
+        m_eqBandShiftDb[mb] = (sumDb / static_cast<double>(MbProbeHz[mb].size())) + compDb;
+    }
+}
+
+void MagicMaster::updateToneEqCoefficients()
+{
+    const double sr { sampleRate() > 0.0 ? sampleRate() : 48000.0 };
+    const bool lowOn { std::abs(m_toneLowDb) >= 1.0e-6 };
+    const bool midOn { std::abs(m_toneMidDb) >= 1.0e-6 };
+    const bool highOn { std::abs(m_toneHighDb) >= 1.0e-6 };
+    m_toneActive = lowOn || midOn || highOn;
+
+    if (lowOn) {
+        m_toneLowL.calculateLowShelf(ToneLowHz, sr, ToneLowQ, m_toneLowDb);
+        m_toneLowR.calculateLowShelf(ToneLowHz, sr, ToneLowQ, m_toneLowDb);
+    } else {
+        m_toneLowL.setBypass();
+        m_toneLowR.setBypass();
+    }
+
+    if (midOn) {
+        m_toneMidL.calculateBell(ToneMidHz, sr, ToneMidQ, m_toneMidDb);
+        m_toneMidR.calculateBell(ToneMidHz, sr, ToneMidQ, m_toneMidDb);
+    } else {
+        m_toneMidL.setBypass();
+        m_toneMidR.setBypass();
+    }
+
+    if (highOn) {
+        m_toneHighL.calculateHighShelf(ToneHighHz, sr, ToneHighQ, m_toneHighDb);
+        m_toneHighR.calculateHighShelf(ToneHighHz, sr, ToneHighQ, m_toneHighDb);
+    } else {
+        m_toneHighL.setBypass();
+        m_toneHighR.setBypass();
+    }
+
+    if (!m_toneActive) {
+        m_toneAutoGain.setTargetDb(0.0, sr);
+        return;
+    }
+
+    const auto gridFreqs { AutoGain::gridFrequencies(sr) };
+    AutoGain::Grid magnitudesDb {};
+    for (size_t gi = 0; gi < AutoGain::GridSize; gi++) {
+        const double freq { gridFreqs[gi] };
+        const double mag { m_toneLowL.magnitudeAt(freq, sr)
+                           * m_toneMidL.magnitudeAt(freq, sr)
+                           * m_toneHighL.magnitudeAt(freq, sr) };
+        magnitudesDb[gi] = 20.0 * std::log10(std::max(1.0e-6, mag));
+    }
+    m_toneAutoGain.setTargetDb(AutoGain::kWeightedCompensationDb(magnitudesDb, gridFreqs), sr);
 }
 
 void MagicMaster::updateMultibandThresholds()
 {
+    const auto & voicing { profileVoicing(m_eqProfile) };
     const double boostDb { std::max(0.0, m_ceilingDb - m_thresholdDb) };
     const double aggressiveness { std::clamp(boostDb / 12.0, 0.0, 1.0) };
-    const double pushDb { 1.5 + 3.0 * aggressiveness };
-    const double makeupDb { std::clamp(0.5 * (pushDb * 0.45), 0.0, 1.5) };
-    const double makeupLin { static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(makeupDb))) };
+    const double basePushDb { 1.5 + 3.0 * aggressiveness };
     for (size_t b = 0; b < MbBandCount; b++) {
+        const double pushDb { basePushDb * (b == 0 ? voicing.mb.lowPushScale : 1.0) + voicing.mb.thresholdTrimDb };
+        const double eqShiftDb { (m_activeCalibration.valid && m_eqEnabled) ? m_eqBandShiftDb[b] : 0.0 };
         const double refRmsDb { m_activeCalibration.valid
-                                  ? m_activeCalibration.multibandRefRmsDb[b]
+                                  ? (m_activeCalibration.multibandRefRmsDb[b] + eqShiftDb)
                                   : (m_mbBandPower[b] > 1.0e-9 ? 10.0 * std::log10(m_mbBandPower[b]) : -24.0) };
-        const double thresholdDb { std::clamp(refRmsDb - pushDb, -28.0, -6.0) };
+        const double thresholdDb { std::clamp(refRmsDb - pushDb, -32.0, -4.0) };
+        const double bandBaseMakeupDb { std::clamp(0.5 * (std::max(0.0, pushDb) * 0.45), 0.0, 1.8) };
+        const double makeupDb { std::clamp(bandBaseMakeupDb + voicing.mb.makeupTrimDb[b], -2.0, 3.0) };
         m_mbThresholdsDb[b] = thresholdDb;
         m_mbComps[b].setThresholdDb(thresholdDb);
-        m_mbMakeupsLin[b] = makeupLin;
+        m_mbMakeupsLin[b] = static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(makeupDb)));
     }
 }
 
@@ -564,6 +770,8 @@ void MagicMaster::updateStageConfigurations(bool force)
     const double activeMidHighHz { m_activeSongContext.hasBrightOrFmSynths ? 2800.0 : 3000.0 };
 
     const bool srChanged { force || sr != m_configuredSampleRate };
+    const bool profileChanged { m_eqProfile != m_configuredEqProfile };
+    const auto & voicing { profileVoicing(m_eqProfile) };
     if (srChanged) {
         m_dcBlockerL.setSampleRate(sr);
         m_dcBlockerR.setSampleRate(sr);
@@ -664,7 +872,7 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_configuredMidHighHz = activeMidHighHz;
     }
 
-    if (srChanged || m_activeSongContext.hasBrightOrFmSynths != m_configuredBright || m_eqGentle != m_configuredEqGentle) {
+    if (srChanged || m_activeSongContext.hasBrightOrFmSynths != m_configuredBright || m_eqGentle != m_configuredEqGentle || profileChanged) {
         SpectralPeakDetector::Settings peakSettings {};
         peakSettings.lowHz = 1200.0;
         peakSettings.highHz = 11000.0;
@@ -674,18 +882,19 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_peakDetector.setSettings(peakSettings);
         m_configuredBright = m_activeSongContext.hasBrightOrFmSynths;
         m_configuredEqGentle = m_eqGentle;
-        m_sheenMixLin = m_activeSongContext.hasBrightOrFmSynths
-                          ? static_cast<double>(Utils::Dsp::dbToLinear(-24.0f))
-                          : static_cast<double>(Utils::Dsp::dbToLinear(-20.0f));
+        const double baseSheenDb { m_activeSongContext.hasBrightOrFmSynths ? -24.0 : -20.0 };
+        const double sheenDb { std::clamp(baseSheenDb + voicing.stereo.sheenLevelOffsetDb, -36.0, -12.0) };
+        m_sheenMixLin = static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(sheenDb)));
     }
 
-    if (srChanged || std::abs(activeBpm - m_configuredBpm) > 0.05 || m_activeSongContext.hasSubOr808 != m_configuredSub808 || m_activeSongContext.hasSidechainDucking != m_configuredSidechain) {
+    if (srChanged || std::abs(activeBpm - m_configuredBpm) > 0.05 || m_activeSongContext.hasSubOr808 != m_configuredSub808 || m_activeSongContext.hasSidechainDucking != m_configuredSidechain || profileChanged) {
         const double beatMs { 60000.0 / activeBpm };
 
         m_mbComps[0].setDetectorMode(CompressorCore::DetectorMode::Rms);
-        m_mbComps[0].setAttackMs(20.0);
+        m_mbComps[0].setAttackMs(voicing.mb.lowAttackMs);
         m_mbComps[0].setReleaseMs(std::clamp(0.35 * beatMs, 60.0, 180.0));
-        m_mbComps[0].setRatio(m_activeSongContext.hasSidechainDucking ? 2.0 : (m_activeSongContext.hasSubOr808 ? 2.2 : 2.6));
+        const double baseLowRatio { m_activeSongContext.hasSidechainDucking ? 2.0 : (m_activeSongContext.hasSubOr808 ? 2.2 : 2.6) };
+        m_mbComps[0].setRatio(std::clamp(baseLowRatio * voicing.mb.lowRatioScale, 1.3, 4.0));
         m_mbComps[0].setKneeDb(6.0);
 
         m_mbComps[1].setDetectorMode(CompressorCore::DetectorMode::Rms);
@@ -709,8 +918,13 @@ void MagicMaster::updateStageConfigurations(bool force)
 
     if (srChanged) {
         updateAutoEqCoefficients();
+        updateToneEqCoefficients();
+        updateMultibandThresholds();
+    } else if (profileChanged) {
         updateMultibandThresholds();
     }
+
+    m_configuredEqProfile = m_eqProfile;
 }
 
 void MagicMaster::processSubCleanStage(double & left, double & right)
@@ -759,7 +973,7 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
                 for (size_t b = 0; b < EqBandCount; b++) {
                     measuredRelDb[b] = bandDb[b] - midRefDb;
                 }
-                const auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, 0.65, eqStrength()) };
+                const auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength()) };
                 for (size_t b = 0; b < EqBandCount; b++) {
                     m_eqGainDb[b] = m_eqSmoothCoeff * m_eqGainDb[b] + (1.0 - m_eqSmoothCoeff) * targetGains[b];
                 }
@@ -835,6 +1049,17 @@ void MagicMaster::processMultibandStage(double & left, double & right)
     right = lowR * gainLow + midR * gainMid + highR * gainHigh;
 }
 
+void MagicMaster::processToneEqStage(double & left, double & right)
+{
+    if (m_toneActive) {
+        left = m_toneHighL.process(m_toneMidL.process(m_toneLowL.process(left)));
+        right = m_toneHighR.process(m_toneMidR.process(m_toneLowR.process(right)));
+    }
+    const double gainComp { m_toneAutoGain.next() };
+    left *= gainComp;
+    right *= gainComp;
+}
+
 void MagicMaster::processStereoAirStage(double & left, double & right)
 {
     double lowL { 0.0 };
@@ -856,9 +1081,10 @@ void MagicMaster::processStereoAirStage(double & left, double & right)
     m_corrMid.update(midL, midR, m_corrCoeff);
     m_corrHigh.update(highL, highR, m_corrCoeff);
 
+    const auto & voicing { profileVoicing(m_eqProfile) };
     const double spreadHint { m_activeSongContext.hasSongData ? m_activeSongContext.stereoSpreadHint : 0.5 };
-    const double desiredMid { 1.00 + (1.0 - spreadHint) * 0.12 };
-    const double desiredHigh { 1.05 + (1.0 - spreadHint) * 0.19 };
+    const double desiredMid { std::clamp(1.00 + (1.0 - spreadHint) * 0.12 + voicing.stereo.midWidthTrim, 0.85, 1.30) };
+    const double desiredHigh { std::clamp(1.05 + (1.0 - spreadHint) * 0.19 + voicing.stereo.highWidthTrim, 0.90, 1.45) };
 
     const auto guardWidth = [](double desired, double corr) {
         if (corr < 0.0) {
@@ -1068,6 +1294,10 @@ void MagicMaster::processSingleFrame(double & left, double & right)
         processMultibandStage(left, right);
     }
 
+    if (m_toneActive || !m_toneAutoGain.isUnity()) {
+        processToneEqStage(left, right);
+    }
+
     if (m_stereoEnabled) {
         processStereoAirStage(left, right);
     }
@@ -1195,6 +1425,9 @@ void MagicMaster::processBlock(AudioContext & context)
         if (m_multibandEnabled) {
             processMultibandStage(left, right);
         }
+        if (m_toneActive || !m_toneAutoGain.isUnity()) {
+            processToneEqStage(left, right);
+        }
         if (m_stereoEnabled) {
             processStereoAirStage(left, right);
         }
@@ -1257,7 +1490,15 @@ void MagicMaster::reset()
         comp.reset();
     }
     std::fill(m_mbBandPower.begin(), m_mbBandPower.end(), 0.0);
+    std::fill(m_eqBandShiftDb.begin(), m_eqBandShiftDb.end(), 0.0);
     m_mbThresholdCounter = 0;
+
+    m_toneLowL.reset();
+    m_toneLowR.reset();
+    m_toneMidL.reset();
+    m_toneMidR.reset();
+    m_toneHighL.reset();
+    m_toneHighR.reset();
 
     m_stLowSplitL.reset();
     m_stHighSplitL.reset();
@@ -1296,6 +1537,7 @@ void MagicMaster::reset()
     // Preserve m_pendingSongContext / m_activeSongContext and m_pendingCalibration / m_activeCalibration across reset()
     updateStageConfigurations(true);
     m_eqAutoGain.reset();
+    m_toneAutoGain.reset();
 
     m_meterShortTermLufs.store(LoudnessMeter::MinimumLufs, std::memory_order_relaxed);
     m_meterIntegratedLufs.store(LoudnessMeter::MinimumLufs, std::memory_order_relaxed);
@@ -1423,6 +1665,16 @@ float MagicMaster::thresholdPosition(double db)
 float MagicMaster::ceilingPosition(double db)
 {
     return static_cast<float>(std::clamp((db - MinCeilingDb) / (MaxCeilingDb - MinCeilingDb), 0.0, 1.0));
+}
+
+float MagicMaster::toneGainPosition(double db)
+{
+    return static_cast<float>(std::clamp((db + MaxToneGainDb) / (2.0 * MaxToneGainDb), 0.0, 1.0));
+}
+
+double MagicMaster::toneGainDb(float position)
+{
+    return -MaxToneGainDb + static_cast<double>(std::clamp(position, 0.0f, 1.0f)) * (2.0 * MaxToneGainDb);
 }
 
 } // namespace noteahead

@@ -869,11 +869,16 @@ public:
     MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t) const override
     {
         MasterCalibration cal {};
-        if (!interleavedStereo.empty()) {
+        if (!m_simulateSilent && !interleavedStereo.empty()) {
             cal.valid = true;
             cal.autoEqBandDb = { 1.0, 0.5, -1.5, 0.0, 0.5, -0.5, 0.25 };
         }
         return cal;
+    }
+
+    void setSimulateSilent(bool silent)
+    {
+        m_simulateSilent = silent;
     }
 
     int calibrationCount() const
@@ -890,6 +895,7 @@ private:
     MasterCalibration m_calibration {};
     int m_calibrationCount { 0 };
     bool m_bypass { false };
+    bool m_simulateSilent { false };
 };
 
 } // namespace
@@ -915,6 +921,9 @@ void RenderServiceTest::test_calibrateMasterEffects_shouldCalibrateWithoutEmitti
     QSignalSpy finishSpy { &renderService, &RenderService::renderingFinished };
     QSignalSpy calSpy { &renderService, &RenderService::calibrationFinished };
 
+    editorService->setIsModified(false);
+    QVERIFY(!editorService->isModified());
+
     renderService.calibrateMasterEffects();
     waitForRenders(calSpy, 1);
 
@@ -923,6 +932,38 @@ void RenderServiceTest::test_calibrateMasterEffects_shouldCalibrateWithoutEmitti
     QCOMPARE(probe->calibrationCount(), 1);
     QVERIFY(probe->calibration().valid);
     QVERIFY(!probe->isBypassed());
+    QVERIFY(editorService->isModified());
+}
+
+void RenderServiceTest::test_calibrateMasterEffects_silentSong_shouldNotMarkModified()
+{
+    auto audioEngine = std::make_shared<AudioEngine>();
+    auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    deviceService->setDevice(0, std::make_shared<ToneDevice>());
+    auto probe = std::make_shared<CalibrationProbeEffect>();
+    probe->setSimulateSilent(true);
+    deviceService->insertEffectRack().setEffect(0, probe);
+
+    auto editorService = std::make_shared<MockEditorService>();
+    auto song = std::make_shared<Song>();
+    song->setBeatsPerMinute(120);
+    song->setLinesPerBeat(4);
+    song->setInstrument(0, std::make_shared<Instrument>(Constants::internalDevicePortPrefix() + " 1"));
+    editorService->setSong(song);
+    editorService->setTrackIndices({ 0 });
+    editorService->setInstrumentPort(0, Constants::internalDevicePortPrefix() + " 1");
+    editorService->setIsModified(false);
+
+    RenderService renderService { audioEngine, deviceService, std::make_shared<MixerService>(), editorService, std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<SideChainService>() };
+    QSignalSpy calSpy { &renderService, &RenderService::calibrationFinished };
+
+    renderService.calibrateMasterEffects();
+    waitForRenders(calSpy, 1);
+
+    QVERIFY(calSpy.at(0).at(0).toBool());
+    QCOMPARE(probe->calibrationCount(), 0);
+    QVERIFY(!probe->calibration().valid);
+    QVERIFY(!editorService->isModified());
 }
 
 void RenderServiceTest::test_renderMaster_vsIndividualTracks_shouldCalibrateOnlyOnMaster()

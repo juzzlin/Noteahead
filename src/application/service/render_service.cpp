@@ -306,7 +306,7 @@ void RenderService::onWorkerFinished(bool success, QString message)
     }
 }
 
-void RenderService::onWorkerCalibrationFinished(bool success, QString message)
+void RenderService::onWorkerCalibrationFinished(bool success, QString message, bool applied)
 {
     const bool wasCanceling { m_isCanceling };
     m_isCalibrating = false;
@@ -318,6 +318,9 @@ void RenderService::onWorkerCalibrationFinished(bool success, QString message)
         emit isCancelingChanged();
     }
     emit isRenderingChanged();
+    if (success && applied && m_editorService) {
+        m_editorService->setIsModified(true);
+    }
     emit calibrationFinished(success, message);
 }
 
@@ -368,7 +371,7 @@ void RenderService::calibrateMasterEffects()
     const auto renderWorker { m_worker.get() };
     const bool invoked { QMetaObject::invokeMethod(renderWorker, [renderWorker, events, timing, maxTick, sampleRate, oversampleFactor]() { renderWorker->calibrateMasterOnly(events, timing, maxTick, sampleRate, oversampleFactor); }, Qt::QueuedConnection) };
     if (!invoked) {
-        onWorkerCalibrationFinished(false, tr("Internal error: Failed to start calibration worker."));
+        onWorkerCalibrationFinished(false, tr("Internal error: Failed to start calibration worker."), false);
     }
 }
 

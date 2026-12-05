@@ -344,15 +344,13 @@ EffectDialog {
                 }
 
                 Label {
-                    text: qsTr("EQ:")
+                    text: qsTr("Profile:")
                     color: Theme.textSecondary
                     font.pixelSize: 11
-                    opacity: root.eqEnabled ? 1.0 : 0.55
                 }
 
                 ComboBox {
                     implicitWidth: 126
-                    opacity: root.eqEnabled ? 1.0 : 0.55
                     model: [
                         qsTr("EDM"),
                         qsTr("Club Bass"),
@@ -373,7 +371,7 @@ EffectDialog {
                     }
                     ToolTip.visible: hovered
                     ToolTip.delay: Constants.toolTipDelay
-                    ToolTip.text: qsTr("Target tonal profile for the 7-band Auto EQ.")
+                    ToolTip.text: qsTr("Overall mastering voicing profile across Auto EQ, Multiband Glue, Stereo & Air, and Soft Clipper.")
                 }
 
                 AppButton {
@@ -571,7 +569,7 @@ EffectDialog {
                                     delegate: Item {
                                         required property int index
                                         readonly property real gainDb: root.currentEqBands[index]
-                                        readonly property real barHeight: Math.min((parent.height / 2) - 1, (Math.abs(gainDb) / 4.0) * ((parent.height / 2) - 1))
+                                        readonly property real barHeight: Math.min((parent.height / 2) - 1, (Math.abs(gainDb) / 6.0) * ((parent.height / 2) - 1))
                                         width: Math.max(4, (parent.width - 18) / 7)
                                         height: parent.height
 
@@ -938,6 +936,75 @@ EffectDialog {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
+                    }
+                }
+            }
+
+            // 5. Post-Multiband 3-Band Tone EQ
+            SectionBox {
+                title: qsTr("Tone EQ (Post-Multiband)")
+                Layout.fillWidth: true
+                bottomPadding: 4
+
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 12
+
+                    Knob {
+                        id: lowToneKnob
+                        label: qsTr("Low (100 Hz)")
+                        suffix: "dB"
+                        from: -6
+                        to: 6
+                        stepSize: 0.1
+                        isInteger: false
+                        Layout.fillWidth: true
+                        value: {
+                            effectRackController.revision;
+                            return -6 + effectRackController.parameterValue(root.effectIndex, NahdXml.lowGain) * 12;
+                        }
+                        onMoved: v => effectRackController.setParameterValue(root.effectIndex, NahdXml.lowGain, (v + 6) / 12)
+                        ToolTip.visible: lowToneKnob.hovered
+                        ToolTip.delay: Constants.toolTipDelay
+                        ToolTip.text: qsTr("Post-compressor low shelf at 100 Hz (+/-6 dB). Adds direct bass weight and punch without triggering Multiband.")
+                    }
+
+                    Knob {
+                        id: midToneKnob
+                        label: qsTr("Mid (1.1 kHz)")
+                        suffix: "dB"
+                        from: -6
+                        to: 6
+                        stepSize: 0.1
+                        isInteger: false
+                        Layout.fillWidth: true
+                        value: {
+                            effectRackController.revision;
+                            return -6 + effectRackController.parameterValue(root.effectIndex, NahdXml.midGain) * 12;
+                        }
+                        onMoved: v => effectRackController.setParameterValue(root.effectIndex, NahdXml.midGain, (v + 6) / 12)
+                        ToolTip.visible: midToneKnob.hovered
+                        ToolTip.delay: Constants.toolTipDelay
+                        ToolTip.text: qsTr("Post-compressor broad bell at 1.1 kHz (+/-6 dB). Shapes midrange presence or scoop.")
+                    }
+
+                    Knob {
+                        id: highToneKnob
+                        label: qsTr("High (6.5 kHz)")
+                        suffix: "dB"
+                        from: -6
+                        to: 6
+                        stepSize: 0.1
+                        isInteger: false
+                        Layout.fillWidth: true
+                        value: {
+                            effectRackController.revision;
+                            return -6 + effectRackController.parameterValue(root.effectIndex, NahdXml.highGain) * 12;
+                        }
+                        onMoved: v => effectRackController.setParameterValue(root.effectIndex, NahdXml.highGain, (v + 6) / 12)
+                        ToolTip.visible: highToneKnob.hovered
+                        ToolTip.delay: Constants.toolTipDelay
+                        ToolTip.text: qsTr("Post-compressor high shelf at 6.5 kHz (+/-6 dB). Controls treble air and brightness.")
                     }
                 }
             }

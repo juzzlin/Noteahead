@@ -242,13 +242,28 @@ architecture without breaking it.
   Stage 6 both wrap `TruePeakLimiterCore` (4x ITU-R BS.1770 polyphase FIR + Catmull-Rom lookahead
   detection, S-curve attack smoothing and BPM-synced auto release), keeping peak-limiting behaviour
   identical between the two.
+- **Profiles voice the full mastering chain, not only Auto EQ.** Each `EqProfile` reads from a
+  single `ProfileVoicing` table covering the 7-band Auto EQ target contour (0.25 dB deadband,
+  `CalibratedEqSlope = 0.85` / `LiveEqSlope = 0.75`, ±4.5 / ±6.0 dB max range), Multiband low
+  attack/ratio/push/makeup trim (with K-weighted zero-centered `makeupTrimDb` trims), Stereo & Air
+  mid/high width trim and HF sheen level, and Soft Clipper ceiling offset and knee. Auto EQ's
+  post-filter + K-weighted `AutoGain` band shift (`m_eqBandShiftDb`) is added to calibrated
+  `multibandRefRmsDb` before thresholding so Multiband Glue does not compress away Auto EQ bass or
+  air moves.
+- **Post-Multiband 3-Band Tone EQ shapes output weight at steady loudness.** A lightweight 3-band EQ
+  (`Low` 100 Hz low shelf, `Mid` 1.1 kHz bell, `High` 6.5 kHz high shelf, ±6 dB) sits directly
+  after Stage 3 Multiband Glue and before Stage 4 Stereo & Air, bypassing cleanly when settled at
+  0.0 dB. Both Auto EQ and Post-Multiband Tone EQ compute static ITU-R BS.1770-4 K-weighted
+  compensation via `AutoGain::kWeightedCompensationDb()` so switching presets or adjusting knobs
+  preserves LUFS loudness without reducing bass-punch contrast. Factory presets dial in both
+  `EqProfile` and Tone EQ offsets without altering the user's exempt gain-staging controls.
 - **Gain staging is explicit and exempt from presets.** An automatic loudness servo drifts between
   breakdowns and drops, so Threshold and Ceiling are user-set while Short-Term/Integrated LUFS and
   True Peak are display-only. `Effect::presetExemptValues()` is virtual so `MagicMaster` exempts
   `threshold`, `ceiling`, `truePeak`, `eqGentle` and `resonanceEnabled` alongside side-chain routing:
-  loading factory or user presets switches EQ profiles and stage toggles without disturbing gain
-  staging or Tame/Gentle/True-Peak preferences, while `.nahd` save and load still persist every
-  parameter normally.
+  loading factory or user presets switches mastering profiles, stage toggles and post-compressor
+  Tone EQ without disturbing gain staging or Tame/Gentle/True-Peak preferences, while `.nahd` save
+  and load still persist every parameter normally.
 - **Auto EQ's embedded resonance tamer is surgical and independently bypassable.** Stage 2's
   `SpectralPeakDetector` + `TrackingBellBank` focuses on upper-mid/high harshness (`1200–11000 Hz`,
   `4` bells, `Q = 9.0`, `40 ms` attack, `180 ms` release, `1.5–2.0 dB` max depth halved by
@@ -260,13 +275,16 @@ architecture without breaking it.
   and pan/width/stereo inserts) when the song, BPM or effect rack changes and before playback or
   rendering. Stages fall back to live audio detection whenever no song context or calibration is
   present.
-- **Offline calibration is session state, not project state.** Clicking Analyze Song — or starting
-  a Master Mix export in `RenderWorker` — runs an offline pre-pass with `setCalibrationBypass(true)`
-  to measure the 7-band relative spectrum (`measuredBandRelDb`, aligned 1:1 with `SpectrumAnalyzer`)
-  and multiband reference RMS into `MasterCalibration`. Keeping the measured spectrum lets switching
-  the EQ profile retarget the locked 7-band curve immediately without re-scanning. Calibration is
-  intentionally not saved in `.nahd` so an older mix's measurements cannot silently carry over into
-  a later render.
+- **Offline calibration persists with the song and refreshes before Master Mix export.** Clicking
+  Analyze Song — or starting a Master Mix export in `RenderWorker` — runs an offline pre-pass with
+  `setCalibrationBypass(true)` to measure the 7-band relative spectrum (`measuredBandRelDb`, aligned
+  1:1 with `SpectrumAnalyzer`) and multiband reference RMS into `MasterCalibration`. Keeping the
+  measured spectrum lets switching the EQ profile retarget the locked 7-band curve immediately
+  without re-scanning. `EffectRack` serializes `<MasterCalibration>` inside `.nahd` project XML
+  through `MasterCalibrationConsumer` (never in exported effect presets) and `RenderService` marks
+  the project modified when `Analyze Song` applies a valid calibration so calibrated playback
+  survives save/reload, while Master Mix exports still run a fresh calibration pass beforehand so
+  subsequent song edits never leave stale calibration in rendered audio.
 - **Latency tracks only active stages.** Stage 5 (4x Soft Clipper) adds a 1-sample 4x alignment
   delay so its oversampling chain lands on an exact integer frame count
   (`ClipperOversampleLatencyFrames = 69`), and Stage 6 adds

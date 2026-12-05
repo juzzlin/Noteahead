@@ -5328,6 +5328,15 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyEqProfile().toStdString()); p) {
         p->get().setValue(static_cast<float>(MagicMaster::EqProfile::TranceAir));
     }
+    if (auto p = mm->parameter(Constants::NahdXml::xmlKeyLowGain().toStdString()); p) {
+        p->get().setValue(MagicMaster::toneGainPosition(3.5));
+    }
+    if (auto p = mm->parameter(Constants::NahdXml::xmlKeyMidGain().toStdString()); p) {
+        p->get().setValue(MagicMaster::toneGainPosition(-2.0));
+    }
+    if (auto p = mm->parameter(Constants::NahdXml::xmlKeyHighGain().toStdString()); p) {
+        p->get().setValue(MagicMaster::toneGainPosition(4.0));
+    }
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyClipperEnabled().toStdString()); p) {
         p->get().setValue(0.0f);
     }
@@ -5348,7 +5357,20 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
     connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
 
+    const auto xmlWithoutCal = editorServiceOut.toXml();
+    QVERIFY(!xmlWithoutCal.contains("<MasterCalibration"));
+
+    MasterCalibration cal {};
+    cal.valid = true;
+    cal.hasMeasuredSpectrum = true;
+    cal.measuredBandRelDb = { -5.0, -2.5, 1.0, 0.5, 0.0, -1.5, 1.0 };
+    cal.autoEqBandDb = MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::TranceAir, mm->songContext(), MagicMaster::CalibratedEqSlope, 0.5);
+    cal.multibandRefRmsDb = { -16.5, -18.0, -21.25 };
+    cal.measuredInputLufs = -13.4;
+    mm->setCalibration(cal);
+
     const auto xml = editorServiceOut.toXml();
+    QVERIFY(xml.contains("<MasterCalibration"));
 
     const auto engineIn = std::make_shared<AudioEngine>();
     DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
@@ -5365,6 +5387,9 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     QVERIFY(std::abs(restored->thresholdDb() - (-11.5)) < 0.05);
     QVERIFY(std::abs(restored->ceilingDb() - (-1.5)) < 0.05);
     QCOMPARE(restored->eqProfile(), MagicMaster::EqProfile::TranceAir);
+    QVERIFY(std::abs(restored->lowGainDb() - 3.5) < 0.05);
+    QVERIFY(std::abs(restored->midGainDb() - (-2.0)) < 0.05);
+    QVERIFY(std::abs(restored->highGainDb() - 4.0) < 0.05);
     if (auto p = restored->parameter(Constants::NahdXml::xmlKeyEqGentle().toStdString()); p) {
         QCOMPARE(p->get().value(), 1.0f);
     } else {
@@ -5385,6 +5410,21 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     QVERIFY(!restored->truePeakEnabled());
     if (auto p = restored->parameter(Constants::NahdXml::xmlKeyTruePeak().toStdString()); p) {
         QCOMPARE(p->get().value(), 0.0f);
+    }
+
+    QVERIFY(restored->isCalibrated());
+    const auto restoredCal = restored->calibration();
+    QVERIFY(restoredCal.valid);
+    QVERIFY(restoredCal.hasMeasuredSpectrum);
+    QVERIFY(std::abs(restoredCal.measuredInputLufs - (-13.4)) < 1.0e-4);
+    const auto expectedAutoEq = MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::TranceAir, restored->songContext(), MagicMaster::CalibratedEqSlope, restored->eqStrength());
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        QVERIFY(std::abs(restoredCal.measuredBandRelDb[b] - cal.measuredBandRelDb[b]) < 1.0e-4);
+        QVERIFY(std::abs(restoredCal.autoEqBandDb[b] - expectedAutoEq[b]) < 1.0e-4);
+        QVERIFY(std::abs(restored->autoEqBandDb(static_cast<int>(b)) - static_cast<float>(expectedAutoEq[b])) < 1.0e-4f);
+    }
+    for (size_t b = 0; b < 3; b++) {
+        QVERIFY(std::abs(restoredCal.multibandRefRmsDb[b] - cal.multibandRefRmsDb[b]) < 1.0e-4);
     }
 }
 

@@ -20,13 +20,95 @@
 #include "../../common/xml/project_reader.hpp"
 #include "../../common/xml/project_writer.hpp"
 #include "effect_factory.hpp"
+#include "master_calibration.hpp"
 
 #include <QDateTime>
+#include <QStringList>
 #include <QVariant>
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 
 namespace noteahead {
+
+namespace {
+
+template<size_t N>
+QString joinDoubles(const std::array<double, N> & values)
+{
+    QStringList parts;
+    parts.reserve(static_cast<qsizetype>(N));
+    for (const double value : values) {
+        parts.append(QString::number(value, 'g', 9));
+    }
+    return parts.join(',');
+}
+
+template<size_t N>
+bool parseDoubles(const QString & text, std::array<double, N> & out)
+{
+    if (text.isEmpty()) {
+        return false;
+    }
+    const auto parts { text.split(u',') };
+    if (parts.size() != static_cast<qsizetype>(N)) {
+        return false;
+    }
+    for (size_t i = 0; i < N; i++) {
+        bool ok { false };
+        const double value { parts.at(static_cast<qsizetype>(i)).toDouble(&ok) };
+        if (!ok || !std::isfinite(value)) {
+            return false;
+        }
+        out[i] = value;
+    }
+    return true;
+}
+
+void serializeMasterCalibrationToXml(ProjectWriter & writer, const MasterCalibration & cal)
+{
+    if (!cal.valid) {
+        return;
+    }
+
+    namespace C = Constants::NahdXml;
+    writer.writeStartElement(C::xmlKeyMasterCalibration());
+    writer.writeAttribute(C::xmlKeyHasMeasuredSpectrum(), cal.hasMeasuredSpectrum ? C::xmlValueTrue() : C::xmlValueFalse());
+    writer.writeAttribute(C::xmlKeyMeasuredInputLufs(), QString::number(cal.measuredInputLufs, 'g', 9));
+    if (cal.hasMeasuredSpectrum) {
+        writer.writeAttribute(C::xmlKeyMeasuredSpectrum(), joinDoubles(cal.measuredBandRelDb));
+    }
+    writer.writeAttribute(C::xmlKeyAutoEq(), joinDoubles(cal.autoEqBandDb));
+    writer.writeAttribute(C::xmlKeyMultibandRefRms(), joinDoubles(cal.multibandRefRmsDb));
+    writer.writeEndElement();
+}
+
+MasterCalibration deserializeMasterCalibrationFromXml(ProjectReader & reader)
+{
+    namespace C = Constants::NahdXml;
+    MasterCalibration cal {};
+    cal.hasMeasuredSpectrum = reader.attribute(C::xmlKeyHasMeasuredSpectrum()).toString() == C::xmlValueTrue();
+
+    bool lufsOk { false };
+    if (const auto lufsStr { reader.attribute(C::xmlKeyMeasuredInputLufs()).toString() }; !lufsStr.isEmpty()) {
+        const double lufs { lufsStr.toDouble(&lufsOk) };
+        if (lufsOk && std::isfinite(lufs)) {
+            cal.measuredInputLufs = lufs;
+        }
+    }
+
+    const bool autoEqOk { parseDoubles(reader.attribute(C::xmlKeyAutoEq()).toString(), cal.autoEqBandDb) };
+    const bool mbOk { parseDoubles(reader.attribute(C::xmlKeyMultibandRefRms()).toString(), cal.multibandRefRmsDb) };
+    const bool spectrumOk { !cal.hasMeasuredSpectrum || parseDoubles(reader.attribute(C::xmlKeyMeasuredSpectrum()).toString(), cal.measuredBandRelDb) };
+
+    reader.skipCurrentElement();
+
+    cal.valid = autoEqOk && mbOk && (!cal.hasMeasuredSpectrum || spectrumOk);
+    return cal;
+}
+
+} // namespace
 
 EffectRack::EffectRack()
 {
@@ -300,6 +382,9 @@ void EffectRack::serializeEffectsToXml(ProjectWriter & writer) const
             writer.writeAttribute(Constants::NahdXml::xmlKeyId(), QString::fromStdString(effect->id()));
             writer.writeAttribute(Constants::NahdXml::xmlKeyEnabled(), effect->enabled() ? Constants::NahdXml::xmlValueTrue() : Constants::NahdXml::xmlValueFalse());
             effect->serializeParametersToXml(writer);
+            if (const auto consumer { std::dynamic_pointer_cast<MasterCalibrationConsumer>(effect) }; consumer) {
+                serializeMasterCalibrationToXml(writer, consumer->calibration());
+            }
             writer.writeEndElement(); // Effect
         }
     }
@@ -341,7 +426,18 @@ void EffectRack::deserializeEffect(ProjectReader & reader)
             effect->setId(id);
         }
         effect->setEnabled(enabled);
-        effect->deserializeParametersFromXml(reader);
+        const auto calibrationConsumer { std::dynamic_pointer_cast<MasterCalibrationConsumer>(effect) };
+        while (reader.readNextStartElement()) {
+            if (reader.name() == Constants::NahdXml::xmlKeyParameter()) {
+                effect->deserializeParameter(reader);
+            } else if (calibrationConsumer && reader.name() == Constants::NahdXml::xmlKeyMasterCalibration()) {
+                if (const auto cal { deserializeMasterCalibrationFromXml(reader) }; cal.valid) {
+                    calibrationConsumer->setCalibration(cal);
+                }
+            } else {
+                reader.skipCurrentElement();
+            }
+        }
         effect->sync();
         const size_t targetIndex = slot.has_value() ? static_cast<size_t>(slot.value()) : 0;
         std::lock_guard<std::recursive_mutex> lock { m_mutex };

@@ -66,6 +66,9 @@ public:
     //! How much of the full correction the Auto EQ makes when Gentle is on: of the share of each
     //! difference it corrects, and of the most it moves a band
     static constexpr double GentleEqStrength { 0.5 };
+    static constexpr double MaxToneGainDb { 6.0 };
+    static constexpr double CalibratedEqSlope { 0.85 };
+    static constexpr double LiveEqSlope { 0.75 };
 
     //! 4x Upsampler(119+43) + 1-sample 4x alignment delay + Decimator(43+119) == 276 4x-samples == 69 base frames.
     static constexpr size_t ClipperOversampleLatencyFrames { 69 };
@@ -104,6 +107,9 @@ public:
     EqProfile eqProfile() const;
     //! 1 normally, GentleEqStrength with Gentle on
     double eqStrength() const;
+    double lowGainDb() const;
+    double midGainDb() const;
+    double highGainDb() const;
     bool resonanceEnabled() const;
     bool truePeakEnabled() const;
     MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t sampleRate) const override;
@@ -130,6 +136,8 @@ public:
 
     static float thresholdPosition(double db);
     static float ceilingPosition(double db);
+    static float toneGainPosition(double db);
+    static double toneGainDb(float position);
     static std::array<double, EqBandCount> eqProfileContour(EqProfile profile, const SongContext & context);
     //! @p strength scales both the share of each difference corrected (@p slope) and the most a band
     //! is moved, so that a gentler EQ is gentler on large differences too rather than only on small
@@ -161,14 +169,17 @@ private:
     void pullPendingSnapshots();
     void updateStageConfigurations(bool force);
     void updateAutoEqCoefficients();
+    void updateToneEqCoefficients();
     //! The calibrated gains worked out again from the measured spectrum, for a profile or a
     //! strength that changed after the scan, and shown on the meters
     void recalculateCalibratedEq();
+    void publishAutoEqMeters();
     void updateMultibandThresholds();
     void processSingleFrame(double & left, double & right);
     void processSubCleanStage(double & left, double & right);
     void processAutoEqStage(double & left, double & right);
     void processMultibandStage(double & left, double & right);
+    void processToneEqStage(double & left, double & right);
     void processStereoAirStage(double & left, double & right);
     void processClipperStage(double & left, double & right);
     void processClipperStageBlock(std::span<double> interleavedStereo, uint32_t frameCount, bool updateMeter);
@@ -180,6 +191,10 @@ private:
     double m_thresholdDb { -6.0 };
     double m_ceilingDb { -1.2 };
     EqProfile m_eqProfile { EqProfile::Edm };
+    double m_toneLowDb { 0.0 };
+    double m_toneMidDb { 0.0 };
+    double m_toneHighDb { 0.0 };
+    bool m_toneActive { false };
     bool m_subCleanEnabled { true };
     bool m_eqEnabled { true };
     bool m_eqGentle { false };
@@ -212,6 +227,7 @@ private:
     bool m_configuredEqGentle { false };
     bool m_configuredSub808 { false };
     bool m_configuredSidechain { false };
+    EqProfile m_configuredEqProfile { EqProfile::Edm };
 
     // Stage 1: Sub & Phase
     DcBlocker m_dcBlockerL;
@@ -250,8 +266,18 @@ private:
     std::array<double, MbBandCount> m_mbBandPower {};
     std::array<double, MbBandCount> m_mbThresholdsDb { -18.0, -18.0, -20.0 };
     std::array<double, MbBandCount> m_mbMakeupsLin { 1.0, 1.0, 1.0 };
+    std::array<double, MbBandCount> m_eqBandShiftDb {};
     double m_mbRmsCoeff { 0.0 };
     size_t m_mbThresholdCounter { 0 };
+
+    // Stage 3b: Post-Multiband 3-Band Tone EQ
+    SvfFilter m_toneLowL;
+    SvfFilter m_toneLowR;
+    SvfFilter m_toneMidL;
+    SvfFilter m_toneMidR;
+    SvfFilter m_toneHighL;
+    SvfFilter m_toneHighR;
+    AutoGain m_toneAutoGain;
 
     // Stage 4: Stereo & Air
     LinkwitzRileyCrossover m_stLowSplitL;

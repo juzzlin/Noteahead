@@ -512,6 +512,12 @@ QString xmlKeyMidiSideChain();
 
 QString xmlKeyMixer();
 QString xmlKeyMasterEffects();
+QString xmlKeyMasterCalibration();
+QString xmlKeyHasMeasuredSpectrum();
+QString xmlKeyMeasuredSpectrum();
+QString xmlKeyAutoEq();
+QString xmlKeyMultibandRefRms();
+QString xmlKeyMeasuredInputLufs();
 QString xmlKeyInsertEffects();
 QString xmlKeySendEffects();
 QString xmlKeySendChains();

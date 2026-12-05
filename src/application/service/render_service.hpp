@@ -86,7 +86,7 @@ signals:
 private slots:
     void onWorkerFinished(bool success, QString message);
     void onWorkerCanceled();
-    void onWorkerCalibrationFinished(bool success, QString message);
+    void onWorkerCalibrationFinished(bool success, QString message, bool applied);
     void onWorkerProgressChanged(double progress);
     void updateElapsedSeconds();
 

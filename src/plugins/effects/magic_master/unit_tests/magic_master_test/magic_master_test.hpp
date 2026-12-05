@@ -40,6 +40,9 @@ private slots:
     void test_eqGentle_calibrated_shouldRecalculateWithoutRescan();
     void test_resonanceEnabled_defaultAndPresetExempt();
     void test_resonanceTamer_retuned_shouldSpareLowMidLeadAndGentlyTameHighResonance();
+    void test_toneEq_shouldShapePostCompressorAndBypassWhenFlat();
+    void test_presets_shouldProduceDistinctBassPunchAndTonalBalance();
+    void test_presets_shouldKeepLufsConsistentWhileShapingTone();
     void test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid();
     void test_reset_shouldBeDeterministicWhilePreservingContextAndCalibration();
     void test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks();
