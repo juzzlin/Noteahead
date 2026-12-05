@@ -149,6 +149,11 @@ EffectDialog {
                 Layout.fillWidth: true
             }
 
+            LayoutSeparator {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 9
+            }
+
             // 2. Hero Controls & Master Readout
             SectionBox {
                 title: qsTr("Master Limiter & Output")
