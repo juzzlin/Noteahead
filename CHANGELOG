@@ -100,6 +100,8 @@ Bug fixes:
 
 * Magic Master: Multiband Glue now runs before Auto EQ with balanced Low/Mid/High ratios and neutral makeup so it glues dynamics without thinning bass or fighting EQ moves
 
+* Magic Master: Tone Low now uses a tight Pultec-style 75 Hz low shelf with a subtle 220 Hz mud-clearance dip on boost instead of a boxy 100 Hz boost, with retuned factory presets
+
 * Limiter: its lookahead delay is compensated, so a render on the master is no longer 5 ms late with its end cut, and its meter shows its tick marks
 
 * Limiter: the gain ramps down over the lookahead instead of dropping in one sample, which gritted up the sound

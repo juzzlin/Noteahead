@@ -274,6 +274,8 @@ private:
     // Stage 3b: Post-EQ 3-Band Tone EQ
     SvfFilter m_toneLowL;
     SvfFilter m_toneLowR;
+    SvfFilter m_toneLowDipL;
+    SvfFilter m_toneLowDipR;
     SvfFilter m_toneMidL;
     SvfFilter m_toneMidR;
     SvfFilter m_toneHighL;

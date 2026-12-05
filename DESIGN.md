@@ -253,7 +253,8 @@ architecture without breaking it.
   Multiband before Auto EQ lets Multiband act directly on the calibrated input spectrum without EQ
   compensation heuristics and lets Auto EQ shape final tonal balance cleanly.
 - **Post-EQ 3-Band Tone EQ shapes output weight at steady loudness.** A lightweight 3-band EQ
-  (`Low` 100 Hz low shelf, `Mid` 1.1 kHz bell, `High` 6.5 kHz high shelf, ±6 dB) sits directly
+  (`Low` Pultec-style 75 Hz low shelf with a proportional -0.28x mud-clearance dip at 220 Hz on
+  positive boost, `Mid` 1.1 kHz bell, `High` 6.5 kHz high shelf, ±6 dB) sits directly
   after Stage 3 Auto EQ and before Stage 4 Stereo & Air, bypassing cleanly when settled at
   0.0 dB. Both Auto EQ and Tone EQ compute static ITU-R BS.1770-4 K-weighted compensation via
   `AutoGain::kWeightedCompensationDb()` so switching presets or adjusting knobs preserves LUFS

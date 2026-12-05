@@ -43,6 +43,7 @@ private slots:
     void test_resonanceEnabled_defaultAndPresetExempt();
     void test_resonanceTamer_retuned_shouldSpareLowMidLeadAndGentlyTameHighResonance();
     void test_toneEq_shouldShapePostCompressorAndBypassWhenFlat();
+    void test_toneLow_pultecContour_shouldBoostSubWeightWhileClearing220HzMud();
     void test_presets_shouldProduceDistinctBassPunchAndTonalBalance();
     void test_presets_shouldKeepLufsConsistentWhileShapingTone();
     void test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid();

@@ -1134,6 +1134,49 @@ void MagicMasterTest::test_toneEq_shouldShapePostCompressorAndBypassWhenFlat()
     QVERIFY2(highDiffDb - midDiffDb > 6.0, qPrintable(QString { "high-mid=%1" }.arg(highDiffDb - midDiffDb)));
 }
 
+void MagicMasterTest::test_toneLow_pultecContour_shouldBoostSubWeightWhileClearing220HzMud()
+{
+    const size_t totalFrames { static_cast<size_t>(Rate * 1.5) };
+    const size_t measureFrames { static_cast<size_t>(Rate) };
+    const size_t measureStart { totalFrames - measureFrames };
+    std::vector<double> testSignal(totalFrames * 2, 0.0);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        const double s {
+            0.25 * std::sin(2.0 * std::numbers::pi * 55.0 * t)
+            + 0.25 * std::sin(2.0 * std::numbers::pi * 220.0 * t)
+            + 0.25 * std::sin(2.0 * std::numbers::pi * 1000.0 * t)
+        };
+        testSignal[i * 2] = s;
+        testSignal[i * 2 + 1] = s;
+    }
+
+    const auto measureRel1kDb = [&](double lowDb) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        disableAllStages(mm);
+        setParam(mm, C::xmlKeyLowGain(), MagicMaster::toneGainPosition(lowDb));
+        auto buf { testSignal };
+        AudioContext ctx { .buffer = buf, .frameCount = static_cast<uint32_t>(totalFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+        const double m55 { toneMagnitudeAt(buf, measureStart, measureFrames, 55.0) };
+        const double m220 { toneMagnitudeAt(buf, measureStart, measureFrames, 220.0) };
+        const double m1000 { toneMagnitudeAt(buf, measureStart, measureFrames, 1000.0) };
+        return std::pair<double, double> {
+            20.0 * std::log10(std::max(1.0e-9, m55 / std::max(1.0e-9, m1000))),
+            20.0 * std::log10(std::max(1.0e-9, m220 / std::max(1.0e-9, m1000))),
+        };
+    };
+
+    const auto [boost55Db, boost220Db] { measureRel1kDb(4.0) };
+    QVERIFY2(boost55Db > 2.5, qPrintable(QString { "boost55Db=%1" }.arg(boost55Db)));
+    QVERIFY2(boost220Db < -0.5, qPrintable(QString { "boost220Db=%1" }.arg(boost220Db)));
+
+    const auto [cut55Db, cut220Db] { measureRel1kDb(-4.0) };
+    QVERIFY2(cut55Db < -2.5, qPrintable(QString { "cut55Db=%1" }.arg(cut55Db)));
+    QVERIFY2(cut220Db <= 0.1, qPrintable(QString { "cut220Db=%1" }.arg(cut220Db)));
+}
+
 void MagicMasterTest::test_presets_shouldProduceDistinctBassPunchAndTonalBalance()
 {
     const size_t totalFrames { static_cast<size_t>(Rate * 2) };

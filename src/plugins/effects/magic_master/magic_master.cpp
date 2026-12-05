@@ -47,8 +47,11 @@ constexpr std::array<double, 7> EqCenterHz { 40.0, 85.0, 200.0, 500.0, 1400.0, 4
 constexpr std::array<double, 7> EqQ { 0.707, 1.1, 1.0, 1.0, 1.0, 1.0, 0.707 };
 constexpr std::array<double, 7> EqDetectorQ { 1.4, 1.4, 1.3, 1.3, 1.3, 1.3, 1.4 };
 
-constexpr double ToneLowHz { 100.0 };
-constexpr double ToneLowQ { 0.65 };
+constexpr double ToneLowHz { 75.0 };
+constexpr double ToneLowQ { 0.72 };
+constexpr double ToneLowDipHz { 220.0 };
+constexpr double ToneLowDipQ { 1.05 };
+constexpr double ToneLowDipRatio { -0.28 };
 constexpr double ToneMidHz { 1100.0 };
 constexpr double ToneMidQ { 0.60 };
 constexpr double ToneHighHz { 6500.0 };
@@ -686,6 +689,14 @@ void MagicMaster::updateToneEqCoefficients()
         m_toneLowR.setBypass();
     }
 
+    if (m_toneLowDb > 1.0e-6) {
+        m_toneLowDipL.calculateBell(ToneLowDipHz, sr, ToneLowDipQ, m_toneLowDb * ToneLowDipRatio);
+        m_toneLowDipR.calculateBell(ToneLowDipHz, sr, ToneLowDipQ, m_toneLowDb * ToneLowDipRatio);
+    } else {
+        m_toneLowDipL.setBypass();
+        m_toneLowDipR.setBypass();
+    }
+
     if (midOn) {
         m_toneMidL.calculateBell(ToneMidHz, sr, ToneMidQ, m_toneMidDb);
         m_toneMidR.calculateBell(ToneMidHz, sr, ToneMidQ, m_toneMidDb);
@@ -712,6 +723,7 @@ void MagicMaster::updateToneEqCoefficients()
     for (size_t gi = 0; gi < AutoGain::GridSize; gi++) {
         const double freq { gridFreqs[gi] };
         const double mag { m_toneLowL.magnitudeAt(freq, sr)
+                           * m_toneLowDipL.magnitudeAt(freq, sr)
                            * m_toneMidL.magnitudeAt(freq, sr)
                            * m_toneHighL.magnitudeAt(freq, sr) };
         magnitudesDb[gi] = 20.0 * std::log10(std::max(1.0e-6, mag));
@@ -1040,8 +1052,8 @@ void MagicMaster::processMultibandStage(double & left, double & right)
 void MagicMaster::processToneEqStage(double & left, double & right)
 {
     if (m_toneActive) {
-        left = m_toneHighL.process(m_toneMidL.process(m_toneLowL.process(left)));
-        right = m_toneHighR.process(m_toneMidR.process(m_toneLowR.process(right)));
+        left = m_toneHighL.process(m_toneMidL.process(m_toneLowDipL.process(m_toneLowL.process(left))));
+        right = m_toneHighR.process(m_toneMidR.process(m_toneLowDipR.process(m_toneLowR.process(right))));
     }
     const double gainComp { m_toneAutoGain.next() };
     left *= gainComp;
@@ -1482,6 +1494,8 @@ void MagicMaster::reset()
 
     m_toneLowL.reset();
     m_toneLowR.reset();
+    m_toneLowDipL.reset();
+    m_toneLowDipR.reset();
     m_toneMidL.reset();
     m_toneMidR.reset();
     m_toneHighL.reset();

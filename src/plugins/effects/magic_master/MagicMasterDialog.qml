@@ -952,7 +952,7 @@ EffectDialog {
 
                     Knob {
                         id: lowToneKnob
-                        label: qsTr("Low (100 Hz)")
+                        label: qsTr("Low (75 Hz)")
                         suffix: "dB"
                         from: -6
                         to: 6
@@ -966,7 +966,7 @@ EffectDialog {
                         onMoved: v => effectRackController.setParameterValue(root.effectIndex, NahdXml.lowGain, (v + 6) / 12)
                         ToolTip.visible: lowToneKnob.hovered
                         ToolTip.delay: Constants.toolTipDelay
-                        ToolTip.text: qsTr("Post-compressor low shelf at 100 Hz (+/-6 dB). Adds direct bass weight and punch without triggering Multiband.")
+                        ToolTip.text: qsTr("Post-compressor Pultec-style low shelf at 75 Hz with subtle 220 Hz mud dip on boost (+/-6 dB). Adds tight bass weight without boxiness.")
                     }
 
                     Knob {
