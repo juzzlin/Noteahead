@@ -194,13 +194,14 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t vel
     auto & voice = m_voices.at(static_cast<size_t>(allocateVoice()));
     const float v = static_cast<float>(velocity) / 127.0f;
     voice.string.setSampleRate(sampleRate());
-    voice.string.strike(note, v, m_stringSettings, m_softPedal);
+    voice.string.strike(note, v, m_stringSettings, m_softPedal, nextStrikeSeed());
     voice.active = voice.string.isActive();
     voice.pendingRelease = false;
     voice.retired = false;
     voice.justStruck = voice.active;
     voice.mutedSympathy = voice.active && voice.string.energy() > 1.0e-6;
     m_soundboard.setSampleRate(sampleRate());
+    syncSoundboardTuning();
     const double vNorm { std::clamp(static_cast<double>(v), 1.0 / 127.0, 1.0) };
     const double vRef { vNorm / (100.0 / 127.0) };
     const double knockStrength { std::pow(100.0 / 127.0, 1.5) * std::pow(vRef, 0.5 + 1.5 * static_cast<double>(m_stringSettings.velocitySensitivity)) * (m_softPedal ? 0.72 : 1.0) };
@@ -415,7 +416,7 @@ void PianoSynthAcousticDevice::processAudio(AudioContext & context)
     m_dcBlockerR.setSampleRate(context.sampleRate);
     m_panner.setPan(static_cast<double>(panInternal()));
     m_soundboard.setSampleRate(rate);
-    m_soundboard.setTuning(static_cast<double>(m_stringSettings.stretch), std::exp2(2.0 * (static_cast<double>(m_stringSettings.decay) - 0.5)), static_cast<double>(m_stringSettings.panSpread), static_cast<double>(m_stringSettings.release), static_cast<double>(m_stringSettings.brightness), static_cast<double>(m_stringSettings.inharmonicity));
+    syncSoundboardTuning();
 
     for (auto && voice : m_voices) {
         if (voice.active) {
@@ -509,6 +510,7 @@ void PianoSynthAcousticDevice::resetDeviceAudio()
     m_sostenutoPedal = false;
     m_heldKeys.reset();
     m_sostenutoKeys.reset();
+    m_strikeRng = 0x12345678u;
     m_soundboard.reset();
     updateOpenStrings();
     m_lpfL.reset();
@@ -619,6 +621,16 @@ float PianoSynthAcousticDevice::value(const QString & key) const
     return 0.0f;
 }
 
+uint32_t PianoSynthAcousticDevice::nextStrikeSeed()
+{
+    uint32_t x { m_strikeRng };
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    m_strikeRng = x ? x : 0x12345678u;
+    return m_strikeRng;
+}
+
 float PianoSynthAcousticDevice::knob(const QString & key) const
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
@@ -642,6 +654,11 @@ int PianoSynthAcousticDevice::activeVoiceCount() const
     return static_cast<int>(std::ranges::count_if(m_voices, [](const Voice & voice) { return voice.active; }));
 }
 
+void PianoSynthAcousticDevice::syncSoundboardTuning()
+{
+    m_soundboard.setTuning(static_cast<double>(m_stringSettings.stretch), std::exp2(2.0 * (static_cast<double>(m_stringSettings.decay) - 0.5)), static_cast<double>(m_stringSettings.panSpread), static_cast<double>(m_stringSettings.release), static_cast<double>(m_stringSettings.brightness), static_cast<double>(m_stringSettings.inharmonicity));
+}
+
 void PianoSynthAcousticDevice::syncParameters()
 {
     Device::syncParameters();
@@ -660,6 +677,7 @@ void PianoSynthAcousticDevice::syncParameters()
     m_resonance = value(Xml::xmlKeyResonance());
     m_lpfCutoff = value(Xml::xmlKeyLpfCutoff());
     m_hpfCutoff = value(Xml::xmlKeyHpfCutoff());
+    syncSoundboardTuning();
 }
 
 std::vector<std::string> PianoSynthAcousticDevice::modulationPriority() const

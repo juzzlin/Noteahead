@@ -70,8 +70,9 @@ public:
 
     void setSampleRate(double sampleRate);
 
-    //! Strikes the key. @p softPedal shifts the hammer onto fewer strings and softer felt.
-    void strike(uint8_t note, float velocity, const Settings & settings, bool softPedal);
+    //! Strikes the key. @p softPedal shifts the hammer onto fewer strings and softer felt, and a
+    //! non-zero @p strikeSeed adds subtle micro-variation across repeated strikes.
+    void strike(uint8_t note, float velocity, const Settings & settings, bool softPedal, uint32_t strikeSeed = 0);
     //! The damper lands on the strings, unless the key has none
     void damp();
     void damp(float release);
@@ -121,7 +122,7 @@ private:
         std::array<double, MaxModes> baseSigma {};
     };
 
-    void addMode(double frequency, double sigma, double amplitude, double pan, double spread);
+    void addMode(double frequency, double sigma, double amplitude, double pan, double spread, double phaseOffset = 0.0);
     void setPole(int mode, double sigma);
 
     Modes m_modes;
@@ -131,6 +132,9 @@ private:
     double m_f0 { 261.63 };
     float m_strikeRelease { 0.3f };
     double m_energyAlpha { 0.001 };
+    double m_pitchGlideCents { 0.0 };
+    double m_pitchGlideDecay { 0.0 };
+    int m_glideCounter { 0 };
     uint8_t m_note { 0 };
     bool m_active { false };
     bool m_damped { false };

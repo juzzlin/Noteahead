@@ -101,6 +101,8 @@ private:
     };
 
     float value(const QString & key) const;
+    uint32_t nextStrikeSeed();
+    void syncSoundboardTuning();
     void damp(Voice & voice);
     void updateSustainPedal(double level);
     //! Lets the pedal up, releasing the notes it was holding: for a pedal-up and for Reset All
@@ -132,6 +134,7 @@ private:
     bool m_sostenutoPedal { false };
     std::bitset<128> m_heldKeys {};
     std::bitset<128> m_sostenutoKeys {};
+    uint32_t m_strikeRng { 0x12345678u };
     bool m_openStringsDirty { true };
 };
 

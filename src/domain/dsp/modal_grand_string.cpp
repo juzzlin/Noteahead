@@ -153,6 +153,17 @@ double scatter(int note, int partial, int string)
     return static_cast<double>(h & 0xffffu) / 32767.5 - 1.0;
 }
 
+double strikeHashSigned(uint32_t seed, int salt)
+{
+    uint32_t h { seed ^ static_cast<uint32_t>(salt * 747796405) };
+    h ^= h >> 16;
+    h *= 0x85ebca6bu;
+    h ^= h >> 13;
+    h *= 0xc2b2ae35u;
+    h ^= h >> 16;
+    return static_cast<double>(h & 0xffffu) / 32767.5 - 1.0;
+}
+
 double noteHz(int note)
 {
     return 440.0 * std::exp2((note - 69) / 12.0);
@@ -238,6 +249,7 @@ void ModalGrandString::setSampleRate(double sampleRate)
     const double oldRate { m_sampleRate };
     m_sampleRate = sampleRate;
     m_energyAlpha = 1.0 - std::exp(-1.0 / (EnergyTauSeconds * sampleRate));
+    m_pitchGlideDecay = std::exp(-64.0 / (0.11 * sampleRate));
     if (oldRate > 0.0) {
         m_attackStep *= oldRate / sampleRate;
         if (m_damperCountdown > 0) {
@@ -261,7 +273,8 @@ void ModalGrandString::setSampleRate(double sampleRate)
         }
         const double sigma { m_modes.sigma.at(i) };
         if (oldRate > 0.0) {
-            reprojectState(freq, sigma, oldRate, sampleRate, m_modes.y1.at(i), m_modes.y2.at(i));
+            const double glideRatio { m_pitchGlideCents > 0.0 ? std::exp2(m_pitchGlideCents / 1200.0) : 1.0 };
+            reprojectState(freq * glideRatio, sigma, oldRate, sampleRate, m_modes.y1.at(i), m_modes.y2.at(i));
         }
         setPole(i, sigma);
         i++;
@@ -270,14 +283,15 @@ void ModalGrandString::setSampleRate(double sampleRate)
 
 void ModalGrandString::setPole(int mode, double sigma)
 {
-    const double omega = 2.0 * Pi * m_modes.omega.at(mode) / m_sampleRate;
+    const double glideRatio { m_pitchGlideCents > 0.0 ? std::exp2(m_pitchGlideCents / 1200.0) : 1.0 };
+    const double omega = 2.0 * Pi * m_modes.omega.at(mode) * glideRatio / m_sampleRate;
     const double r = std::exp(-sigma / m_sampleRate);
     m_modes.sigma.at(mode) = sigma;
     m_modes.a1.at(mode) = 2.0 * r * std::cos(omega);
     m_modes.a2.at(mode) = -r * r;
 }
 
-void ModalGrandString::addMode(double frequency, double sigma, double amplitude, double pan, double spread)
+void ModalGrandString::addMode(double frequency, double sigma, double amplitude, double pan, double spread, double phaseOffset)
 {
     if (m_modeCount >= MaxModes || frequency >= 0.45 * m_sampleRate) {
         return;
@@ -287,17 +301,18 @@ void ModalGrandString::addMode(double frequency, double sigma, double amplitude,
     m_modes.baseSigma.at(i) = sigma;
     setPole(i, sigma);
     // Each mode opens on its own rising zero crossing, as a string set moving by a blow does
-    const double omega = 2.0 * Pi * frequency / m_sampleRate;
+    const double glideRatio { m_pitchGlideCents > 0.0 ? std::exp2(m_pitchGlideCents / 1200.0) : 1.0 };
+    const double omega = 2.0 * Pi * frequency * glideRatio / m_sampleRate;
     const double r = std::exp(-sigma / m_sampleRate);
-    m_modes.y1.at(i) = 0.0;
-    m_modes.y2.at(i) = -std::sin(omega) / (r * r);
+    m_modes.y1.at(i) = phaseOffset != 0.0 ? std::sin(phaseOffset) / r : 0.0;
+    m_modes.y2.at(i) = std::sin(phaseOffset - omega) / (r * r);
     // Equal power across the microphones, and each mode heard a little more by one than the other
     const double angle = std::clamp(pan, 0.0, 1.0) * 0.5 * Pi;
     m_modes.left.at(i) = amplitude * std::cos(angle) * (1.0 + spread);
     m_modes.right.at(i) = amplitude * std::sin(angle) * (1.0 - spread);
 }
 
-void ModalGrandString::strike(uint8_t note, float velocity, const Settings & settings, bool softPedal)
+void ModalGrandString::strike(uint8_t note, float velocity, const Settings & settings, bool softPedal, uint32_t strikeSeed)
 {
     m_note = note;
     m_modeCount = 0;
@@ -310,6 +325,10 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
     const double v { velNorm / ReferenceVelocity };
     double hammerHz { HammerHz * std::exp2(3.0 * (static_cast<double>(settings.hardness) - 0.5)) * std::pow(v, HammerVelocityExponent) };
     double level { std::pow(v, 2.4 * static_cast<double>(settings.velocitySensitivity)) };
+    if (strikeSeed != 0) {
+        hammerHz *= std::exp2(0.036 * strikeHashSigned(strikeSeed, 1));
+        level *= std::exp2(0.025 * strikeHashSigned(strikeSeed, 2));
+    }
     const int n = static_cast<int>(note);
     const int strings = stringCount(n);
     const double cents = stretchCents(n) * static_cast<double>(settings.stretch);
@@ -321,6 +340,17 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
         if (strings >= 2) {
             share *= 0.48;
         }
+    }
+
+    if (n < 60) {
+        const double bassWeight { std::clamp((60.0 - static_cast<double>(n)) / 39.0, 0.0, 1.0) };
+        m_pitchGlideCents = 14.0 * bassWeight * velNorm * velNorm;
+        m_pitchGlideDecay = std::exp(-64.0 / (0.11 * m_sampleRate));
+        m_glideCounter = 0;
+    } else {
+        m_pitchGlideCents = 0.0;
+        m_pitchGlideDecay = 0.0;
+        m_glideCounter = 0;
     }
 
     const double b = inharmonicity(n) * 2.0 * static_cast<double>(settings.inharmonicity);
@@ -382,6 +412,7 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
         const double loss = lossScale * (LossPerHz * (0.15 * f + 0.85 * std::max(0.0, f - f0)) + LossPerPartial * static_cast<double>(k - 1));
         const double slow = slowSigma + loss;
         const double fast = fastSigma + loss;
+        const double phaseOffset { (strikeSeed != 0 && k >= 4) ? 0.08 * strikeHashSigned(strikeSeed, k + 10) : 0.0 };
         if (k <= UnisonPartials) {
             for (int s = 0; s < strings; s++) {
                 double offset { 0.0 };
@@ -391,16 +422,19 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
                 } else if (strings >= 3 && s > 0) {
                     offset = (s == 1 ? 1.0 : -1.0) * unisonCents * (0.6 + 0.4 * std::abs(scatter(n, 0, s)));
                 }
-                addMode(f * std::exp2(offset / 1200.0), slow, amplitude * (1.0 - share) / strings, pan, spread * scatter(n, k, s));
+                addMode(f * std::exp2(offset / 1200.0), slow, amplitude * (1.0 - share) / strings, pan, spread * scatter(n, k, s), phaseOffset);
             }
             if (share > 0.01) {
-                addMode(f, fast, amplitude * share, pan, spread * scatter(n, k, MaxStrings));
+                const double polOffset { (0.35 + 0.35 * scatter(n, 0, MaxStrings)) * (0.4 + 0.6 * static_cast<double>(settings.detune)) };
+                addMode(f * std::exp2(polOffset / 1200.0), fast, amplitude * share, pan, spread * scatter(n, k, MaxStrings), phaseOffset);
             }
         } else {
-            // One mode with the energy-weighted decay and incoherent unison balance of the two parts
+            // One mode with the energy-weighted decay, fading smoothly into the incoherent unison tail balance
             const double integral = share * share / (2.0 * fast) + (1.0 - share) * (1.0 - share) / (2.0 * slow) + 2.0 * share * (1.0 - share) / (fast + slow);
             const double tailBalance = (1.0 - share) / std::sqrt(static_cast<double>(strings)) + share;
-            addMode(f, 1.0 / (2.0 * integral), amplitude * tailBalance, pan, spread * scatter(n, k, 0));
+            const double blend { std::clamp(static_cast<double>(k - UnisonPartials) / 8.0, 0.0, 1.0) };
+            const double smoothBalance { (1.0 - blend) * 1.0 + blend * tailBalance };
+            addMode(f, 1.0 / (2.0 * integral), amplitude * smoothBalance, pan, spread * scatter(n, k, 0), phaseOffset);
         }
     }
 
@@ -501,6 +535,20 @@ void ModalGrandString::process(double & left, double & right)
         }
     }
 
+    if (m_pitchGlideCents > 0.0 && ++m_glideCounter >= 64) {
+        m_glideCounter = 0;
+        m_pitchGlideCents *= m_pitchGlideDecay;
+        if (m_pitchGlideCents <= 0.05) {
+            m_pitchGlideCents = 0.0;
+        }
+        const double glideRatio { m_pitchGlideCents > 0.0 ? std::exp2(m_pitchGlideCents / 1200.0) : 1.0 };
+        for (int i = 0; i < m_modeCount; i++) {
+            const double r { std::exp(-m_modes.sigma.at(i) / m_sampleRate) };
+            const double omega { 2.0 * Pi * m_modes.omega.at(i) * glideRatio / m_sampleRate };
+            m_modes.a1[i] = 2.0 * r * std::cos(omega);
+        }
+    }
+
     double l = 0.0;
     double r = 0.0;
     auto & m = m_modes;
@@ -579,6 +627,8 @@ void ModalGrandString::reset()
     m_damped = false;
     m_damperAmount = 0.0;
     m_damperCountdown = 0;
+    m_pitchGlideCents = 0.0;
+    m_glideCounter = 0;
     m_energy = 0.0;
     m_attackPhase = 1.0;
 }

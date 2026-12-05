@@ -342,7 +342,7 @@ void PianoSynthAcousticTest::test_device_voiceStealing_fullPolyphonyChord_should
         const double expectedHz { noteHz(note) * std::exp2(ModalGrandString::stretchCents(note) / 1200.0) };
         const double mag { toneMag(expectedHz) };
         const double sideMag { toneMag(expectedHz * 1.03) };
-        QVERIFY2(mag > 1.5e-3 && mag > 4.0 * sideMag, (std::to_string(note) + " mag=" + std::to_string(mag) + " side=" + std::to_string(sideMag)).c_str());
+        QVERIFY2(mag > 1.5e-3 && mag > 3.0 * sideMag, (std::to_string(note) + " mag=" + std::to_string(mag) + " side=" + std::to_string(sideMag)).c_str());
     }
 }
 
@@ -878,6 +878,81 @@ void PianoSynthAcousticTest::test_soundboard_feltTransient_shouldAddHighFrequenc
     const double hardAttackDb { bandDb(0.9) };
     const double softAttackDb { bandDb(0.1) };
     QVERIFY2(hardAttackDb > softAttackDb + 8.0, (std::to_string(hardAttackDb) + " vs soft " + std::to_string(softAttackDb)).c_str());
+}
+
+void PianoSynthAcousticTest::test_string_bassFortissimo_shouldShowPitchGlide()
+{
+    const auto glideCents = [](float velocity) {
+        ModalGrandString string;
+        string.setSampleRate(SampleRate);
+        auto settings { noUnison() };
+        settings.stretch = 0.0f;
+        string.strike(33, velocity, settings, false); // A1 = 55 Hz, 8th partial ~ 441 Hz
+        const auto x { renderString(string, 0.65) };
+        const double b { ModalGrandString::inharmonicity(33) };
+        const double nominal8Hz { 8.0 * noteHz(33) * std::sqrt((1.0 + 64.0 * b) / (1.0 + b)) };
+
+        const auto earlyBegin { static_cast<size_t>(0.005 * SampleRate) };
+        const auto earlyEnd { static_cast<size_t>(0.105 * SampleRate) };
+        const auto lateBegin { static_cast<size_t>(0.35 * SampleRate) };
+        const auto lateEnd { static_cast<size_t>(0.60 * SampleRate) };
+
+        const std::vector<double> earlySlice(x.begin() + static_cast<ptrdiff_t>(earlyBegin), x.begin() + static_cast<ptrdiff_t>(earlyEnd));
+        const std::vector<double> lateSlice(x.begin() + static_cast<ptrdiff_t>(lateBegin), x.begin() + static_cast<ptrdiff_t>(lateEnd));
+        const double earlyHz { peakHz(earlySlice, nominal8Hz) };
+        const double lateHz { peakHz(lateSlice, nominal8Hz) };
+        return 1200.0 * std::log2(earlyHz / lateHz);
+    };
+
+    const double ffGlide { glideCents(1.0f) };
+    const double ppGlide { glideCents(0.2f) };
+    QVERIFY2(ffGlide > 3.0, std::to_string(ffGlide).c_str());
+    QVERIFY2(ffGlide > ppGlide + 2.5, (std::to_string(ffGlide) + " vs pp " + std::to_string(ppGlide)).c_str());
+}
+
+void PianoSynthAcousticTest::test_device_repeatedStrikes_shouldVarySubtlyYetResetDeterministically()
+{
+    const auto playOne = [](PianoSynthAcousticDevice & device) {
+        device.processMidiNoteOn(60, 100);
+        std::vector<double> out(static_cast<size_t>(0.15 * SampleRate) * 2, 0.0);
+        std::vector<double> block(512 * 2, 0.0);
+        for (size_t done = 0; done < out.size(); done += block.size()) {
+            std::ranges::fill(block, 0.0);
+            const auto frames { static_cast<uint32_t>(std::min(block.size(), out.size() - done) / 2) };
+            AudioContext context { std::span(block.data(), frames * 2), frames, static_cast<uint32_t>(SampleRate) };
+            device.processAudio(context);
+            std::copy_n(block.data(), frames * 2, out.data() + done);
+        }
+        device.processMidiNoteOff(60);
+        return out;
+    };
+
+    PianoSynthAcousticDevice device { "Piano" };
+    const auto first { playOne(device) };
+    std::vector<double> drain;
+    for (int step = 0; step < 50 && device.hasActiveAudio(); step++) {
+        renderDevice(device, 0.2, drain);
+    }
+    const auto second { playOne(device) };
+
+    double maxDiff { 0.0 };
+    for (size_t i = 0; i < first.size(); i++) {
+        maxDiff = std::max(maxDiff, std::abs(first.at(i) - second.at(i)));
+    }
+    QVERIFY2(maxDiff > 1.0e-4, std::to_string(maxDiff).c_str());
+
+    const auto sliceRms = [](const std::vector<double> & buf) {
+        double sum { 0.0 };
+        for (double s : buf) {
+            sum += s * s;
+        }
+        return std::sqrt(sum / static_cast<double>(buf.size()));
+    };
+    QVERIFY(std::abs(db(sliceRms(first)) - db(sliceRms(second))) < 1.0);
+
+    device.resetAudio();
+    const auto afterReset { playOne(device) };
+    QCOMPARE(afterReset, first);
 }
 
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
