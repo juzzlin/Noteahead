@@ -42,8 +42,9 @@ public:
     void setSampleRate(double sampleRate);
     //! Tunes the sympathetic strings to the keys' own tuning: @p stretch is how much of the
     //! recording's stretch to take, @p decayScale scales how long they ring, @p panSpread widens
-    //! them across the stereo field, and @p release sets how quickly their dampers stop them
-    void setTuning(double stretch, double decayScale, double panSpread, double release = 0.3);
+    //! them across the stereo field, @p release sets how quickly their dampers stop them, and
+    //! @p brightness / @p inharmonicity shape the loop filter and dispersion
+    void setTuning(double stretch, double decayScale, double panSpread, double release = 0.3, double brightness = 0.5, double inharmonicity = 0.5);
 
     //! The hammer strikes @p note with @p strength
     void knock(uint8_t note, double strength);
@@ -66,7 +67,16 @@ private:
     {
         std::vector<double> line;
         int write { 0 };
-        double delay { 0.0 };
+        int intDelay { 1 };
+        double apCoeff { 0.0 };
+        double apX1 { 0.0 };
+        double apY1 { 0.0 };
+        double dispCoeff { 0.0 };
+        double dispX1 { 0.0 };
+        double dispY1 { 0.0 };
+        double lpCoeff { 0.5 };
+        double lpBlend { 0.1 };
+        double coupling { 0.0015 };
         double openGain { 0.0 };
         double closedGain { 0.0 };
         double lowpass { 0.0 };
@@ -92,6 +102,8 @@ private:
     double m_decayScale { 1.0 };
     double m_panSpread { 0.6 };
     double m_release { 0.3 };
+    double m_brightness { 0.5 };
+    double m_inharmonicity { 0.5 };
     double m_bodyEnergy { 0.0 };
     double m_bodyEnergyAlpha { 0.002 };
     double m_energyAlpha { 0.001 };

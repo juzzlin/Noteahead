@@ -41,10 +41,6 @@ constexpr std::array<BodyMode, 12> Body { { { 58.0, 0.065, 1.0 }, { 92.0, 0.055,
 constexpr double Coupling = 0.0015;
 constexpr double ResonanceGain = 2.0;
 constexpr double KnockGain = 0.52;
-//! The free strings' loop low-pass: their upper partials die faster, as the struck strings' do
-constexpr double CombLowpass = 0.7;
-//! What the low-pass delays the loop by at low frequencies, in samples, taken off the line's length
-constexpr double CombLowpassDelay = (1.0 - CombLowpass) / CombLowpass;
 constexpr double Silence = 1.0e-14;
 constexpr double BodyEnergyTauSeconds = 0.015;
 constexpr double CombEnergyTauSeconds = 0.02;
@@ -100,6 +96,10 @@ void PianoSoundboard::setSampleRate(double sampleRate)
         auto & comb = m_combs.at(i);
         comb.line.assign(maxLength, 0.0);
         comb.write = 0;
+        comb.apX1 = 0.0;
+        comb.apY1 = 0.0;
+        comb.dispX1 = 0.0;
+        comb.dispY1 = 0.0;
         comb.lowpass = 0.0;
         comb.energy = 0.0;
     }
@@ -107,13 +107,15 @@ void PianoSoundboard::setSampleRate(double sampleRate)
     tune();
 }
 
-void PianoSoundboard::setTuning(double stretch, double decayScale, double panSpread, double release)
+void PianoSoundboard::setTuning(double stretch, double decayScale, double panSpread, double release, double brightness, double inharmonicity)
 {
-    if (stretch != m_stretch || decayScale != m_decayScale || panSpread != m_panSpread || release != m_release) {
+    if (stretch != m_stretch || decayScale != m_decayScale || panSpread != m_panSpread || release != m_release || brightness != m_brightness || inharmonicity != m_inharmonicity) {
         m_stretch = stretch;
         m_decayScale = decayScale;
         m_panSpread = panSpread;
         m_release = release;
+        m_brightness = brightness;
+        m_inharmonicity = inharmonicity;
         tune();
     }
 }
@@ -124,15 +126,57 @@ void PianoSoundboard::tune()
         return;
     }
     const double dampedSeconds { 0.04 * std::pow(0.50 / 0.04, std::clamp(m_release, 0.0, 1.0)) };
+    const double lossScale { std::pow(4.0, 1.0 - 2.0 * std::clamp(m_brightness, 0.0, 1.0)) };
+    const double lpScale { std::exp2(0.8 * (std::clamp(m_brightness, 0.0, 1.0) - 0.5)) };
+    const double fracOfBudget { std::clamp(0.15 * lossScale, 0.02, 0.45) };
+
     for (int i = 0; i < StringCount; i++) {
         const int note = LowestNote + i;
         const double hz = 440.0 * std::exp2((note - 69) / 12.0 + ModalGrandString::stretchCents(note) * m_stretch / 1200.0);
+        const double w0 { 2.0 * Pi * hz / m_sampleRate };
         auto & comb = m_combs.at(i);
-        const double maxDelay { static_cast<double>(std::max<size_t>(comb.line.size(), 4) - 2) };
-        comb.delay = std::clamp(m_sampleRate / hz - CombLowpassDelay, 2.0, maxDelay);
-        const double seconds = ModalGrandString::slowDecaySeconds(hz) * m_decayScale;
-        comb.openGain = std::pow(10.0, -3.0 * comb.delay / (m_sampleRate * seconds));
-        comb.closedGain = std::pow(10.0, -3.0 * comb.delay / (m_sampleRate * dampedSeconds));
+
+        const double seconds { ModalGrandString::slowDecaySeconds(hz) * m_decayScale };
+        const double rawOpenGain { std::pow(10.0, -3.0 / (hz * seconds)) };
+        const double rawClosedGain { std::pow(10.0, -3.0 / (hz * dampedSeconds)) };
+
+        const double lpHz { std::clamp(2.2 * hz * lpScale, 80.0, 0.42 * m_sampleRate) };
+        const double a { 1.0 - std::exp(-2.0 * Pi * lpHz / m_sampleRate) };
+        comb.lpCoeff = a;
+        const double dr { 1.0 - (1.0 - a) * std::cos(w0) };
+        const double di { (1.0 - a) * std::sin(w0) };
+        const double den2 { std::max(1.0e-12, dr * dr + di * di) };
+        const double reLp { a * dr / den2 };
+        const double imLp { -a * di / den2 };
+        const double baseLpMag { std::hypot(reLp, imLp) };
+        const double baseLossAtF0 { std::max(1.0e-6, 1.0 - baseLpMag) };
+        comb.lpBlend = std::clamp(fracOfBudget * (1.0 - rawOpenGain) / baseLossAtF0, 0.0, 1.0);
+        const double reS { (1.0 - comb.lpBlend) + comb.lpBlend * reLp };
+        const double imS { comb.lpBlend * imLp };
+        const double lpMag { std::hypot(reS, imS) };
+        const double lpDelay { -std::atan2(imS, reS) / w0 };
+
+        double dispDelay { 0.0 };
+        if (note < 72 && m_inharmonicity > 0.0) {
+            const double b { ModalGrandString::inharmonicity(note) * 2.0 * m_inharmonicity };
+            comb.dispCoeff = -std::clamp(4.0 * std::sqrt(b), 0.0, 0.30);
+            const double d { comb.dispCoeff };
+            dispDelay = std::atan2((1.0 - d * d) * std::sin(w0), 2.0 * d + (1.0 + d * d) * std::cos(w0)) / w0;
+        } else {
+            comb.dispCoeff = 0.0;
+        }
+
+        const double totalPeriod { m_sampleRate / hz };
+        const double maxRemDelay { static_cast<double>(std::max<size_t>(comb.line.size(), 4) - 3) };
+        const double remDelay { std::clamp(totalPeriod - lpDelay - dispDelay, 1.2, maxRemDelay) };
+        comb.intDelay = std::clamp(static_cast<int>(std::floor(remDelay - 0.5)), 1, static_cast<int>(comb.line.size()) - 2);
+        const double frac { std::clamp(remDelay - static_cast<double>(comb.intDelay), 0.15, 1.85) };
+        comb.apCoeff = (1.0 - frac) / (1.0 + frac);
+
+        comb.openGain = std::min(0.99995, rawOpenGain / std::max(0.5, lpMag));
+        comb.closedGain = std::min(0.99, rawClosedGain / std::max(0.5, lpMag));
+        comb.coupling = Coupling * std::min(1.5, std::pow(261.63 / hz, 0.75));
+
         const double pan { ModalGrandString::keyPan(note, m_panSpread) };
         comb.panL = std::cos(0.5 * Pi * pan);
         comb.panR = std::sin(0.5 * Pi * pan);
@@ -210,7 +254,6 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
         return;
     }
     bool any { false };
-    const double input = strings * Coupling;
     double l = 0.0;
     double r = 0.0;
     for (int i = 0; i < StringCount; i++) {
@@ -221,19 +264,23 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
         }
         any = true;
         const auto size = static_cast<int>(comb.line.size());
-        double read = static_cast<double>(comb.write) - comb.delay;
-        if (read < 0.0) {
-            read += size;
+        int readIdx { comb.write - comb.intDelay };
+        if (readIdx < 0) {
+            readIdx += size;
         }
-        if (read >= static_cast<double>(size)) {
-            read = 0.0;
+        const double delayed { comb.line.at(static_cast<size_t>(readIdx)) };
+        double stage { comb.apCoeff * (delayed - comb.apY1) + comb.apX1 };
+        comb.apX1 = delayed;
+        comb.apY1 = stage;
+        if (comb.dispCoeff != 0.0) {
+            const double dispOut { comb.dispCoeff * (stage - comb.dispY1) + comb.dispX1 };
+            comb.dispX1 = stage;
+            comb.dispY1 = dispOut;
+            stage = dispOut;
         }
-        const int i0 { std::clamp(static_cast<int>(read), 0, size - 1) };
-        const int i1 { (i0 + 1 == size) ? 0 : i0 + 1 };
-        const double frac { std::clamp(read - static_cast<double>(i0), 0.0, 1.0) };
-        const double delayed = comb.line.at(i0) + frac * (comb.line.at(i1) - comb.line.at(i0));
-        comb.lowpass += CombLowpass * (delayed - comb.lowpass);
-        const double y = (open ? input : 0.0) + (open ? comb.openGain : comb.closedGain) * comb.lowpass;
+        comb.lowpass += comb.lpCoeff * (stage - comb.lowpass);
+        const double damped { (1.0 - comb.lpBlend) * stage + comb.lpBlend * comb.lowpass };
+        const double y { (open ? strings * comb.coupling : 0.0) + (open ? comb.openGain : comb.closedGain) * damped };
         comb.line.at(comb.write) = y;
         comb.write = (comb.write + 1) % size;
         comb.energy += m_energyAlpha * (y * y - comb.energy);
@@ -260,6 +307,10 @@ void PianoSoundboard::reset()
     for (auto && comb : m_combs) {
         std::ranges::fill(comb.line, 0.0);
         comb.write = 0;
+        comb.apX1 = 0.0;
+        comb.apY1 = 0.0;
+        comb.dispX1 = 0.0;
+        comb.dispY1 = 0.0;
         comb.lowpass = 0.0;
         comb.energy = 0.0;
     }

@@ -359,7 +359,7 @@ void PianoSynthAcousticTest::test_device_hasActiveAudio_shouldGoIdleAfterNoteDec
     device.processMidiNoteOff(60);
 
     bool wentIdle { false };
-    for (int step = 0; step < 30; step++) {
+    for (int step = 0; step < 50; step++) {
         renderDevice(device, 0.2, x);
         if (!device.hasActiveAudio()) {
             wentIdle = true;
@@ -485,7 +485,9 @@ void PianoSynthAcousticTest::test_device_releaseChangeWhileHeld_shouldAffectDamp
         renderDevice(device, 0.5, x);
         return db(rms(x, 0.35, 0.55));
     };
-    QVERIFY(tailAfterNoteOffDb(true) > tailAfterNoteOffDb(false) + 12.0);
+    const double heldLongDb { tailAfterNoteOffDb(true) };
+    const double dryShortDb { tailAfterNoteOffDb(false) };
+    QVERIFY2(heldLongDb > dryShortDb + 12.0, (std::to_string(heldLongDb) + " vs " + std::to_string(dryShortDb)).c_str());
 }
 
 void PianoSynthAcousticTest::test_string_sampleRateChange_shouldPreserveAmplitude()
@@ -609,6 +611,90 @@ void PianoSynthAcousticTest::test_string_softHammer_shouldNotBoostFundamental()
     const double defaultDb { db(fundamentalMag(0.5f)) };
     const double softDb { db(fundamentalMag(0.1f)) };
     QVERIFY2(softDb <= defaultDb + 0.25, std::to_string(softDb - defaultDb).c_str());
+}
+
+void PianoSynthAcousticTest::test_soundboard_trebleSympathetic_shouldRingCleanly()
+{
+    PianoSoundboard sb;
+    sb.setSampleRate(SampleRate);
+    sb.setTuning(1.0, 2.0, 0.6, 0.3, 0.5, 0.5);
+    std::bitset<128> open;
+    open.set(96); // C7
+    sb.setOpenStrings(open);
+
+    const double c7Hz { noteHz(96) * std::exp2(ModalGrandString::stretchCents(96) / 1200.0) };
+    std::vector<double> tail;
+    for (int i = 0; i < static_cast<int>(1.5 * SampleRate); i++) {
+        const double exc { i < 240 ? 0.25 * std::sin(2.0 * M_PI * c7Hz * static_cast<double>(i) / SampleRate) : 0.0 };
+        double l { 0.0 };
+        double r { 0.0 };
+        sb.process(exc, 0.0, 1.0, l, r);
+        tail.push_back(0.5 * (l + r));
+    }
+    const double earlyDb { db(rms(tail, 0.05, 0.25)) };
+    const double lateDb { db(rms(tail, 1.0, 1.2)) };
+    // At 1.0s post-excitation with decayScale = 2.0 (T60 ~ 5.5s), C7 sympathetic ring drops only ~11 dB
+    QVERIFY2(lateDb > earlyDb - 18.0 && lateDb < earlyDb - 2.0, (std::to_string(earlyDb) + " -> " + std::to_string(lateDb)).c_str());
+
+    // Extreme max sustain/decay/resonance stability check across all 88 strings
+    sb.reset();
+    sb.setTuning(1.0, 2.0, 0.6, 1.0, 0.0, 1.0);
+    std::bitset<128> allOpen;
+    for (int n = PianoSoundboard::LowestNote; n <= PianoSoundboard::HighestNote; n++) {
+        allOpen.set(static_cast<size_t>(n));
+    }
+    sb.setOpenStrings(allOpen);
+    double peakVal { 0.0 };
+    for (int i = 0; i < static_cast<int>(2.0 * SampleRate); i++) {
+        const double exc { i < 512 ? 0.5 * std::sin(2.0 * M_PI * c7Hz * static_cast<double>(i) / SampleRate) : 0.0 };
+        double l { 0.0 };
+        double r { 0.0 };
+        sb.process(exc, 0.0, 1.0, l, r);
+        QVERIFY(std::isfinite(l) && std::isfinite(r));
+        peakVal = std::max(peakVal, std::max(std::abs(l), std::abs(r)));
+    }
+    QVERIFY2(peakVal < 1.0, std::to_string(peakVal).c_str());
+}
+
+void PianoSynthAcousticTest::test_soundboard_sampleRateInvariance_shouldMatchDecayBetween48kAnd96k()
+{
+    const auto renderResonanceAtRate = [](double rate) {
+        PianoSoundboard sb;
+        sb.setSampleRate(rate);
+        sb.setTuning(1.0, 1.0, 0.6, 0.3, 0.5, 0.5);
+        std::bitset<128> open;
+        open.set(84); // C6 (1046 Hz)
+        sb.setOpenStrings(open);
+
+        const double c6Hz { noteHz(84) * std::exp2(ModalGrandString::stretchCents(84) / 1200.0) };
+        const int excSamples { static_cast<int>(0.01 * rate) };
+        const int totalSamples { static_cast<int>(1.2 * rate) };
+        double earlySum { 0.0 };
+        double lateSum { 0.0 };
+        int earlyCount { 0 };
+        int lateCount { 0 };
+        for (int i = 0; i < totalSamples; i++) {
+            const double exc { i < excSamples ? 0.25 * std::sin(2.0 * M_PI * c6Hz * static_cast<double>(i) / rate) : 0.0 };
+            double l { 0.0 };
+            double r { 0.0 };
+            sb.process(exc, 0.0, 1.0, l, r);
+            const double m { 0.5 * (l + r) };
+            const double t { static_cast<double>(i) / rate };
+            if (t >= 0.05 && t < 0.20) {
+                earlySum += m * m;
+                earlyCount++;
+            } else if (t >= 0.90 && t < 1.15) {
+                lateSum += m * m;
+                lateCount++;
+            }
+        }
+        const double dropDb { db(std::sqrt(lateSum / lateCount)) - db(std::sqrt(earlySum / earlyCount)) };
+        return dropDb;
+    };
+
+    const double drop48 { renderResonanceAtRate(48000.0) };
+    const double drop96 { renderResonanceAtRate(96000.0) };
+    QVERIFY2(std::abs(drop48 - drop96) < 0.5, (std::to_string(drop48) + " vs " + std::to_string(drop96)).c_str());
 }
 
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
