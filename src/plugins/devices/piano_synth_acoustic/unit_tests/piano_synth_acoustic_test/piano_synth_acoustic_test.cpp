@@ -910,6 +910,113 @@ void PianoSynthAcousticTest::test_string_bassFortissimo_shouldShowPitchGlide()
     QVERIFY2(ffGlide > ppGlide + 2.5, (std::to_string(ffGlide) + " vs pp " + std::to_string(ppGlide)).c_str());
 }
 
+void PianoSynthAcousticTest::test_string_largeUnisonDetune_shouldNotProduceCoherentFlangerSweep()
+{
+    constexpr int NumFrames { 30 };
+    constexpr int NumPartials { 10 };
+    const auto winLen { static_cast<size_t>(0.030 * SampleRate) };
+    const auto hop { static_cast<size_t>(0.020 * SampleRate) };
+    const auto startOffset { static_cast<size_t>(0.020 * SampleRate) };
+    std::vector<double> window(winLen, 0.0);
+    for (size_t i = 0; i < winLen; i++) {
+        window.at(i) = 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(winLen));
+    }
+
+    const std::array<int, 3> notes { 60, 64, 67 };
+    const std::array<float, 2> detunes { 0.7f, 1.0f };
+    for (float det : detunes) {
+        double corrSum { 0.0 };
+        double beatRmsSum { 0.0 };
+        for (int note : notes) {
+            ModalGrandString string;
+            string.setSampleRate(SampleRate);
+            ModalGrandString::Settings settings;
+            settings.detune = det;
+            settings.stretch = 0.0f;
+            string.strike(static_cast<uint8_t>(note), 0.8f, settings, false);
+            const auto x { renderString(string, 0.70) };
+
+            const double f0 { noteHz(note) };
+            const double b { ModalGrandString::inharmonicity(note) };
+            std::array<std::array<double, NumPartials>, NumFrames> env {};
+            for (int fIdx = 0; fIdx < NumFrames; fIdx++) {
+                const size_t base { startOffset + static_cast<size_t>(fIdx) * hop };
+                for (int kIdx = 0; kIdx < NumPartials; kIdx++) {
+                    const int k { kIdx + 1 };
+                    const double fk { static_cast<double>(k) * f0 * std::sqrt((1.0 + b * k * k) / (1.0 + b)) };
+                    const double w { 2.0 * M_PI * fk / SampleRate };
+                    std::complex<double> sum {};
+                    for (size_t j = 0; j < winLen; j++) {
+                        sum += x.at(base + j) * window.at(j) * std::polar(1.0, -w * static_cast<double>(j));
+                    }
+                    env.at(static_cast<size_t>(fIdx)).at(static_cast<size_t>(kIdx)) = db(std::abs(sum) / static_cast<double>(winLen));
+                }
+            }
+
+            // Linear detrend per partial across frames to isolate beat modulation from envelope decay
+            std::array<std::array<double, NumPartials>, NumFrames> res {};
+            const double tMean { 0.5 * static_cast<double>(NumFrames - 1) };
+            double tVar { 0.0 };
+            for (int fIdx = 0; fIdx < NumFrames; fIdx++) {
+                const double dt { static_cast<double>(fIdx) - tMean };
+                tVar += dt * dt;
+            }
+            double k1Min { 0.0 };
+            double noteBeatRms { 0.0 };
+            for (int kIdx = 0; kIdx < NumPartials; kIdx++) {
+                double vMean { 0.0 };
+                for (int fIdx = 0; fIdx < NumFrames; fIdx++) {
+                    vMean += env.at(static_cast<size_t>(fIdx)).at(static_cast<size_t>(kIdx));
+                }
+                vMean /= static_cast<double>(NumFrames);
+                double cov { 0.0 };
+                for (int fIdx = 0; fIdx < NumFrames; fIdx++) {
+                    cov += (static_cast<double>(fIdx) - tMean) * (env.at(static_cast<size_t>(fIdx)).at(static_cast<size_t>(kIdx)) - vMean);
+                }
+                const double slope { cov / tVar };
+                double sqSum { 0.0 };
+                for (int fIdx = 0; fIdx < NumFrames; fIdx++) {
+                    const double r { env.at(static_cast<size_t>(fIdx)).at(static_cast<size_t>(kIdx)) - (vMean + slope * (static_cast<double>(fIdx) - tMean)) };
+                    res.at(static_cast<size_t>(fIdx)).at(static_cast<size_t>(kIdx)) = r;
+                    sqSum += r * r;
+                    if (kIdx == 0) {
+                        k1Min = std::min(k1Min, r);
+                    }
+                }
+                if (kIdx < 8) {
+                    noteBeatRms += std::sqrt(sqSum / static_cast<double>(NumFrames)) / 8.0;
+                }
+            }
+            QVERIFY2(k1Min > -4.0, (std::to_string(note) + " det=" + std::to_string(det) + " k1Min=" + std::to_string(k1Min)).c_str());
+
+            double noteAdjCorr { 0.0 };
+            for (int kIdx = 1; kIdx < NumPartials - 1; kIdx++) {
+                double num { 0.0 };
+                double denA { 0.0 };
+                double denB { 0.0 };
+                for (int fIdx = 0; fIdx < NumFrames; fIdx++) {
+                    const double a { res.at(static_cast<size_t>(fIdx)).at(static_cast<size_t>(kIdx)) };
+                    const double c { res.at(static_cast<size_t>(fIdx)).at(static_cast<size_t>(kIdx + 1)) };
+                    num += a * c;
+                    denA += a * a;
+                    denB += c * c;
+                }
+                const double den { std::sqrt(denA * denB) };
+                if (den > 1.0e-9) {
+                    noteAdjCorr += (num / den) / static_cast<double>(NumPartials - 2);
+                }
+            }
+            QVERIFY2(noteAdjCorr < 0.25, (std::to_string(note) + " det=" + std::to_string(det) + " adjCorr=" + std::to_string(noteAdjCorr)).c_str());
+            corrSum += noteAdjCorr / static_cast<double>(notes.size());
+            beatRmsSum += noteBeatRms / static_cast<double>(notes.size());
+        }
+        QVERIFY2(corrSum < 0.18, (std::string("det=") + std::to_string(det) + " meanAdjCorr=" + std::to_string(corrSum)).c_str());
+        if (det >= 0.99f) {
+            QVERIFY2(beatRmsSum > 1.5, std::to_string(beatRmsSum).c_str());
+        }
+    }
+}
+
 void PianoSynthAcousticTest::test_device_repeatedStrikes_shouldVarySubtlyYetResetDeterministically()
 {
     const auto playOne = [](PianoSynthAcousticDevice & device) {

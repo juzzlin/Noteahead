@@ -90,7 +90,7 @@ New features:
 
 Bug fixes:
 
-* Piano Synth Acoustic: fixed chord voice stealing under full polyphony (raised to 64 voices), idle settling so silent instances stop processing, soundboard knock stereo polarity and key panning, MIDI Note On with velocity 0, velocity floor and soft-hammer normalization, live Release updates while notes are held, symmetric bichord detuning, RT-safe stretch tuning and sample-rate-change invariance
+* Piano Synth Acoustic: fixed chord voice stealing under full polyphony (raised to 64 voices), idle settling so silent instances stop processing, soundboard knock stereo polarity and key panning, MIDI Note On with velocity 0, velocity floor and soft-hammer normalization, live Release updates while notes are held, symmetric bichord detuning, RT-safe stretch tuning, sample-rate-change invariance, and coherent unison flanging at high Unison Detune
 
 * Wavetable Synth: high notes no longer alias down into the audible band
 

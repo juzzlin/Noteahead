@@ -146,7 +146,7 @@ double interpolate(const std::array<Anchor, N> & anchors, int note, bool geometr
 //! microphones happen to hear each mode, and how a key's strings happen to be tuned
 double scatter(int note, int partial, int string)
 {
-    auto h = static_cast<uint32_t>(note * 73856093) ^ static_cast<uint32_t>(partial * 19349663) ^ static_cast<uint32_t>(string * 83492791);
+    uint32_t h { (static_cast<uint32_t>(note) * 73856093u) ^ (static_cast<uint32_t>(partial) * 19349663u) ^ (static_cast<uint32_t>(string) * 83492791u) };
     h ^= h >> 13;
     h *= 0x5bd1e995u;
     h ^= h >> 15;
@@ -155,7 +155,7 @@ double scatter(int note, int partial, int string)
 
 double strikeHashSigned(uint32_t seed, int salt)
 {
-    uint32_t h { seed ^ static_cast<uint32_t>(salt * 747796405) };
+    uint32_t h { seed ^ (static_cast<uint32_t>(salt) * 747796405u) };
     h ^= h >> 16;
     h *= 0x85ebca6bu;
     h ^= h >> 13;
@@ -361,6 +361,20 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
     // Squared, so the default is the third of a cent a concert grand's unisons are kept to, which beats
     // too slowly to be heard as anything but life in the tail, and the top of the knob is a bar piano
     const double unisonCents = MaxUnisonCents * static_cast<double>(settings.detune * settings.detune);
+    const double det { std::clamp(static_cast<double>(settings.detune), 0.0, 1.0) };
+    const double detBlend { det > 0.0 ? std::min(1.0, (det * std::sqrt(det)) / 0.35) : 0.0 };
+    std::array<double, MaxStrings> stringWeights { 1.0, 0.0, 0.0 };
+    std::array<double, MaxStrings> baseOffsets { 0.0, 0.0, 0.0 };
+    if (strings == 2) {
+        stringWeights = { 0.56, 0.44, 0.0 };
+        const double halfOffset { 0.5 * unisonCents * (0.6 + 0.4 * std::abs(scatter(n, 0, 1))) };
+        baseOffsets = { -halfOffset * (stringWeights.at(1) / 0.5), halfOffset * (stringWeights.at(0) / 0.5), 0.0 };
+    } else if (strings >= 3) {
+        stringWeights = { 0.46, 0.31, 0.23 };
+        const double u1 { unisonCents * (0.38 + 0.27 * std::abs(scatter(n, 0, 1))) };
+        const double u2 { -unisonCents * (0.72 + 0.28 * std::abs(scatter(n, 0, 2))) };
+        baseOffsets = { -(stringWeights.at(1) * u1 + stringWeights.at(2) * u2) / stringWeights.at(0), u1, u2 };
+    }
 
     // Normalise against the reference hammer so softening the hammer or playing softly
     // rolls off upper partials without artificially boosting the fundamental
@@ -414,19 +428,50 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
         const double fast = fastSigma + loss;
         const double phaseOffset { (strikeSeed != 0 && k >= 4) ? 0.08 * strikeHashSigned(strikeSeed, k + 10) : 0.0 };
         if (k <= UnisonPartials) {
-            for (int s = 0; s < strings; s++) {
-                double offset { 0.0 };
-                if (strings == 2) {
-                    const double halfOffset { 0.5 * unisonCents * (0.6 + 0.4 * std::abs(scatter(n, 0, 1))) };
-                    offset = (s == 0) ? -halfOffset : halfOffset;
-                } else if (strings >= 3 && s > 0) {
-                    offset = (s == 1 ? 1.0 : -1.0) * unisonCents * (0.6 + 0.4 * std::abs(scatter(n, 0, s)));
+            if (strings == 1) {
+                addMode(f, slow, amplitude * (1.0 - share), pan, spread * scatter(n, k, 0), phaseOffset);
+                if (share > 0.01) {
+                    const double polOffset { 0.20 * scatter(n, k, MaxStrings) * (0.3 + 0.7 * det) };
+                    addMode(f * std::exp2(polOffset / 1200.0), fast, amplitude * share, pan, spread * scatter(n, k, MaxStrings), phaseOffset);
                 }
-                addMode(f * std::exp2(offset / 1200.0), slow, amplitude * (1.0 - share) / strings, pan, spread * scatter(n, k, s), phaseOffset);
-            }
-            if (share > 0.01) {
-                const double polOffset { (0.35 + 0.35 * scatter(n, 0, MaxStrings)) * (0.4 + 0.6 * static_cast<double>(settings.detune)) };
-                addMode(f * std::exp2(polOffset / 1200.0), fast, amplitude * share, pan, spread * scatter(n, k, MaxStrings), phaseOffset);
+            } else {
+                // Zero-mean per-partial bridge-impedance reactive detune for k >= 2
+                std::array<double, MaxStrings> bridgeOffsets {};
+                if (k >= 2 && unisonCents > 0.0) {
+                    double weightedMean { 0.0 };
+                    for (int s = 0; s < strings; s++) {
+                        bridgeOffsets.at(s) = 0.45 * unisonCents * scatter(n, k, s + 11);
+                        weightedMean += stringWeights.at(s) * bridgeOffsets.at(s);
+                    }
+                    for (int s = 0; s < strings; s++) {
+                        bridgeOffsets.at(s) -= weightedMean;
+                    }
+                }
+
+                // Weinreich attack-preserving phase dispersion: secondary slow strings decorrelate
+                // smoothly with partial index and detune while the prompt/fast mode absorbs the residual
+                const double kPhaseBlend { k == 1 ? 0.25 : std::min(1.0, static_cast<double>(k - 1) / 2.0) };
+                const double maxPhase { Pi * detBlend * kPhaseBlend };
+                double slowRe { 0.0 };
+                double slowIm { 0.0 };
+                for (int s = 0; s < strings; s++) {
+                    const double offset { baseOffsets.at(s) + bridgeOffsets.at(s) };
+                    const double relPhase { s == 0 ? 0.0 : maxPhase * scatter(n, k, s + 53) };
+                    const double modeSlow { slow * (1.0 + 0.12 * detBlend * scatter(n, k, s + 29)) };
+                    const double modeWeight { (1.0 - share) * stringWeights.at(s) };
+                    addMode(f * std::exp2(offset / 1200.0), modeSlow, amplitude * modeWeight, pan, spread * scatter(n, k, s), phaseOffset + relPhase);
+                    slowRe += modeWeight * std::cos(relPhase);
+                    slowIm += modeWeight * std::sin(relPhase);
+                }
+
+                const double fastRe { 1.0 - slowRe };
+                const double fastIm { -slowIm };
+                const double fastWeight { std::hypot(fastRe, fastIm) };
+                if (fastWeight > 0.01) {
+                    const double fastPhase { std::atan2(fastIm, fastRe) };
+                    const double polOffset { 0.20 * scatter(n, k, MaxStrings) * (0.3 + 0.7 * det) };
+                    addMode(f * std::exp2(polOffset / 1200.0), fast, amplitude * fastWeight, pan, spread * scatter(n, k, MaxStrings), phaseOffset + fastPhase);
+                }
             }
         } else {
             // One mode with the energy-weighted decay, fading smoothly into the incoherent unison tail balance
