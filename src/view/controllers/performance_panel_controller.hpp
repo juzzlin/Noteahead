@@ -69,6 +69,15 @@ public:
     Q_INVOKABLE bool addEffect(const QString & effectId);
     //! Whether elements of @p type show an effect rather than a device.
     Q_INVOKABLE bool isEffectType(const QString & type) const;
+    //! The body of an element of @p type that an effect plugin brings, or empty for the panel's own.
+    Q_INVOKABLE QString elementFile(const QString & type) const;
+    //! The effect plugins the panel can show, one map each: name, typeId, as the + menu offers new
+    //! ones of them.
+    Q_INVOKABLE QVariantList pluginEffects() const;
+    //! The shown value of parameter @p key of the effect with id @p sourceId, or 0 when either is gone.
+    Q_INVOKABLE float parameterValue(const QString & sourceId, const QString & key) const;
+    //! Sets parameter @p key of the effect with id @p sourceId, as its dialog would.
+    Q_INVOKABLE void setParameterValue(const QString & sourceId, const QString & key, float value);
     //! The rack slot of the device with uuid @p sourceId, or -1 when it is gone.
     Q_INVOKABLE int deviceSlot(const QString & sourceId) const;
     //! A controller playing the XY pad device with uuid @p sourceId, or null when there is none.
@@ -92,6 +101,8 @@ public:
 
 signals:
     void revisionChanged();
+    //! A parameter was set from the panel, which changes the project.
+    void parameterEdited();
 
 private:
     std::shared_ptr<DeviceService> m_deviceService;

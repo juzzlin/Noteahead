@@ -5,6 +5,9 @@ Release date:
 
 New features:
 
+* Magic Master on the Performance Panel
+  - Loudness, true peak, gain reduction and stage lights, with Threshold and Ceiling to hand
+
 * Piano Synth Acoustic: expanded pedal physics, sympathetic strings and transient detail
   - Continuous CC 64 half-pedaling and re-pedaling (damper catch), Sostenuto pedal (CC 66), silently held key sympathetic resonance and stronger singing tail under Una Corda (CC 67)
   - Thiran allpass and inharmonic dispersion sympathetic strings, key-/hardness-tracked hammer-felt transient, bass/pedal mechanical noise, soundboard early reflections, fortissimo bass tension pitch glide and deterministic strike micro-variation

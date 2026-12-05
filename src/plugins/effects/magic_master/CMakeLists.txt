@@ -10,7 +10,10 @@ noteahead_add_effect(
     VIEW_SOURCES
         magic_master_dialog_model.cpp
         magic_master_dialog_model.hpp
+        magic_master_panel_renderer.cpp
+        magic_master_panel_renderer.hpp
         magic_master_view_registration.cpp
     QML_FILES
         MagicMasterDialog.qml
+        MagicMasterPanelElement.qml
 )

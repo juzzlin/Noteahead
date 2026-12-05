@@ -2091,6 +2091,7 @@ void XmlSerializationTest::test_toXmlFromXml_performancePanel_shouldComeBackInOr
     PerformancePanelModel panelOut;
     panelOut.addElement(Constants::PanelElementType::xyPad(), "second-pad");
     panelOut.addElement(Constants::PanelElementType::xyPad(), "first-pad");
+    panelOut.addElement(Constants::PanelElementType::magicMaster(), "master-effect");
     // A type a later version added: kept, so that saving here does not drop it
     panelOut.addElement("somethingNew", "some-effect");
 

@@ -27,6 +27,8 @@
 #include "../../plugins/devices/lfo/lfo_device.hpp"
 #include "../../plugins/devices/xy_pad/xy_pad_device.hpp"
 #include "../../plugins/devices/xy_pad/xy_pad_dialog_model.hpp"
+#include "../../plugins/effects/magic_master/magic_master.hpp"
+#include "../../plugins/effects/magic_master/magic_master_panel_renderer.hpp"
 #include "../../plugins/effects/panner/panner.hpp"
 #include "../../view/controllers/performance_panel_controller.hpp"
 #include "../../view/qml/Components/level_meter_renderer.hpp"
@@ -382,6 +384,93 @@ void PerformancePanelTest::test_xyPadController_deviceRemoved_shouldBeDropped()
     QVERIFY(!controller.xyPadController(uuid));
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     QVERIFY(!xyPadController);
+}
+
+void PerformancePanelTest::test_availableElements_magicMaster_shouldListItAsAPluginElement()
+{
+    const auto deviceService = createDeviceService();
+    const auto magicMaster = std::make_shared<MagicMaster>();
+    deviceService->insertEffectRack().setEffect(2, magicMaster);
+    PerformancePanelModel model;
+    PerformancePanelController controller { deviceService, model };
+
+    const auto elements = controller.availableElements();
+    QCOMPARE(elements.size(), 1);
+    const auto element = elements.at(0).toMap();
+    const auto type = Constants::PanelElementType::magicMaster();
+    QCOMPARE(element["type"].toString(), type);
+    QCOMPARE(element["sourceId"].toString(), QString::fromStdString(magicMaster->id()));
+    QCOMPARE(element["location"].toMap()["effectSlot"].toInt(), 2);
+    QVERIFY(controller.isEffectType(type));
+    QCOMPARE(controller.elementFile(type), QString { "MagicMasterPanelElement.qml" });
+    QVERIFY(controller.elementFile(controller.rtaType()).isEmpty());
+
+    QStringList names;
+    for (auto && plugin : controller.pluginEffects()) {
+        names << plugin.toMap()["name"].toString();
+    }
+    QVERIFY(names.contains("Magic Master"));
+}
+
+void PerformancePanelTest::test_addEffect_magicMaster_shouldAddItByType()
+{
+    const auto deviceService = createDeviceService();
+    const auto magicMaster = std::make_shared<MagicMaster>();
+    deviceService->insertEffectRack().setEffect(0, magicMaster);
+    PerformancePanelModel model;
+    PerformancePanelController controller { deviceService, model };
+
+    QVERIFY(controller.addEffect(QString::fromStdString(magicMaster->id())));
+    QCOMPARE(model.elements(), (PerformancePanelModel::ElementList { { Constants::PanelElementType::magicMaster(), QString::fromStdString(magicMaster->id()) } }));
+}
+
+void PerformancePanelTest::test_updateRenderer_magicMaster_shouldShowItsReading()
+{
+    const auto deviceService = createDeviceService();
+    const auto magicMaster = std::make_shared<MagicMaster>();
+    deviceService->insertEffectRack().setEffect(0, magicMaster);
+    magicMaster->parameter(Constants::NahdXml::xmlKeyClipperEnabled().toStdString())->get().update(0.0f);
+    magicMaster->sync();
+    PerformancePanelModel model;
+    PerformancePanelController controller { deviceService, model };
+    MagicMasterPanelRenderer renderer;
+
+    controller.updateRenderer(QString::fromStdString(magicMaster->id()), &renderer);
+
+    const auto & reading = renderer.reading();
+    QCOMPARE(reading.shortTermLufs, static_cast<double>(magicMaster->shortTermLufs()));
+    QCOMPARE(reading.boostDb, static_cast<double>(magicMaster->limiterBoostDb()));
+    QCOMPARE(reading.ceilingDb, -1.2);
+    QVERIFY(reading.truePeak);
+    QVERIFY(renderer.truePeak());
+    QCOMPARE(reading.stages.at(0).label, QString { "Sub" });
+    QVERIFY(reading.stages.at(0).enabled);
+    QCOMPARE(reading.stages.at(4).label, QString { "Clip" });
+    QVERIFY(!reading.stages.at(4).enabled);
+}
+
+void PerformancePanelTest::test_setParameterValue_magicMaster_shouldSetItAndAnnounceTheEdit()
+{
+    const auto deviceService = createDeviceService();
+    const auto magicMaster = std::make_shared<MagicMaster>();
+    deviceService->insertEffectRack().setEffect(0, magicMaster);
+    PerformancePanelModel model;
+    PerformancePanelController controller { deviceService, model };
+    QSignalSpy editedSpy { &controller, &PerformancePanelController::parameterEdited };
+    QSignalSpy revisionSpy { &controller, &PerformancePanelController::revisionChanged };
+    const auto id = QString::fromStdString(magicMaster->id());
+    const auto key = Constants::NahdXml::xmlKeyThreshold();
+
+    controller.setParameterValue(id, key, 0.5f);
+    QCOMPARE(controller.parameterValue(id, key), 0.5f);
+    QCOMPARE(editedSpy.count(), 1);
+    QCOMPARE(revisionSpy.count(), 1);
+
+    // Nothing moved, nothing to announce; and an effect that is gone is left alone
+    controller.setParameterValue(id, key, 0.5f);
+    controller.setParameterValue("gone", key, 0.1f);
+    QCOMPARE(editedSpy.count(), 1);
+    QCOMPARE(controller.parameterValue("gone", key), 0.0f);
 }
 
 } // namespace noteahead

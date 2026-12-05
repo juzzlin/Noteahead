@@ -418,6 +418,7 @@ QString rta();
 QString lufsMeter();
 QString dbtpMeter();
 QString stereoFieldMeter();
+QString magicMaster();
 } // namespace PanelElementType
 
 namespace NahdXml {

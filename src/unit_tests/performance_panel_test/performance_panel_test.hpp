@@ -48,6 +48,11 @@ private slots:
     void test_deviceSlot_shouldFollowTheDevice();
     void test_xyPadController_shouldPlayThatDevice();
     void test_xyPadController_deviceRemoved_shouldBeDropped();
+
+    void test_availableElements_magicMaster_shouldListItAsAPluginElement();
+    void test_addEffect_magicMaster_shouldAddItByType();
+    void test_updateRenderer_magicMaster_shouldShowItsReading();
+    void test_setParameterValue_magicMaster_shouldSetItAndAnnounceTheEdit();
 };
 
 } // namespace noteahead

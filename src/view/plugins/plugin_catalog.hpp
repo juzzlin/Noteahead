@@ -16,6 +16,7 @@
 #ifndef PLUGIN_CATALOG_HPP
 #define PLUGIN_CATALOG_HPP
 
+#include <QObject>
 #include <QString>
 #include <QStringList>
 
@@ -73,6 +74,18 @@ public:
         std::function<std::shared_ptr<noteahead::Device>(size_t slot)> device;
     };
 
+    //! How the Performance Panel shows an effect, for an effect that can be put on it.
+    struct PanelElement
+    {
+        //! The element type the project file saves, one of Constants::PanelElementType.
+        QString type;
+        //! The element's body, beside the dialogs in the QML module. It is given the effect's id
+        //! as sourceId.
+        QString qmlFile;
+        //! Copies the effect's readings into @p renderer, the renderer the body's QML hands in.
+        std::function<void(const std::shared_ptr<noteahead::Effect> & effect, QObject & renderer)> update {};
+    };
+
     struct Effect
     {
         //! The gallery name. Effect names are not translated.
@@ -90,6 +103,8 @@ public:
         std::function<QString(const std::shared_ptr<noteahead::Effect> & effect, const SummaryContext & context)> summary {};
         //! Registers the effect's own QML types, such as its EffectDialogModel, if it has any.
         std::function<void()> registerQmlTypes {};
+        //! Its Performance Panel element, if it can be put on the panel.
+        std::optional<PanelElement> panelElement {};
     };
 
     using DeviceDialogModelS = std::shared_ptr<DeviceDialogModel>;
@@ -130,6 +145,8 @@ public:
     static const std::vector<Device> & devices();
 
     static std::optional<Effect> effectByType(const QString & type);
+    //! The effect whose Performance Panel element is of @p panelType.
+    static std::optional<Effect> effectByPanelType(const QString & panelType);
     static std::optional<Device> deviceByTypeId(const std::string & typeId);
 
 private:

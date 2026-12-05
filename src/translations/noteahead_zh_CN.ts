@@ -7715,6 +7715,17 @@
     </message>
 </context>
 <context>
+    <name>MagicMasterPanelElement</name>
+    <message>
+        <source>Threshold</source>
+        <translation>阈值</translation>
+    </message>
+    <message>
+        <source>Ceiling</source>
+        <translation>上限</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Noteahead files</source>
@@ -11665,6 +11676,10 @@
     <message>
         <source>The device rack is full.</source>
         <translation>设备机架已满。</translation>
+    </message>
+    <message>
+        <source>New %1</source>
+        <translation>新建 %1</translation>
     </message>
 </context>
 <context>
@@ -20409,6 +20424,21 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>0 ms</source>
         <translation>0 ms</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MagicMasterPanelRenderer</name>
+    <message>
+        <source>Boost</source>
+        <translation>提升</translation>
+    </message>
+    <message>
+        <source>Calibrated</source>
+        <translation>已校准</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>实时</translation>
     </message>
 </context>
 <context>

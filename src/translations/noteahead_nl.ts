@@ -7716,6 +7716,17 @@
     </message>
 </context>
 <context>
+    <name>MagicMasterPanelElement</name>
+    <message>
+        <source>Threshold</source>
+        <translation>Drempel</translation>
+    </message>
+    <message>
+        <source>Ceiling</source>
+        <translation>Plafond</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Noteahead files</source>
@@ -11666,6 +11677,10 @@
     <message>
         <source>The device rack is full.</source>
         <translation>Het apparaatrack is vol.</translation>
+    </message>
+    <message>
+        <source>New %1</source>
+        <translation>Nieuwe %1</translation>
     </message>
 </context>
 <context>
@@ -20411,6 +20426,21 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>0 ms</source>
         <translation>0 ms</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MagicMasterPanelRenderer</name>
+    <message>
+        <source>Boost</source>
+        <translation>Boost</translation>
+    </message>
+    <message>
+        <source>Calibrated</source>
+        <translation>Gekalibreerd</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Live</translation>
     </message>
 </context>
 <context>

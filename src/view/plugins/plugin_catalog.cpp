@@ -80,6 +80,15 @@ std::optional<PluginCatalog::Effect> PluginCatalog::effectByType(const QString &
     return {};
 }
 
+std::optional<PluginCatalog::Effect> PluginCatalog::effectByPanelType(const QString & panelType)
+{
+    const auto & list = effects();
+    if (const auto it = std::ranges::find_if(list, [&panelType](auto && effect) { return effect.panelElement && effect.panelElement->type == panelType; }); it != list.end()) {
+        return *it;
+    }
+    return {};
+}
+
 std::optional<PluginCatalog::Device> PluginCatalog::deviceByTypeId(const std::string & typeId)
 {
     const auto & list = devices();

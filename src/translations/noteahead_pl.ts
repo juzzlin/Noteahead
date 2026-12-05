@@ -7717,6 +7717,17 @@
     </message>
 </context>
 <context>
+    <name>MagicMasterPanelElement</name>
+    <message>
+        <source>Threshold</source>
+        <translation>Próg</translation>
+    </message>
+    <message>
+        <source>Ceiling</source>
+        <translation>Sufit</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Noteahead files</source>
@@ -11667,6 +11678,10 @@
     <message>
         <source>The device rack is full.</source>
         <translation>Rack urządzeń jest pełny.</translation>
+    </message>
+    <message>
+        <source>New %1</source>
+        <translation>Nowy %1</translation>
     </message>
 </context>
 <context>
@@ -20413,6 +20428,21 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>0 ms</source>
         <translation>0 ms</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MagicMasterPanelRenderer</name>
+    <message>
+        <source>Boost</source>
+        <translation>Podbicie</translation>
+    </message>
+    <message>
+        <source>Calibrated</source>
+        <translation>Skalibrowano</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Na żywo</translation>
     </message>
 </context>
 <context>

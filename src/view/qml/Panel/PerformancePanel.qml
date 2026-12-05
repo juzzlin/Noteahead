@@ -255,6 +255,17 @@ Rectangle {
             text: qsTr("New Stereo Field Meter")
             onTriggered: root._addNewEffect(effectRackController.stereoFieldMeterType)
         }
+        // The effect plugins that bring an element of their own, after the panel's own
+        Instantiator {
+            model: performancePanelController.pluginEffects()
+            onObjectAdded: (index, object) => addMenu.addItem(object)
+            onObjectRemoved: (index, object) => addMenu.removeItem(object)
+            delegate: MenuItem {
+                required property var modelData
+                text: qsTr("New %1").arg(modelData.name)
+                onTriggered: root._addNewEffect(modelData.typeId)
+            }
+        }
     }
 
     //! The row of the element being dragged, or -1

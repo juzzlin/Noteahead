@@ -15,6 +15,7 @@
 
 #include "magic_master.hpp"
 #include "magic_master_dialog_model.hpp"
+#include "magic_master_panel_renderer.hpp"
 
 #include "../../../common/constants.hpp"
 #include "../../../domain/effects/effect.hpp"
@@ -96,7 +97,19 @@ void registerMagicMasterEffectView()
           }
           return base;
       },
-      .registerQmlTypes = [] { qmlRegisterType<MagicMasterDialogModel>("Noteahead", 1, 0, "MagicMasterDialogModel"); },
+      .registerQmlTypes = [] {
+          qmlRegisterType<MagicMasterDialogModel>("Noteahead", 1, 0, "MagicMasterDialogModel");
+          qmlRegisterType<MagicMasterPanelRenderer>("Noteahead", 1, 0, "MagicMasterPanelRenderer"); },
+      .panelElement = PluginCatalog::PanelElement {
+        .type = Constants::PanelElementType::magicMaster(),
+        .qmlFile = "MagicMasterPanelElement.qml",
+        .update = [](const std::shared_ptr<Effect> & effect, QObject & renderer) {
+            const auto magicMaster = std::dynamic_pointer_cast<MagicMaster>(effect);
+            if (const auto panelRenderer = qobject_cast<MagicMasterPanelRenderer *>(&renderer); magicMaster && panelRenderer) {
+                panelRenderer->setReading(MagicMasterPanelRenderer::readingOf(*magicMaster));
+            }
+        },
+      },
     });
 }
 

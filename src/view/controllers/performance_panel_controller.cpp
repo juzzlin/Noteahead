@@ -26,6 +26,7 @@
 #include "../../domain/utility/stereo_field_meter.hpp"
 #include "../../plugins/devices/xy_pad/xy_pad_device.hpp"
 #include "../../plugins/devices/xy_pad/xy_pad_dialog_model.hpp"
+#include "../plugins/plugin_catalog.hpp"
 #include "../qml/Components/level_meter_renderer.hpp"
 #include "../qml/Dialogs/rta_renderer.hpp"
 #include "../qml/Dialogs/stereo_field_renderer.hpp"
@@ -70,6 +71,10 @@ std::optional<QString> panelTypeOf(const std::shared_ptr<Effect> & effect)
     }
     if (std::dynamic_pointer_cast<StereoFieldMeter>(effect)) {
         return Constants::PanelElementType::stereoFieldMeter();
+    }
+    // The effect plugins that bring an element of their own
+    if (const auto plugin = effect ? PluginCatalog::effectByType(QString::fromStdString(effect->type())) : std::nullopt; plugin && plugin->panelElement) {
+        return plugin->panelElement->type;
     }
     return {};
 }
@@ -198,7 +203,48 @@ QString PerformancePanelController::stereoFieldMeterType() const
 
 bool PerformancePanelController::isEffectType(const QString & type) const
 {
-    return type == rtaType() || type == lufsMeterType() || type == dbtpMeterType() || type == stereoFieldMeterType();
+    return type == rtaType() || type == lufsMeterType() || type == dbtpMeterType() || type == stereoFieldMeterType() || PluginCatalog::effectByPanelType(type).has_value();
+}
+
+QString PerformancePanelController::elementFile(const QString & type) const
+{
+    if (const auto plugin = PluginCatalog::effectByPanelType(type); plugin) {
+        return plugin->panelElement->qmlFile;
+    }
+    return {};
+}
+
+QVariantList PerformancePanelController::pluginEffects() const
+{
+    QVariantList list;
+    for (auto && effect : PluginCatalog::effects()) {
+        if (effect.panelElement) {
+            list << QVariantMap { { "name", effect.name }, { "typeId", QString::fromStdString(effect.typeId) } };
+        }
+    }
+    return list;
+}
+
+float PerformancePanelController::parameterValue(const QString & sourceId, const QString & key) const
+{
+    if (const auto effect = m_deviceService ? m_deviceService->findEffect(sourceId.toStdString()) : nullptr; effect) {
+        return ::noteahead::parameterValue(*effect, key);
+    }
+    return 0.0f;
+}
+
+void PerformancePanelController::setParameterValue(const QString & sourceId, const QString & key, float value)
+{
+    const auto effect = m_deviceService ? m_deviceService->findEffect(sourceId.toStdString()) : nullptr;
+    if (!effect) {
+        return;
+    }
+    if (const auto parameter = effect->parameter(key.toStdString()); parameter && parameter->get().update(value)) {
+        effect->sync();
+        m_revision++;
+        emit revisionChanged();
+        emit parameterEdited();
+    }
 }
 
 QString PerformancePanelController::xyPadDeviceTypeId() const
@@ -343,8 +389,18 @@ void PerformancePanelController::updateRenderer(const QString & sourceId, QObjec
         }
         return;
     }
+    if (!renderer || !m_deviceService) {
+        return;
+    }
+    // An effect plugin's element: the plugin knows its own renderer
+    if (const auto effect = m_deviceService->findEffect(sourceId.toStdString()); effect) {
+        if (const auto plugin = PluginCatalog::effectByType(QString::fromStdString(effect->type())); plugin && plugin->panelElement && plugin->panelElement->update) {
+            plugin->panelElement->update(effect, *renderer);
+            return;
+        }
+    }
     // The level meters always measure, so they are read without being taken
-    if (const auto levelRenderer = qobject_cast<LevelMeterRenderer *>(renderer); levelRenderer && m_deviceService) {
+    if (const auto levelRenderer = qobject_cast<LevelMeterRenderer *>(renderer); levelRenderer) {
         const auto effect = m_deviceService->findEffect(sourceId.toStdString());
         if (const auto lufs = std::dynamic_pointer_cast<LufsMeter>(effect)) {
             updateLufsRenderer(*lufs, *levelRenderer);

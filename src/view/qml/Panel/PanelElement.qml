@@ -71,6 +71,26 @@ Rectangle {
         }
     }
 
+    //! Loads the body for what the element shows: the panel's own, or the one an effect plugin
+    //! brings, which lives beside the dialogs. Nothing once what it shows is gone.
+    function _loadBody(): void {
+        if (!root.found) {
+            body.sourceComponent = null;
+            return;
+        }
+        const file = performancePanelController.elementFile(root.type);
+        if (file !== "") {
+            body.setSource(Qt.resolvedUrl("../Dialogs/" + file), {
+                "sourceId": root.sourceId
+            });
+        } else {
+            body.sourceComponent = root._body();
+        }
+    }
+
+    onFoundChanged: root._loadBody()
+    Component.onCompleted: root._loadBody()
+
     //! Opens the settings of what the element shows, as its own rack would
     function _openSettings(): void {
         if (!root.isEffect) {
@@ -155,7 +175,6 @@ Rectangle {
             id: body
             Layout.fillWidth: true
             Layout.fillHeight: true
-            sourceComponent: root.found ? root._body() : null
         }
     }
 

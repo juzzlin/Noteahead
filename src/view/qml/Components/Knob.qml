@@ -36,6 +36,8 @@ ColumnLayout {
     property real sliderFrom: from
     property real sliderTo: to
     property alias stepSize: slider.stepSize
+    //! Qt.NoFocus where the knob must not take the keyboard, as on the Performance Panel
+    property alias sliderFocusPolicy: slider.focusPolicy
     // Wheel steps are 1 % of the range, which is coarser than a pixel of drag on a narrow knob.
     // Ctrl buys the precision back, Shift trades it away for speed.
     //! Whether the pointer is over the knob, so a caller can hang a ToolTip on it. The root is a

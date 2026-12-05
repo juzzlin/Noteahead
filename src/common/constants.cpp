@@ -725,6 +725,11 @@ QString stereoFieldMeter()
 {
     return "stereoFieldMeter";
 }
+
+QString magicMaster()
+{
+    return "magicMaster";
+}
 } // namespace PanelElementType
 
 namespace NahdXml {

@@ -7716,6 +7716,17 @@
     </message>
 </context>
 <context>
+    <name>MagicMasterPanelElement</name>
+    <message>
+        <source>Threshold</source>
+        <translation>Limiar</translation>
+    </message>
+    <message>
+        <source>Ceiling</source>
+        <translation>Teto</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Noteahead files</source>
@@ -11666,6 +11677,10 @@
     <message>
         <source>The device rack is full.</source>
         <translation>O rack de dispositivos está cheio.</translation>
+    </message>
+    <message>
+        <source>New %1</source>
+        <translation>Novo %1</translation>
     </message>
 </context>
 <context>
@@ -20411,6 +20426,21 @@ Um apóstrofo marca a sílaba tônica: A&apos;merica</translation>
     <message>
         <source>0 ms</source>
         <translation>0 ms</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MagicMasterPanelRenderer</name>
+    <message>
+        <source>Boost</source>
+        <translation>Realce</translation>
+    </message>
+    <message>
+        <source>Calibrated</source>
+        <translation>Calibrado</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Ao vivo</translation>
     </message>
 </context>
 <context>

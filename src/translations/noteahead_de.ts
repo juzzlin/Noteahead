@@ -7716,6 +7716,17 @@
     </message>
 </context>
 <context>
+    <name>MagicMasterPanelElement</name>
+    <message>
+        <source>Threshold</source>
+        <translation>Schwelle</translation>
+    </message>
+    <message>
+        <source>Ceiling</source>
+        <translation>Ceiling</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Noteahead files</source>
@@ -11666,6 +11677,10 @@
     <message>
         <source>The device rack is full.</source>
         <translation>Das Geräte-Rack ist voll.</translation>
+    </message>
+    <message>
+        <source>New %1</source>
+        <translation>Neuer %1</translation>
     </message>
 </context>
 <context>
@@ -20411,6 +20426,21 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     <message>
         <source>0 ms</source>
         <translation>0 ms</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MagicMasterPanelRenderer</name>
+    <message>
+        <source>Boost</source>
+        <translation>Anhebung</translation>
+    </message>
+    <message>
+        <source>Calibrated</source>
+        <translation>Kalibriert</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Live</translation>
     </message>
 </context>
 <context>

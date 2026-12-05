@@ -739,6 +739,9 @@ void Application::connectEditorService()
     connect(m_editorService.get(), &EditorService::aboutToChangeSong, m_performancePanelModel.get(), &PerformancePanelModel::clear);
     // Effects come and go through the effect rack, which the device service does not announce
     connect(m_effectRackController.get(), &EffectRackController::revisionChanged, m_performancePanelController.get(), &PerformancePanelController::refresh);
+    connect(m_performancePanelController.get(), &PerformancePanelController::parameterEdited, m_editorService.get(), [this]() {
+        m_editorService->setIsModified(true);
+    });
     connect(m_effectRackController.get(), &EffectRackController::revisionChanged, this, [this]() {
         syncMasterSongContext();
     });
