@@ -89,6 +89,9 @@ public:
     bool chromatic() const;
     void setChromatic(bool chromatic);
 
+    bool enhancedDecay() const;
+    void setEnhancedDecay(bool enhanced);
+
     //! How far into the hit sounding now, in seconds, or nothing when the drum is silent. What the
     //! waveform view's playhead runs on.
     std::optional<double> elapsedSeconds() const;
@@ -119,6 +122,7 @@ private:
     DcBlocker m_dcBlockerR {};
 
     bool m_chromatic { false };
+    bool m_enhancedDecay { true };
     //! The note that last struck the drum, for Pitch to follow it while it rings
     uint8_t m_note { RootNote };
     //! Output frames since the drum was last struck, for the playhead

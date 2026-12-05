@@ -32,7 +32,9 @@ namespace noteahead {
 //! - Tune is the length of the sweep, not its depth: every setting settles at the same 83 Hz,
 //!   and starts from about 330 to 347 Hz.
 //! - Decay changes the shape of the fall as well as its length: short settings fall away faster
-//!   than an exponential towards their end.
+//!   than an exponential towards their end. In Enhanced mode (the default) Decay uses the RD-9's
+//!   extended range (0.23 to 1.74 s); Authentic mode switches Decay to the vintage TR-909 curve
+//!   (0.10 to 0.44 s).
 //! - Pitch multiplies the whole sweep, and Pitch Depth is where the sweep ends, down to 0 Hz.
 //! - The waveform is the same in every recording once settled: a rounded triangle, its third
 //!   harmonic 29 dB down. The oscillator plays it from a table of its first twelve harmonics.
@@ -51,6 +53,8 @@ public:
     void setTune(float tune);
     void setAttack(float attack);
     void setDecay(float decay);
+    void setEnhancedDecay(bool enhanced);
+    bool enhancedDecay() const;
     //! The RD-9's Pitch: the whole sweep, start and end, from 0.24 times at 0 to 2.46 at 10
     void setPitch(float pitch);
     //! The RD-9's Pitch Depth: where the sweep ends, from 0 Hz at 0 to twice noon's at 10, the
@@ -93,6 +97,7 @@ private:
     //! Attack along the RD-9's curve: how much of its full click it adds
     double m_attackAmount { 0.247 };
     float m_decay { 0.5f };
+    bool m_enhancedDecay { true };
     float m_pitch { 0.5f };
     float m_pitchDepth { 0.5f };
     double m_noteRatio { 1.0 };

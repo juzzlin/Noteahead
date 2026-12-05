@@ -1962,11 +1962,13 @@ void XmlSerializationTest::test_toXmlFromXml_drumSynth909Device_shouldComeBackAs
     DeviceFactory::init();
 
     const auto drumName = "Noteahead Internal Device 1";
+    const auto kick = static_cast<int>(DrumSynthV2::VoiceIndex::Kick);
     const auto snare = static_cast<int>(DrumSynthV2::VoiceIndex::Snare);
     const auto openHat = static_cast<int>(DrumSynthV2::VoiceIndex::OpenHiHat);
 
     DeviceService deviceServiceOut { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
     const auto drumOut = std::make_shared<DrumSynth909Device>(drumName);
+    drumOut->updateVoiceParameter(kick, Constants::NahdXml::xmlKeyEnhancedDecay().toStdString(), 0.0f);
     drumOut->updateVoiceParameter(snare, Constants::NahdXml::xmlKeySnappy().toStdString(), 0.8f);
     drumOut->updateVoiceParameter(openHat, Constants::NahdXml::xmlKeyTune().toStdString(), 0.3f);
     deviceServiceOut.setDevice(0, drumOut);
@@ -1984,6 +1986,7 @@ void XmlSerializationTest::test_toXmlFromXml_drumSynth909Device_shouldComeBackAs
 
     const auto drumIn = std::dynamic_pointer_cast<DrumSynth909Device>(deviceServiceIn->device(0));
     QVERIFY(drumIn);
+    QCOMPARE(drumIn->voiceParameterValue(kick, Constants::NahdXml::xmlKeyEnhancedDecay().toStdString()), 0.0f);
     QCOMPARE(drumIn->voiceParameterValue(snare, Constants::NahdXml::xmlKeySnappy().toStdString()), 0.8f);
     QCOMPARE(drumIn->voiceParameterValue(openHat, Constants::NahdXml::xmlKeyTune().toStdString()), 0.3f);
 }

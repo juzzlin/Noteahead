@@ -38,6 +38,7 @@ struct Kick
     double lpfHz { 20000.0 };
     double hpfHz { 20.0 };
     bool chromatic { false };
+    bool enhancedDecay { true };
     //! Trims the preset to about Init's peak, which the drive and the decay otherwise move
     double gainDb { 0.0 };
 };
@@ -71,6 +72,7 @@ std::map<std::string, float> parameters(const Kick & kick)
         { Xml::xmlKeyLpfCutoff().toStdString(), cutoff(kick.lpfHz) },
         { Xml::xmlKeyHpfCutoff().toStdString(), cutoff(kick.hpfHz) },
         { Xml::xmlKeyChromaticMode().toStdString(), kick.chromatic ? 1.0f : 0.0f },
+        { Xml::xmlKeyEnhancedDecay().toStdString(), kick.enhancedDecay ? 1.0f : 0.0f },
         { Xml::xmlKeyGain().toStdString(), position(kick.gainDb, -30.0, 30.0) },
     };
 }

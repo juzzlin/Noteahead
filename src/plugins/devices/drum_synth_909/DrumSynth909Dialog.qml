@@ -197,6 +197,7 @@ AnimatedDialog {
                             delegate: Knob {
                                 required property var modelData
 
+                                visible: !modelData.isSwitch
                                 label: modelData.label
                                 // The panel's own scale, 0 to 10 as printed on the machine
                                 mapping: "value"
@@ -208,6 +209,38 @@ AnimatedDialog {
                                     return drumSynth909Controller.knob(modelData.key);
                                 }
                                 onMoved: (val) => drumSynth909Controller.setKnob(modelData.key, val)
+                            }
+                        }
+                        Repeater {
+                            model: drumSynth909Controller.voiceKnobs
+                            delegate: ColumnLayout {
+                                required property var modelData
+
+                                visible: modelData.isSwitch
+                                Layout.columnSpan: 2
+                                Layout.fillWidth: true
+                                Label {
+                                    text: modelData.label
+                                }
+                                ComboBox {
+                                    Layout.fillWidth: true
+                                    model: {
+                                        languageService.activeLanguage;
+                                        return [qsTr("Authentic"), qsTr("Enhanced")];
+                                    }
+                                    currentIndex: {
+                                        drumSynth909Controller.knobRevision;
+                                        return drumSynth909Controller.switchValue(modelData.key) ? 1 : 0;
+                                    }
+                                    onModelChanged: currentIndex = Qt.binding(() => {
+                                        drumSynth909Controller.knobRevision;
+                                        return drumSynth909Controller.switchValue(modelData.key) ? 1 : 0;
+                                    })
+                                    onActivated: idx => drumSynth909Controller.setSwitchValue(modelData.key, idx === 1)
+                                    ToolTip.visible: hovered
+                                    ToolTip.delay: Constants.toolTipDelay
+                                    ToolTip.text: qsTr("Authentic uses the vintage TR-909 decay (~0.10–0.44 s). Enhanced uses the RD-9's extended decay (~0.23–1.74 s).")
+                                }
                             }
                         }
                     }

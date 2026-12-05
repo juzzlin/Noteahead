@@ -67,7 +67,8 @@ const std::vector<CcParameter> & ccParameters()
         { .controller = static_cast<uint8_t>(Controller::GeneralPurpose5), .label = "Drive", .key = Xml::xmlKeyDrive().toStdString() },
         { .controller = static_cast<uint8_t>(Controller::GeneralPurpose6), .label = "HPF", .key = Xml::xmlKeyHpfCutoff().toStdString() },
         { .controller = static_cast<uint8_t>(Controller::EffectControl1MSB), .label = "Velocity Sensitivity", .key = Xml::xmlKeyVelocitySensitivity().toStdString() },
-        { .controller = static_cast<uint8_t>(Controller::EffectControl2MSB), .label = "Chromatic", .key = Xml::xmlKeyChromaticMode().toStdString(), .isSwitch = true }
+        { .controller = static_cast<uint8_t>(Controller::EffectControl2MSB), .label = "Chromatic", .key = Xml::xmlKeyChromaticMode().toStdString(), .isSwitch = true },
+        { .controller = static_cast<uint8_t>(Controller::GeneralPurpose7), .label = "Enhanced Decay", .key = Xml::xmlKeyEnhancedDecay().toStdString(), .isSwitch = true }
     };
     return parameters;
 }
@@ -97,6 +98,7 @@ Kick909Device::Kick909Device(std::string name)
     addKnob(Xml::xmlKeyAmpCurve(), 0.0f);
 
     addParameter(Parameter { Xml::xmlKeyChromaticMode().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { Xml::xmlKeyEnhancedDecay().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addKnob(Xml::xmlKeyVelocitySensitivity(), 0.7f);
     addKnob(Xml::xmlKeyLpfCutoff(), 1.0f);
     addKnob(Xml::xmlKeyHpfCutoff(), 0.0f);
@@ -328,6 +330,12 @@ void Kick909Device::deserializeFromXml(ProjectReader & reader)
 {
     {
         const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        // Projects written before Decay Mode existed carry no enhancedDecay parameter, so default
+        // it back to Enhanced before reading so an existing device in Authentic mode does not leak
+        // into an older song.
+        if (const auto p = parameter(Xml::xmlKeyEnhancedDecay().toStdString()); p) {
+            p->get().setValue(1.0f);
+        }
         deserializeAttributesFromXml(reader);
 
         while (!reader.atEnd() && !reader.hasError()) {
@@ -421,6 +429,7 @@ void Kick909Device::syncParameters()
 {
     Device::syncParameters();
     m_chromatic = value(Xml::xmlKeyChromaticMode()) >= 0.5f;
+    m_enhancedDecay = value(Xml::xmlKeyEnhancedDecay()) >= 0.5f;
     syncEngine();
     syncAmpEnvelope();
     m_velocitySensitivity = value(Xml::xmlKeyVelocitySensitivity());
@@ -433,6 +442,7 @@ void Kick909Device::syncEngine()
     m_engine.setTune(value(Xml::xmlKeyTune()));
     m_engine.setAttack(value(Xml::xmlKeyAttack()));
     m_engine.setDecay(value(Xml::xmlKeyDecay()));
+    m_engine.setEnhancedDecay(m_enhancedDecay);
     m_engine.setPitch(value(Xml::xmlKeyPitch()));
     m_engine.setPitchDepth(value(Xml::xmlKeyPitchDepth()));
     m_engine.setNoteRatio(noteRatio(m_note));
@@ -496,6 +506,17 @@ bool Kick909Device::chromatic() const
 void Kick909Device::setChromatic(bool chromatic)
 {
     setContinuousParameterValue(Xml::xmlKeyChromaticMode().toStdString(), chromatic ? 1.0f : 0.0f);
+}
+
+bool Kick909Device::enhancedDecay() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    return m_enhancedDecay;
+}
+
+void Kick909Device::setEnhancedDecay(bool enhanced)
+{
+    setContinuousParameterValue(Xml::xmlKeyEnhancedDecay().toStdString(), enhanced ? 1.0f : 0.0f);
 }
 
 std::vector<std::string> Kick909Device::modulationPriority() const

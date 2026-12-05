@@ -3397,6 +3397,11 @@ QString xmlKeyVoiceSwitch()
     return "voiceSwitch";
 }
 
+QString xmlKeyEnhancedDecay()
+{
+    return "enhancedDecay";
+}
+
 QString xmlKeySnareDecay()
 {
     return "snareDecay";

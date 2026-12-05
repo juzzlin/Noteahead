@@ -41,17 +41,28 @@ namespace {
 //! What a knob does to the drum it belongs to
 using Setter = std::function<void(DrumEngine &, float)>;
 
+//! The RD-9's knobs all rest at noon
+constexpr float KnobDefault { 0.5f };
+
 struct PadKnob
 {
     QString key;
     const char * label;
     Setter set;
+    float defaultValue { KnobDefault };
+    bool isSwitch { false };
 };
 
 template<typename Engine>
 Setter setter(void (Engine::*method)(float))
 {
     return [method](DrumEngine & engine, float value) { (static_cast<Engine &>(engine).*method)(value); };
+}
+
+template<typename Engine>
+Setter switcher(void (Engine::*method)(bool))
+{
+    return [method](DrumEngine & engine, float value) { (static_cast<Engine &>(engine).*method)(value >= 0.5f); };
 }
 
 //! Every pad's knobs, the one list the parameters, the syncing and the dialog are all made from
@@ -67,6 +78,7 @@ std::vector<PadKnob> padKnobs(int index)
             { NahdXml::xmlKeyDecay(), decay, setter(&Kick909Engine::setDecay) },
             { NahdXml::xmlKeyPitch(), QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch"), setter(&Kick909Engine::setPitch) },
             { NahdXml::xmlKeyPitchDepth(), QT_TRANSLATE_NOOP("ParameterDisplay", "Pitch Depth"), setter(&Kick909Engine::setPitchDepth) },
+            { NahdXml::xmlKeyEnhancedDecay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Decay Mode"), switcher(&Kick909Engine::setEnhancedDecay), 1.0f, true },
         };
     case VoiceIndex::Snare:
         return {
@@ -129,9 +141,6 @@ std::unique_ptr<DrumEngine> makeEngine(int index)
     return std::make_unique<Rim909Engine>();
 }
 
-//! The RD-9's knobs all rest at noon
-constexpr float KnobDefault { 0.5f };
-
 //! Where each pad's peak sits against the kick's in the default mix, in dB
 constexpr std::array<double, NumVoices> MixTargetDb { 0.0, -2.5, -8.0, -3.0, -7.0, -4.0, -4.0, -4.0, -9.0, -10.0, -10.0, -6.0 };
 
@@ -159,7 +168,9 @@ DrumSynth909Device::DrumSynth909Device(std::string name)
     for (int i { 0 }; i < NumVoices; i++) {
         addVoiceParameters(i);
         for (auto && knob : padKnobs(i)) {
-            setParameterDisplay(voiceId(i) + "_" + knob.key.toStdString(), { .unit = "", .max = 10.0, .label = knob.label });
+            if (!knob.isSwitch) {
+                setParameterDisplay(voiceId(i) + "_" + knob.key.toStdString(), { .unit = "", .max = 10.0, .label = knob.label });
+            }
         }
     }
     DrumSynth909Device::syncParameters();
@@ -226,7 +237,7 @@ std::vector<DrumSynth909Device::Knob> DrumSynth909Device::voiceKnobs(int index)
 {
     std::vector<Knob> knobs;
     for (auto && knob : padKnobs(index)) {
-        knobs.push_back({ knob.key.toStdString(), knob.label });
+        knobs.push_back({ knob.key.toStdString(), knob.label, knob.isSwitch });
     }
     return knobs;
 }
@@ -234,7 +245,11 @@ std::vector<DrumSynth909Device::Knob> DrumSynth909Device::voiceKnobs(int index)
 void DrumSynth909Device::addEngineParameters(int index, const std::string & prefix)
 {
     for (auto && knob : padKnobs(index)) {
-        addParameter(Parameter { prefix + knob.key.toStdString(), KnobDefault, 0, 10000, static_cast<int>(KnobDefault * 10000), 100 });
+        if (knob.isSwitch) {
+            addParameter(Parameter { prefix + knob.key.toStdString(), knob.defaultValue, 0, 1, static_cast<int>(knob.defaultValue), 1, Parameter::Type::Boolean });
+        } else {
+            addParameter(Parameter { prefix + knob.key.toStdString(), knob.defaultValue, 0, 10000, static_cast<int>(std::lround(knob.defaultValue * 10000)), 100 });
+        }
     }
 }
 
@@ -245,6 +260,17 @@ void DrumSynth909Device::syncEngineParameters(int index, const std::string & pre
         if (const auto p = parameter(prefix + knob.key.toStdString()); p) {
             knob.set(engine, p->get().value());
         }
+    }
+}
+
+void DrumSynth909Device::restoreLegacyParameters()
+{
+    // Projects written before Decay Mode existed carry no kick_enhancedDecay parameter, so default
+    // it back to Enhanced before reading so an existing device in Authentic mode does not leak
+    // into an older song.
+    const std::string key { voiceId(static_cast<int>(VoiceIndex::Kick)) + "_" + NahdXml::xmlKeyEnhancedDecay().toStdString() };
+    if (const auto p = parameter(key); p) {
+        p->get().setValue(1.0f);
     }
 }
 

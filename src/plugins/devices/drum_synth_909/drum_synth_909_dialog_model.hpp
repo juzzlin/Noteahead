@@ -43,6 +43,8 @@ public:
     //! The selected drum's knob @p key as a position scaled by Constants::uiInternalScaling()
     Q_INVOKABLE int knob(const QString & key) const;
     Q_INVOKABLE void setKnob(const QString & key, int value);
+    Q_INVOKABLE bool switchValue(const QString & key) const;
+    Q_INVOKABLE void setSwitchValue(const QString & key, bool value);
 
     //! The device's kits: Init, Mono, Equal and Mono Equal. The rest are the user's own.
     QStringList factoryPresetNames() const override;

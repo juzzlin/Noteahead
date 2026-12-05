@@ -18,12 +18,16 @@
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/drum/kick_909_engine.hpp"
+#include "../../../../../infra/midi/midi_cc_mapping.hpp"
+#include "../../../../../infra/xml/nahd_xml_reader.hpp"
+#include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../../../../view/controllers/drum_hit_waveform_model.hpp"
 #include "../../kick_909_device.hpp"
 #include "../../kick_909_dialog_model.hpp"
 #include "../../kick_909_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -173,6 +177,43 @@ void Kick909Test::test_engine_decay_short_shouldStopDead()
     QVERIFY(!engine.isActive());
 }
 
+void Kick909Test::test_engine_authenticDecay_shouldMatchTr909()
+{
+    // Authentic mode switches Decay to the vintage TR-909 curve: ~0.105 s at 0, ~0.23 s at noon
+    // and ~0.44 s at 10, while Pitch and Pitch Depth stay active
+    Kick909Engine shortest;
+    shortest.setEnhancedDecay(false);
+    shortest.setDecay(0.0f);
+    Kick909Engine noon;
+    noon.setEnhancedDecay(false);
+    Kick909Engine longest;
+    longest.setEnhancedDecay(false);
+    longest.setDecay(1.0f);
+
+    const double shortSeconds = decaySeconds(render(shortest, 1.0));
+    const double noonSeconds = decaySeconds(render(noon, 1.0));
+    const double longSeconds = decaySeconds(render(longest, 1.0));
+    QVERIFY2(shortSeconds > 0.08 && shortSeconds < 0.13, qPrintable(QString::number(shortSeconds)));
+    QVERIFY2(noonSeconds > 0.19 && noonSeconds < 0.27, qPrintable(QString::number(noonSeconds)));
+    QVERIFY2(longSeconds > 0.39 && longSeconds < 0.50, qPrintable(QString::number(longSeconds)));
+
+    // Pitch and Pitch Depth still move the oscillator in Authentic mode
+    Kick909Engine pitched;
+    pitched.setEnhancedDecay(false);
+    pitched.setAttack(0.0f);
+    pitched.setDecay(1.0f);
+    pitched.setPitch(0.8f);
+    const auto pitchedHit = render(pitched, 0.5);
+    QVERIFY(std::abs(pitchHz(pitchedHit, 0.15, 0.35) - 1.83 * Kick909Engine::DefaultPitchHz) < 5.0);
+
+    Kick909Engine deep;
+    deep.setEnhancedDecay(false);
+    deep.setAttack(0.0f);
+    deep.setDecay(1.0f);
+    deep.setPitchDepth(1.0f);
+    QVERIFY(std::abs(pitchHz(render(deep, 0.5), 0.15, 0.35) - 2.018 * Kick909Engine::DefaultPitchHz) < 5.0);
+}
+
 void Kick909Test::test_engine_decay_shouldSwellOverTheFirstCycles()
 {
     // Uncompressed, the RD-9's body starts at full level right after the click and holds nearly
@@ -309,6 +350,55 @@ void Kick909Test::test_device_ampEnvelope_shouldShortenTheHit()
     gated.setKnob(Xml::xmlKeyAmpDecay(), 0.1f);
     QVERIFY(gated.ampEnvelopeEnabled());
     QVERIFY(decaySeconds(renderDevice(gated, 1.0)) < decaySeconds(renderDevice(open, 1.0)) * 0.5);
+}
+
+void Kick909Test::test_device_enhancedDecay_shouldSerializeAndPreserveLegacyXml()
+{
+    Kick909Device device { "Kick" };
+    QVERIFY(device.enhancedDecay());
+    device.setKnob(Xml::xmlKeyDecay(), 0.0f);
+    device.setEnhancedDecay(false);
+    QVERIFY(!device.enhancedDecay());
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        device.serializeToXml(writer);
+    }
+
+    const auto readInto = [](Kick909Device & target, const QString & source) {
+        NahdXmlReader reader { source };
+        while (reader.readNextStartElement() && reader.name() != Xml::xmlKeyDevice()) {
+        }
+        target.deserializeFromXml(reader);
+    };
+
+    Kick909Device restored { "Kick" };
+    readInto(restored, xml);
+    QVERIFY(!restored.enhancedDecay());
+    QVERIFY(decaySeconds(renderDevice(restored, 1.0)) < 0.13);
+
+    // A pre-feature XML has no enhancedDecay element: loading it into a device currently set to
+    // Authentic must restore Enhanced mode so existing songs play bit-for-bit identically.
+    QString legacyXml = xml;
+    legacyXml.remove(QRegularExpression { "<Parameter[^>]*name=\"" + Xml::xmlKeyEnhancedDecay() + "\"[^>]*/>" });
+    QVERIFY2(legacyXml.length() < xml.length(), "enhancedDecay was not stripped from XML");
+
+    Kick909Device legacyTarget { "Kick" };
+    legacyTarget.setEnhancedDecay(false);
+    readInto(legacyTarget, legacyXml);
+    QVERIFY(legacyTarget.enhancedDecay());
+
+    Kick909Device expected { "Kick" };
+    expected.setKnob(Xml::xmlKeyDecay(), 0.0f);
+    QCOMPARE(renderDevice(legacyTarget, 1.0), renderDevice(expected, 1.0));
+
+    // MIDI CC 82 (GeneralPurpose7) switches between Authentic and Enhanced
+    const auto cc = static_cast<uint8_t>(MidiCcMapping::Controller::GeneralPurpose7);
+    legacyTarget.processDeviceMidiCc(cc, 0, 0);
+    QVERIFY(!legacyTarget.enhancedDecay());
+    legacyTarget.processDeviceMidiCc(cc, 127, 0);
+    QVERIFY(legacyTarget.enhancedDecay());
 }
 
 void Kick909Test::test_preview_render_shouldDrawTheHit()

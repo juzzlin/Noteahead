@@ -292,6 +292,18 @@ void Kick909DialogModel::setChromatic(bool value)
     }
 }
 
+bool Kick909DialogModel::enhancedDecay() const
+{
+    return m_device ? m_device->enhancedDecay() : true;
+}
+
+void Kick909DialogModel::setEnhancedDecay(bool value)
+{
+    if (m_device) {
+        m_device->setEnhancedDecay(value);
+    }
+}
+
 QObject * Kick909DialogModel::waveform() const
 {
     return m_waveform;

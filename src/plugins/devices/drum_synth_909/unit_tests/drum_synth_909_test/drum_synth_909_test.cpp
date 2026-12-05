@@ -24,6 +24,7 @@
 #include "../../drum_synth_909_device.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QRegularExpression>
 #include <QTest>
 
 #include <algorithm>
@@ -137,7 +138,7 @@ void DrumSynth909Test::test_pads_shouldHaveTheRd9Knobs()
     using DrumSynthV2::VoiceIndex;
     const DrumSynth909Device device { "909" };
     const auto count = [](VoiceIndex pad) { return DrumSynth909Device::voiceKnobs(static_cast<int>(pad)).size(); };
-    QCOMPARE(count(VoiceIndex::Kick), size_t { 5 });
+    QCOMPARE(count(VoiceIndex::Kick), size_t { 6 });
     QCOMPARE(count(VoiceIndex::Snare), size_t { 3 });
     QCOMPARE(count(VoiceIndex::LowTom), size_t { 2 });
     QCOMPARE(count(VoiceIndex::ClosedHiHat), size_t { 2 });
@@ -151,8 +152,13 @@ void DrumSynth909Test::test_pads_shouldHaveTheRd9Knobs()
         for (auto && knob : DrumSynth909Device::voiceKnobs(pad)) {
             const auto parameter = device.parameter(DrumSynthV2::voiceId(pad) + "_" + knob.key);
             QVERIFY2(parameter.has_value(), knob.key.c_str());
-            // Every knob rests at noon, as the RD-9's do
-            QCOMPARE(parameter->get().value(), 0.5f);
+            if (knob.isSwitch) {
+                // Enhanced Decay starts on (1.0), matching the RD-9 default
+                QCOMPARE(parameter->get().value(), 1.0f);
+            } else {
+                // Every knob rests at noon, as the RD-9's do
+                QCOMPARE(parameter->get().value(), 0.5f);
+            }
         }
     }
     QVERIFY(!device.parameter(key(static_cast<int>(VoiceIndex::Kick), NahdXml::xmlKeyClickTune())).has_value());
@@ -421,6 +427,53 @@ void DrumSynth909Test::test_xmlSerialization_shouldRestoreTheSound()
     QCOMPARE(restored.renderVoiceAlone(tom, SampleRate, MaxSeconds), original.renderVoiceAlone(tom, SampleRate, MaxSeconds));
     QCOMPARE(toXml(restored), toXml(original));
     QVERIFY(restored.renderVoiceAlone(tom, SampleRate, MaxSeconds) != DrumSynth909Device { "909" }.renderVoiceAlone(tom, SampleRate, MaxSeconds));
+}
+
+void DrumSynth909Test::test_kick_authenticDecay_shouldShortenAndPreserveLegacyXml()
+{
+    namespace NahdXml = Constants::NahdXml;
+    const auto monoFall = [](DrumSynth909Device & target, int pad) {
+        const auto stereo = target.renderVoiceAlone(pad, SampleRate, MaxSeconds);
+        std::vector<double> mono;
+        mono.reserve(stereo.size() / 2);
+        for (size_t i = 0; i + 1 < stereo.size(); i += 2) {
+            mono.push_back(stereo.at(i));
+        }
+        return fallSeconds(mono, -40.0);
+    };
+
+    const int kick = static_cast<int>(DrumSynthV2::VoiceIndex::Kick);
+    DrumSynth909Device enhanced { "909" };
+    enhanced.updateVoiceParameter(kick, NahdXml::xmlKeyDecay().toStdString(), 0.0f);
+    const double enhancedSeconds = monoFall(enhanced, kick);
+    QVERIFY2(enhancedSeconds > 0.19 && enhancedSeconds < 0.27, qPrintable(QString::number(enhancedSeconds)));
+
+    DrumSynth909Device device { "909" };
+    device.updateVoiceParameter(kick, NahdXml::xmlKeyDecay().toStdString(), 0.0f);
+    device.updateVoiceParameter(kick, NahdXml::xmlKeyEnhancedDecay().toStdString(), 0.0f);
+
+    const QString xml = toXml(device);
+    DrumSynth909Device restored { "909" };
+    fromXml(restored, xml);
+    QCOMPARE(restored.voiceParameterValue(kick, NahdXml::xmlKeyEnhancedDecay().toStdString()), 0.0f);
+    QCOMPARE(restored.renderVoiceAlone(kick, SampleRate, MaxSeconds), device.renderVoiceAlone(kick, SampleRate, MaxSeconds));
+
+    const double authenticSeconds = monoFall(restored, kick);
+    QVERIFY2(authenticSeconds > 0.08 && authenticSeconds < 0.13, qPrintable(QString::number(authenticSeconds)));
+
+    QString legacyXml = xml;
+    const QString paramName = QString::fromStdString(key(kick, NahdXml::xmlKeyEnhancedDecay()));
+    legacyXml.remove(QRegularExpression { "<Parameter[^>]*name=\"" + paramName + "\"[^>]*/>" });
+    QVERIFY2(legacyXml.length() < xml.length(), "kick_enhancedDecay was not stripped from XML");
+
+    DrumSynth909Device legacyTarget { "909" };
+    legacyTarget.updateVoiceParameter(kick, NahdXml::xmlKeyEnhancedDecay().toStdString(), 0.0f);
+    fromXml(legacyTarget, legacyXml);
+    QCOMPARE(legacyTarget.voiceParameterValue(kick, NahdXml::xmlKeyEnhancedDecay().toStdString()), 1.0f);
+
+    DrumSynth909Device expected { "909" };
+    expected.updateVoiceParameter(kick, NahdXml::xmlKeyDecay().toStdString(), 0.0f);
+    QCOMPARE(legacyTarget.renderVoiceAlone(kick, SampleRate, MaxSeconds), expected.renderVoiceAlone(kick, SampleRate, MaxSeconds));
 }
 
 void DrumSynth909Test::test_filtersAndSends_shouldRenderDeterministically()

@@ -1032,6 +1032,8 @@ QString xmlKeyClickTune();
 QString xmlKeySnappy();
 //! A drum machine channel's switch between its two voices, as the RD-8's tom/conga ones
 QString xmlKeyVoiceSwitch();
+//! RD-9 bass drum decay range switch: true for Enhanced (RD-9), false for Authentic (TR-909)
+QString xmlKeyEnhancedDecay();
 QString xmlKeySnareDecay();
 QString xmlKeySnareTension();
 QString xmlKeySnareBuzz();

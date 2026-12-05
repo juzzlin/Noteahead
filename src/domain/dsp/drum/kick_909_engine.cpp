@@ -42,6 +42,11 @@ constexpr std::array<double, 5> SweepCurve { 0.805, 0.811, 0.821, 0.848, 0.848 }
 constexpr std::array<double, 5> DecayTo40DbSeconds { 0.2279, 0.2957, 0.3890, 1.4070, 1.7420 };
 constexpr std::array<double, 5> DecayCurve { 2.076, 1.845, 1.665, 1.201, 1.126 };
 
+//! Where the original TR-909's Decay was measured: 0, 3, 7 and 10, fitted to samples/kicks909/
+constexpr std::array<double, 4> TrKnobPoints { 0.0, 0.3, 0.7, 1.0 };
+constexpr std::array<double, 4> AuthenticDecayTo40DbSeconds { 0.1045, 0.1765, 0.2983, 0.4443 };
+constexpr std::array<double, 4> AuthenticDecayCurve { 3.294, 1.797, 1.280, 1.072 };
+
 //! The oscillator's waveform, its first twelve harmonics against the fundamental. The RD-9's
 //! settled cycle is the same in every recording, to half a decibel: a rounded triangle, the second
 //! harmonic 31 dB down and the third 29 dB.
@@ -180,9 +185,16 @@ void Kick909Engine::updateShape()
     m_sweepCurve = interpolate(RdKnobPoints, SweepCurve, tune);
 
     const double decay = static_cast<double>(m_decay);
-    m_decayCurve = interpolate(RdKnobPoints, DecayCurve, decay);
+    double decayTo40DbSeconds = 0.0;
+    if (m_enhancedDecay) {
+        m_decayCurve = interpolate(RdKnobPoints, DecayCurve, decay);
+        decayTo40DbSeconds = interpolateGeometric(RdKnobPoints, DecayTo40DbSeconds, decay);
+    } else {
+        m_decayCurve = interpolate(TrKnobPoints, AuthenticDecayCurve, decay);
+        decayTo40DbSeconds = interpolateGeometric(TrKnobPoints, AuthenticDecayTo40DbSeconds, decay);
+    }
     // exp(-(t / tau)^q) is -40 dB where (t / tau)^q = 40 / 8.686
-    m_decaySeconds = interpolateGeometric(RdKnobPoints, DecayTo40DbSeconds, decay) / std::pow(40.0 / 8.685889638, 1.0 / m_decayCurve);
+    m_decaySeconds = decayTo40DbSeconds / std::pow(40.0 / 8.685889638, 1.0 / m_decayCurve);
 
     m_pitchScale = interpolateGeometric(RdKnobPoints, PitchScale, static_cast<double>(m_pitch)) * m_noteRatio;
     m_endRatio = interpolate(RdKnobPoints, PitchDepthEnd, static_cast<double>(m_pitchDepth));
@@ -209,6 +221,17 @@ void Kick909Engine::setDecay(float decay)
 {
     m_decay = std::clamp(decay, 0.0f, 1.0f);
     updateShape();
+}
+
+void Kick909Engine::setEnhancedDecay(bool enhanced)
+{
+    m_enhancedDecay = enhanced;
+    updateShape();
+}
+
+bool Kick909Engine::enhancedDecay() const
+{
+    return m_enhancedDecay;
 }
 
 void Kick909Engine::setPitch(float pitch)

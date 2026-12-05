@@ -48,6 +48,7 @@ class Kick909DialogModel : public DeviceDialogModel
     Q_PROPERTY(int lpfCutoff READ lpfCutoff WRITE setLpfCutoff NOTIFY knobsChanged)
     Q_PROPERTY(int hpfCutoff READ hpfCutoff WRITE setHpfCutoff NOTIFY knobsChanged)
     Q_PROPERTY(bool chromatic READ chromatic WRITE setChromatic NOTIFY knobsChanged)
+    Q_PROPERTY(bool enhancedDecay READ enhancedDecay WRITE setEnhancedDecay NOTIFY knobsChanged)
 
     //! One hit rendered for the waveform view, with the envelope and the playhead over it
     Q_PROPERTY(QObject * waveform READ waveform CONSTANT)
@@ -95,6 +96,8 @@ public:
     void setHpfCutoff(int value);
     bool chromatic() const;
     void setChromatic(bool value);
+    bool enhancedDecay() const;
+    void setEnhancedDecay(bool value);
 
     QObject * waveform() const;
 

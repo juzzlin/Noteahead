@@ -30,6 +30,7 @@ private slots:
     void test_engine_tune_shouldLengthenTheSweep();
     void test_engine_decay_shouldMatchTheRd9();
     void test_engine_decay_short_shouldStopDead();
+    void test_engine_authenticDecay_shouldMatchTr909();
     void test_engine_decay_shouldSwellOverTheFirstCycles();
     void test_engine_attack_low_shouldLeaveTheClick();
     void test_engine_attack_full_shouldRaiseTheClick();
@@ -41,6 +42,7 @@ private slots:
     void test_presets_every_shouldMatchInitsBody();
     void test_device_chromatic_shouldMovePitchWithTheNote();
     void test_device_ampEnvelope_shouldShortenTheHit();
+    void test_device_enhancedDecay_shouldSerializeAndPreserveLegacyXml();
     void test_preview_render_shouldDrawTheHit();
     void test_preview_playhead_shouldFollowTheHit();
 };

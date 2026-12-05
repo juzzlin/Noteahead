@@ -47,6 +47,7 @@ QVariantList DrumSynth909DialogModel::voiceKnobs() const
         knobs.push_back(QVariantMap {
           { "key", QString::fromStdString(knob.key) },
           { "label", QCoreApplication::translate("ParameterDisplay", knob.label) },
+          { "isSwitch", knob.isSwitch },
         });
     }
     return knobs;
@@ -70,6 +71,22 @@ void DrumSynth909DialogModel::setKnob(const QString & key, int value)
 {
     if (m_device) {
         m_device->updateVoiceParameter(m_selectedVoice, key.toStdString(), static_cast<float>(value) / Constants::uiInternalScaling());
+    }
+}
+
+bool DrumSynth909DialogModel::switchValue(const QString & key) const
+{
+    if (!m_device) {
+        return false;
+    }
+    const auto parameter = m_device->parameter(currentVoicePrefix() + key.toStdString());
+    return parameter && parameter->get().shownValue() >= 0.5f;
+}
+
+void DrumSynth909DialogModel::setSwitchValue(const QString & key, bool value)
+{
+    if (m_device) {
+        m_device->updateVoiceParameter(m_selectedVoice, key.toStdString(), value ? 1.0f : 0.0f);
     }
 }
 

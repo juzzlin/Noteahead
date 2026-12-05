@@ -56,7 +56,7 @@ public:
     //! Puts the whole device back to its defaults and mixes it as @p kit does
     void loadKit(Kit kit);
 
-    //! One knob of a drum's panel
+    //! One knob of a drum's panel, or its switch
     struct Knob
     {
         //! Its key, without the pad's prefix
@@ -64,6 +64,7 @@ public:
         //! What the panel calls it, untranslated: translated where it is shown, in the
         //! "ParameterDisplay" context
         const char * label;
+        bool isSwitch;
     };
 
     //! The knobs of the drum on pad @p index, as the RD-9's panel has them, in its order
@@ -72,6 +73,7 @@ public:
 protected:
     void addEngineParameters(int index, const std::string & prefix) override;
     void syncEngineParameters(int index, const std::string & prefix) override;
+    void restoreLegacyParameters() override;
     std::pair<float, float> defaultVoiceMix(int index) const override;
 };
 

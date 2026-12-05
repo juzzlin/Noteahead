@@ -70,6 +70,23 @@ ColumnLayout {
         Layout.fillWidth: true
         ToolTip.visible: hovered
         ToolTip.delay: Constants.toolTipDelay
-        ToolTip.text: qsTr("How long the drum sounds: about a quarter of a second at 0, 0.4 s at 5 and 1.7 s at 10. Use the amp envelope for longer.")
+        ToolTip.text: qsTr("How long the drum sounds: ~0.10 to 0.44 s in Authentic mode, ~0.23 to 1.74 s in Enhanced mode. Use the amp envelope for longer.")
+    }
+    Label {
+        text: qsTr("Decay Mode")
+        Layout.topMargin: 6
+    }
+    ComboBox {
+        Layout.fillWidth: true
+        model: {
+            languageService.activeLanguage;
+            return [qsTr("Authentic"), qsTr("Enhanced")];
+        }
+        currentIndex: kick909Controller.enhancedDecay ? 1 : 0
+        onModelChanged: currentIndex = Qt.binding(() => kick909Controller.enhancedDecay ? 1 : 0)
+        onActivated: idx => kick909Controller.enhancedDecay = (idx === 1)
+        ToolTip.visible: hovered
+        ToolTip.delay: Constants.toolTipDelay
+        ToolTip.text: qsTr("Authentic uses the vintage TR-909 decay (~0.10–0.44 s). Enhanced uses the RD-9's extended decay (~0.23–1.74 s).")
     }
 }

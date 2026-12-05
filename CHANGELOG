@@ -5,6 +5,9 @@ Release date:
 
 New features:
 
+* Kick 909 & Drum Synth 909: Authentic / Enhanced Decay Mode switch on the kick
+  - Authentic switches Decay to the vintage TR-909 curve (~0.10–0.44 s); Enhanced keeps the RD-9's extended range (~0.23–1.74 s) as the default so existing songs sound unchanged
+
 * Settings => Mixing: the fader position and send tap a newly added device starts with
   - Songs keep their own settings; gain staging settings moved here from General
 
