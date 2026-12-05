@@ -100,6 +100,43 @@ void MagicMasterDialogModelTest::test_telemetryAndCalibrationClear_shouldReflect
     QVERIFY(model.truePeakHoldDb() <= -69.5f);
 }
 
+void MagicMasterDialogModelTest::test_resetToneEq_shouldResetOnlyToneBandsToZero()
+{
+    EffectFactory::init();
+    const auto engine { std::make_shared<AudioEngine>() };
+    const auto deviceService { std::make_shared<DeviceService>(engine, std::make_shared<DataService>()) };
+    const auto editorService { std::make_shared<EditorService>() };
+    EffectRackController controller { deviceService, editorService };
+    controller.setIsInsertRack(true);
+    controller.setEffect(0, QString::fromStdString(MagicMaster::typeIdString()));
+
+    MagicMasterDialogModel model;
+    model.setRack(&controller);
+    model.setEffectIndex(0);
+
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(deviceService->insertEffectRack().effect(0)) };
+    QVERIFY(mm);
+
+    namespace C = Constants::NahdXml;
+    controller.setParameterValue(0, C::xmlKeyLowGain(), MagicMaster::toneGainPosition(3.0));
+    controller.setParameterValue(0, C::xmlKeyMidGain(), MagicMaster::toneGainPosition(-2.0));
+    controller.setParameterValue(0, C::xmlKeyHighGain(), MagicMaster::toneGainPosition(1.5));
+    controller.setParameterValue(0, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-11.0));
+    controller.setParameterValue(0, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::PopVocal));
+
+    QVERIFY(std::abs(mm->lowGainDb() - 3.0) < 0.05);
+    QVERIFY(std::abs(mm->midGainDb() - (-2.0)) < 0.05);
+    QVERIFY(std::abs(mm->highGainDb() - 1.5) < 0.05);
+
+    model.resetToneEq();
+
+    QVERIFY(std::abs(mm->lowGainDb()) < 0.01);
+    QVERIFY(std::abs(mm->midGainDb()) < 0.01);
+    QVERIFY(std::abs(mm->highGainDb()) < 0.01);
+    QVERIFY(std::abs(mm->thresholdDb() - (-11.0)) < 0.05);
+    QCOMPARE(mm->eqProfile(), MagicMaster::EqProfile::PopVocal);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(magic_master_dialog_model_test, noteahead::MagicMasterDialogModelTest)

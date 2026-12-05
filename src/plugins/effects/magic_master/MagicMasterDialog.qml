@@ -1010,6 +1010,14 @@ EffectDialog {
                         ToolTip.delay: Constants.toolTipDelay
                         ToolTip.text: qsTr("Post-compressor high shelf at 6.5 kHz (+/-6 dB). Controls treble air and brightness.")
                     }
+
+                    AppButton {
+                        text: qsTr("Reset")
+                        implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 16)
+                        Layout.alignment: Qt.AlignVCenter
+                        toolTipText: qsTr("Reset Low, Mid and High Tone EQ knobs to 0.0 dB.")
+                        onClicked: mmModel.resetToneEq()
+                    }
                 }
             }
         }

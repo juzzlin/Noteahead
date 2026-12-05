@@ -26,6 +26,7 @@ class MagicMasterDialogModelTest : public QObject
 
 private slots:
     void test_telemetryAndCalibrationClear_shouldReflectEffectState();
+    void test_resetToneEq_shouldResetOnlyToneBandsToZero();
 };
 
 } // namespace noteahead

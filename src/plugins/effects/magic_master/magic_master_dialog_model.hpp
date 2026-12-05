@@ -50,6 +50,7 @@ public:
 
     Q_INVOKABLE void resetMeters();
     Q_INVOKABLE void clearCalibration();
+    Q_INVOKABLE void resetToneEq();
 };
 
 } // namespace noteahead

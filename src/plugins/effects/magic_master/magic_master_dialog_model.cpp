@@ -15,6 +15,7 @@
 
 #include "magic_master_dialog_model.hpp"
 
+#include "../../../common/constants.hpp"
 #include "magic_master.hpp"
 
 namespace noteahead {
@@ -172,6 +173,20 @@ void MagicMasterDialogModel::clearCalibration()
     if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
         mm->clearCalibration();
     }
+}
+
+void MagicMasterDialogModel::resetToneEq()
+{
+    if (!std::dynamic_pointer_cast<MagicMaster>(effect())) {
+        return;
+    }
+    namespace C = Constants::NahdXml;
+    const float flat { MagicMaster::toneGainPosition(0.0) };
+    setParameterValues({
+      { C::xmlKeyLowGain(), flat },
+      { C::xmlKeyMidGain(), flat },
+      { C::xmlKeyHighGain(), flat },
+    });
 }
 
 } // namespace noteahead
