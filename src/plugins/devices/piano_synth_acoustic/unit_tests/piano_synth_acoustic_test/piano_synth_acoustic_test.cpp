@@ -468,6 +468,112 @@ void PianoSynthAcousticTest::test_device_midiCcControllers_shouldExposeFaderAndP
     QVERIFY(hasPan);
 }
 
+void PianoSynthAcousticTest::test_device_releaseChangeWhileHeld_shouldAffectDamperTime()
+{
+    const auto tailAfterNoteOffDb = [](bool raiseReleaseWhileHeld) {
+        PianoSynthAcousticDevice device { "Piano" };
+        device.setKnob(Xml::xmlKeyReleaseTime(), 0.05f);
+        device.processMidiNoteOn(60, 100);
+        std::vector<double> x;
+        renderDevice(device, 0.1, x);
+        if (raiseReleaseWhileHeld) {
+            device.setKnob(Xml::xmlKeyReleaseTime(), 0.95f);
+        }
+        device.processMidiNoteOff(60);
+        renderDevice(device, 0.5, x);
+        return db(rms(x, 0.35, 0.55));
+    };
+    QVERIFY(tailAfterNoteOffDb(true) > tailAfterNoteOffDb(false) + 12.0);
+}
+
+void PianoSynthAcousticTest::test_string_sampleRateChange_shouldPreserveAmplitude()
+{
+    ModalGrandString string;
+    string.setSampleRate(48000.0);
+    string.strike(60, 0.8f, noUnison(), false);
+
+    auto renderSlice = [](ModalGrandString & s, double rate, double seconds) {
+        std::vector<double> out;
+        const auto n { static_cast<size_t>(seconds * rate) };
+        for (size_t i = 0; i < n; i++) {
+            double l { 0.0 };
+            double r { 0.0 };
+            s.process(l, r);
+            out.push_back(0.5 * (l + r));
+        }
+        return out;
+    };
+    auto sliceRms = [](const std::vector<double> & x) {
+        double sum { 0.0 };
+        for (double v : x) {
+            sum += v * v;
+        }
+        return std::sqrt(sum / static_cast<double>(x.size()));
+    };
+
+    ModalGrandString reference;
+    reference.setSampleRate(48000.0);
+    reference.strike(60, 0.8f, noUnison(), false);
+    std::ignore = renderSlice(reference, 48000.0, 0.05);
+    const double ref1Rms { sliceRms(renderSlice(reference, 48000.0, 0.02)) };
+    const double ref2Rms { sliceRms(renderSlice(reference, 48000.0, 0.02)) };
+
+    const auto before { renderSlice(string, 48000.0, 0.05) };
+    QVERIFY(!before.empty());
+
+    string.setSampleRate(96000.0);
+    const auto at96 { renderSlice(string, 96000.0, 0.02) };
+    const double after96Rms { sliceRms(at96) };
+    const double err96 { std::abs(db(after96Rms) - db(ref1Rms)) };
+    QVERIFY2(err96 < 0.5, std::to_string(err96).c_str());
+
+    string.setSampleRate(44100.0);
+    const auto at44 { renderSlice(string, 44100.0, 0.02) };
+    const double after44Rms { sliceRms(at44) };
+    const double err44 { std::abs(db(after44Rms) - db(ref2Rms)) };
+    QVERIFY2(err44 < 0.5, std::to_string(err44).c_str());
+
+    // Switching before the first processed sample must match striking directly at the new rate
+    ModalGrandString freshSwitched;
+    freshSwitched.setSampleRate(48000.0);
+    freshSwitched.strike(60, 0.8f, noUnison(), false);
+    freshSwitched.setSampleRate(96000.0);
+    ModalGrandString native96;
+    native96.setSampleRate(96000.0);
+    native96.strike(60, 0.8f, noUnison(), false);
+    const double switchedRms { sliceRms(renderSlice(freshSwitched, 96000.0, 0.05)) };
+    const double nativeRms { sliceRms(renderSlice(native96, 96000.0, 0.05)) };
+    QVERIFY(std::abs(db(switchedRms) - db(nativeRms)) < 0.5);
+
+    // Soundboard rate change preserves an already triggered knock
+    PianoSoundboard sb;
+    sb.setSampleRate(48000.0);
+    sb.knock(48, 1.0);
+    sb.setSampleRate(96000.0);
+    double knockSum { 0.0 };
+    for (int i = 0; i < 480; i++) {
+        double l { 0.0 };
+        double r { 0.0 };
+        sb.process(0.0, 1.0, 0.0, l, r);
+        knockSum += l * l + r * r;
+    }
+    QVERIFY(knockSum > 1.0e-3);
+}
+
+void PianoSynthAcousticTest::test_string_bichordDetune_shouldCenterAroundNominalPitch()
+{
+    ModalGrandString string;
+    string.setSampleRate(SampleRate);
+    ModalGrandString::Settings settings;
+    settings.stretch = 0.0f;
+    settings.detune = 1.0f;
+    QCOMPARE(ModalGrandString::stringCount(36), 2);
+    string.strike(36, 0.8f, settings, false);
+    const auto x { renderString(string, 1.5) };
+    const double nominalHz { noteHz(36) };
+    QVERIFY(std::abs(1200.0 * std::log2(peakHz(x, nominalHz) / nominalHz)) < 0.8);
+}
+
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
 {
     double referenceMean = 0.0;

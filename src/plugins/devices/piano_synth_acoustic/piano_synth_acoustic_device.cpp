@@ -279,7 +279,7 @@ void PianoSynthAcousticDevice::processMidiAllNotesOff()
 
 void PianoSynthAcousticDevice::damp(Voice & voice)
 {
-    voice.string.damp();
+    voice.string.damp(m_stringSettings.release);
     voice.pendingRelease = false;
 }
 
@@ -357,7 +357,7 @@ void PianoSynthAcousticDevice::processAudio(AudioContext & context)
     m_dcBlockerR.setSampleRate(context.sampleRate);
     m_panner.setPan(static_cast<double>(panInternal()));
     m_soundboard.setSampleRate(rate);
-    m_soundboard.setTuning(static_cast<double>(m_stringSettings.stretch), std::exp2(2.0 * (static_cast<double>(m_stringSettings.decay) - 0.5)), static_cast<double>(m_stringSettings.panSpread));
+    m_soundboard.setTuning(static_cast<double>(m_stringSettings.stretch), std::exp2(2.0 * (static_cast<double>(m_stringSettings.decay) - 0.5)), static_cast<double>(m_stringSettings.panSpread), static_cast<double>(m_stringSettings.release));
 
     for (auto && voice : m_voices) {
         if (voice.active) {

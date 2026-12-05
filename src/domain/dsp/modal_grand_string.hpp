@@ -74,6 +74,7 @@ public:
     void strike(uint8_t note, float velocity, const Settings & settings, bool softPedal);
     //! The damper lands on the strings, unless the key has none
     void damp();
+    void damp(float release);
     //! Gently damps an oscillating string (e.g. absorbed by a pedaled restrike)
     void dampGentle(double seconds);
 
@@ -124,6 +125,9 @@ private:
     int m_modeCount { 0 };
 
     double m_sampleRate { 44100.0 };
+    double m_f0 { 261.63 };
+    float m_strikeRelease { 0.3f };
+    double m_energyAlpha { 0.001 };
     uint8_t m_note { 0 };
     bool m_active { false };
     bool m_damped { false };

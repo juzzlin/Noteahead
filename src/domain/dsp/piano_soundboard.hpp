@@ -41,8 +41,9 @@ public:
 
     void setSampleRate(double sampleRate);
     //! Tunes the sympathetic strings to the keys' own tuning: @p stretch is how much of the
-    //! recording's stretch to take, and @p decayScale scales how long they ring
-    void setTuning(double stretch, double decayScale, double panSpread);
+    //! recording's stretch to take, @p decayScale scales how long they ring, @p panSpread widens
+    //! them across the stereo field, and @p release sets how quickly their dampers stop them
+    void setTuning(double stretch, double decayScale, double panSpread, double release = 0.3);
 
     //! The hammer strikes @p note with @p strength
     void knock(uint8_t note, double strength);
@@ -90,8 +91,10 @@ private:
     double m_stretch { 1.0 };
     double m_decayScale { 1.0 };
     double m_panSpread { 0.6 };
+    double m_release { 0.3 };
     double m_bodyEnergy { 0.0 };
     double m_bodyEnergyAlpha { 0.002 };
+    double m_energyAlpha { 0.001 };
     bool m_combsActive { false };
 };
 

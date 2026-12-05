@@ -90,7 +90,23 @@ constexpr double DamperHzCorner = 2000.0;
 
 constexpr double ModeSilence = 1.0e-7;
 constexpr double Silence = 1.0e-14;
+constexpr double EnergyTauSeconds = 0.02;
 constexpr int PruneInterval = 512;
+
+void reprojectState(double freq, double sigma, double oldRate, double newRate, double y1, double & y2)
+{
+    const double oldOmega { 2.0 * Pi * freq / oldRate };
+    const double newOmega { 2.0 * Pi * freq / newRate };
+    const double oldR { std::exp(-sigma / oldRate) };
+    const double newR { std::exp(-sigma / newRate) };
+    const double sinOld { std::sin(oldOmega) };
+    if (std::abs(sinOld) > 1.0e-12) {
+        const double aCosTheta { (y1 * std::cos(oldOmega) - oldR * y2) / sinOld };
+        y2 = (y1 * std::cos(newOmega) - aCosTheta * std::sin(newOmega)) / std::max(1.0e-12, newR);
+    } else {
+        y2 = y1;
+    }
+}
 
 struct Anchor
 {
@@ -220,9 +236,35 @@ void ModalGrandString::setSampleRate(double sampleRate)
     if (sampleRate == m_sampleRate || sampleRate <= 0.0) {
         return;
     }
+    const double oldRate { m_sampleRate };
     m_sampleRate = sampleRate;
-    for (int i = 0; i < m_modeCount; i++) {
-        setPole(i, m_modes.sigma.at(i));
+    m_energyAlpha = 1.0 - std::exp(-1.0 / (EnergyTauSeconds * sampleRate));
+    if (oldRate > 0.0) {
+        m_attackStep *= oldRate / sampleRate;
+        if (m_damperCountdown > 0) {
+            m_damperCountdown = std::max(1, static_cast<int>(std::lround(static_cast<double>(m_damperCountdown) * sampleRate / oldRate)));
+        }
+    }
+    for (int i = 0; i < m_modeCount;) {
+        const double freq { m_modes.omega.at(i) };
+        if (freq >= 0.45 * m_sampleRate) {
+            const int last { --m_modeCount };
+            m_modes.a1[i] = m_modes.a1[last];
+            m_modes.a2[i] = m_modes.a2[last];
+            m_modes.y1[i] = m_modes.y1[last];
+            m_modes.y2[i] = m_modes.y2[last];
+            m_modes.left[i] = m_modes.left[last];
+            m_modes.right[i] = m_modes.right[last];
+            m_modes.omega[i] = m_modes.omega[last];
+            m_modes.sigma[i] = m_modes.sigma[last];
+            continue;
+        }
+        const double sigma { m_modes.sigma.at(i) };
+        if (oldRate > 0.0) {
+            reprojectState(freq, sigma, oldRate, sampleRate, m_modes.y1.at(i), m_modes.y2.at(i));
+        }
+        setPole(i, sigma);
+        i++;
     }
 }
 
@@ -331,8 +373,13 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
         const double fast = fastSigma + loss;
         if (k <= UnisonPartials) {
             for (int s = 0; s < strings; s++) {
-                // The middle string on pitch, the others either side of it
-                const double offset = s == 0 ? 0.0 : (s == 1 ? 1.0 : -1.0) * unisonCents * (0.6 + 0.4 * std::abs(scatter(n, 0, s)));
+                double offset { 0.0 };
+                if (strings == 2) {
+                    const double halfOffset { 0.5 * unisonCents * (0.6 + 0.4 * std::abs(scatter(n, 0, 1))) };
+                    offset = (s == 0) ? -halfOffset : halfOffset;
+                } else if (strings >= 3 && s > 0) {
+                    offset = (s == 1 ? 1.0 : -1.0) * unisonCents * (0.6 + 0.4 * std::abs(scatter(n, 0, s)));
+                }
                 addMode(f * std::exp2(offset / 1200.0), slow, amplitude * (1.0 - share) / strings, pan, spread * scatter(n, k, s));
             }
             if (share > 0.01) {
@@ -346,8 +393,10 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
         }
     }
 
-    const double damperSeconds = MinDamperSeconds * std::pow(MaxDamperSeconds / MinDamperSeconds, static_cast<double>(settings.release)) * std::pow(ReferenceHz / f0, 0.3);
-    m_damperSigma = 6.91 / damperSeconds;
+    m_f0 = f0;
+    m_strikeRelease = settings.release;
+    m_energyAlpha = 1.0 - std::exp(-1.0 / (EnergyTauSeconds * m_sampleRate));
+    m_damperSigma = 0.0;
     m_attackPhase = 0.0;
     const double contactSeconds = (0.85 / hammerHz) * std::clamp(std::pow(ReferenceHz / f0, 0.25), 0.45, 2.2);
     m_attackStep = 1.0 / std::max(1.0, contactSeconds * m_sampleRate);
@@ -357,9 +406,17 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
 
 void ModalGrandString::damp()
 {
+    damp(m_strikeRelease);
+}
+
+void ModalGrandString::damp(float release)
+{
     if (!m_active || m_damped || m_note >= LowestUndampedNote) {
         return;
     }
+    const double rel { std::clamp(static_cast<double>(release), 0.0, 1.0) };
+    const double damperSeconds { MinDamperSeconds * std::pow(MaxDamperSeconds / MinDamperSeconds, rel) * std::pow(ReferenceHz / std::max(20.0, m_f0), 0.3) };
+    m_damperSigma = 6.91 / damperSeconds;
     m_damped = true;
     m_damperCountdown = std::max(1, static_cast<int>(DamperDelaySeconds * m_sampleRate));
 }
@@ -417,7 +474,7 @@ void ModalGrandString::process(double & left, double & right)
 
     left += l;
     right += r;
-    m_energy += 0.001 * (0.5 * (l * l + r * r) - m_energy);
+    m_energy += m_energyAlpha * (0.5 * (l * l + r * r) - m_energy);
 
     if (++m_pruneCounter >= PruneInterval) {
         m_pruneCounter = 0;

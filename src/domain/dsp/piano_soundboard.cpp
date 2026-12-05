@@ -45,10 +45,24 @@ constexpr double KnockGain = 0.52;
 constexpr double CombLowpass = 0.7;
 //! What the low-pass delays the loop by at low frequencies, in samples, taken off the line's length
 constexpr double CombLowpassDelay = (1.0 - CombLowpass) / CombLowpass;
-//! How fast a string dies when its damper comes down
-constexpr double DampedSeconds = 0.1;
 constexpr double Silence = 1.0e-14;
 constexpr double BodyEnergyTauSeconds = 0.015;
+constexpr double CombEnergyTauSeconds = 0.02;
+
+void reprojectBodyState(double freq, double sigma, double oldRate, double newRate, double y1, double & y2)
+{
+    const double oldOmega { 2.0 * Pi * freq / oldRate };
+    const double newOmega { 2.0 * Pi * freq / newRate };
+    const double oldR { std::exp(-sigma / oldRate) };
+    const double newR { std::exp(-sigma / newRate) };
+    const double sinOld { std::sin(oldOmega) };
+    if (std::abs(sinOld) > 1.0e-12) {
+        const double aCosTheta { (y1 * std::cos(oldOmega) - oldR * y2) / sinOld };
+        y2 = (y1 * std::cos(newOmega) - aCosTheta * std::sin(newOmega)) / std::max(1.0e-12, newR);
+    } else {
+        y2 = y1;
+    }
+}
 
 } // namespace
 
@@ -57,31 +71,49 @@ void PianoSoundboard::setSampleRate(double sampleRate)
     if (sampleRate == m_sampleRate || sampleRate <= 0.0) {
         return;
     }
+    const double oldRate { m_sampleRate };
     m_sampleRate = sampleRate;
     m_bodyEnergyAlpha = 1.0 - std::exp(-1.0 / (BodyEnergyTauSeconds * sampleRate));
+    m_energyAlpha = 1.0 - std::exp(-1.0 / (CombEnergyTauSeconds * sampleRate));
     for (size_t i = 0; i < Body.size(); i++) {
-        const double r = std::exp(-6.91 / (Body.at(i).t60 * sampleRate));
+        const double sigma { 6.91 / Body.at(i).t60 };
+        if (oldRate > 0.0) {
+            reprojectBodyState(Body.at(i).hz, sigma, oldRate, sampleRate, m_bodyY1L.at(i), m_bodyY2L.at(i));
+            reprojectBodyState(Body.at(i).hz, sigma, oldRate, sampleRate, m_bodyY1R.at(i), m_bodyY2R.at(i));
+        }
+        const double r = std::exp(-sigma / sampleRate);
         m_bodyA1.at(i) = 2.0 * r * std::cos(2.0 * Pi * Body.at(i).hz / sampleRate);
         m_bodyA2.at(i) = -r * r;
+    }
+    if (oldRate <= 0.0) {
+        m_bodyY1L.fill(0.0);
+        m_bodyY2L.fill(0.0);
+        m_bodyY1R.fill(0.0);
+        m_bodyY2R.fill(0.0);
+        m_bodyEnergy = 0.0;
     }
     for (int i = 0; i < StringCount; i++) {
         const int note { LowestNote + i };
         const double minStretch { std::min(0.0, ModalGrandString::stretchCents(note)) };
         const double minHz { 440.0 * std::exp2((note - 69) / 12.0 + minStretch / 1200.0) };
         const auto maxLength { static_cast<size_t>(std::ceil(sampleRate / minHz)) + 8 };
-        m_combs.at(i).line.assign(maxLength, 0.0);
-        m_combs.at(i).write = 0;
+        auto & comb = m_combs.at(i);
+        comb.line.assign(maxLength, 0.0);
+        comb.write = 0;
+        comb.lowpass = 0.0;
+        comb.energy = 0.0;
     }
+    m_combsActive = false;
     tune();
-    reset();
 }
 
-void PianoSoundboard::setTuning(double stretch, double decayScale, double panSpread)
+void PianoSoundboard::setTuning(double stretch, double decayScale, double panSpread, double release)
 {
-    if (stretch != m_stretch || decayScale != m_decayScale || panSpread != m_panSpread) {
+    if (stretch != m_stretch || decayScale != m_decayScale || panSpread != m_panSpread || release != m_release) {
         m_stretch = stretch;
         m_decayScale = decayScale;
         m_panSpread = panSpread;
+        m_release = release;
         tune();
     }
 }
@@ -91,6 +123,7 @@ void PianoSoundboard::tune()
     if (m_sampleRate <= 0.0) {
         return;
     }
+    const double dampedSeconds { 0.04 * std::pow(0.50 / 0.04, std::clamp(m_release, 0.0, 1.0)) };
     for (int i = 0; i < StringCount; i++) {
         const int note = LowestNote + i;
         const double hz = 440.0 * std::exp2((note - 69) / 12.0 + ModalGrandString::stretchCents(note) * m_stretch / 1200.0);
@@ -99,7 +132,7 @@ void PianoSoundboard::tune()
         comb.delay = std::clamp(m_sampleRate / hz - CombLowpassDelay, 2.0, maxDelay);
         const double seconds = ModalGrandString::slowDecaySeconds(hz) * m_decayScale;
         comb.openGain = std::pow(10.0, -3.0 * comb.delay / (m_sampleRate * seconds));
-        comb.closedGain = std::pow(10.0, -3.0 * comb.delay / (m_sampleRate * DampedSeconds));
+        comb.closedGain = std::pow(10.0, -3.0 * comb.delay / (m_sampleRate * dampedSeconds));
         const double pan { ModalGrandString::keyPan(note, m_panSpread) };
         comb.panL = std::cos(0.5 * Pi * pan);
         comb.panR = std::sin(0.5 * Pi * pan);
@@ -203,7 +236,7 @@ void PianoSoundboard::process(double strings, double knockLevel, double resonanc
         const double y = (open ? input : 0.0) + (open ? comb.openGain : comb.closedGain) * comb.lowpass;
         comb.line.at(comb.write) = y;
         comb.write = (comb.write + 1) % size;
-        comb.energy += 0.001 * (y * y - comb.energy);
+        comb.energy += m_energyAlpha * (y * y - comb.energy);
         l += y * comb.panL;
         r += y * comb.panR;
     }
