@@ -89,7 +89,7 @@ constexpr double MaxDamperSeconds = 1.0;
 constexpr double DamperHzCorner = 2000.0;
 
 constexpr double ModeSilence = 1.0e-7;
-constexpr double Silence = 1.0e-10;
+constexpr double Silence = 1.0e-14;
 constexpr int PruneInterval = 512;
 
 struct Anchor
@@ -308,7 +308,10 @@ void ModalGrandString::strike(uint8_t note, float velocity, const Settings & set
         return;
     }
 
-    const double gain = level * std::pow(10.0, interpolate(KeyLevelDb, n, false) / 20.0) / std::sqrt(energy);
+    const double keyGain { level * std::pow(10.0, interpolate(KeyLevelDb, n, false) / 20.0) };
+    const double gain { keyGain / std::sqrt(energy) };
+    // Seed initial RMS stereo power so simultaneous chord notes do not look silent during voice stealing
+    m_energy = 0.25 * keyGain * keyGain;
     const double pan = keyPan(n, static_cast<double>(settings.panSpread));
     const double spread = 0.15 * static_cast<double>(settings.panSpread);
     const double span = std::clamp((static_cast<double>(n) - 21.0) / 87.0, 0.0, 1.0);
@@ -359,6 +362,27 @@ void ModalGrandString::damp()
     }
     m_damped = true;
     m_damperCountdown = std::max(1, static_cast<int>(DamperDelaySeconds * m_sampleRate));
+}
+
+void ModalGrandString::dampGentle(double seconds)
+{
+    if (!m_active) {
+        return;
+    }
+    const double newSigma { 6.91 / std::max(0.02, seconds) };
+    if (!m_damped) {
+        m_damped = true;
+        m_damperSigma = newSigma;
+        m_damperCountdown = std::max(1, static_cast<int>(DamperDelaySeconds * m_sampleRate));
+    } else if (newSigma > m_damperSigma) {
+        const double delta { newSigma - m_damperSigma };
+        m_damperSigma = newSigma;
+        if (m_damperCountdown == 0) {
+            for (int i = 0; i < m_modeCount; i++) {
+                setPole(i, m_modes.sigma.at(i) + delta * (1.0 + m_modes.omega.at(i) / DamperHzCorner));
+            }
+        }
+    }
 }
 
 void ModalGrandString::process(double & left, double & right)
@@ -421,6 +445,11 @@ void ModalGrandString::process(double & left, double & right)
 bool ModalGrandString::isActive() const
 {
     return m_active;
+}
+
+bool ModalGrandString::isDamped() const
+{
+    return m_damped;
 }
 
 uint8_t ModalGrandString::note() const

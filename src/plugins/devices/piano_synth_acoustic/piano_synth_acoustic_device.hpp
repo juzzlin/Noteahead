@@ -78,7 +78,7 @@ public:
     //! How many keys are sounding, for tests
     int activeVoiceCount() const;
 
-    static constexpr int MaxVoices = 32;
+    static constexpr int MaxVoices { 64 };
 
 protected:
     void syncParameters() override;
@@ -92,6 +92,8 @@ private:
         bool pendingRelease { false };
         //! The key has been struck again: this string rings out but no longer answers to it
         bool retired { false };
+        //! Struck on the current block before audio renders; prevents stealing a simultaneous chord note
+        bool justStruck { false };
     };
 
     float value(const QString & key) const;
@@ -104,7 +106,7 @@ private:
     void updateOpenStrings();
 
     std::string m_name;
-    std::array<Voice, MaxVoices> m_voices {};
+    std::vector<Voice> m_voices;
     PianoSoundboard m_soundboard;
 
     CascadedSvf m_lpfL {};

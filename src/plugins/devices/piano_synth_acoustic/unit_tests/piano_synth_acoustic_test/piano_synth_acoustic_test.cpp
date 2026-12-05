@@ -286,6 +286,61 @@ void PianoSynthAcousticTest::test_device_restrike_shouldKeepOneVoicePerStrike()
     QCOMPARE(device.activeVoiceCount(), 2);
 }
 
+void PianoSynthAcousticTest::test_device_restrike_pedalDown_shouldNotStackVoicesForever()
+{
+    PianoSynthAcousticDevice device { "Piano" };
+    device.processDeviceMidiCc(64, 127, 0);
+    std::vector<double> x;
+    for (int i = 0; i < 20; i++) {
+        device.processMidiNoteOn(60, 100);
+        renderDevice(device, 0.1, x);
+    }
+    QVERIFY2(device.activeVoiceCount() < 10, std::to_string(device.activeVoiceCount()).c_str());
+}
+
+void PianoSynthAcousticTest::test_device_voiceStealing_fullPolyphonyChord_shouldKeepAllChordNotes()
+{
+    PianoSynthAcousticDevice device { "Piano" };
+    device.processDeviceMidiCc(64, 127, 0);
+    for (int n = 21; n < 21 + PianoSynthAcousticDevice::MaxVoices; n++) {
+        device.processMidiNoteOn(static_cast<uint8_t>(n), 100);
+    }
+    std::vector<double> x;
+    renderDevice(device, 0.1, x);
+    QCOMPARE(device.activeVoiceCount(), PianoSynthAcousticDevice::MaxVoices);
+
+    const std::array<int, 4> chord { 85, 88, 92, 95 };
+    for (int note : chord) {
+        device.processMidiNoteOn(static_cast<uint8_t>(note), 70);
+    }
+
+    std::vector<double> mono;
+    std::vector<double> block(512 * 2);
+    const auto frames = static_cast<uint32_t>(0.25 * SampleRate);
+    for (uint32_t done = 0; done < frames; done += 512) {
+        std::ranges::fill(block, 0.0);
+        AudioContext context { .buffer = block, .frameCount = 512, .sampleRate = static_cast<uint32_t>(SampleRate) };
+        device.processAudio(context);
+        for (size_t i = 0; i < 512; i++) {
+            mono.push_back(0.5 * (block.at(i * 2) + block.at(i * 2 + 1)));
+        }
+    }
+
+    const auto toneMag = [&](double hz) {
+        std::complex<double> sum {};
+        const double w { 2.0 * M_PI * hz / SampleRate };
+        for (size_t i = 0; i < mono.size(); i++) {
+            const double window { 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(mono.size())) };
+            sum += mono.at(i) * window * std::polar(1.0, -w * static_cast<double>(i));
+        }
+        return std::abs(sum) / static_cast<double>(mono.size());
+    };
+    for (int note : chord) {
+        const double expectedHz { noteHz(note) * std::exp2(ModalGrandString::stretchCents(note) / 1200.0) };
+        QVERIFY2(toneMag(expectedHz) > 5.0e-3, std::to_string(note).c_str());
+    }
+}
+
 void PianoSynthAcousticTest::test_keyboard_peaks_shouldFollowTheRecording()
 {
     double referenceMean = 0.0;

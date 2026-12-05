@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace noteahead {
 
@@ -68,6 +69,7 @@ const std::vector<CcParameter> & ccParameters()
 PianoSynthAcousticDevice::PianoSynthAcousticDevice(std::string name)
   : m_name { std::move(name) }
 {
+    m_voices.resize(MaxVoices);
     const auto addKnob = [this](const QString & key, float defaultValue) {
         const auto defaultStep = static_cast<int>(std::lround(defaultValue * 10000.0f));
         addParameter(Parameter(key.toStdString(), defaultValue, 0, 10000, defaultStep, 100));
@@ -153,12 +155,13 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t vel
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
 
     // A key struck again while its string still sounds: the string it left is handed to its damper,
-    // or to the pedal, and the strike gets a string of its own, so nothing is cut mid-cycle
+    // or absorbed smoothly on a pedaled strike, and the new strike gets a string of its own
     if (const int sounding = findVoice(note); sounding >= 0) {
         auto & previous = m_voices.at(static_cast<size_t>(sounding));
         previous.retired = true;
         if (m_sustainPedal) {
             previous.pendingRelease = true;
+            previous.string.dampGentle(0.15);
         } else {
             damp(previous);
         }
@@ -171,6 +174,7 @@ void PianoSynthAcousticDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t vel
     voice.active = voice.string.isActive();
     voice.pendingRelease = false;
     voice.retired = false;
+    voice.justStruck = voice.active;
     m_soundboard.setSampleRate(sampleRate());
     m_soundboard.knock(note, std::pow(static_cast<double>(v), 1.5));
     m_openStringsDirty = true;
@@ -285,14 +289,24 @@ int PianoSynthAcousticDevice::allocateVoice()
             return i;
         }
     }
-    // The quietest string is the one whose loss the new strike covers
-    int quietest = 0;
+    // Prefer older/retired/damped quietest voices first so simultaneous chords never overwrite themselves
+    int candidate { 0 };
+    auto scoreOf = [](const Voice & voice) {
+        return std::tuple {
+            voice.justStruck ? 1 : 0,
+            (voice.retired || voice.string.isDamped()) ? 0 : 1,
+            voice.string.energy(),
+        };
+    };
+    auto bestScore = scoreOf(m_voices.at(0));
     for (int i = 1; i < MaxVoices; i++) {
-        if (m_voices.at(static_cast<size_t>(i)).string.energy() < m_voices.at(static_cast<size_t>(quietest)).string.energy()) {
-            quietest = i;
+        const auto score = scoreOf(m_voices.at(static_cast<size_t>(i)));
+        if (score < bestScore) {
+            bestScore = score;
+            candidate = i;
         }
     }
-    return quietest;
+    return candidate;
 }
 
 void PianoSynthAcousticDevice::updateOpenStrings()
@@ -371,6 +385,16 @@ void PianoSynthAcousticDevice::processAudio(AudioContext & context)
         context.buffer[i * 2] += m_dcBlockerL.process(left);
         context.buffer[i * 2 + 1] += m_dcBlockerR.process(right);
     }
+
+    for (auto && voice : m_voices) {
+        voice.justStruck = false;
+        if (voice.active && !voice.string.isActive()) {
+            voice.active = false;
+            voice.pendingRelease = false;
+            voice.retired = false;
+            m_openStringsDirty = true;
+        }
+    }
 }
 
 bool PianoSynthAcousticDevice::hasActiveAudio() const
@@ -395,6 +419,7 @@ void PianoSynthAcousticDevice::resetDeviceAudio()
         voice.active = false;
         voice.pendingRelease = false;
         voice.retired = false;
+        voice.justStruck = false;
     }
     m_sustainPedal = false;
     m_softPedal = false;

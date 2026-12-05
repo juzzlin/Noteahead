@@ -74,11 +74,14 @@ public:
     void strike(uint8_t note, float velocity, const Settings & settings, bool softPedal);
     //! The damper lands on the strings, unless the key has none
     void damp();
+    //! Gently damps an oscillating string (e.g. absorbed by a pedaled restrike)
+    void dampGentle(double seconds);
 
     //! Adds one sample of the key to @p left and @p right
     void process(double & left, double & right);
 
     bool isActive() const;
+    bool isDamped() const;
     uint8_t note() const;
     //! How loud the key still is, for choosing which to cut when there are too many
     double energy() const;
