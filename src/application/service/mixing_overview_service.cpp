@@ -191,9 +191,77 @@ struct ChainEqAnalysis
     bool hasEnabledEqOrComp { false };
     bool hasActiveAutoDucker { false };
     double autoDuckerAmountDb { 0.0 };
+    std::optional<int> autoDuckerSourceSlot;
     QStringList eqMoves;
     QString duckingSummary;
 };
+
+struct NoteSpan
+{
+    double startLine { 0.0 };
+    double endLine { 0.0 };
+    int midiPitch { 0 };
+};
+
+bool spansOverlap(const std::vector<NoteSpan> & a, const std::vector<NoteSpan> & b, double minWindowA, double minWindowB)
+{
+    if (a.empty() || b.empty()) {
+        return false;
+    }
+    size_t i { 0 };
+    size_t j { 0 };
+    while (i < a.size() && j < b.size()) {
+        const double aStart { a[i].startLine };
+        const double aEnd { std::max(a[i].endLine, aStart + minWindowA) };
+        const double bStart { b[j].startLine };
+        const double bEnd { std::max(b[j].endLine, bStart + minWindowB) };
+        if (aStart < bEnd && bStart < aEnd) {
+            return true;
+        }
+        if (aEnd <= bStart) {
+            i++;
+        } else {
+            j++;
+        }
+    }
+    return false;
+}
+
+int countKickBassLowEndOverlaps(const std::vector<NoteSpan> & kickSpans,
+                                const std::vector<NoteSpan> & bassSpans,
+                                int bassOctaveShift,
+                                double kickMinWindow,
+                                double bassMinWindow,
+                                std::optional<int> & lowestOverlapMidi)
+{
+    constexpr int maxBassOverlapMidi { 52 }; // E3 (~165 Hz) and below overlap kick fundamental/body
+    if (kickSpans.empty() || bassSpans.empty()) {
+        return 0;
+    }
+    int hits { 0 };
+    size_t j { 0 };
+    for (const auto & k : kickSpans) {
+        const double kStart { k.startLine };
+        const double kEnd { std::max(k.endLine, kStart + kickMinWindow) };
+        while (j < bassSpans.size() && std::max(bassSpans[j].endLine, bassSpans[j].startLine + bassMinWindow) <= kStart) {
+            j++;
+        }
+        bool matched { false };
+        for (size_t bIdx = j; bIdx < bassSpans.size() && bassSpans[bIdx].startLine < kEnd; bIdx++) {
+            const int effPitch { std::clamp(bassSpans[bIdx].midiPitch + bassOctaveShift, 0, 127) };
+            if (effPitch <= maxBassOverlapMidi) {
+                matched = true;
+                if (!lowestOverlapMidi || effPitch < *lowestOverlapMidi) {
+                    lowestOverlapMidi = effPitch;
+                }
+            }
+        }
+        if (matched) {
+            hits++;
+        }
+    }
+    return hits;
+}
 
 double eq32CentreFreq(size_t band)
 {
@@ -402,6 +470,7 @@ ChainEqAnalysis inspectEffectRackChain(const EffectRack & rack)
             out.hasActiveAutoDucker = true;
             out.autoDuckerAmountDb = paramRealValue(*effect, Constants::NahdXml::xmlKeyAmount()).value_or(-12.0);
             if (const auto src { effect->sidechainSourceDeviceIndex() }; src) {
+                out.autoDuckerSourceSlot = static_cast<int>(*src);
                 out.duckingSummary = QString { "Duck %1 dB <- Dev %2" }.arg(out.autoDuckerAmountDb, 0, 'f', 1).arg(*src + 1);
             } else {
                 out.duckingSummary = QString { "Duck %1 dB (self)" }.arg(out.autoDuckerAmountDb, 0, 'f', 1);
@@ -471,15 +540,18 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         std::set<size_t> trackIndices;
         bool anyUnmutedTrack { false };
         bool hasNonDrumTrack { false };
+        std::vector<NoteSpan> activeNotes;
     };
     std::map<QString, PortUsage> portUsage;
     std::map<int, int> highRegisterPitchCounts;
     std::map<int, std::set<QString>> highRegisterPitchTracks;
     int totalHighRegisterHits { 0 };
     int totalSongNotes { 0 };
+    double linesPerBeat { 4.0 };
 
     if (song) {
         const auto overview { SongOverview::build(*song) };
+        linesPerBeat = static_cast<double>(std::max<size_t>(1, overview.linesPerBeat));
         for (const auto & tr : overview.tracks) {
             const auto port { m_editorService->instrumentPortName(tr.index) };
             const bool muted { m_mixerService ? m_mixerService->isTrackMuted(tr.index) : false };
@@ -514,6 +586,11 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                     if (!pu.lowestMidi || static_cast<int>(note.pitch) < *pu.lowestMidi) {
                         pu.lowestMidi = static_cast<int>(note.pitch);
                     }
+                    if (!trackMuted) {
+                        const double absStart { static_cast<double>(row.startLine) + note.startLine };
+                        const double absEnd { absStart + std::max(0.5, note.lengthLines) };
+                        pu.activeNotes.push_back({ absStart, absEnd, static_cast<int>(note.pitch) });
+                    }
                 }
                 if (!trackMuted && note.pitch >= 60) {
                     const auto inst { song->instrument(note.track) };
@@ -524,6 +601,11 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                     }
                 }
             }
+        }
+        for (auto & [port, pu] : portUsage) {
+            std::ranges::sort(pu.activeNotes, [](const NoteSpan & a, const NoteSpan & b) {
+                return a.startLine < b.startLine;
+            });
         }
     }
 
@@ -613,17 +695,18 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     QStringList missingHpfNames;
     int firstMissingHpfSlot { -1 };
 
-    bool hasActiveKick { false };
+    std::vector<int> activeKickSlots;
     std::vector<int> activeBassSlots;
     std::set<int> sidechainTargetsInUse;
+    const double noteOverlapWindow { std::max(1.0, 0.5 * linesPerBeat) };
 
     for (const int slot : orderedSlots) {
         const auto & a { auditsBySlot.at(slot) };
 
-        if (!a.muted && a.isKick) {
-            hasActiveKick = true;
+        if (!a.muted && a.isKick && !a.usage.activeNotes.empty()) {
+            activeKickSlots.push_back(slot);
         }
-        if (!a.muted && a.isBass) {
+        if (!a.muted && a.isBass && !a.usage.activeNotes.empty()) {
             activeBassSlots.push_back(slot);
         }
 
@@ -798,36 +881,54 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
 
         if (!a.muted && a.chain.hasActiveAutoDucker && a.chain.autoDuckerAmountDb <= -8.0 && a.effectiveHpfHz >= 100.0) {
-            addFinding({
-              "heavy_mid_ducking",
-              Category::Dynamics,
-              Severity::Info,
-              target,
-              tr("Deep ducking (%1 dB) on high-passed track %2").arg(a.chain.autoDuckerAmountDb, 0, 'f', 1).arg(a.label),
-              tr("%1 already cuts sub-bass (%2 Hz HPF), so %3 dB pumping pulls down mid/low-mid weight.").arg(a.label).arg(std::lround(a.effectiveHpfHz)).arg(a.chain.autoDuckerAmountDb, 0, 'f', 1),
-              tr("Ease AutoDucker Amount toward -3 to -5 dB if the mid layer feels hollowed out on beats.")
-            });
+            bool triggerOverlaps { true };
+            if (a.chain.autoDuckerSourceSlot) {
+                const auto srcIt { auditsBySlot.find(*a.chain.autoDuckerSourceSlot) };
+                if (srcIt != auditsBySlot.end() && !srcIt->second.isSubMixer) {
+                    triggerOverlaps = spansOverlap(a.usage.activeNotes, srcIt->second.usage.activeNotes, 0.5, noteOverlapWindow);
+                }
+            }
+            if (triggerOverlaps) {
+                addFinding({
+                  "heavy_mid_ducking",
+                  Category::Dynamics,
+                  Severity::Info,
+                  target,
+                  tr("Deep ducking (%1 dB) on high-passed track %2").arg(a.chain.autoDuckerAmountDb, 0, 'f', 1).arg(a.label),
+                  tr("%1 already cuts sub-bass (%2 Hz HPF), so %3 dB pumping pulls down mid/low-mid weight.").arg(a.label).arg(std::lround(a.effectiveHpfHz)).arg(a.chain.autoDuckerAmountDb, 0, 'f', 1),
+                  tr("Ease AutoDucker Amount toward -3 to -5 dB if the mid layer feels hollowed out on beats.")
+                });
+            }
         }
 
         // 5. Routing & Hygiene checks
         if (owner && !a.muted && owner->chain.hasEnabledEqOrComp) {
-            bool sendsSomewhere { false };
-            for (size_t s = 0; s < a.device->reverbSendCount(); s++) {
-                if (a.device->reverbSend(s) > 0.01f) {
-                    sendsSomewhere = true;
-                    break;
+            const bool sendBypassesOwnInserts {
+                a.device->faderPosition() == Device::FaderPosition::PreInserts
+                && a.device->sendTap() == Device::SendTap::PreFader
+            };
+            const bool memberShapesOwnSend {
+                !sendBypassesOwnInserts && (a.chain.hasEnabledEqOrComp || a.effectiveHpfHz > 0.0)
+            };
+            if (!memberShapesOwnSend) {
+                bool sendsSomewhere { false };
+                for (size_t s = 0; s < a.device->reverbSendCount(); s++) {
+                    if (a.device->reverbSend(s) > 0.01f) {
+                        sendsSomewhere = true;
+                        break;
+                    }
                 }
-            }
-            if (sendsSomewhere || a.device->hasSendSources()) {
-                addFinding({
-                  "send_before_submixer_eq",
-                  Category::Routing,
-                  Severity::Info,
-                  target,
-                  tr("%1 sends audio before SubMixer %2 processing").arg(a.label, owner->label),
-                  tr("Device send taps leave the channel before entering %1, bypassing the SubMixer's EQ and compression.").arg(owner->label),
-                  tr("Add corrective EQ directly on %1 (or EQ the Send bus itself) if resonances leak into reverb.").arg(a.label)
-                });
+                if (sendsSomewhere || a.device->hasSendSources()) {
+                    addFinding({
+                      "send_before_submixer_eq",
+                      Category::Routing,
+                      Severity::Info,
+                      target,
+                      tr("%1 sends audio before SubMixer %2 processing").arg(a.label, owner->label),
+                      tr("Member device sends always tap off before entering %1 (regardless of Pre/Post-Fader), so %2 currently sends without EQ or compression.").arg(owner->label, a.label),
+                      tr("Either move the send to %1, or add corrective EQ on %2 (with Post-Fader send or Post-Inserts fader) if unwanted low-end or resonances leak into reverb.").arg(owner->label, a.label)
+                    });
+                }
             }
         }
 
@@ -867,9 +968,6 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     if (masterChain.hasLowMidScoop) {
         lowMidScoopNames << QString { "Master (%1 dB)" }.arg(masterChain.worstLowMidCutDb, 0, 'f', 1);
     }
-    if (masterChain.hasLowEndBoost) {
-        lowEndBoostNames << QString { "Master (+%1 dB)" }.arg(masterChain.maxLowEndBoostDb, 0, 'f', 1);
-    }
 
     // Emit song-wide / aggregate EQ & balance findings
     const bool scanConfirmsLowMidHealthy {
@@ -890,14 +988,44 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         });
     }
 
-    if (lowEndBoostNames.size() >= 2 && !lowEndBoostSlots.empty()) {
+    // Only report device low-end boosts that actually stack in time (or stack into a SubMixer/Master boost)
+    std::vector<int> effectiveLowEndBoostSlots;
+    QStringList effectiveLowEndBoostNames;
+    for (int i = 0; i < static_cast<int>(lowEndBoostSlots.size()); i++) {
+        const int slot { lowEndBoostSlots[static_cast<size_t>(i)] };
+        const auto & a { auditsBySlot.at(slot) };
+        bool stacks { masterChain.hasLowEndBoost || a.isSubMixer };
+        if (!stacks) {
+            for (int j = 0; j < static_cast<int>(lowEndBoostSlots.size()); j++) {
+                if (i == j) {
+                    continue;
+                }
+                const int otherSlot { lowEndBoostSlots[static_cast<size_t>(j)] };
+                const auto & b { auditsBySlot.at(otherSlot) };
+                const bool sameSubMixerPath { (b.isSubMixer && a.ownerSubMixer == otherSlot) || (a.isSubMixer && b.ownerSubMixer == slot) };
+                if (sameSubMixerPath || spansOverlap(a.usage.activeNotes, b.usage.activeNotes, noteOverlapWindow, noteOverlapWindow)) {
+                    stacks = true;
+                    break;
+                }
+            }
+        }
+        if (stacks) {
+            effectiveLowEndBoostSlots.push_back(slot);
+            effectiveLowEndBoostNames << lowEndBoostNames[i];
+        }
+    }
+    if (masterChain.hasLowEndBoost) {
+        effectiveLowEndBoostNames << QString { "Master (+%1 dB)" }.arg(masterChain.maxLowEndBoostDb, 0, 'f', 1);
+    }
+
+    if (effectiveLowEndBoostNames.size() >= 2 && !effectiveLowEndBoostSlots.empty()) {
         addFinding({
           "stacked_low_end_boost",
           Category::EqBalance,
           Severity::Warning,
-          { TargetKind::Device, lowEndBoostSlots.front(), -1, tr("Low-End Path") },
-          tr("Stacked low-end boosts (40-120 Hz) across %1 stages").arg(lowEndBoostNames.size()),
-          tr("Simultaneous boosts stack up on the sub/bass: %1.").arg(lowEndBoostNames.join(", ")),
+          { TargetKind::Device, effectiveLowEndBoostSlots.front(), -1, tr("Low-End Path") },
+          tr("Stacked low-end boosts (40-120 Hz) across %1 stages").arg(effectiveLowEndBoostNames.size()),
+          tr("Simultaneous boosts stack up on the sub/bass: %1.").arg(effectiveLowEndBoostNames.join(", ")),
           tr("Keep low boost at one stage (Kick OR Bass OR Master) so 50-100 Hz doesn't choke the limiter.")
         });
     }
@@ -943,10 +1071,13 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
     }
 
-    // Kick + Bass with no ducking
-    if (hasActiveKick && !activeBassSlots.empty()) {
+    // Kick + Bass with no ducking (requires simultaneous playback & low-end octave overlap)
+    if (!activeKickSlots.empty() && !activeBassSlots.empty()) {
         for (const int bSlot : activeBassSlots) {
             const auto & ba { auditsBySlot.at(bSlot) };
+            if (ba.effectiveHpfHz >= 120.0) {
+                continue;
+            }
             const bool hasSidechainMidi {
                 m_sideChainService && std::ranges::any_of(ba.usage.trackIndices, [this](size_t ti) {
                     return m_sideChainService->settings(ti).enabled;
@@ -959,15 +1090,27 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 }
             }
             if (!hasInsertDuckOrScComp && !hasSidechainMidi) {
-                addFinding({
-                  "kick_bass_no_ducking",
-                  Category::Dynamics,
-                  Severity::Info,
-                  { TargetKind::Device, bSlot, -1, ba.label },
-                  tr("Active Kick & Bass (%1) have no sidechain ducking").arg(ba.label),
-                  tr("Kick and Bass overlap in 40-100 Hz without AutoDucker, sidechain compression, or MIDI sidechain."),
-                  tr("Consider a subtle -3 to -5 dB AutoDucker keyed to Kick for cleaner low-end punch.")
-                });
+                const int bassOctaveShift { ba.device->supportsOctave() ? ba.device->octave() * 12 : 0 };
+                int overlapHits { 0 };
+                std::optional<int> lowestOverlapMidi;
+                for (const int kSlot : activeKickSlots) {
+                    const auto & ka { auditsBySlot.at(kSlot) };
+                    overlapHits += countKickBassLowEndOverlaps(
+                      ka.usage.activeNotes, ba.usage.activeNotes, bassOctaveShift, noteOverlapWindow, 0.5, lowestOverlapMidi);
+                }
+                if (overlapHits > 0 && lowestOverlapMidi) {
+                    addFinding({
+                      "kick_bass_no_ducking",
+                      Category::Dynamics,
+                      Severity::Info,
+                      { TargetKind::Device, bSlot, -1, ba.label },
+                      tr("Active Kick & Bass (%1) have no sidechain ducking").arg(ba.label),
+                      tr("Kick and Bass overlap on %1 low-register hit(s) (down to %2) without AutoDucker, sidechain compression, or MIDI sidechain.")
+                        .arg(overlapHits)
+                        .arg(midiNoteName(*lowestOverlapMidi)),
+                      tr("Consider a subtle -3 to -5 dB AutoDucker keyed to Kick for cleaner low-end punch.")
+                    });
+                }
             }
         }
     }

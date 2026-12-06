@@ -41,6 +41,7 @@ private slots:
     void test_ditherOff16Bit_shouldFlagInfo();
     void test_gainStageAlone_shouldNotFlagGainStacked();
     void test_cumulativeLowMidScoop_shouldIgnoreDrumCutsAndHealthyScan();
+    void test_kickBassDucking_shouldRequireTimeAndOctaveOverlap();
     void test_stereoAnalyzer_shouldDistinguishMonoWideAndOutOfPhaseBass();
     void test_audioScanMerge_shouldFlagClippedDeviceWideBassAndSpectralAdvice();
     void test_renderWorkerScanMixOverview_shouldMeasureRenderedSong();

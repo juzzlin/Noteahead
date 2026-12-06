@@ -389,6 +389,19 @@ void MixingOverviewServiceTest::test_sendBeforeSubMixerEq_shouldFlagInfo()
     const auto report { fx.service->analyze() };
     QVERIFY(hasRule(report, "send_before_submixer_eq"));
     QCOMPARE(findRule(report, "send_before_submixer_eq").severity, MixingOverviewService::Severity::Info);
+
+    // Adding EQ on dev clears the note when the send stays after inserts (PostFader)
+    dev->insertEffectRack().setEffect(0, std::make_shared<Eq8BandParametric>());
+    QVERIFY(!hasRule(fx.service->analyze(), "send_before_submixer_eq"));
+
+    // PreInserts + PreFader bypasses dev's own inserts too, so it flags again
+    dev->setFaderPosition(Device::FaderPosition::PreInserts);
+    dev->setSendTap(Device::SendTap::PreFader);
+    QVERIFY(hasRule(fx.service->analyze(), "send_before_submixer_eq"));
+
+    // PostInserts + PreFader keeps dev's inserts ahead of the send tap, clearing the note
+    dev->setFaderPosition(Device::FaderPosition::PostInserts);
+    QVERIFY(!hasRule(fx.service->analyze(), "send_before_submixer_eq"));
 }
 
 void MixingOverviewServiceTest::test_repeatedPitchPileup_shouldFlagInfo()
@@ -504,6 +517,74 @@ void MixingOverviewServiceTest::test_cumulativeLowMidScoop_shouldIgnoreDrumCutsA
         healthyScan.loudness.truePeak = -1.2f;
         healthyScan.advice.hasBalance = true;
         QVERIFY(!hasRule(fx.service->analyze(&healthyScan), "cumulative_low_mid_scoop"));
+    }
+}
+
+void MixingOverviewServiceTest::test_kickBassDucking_shouldRequireTimeAndOctaveOverlap()
+{
+    // 1. Kick on pattern 0 and Bass on pattern 1 (disjoint song sections) -> no ducking or stacked low-boost warning
+    {
+        Fixture fx;
+        const auto song { fx.editorService->song() };
+        song->createPattern(1);
+        song->setLength(2);
+        song->setPatternAtSongPosition(1, 1);
+
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        auto kickEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 55.0, 2.0, 1.2);
+        kick->insertEffectRack().setEffect(0, kickEq);
+        song->setInstrument(0, std::make_shared<Instrument>(QString::fromStdString(kick->name())));
+        NoteData kickNd { 0, 0 };
+        kickNd.setAsNoteOn(36, 100);
+        song->setNoteDataAtPosition(kickNd, { 0, 0, 0, 0, 0 });
+
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthDeviceName()) };
+        auto bassEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 80.0, 2.0, 1.2);
+        bass->insertEffectRack().setEffect(0, bassEq);
+        song->setInstrument(1, std::make_shared<Instrument>(QString::fromStdString(bass->name())));
+        NoteData bassNd { 1, 0 };
+        bassNd.setAsNoteOn(36, 100);
+        song->setNoteDataAtPosition(bassNd, { 1, 1, 0, 0, 0 });
+
+        const auto report { fx.service->analyze() };
+        QVERIFY(!hasRule(report, "kick_bass_no_ducking"));
+        QVERIFY(!hasRule(report, "stacked_low_end_boost"));
+    }
+
+    // 2. Same pattern/time, but Bass plays upper register (E4 = MIDI 64) -> no low-end overlap warning
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        fx.bindTrack(0, kick->name(), 36);
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthDeviceName()) };
+        fx.bindTrack(1, bass->name(), 64);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "kick_bass_no_ducking"));
+    }
+
+    // 3. Same pattern/time with written MIDI 36, but Device::setOctave(+2) shifts it out of bass register (MIDI 60)
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        fx.bindTrack(0, kick->name(), 36);
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthDeviceName()) };
+        bass->setOctave(2);
+        fx.bindTrack(1, bass->name(), 36);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "kick_bass_no_ducking"));
+    }
+
+    // 4. Same pattern/time in bass register (MIDI 36, octave 0) without ducking -> flags kick_bass_no_ducking
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        fx.bindTrack(0, kick->name(), 36);
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthDeviceName()) };
+        fx.bindTrack(1, bass->name(), 36);
+
+        QVERIFY(hasRule(fx.service->analyze(), "kick_bass_no_ducking"));
     }
 }
 
