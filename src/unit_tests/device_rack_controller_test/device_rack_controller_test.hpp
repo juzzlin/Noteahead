@@ -36,6 +36,7 @@ private slots:
     void test_usageSummary_subMixer_shouldReturnMemberTrackNames();
     void test_deviceGain_shouldDefaultToUnityAndRoundTrip();
 
+    void test_deviceMuted_shouldReachTheDeviceAndRefresh();
     void test_revision_burstOfChanges_shouldRefreshOncePerFrame();
     void test_setDevice_shouldAddDeviceAndNotify();
     void test_setDevice_newDeviceDefaults_shouldSetChannelStrip();

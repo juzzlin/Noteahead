@@ -1038,6 +1038,77 @@ void RenderServiceTest::test_calibrateMasterEffects_shouldStopBeforeConsumerSlot
     QCOMPARE(toneDevice->maxOversampleFactor(), uint8_t { 1 });
 }
 
+//! Remembers the loudest sample the master hands it.
+class PeakProbeEffect : public Effect
+{
+public:
+    std::string type() const override
+    {
+        return "PeakProbe";
+    }
+
+    std::string typeId() const override
+    {
+        return "00000000-0000-4000-8000-00000000feed";
+    }
+
+    void processSample(double & left, double & right) override
+    {
+        m_peak = std::max({ m_peak.load(), std::abs(left), std::abs(right) });
+    }
+
+    double takePeak()
+    {
+        return m_peak.exchange(0.0);
+    }
+
+private:
+    std::atomic<double> m_peak { 0.0 };
+};
+
+void RenderServiceTest::test_render_mutedDevice_shouldBeSilentExceptInStems()
+{
+    auto audioEngine = std::make_shared<AudioEngine>();
+    auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto device = std::make_shared<ToneDevice>();
+    device->setMuted(true);
+    deviceService->setDevice(0, device);
+    const auto probe = std::make_shared<PeakProbeEffect>();
+    deviceService->insertEffectRack().setEffect(0, probe);
+
+    auto editorService = std::make_shared<MockEditorService>();
+    auto song = std::make_shared<Song>();
+    song->setInstrument(0, std::make_shared<Instrument>(Constants::internalDevicePortPrefix() + " 1"));
+    editorService->setSong(song);
+    editorService->setTrackIndices({ 0 });
+    editorService->setInstrumentPort(0, Constants::internalDevicePortPrefix() + " 1");
+    editorService->setIsModified(false);
+
+    RenderService renderService { audioEngine, deviceService, std::make_shared<MixerService>(), editorService, std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<SideChainService>() };
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    QSignalSpy spy { &renderService, &RenderService::renderingFinished };
+
+    // An export is what is heard
+    renderService.renderMaster(tempDir.filePath("muted.wav"));
+    waitForRenders(spy, 1);
+    QVERIFY2(spy.at(0).at(0).toBool(), qPrintable(spy.at(0).at(1).toString()));
+    QCOMPARE(probe->takePeak(), 0.0);
+
+    // A stem plays its track whatever the mixer says, as it does for a muted track
+    renderService.renderIndividualTracks(tempDir.path());
+    waitForRenders(spy, 2);
+    QVERIFY2(spy.at(1).at(0).toBool(), qPrintable(spy.at(1).at(1).toString()));
+    QVERIFY(probe->takePeak() > 0.1);
+
+    // And leaves the mute as it found it, without touching the project
+    QVERIFY(device->muted());
+    QVERIFY(!editorService->isModified());
+    renderService.renderMaster(tempDir.filePath("muted_again.wav"));
+    waitForRenders(spy, 3);
+    QCOMPARE(probe->takePeak(), 0.0);
+}
+
 void RenderServiceTest::test_renderMaster_vsIndividualTracks_shouldCalibrateOnlyOnMaster()
 {
     auto audioEngine = std::make_shared<AudioEngine>();

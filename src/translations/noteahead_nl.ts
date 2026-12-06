@@ -9247,6 +9247,14 @@
         <translation>%1: %2</translation>
     </message>
     <message>
+        <source>Unmute the device</source>
+        <translation>Demping van het apparaat opheffen</translation>
+    </message>
+    <message>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
+        <translation>Het apparaat dempen: stil op de master, de sends en elke sidechain, bij afspelen en bij export</translation>
+    </message>
+    <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
         <translation>Open het apparaatvenster. Rechtsklik voor de apparaatinstellingen.</translation>
     </message>

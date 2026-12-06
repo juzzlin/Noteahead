@@ -59,6 +59,8 @@ public:
     Q_INVOKABLE void setDevicePan(int slotIndex, int value);
     Q_INVOKABLE int deviceWidth(int slotIndex) const;
     Q_INVOKABLE void setDeviceWidth(int slotIndex, int value);
+    Q_INVOKABLE bool deviceMuted(int slotIndex) const;
+    Q_INVOKABLE void setDeviceMuted(int slotIndex, bool muted);
     //! Device::FaderPosition and Device::SendTap as ints, for the Device Settings dialog.
     Q_INVOKABLE int deviceFaderPosition(int slotIndex) const;
     Q_INVOKABLE void setDeviceFaderPosition(int slotIndex, int value);

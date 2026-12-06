@@ -19,6 +19,7 @@ import QtQuick.Controls.Universal 2.15
 import QtQuick.Layouts 1.15
 import Noteahead 1.0
 import "../Components"
+import "../ToolBar"
 
 // One row per populated device slot: the mixing controls of every device in one place. The knobs
 // drive the very same device parameters the device dialogs do, so nothing is mirrored or cached
@@ -181,6 +182,13 @@ AnimatedDialog {
                             deviceRackController.revision;
                             return deviceMetersController.deviceOutputMeters(slotIndex);
                         }
+                        readonly property bool muted: {
+                            deviceRackController.revision;
+                            return deviceMixerController.deviceMuted(slotIndex);
+                        }
+                        // What a muted strip still shows is what the device would contribute, so
+                        // it stays readable, only set back
+                        readonly property real mutedOpacity: muted ? 0.4 : 1.0
                         readonly property bool deviceClipped: {
                             mainLayout.meterTick;
                             deviceRackController.revision;
@@ -191,6 +199,22 @@ AnimatedDialog {
                             anchors.fill: parent
                             anchors.margins: 12
                             spacing: 12
+
+                            // The same M the track headers have, so a mute reads the same everywhere.
+                            // Not a round LED: the clip LED at the end of the strip already is one.
+                            ToolBarButtonBase {
+                                Layout.preferredWidth: 26
+                                Layout.preferredHeight: 26
+                                Layout.alignment: Qt.AlignVCenter
+                                _toggled: strip.muted
+                                toolTipText: strip.muted ? qsTr("Unmute the device") : qsTr("Mute the device: silences it on the master, the sends and any side chain, in playback and in an export")
+                                onLeftClicked: deviceMixerController.setDeviceMuted(slotIndex, !strip.muted)
+                                Component.onCompleted: {
+                                    setScale(0.9);
+                                    setImageSource("../Graphics/mute.png");
+                                    setToggleColor("#ff0000");
+                                }
+                            }
 
                             // The name block is the way into the device, the way the Device Rack row
                             // already is. A button of its own would only cost the strip the width
@@ -260,6 +284,7 @@ AnimatedDialog {
                                 mapMax: 30
                                 Layout.preferredWidth: 105
                                 Layout.maximumWidth: 200
+                                opacity: strip.mutedOpacity
                                 value: {
                                     deviceRackController.revision;
                                     return deviceMixerController.deviceGain(slotIndex);
@@ -272,6 +297,7 @@ AnimatedDialog {
                                 mapping: "fader"
                                 Layout.preferredWidth: 105
                                 Layout.maximumWidth: 200
+                                opacity: strip.mutedOpacity
                                 value: {
                                     deviceRackController.revision;
                                     return deviceMixerController.deviceVolume(slotIndex);
@@ -284,6 +310,7 @@ AnimatedDialog {
                                 mapping: "pan"
                                 Layout.preferredWidth: 105
                                 Layout.maximumWidth: 200
+                                opacity: strip.mutedOpacity
                                 value: {
                                     deviceRackController.revision;
                                     return deviceMixerController.devicePan(slotIndex);
@@ -295,6 +322,7 @@ AnimatedDialog {
                                 label: qsTr("Width")
                                 Layout.preferredWidth: 105
                                 Layout.maximumWidth: 200
+                                opacity: strip.mutedOpacity
                                 value: {
                                     deviceRackController.revision;
                                     return deviceMixerController.deviceWidth(slotIndex);
@@ -318,6 +346,7 @@ AnimatedDialog {
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignVCenter
                                 spacing: 6
+                                opacity: strip.mutedOpacity
 
                                 Text {
                                     text: "IN:"

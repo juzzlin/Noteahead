@@ -1857,6 +1857,11 @@ QString xmlKeyOctave()
     return "octave";
 }
 
+QString xmlKeyMuted()
+{
+    return "muted";
+}
+
 QString xmlKeyMultiType()
 {
     return "multiType";

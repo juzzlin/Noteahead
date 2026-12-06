@@ -304,6 +304,59 @@ void Device::setOctave(int octave)
     }
 }
 
+bool Device::muted() const
+{
+    return m_muted.load(std::memory_order_relaxed);
+}
+
+void Device::setMuted(bool muted)
+{
+    if (m_muted.exchange(muted) != muted) {
+        emit dataChanged();
+    }
+}
+
+void Device::setMuteBypassed(bool bypassed)
+{
+    m_muteBypassed.store(bypassed, std::memory_order_relaxed);
+}
+
+bool Device::MuteRamp::isUnity() const
+{
+    return startGain == 1.0 && targetGain == 1.0;
+}
+
+void Device::MuteRamp::apply(std::span<double> buffer, uint32_t frameCount) const
+{
+    if (isUnity()) {
+        return;
+    }
+    const size_t sampleCount = std::min(buffer.size(), static_cast<size_t>(frameCount) * 2);
+    if (startGain == targetGain) {
+        std::fill(buffer.begin(), buffer.begin() + static_cast<std::ptrdiff_t>(sampleCount), 0.0);
+        return;
+    }
+    double gain = startGain;
+    for (size_t i = 0; i + 1 < sampleCount; i += 2) {
+        gain = step > 0.0 ? std::min(gain + step, targetGain) : std::max(gain + step, targetGain);
+        buffer[i] *= gain;
+        buffer[i + 1] *= gain;
+    }
+}
+
+Device::MuteRamp Device::advanceMute(uint32_t frameCount, uint32_t sampleRate)
+{
+    const double target = m_muted.load(std::memory_order_relaxed) && !m_muteBypassed.load(std::memory_order_relaxed) ? 0.0 : 1.0;
+    MuteRamp ramp { m_muteGain, target, 0.0 };
+    if (m_muteGain != target) {
+        const double rampFrames = std::max(1.0, MuteRampSeconds * static_cast<double>(sampleRate));
+        ramp.step = (target > m_muteGain ? 1.0 : -1.0) / rampFrames;
+        const double travelled = static_cast<double>(frameCount) / rampFrames;
+        m_muteGain = target > m_muteGain ? std::min(target, m_muteGain + travelled) : std::max(target, m_muteGain - travelled);
+    }
+    return ramp;
+}
+
 bool Device::supportsOctave() const
 {
     return true;
@@ -936,6 +989,8 @@ void Device::resetAudio()
     clearActiveNotes();
     m_insertEffectRack.reset();
     m_widthStage.reset();
+    // A render starts where the switch is rather than ramping into it from the last playback
+    m_muteGain = m_muted.load(std::memory_order_relaxed) && !m_muteBypassed.load(std::memory_order_relaxed) ? 0.0 : 1.0;
     resetDeviceAudio();
 }
 
@@ -1342,6 +1397,7 @@ void Device::adoptChannelStripFrom(const Device & other)
     setSendTap(other.sendTap());
     setGainStagingTrimDb(other.gainStagingTrimDb());
     setGainStagingMode(other.gainStagingMode());
+    setMuted(other.muted());
 
     // The send count is fixed by the constructor and identical for every device, but take the
     // smaller of the two anyway so this can never write past either end.
@@ -1472,6 +1528,10 @@ void Device::serializeAttributesToXml(ProjectWriter & writer) const
     if (const int octave = m_octave.load(std::memory_order_relaxed); octave != 0) {
         writer.writeAttribute(Constants::NahdXml::xmlKeyOctave(), QString::number(octave));
     }
+    // Only when muted, for the same reason
+    if (muted()) {
+        writer.writeAttribute(Constants::NahdXml::xmlKeyMuted(), Constants::NahdXml::xmlValueTrue());
+    }
 }
 
 void Device::deserializeAttributesFromXml(ProjectReader & reader)
@@ -1490,6 +1550,7 @@ void Device::deserializeAttributesFromXml(ProjectReader & reader)
     setMidiMappings({});
     const auto octave = Utils::Xml::readIntAttribute(reader, Constants::NahdXml::xmlKeyOctave(), false);
     m_octave.store(supportsOctave() && octave ? std::clamp(*octave, MinOctave, MaxOctave) : 0, std::memory_order_relaxed);
+    m_muted.store(Utils::Xml::readBoolAttribute(reader, Constants::NahdXml::xmlKeyMuted(), false).value_or(false), std::memory_order_relaxed);
 }
 
 } // namespace noteahead

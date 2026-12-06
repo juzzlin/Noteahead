@@ -9247,6 +9247,14 @@
         <translation>%1: %2</translation>
     </message>
     <message>
+        <source>Unmute the device</source>
+        <translation>Quitar el silencio del dispositivo</translation>
+    </message>
+    <message>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
+        <translation>Silenciar el dispositivo: lo calla en el máster, los envíos y cualquier side chain, en la reproducción y en la exportación</translation>
+    </message>
+    <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
         <translation>Abre el diálogo del dispositivo. Clic derecho para los ajustes del dispositivo.</translation>
     </message>

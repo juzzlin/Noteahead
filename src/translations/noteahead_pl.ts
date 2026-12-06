@@ -9248,6 +9248,14 @@
         <translation>%1: %2</translation>
     </message>
     <message>
+        <source>Unmute the device</source>
+        <translation>Wyłącz wyciszenie urządzenia</translation>
+    </message>
+    <message>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
+        <translation>Wycisz urządzenie: milknie na masterze, wysyłkach i w każdym side chainie, podczas odtwarzania i eksportu</translation>
+    </message>
+    <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
         <translation>Otwórz okno urządzenia. Prawy przycisk otwiera ustawienia urządzenia.</translation>
     </message>

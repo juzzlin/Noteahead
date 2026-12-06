@@ -9247,6 +9247,14 @@
         <translation>%1: %2</translation>
     </message>
     <message>
+        <source>Unmute the device</source>
+        <translation>Stummschaltung des Geräts aufheben</translation>
+    </message>
+    <message>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
+        <translation>Gerät stummschalten: auf dem Master, den Sends und jeder Sidechain still, bei der Wiedergabe und im Export</translation>
+    </message>
+    <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
         <translation>Gerätedialog öffnen. Rechtsklick für die Geräteeinstellungen.</translation>
     </message>

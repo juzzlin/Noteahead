@@ -376,6 +376,38 @@ void DeviceRackControllerTest::test_deviceGain_shouldDefaultToUnityAndRoundTrip(
     mixer.setDeviceGain(9, 750);
 }
 
+void DeviceRackControllerTest::test_deviceMuted_shouldReachTheDeviceAndRefresh()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto subMixer = std::make_shared<SubMixerDevice>("Sub");
+    deviceService->setDevice(0, subMixer);
+
+    const auto editorService = std::make_shared<MockEditorService>();
+    DeviceRackController controller { deviceService, {}, editorService };
+    DeviceMixerController mixer { deviceService, editorService, std::make_shared<GainStagingService>(deviceService, std::make_shared<SettingsService>()) };
+
+    QVERIFY(!mixer.deviceMuted(0));
+    QSignalSpy revisionSpy { &controller, &DeviceRackController::revisionChanged };
+
+    mixer.setDeviceMuted(0, true);
+    QVERIFY(subMixer->muted());
+    QVERIFY(mixer.deviceMuted(0));
+    QVERIFY(editorService->isModified());
+    // The strip's switch reads it through a plain invokable, like the knobs
+    QTRY_VERIFY(revisionSpy.count() > 0);
+
+    // Setting it to what it already is changes nothing, the project included
+    editorService->setIsModified(false);
+    mixer.setDeviceMuted(0, true);
+    QVERIFY(!editorService->isModified());
+
+    // An empty slot is not muted and cannot be
+    QVERIFY(!mixer.deviceMuted(9));
+    mixer.setDeviceMuted(9, true);
+    QVERIFY(!mixer.deviceMuted(9));
+}
+
 void DeviceRackControllerTest::test_revision_burstOfChanges_shouldRefreshOncePerFrame()
 {
     const auto audioEngine = std::make_shared<AudioEngine>();

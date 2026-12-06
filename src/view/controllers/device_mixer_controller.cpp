@@ -94,6 +94,20 @@ void DeviceMixerController::setDeviceWidth(int slotIndex, int value)
     }
 }
 
+bool DeviceMixerController::deviceMuted(int slotIndex) const
+{
+    const auto device = m_deviceService->device(static_cast<size_t>(slotIndex));
+    return device && device->muted();
+}
+
+void DeviceMixerController::setDeviceMuted(int slotIndex, bool muted)
+{
+    if (const auto device = m_deviceService->device(static_cast<size_t>(slotIndex)); device && device->muted() != muted) {
+        device->setMuted(muted);
+        m_editorService->setIsModified(true);
+    }
+}
+
 int DeviceMixerController::deviceFaderPosition(int slotIndex) const
 {
     const auto device = m_deviceService->device(static_cast<size_t>(slotIndex));

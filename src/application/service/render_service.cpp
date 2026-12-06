@@ -243,6 +243,7 @@ void RenderService::finalizeCanceledRender()
 {
     m_elapsedUpdateTimer.stop();
     m_mixerService->popState();
+    m_deviceService->setDeviceMutesBypassed(false);
     m_queue.clear();
     m_aggregatedReport.clear();
     const bool wasCanceling { m_isCanceling };
@@ -272,6 +273,7 @@ void RenderService::onWorkerFinished(bool success, QString message)
     auto finalize = [this](bool success, QString message) {
         m_elapsedUpdateTimer.stop();
         m_mixerService->popState();
+        m_deviceService->setDeviceMutesBypassed(false);
 
         m_isRendering = false;
         m_queue.clear();
@@ -433,6 +435,8 @@ void RenderService::startNextRender()
         }
     }
     m_mixerService->blockSignals(false);
+    // A stem plays its track whatever the mixer says, the device's mute included
+    m_deviceService->setDeviceMutesBypassed(!job.soloTracks.empty());
 
     const auto song = m_editorService->song();
     RenderWorker::Timing timing;

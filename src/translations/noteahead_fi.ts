@@ -9247,6 +9247,14 @@
         <translation>%1: %2</translation>
     </message>
     <message>
+        <source>Unmute the device</source>
+        <translation>Poista laitteen vaimennus</translation>
+    </message>
+    <message>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
+        <translation>Vaimenna laite: hiljentää sen masterissa, lähdöissä ja jokaisessa side chainissa, toistossa ja viennissä</translation>
+    </message>
+    <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
         <translation>Avaa laitteen ikkuna. Oikealla napilla laiteasetukset.</translation>
     </message>

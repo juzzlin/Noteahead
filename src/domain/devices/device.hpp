@@ -38,6 +38,7 @@
 #include <functional>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -174,6 +175,33 @@ public:
     static constexpr int MaxOctave { 2 };
     int octave() const;
     void setOctave(int octave);
+
+    //! Silences everything the device hands over: to the master, to the send buses, to a Sub Mixer
+    //! and to a side chain keyed from it. The device keeps playing underneath, so unmuting picks
+    //! the song up where it is. Like the octave, kept with the project but never in a preset.
+    bool muted() const;
+    void setMuted(bool muted);
+    //! Lets the device be heard whatever muted() says, for a render that has to: a stem export
+    //! plays every track's device. Not part of the project and announces nothing.
+    void setMuteBypassed(bool bypassed);
+
+    //! The mute's gain over one block: a short linear ramp from where the last block left it
+    //! towards 0 or 1, so that switching never clicks.
+    struct MuteRamp
+    {
+        double startGain { 1.0 };
+        double targetGain { 1.0 };
+        double step { 0.0 };
+
+        bool isUnity() const;
+        //! Scales an interleaved stereo buffer of @p frameCount frames by the ramp.
+        void apply(std::span<double> buffer, uint32_t frameCount) const;
+    };
+
+    //! Long enough not to click, short enough to read as instant.
+    static constexpr double MuteRampSeconds { 0.005 };
+    //! Advances the mute by one block and returns its ramp over that block. Audio thread only.
+    MuteRamp advanceMute(uint32_t frameCount, uint32_t sampleRate);
     //! What a knob shows for the parameter @p key, given @p live, the value the device runs on: the
     //! authored value while a relative automation is scaling it, what an LFO is modulating around
     //! while one is, and @p live otherwise. For the getters the dialogs read, so that neither leaves
@@ -381,7 +409,7 @@ public:
     void renewEffectIds();
 
     //! Takes over another device's channel strip: insert effects, sends, fader, gain, pan, fader
-    //! position and send tap. Everything on a slot that is not the instrument itself.
+    //! position, send tap and mute. Everything on a slot that is not the instrument itself.
     //!
     //! What makes swapping the instrument in a slot keep the mix around it. Lives here rather than
     //! in the service because none of it belongs to a concrete device type, so any device can
@@ -688,6 +716,10 @@ private:
     static std::optional<uint8_t> shiftedNote(uint8_t note, int semitones);
 
     std::atomic<int> m_octave { 0 };
+    std::atomic<bool> m_muted { false };
+    std::atomic<bool> m_muteBypassed { false };
+    //! Audio thread only: where the mute ramp has got to.
+    double m_muteGain { 1.0 };
     //! The shift each incoming note was started with, so its note-off releases what it started even
     //! if the octave has moved while the key was held. Nothing for a note not being held.
     std::array<std::optional<int8_t>, 128> m_noteShifts {};

@@ -27,6 +27,9 @@ New features:
 * Search the Effects and Device Galleries by keyword, e.g. glue, sidechain, LA-2A or 303
   - foo+bar, -word, "two words" and OR work as in a search engine
 
+* Mixer: a Mute switch on every device row
+  - Silences the device on the master, the sends and its side chains, in playback and in exports; stems still play it
+
 * Mute a track or a column at one play order position only
   - Set from the Song Overview or the editor's menus, saved with the song and marked in red where it applies
 

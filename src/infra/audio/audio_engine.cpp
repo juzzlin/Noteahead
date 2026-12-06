@@ -201,6 +201,9 @@ void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t worker
         if (device->loadMeter().active()) {
             device->loadMeter().addBlock(std::chrono::nanoseconds::zero(), bufferSeconds);
         }
+        // The mute's ramp keeps time too, so that a switch thrown during a silence has finished
+        // ramping by the next note instead of fading its attack in
+        device->advanceMute(deviceContext.frameCount, deviceContext.sampleRate);
         // What keeps time while silent, like a free-running LFO, has to hear about the block anyway
         const AudioContext idleContext { std::span(workBuffer.deviceBuffer.data(), deviceContext.bufferSize), deviceContext.frameCount, deviceContext.sampleRate, deviceContext.bpm, deviceContext.deviceOutputBuffers, deviceContext.oversampleFactor, deviceContext.offline, deviceContext.startFrame };
         device->advanceIdle(idleContext);
@@ -278,6 +281,23 @@ void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t worker
         device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
         device->outputStereoMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
         device->outputLoudnessMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+    }
+
+    // The mute, after the taps above so that a muted row still shows what the device would
+    // contribute, and before anything leaves the device: the master, the sends, a Sub Mixer and a
+    // side chain all read what follows. The device's own taps into the send buses get the same
+    // ramp, which is what makes it silence a device that feeds a bus directly as well.
+    if (const auto muteRamp = device->advanceMute(deviceContext.frameCount, deviceContext.sampleRate); !muteRamp.isUnity()) {
+        muteRamp.apply(std::span(workBuffer.deviceBuffer.data(), deviceContext.bufferSize), deviceContext.frameCount);
+        if (preFaderSend) {
+            muteRamp.apply(std::span(workBuffer.preFaderBuffer.data(), deviceContext.bufferSize), deviceContext.frameCount);
+        }
+        if (sendCount > 0 && deviceContext.deviceDirectSendBuffers) {
+            auto & devSends = deviceContext.deviceDirectSendBuffers->at(deviceSnapshotIndex);
+            for (size_t sendIndex = 0; sendIndex < sendCount; sendIndex++) {
+                muteRamp.apply(std::span(devSends[sendIndex].data(), deviceContext.bufferSize), deviceContext.frameCount);
+            }
+        }
     }
 
     if (deviceContext.deviceOutputBuffersMutable) {

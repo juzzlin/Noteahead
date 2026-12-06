@@ -9247,6 +9247,14 @@
         <translation>%1: %2</translation>
     </message>
     <message>
+        <source>Unmute the device</source>
+        <translation>Réactiver le son de l&apos;appareil</translation>
+    </message>
+    <message>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
+        <translation>Rendre l&apos;appareil muet : il se tait sur le master, les départs et toute side chain, en lecture comme à l&apos;export</translation>
+    </message>
+    <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
         <translation>Ouvrir la fenêtre de l’appareil. Clic droit pour les paramètres de l’appareil.</translation>
     </message>

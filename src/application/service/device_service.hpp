@@ -66,6 +66,7 @@ public:
         Device::FaderPosition faderPosition = Device::FaderPosition::PreInserts;
         Device::SendTap sendTap = Device::SendTap::PostFader;
     };
+
     void setNewDeviceDefaults(NewDeviceDefaults defaults);
     NewDeviceDefaults newDeviceDefaults() const;
 
@@ -139,6 +140,9 @@ public:
     void processMidiProgramChange(const QString & portName, uint8_t program, uint8_t channel);
     void processMidiAllNotesOff(const QString & portName);
     void processMidiAllNotesOff();
+    //! Lets every device be heard whatever its Mixer mute says, for a stem export: see
+    //! Device::setMuteBypassed().
+    void setDeviceMutesBypassed(bool bypassed);
 
     //! Whether any internal device counts the notes it is given, and so needs placing when playback
     //! starts from somewhere other than the beginning. Asked first so that a song with nothing of

@@ -615,6 +615,15 @@ void DeviceService::processMidiAllNotesOff()
     }
 }
 
+void DeviceService::setDeviceMutesBypassed(bool bypassed)
+{
+    for (const auto & name : internalDeviceNames()) {
+        if (const auto dev = device(name)) {
+            dev->setMuteBypassed(bypassed);
+        }
+    }
+}
+
 bool DeviceService::anyWantsNoteIndexSeek() const
 {
     for (const auto & name : internalDeviceNames()) {

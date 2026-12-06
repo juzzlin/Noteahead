@@ -9246,6 +9246,14 @@
         <translation>%1: %2</translation>
     </message>
     <message>
+        <source>Unmute the device</source>
+        <translation>取消设备静音</translation>
+    </message>
+    <message>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
+        <translation>将设备静音：在主输出、发送和任何侧链上都不再发声，回放和导出时均如此</translation>
+    </message>
+    <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
         <translation>打开设备窗口。右键单击打开设备设置。</translation>
     </message>
