@@ -21,6 +21,7 @@
 #include "../../../../../domain/utility/mix_advisor.hpp"
 #include "../../../../../domain/utility/spectrum_analyzer.hpp"
 #include "../../magic_master.hpp"
+#include "../../magic_master_calibrator.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
@@ -1464,6 +1465,37 @@ void MagicMasterTest::test_newProfiles_shouldVoiceDistinctContoursAndDynamics()
     const float lofiWidth { runProfileWidth(MagicMaster::EqProfile::LoFiVintage) };
     const float tranceWidth { runProfileWidth(MagicMaster::EqProfile::TranceAir) };
     QVERIFY2(lofiWidth < tranceWidth, qPrintable(QString { "lofiWidth=%1 tranceWidth=%2" }.arg(lofiWidth).arg(tranceWidth)));
+}
+
+void MagicMasterTest::test_calibrator_longBuffer_shouldMatchSerialAndHandleSilence()
+{
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+
+    // 6 seconds triggers the parallel analyzer path (>= 5 s)
+    const size_t totalFrames { static_cast<size_t>(Rate * 6.0) };
+    const auto doubleStereo { makeEdmSignal(totalFrames, 0.25) };
+    std::vector<float> stereo(doubleStereo.size(), 0.0f);
+    for (size_t i = 0; i < doubleStereo.size(); i++) {
+        stereo[i] = static_cast<float>(doubleStereo[i]);
+    }
+
+    const auto result { MagicMasterCalibrator::calibrate(mm, stereo, static_cast<uint32_t>(Rate)) };
+    QVERIFY(result.valid);
+    QVERIFY(result.hasMeasuredSpectrum);
+    QVERIFY(std::isfinite(result.measuredInputLufs));
+    QVERIFY(result.measuredInputLufs > -40.0);
+    for (const double db : result.autoEqBandDb) {
+        QVERIFY(std::isfinite(db));
+    }
+    for (const double db : result.multibandRefRmsDb) {
+        QVERIFY(std::isfinite(db));
+    }
+
+    // Silent 6 s buffer must also join cleanly and return invalid calibration
+    const std::vector<float> silent(totalFrames * 2, 0.0f);
+    const auto silentResult { MagicMasterCalibrator::calibrate(mm, silent, static_cast<uint32_t>(Rate)) };
+    QVERIFY(!silentResult.valid);
 }
 
 } // namespace noteahead

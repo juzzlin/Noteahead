@@ -359,7 +359,9 @@ void RenderService::calibrateMasterEffects()
     const auto maxTick { song->totalTicks() };
     const auto & renderSettings { song->metadata().renderSettings() };
     const auto sampleRate { renderSettings.sampleRate() };
-    const auto oversampleFactor { static_cast<quint8>(renderSettings.oversampleFactor()) };
+    // Broadband LUFS, spectrum, and multiband RMS are gain-invariant across oversampling factors,
+    // so standalone calibration runs at 1x rather than the export oversampling factor.
+    constexpr quint8 oversampleFactor { 1 };
 
     m_worker->resetCancel();
     m_isCalibrating = true;

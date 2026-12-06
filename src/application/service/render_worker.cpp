@@ -210,7 +210,9 @@ void RenderWorker::render(const QString & fileName,
         double progressBase { 0.0 };
         if (hasCalibrationPass) {
             QString calibrationStatus;
-            runMasterCalibrationPass(events, timing, maxTick, sampleRate, options.oversampleFactor, 0.0, 0.35, calibrationStatus,
+            runMasterCalibrationPass(events, timing, maxTick, sampleRate,
+                                     canReusePreMaster ? options.oversampleFactor : quint8 { 1 },
+                                     0.0, 0.35, calibrationStatus,
                                      canReusePreMaster ? firstConsumerSlot : std::nullopt,
                                      canReusePreMaster ? &preMasterAudio : nullptr,
                                      extraTrailingFrames,
@@ -703,10 +705,16 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         *calibrationApplied = false;
     }
     std::vector<std::shared_ptr<MasterCalibrationConsumer>> consumers;
-    for (const auto & effect : m_deviceService->insertEffectRack().effects()) {
+    std::optional<size_t> firstConsumerSlot;
+    const auto masterEffects { m_deviceService->insertEffectRack().effects() };
+    for (size_t i = 0; i < masterEffects.size(); i++) {
+        const auto & effect { masterEffects[i] };
         if (effect && effect->enabled()) {
             if (const auto consumer { std::dynamic_pointer_cast<MasterCalibrationConsumer>(effect) }; consumer) {
                 consumers.push_back(consumer);
+                if (!firstConsumerSlot) {
+                    firstConsumerSlot = i;
+                }
             }
         }
     }
@@ -715,6 +723,8 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         statusMessage = tr("Enable Magic Master on Master Effects to calibrate.");
         return false;
     }
+
+    const std::optional<size_t> effectiveStopBeforeSlot { stopBeforeSlot ? stopBeforeSlot : firstConsumerSlot };
 
     struct ProcessLimitGuard
     {
@@ -732,10 +742,10 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         {
             release();
         }
-    } processLimitGuard { stopBeforeSlot ? m_audioEngine.get() : nullptr };
+    } processLimitGuard { effectiveStopBeforeSlot ? m_audioEngine.get() : nullptr };
 
-    if (stopBeforeSlot) {
-        m_audioEngine->setMasterRackProcessLimit(stopBeforeSlot);
+    if (effectiveStopBeforeSlot) {
+        m_audioEngine->setMasterRackProcessLimit(effectiveStopBeforeSlot);
     }
 
     struct BypassGuard
@@ -791,7 +801,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
 
     double sampleCounter { 0.0 };
     std::vector<double> audioBuffer {};
-    const quint64 calibrationLatencyFrames { stopBeforeSlot ? m_deviceService->insertEffectRack().latencyFramesRange(static_cast<double>(sampleRate), 0, *stopBeforeSlot) : m_deviceService->masterLatencyFrames(static_cast<double>(sampleRate)) };
+    const quint64 calibrationLatencyFrames { effectiveStopBeforeSlot ? m_deviceService->insertEffectRack().latencyFramesRange(static_cast<double>(sampleRate), 0, *effectiveStopBeforeSlot) : m_deviceService->masterLatencyFrames(static_cast<double>(sampleRate)) };
     if (preMasterCapture) {
         preMasterCapture->clear();
         preMasterCapture->reserve(static_cast<size_t>(predictedFrames + calibrationLatencyFrames + extraTrailingFrames + 2048) * 2);
@@ -817,19 +827,21 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     };
 
     const quint64 maxTicksPerBlock { std::max<quint64>(1, static_cast<quint64>(targetRenderBlockFrames / samplesPerTick)) };
+    auto nextEventIt { eventMap.begin() };
     quint64 tick { 0 };
     quint64 lastReportedProgressTick { 0 };
     while (!isCanceled() && tick <= maxTick && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
-        if (const auto it { eventMap.find(tick) }; it != eventMap.end()) {
-            for (const auto & event : it->second) {
+        if (nextEventIt != eventMap.end() && nextEventIt->first == tick) {
+            for (const auto & event : nextEventIt->second) {
                 handleEvent(*event);
             }
+            ++nextEventIt;
         }
 
-        quint64 tickSpan { 1 };
-        while (tick + tickSpan <= maxTick && tickSpan < maxTicksPerBlock && !eventMap.contains(tick + tickSpan)) {
-            tickSpan++;
-        }
+        const quint64 nextEventTick { nextEventIt != eventMap.end() ? nextEventIt->first : (maxTick + 1) };
+        const quint64 ticksToNextEvent { nextEventTick > tick ? (nextEventTick - tick) : 1 };
+        const quint64 remainingTicks { (maxTick + 1) - tick };
+        const quint64 tickSpan { std::min({ maxTicksPerBlock, remainingTicks, ticksToNextEvent }) };
 
         sampleCounter += samplesPerTick * static_cast<double>(tickSpan);
         const quint32 framesToProcess { static_cast<quint32>(sampleCounter) };

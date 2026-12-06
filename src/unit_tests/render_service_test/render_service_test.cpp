@@ -794,12 +794,18 @@ public:
 
     void processAudio(AudioContext & ctx) override
     {
+        m_maxOversampleFactor = std::max(m_maxOversampleFactor, ctx.oversampleFactor);
         for (uint32_t i = 0; i < ctx.frameCount; i++) {
             const double s { 0.18 * std::sin(2.0 * std::numbers::pi * 110.0 * static_cast<double>(m_phase) / 48000.0) };
             ctx.buffer[i * 2] += s;
             ctx.buffer[i * 2 + 1] += s;
             m_phase++;
         }
+    }
+
+    uint8_t maxOversampleFactor() const
+    {
+        return m_maxOversampleFactor;
     }
 
     bool hasActiveAudio() const override
@@ -816,6 +822,34 @@ public:
 private:
     size_t m_phase { 0 };
     bool m_active { false };
+    uint8_t m_maxOversampleFactor { 0 };
+};
+
+class CountingPassThroughEffect : public Effect
+{
+public:
+    std::string type() const override
+    {
+        return "CountingPassThrough";
+    }
+
+    std::string typeId() const override
+    {
+        return "00000000-0000-4000-8000-00000000c003";
+    }
+
+    void processSample(double &, double &) override
+    {
+        m_processCount++;
+    }
+
+    size_t processCount() const
+    {
+        return m_processCount;
+    }
+
+private:
+    size_t m_processCount { 0 };
 };
 
 class CalibrationProbeEffect : public Effect, public MasterCalibrationConsumer
@@ -964,6 +998,44 @@ void RenderServiceTest::test_calibrateMasterEffects_silentSong_shouldNotMarkModi
     QCOMPARE(probe->calibrationCount(), 0);
     QVERIFY(!probe->calibration().valid);
     QVERIFY(!editorService->isModified());
+}
+
+void RenderServiceTest::test_calibrateMasterEffects_shouldStopBeforeConsumerSlotAndUse1xOversampling()
+{
+    auto audioEngine = std::make_shared<AudioEngine>();
+    auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    auto toneDevice = std::make_shared<ToneDevice>();
+    deviceService->setDevice(0, toneDevice);
+
+    auto preEffect = std::make_shared<CountingPassThroughEffect>();
+    auto probe = std::make_shared<CalibrationProbeEffect>();
+    auto postEffect = std::make_shared<CountingPassThroughEffect>();
+    deviceService->insertEffectRack().setEffect(0, preEffect);
+    deviceService->insertEffectRack().setEffect(1, probe);
+    deviceService->insertEffectRack().setEffect(2, postEffect);
+
+    auto editorService = std::make_shared<MockEditorService>();
+    auto song = std::make_shared<Song>();
+    song->setBeatsPerMinute(120);
+    song->setLinesPerBeat(4);
+    song->setInstrument(0, std::make_shared<Instrument>(Constants::internalDevicePortPrefix() + " 1"));
+    song->metadata().renderSettings().setOversampleFactor(4);
+    editorService->setSong(song);
+    editorService->setTrackIndices({ 0 });
+    editorService->setInstrumentPort(0, Constants::internalDevicePortPrefix() + " 1");
+
+    RenderService renderService { audioEngine, deviceService, std::make_shared<MixerService>(), editorService, std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<SideChainService>() };
+    QSignalSpy calSpy { &renderService, &RenderService::calibrationFinished };
+
+    renderService.calibrateMasterEffects();
+    waitForRenders(calSpy, 1);
+
+    QVERIFY(calSpy.at(0).at(0).toBool());
+    QCOMPARE(probe->calibrationCount(), 1);
+    QVERIFY(probe->calibration().valid);
+    QVERIFY(preEffect->processCount() > 0);
+    QCOMPARE(postEffect->processCount(), size_t { 0 });
+    QCOMPARE(toneDevice->maxOversampleFactor(), uint8_t { 1 });
 }
 
 void RenderServiceTest::test_renderMaster_vsIndividualTracks_shouldCalibrateOnlyOnMaster()

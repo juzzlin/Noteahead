@@ -23,10 +23,25 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <future>
 
 namespace noteahead {
 
 namespace {
+
+LoudnessAnalyzer::Result measureLoudness(std::span<const float> interleavedStereo, double sr)
+{
+    LoudnessAnalyzer inputLoudness { sr };
+    inputLoudness.process(interleavedStereo.data(), interleavedStereo.size());
+    return inputLoudness.calculate();
+}
+
+SpectrumAnalyzer::Result measureSpectrum(std::span<const float> interleavedStereo, double sr)
+{
+    SpectrumAnalyzer spectrum { sr, 2 };
+    spectrum.process(interleavedStereo.data(), interleavedStereo.size());
+    return spectrum.calculate();
+}
 
 std::array<double, 3> computeMultibandRefRmsDb(std::span<const float> interleavedStereo, double sr, const SongContext & ctx)
 {
@@ -108,21 +123,36 @@ MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, s
     }
 
     const double sr { static_cast<double>(sampleRate) };
-    LoudnessAnalyzer inputLoudness { sr };
-    inputLoudness.process(interleavedStereo.data(), totalFrames * 2);
-    const auto inputStats { inputLoudness.calculate() };
-    result.measuredInputLufs = static_cast<double>(inputStats.integratedLoudness);
+    const SongContext ctx { source.songContext() };
+    const bool runParallel { totalFrames >= static_cast<size_t>(sampleRate) * 5 };
 
-    if (result.measuredInputLufs <= -60.0) {
-        // Silence or near-silence: leave calibration invalid so live mode stays active safely
-        return result;
+    LoudnessAnalyzer::Result inputStats {};
+    SpectrumAnalyzer::Result specResult {};
+    std::array<double, 3> mbRefDb { -18.0, -18.0, -20.0 };
+
+    if (runParallel) {
+        auto specFuture { std::async(std::launch::async, measureSpectrum, interleavedStereo, sr) };
+        auto mbFuture { std::async(std::launch::async, computeMultibandRefRmsDb, interleavedStereo, sr, ctx) };
+        inputStats = measureLoudness(interleavedStereo, sr);
+        // Always join both background tasks before inspecting results or returning on silent audio.
+        specResult = specFuture.get();
+        mbRefDb = mbFuture.get();
+        result.measuredInputLufs = static_cast<double>(inputStats.integratedLoudness);
+        if (result.measuredInputLufs <= -60.0) {
+            // Silence or near-silence: leave calibration invalid so live mode stays active safely
+            return result;
+        }
+    } else {
+        inputStats = measureLoudness(interleavedStereo, sr);
+        result.measuredInputLufs = static_cast<double>(inputStats.integratedLoudness);
+        if (result.measuredInputLufs <= -60.0) {
+            // Silence or near-silence: leave calibration invalid so live mode stays active safely
+            return result;
+        }
+        specResult = measureSpectrum(interleavedStereo, sr);
+        mbRefDb = computeMultibandRefRmsDb(interleavedStereo, sr, ctx);
     }
 
-    SpectrumAnalyzer spectrum { sr, 2 };
-    spectrum.process(interleavedStereo.data(), totalFrames * 2);
-    const auto specResult { spectrum.calculate() };
-
-    const SongContext ctx { source.songContext() };
     if (specResult.isValid) {
         result.hasMeasuredSpectrum = true;
         result.measuredBandRelDb = {
@@ -136,7 +166,7 @@ MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, s
         };
         result.autoEqBandDb = MagicMaster::computeAutoEqGains(result.measuredBandRelDb, source.eqProfile(), ctx, MagicMaster::CalibratedEqSlope, source.eqStrength());
     }
-    result.multibandRefRmsDb = computeMultibandRefRmsDb(interleavedStereo, sr, ctx);
+    result.multibandRefRmsDb = mbRefDb;
     result.valid = true;
     return result;
 }

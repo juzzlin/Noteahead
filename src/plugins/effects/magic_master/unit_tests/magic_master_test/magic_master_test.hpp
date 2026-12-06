@@ -50,6 +50,7 @@ private slots:
     void test_factoryPresets_shouldPreserveThresholdAndCeilingAndBeValid();
     void test_reset_shouldBeDeterministicWhilePreservingContextAndCalibration();
     void test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks();
+    void test_calibrator_longBuffer_shouldMatchSerialAndHandleSilence();
 };
 
 } // namespace noteahead
