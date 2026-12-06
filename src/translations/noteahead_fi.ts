@@ -4422,6 +4422,10 @@
         <source>no tame</source>
         <translation>ei hillintää</translation>
     </message>
+    <message>
+        <source>frozen</source>
+        <translation>jäädytetty</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -11623,6 +11627,10 @@
         <source>Ratchet</source>
         <translation type="unfinished">Ratchet</translation>
     </message>
+    <message>
+        <source>Size</source>
+        <translation>Koko</translation>
+    </message>
 </context>
 <context>
     <name>PerformancePanel</name>
@@ -14040,6 +14048,85 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Select Cursor Color</source>
         <translation>Valitse kohdistimen väri</translation>
+    </message>
+</context>
+<context>
+    <name>ShimmerReverbDialog</name>
+    <message>
+        <source>Shimmer Reverb (Slot %1)</source>
+        <translation>Shimmer Reverb (Paikka %1)</translation>
+    </message>
+    <message>
+        <source>A long reverb whose tail is shifted up an octave and fed back into itself, so that it blooms into a choir above the source.</source>
+        <translation>Pitkä kaiku, jonka häntä siirretään oktaavin ylöspäin ja syötetään takaisin itseensä, niin että se puhkeaa kuoroksi lähteen yläpuolelle.</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Tila</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Koko</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Damping</source>
+        <translation>Vaimennus</translation>
+    </message>
+    <message>
+        <source>How fast the top end dies away in the tail</source>
+        <translation>Kuinka nopeasti diskantti hiipuu hännässä</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>Esiviive</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>How much of the tail is fed back an octave up, to climb on every pass</source>
+        <translation>Kuinka paljon hännästä syötetään takaisin oktaavia ylempänä, niin että se nousee joka kierroksella</translation>
+    </message>
+    <message>
+        <source>Freeze</source>
+        <translation>Jäädytä</translation>
+    </message>
+    <message>
+        <source>Hold the tail as it is and let nothing new in</source>
+        <translation>Pidä häntä sellaisenaan äläkä päästä mitään uutta sisään</translation>
+    </message>
+    <message>
+        <source>Motion &amp; Output</source>
+        <translation>Liike ja ulostulo</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>Modulaation syvyys</translation>
+    </message>
+    <message>
+        <source>Mod Rate</source>
+        <translation>Modulaation nopeus</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Leveys</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>Soolo</translation>
+    </message>
+    <message>
+        <source>Pass only the reverb, so the tail can be heard without the source</source>
+        <translation>Päästä läpi vain kaiku, jotta hännän kuulee ilman lähdettä</translation>
     </message>
 </context>
 <context>

@@ -43,6 +43,7 @@ private slots:
     void test_targetSubIndex_masterSendRack_shouldAddressTheBusChain();
     void test_targetSubIndex_devicesWithParts_shouldAddressThePartRack();
     void test_availableEffects_shouldOfferTheAmbience();
+    void test_availableEffects_shouldOfferTheShimmerReverb();
     void test_availableEffects_shouldOfferTheCompressor76();
     void test_availableEffects_shouldOfferTheCompressorVca();
     void test_availableEffects_shouldOfferTheReverb224();

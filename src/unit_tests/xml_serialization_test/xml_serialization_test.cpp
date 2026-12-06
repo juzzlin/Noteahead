@@ -125,6 +125,7 @@
 #include "../../plugins/effects/reverb_224/reverb_224.hpp"
 #include "../../plugins/effects/room_mics/room_mics.hpp"
 #include "../../plugins/effects/saturator/saturator.hpp"
+#include "../../plugins/effects/shimmer_reverb/shimmer_reverb.hpp"
 #include "../../plugins/effects/simple_eq/simple_eq.hpp"
 #include "../../plugins/effects/stereo_enhancer/stereo_enhancer.hpp"
 #include "../../plugins/effects/stereo_exciter/stereo_exciter.hpp"
@@ -3270,6 +3271,53 @@ void XmlSerializationTest::test_toXmlFromXml_ambienceEffect_shouldLoadCorrectly(
     editorServiceIn.fromXml(xml);
 
     const auto restored = std::dynamic_pointer_cast<Ambience>(deviceServiceIn.insertEffectRack().effect(0));
+    QVERIFY(restored);
+    for (auto && [key, value] : values) {
+        const auto p = restored->parameter(key.toStdString());
+        QVERIFY2(p, qPrintable(key));
+        // Pre-delay and width are stored in whole milliseconds and percent
+        QVERIFY2(std::abs(p->get().value() - value) < 0.006f, qPrintable(key + ": " + QString::number(p->get().value())));
+    }
+}
+
+void XmlSerializationTest::test_toXmlFromXml_shimmerReverbEffect_shouldLoadCorrectly()
+{
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    namespace C = Constants::NahdXml;
+    const std::vector<std::pair<QString, float>> values {
+        { C::xmlKeySize(), 0.61f },
+        { C::xmlKeyDecay(), 0.42f },
+        { C::xmlKeyDamping(), 0.27f },
+        { C::xmlKeyShimmer(), 0.83f },
+        { C::xmlKeyPreDelay(), 0.2f },
+        { C::xmlKeyDepth(), 0.66f },
+        { C::xmlKeyRate(), 0.55f },
+        { C::xmlKeyWidth(), 0.7f },
+        { C::xmlKeyFreeze(), 1.0f },
+        { C::xmlKeyMix(), 0.44f },
+        { C::xmlKeySolo(), 1.0f },
+    };
+    auto shimmerReverb = std::make_shared<ShimmerReverb>();
+    for (auto && [key, value] : values) {
+        if (auto p = shimmerReverb->parameter(key.toStdString()); p) {
+            p->get().setValue(value);
+        }
+    }
+    deviceServiceOut.insertEffectRack().setEffect(0, shimmerReverb);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+    const auto xml = editorServiceOut.toXml();
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<ShimmerReverb>(deviceServiceIn.insertEffectRack().effect(0));
     QVERIFY(restored);
     for (auto && [key, value] : values) {
         const auto p = restored->parameter(key.toStdString());

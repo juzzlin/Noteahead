@@ -4422,6 +4422,10 @@
         <source>no tame</source>
         <translation>sem controle</translation>
     </message>
+    <message>
+        <source>frozen</source>
+        <translation>congelado</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -11623,6 +11627,10 @@
         <source>Ratchet</source>
         <translation type="unfinished">Ratchet</translation>
     </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
 </context>
 <context>
     <name>PerformancePanel</name>
@@ -14040,6 +14048,85 @@ Os arquivos de áudio aparecerão ao lado do arquivo do projeto atual.</translat
     <message>
         <source>Select Cursor Color</source>
         <translation>Selecionar a cor do cursor</translation>
+    </message>
+</context>
+<context>
+    <name>ShimmerReverbDialog</name>
+    <message>
+        <source>Shimmer Reverb (Slot %1)</source>
+        <translation>Shimmer Reverb (Slot %1)</translation>
+    </message>
+    <message>
+        <source>A long reverb whose tail is shifted up an octave and fed back into itself, so that it blooms into a choir above the source.</source>
+        <translation>Uma reverberação longa cuja cauda é deslocada uma oitava acima e realimentada em si mesma, desabrochando em um coro acima da fonte.</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Espaço</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decaimento</translation>
+    </message>
+    <message>
+        <source>Damping</source>
+        <translation>Amortecimento</translation>
+    </message>
+    <message>
+        <source>How fast the top end dies away in the tail</source>
+        <translation>Quão rápido os agudos somem na cauda</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>Pré-delay</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>How much of the tail is fed back an octave up, to climb on every pass</source>
+        <translation>Quanto da cauda é realimentado uma oitava acima, para subir a cada passagem</translation>
+    </message>
+    <message>
+        <source>Freeze</source>
+        <translation>Congelar</translation>
+    </message>
+    <message>
+        <source>Hold the tail as it is and let nothing new in</source>
+        <translation>Manter a cauda como está, sem deixar entrar nada novo</translation>
+    </message>
+    <message>
+        <source>Motion &amp; Output</source>
+        <translation>Movimento e saída</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>Profundidade da modulação</translation>
+    </message>
+    <message>
+        <source>Mod Rate</source>
+        <translation>Taxa da modulação</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Largura</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mistura</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>Solo</translation>
+    </message>
+    <message>
+        <source>Pass only the reverb, so the tail can be heard without the source</source>
+        <translation>Deixar passar apenas a reverberação, para ouvir a cauda sem a fonte</translation>
     </message>
 </context>
 <context>

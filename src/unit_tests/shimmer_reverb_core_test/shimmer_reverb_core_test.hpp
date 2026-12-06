@@ -28,6 +28,7 @@ private slots:
     void test_impulse_shouldProduceLongStereoTail();
     void test_shimmer_shouldCreateOctaveUpEnergy();
     void test_maxDecayAndShimmer_shouldStayBounded();
+    void test_freeze_shimmerUp_shouldHoldTheTailLevel();
     void test_isSettled_shouldTrackTailAndReset();
     void test_reset_shouldBeDeterministic();
 };

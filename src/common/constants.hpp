@@ -409,6 +409,7 @@ QString resonanceTamer();
 QString analogBus();
 QString truePeakLimiter();
 QString magicMaster();
+QString shimmerReverb();
 } // namespace RackEffectType
 
 //! What a Performance Panel element shows. Saved in projects: never rename.

@@ -378,10 +378,13 @@ void ShimmerReverbCore::processSample(double & left, double & right)
         m_preDelayWritePos = (m_preDelayWritePos + 1) % cap;
     }
 
-    // Mix delayed input + shimmer octave feedback (cross-injected for stereo bloom)
+    // Mix delayed input + shimmer octave feedback (cross-injected for stereo bloom). Frozen, the
+    // tank is lossless, so the octave is kept out too: fed into it, the loop gain went above one
+    // and the held tail climbed until the soft ceiling caught it.
     const double effFreezeScale = m_freeze ? 0.0 : 1.0;
-    double diffL = inL * effFreezeScale + m_shimmerFeedR * m_shimmerGain;
-    double diffR = inR * effFreezeScale + m_shimmerFeedL * m_shimmerGain;
+    const double effShimmerGain = m_freeze ? 0.0 : m_shimmerGain;
+    double diffL = inL * effFreezeScale + m_shimmerFeedR * effShimmerGain;
+    double diffR = inR * effFreezeScale + m_shimmerFeedL * effShimmerGain;
 
     for (size_t i = 0; i < NumDiffusers; i++) {
         diffL = m_diffusersL[i].process(diffL);

@@ -698,6 +698,11 @@ QString rta()
 {
     return "rta";
 }
+
+QString shimmerReverb()
+{
+    return "ShimmerReverb";
+}
 } // namespace RackEffectType
 
 namespace PanelElementType {

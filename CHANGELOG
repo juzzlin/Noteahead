@@ -7,6 +7,9 @@ New features:
 
 * Audio Renderer: deterministic TPDF and psychoacoustic noise-shaped dithering for 16- and 24-bit WAV and FLAC exports
 
+* Shimmer Reverb: a long reverb whose tail climbs an octave on every pass
+  - Size, Decay, Damping, Shimmer, Pre-Delay, Mod Depth/Rate, Width and Freeze; 8 presets
+
 * Magic Master on the Performance Panel
   - Loudness, true peak, gain reduction and stage lights, with Threshold and Ceiling to hand
 

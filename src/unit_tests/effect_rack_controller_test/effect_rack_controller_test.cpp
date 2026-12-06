@@ -1402,6 +1402,22 @@ void EffectRackControllerTest::test_availableEffects_shouldOfferTheAmbience()
     QCOMPARE(context.controller.effectParametersSummary(0), QString { "(size=40%, decay=0.80s, mix=30%)" });
 }
 
+void EffectRackControllerTest::test_availableEffects_shouldOfferTheShimmerReverb()
+{
+    auto context = createContext();
+    const auto type = Constants::RackEffectType::shimmerReverb();
+    QStringList types;
+    for (auto && entry : context.controller.availableEffects()) {
+        types << entry.toMap()["typeId"].toString();
+    }
+    QVERIFY2(types.contains(type), qPrintable(types.join(", ")));
+
+    context.controller.setIsInsertRack(true);
+    context.controller.setEffect(0, type);
+    QCOMPARE(context.controller.effectType(0), type);
+    QCOMPARE(context.controller.effectParametersSummary(0), QString { "(size=72%, decay=78%, shimmer=45%)" });
+}
+
 void EffectRackControllerTest::test_availableEffects_shouldOfferTheCompressor76()
 {
     auto context = createContext();

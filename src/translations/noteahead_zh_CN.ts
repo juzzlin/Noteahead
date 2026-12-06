@@ -4421,6 +4421,10 @@
         <source>no tame</source>
         <translation>无抑制</translation>
     </message>
+    <message>
+        <source>frozen</source>
+        <translation>已冻结</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -11622,6 +11626,10 @@
         <source>Ratchet</source>
         <translation type="unfinished">Ratchet</translation>
     </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
 </context>
 <context>
     <name>PerformancePanel</name>
@@ -14038,6 +14046,85 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Select Cursor Color</source>
         <translation>选择光标颜色</translation>
+    </message>
+</context>
+<context>
+    <name>ShimmerReverbDialog</name>
+    <message>
+        <source>Shimmer Reverb (Slot %1)</source>
+        <translation>Shimmer Reverb（插槽 %1）</translation>
+    </message>
+    <message>
+        <source>A long reverb whose tail is shifted up an octave and fed back into itself, so that it blooms into a choir above the source.</source>
+        <translation>一种长混响，其尾音被上移一个八度并反馈回自身，在声源之上绽放成合唱般的声音。</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>空间</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+    <message>
+        <source>Damping</source>
+        <translation>阻尼</translation>
+    </message>
+    <message>
+        <source>How fast the top end dies away in the tail</source>
+        <translation>尾音中高频衰减的速度</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>预延迟</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>闪烁微光</translation>
+    </message>
+    <message>
+        <source>How much of the tail is fed back an octave up, to climb on every pass</source>
+        <translation>尾音中有多少被上移八度后反馈，每次循环都会再升高</translation>
+    </message>
+    <message>
+        <source>Freeze</source>
+        <translation>冻结</translation>
+    </message>
+    <message>
+        <source>Hold the tail as it is and let nothing new in</source>
+        <translation>保持尾音原样，不再进入任何新声音</translation>
+    </message>
+    <message>
+        <source>Motion &amp; Output</source>
+        <translation>运动与输出</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>调制深度</translation>
+    </message>
+    <message>
+        <source>Mod Rate</source>
+        <translation>调制速率</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>宽度</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>混合</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>独奏</translation>
+    </message>
+    <message>
+        <source>Pass only the reverb, so the tail can be heard without the source</source>
+        <translation>只输出混响，以便单独聆听尾音</translation>
     </message>
 </context>
 <context>

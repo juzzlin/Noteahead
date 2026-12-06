@@ -127,6 +127,41 @@ void ShimmerReverbCoreTest::test_maxDecayAndShimmer_shouldStayBounded()
     QVERIFY2(peak < 5.0, qPrintable(QString { "Peak %1" }.arg(peak)));
 }
 
+void ShimmerReverbCoreTest::test_freeze_shimmerUp_shouldHoldTheTailLevel()
+{
+    ShimmerReverbCore reverb;
+    reverb.setSampleRate(SampleRate);
+    reverb.setShimmer(1.0);
+    reverb.setModDepth(0.35);
+    reverb.setMix(1.0);
+
+    // A tone, then frozen. Quiet enough to stay under the tank's soft ceiling, which takes a few
+    // dB off a hotter frozen tail whatever Freeze does
+    for (int i = 0; i < 24000; i++) {
+        double l { 0.005 * std::sin(2.0 * std::numbers::pi * 440.0 * static_cast<double>(i) / SampleRate) };
+        double r { l };
+        reverb.processSample(l, r);
+    }
+    reverb.setFreeze(true);
+    const auto secondDb = [&reverb]() {
+        double sum { 0.0 };
+        for (int i = 0; i < 48000; i++) {
+            double l { 0.0 };
+            double r { 0.0 };
+            reverb.processSample(l, r);
+            sum += l * l + r * r;
+        }
+        return 10.0 * std::log10(sum / 48000.0 + 1.0e-30);
+    };
+    const double first { secondDb() };
+    double last { first };
+    for (int second = 1; second < 6; second++) {
+        last = secondDb();
+    }
+    // Neither dying away nor climbing: the octave fed into a lossless tank grew it by 7 dB
+    QVERIFY2(std::abs(last - first) < 2.0, qPrintable(QString { "%1 dB -> %2 dB" }.arg(first).arg(last)));
+}
+
 void ShimmerReverbCoreTest::test_isSettled_shouldTrackTailAndReset()
 {
     ShimmerReverbCore reverb;

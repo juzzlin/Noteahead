@@ -169,6 +169,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString solo MEMBER m_solo CONSTANT)
     Q_PROPERTY(QString selectivity MEMBER m_selectivity CONSTANT)
     Q_PROPERTY(QString sharpness MEMBER m_sharpness CONSTANT)
+    Q_PROPERTY(QString shimmer MEMBER m_shimmer CONSTANT)
     Q_PROPERTY(QString focus MEMBER m_focus CONSTANT)
     Q_PROPERTY(QString sourceX MEMBER m_sourceX CONSTANT)
     Q_PROPERTY(QString sourceY MEMBER m_sourceY CONSTANT)
@@ -367,6 +368,7 @@ private:
     QString m_solo;
     QString m_selectivity;
     QString m_sharpness;
+    QString m_shimmer;
     QString m_focus;
     QString m_sourceX;
     QString m_sourceY;

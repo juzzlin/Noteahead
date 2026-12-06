@@ -4422,6 +4422,10 @@
         <source>no tame</source>
         <translation>ohne Zähmung</translation>
     </message>
+    <message>
+        <source>frozen</source>
+        <translation>eingefroren</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -11623,6 +11627,10 @@
         <source>Ratchet</source>
         <translation type="unfinished">Ratchet</translation>
     </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
 </context>
 <context>
     <name>PerformancePanel</name>
@@ -14040,6 +14048,85 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
     <message>
         <source>Select Cursor Color</source>
         <translation>Cursorfarbe wählen</translation>
+    </message>
+</context>
+<context>
+    <name>ShimmerReverbDialog</name>
+    <message>
+        <source>Shimmer Reverb (Slot %1)</source>
+        <translation>Shimmer Reverb (Slot %1)</translation>
+    </message>
+    <message>
+        <source>A long reverb whose tail is shifted up an octave and fed back into itself, so that it blooms into a choir above the source.</source>
+        <translation>Ein langer Hall, dessen Fahne um eine Oktave nach oben verschoben und in sich selbst zurückgeführt wird, sodass sie über der Quelle zu einem Chor aufblüht.</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Raum</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Damping</source>
+        <translation>Dämpfung</translation>
+    </message>
+    <message>
+        <source>How fast the top end dies away in the tail</source>
+        <translation>Wie schnell die Höhen in der Fahne abklingen</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>Pre-Delay</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>How much of the tail is fed back an octave up, to climb on every pass</source>
+        <translation>Wie viel der Fahne eine Oktave höher zurückgeführt wird, um bei jedem Durchlauf weiter zu steigen</translation>
+    </message>
+    <message>
+        <source>Freeze</source>
+        <translation>Einfrieren</translation>
+    </message>
+    <message>
+        <source>Hold the tail as it is and let nothing new in</source>
+        <translation>Die Fahne so halten, wie sie ist, und nichts Neues hereinlassen</translation>
+    </message>
+    <message>
+        <source>Motion &amp; Output</source>
+        <translation>Bewegung &amp; Ausgang</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>Mod-Tiefe</translation>
+    </message>
+    <message>
+        <source>Mod Rate</source>
+        <translation>Mod-Rate</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Breite</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>Solo</translation>
+    </message>
+    <message>
+        <source>Pass only the reverb, so the tail can be heard without the source</source>
+        <translation>Nur den Hall durchlassen, damit die Fahne ohne die Quelle zu hören ist</translation>
     </message>
 </context>
 <context>

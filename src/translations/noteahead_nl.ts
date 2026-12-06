@@ -4422,6 +4422,10 @@
         <source>no tame</source>
         <translation>geen temming</translation>
     </message>
+    <message>
+        <source>frozen</source>
+        <translation>bevroren</translation>
+    </message>
 </context>
 <context>
     <name>EffectsGalleryDialog</name>
@@ -11623,6 +11627,10 @@
         <source>Ratchet</source>
         <translation type="unfinished">Ratchet</translation>
     </message>
+    <message>
+        <source>Size</source>
+        <translation>Grootte</translation>
+    </message>
 </context>
 <context>
     <name>PerformancePanel</name>
@@ -14040,6 +14048,85 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     <message>
         <source>Select Cursor Color</source>
         <translation>Cursorkleur kiezen</translation>
+    </message>
+</context>
+<context>
+    <name>ShimmerReverbDialog</name>
+    <message>
+        <source>Shimmer Reverb (Slot %1)</source>
+        <translation>Shimmer Reverb (Slot %1)</translation>
+    </message>
+    <message>
+        <source>A long reverb whose tail is shifted up an octave and fed back into itself, so that it blooms into a choir above the source.</source>
+        <translation>Een lange galm waarvan de staart een octaaf omhoog wordt verschoven en in zichzelf wordt teruggevoerd, zodat hij boven de bron opbloeit tot een koor.</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Ruimte</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Grootte</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Damping</source>
+        <translation>Demping</translation>
+    </message>
+    <message>
+        <source>How fast the top end dies away in the tail</source>
+        <translation>Hoe snel het hoog wegsterft in de staart</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>Pre-delay</translation>
+    </message>
+    <message>
+        <source>Shimmer</source>
+        <translation>Shimmer</translation>
+    </message>
+    <message>
+        <source>How much of the tail is fed back an octave up, to climb on every pass</source>
+        <translation>Hoeveel van de staart een octaaf hoger wordt teruggevoerd, zodat hij bij elke ronde stijgt</translation>
+    </message>
+    <message>
+        <source>Freeze</source>
+        <translation>Bevriezen</translation>
+    </message>
+    <message>
+        <source>Hold the tail as it is and let nothing new in</source>
+        <translation>De staart vasthouden zoals hij is en niets nieuws binnenlaten</translation>
+    </message>
+    <message>
+        <source>Motion &amp; Output</source>
+        <translation>Beweging en uitgang</translation>
+    </message>
+    <message>
+        <source>Mod Depth</source>
+        <translation>Modulatiediepte</translation>
+    </message>
+    <message>
+        <source>Mod Rate</source>
+        <translation>Modulatiesnelheid</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Breedte</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>Solo</translation>
+    </message>
+    <message>
+        <source>Pass only the reverb, so the tail can be heard without the source</source>
+        <translation>Alleen de galm doorlaten, zodat de staart zonder de bron te horen is</translation>
     </message>
 </context>
 <context>
