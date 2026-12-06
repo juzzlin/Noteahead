@@ -1843,6 +1843,10 @@
         <translation>Modo</translation>
     </message>
     <message>
+        <source>Set Gain to put back the average reduction</source>
+        <translation>Ajustar la ganancia para devolver la reducción media</translation>
+    </message>
+    <message>
         <source>Peak Reduction</source>
         <translation>Peak Reduction</translation>
     </message>
@@ -1916,6 +1920,10 @@
     <message>
         <source>Gain Reduction</source>
         <translation>Reducción de ganancia</translation>
+    </message>
+    <message>
+        <source>Set Output to put back the average reduction and to take back what Input adds</source>
+        <translation>Ajustar la salida para devolver la reducción media y retirar lo que añade la entrada</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8769,6 +8777,25 @@
     </message>
 </context>
 <context>
+    <name>MakeupMatch</name>
+    <message>
+        <source>Set the makeup gain to put back the average reduction</source>
+        <translation>Ajustar la compensación para devolver la reducción media</translation>
+    </message>
+    <message>
+        <source>Avg</source>
+        <translation>Media</translation>
+    </message>
+    <message>
+        <source>The average gain reduction over the last second that was heard. Silence does not count, so it holds when the music stops.</source>
+        <translation>La reducción de ganancia media del último segundo que sonó. El silencio no cuenta, así que el valor se mantiene cuando la música se detiene.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Igualar</translation>
+    </message>
+</context>
+<context>
     <name>ManualDialog</name>
     <message>
         <source>User Manual</source>
@@ -9569,6 +9596,10 @@
     <message>
         <source>GR</source>
         <translation>GR</translation>
+    </message>
+    <message>
+        <source>Set this band&apos;s makeup gain to put back its average reduction</source>
+        <translation>Ajustar la compensación de esta banda para devolver su reducción media</translation>
     </message>
 </context>
 <context>

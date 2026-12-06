@@ -264,6 +264,7 @@ void CompressorVca::processSample(double & left, double & right)
     const double stageSampleRate { baseSampleRate * factor };
 
     m_core.setSampleRate(stageSampleRate);
+    m_averageReduction.setSampleRate(baseSampleRate);
 
     const auto processFrame = [&](double & frameL, double & frameR) {
         double grDbL { 0.0 };
@@ -310,6 +311,8 @@ void CompressorVca::processSample(double & left, double & right)
         dryR = static_cast<double>(m_oversampling->dryDecimatorR.process(dryHighR.data(), factor));
     }
 
+    m_averageReduction.add(std::max(std::abs(rawDryL), std::abs(rawDryR)), 0.5 * (m_core.reductionDbL() + m_core.reductionDbR()));
+
     m_dcBlockerL.setSampleRate(baseSampleRate);
     m_dcBlockerR.setSampleRate(baseSampleRate);
     wetL = m_dcBlockerL.process(wetL);
@@ -323,6 +326,7 @@ void CompressorVca::processSample(double & left, double & right)
 void CompressorVca::reset()
 {
     m_core.reset();
+    m_averageReduction.reset();
     m_dcBlockerL.reset();
     m_dcBlockerR.reset();
     m_oversampling->upsamplerL.reset();
@@ -351,6 +355,16 @@ float CompressorVca::reductionDb() const
 float CompressorVca::reductionDbL() const
 {
     return static_cast<float>(m_core.reductionDbL());
+}
+
+float CompressorVca::averageReductionDb() const
+{
+    return m_averageReduction.averageDb();
+}
+
+float CompressorVca::makeupMatchPosition() const
+{
+    return makeupPosition(-static_cast<double>(averageReductionDb()));
 }
 
 float CompressorVca::reductionDbR() const

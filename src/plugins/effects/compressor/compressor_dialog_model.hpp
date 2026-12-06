@@ -29,6 +29,10 @@ public:
 
     //! The gain reduction now, in dB, or 0 when the slot holds no compressor.
     Q_INVOKABLE float reductionDb() const;
+    //! The average reduction over the last second that was heard, in dB, or 0 without a compressor.
+    Q_INVOKABLE float averageReductionDb() const;
+    //! Sets the makeup gain to put the average reduction back.
+    Q_INVOKABLE void matchMakeup();
 };
 
 } // namespace noteahead

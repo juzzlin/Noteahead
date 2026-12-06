@@ -15,10 +15,17 @@
 
 #include "compressor_76_test.hpp"
 
+#include "../../../../../application/service/device_service.hpp"
+#include "../../../../../application/service/editor_service.hpp"
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/fet_compressor_core.hpp"
+#include "../../../../../domain/effects/effect_factory.hpp"
+#include "../../../../../infra/audio/audio_engine.hpp"
+#include "../../../../../infra/data_service.hpp"
+#include "../../../../../view/controllers/effect_rack_controller.hpp"
 #include "../../compressor_76.hpp"
+#include "../../compressor_76_dialog_model.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
@@ -26,8 +33,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <numbers>
 #include <set>
+#include <span>
 #include <vector>
 
 namespace noteahead {
@@ -499,6 +508,121 @@ void Compressor76Test::test_factoryPresets_shouldHaveUniqueNamesAndRenderFinite(
             QVERIFY(std::isfinite(s));
         }
     }
+}
+
+void Compressor76Test::test_averageReductionDb_steadyTone_shouldMatchTheReductionAndHoldInSilence()
+{
+    // The Input pushes the tone into the threshold, and Output has to take that back as well
+    const auto compressor { makeCompressor(10.0) };
+    auto & effect { *compressor };
+    // A 1 kHz tone through the block path; returns the output's level against the input's over the
+    // last half second, in dB
+    const auto runTone = [&effect](double amplitude, double seconds) {
+        constexpr uint32_t blockFrames { 512 };
+        const auto blockCount { static_cast<size_t>(seconds * Rate) / blockFrames };
+        const size_t measureFrom { blockCount * blockFrames - static_cast<size_t>(Rate / 2) };
+        std::vector<double> buffer(blockFrames * 2);
+        double inputSum { 0.0 };
+        double outputSum { 0.0 };
+        for (size_t block = 0; block < blockCount; block++) {
+            const size_t first { block * blockFrames };
+            for (uint32_t i = 0; i < blockFrames; i++) {
+                const double sample { amplitude * std::sin(2.0 * std::numbers::pi * 1000.0 * static_cast<double>(first + i) / Rate) };
+                buffer[i * 2] = buffer[i * 2 + 1] = sample;
+                inputSum += first + i >= measureFrom ? sample * sample : 0.0;
+            }
+            AudioContext context { std::span(buffer.data(), buffer.size()), blockFrames, static_cast<uint32_t>(Rate) };
+            effect.process(context);
+            for (uint32_t i = 0; i < blockFrames; i++) {
+                outputSum += first + i >= measureFrom ? buffer[i * 2] * buffer[i * 2] : 0.0;
+            }
+        }
+        return inputSum > 0.0 ? 10.0 * std::log10(outputSum / inputSum) : 0.0;
+    };
+
+    runTone(DeviceLevel, 2.0);
+    const float averageDb { effect.averageReductionDb() };
+    QVERIFY2(averageDb < -3.0f, qPrintable(QString::number(averageDb)));
+    QVERIFY2(std::abs(averageDb - effect.reductionDb()) < 1.0f, qPrintable(QString::number(averageDb) + " " + QString::number(effect.reductionDb())));
+
+    // The release after the music stops is not what the makeup has to put back
+    runTone(0.0, 2.0);
+    QCOMPARE(effect.averageReductionDb(), averageDb);
+}
+
+void Compressor76Test::test_makeupMatchPosition_shouldPutTheAverageReductionBack()
+{
+    // The Input pushes the tone into the threshold, and Output has to take that back as well
+    const auto compressor { makeCompressor(10.0) };
+    auto & effect { *compressor };
+    // A 1 kHz tone through the block path; returns the output's level against the input's over the
+    // last half second, in dB
+    const auto runTone = [&effect](double amplitude, double seconds) {
+        constexpr uint32_t blockFrames { 512 };
+        const auto blockCount { static_cast<size_t>(seconds * Rate) / blockFrames };
+        const size_t measureFrom { blockCount * blockFrames - static_cast<size_t>(Rate / 2) };
+        std::vector<double> buffer(blockFrames * 2);
+        double inputSum { 0.0 };
+        double outputSum { 0.0 };
+        for (size_t block = 0; block < blockCount; block++) {
+            const size_t first { block * blockFrames };
+            for (uint32_t i = 0; i < blockFrames; i++) {
+                const double sample { amplitude * std::sin(2.0 * std::numbers::pi * 1000.0 * static_cast<double>(first + i) / Rate) };
+                buffer[i * 2] = buffer[i * 2 + 1] = sample;
+                inputSum += first + i >= measureFrom ? sample * sample : 0.0;
+            }
+            AudioContext context { std::span(buffer.data(), buffer.size()), blockFrames, static_cast<uint32_t>(Rate) };
+            effect.process(context);
+            for (uint32_t i = 0; i < blockFrames; i++) {
+                outputSum += first + i >= measureFrom ? buffer[i * 2] * buffer[i * 2] : 0.0;
+            }
+        }
+        return inputSum > 0.0 ? 10.0 * std::log10(outputSum / inputSum) : 0.0;
+    };
+
+    const double beforeDb { runTone(DeviceLevel, 2.0) };
+    QVERIFY2(std::abs(beforeDb) > 2.0, qPrintable(QString::number(beforeDb)));
+    setParameter(effect, C::xmlKeyGain(), effect.makeupMatchPosition());
+    const double afterDb { runTone(DeviceLevel, 2.0) };
+    QVERIFY2(std::abs(afterDb) < 0.5, qPrintable(QString::number(afterDb)));
+}
+
+void Compressor76Test::test_dialogModel_matchMakeup_shouldSetTheMakeupToTheMatch()
+{
+    EffectFactory::init();
+    const auto engine { std::make_shared<AudioEngine>() };
+    const auto deviceService { std::make_shared<DeviceService>(engine, std::make_shared<DataService>()) };
+    const auto editorService { std::make_shared<EditorService>() };
+    EffectRackController controller { deviceService, editorService };
+    controller.setIsInsertRack(true);
+    controller.setEffect(0, QString::fromStdString(Compressor76::typeIdString()));
+    Compressor76DialogModel model;
+    model.setRack(&controller);
+    model.setEffectIndex(0);
+
+    const auto effect { std::dynamic_pointer_cast<Compressor76>(deviceService->insertEffectRack().effect(0)) };
+    QVERIFY(effect);
+    effect->parameter(Constants::NahdXml::xmlKeyInputGain().toStdString())->get().update(Compressor76::inputGainPosition(10.0));
+    effect->sync();
+    effect->setSampleRate(48000.0);
+    std::vector<double> buffer(512 * 2);
+    for (uint32_t block = 0; block < 200; block++) {
+        for (uint32_t i = 0; i < 512; i++) {
+            buffer[i * 2] = buffer[i * 2 + 1] = 0.05 * std::sin(2.0 * std::numbers::pi * 1000.0 * (block * 512 + i) / 48000.0);
+        }
+        AudioContext context { std::span(buffer.data(), buffer.size()), 512, 48000 };
+        effect->process(context);
+    }
+    QVERIFY(model.averageReductionDb() < -1.0f);
+    QCOMPARE(model.averageReductionDb(), effect->averageReductionDb());
+
+    editorService->setIsModified(false);
+    model.matchMakeup();
+    const auto makeup { effect->parameter(Constants::NahdXml::xmlKeyGain().toStdString()) };
+    QVERIFY(makeup);
+    QCOMPARE(makeup->get().value(), effect->makeupMatchPosition());
+    QVERIFY(makeup->get().value() != 0.5f);
+    QVERIFY(editorService->isModified());
 }
 
 } // namespace noteahead

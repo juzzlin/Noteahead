@@ -40,6 +40,9 @@ private slots:
     void test_mix_zeroAndParallel_andOversampledPhaseCoherence();
     void test_isSettled_andReset_shouldSettleAndRenderIdentically();
     void test_factoryPresets_shouldBeUniqueAlphabeticalAndRenderCleanly();
+    void test_averageReductionDb_steadyTone_shouldMatchTheReductionAndHoldInSilence();
+    void test_makeupMatchPosition_shouldPutTheAverageReductionBack();
+    void test_dialogModel_matchMakeup_shouldSetTheMakeupToTheMatch();
 };
 
 } // namespace noteahead

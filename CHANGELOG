@@ -27,6 +27,9 @@ New features:
 * Search the Effects and Device Galleries by keyword, e.g. glue, sidechain, LA-2A or 303
   - foo+bar, -word, "two words" and OR work as in a search engine
 
+* Compressors: the average gain reduction of the last second, and a Match button that sets the makeup gain to it
+  - Silence does not count, so the average holds when the music stops
+
 * Mixer: a Mute switch on every device row
   - Silences the device on the master, the sends and its side chains, in playback and in exports; stems still play it
 

@@ -233,6 +233,7 @@ void Compressor76::processSample(double & left, double & right)
     const double stageSampleRate = baseSampleRate * factor;
 
     m_core.setSampleRate(stageSampleRate);
+    m_averageReduction.setSampleRate(baseSampleRate);
     if (stageSampleRate != m_tunedStageSampleRate || m_character != m_tunedCharacter) {
         if (m_character == Character::BlueStripe) {
             m_presenceL.calculateBell(BlueStripePresenceHz, stageSampleRate, BlueStripePresenceQ, BlueStripePresenceDb);
@@ -299,6 +300,8 @@ void Compressor76::processSample(double & left, double & right)
         dryR = static_cast<double>(m_oversampling->dryDecimatorR.process(dryHighR.data(), factor));
     }
 
+    m_averageReduction.add(std::max(std::abs(rawDryL), std::abs(rawDryR)), 0.5 * (m_core.reductionDbL() + m_core.reductionDbR()));
+
     m_dcBlockerL.setSampleRate(baseSampleRate);
     m_dcBlockerR.setSampleRate(baseSampleRate);
     wetL = m_dcBlockerL.process(wetL);
@@ -312,6 +315,7 @@ void Compressor76::processSample(double & left, double & right)
 void Compressor76::reset()
 {
     m_core.reset();
+    m_averageReduction.reset();
     m_presenceL.reset();
     m_presenceR.reset();
     m_dcBlockerL.reset();
@@ -342,6 +346,19 @@ float Compressor76::reductionDb() const
 float Compressor76::reductionDbL() const
 {
     return static_cast<float>(m_core.reductionDbL());
+}
+
+float Compressor76::averageReductionDb() const
+{
+    return m_averageReduction.averageDb();
+}
+
+float Compressor76::makeupMatchPosition() const
+{
+    // The Input knob pushes the level into the fixed threshold, so Output has to take that back as well
+    const auto input = parameter(Constants::NahdXml::xmlKeyInputGain().toStdString());
+    const double inputDb = input ? inputGainDb(input->get().value()) : 0.0;
+    return outputGainPosition(-(inputDb + static_cast<double>(averageReductionDb())));
 }
 
 float Compressor76::reductionDbR() const

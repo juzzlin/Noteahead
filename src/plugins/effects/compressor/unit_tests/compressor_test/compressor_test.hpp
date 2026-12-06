@@ -53,6 +53,9 @@ private slots:
     void test_autoRelease_shortBurst_shouldRecoverFasterThanSustainedSignal();
     void test_autoRelease_shouldRecoverFasterAtHigherBpm();
     void test_autoRelease_steadySignal_shouldSettleToRatioReduction();
+    void test_averageReductionDb_steadyTone_shouldMatchTheReductionAndHoldInSilence();
+    void test_makeupMatchPosition_shouldPutTheAverageReductionBack();
+    void test_dialogModel_matchMakeup_shouldSetTheMakeupToTheMatch();
 };
 
 } // namespace noteahead

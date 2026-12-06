@@ -42,6 +42,7 @@ EffectDialog {
     property real currentReductionDb: 0.0
     property real currentReductionDbL: 0.0
     property real currentReductionDbR: 0.0
+    property real averageReductionDb: 0.0
     readonly property bool stereoLinkEnabled: {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.stereoLink) > 0.5;
@@ -128,6 +129,15 @@ EffectDialog {
                         width: Math.min(parent.width - 4, Math.abs(root.currentReductionDbR) / root.meterRangeDb * (parent.width - 4))
                         color: themeService.accentColor
                     }
+                    // The average, the reduction Gain has to put back
+                    Rectangle {
+                        visible: root.averageReductionDb < -0.05
+                        x: 2 + Math.min(parent.width - 4, Math.abs(root.averageReductionDb) / root.meterRangeDb * (parent.width - 4)) - 1
+                        y: 1
+                        width: 2
+                        height: parent.height - 2
+                        color: Theme.textBright
+                    }
                     Repeater {
                         model: 5
                         Rectangle {
@@ -146,6 +156,18 @@ EffectDialog {
                     font.family: "Monospace"
                     horizontalAlignment: Text.AlignRight
                     Layout.preferredWidth: 70
+                }
+            }
+            // Under the meter, as the row beside it has no room left
+            RowLayout {
+                Layout.fillWidth: true
+                Item {
+                    Layout.fillWidth: true
+                }
+                MakeupMatch {
+                    averageDb: root.averageReductionDb
+                    toolTipText: qsTr("Set Gain to put back the average reduction")
+                    onMatchClicked: dialogModel.matchMakeup()
                 }
             }
 
@@ -259,6 +281,7 @@ EffectDialog {
             root.currentReductionDb = dialogModel.reductionDb();
             root.currentReductionDbL = dialogModel.reductionDbL();
             root.currentReductionDbR = dialogModel.reductionDbR();
+            root.averageReductionDb = dialogModel.averageReductionDb();
         }
     }
 

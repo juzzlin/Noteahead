@@ -1843,6 +1843,10 @@
         <translation>Tryb</translation>
     </message>
     <message>
+        <source>Set Gain to put back the average reduction</source>
+        <translation>Ustaw wzmocnienie tak, by oddało średnią redukcję</translation>
+    </message>
+    <message>
         <source>Peak Reduction</source>
         <translation>Peak Reduction</translation>
     </message>
@@ -1916,6 +1920,10 @@
     <message>
         <source>Gain Reduction</source>
         <translation>Redukcja wzmocnienia</translation>
+    </message>
+    <message>
+        <source>Set Output to put back the average reduction and to take back what Input adds</source>
+        <translation>Ustaw wyjście tak, by oddało średnią redukcję i odjęło to, co dodaje wejście</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8770,6 +8778,25 @@
     </message>
 </context>
 <context>
+    <name>MakeupMatch</name>
+    <message>
+        <source>Set the makeup gain to put back the average reduction</source>
+        <translation>Ustaw kompensację tak, by oddała średnią redukcję</translation>
+    </message>
+    <message>
+        <source>Avg</source>
+        <translation>Śr.</translation>
+    </message>
+    <message>
+        <source>The average gain reduction over the last second that was heard. Silence does not count, so it holds when the music stops.</source>
+        <translation>Średnia redukcja wzmocnienia z ostatniej słyszalnej sekundy. Cisza się nie liczy, więc wartość pozostaje, gdy muzyka ucichnie.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Dopasuj</translation>
+    </message>
+</context>
+<context>
     <name>ManualDialog</name>
     <message>
         <source>User Manual</source>
@@ -9570,6 +9597,10 @@
     <message>
         <source>GR</source>
         <translation>GR</translation>
+    </message>
+    <message>
+        <source>Set this band&apos;s makeup gain to put back its average reduction</source>
+        <translation>Ustaw kompensację tego pasma tak, by oddała jego średnią redukcję</translation>
     </message>
 </context>
 <context>

@@ -17,6 +17,8 @@
 
 #include "compressor_76.hpp"
 
+#include "../../../common/constants.hpp"
+
 namespace noteahead {
 
 Compressor76DialogModel::Compressor76DialogModel(QObject * parent)
@@ -55,6 +57,19 @@ float Compressor76DialogModel::reductionDbR() const
     }
 
     return 0.0f;
+}
+
+float Compressor76DialogModel::averageReductionDb() const
+{
+    const auto compressor = std::dynamic_pointer_cast<Compressor76>(this->effect());
+    return compressor ? compressor->averageReductionDb() : 0.0f;
+}
+
+void Compressor76DialogModel::matchMakeup()
+{
+    if (const auto compressor = std::dynamic_pointer_cast<Compressor76>(this->effect()); compressor) {
+        setParameterValue(Constants::NahdXml::xmlKeyGain(), compressor->makeupMatchPosition());
+    }
 }
 
 } // namespace noteahead

@@ -17,6 +17,8 @@
 
 #include "multiband_compressor.hpp"
 
+#include "../../../common/constants.hpp"
+
 namespace noteahead {
 
 MultibandCompressorDialogModel::MultibandCompressorDialogModel(QObject * parent)
@@ -33,6 +35,19 @@ float MultibandCompressorDialogModel::bandReductionDb(quint32 bandIndex) const
     }
 
     return 0.0f;
+}
+
+float MultibandCompressorDialogModel::bandAverageReductionDb(quint32 bandIndex) const
+{
+    const auto compressor = std::dynamic_pointer_cast<MultibandCompressor>(this->effect());
+    return compressor ? compressor->bandAverageReductionDb(bandIndex) : 0.0f;
+}
+
+void MultibandCompressorDialogModel::matchBandMakeup(quint32 bandIndex)
+{
+    if (const auto compressor = std::dynamic_pointer_cast<MultibandCompressor>(this->effect()); compressor && bandIndex < MultibandCompressor::NumBands) {
+        setParameterValue(Constants::NahdXml::xmlKeyBandMakeup(bandIndex), compressor->bandMakeupMatchPosition(bandIndex));
+    }
 }
 
 } // namespace noteahead

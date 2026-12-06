@@ -1843,6 +1843,10 @@
         <translation>模式</translation>
     </message>
     <message>
+        <source>Set Gain to put back the average reduction</source>
+        <translation>将增益设为抵消平均衰减量</translation>
+    </message>
+    <message>
         <source>Peak Reduction</source>
         <translation>Peak Reduction</translation>
     </message>
@@ -1916,6 +1920,10 @@
     <message>
         <source>Gain Reduction</source>
         <translation>增益衰减</translation>
+    </message>
+    <message>
+        <source>Set Output to put back the average reduction and to take back what Input adds</source>
+        <translation>将输出设为抵消平均衰减量，并扣除输入所增加的电平</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8768,6 +8776,25 @@
     </message>
 </context>
 <context>
+    <name>MakeupMatch</name>
+    <message>
+        <source>Set the makeup gain to put back the average reduction</source>
+        <translation>将补偿增益设为抵消平均衰减量</translation>
+    </message>
+    <message>
+        <source>Avg</source>
+        <translation>平均</translation>
+    </message>
+    <message>
+        <source>The average gain reduction over the last second that was heard. Silence does not count, so it holds when the music stops.</source>
+        <translation>最近一秒可闻信号的平均增益衰减。静音不计入，因此音乐停止后数值保持不变。</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>匹配</translation>
+    </message>
+</context>
+<context>
     <name>ManualDialog</name>
     <message>
         <source>User Manual</source>
@@ -9568,6 +9595,10 @@
     <message>
         <source>GR</source>
         <translation>GR</translation>
+    </message>
+    <message>
+        <source>Set this band&apos;s makeup gain to put back its average reduction</source>
+        <translation>将此频段的补偿增益设为抵消其平均衰减量</translation>
     </message>
 </context>
 <context>

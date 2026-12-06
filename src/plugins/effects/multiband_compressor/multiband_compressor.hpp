@@ -18,6 +18,7 @@
 
 #include "../../../domain/dsp/compressor_core.hpp"
 #include "../../../domain/dsp/linkwitz_riley_crossover.hpp"
+#include "../../../domain/dsp/reduction_averager.hpp"
 #include "../../../domain/effects/effect.hpp"
 
 #include <array>
@@ -54,6 +55,10 @@ public:
 
     //! Gain currently applied to a band, in dB, for metering.
     float bandReductionDb(size_t bandIndex) const;
+    //! A band's average reduction over the last second the band was heard, in dB. See ReductionAverager.
+    float bandAverageReductionDb(size_t bandIndex) const;
+    //! The band's Makeup position that puts its average reduction back.
+    float bandMakeupMatchPosition(size_t bandIndex) const;
 
 private:
     using BandFrame = std::array<double, NumBands>;
@@ -75,6 +80,7 @@ private:
     struct Band
     {
         CompressorCore core;
+        ReductionAverager averageReduction;
         double makeupDb { 0.0 };
         double makeupLin { 1.0 };
         bool bypassed { false };

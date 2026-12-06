@@ -129,12 +129,14 @@ void Compressor2A::processSample(double & left, double & right)
         m_shouldSyncParameters = false;
     }
     m_core.setSampleRate(m_sampleRate);
+    m_averageReduction.setSampleRate(m_sampleRate);
     m_dcBlockerLeft.setSampleRate(m_sampleRate);
     m_dcBlockerRight.setSampleRate(m_sampleRate);
 
     double grDbL { 0.0 };
     double grDbR { 0.0 };
     m_core.processGainDb(left, right, grDbL, grDbR);
+    m_averageReduction.add(std::max(std::abs(left), std::abs(right)), 0.5 * (grDbL + grDbR));
     const double gainL { std::pow(10.0, grDbL / 20.0) * m_gain };
     const double gainR { std::pow(10.0, grDbR / 20.0) * m_gain };
     // The valve's even harmonic comes with an offset, which the coupling capacitor takes back out
@@ -145,6 +147,7 @@ void Compressor2A::processSample(double & left, double & right)
 void Compressor2A::reset()
 {
     m_core.reset();
+    m_averageReduction.reset();
     m_dcBlockerLeft.reset();
     m_dcBlockerRight.reset();
 }
@@ -167,6 +170,16 @@ float Compressor2A::reductionDb() const
 float Compressor2A::reductionDbL() const
 {
     return static_cast<float>(m_core.reductionDbL());
+}
+
+float Compressor2A::averageReductionDb() const
+{
+    return m_averageReduction.averageDb();
+}
+
+float Compressor2A::makeupMatchPosition() const
+{
+    return gainPosition(-static_cast<double>(averageReductionDb()));
 }
 
 float Compressor2A::reductionDbR() const

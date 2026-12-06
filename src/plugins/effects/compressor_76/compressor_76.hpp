@@ -18,6 +18,7 @@
 
 #include "../../../domain/dsp/dc_blocker.hpp"
 #include "../../../domain/dsp/fet_compressor_core.hpp"
+#include "../../../domain/dsp/reduction_averager.hpp"
 #include "../../../domain/dsp/svf_filter.hpp"
 #include "../../../domain/effects/effect.hpp"
 
@@ -63,6 +64,10 @@ public:
     float reductionDb() const;
     float reductionDbL() const;
     float reductionDbR() const;
+    //! The average reduction over the last second that was heard, in dB. See ReductionAverager.
+    float averageReductionDb() const;
+    //! The Output position that puts the average reduction back.
+    float makeupMatchPosition() const;
 
     // Parameter conversions, shared with the presets, summary, dialog, and tests
     static double inputGainDb(float position);
@@ -84,6 +89,7 @@ private:
     void syncParameters();
 
     FetCompressorCore m_core;
+    ReductionAverager m_averageReduction;
     SvfFilter m_presenceL;
     SvfFilter m_presenceR;
     DcBlocker m_dcBlockerL;

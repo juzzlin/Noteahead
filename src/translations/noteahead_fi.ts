@@ -1843,6 +1843,10 @@
         <translation>Tila</translation>
     </message>
     <message>
+        <source>Set Gain to put back the average reduction</source>
+        <translation>Aseta vahvistus palauttamaan keskimääräinen vaimennus</translation>
+    </message>
+    <message>
         <source>Peak Reduction</source>
         <translation>Peak Reduction</translation>
     </message>
@@ -1916,6 +1920,10 @@
     <message>
         <source>Gain Reduction</source>
         <translation>Vaimennus</translation>
+    </message>
+    <message>
+        <source>Set Output to put back the average reduction and to take back what Input adds</source>
+        <translation>Aseta ulostulo palauttamaan keskimääräinen vaimennus ja ottamaan pois se, minkä sisääntulo lisää</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8769,6 +8777,25 @@
     </message>
 </context>
 <context>
+    <name>MakeupMatch</name>
+    <message>
+        <source>Set the makeup gain to put back the average reduction</source>
+        <translation>Aseta makeup palauttamaan keskimääräinen vaimennus</translation>
+    </message>
+    <message>
+        <source>Avg</source>
+        <translation>Ka</translation>
+    </message>
+    <message>
+        <source>The average gain reduction over the last second that was heard. Silence does not count, so it holds when the music stops.</source>
+        <translation>Keskimääräinen vaimennus viimeisen kuuluneen sekunnin ajalta. Hiljaisuutta ei lasketa, joten lukema pysyy, kun musiikki loppuu.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Täsmäytä</translation>
+    </message>
+</context>
+<context>
     <name>ManualDialog</name>
     <message>
         <source>User Manual</source>
@@ -9569,6 +9596,10 @@
     <message>
         <source>GR</source>
         <translation>GR</translation>
+    </message>
+    <message>
+        <source>Set this band&apos;s makeup gain to put back its average reduction</source>
+        <translation>Aseta tämän kaistan makeup palauttamaan sen keskimääräinen vaimennus</translation>
     </message>
 </context>
 <context>

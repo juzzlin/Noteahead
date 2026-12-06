@@ -1843,6 +1843,10 @@
         <translation>Modo</translation>
     </message>
     <message>
+        <source>Set Gain to put back the average reduction</source>
+        <translation>Imposta il guadagno per restituire la riduzione media</translation>
+    </message>
+    <message>
         <source>Peak Reduction</source>
         <translation>Peak Reduction</translation>
     </message>
@@ -1916,6 +1920,10 @@
     <message>
         <source>Gain Reduction</source>
         <translation>Riduzione del guadagno</translation>
+    </message>
+    <message>
+        <source>Set Output to put back the average reduction and to take back what Input adds</source>
+        <translation>Imposta l&apos;uscita per restituire la riduzione media e togliere ciò che aggiunge l&apos;ingresso</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8769,6 +8777,25 @@
     </message>
 </context>
 <context>
+    <name>MakeupMatch</name>
+    <message>
+        <source>Set the makeup gain to put back the average reduction</source>
+        <translation>Imposta la compensazione per restituire la riduzione media</translation>
+    </message>
+    <message>
+        <source>Avg</source>
+        <translation>Media</translation>
+    </message>
+    <message>
+        <source>The average gain reduction over the last second that was heard. Silence does not count, so it holds when the music stops.</source>
+        <translation>La riduzione di guadagno media dell&apos;ultimo secondo udito. Il silenzio non conta, quindi il valore resta quando la musica si ferma.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Allinea</translation>
+    </message>
+</context>
+<context>
     <name>ManualDialog</name>
     <message>
         <source>User Manual</source>
@@ -9569,6 +9596,10 @@
     <message>
         <source>GR</source>
         <translation>GR</translation>
+    </message>
+    <message>
+        <source>Set this band&apos;s makeup gain to put back its average reduction</source>
+        <translation>Imposta la compensazione di questa banda per restituire la sua riduzione media</translation>
     </message>
 </context>
 <context>

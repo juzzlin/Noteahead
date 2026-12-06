@@ -74,6 +74,7 @@ set(HEADER_FILES
     dsp/ensemble_phaser.hpp
     dsp/piano_soundboard.hpp
     dsp/poly_blep_oscillator.hpp
+    dsp/reduction_averager.hpp
     dsp/saturating_svf.hpp
     dsp/shimmer_reverb_core.hpp
     dsp/space_modulator.hpp
@@ -252,6 +253,7 @@ set(SOURCE_FILES
     dsp/ensemble_phaser.cpp
     dsp/piano_soundboard.cpp
     dsp/poly_blep_oscillator.cpp
+    dsp/reduction_averager.cpp
     dsp/saturating_svf.cpp
     dsp/shimmer_reverb_core.cpp
     dsp/space_modulator.cpp

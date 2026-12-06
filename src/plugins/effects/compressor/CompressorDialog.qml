@@ -290,7 +290,7 @@ EffectDialog {
                     Rectangle {
                         id: meterContainer
                         width: 30
-                        height: 300
+                        height: 150
                         color: Theme.surfaceSunken
                         border.color: Theme.borderSubtle
                         Layout.alignment: Qt.AlignHCenter
@@ -303,6 +303,16 @@ EffectDialog {
                             anchors.horizontalCenter: parent.horizontalCenter
                             height: Math.min(parent.height - 4, (Math.abs(root.currentReductionDb) / 30.0) * (parent.height - 4))
                             color: themeService.accentColor
+                        }
+
+                        // The average, the reduction Makeup has to put back
+                        Rectangle {
+                            visible: root.averageReductionDb < -0.05
+                            x: 1
+                            y: 2 + Math.min(parent.height - 4, (Math.abs(root.averageReductionDb) / 30.0) * (parent.height - 4)) - 1
+                            width: parent.width - 2
+                            height: 2
+                            color: Theme.textBright
                         }
 
                         // Tick marks
@@ -328,12 +338,19 @@ EffectDialog {
                         font.family: "Monospace"
                         Layout.alignment: Qt.AlignHCenter
                     }
+                    MakeupMatch {
+                        compact: true
+                        averageDb: root.averageReductionDb
+                        Layout.alignment: Qt.AlignHCenter
+                        onMatchClicked: dialogModel.matchMakeup()
+                    }
                 }
             } // RowLayout
         } // ScrollView
     } // ColumnLayout
 
     property real currentReductionDb: 0.0
+    property real averageReductionDb: 0.0
     readonly property bool autoReleaseEnabled: {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.autoRelease) > 0.5;
@@ -345,6 +362,7 @@ EffectDialog {
         repeat: true
         onTriggered: {
             root.currentReductionDb = dialogModel.reductionDb();
+            root.averageReductionDb = dialogModel.averageReductionDb();
         }
     }
 

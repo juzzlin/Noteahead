@@ -1843,6 +1843,10 @@
         <translation>Modus</translation>
     </message>
     <message>
+        <source>Set Gain to put back the average reduction</source>
+        <translation>Gain instellen om de gemiddelde reductie terug te geven</translation>
+    </message>
+    <message>
         <source>Peak Reduction</source>
         <translation>Peak Reduction</translation>
     </message>
@@ -1916,6 +1920,10 @@
     <message>
         <source>Gain Reduction</source>
         <translation>Gain-reductie</translation>
+    </message>
+    <message>
+        <source>Set Output to put back the average reduction and to take back what Input adds</source>
+        <translation>Uitgang instellen om de gemiddelde reductie terug te geven en terug te nemen wat de ingang toevoegt</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8769,6 +8777,25 @@
     </message>
 </context>
 <context>
+    <name>MakeupMatch</name>
+    <message>
+        <source>Set the makeup gain to put back the average reduction</source>
+        <translation>Makeup instellen om de gemiddelde reductie terug te geven</translation>
+    </message>
+    <message>
+        <source>Avg</source>
+        <translation>Gem.</translation>
+    </message>
+    <message>
+        <source>The average gain reduction over the last second that was heard. Silence does not count, so it holds when the music stops.</source>
+        <translation>De gemiddelde gain-reductie over de laatste seconde die te horen was. Stilte telt niet mee, dus de waarde blijft staan als de muziek stopt.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Afstemmen</translation>
+    </message>
+</context>
+<context>
     <name>ManualDialog</name>
     <message>
         <source>User Manual</source>
@@ -9569,6 +9596,10 @@
     <message>
         <source>GR</source>
         <translation>GR</translation>
+    </message>
+    <message>
+        <source>Set this band&apos;s makeup gain to put back its average reduction</source>
+        <translation>Makeup van deze band instellen om zijn gemiddelde reductie terug te geven</translation>
     </message>
 </context>
 <context>

@@ -1843,6 +1843,10 @@
         <translation>Mode</translation>
     </message>
     <message>
+        <source>Set Gain to put back the average reduction</source>
+        <translation>Régler le gain pour rendre la réduction moyenne</translation>
+    </message>
+    <message>
         <source>Peak Reduction</source>
         <translation>Peak Reduction</translation>
     </message>
@@ -1916,6 +1920,10 @@
     <message>
         <source>Gain Reduction</source>
         <translation>Réduction de gain</translation>
+    </message>
+    <message>
+        <source>Set Output to put back the average reduction and to take back what Input adds</source>
+        <translation>Régler la sortie pour rendre la réduction moyenne et retirer ce qu&apos;ajoute l&apos;entrée</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8769,6 +8777,25 @@
     </message>
 </context>
 <context>
+    <name>MakeupMatch</name>
+    <message>
+        <source>Set the makeup gain to put back the average reduction</source>
+        <translation>Régler la compensation pour rendre la réduction moyenne</translation>
+    </message>
+    <message>
+        <source>Avg</source>
+        <translation>Moy.</translation>
+    </message>
+    <message>
+        <source>The average gain reduction over the last second that was heard. Silence does not count, so it holds when the music stops.</source>
+        <translation>La réduction de gain moyenne sur la dernière seconde entendue. Le silence ne compte pas, la valeur reste donc affichée quand la musique s&apos;arrête.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Ajuster</translation>
+    </message>
+</context>
+<context>
     <name>ManualDialog</name>
     <message>
         <source>User Manual</source>
@@ -9569,6 +9596,10 @@
     <message>
         <source>GR</source>
         <translation>GR</translation>
+    </message>
+    <message>
+        <source>Set this band&apos;s makeup gain to put back its average reduction</source>
+        <translation>Régler la compensation de cette bande pour rendre sa réduction moyenne</translation>
     </message>
 </context>
 <context>

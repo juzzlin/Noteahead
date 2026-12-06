@@ -26,6 +26,11 @@
 
 namespace noteahead {
 
+namespace {
+//! Makeup reaches this far either way from 0 dB.
+constexpr double MaxMakeupDb { 12.0 };
+} // namespace
+
 Compressor::Compressor()
 {
     addParameter(Parameter { Constants::NahdXml::xmlKeyThreshold().toStdString(), 0.66f, -6000, 0, -2040, 100 });
@@ -90,6 +95,7 @@ void Compressor::processSample(double & left, double & right)
     double detectorR { right };
     filterDetector(detectorL, detectorR);
     m_core.processGainDb(detectorL, detectorR);
+    m_averageReduction.add(std::max(std::abs(left), std::abs(right)), m_core.reductionDb());
     applyGain(left, right);
 }
 
@@ -116,6 +122,7 @@ void Compressor::processBlock(AudioContext & context)
         filterDetector(detectorL, detectorR);
 
         m_core.processGainDb(detectorL, detectorR);
+        m_averageReduction.add(std::max(std::abs(context.buffer[i * 2]), std::abs(context.buffer[i * 2 + 1])), m_core.reductionDb());
         applyGain(context.buffer[i * 2], context.buffer[i * 2 + 1]);
     }
 }
@@ -123,6 +130,7 @@ void Compressor::processBlock(AudioContext & context)
 void Compressor::updateBuffers()
 {
     m_core.setSampleRate(m_sampleRate);
+    m_averageReduction.setSampleRate(m_sampleRate);
 
     if (static_cast<uint32_t>(m_sampleRate) != m_lastSampleRate || m_shouldUpdateBuffers || m_delayBufferL.empty()) {
         syncParameters();
@@ -168,6 +176,7 @@ void Compressor::applyGain(double & left, double & right)
 void Compressor::reset()
 {
     m_core.reset();
+    m_averageReduction.reset();
     std::fill(m_delayBufferL.begin(), m_delayBufferL.end(), 0.0);
     std::fill(m_delayBufferR.begin(), m_delayBufferR.end(), 0.0);
     m_writePos = 0;
@@ -185,6 +194,16 @@ void Compressor::sync()
 float Compressor::reductionDb() const
 {
     return static_cast<float>(m_core.reductionDb());
+}
+
+float Compressor::averageReductionDb() const
+{
+    return m_averageReduction.averageDb();
+}
+
+float Compressor::makeupMatchPosition() const
+{
+    return std::clamp((MaxMakeupDb - static_cast<double>(averageReductionDb())) / (2.0 * MaxMakeupDb), 0.0, 1.0);
 }
 
 bool Compressor::isSettled() const
@@ -212,7 +231,7 @@ void Compressor::syncParameters()
         m_core.setKneeDb(static_cast<double>(p->get().value()) * 24.0);
     }
     if (const auto p = parameter(Constants::NahdXml::xmlKeyMakeup().toStdString()); p) {
-        m_makeup = -12.0f + p->get().value() * 24.0f;
+        m_makeup = static_cast<float>(-MaxMakeupDb + p->get().value() * 2.0 * MaxMakeupDb);
     }
     if (const auto p = parameter(Constants::NahdXml::xmlKeyLookahead().toStdString()); p) {
         m_lookaheadMs = p->get().value() * 10.0f;

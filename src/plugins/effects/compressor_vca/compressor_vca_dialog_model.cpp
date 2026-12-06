@@ -17,6 +17,8 @@
 
 #include "compressor_vca.hpp"
 
+#include "../../../common/constants.hpp"
+
 namespace noteahead {
 
 CompressorVcaDialogModel::CompressorVcaDialogModel(QObject * parent)
@@ -55,6 +57,19 @@ float CompressorVcaDialogModel::reductionDbR() const
     }
 
     return 0.0f;
+}
+
+float CompressorVcaDialogModel::averageReductionDb() const
+{
+    const auto compressor = std::dynamic_pointer_cast<CompressorVca>(this->effect());
+    return compressor ? compressor->averageReductionDb() : 0.0f;
+}
+
+void CompressorVcaDialogModel::matchMakeup()
+{
+    if (const auto compressor = std::dynamic_pointer_cast<CompressorVca>(this->effect()); compressor) {
+        setParameterValue(Constants::NahdXml::xmlKeyMakeup(), compressor->makeupMatchPosition());
+    }
 }
 
 } // namespace noteahead

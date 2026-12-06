@@ -30,6 +30,10 @@ public:
     explicit MultibandCompressorDialogModel(QObject * parent = nullptr);
 
     Q_INVOKABLE float bandReductionDb(quint32 bandIndex) const;
+    //! A band's average reduction over the last second the band was heard, in dB.
+    Q_INVOKABLE float bandAverageReductionDb(quint32 bandIndex) const;
+    //! Sets a band's makeup gain to put its average reduction back.
+    Q_INVOKABLE void matchBandMakeup(quint32 bandIndex);
 };
 
 } // namespace noteahead

@@ -17,6 +17,7 @@
 #define COMPRESSOR_VCA_HPP
 
 #include "../../../domain/dsp/dc_blocker.hpp"
+#include "../../../domain/dsp/reduction_averager.hpp"
 #include "../../../domain/dsp/vca_compressor_core.hpp"
 #include "../../../domain/effects/effect.hpp"
 
@@ -60,6 +61,10 @@ public:
     float reductionDb() const;
     float reductionDbL() const;
     float reductionDbR() const;
+    //! The average reduction over the last second that was heard, in dB. See ReductionAverager.
+    float averageReductionDb() const;
+    //! The Makeup position that puts the average reduction back.
+    float makeupMatchPosition() const;
 
     // Parameter conversions and display labels, shared with presets, summary, dialog, and tests
     static double thresholdDb(float position);
@@ -80,6 +85,7 @@ private:
     void syncParameters();
 
     VcaCompressorCore m_core;
+    ReductionAverager m_averageReduction;
     DcBlocker m_dcBlockerL;
     DcBlocker m_dcBlockerR;
 

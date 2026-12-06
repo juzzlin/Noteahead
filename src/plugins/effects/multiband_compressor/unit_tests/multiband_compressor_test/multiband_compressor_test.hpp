@@ -44,6 +44,9 @@ private slots:
     void test_reset_afterCompressing_shouldReturnToUnity();
 
     void test_factoryPresets_init_shouldRestoreDefaults();
+    void test_averageReductionDb_steadyTone_shouldMatchTheReductionAndHoldInSilence();
+    void test_makeupMatchPosition_shouldPutTheAverageReductionBack();
+    void test_dialogModel_matchMakeup_shouldSetTheMakeupToTheMatch();
 };
 
 } // namespace noteahead

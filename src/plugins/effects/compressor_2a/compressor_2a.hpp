@@ -18,6 +18,7 @@
 
 #include "../../../domain/dsp/dc_blocker.hpp"
 #include "../../../domain/dsp/opto_compressor_core.hpp"
+#include "../../../domain/dsp/reduction_averager.hpp"
 #include "../../../domain/effects/effect.hpp"
 
 #include <string>
@@ -55,6 +56,10 @@ public:
     float reductionDb() const;
     float reductionDbL() const;
     float reductionDbR() const;
+    //! The average reduction over the last second that was heard, in dB. See ReductionAverager.
+    float averageReductionDb() const;
+    //! The Gain position that puts the average reduction back.
+    float makeupMatchPosition() const;
 
     // Parameter conversions, shared with the presets, the dialog and the tests
     static double gainDb(float position);
@@ -69,6 +74,7 @@ private:
     void syncParameters();
 
     OptoCompressorCore m_core;
+    ReductionAverager m_averageReduction;
     DcBlocker m_dcBlockerLeft;
     DcBlocker m_dcBlockerRight;
     double m_gain { 1.0 };

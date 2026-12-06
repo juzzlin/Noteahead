@@ -18,6 +18,7 @@
 
 #include "../../../domain/dsp/cascaded_svf.hpp"
 #include "../../../domain/dsp/compressor_core.hpp"
+#include "../../../domain/dsp/reduction_averager.hpp"
 #include "../../../domain/effects/effect.hpp"
 
 #include <cstdint>
@@ -50,6 +51,10 @@ public:
     std::optional<size_t> sidechainSourceDeviceIndex() const override;
 
     float reductionDb() const;
+    //! The average reduction over the last second that was heard, in dB. See ReductionAverager.
+    float averageReductionDb() const;
+    //! The Makeup position that puts the average reduction back.
+    float makeupMatchPosition() const;
 
 private:
     void updateBuffers();
@@ -58,6 +63,7 @@ private:
     void syncParameters();
 
     CompressorCore m_core;
+    ReductionAverager m_averageReduction;
 
     float m_makeup { 0.0f };
     float m_lookaheadMs { 0.0f };

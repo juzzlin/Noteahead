@@ -23,6 +23,7 @@ import "../Components"
 EffectDialog {
     id: root
     property var bandReductionDb: [0.0, 0.0, 0.0]
+    property var bandAverageReductionDb: [0.0, 0.0, 0.0]
     title: "<strong>" + qsTr("Multiband Compressor (Slot %1)").arg(effectIndex + 1) + "</strong>"
     height: parent ? parent.height * Constants.defaultDialogScale : 600
     width: parent ? parent.width * Constants.defaultDialogScale : 800
@@ -335,7 +336,7 @@ EffectDialog {
             spacing: 4
             Layout.fillHeight: true
             // Fixed, so that nothing the meter displays can feed back into the band's width.
-            Layout.preferredWidth: 44
+            Layout.preferredWidth: 52
             Layout.fillWidth: false
 
             Label {
@@ -360,6 +361,15 @@ EffectDialog {
                     anchors.horizontalCenter: parent.horizontalCenter
                     height: Math.min(parent.height - 4, (Math.abs(root.bandReductionDb[band.bandIndex]) / 30.0) * (parent.height - 4))
                     color: themeService.accentColor
+                }
+                // The average, the reduction the band's makeup has to put back
+                Rectangle {
+                    visible: root.bandAverageReductionDb[band.bandIndex] < -0.05
+                    x: 1
+                    y: 2 + Math.min(parent.height - 4, (Math.abs(root.bandAverageReductionDb[band.bandIndex]) / 30.0) * (parent.height - 4)) - 1
+                    width: parent.width - 2
+                    height: 2
+                    color: Theme.textBright
                 }
 
                 // Tick marks every 5 dB down to -30 dB.
@@ -390,6 +400,13 @@ EffectDialog {
                 font.pixelSize: 11
                 Layout.alignment: Qt.AlignHCenter
             }
+            MakeupMatch {
+                compact: true
+                averageDb: root.bandAverageReductionDb[band.bandIndex]
+                toolTipText: qsTr("Set this band's makeup gain to put back its average reduction")
+                Layout.alignment: Qt.AlignHCenter
+                onMatchClicked: dialogModel.matchBandMakeup(band.bandIndex)
+            }
         }
     }
 
@@ -399,6 +416,7 @@ EffectDialog {
         repeat: true
         onTriggered: {
             root.bandReductionDb = [dialogModel.bandReductionDb(0), dialogModel.bandReductionDb(1), dialogModel.bandReductionDb(2)];
+            root.bandAverageReductionDb = [dialogModel.bandAverageReductionDb(0), dialogModel.bandAverageReductionDb(1), dialogModel.bandAverageReductionDb(2)];
         }
     }
 

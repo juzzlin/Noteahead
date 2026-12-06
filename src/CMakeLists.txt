@@ -80,6 +80,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Components/LfoLed.qml
     ${QML_BASE_DIR}/Components/LevelMeterBar.qml
     ${QML_BASE_DIR}/Components/LoudnessReadout.qml
+    ${QML_BASE_DIR}/Components/MakeupMatch.qml
     ${QML_BASE_DIR}/Components/FittedMenu.qml
     ${QML_BASE_DIR}/Components/MenuItemDelegate.qml
     ${QML_BASE_DIR}/Components/MidiCcComboBox.qml

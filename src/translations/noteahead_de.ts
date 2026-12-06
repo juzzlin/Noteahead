@@ -1843,6 +1843,10 @@
         <translation>Modus</translation>
     </message>
     <message>
+        <source>Set Gain to put back the average reduction</source>
+        <translation>Gain so einstellen, dass es die durchschnittliche Reduktion ausgleicht</translation>
+    </message>
+    <message>
         <source>Peak Reduction</source>
         <translation>Peak Reduction</translation>
     </message>
@@ -1916,6 +1920,10 @@
     <message>
         <source>Gain Reduction</source>
         <translation>Gain-Reduktion</translation>
+    </message>
+    <message>
+        <source>Set Output to put back the average reduction and to take back what Input adds</source>
+        <translation>Ausgang so einstellen, dass er die durchschnittliche Reduktion ausgleicht und zurücknimmt, was der Eingang hinzufügt</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8769,6 +8777,25 @@
     </message>
 </context>
 <context>
+    <name>MakeupMatch</name>
+    <message>
+        <source>Set the makeup gain to put back the average reduction</source>
+        <translation>Makeup so einstellen, dass es die durchschnittliche Reduktion ausgleicht</translation>
+    </message>
+    <message>
+        <source>Avg</source>
+        <translation>Mittel</translation>
+    </message>
+    <message>
+        <source>The average gain reduction over the last second that was heard. Silence does not count, so it holds when the music stops.</source>
+        <translation>Die durchschnittliche Gain-Reduktion der letzten hörbaren Sekunde. Stille zählt nicht, daher bleibt der Wert stehen, wenn die Musik aufhört.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Angleichen</translation>
+    </message>
+</context>
+<context>
     <name>ManualDialog</name>
     <message>
         <source>User Manual</source>
@@ -9569,6 +9596,10 @@
     <message>
         <source>GR</source>
         <translation>GR</translation>
+    </message>
+    <message>
+        <source>Set this band&apos;s makeup gain to put back its average reduction</source>
+        <translation>Makeup dieses Bandes so einstellen, dass es seine durchschnittliche Reduktion ausgleicht</translation>
     </message>
 </context>
 <context>

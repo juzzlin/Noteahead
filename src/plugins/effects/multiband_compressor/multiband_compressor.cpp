@@ -38,6 +38,9 @@ constexpr double maxReleaseMs = 2000.0;
 //! the middle band with nothing to pass, so the upper one is pushed along instead.
 constexpr double minCrossoverSpacing = 1.1;
 
+//! A band's Makeup reaches this far either way from 0 dB.
+constexpr double MaxBandMakeupDb = 12.0;
+
 } // namespace
 
 MultibandCompressor::MultibandCompressor()
@@ -169,6 +172,7 @@ void MultibandCompressor::processFrame(double & left, double & right, bool hasSi
         // The detector runs even for a bypassed band, so that toggling bypass picks up the envelope
         // where it already is instead of stepping the gain.
         const double gainDb = band.core.processGainDb(detectorLeft[i], detectorRight[i]);
+        band.averageReduction.add(std::max(std::abs(bandLeft), std::abs(bandRight)), gainDb);
 
         if (!band.bypassed) {
             if (gainDb == 0.0) {
@@ -227,6 +231,7 @@ void MultibandCompressor::syncParameters()
     for (size_t i = 0; i < NumBands; i++) {
         auto && band = m_bands[i];
         band.core.setSampleRate(sampleRate);
+        band.averageReduction.setSampleRate(sampleRate);
         band.core.setDetectorMode(detectorMode);
 
         if (const auto p = parameter(Constants::NahdXml::xmlKeyBandThreshold(i).toStdString()); p) {
@@ -245,7 +250,7 @@ void MultibandCompressor::syncParameters()
             band.core.setReleaseMs(ParameterMapper::mapExponential(p->get().value(), minReleaseMs, maxReleaseMs));
         }
         if (const auto p = parameter(Constants::NahdXml::xmlKeyBandMakeup(i).toStdString()); p) {
-            band.makeupDb = -12.0 + static_cast<double>(p->get().value()) * 24.0;
+            band.makeupDb = -MaxBandMakeupDb + static_cast<double>(p->get().value()) * 2.0 * MaxBandMakeupDb;
             band.makeupLin = band.makeupDb == 0.0 ? 1.0 : static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(band.makeupDb)));
         }
         if (const auto p = parameter(Constants::NahdXml::xmlKeyBandBypass(i).toStdString()); p) {
@@ -279,10 +284,21 @@ float MultibandCompressor::bandReductionDb(size_t bandIndex) const
     return static_cast<float>(m_bands[bandIndex].core.reductionDb());
 }
 
+float MultibandCompressor::bandAverageReductionDb(size_t bandIndex) const
+{
+    return bandIndex < NumBands ? m_bands[bandIndex].averageReduction.averageDb() : 0.0f;
+}
+
+float MultibandCompressor::bandMakeupMatchPosition(size_t bandIndex) const
+{
+    return std::clamp((MaxBandMakeupDb - static_cast<double>(bandAverageReductionDb(bandIndex))) / (2.0 * MaxBandMakeupDb), 0.0, 1.0);
+}
+
 void MultibandCompressor::reset()
 {
     for (auto && band : m_bands) {
         band.core.reset();
+        band.averageReduction.reset();
     }
 
     m_splitterL.reset();

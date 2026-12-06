@@ -42,6 +42,9 @@ private slots:
     void test_stereoLink_unlinked_shouldCompressChannelsIndependently();
 
     void test_isSettled_afterSilence_shouldSettle();
+    void test_averageReductionDb_steadyTone_shouldMatchTheReductionAndHoldInSilence();
+    void test_makeupMatchPosition_shouldPutTheAverageReductionBack();
+    void test_dialogModel_matchMakeup_shouldSetTheMakeupToTheMatch();
 };
 
 } // namespace noteahead
