@@ -34,6 +34,7 @@ private slots:
     void test_presets_bandsInUse_shouldRunLowToHigh();
     void test_presets_gains_shouldStayWithinAFewDecibels();
     void test_presets_lowMidCuts_shouldStayGentleAndFocused();
+    void test_percussionPresets_shouldExistWithExpectedHighPasses();
 
     void test_flat_shouldBypassEveryBand();
     void test_leadVocal_shouldMatchTheSourceNotes();

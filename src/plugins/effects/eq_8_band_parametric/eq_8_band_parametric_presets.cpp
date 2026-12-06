@@ -144,6 +144,12 @@ const EffectPresetList & Eq8BandParametricPresets::presets()
         // Low rumble removed, narrow boxiness trim, and gentle snap.
         preset("Clap", { highPass(140.0), bell(400.0, -1.5, 1.8), bell(2000.0, 1.5, 1.5), bell(8000.0, 1.0, 1.5) }),
 
+        // Tight low cut keeps kick and snare bleed out; smooths 3.5 kHz ring while adding top sheen.
+        preset("Closed Hi-Hat", { highPass(350.0), bell(3500.0, -1.5, 2.0), highShelf(10000.0, 1.5) }),
+
+        // Preserves bronze body above 220 Hz, tames harsh 4 kHz wash, and opens the decay tail.
+        preset("Crash", { highPass(220.0), bell(4000.0, -1.5, 1.8), highShelf(11000.0, 1.5) }),
+
         // Clean high pass only, leaving tonal shaping to the guitar recording itself.
         preset("Guitar", { highPass(80.0) }),
 
@@ -159,11 +165,17 @@ const EffectPresetList & Eq8BandParametricPresets::presets()
         // Mastering-scale tilt: gentle sub roll-off, subtle low weight, and open top without scooping the mids.
         preset("Master Bus", { highPass(25.0), bell(75.0, 1.0, 0.8), highShelf(14000.0, 1.0) }),
 
+        // Lower high pass than a closed hat so metallic body breathes, trimming clang and glare.
+        preset("Open Hi-Hat", { highPass(280.0), bell(900.0, -1.5, 1.8), bell(3800.0, -1.0, 2.0), highShelf(10000.0, 1.5) }),
+
         // High pass clears kick/bass room while keeping 150-400 Hz warmth untouched.
         preset("Pads", { highPass(100.0), highShelf(6000.0, 1.0) }),
 
         // Gentle low cut preserves lower-register warmth while adding hammer clarity and air.
         preset("Piano", { highPass(70.0), bell(2500.0, 1.5, 1.4), highShelf(10000.0, 1.0) }),
+
+        // Clears sub rumble, tidies boxy ring narrowly, and brings out the wooden stick knock.
+        preset("Rim", { highPass(150.0), bell(450.0, -1.0, 2.0), bell(2200.0, 2.0, 1.6), bell(6000.0, 1.0, 1.5) }),
 
         // Snare body at 190 Hz above kick territory, narrow shell-ring tidy, plus crack and wire.
         preset("Snare Drum", { highPass(95.0), bell(190.0, 2.0), bell(450.0, -1.5, 2.0), bell(2500.0, 1.5, 1.5), bell(6500.0, 1.0, 1.5) }),

@@ -460,6 +460,35 @@ void Eq8BandParametricPresetsTest::test_inactiveBands_shouldProduceIdenticalAudi
     }
 }
 
+void Eq8BandParametricPresetsTest::test_percussionPresets_shouldExistWithExpectedHighPasses()
+{
+    const auto rimBands = activeBandsOf("Rim");
+    const auto crashBands = activeBandsOf("Crash");
+    const auto openHatBands = activeBandsOf("Open Hi-Hat");
+    const auto closedHatBands = activeBandsOf("Closed Hi-Hat");
+
+    QVERIFY(!rimBands.empty());
+    QVERIFY(!crashBands.empty());
+    QVERIFY(!openHatBands.empty());
+    QVERIFY(!closedHatBands.empty());
+
+    QCOMPARE(rimBands.at(0).type, SvfFilter::Type::LowCut);
+    QCOMPARE(crashBands.at(0).type, SvfFilter::Type::LowCut);
+    QCOMPARE(openHatBands.at(0).type, SvfFilter::Type::LowCut);
+    QCOMPARE(closedHatBands.at(0).type, SvfFilter::Type::LowCut);
+
+    const double rimHz { rimBands.at(0).hz };
+    const double crashHz { crashBands.at(0).hz };
+    const double openHatHz { openHatBands.at(0).hz };
+    const double closedHatHz { closedHatBands.at(0).hz };
+
+    QVERIFY(std::abs(rimHz - 150.0) < 1.0);
+    QVERIFY(std::abs(crashHz - 220.0) < 1.5);
+    QVERIFY(std::abs(openHatHz - 280.0) < 2.0);
+    QVERIFY(std::abs(closedHatHz - 350.0) < 2.5);
+    QVERIFY(rimHz < crashHz && crashHz < openHatHz && openHatHz < closedHatHz);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(eq_8_band_parametric_presets_test, noteahead::Eq8BandParametricPresetsTest)
