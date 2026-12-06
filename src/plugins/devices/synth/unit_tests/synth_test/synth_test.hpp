@@ -202,6 +202,9 @@ private slots:
     void test_lfoLed_idleFreeRun_shouldKeepShowingTheLfo();
     void test_oscillatorStage_mutedSyncMaster_shouldStillRun();
     void test_voiceMode_unisonWithFilterDrive_shouldRenderDeterministically();
+    void test_voiceMode_poly_repeatedSameNoteDuringRelease_shouldAlternatePanSpread();
+    void test_ampAttackZero_freshVoiceAfterRetirement_shouldNotPopFromStaleFilterState();
+    void test_ampAttackZero_monoRetriggerDuringRelease_shouldRampSmoothly();
 };
 
 } // namespace noteahead

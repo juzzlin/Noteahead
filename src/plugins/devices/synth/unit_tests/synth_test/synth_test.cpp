@@ -1798,7 +1798,7 @@ void SynthTest::test_midiVelocity_shouldAffectVolume()
     synth.setLpfCutoff(1.0f);
 
     const auto getPeak = [&](uint8_t velocity) {
-        synth.processMidiAllNotesOff();
+        synth.resetAudio();
         synth.processMidiNoteOn(60, velocity);
 
         const int frameCount { 1000 };
@@ -3313,6 +3313,7 @@ constexpr int retriggerFrameCount { 512 };
 //! out of it are the oscillator's waveform and the retrigger tests can compare them directly.
 void setUpRetriggerSynth(SynthDevice & synth, bool phaseSync)
 {
+    synth.setVoiceMode(SynthDevice::VoiceMode::Mono);
     synth.setVco1Waveform(PolyBlepOscillator::Waveform::Sine);
     synth.setVco1Sync(phaseSync);
     synth.setMixVco1(1.0f);
@@ -3396,9 +3397,8 @@ std::optional<size_t> restartOffset(const std::vector<double> & first, const std
 
 void SynthTest::test_phaseSync_repeatedNote_shouldRestartTheSameWaveform()
 {
-    // The switch used to reset the phase only on a voice that had gone fully silent, and the poly
-    // allocator hands a repeated note straight back to the voice already playing it — so the one
-    // case a tracker produces constantly was the case that never synced.
+    // Mono interrupts a sounding voice in place, so a repeated note must restart cleanly rather
+    // than carrying on from wherever the previous hit happened to leave the oscillator phase.
     SynthDevice synth { "Test Synth" };
     setUpRetriggerSynth(synth, true);
     const auto first = renderNote(synth, 69);
@@ -4445,6 +4445,156 @@ void SynthTest::test_voiceMode_unisonWithFilterDrive_shouldRenderDeterministical
         maxDiff = std::max(maxDiff, std::abs(first[i] - second[i]));
     }
     QVERIFY2(maxDiff < 1.0e-12, qPrintable(QString::number(maxDiff)));
+}
+
+void SynthTest::test_voiceMode_poly_repeatedSameNoteDuringRelease_shouldAlternatePanSpread()
+{
+    SynthDevice synth { "Test Synth" };
+    synth.setVoiceMode(SynthDevice::VoiceMode::Poly);
+    synth.setPanSpread(1.0f);
+    synth.setAmpRelease(0.48f); // ~197 ms, so Voice 0 remains active in Release on the next hit
+    synth.setAmpAttack(0.0f);
+    synth.setAmpSustain(1.0f);
+    synth.setLpfCutoff(1.0f);
+    synth.setDelayMix(0.0f);
+
+    synth.processMidiNoteOn(60, 100);
+    const auto [firstLeft, firstRight] = renderPeaks(synth, 1);
+    QVERIFY2(firstLeft > firstRight, "First poly note is not panned left");
+
+    synth.processMidiNoteOff(60);
+    const auto [tailLeft, tailRight] = renderPeaks(synth, 13); // ~139 ms into release
+    QVERIFY2(tailLeft > 0.01 && tailLeft < firstLeft * 0.5,
+             qPrintable(QString { "Expected Voice 0 still releasing on left: tailLeft=%1, firstLeft=%2" }.arg(tailLeft).arg(firstLeft)));
+    QVERIFY(tailLeft > tailRight);
+
+    // Repeating the same note while Voice 0 is still releasing must rotate to Voice 1 (right).
+    synth.processMidiNoteOn(60, 100);
+    const auto [secondLeft, secondRight] = renderPeaks(synth, 1);
+    QVERIFY2(secondRight > secondLeft,
+             qPrintable(QString { "Repeated poly note did not alternate right: L=%1 R=%2" }.arg(secondLeft).arg(secondRight)));
+}
+
+void SynthTest::test_ampAttackZero_freshVoiceAfterRetirement_shouldNotPopFromStaleFilterState()
+{
+    SynthDevice synth { "Test Synth" };
+    synth.setVoiceMode(SynthDevice::VoiceMode::Poly);
+    synth.setVco1Waveform(PolyBlepOscillator::Waveform::Saw);
+    synth.setVco2Waveform(PolyBlepOscillator::Waveform::Square);
+    synth.setVco2Pitch(0.394f);
+    synth.setMixVco1(1.0f);
+    synth.setMixVco2(0.7f);
+    synth.setMixVco3(0.0f);
+    synth.setMultiLevel(0.0f);
+    synth.setAmpAttack(0.0f);
+    synth.setAmpDecay(0.34f);
+    synth.setAmpSustain(0.5f);
+    synth.setAmpRelease(0.0f); // 1 ms release so voices retire cleanly before reuse
+    synth.setLpfSlope(0);
+    synth.setLpfCutoff(0.509f);
+    synth.setLpfResonance(0.337f);
+    synth.setPanSpread(0.7f);
+    synth.setVco1Sync(false);
+    synth.setDelayMix(0.0f);
+    synth.setLfoInt(0.5f);
+
+    constexpr uint32_t sampleRate { 48000 };
+    const auto renderBlock = [&](uint32_t frames) {
+        std::vector<double> buffer(static_cast<size_t>(frames) * 2, 0.0);
+        AudioContext ctx {};
+        ctx.buffer = std::span(buffer.data(), buffer.size());
+        ctx.frameCount = frames;
+        ctx.sampleRate = sampleRate;
+        ctx.oversampleFactor = 1;
+        synth.processAudio(ctx);
+        return buffer;
+    };
+
+    // Cycle through all 6 voices and let each retire so Voice 0 would retain non-zero filter/pulse state if unreset.
+    for (size_t i = 0; i < SynthDevice::MaxVoices; i++) {
+        synth.processMidiNoteOn(42, 100);
+        renderBlock(512);
+        synth.processMidiNoteOff(42);
+        renderBlock(512);
+        QVERIFY(!synth.hasActiveAudio());
+    }
+
+    // Triggering note 42 again reuses Voice 0 from silence. Sample 0 must start near zero (no stale filter pop).
+    synth.processMidiNoteOn(42, 100);
+    const auto reused = renderBlock(512);
+    double peak { 0.0 };
+    double maxOnsetStep { 0.0 };
+    for (size_t i = 0; i < reused.size(); i++) {
+        peak = std::max(peak, std::abs(reused[i]));
+    }
+    for (size_t frame = 1; frame < 64; frame++) {
+        maxOnsetStep = std::max(maxOnsetStep, std::abs(reused[frame * 2] - reused[(frame - 1) * 2]));
+        maxOnsetStep = std::max(maxOnsetStep, std::abs(reused[frame * 2 + 1] - reused[(frame - 1) * 2 + 1]));
+    }
+    QVERIFY(peak > 0.01);
+    QVERIFY2(std::abs(reused[0]) < peak * 0.01 && std::abs(reused[1]) < peak * 0.01,
+             qPrintable(QString { "Stale state pop on sample 0: L=%1 R=%2 peak=%3" }.arg(reused[0]).arg(reused[1]).arg(peak)));
+    QVERIFY2(maxOnsetStep < peak * 0.25,
+             qPrintable(QString { "Sharp step during attack onset: maxStep=%1 peak=%2" }.arg(maxOnsetStep).arg(peak)));
+}
+
+void SynthTest::test_ampAttackZero_monoRetriggerDuringRelease_shouldRampSmoothly()
+{
+    SynthDevice synth { "Test Synth" };
+    synth.setVoiceMode(SynthDevice::VoiceMode::Mono);
+    synth.setVco1Waveform(PolyBlepOscillator::Waveform::Saw);
+    synth.setVco2Waveform(PolyBlepOscillator::Waveform::Square);
+    synth.setVco2Pitch(0.394f);
+    synth.setMixVco1(1.0f);
+    synth.setMixVco2(0.7f);
+    synth.setMixVco3(0.0f);
+    synth.setMultiLevel(0.0f);
+    synth.setAmpAttack(0.0f);
+    synth.setAmpDecay(0.34f);
+    synth.setAmpSustain(0.5f);
+    synth.setAmpRelease(0.48f);
+    synth.setLpfSlope(0);
+    synth.setLpfCutoff(0.509f);
+    synth.setLpfResonance(0.337f);
+    synth.setPanSpread(0.7f);
+    synth.setVco1Sync(false);
+    synth.setDelayMix(0.0f);
+    synth.setLfoInt(0.5f);
+
+    constexpr uint32_t sampleRate { 48000 };
+    const auto renderBlock = [&](uint32_t frames) {
+        std::vector<double> buffer(static_cast<size_t>(frames) * 2, 0.0);
+        AudioContext ctx {};
+        ctx.buffer = std::span(buffer.data(), buffer.size());
+        ctx.frameCount = frames;
+        ctx.sampleRate = sampleRate;
+        ctx.oversampleFactor = 1;
+        synth.processAudio(ctx);
+        return buffer;
+    };
+
+    synth.processMidiNoteOn(42, 100);
+    renderBlock(2048);
+    synth.processMidiNoteOff(42);
+    const auto before = renderBlock(3000); // ~62.5 ms into release
+
+    synth.processMidiNoteOn(42, 100);
+    const auto after = renderBlock(512);
+
+    double steadyMaxDiff { 0.0 };
+    for (size_t frame = 257; frame < 512; frame++) {
+        steadyMaxDiff = std::max(steadyMaxDiff, std::abs(after[frame * 2] - after[(frame - 1) * 2]));
+        steadyMaxDiff = std::max(steadyMaxDiff, std::abs(after[frame * 2 + 1] - after[(frame - 1) * 2 + 1]));
+    }
+    double maxOnsetDiff { std::max(std::abs(after[0] - before[before.size() - 2]),
+                                   std::abs(after[1] - before[before.size() - 1])) };
+    for (size_t frame = 1; frame < 64; frame++) {
+        maxOnsetDiff = std::max(maxOnsetDiff, std::abs(after[frame * 2] - after[(frame - 1) * 2]));
+        maxOnsetDiff = std::max(maxOnsetDiff, std::abs(after[frame * 2 + 1] - after[(frame - 1) * 2 + 1]));
+    }
+    QVERIFY(steadyMaxDiff > 0.0001);
+    QVERIFY2(maxOnsetDiff < steadyMaxDiff * 2.0,
+             qPrintable(QString { "Retrigger step spike: maxOnsetDiff=%1 steadyMaxDiff=%2" }.arg(maxOnsetDiff).arg(steadyMaxDiff)));
 }
 
 } // namespace noteahead

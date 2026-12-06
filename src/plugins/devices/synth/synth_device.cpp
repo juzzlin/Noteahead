@@ -141,6 +141,10 @@ void SynthDevice::Voice::applyTrigger(const Trigger & trigger, std::optional<Pha
     multi.trigger(phases.has_value());
 
     if (phases) {
+        vco1.reset();
+        vco2.reset();
+        vco3.reset();
+        vco4.reset();
         vco1.sync(phases->at(0));
         vco2.sync(phases->at(1));
         vco3.sync(phases->at(2));
@@ -150,6 +154,16 @@ void SynthDevice::Voice::applyTrigger(const Trigger & trigger, std::optional<Pha
     // Restarting from zero is what gives a repeated note its own attack. Carrying on from where the
     // envelope stood leaves the second note of a pair with no transient at all.
     if (restartEnvelopes) {
+        lpf.reset();
+        hpf.reset();
+        for (size_t i = 0; i < SourceFilterCount; i++) {
+            sourceLpf[i].reset();
+            sourceHpf[i].reset();
+        }
+        for (auto && stage : drivenLpf) {
+            stage.reset();
+        }
+        unisonDamp.reset();
         ampEg.reset();
         modEg.reset();
     }
@@ -665,6 +679,9 @@ using Utils::Dsp::voiceSpreadMaxSemitones;
 //! that note's start sits far below anything the ear reads as timing.
 constexpr double declickSeconds { 0.001 };
 
+//! Floor for the amp envelope attack time so knob = 0 stays snappy without a 1-sample click.
+constexpr double MinAmpAttackSeconds { 0.001 };
+
 //! Which source a per-source filter target belongs to, and which of its two filters it is.
 struct SourceFilterTarget
 {
@@ -1168,9 +1185,9 @@ void SynthDevice::handleNoteOn(uint8_t note, uint8_t velocity)
         return;
     }
 
-    // First release any existing voices for this note to avoid multiple voices for same note in poly
+    // First release any existing voices for this note to avoid multiple voices sustaining for the same note in poly
     for (auto && voice : m_voices) {
-        if (voice.active && voice.note == note) {
+        if (voice.active && voice.note == note && voice.ampEg.state() != AdsrEnvelope::State::Release) {
             voice.release();
         }
     }
@@ -1178,27 +1195,16 @@ void SynthDevice::handleNoteOn(uint8_t note, uint8_t velocity)
     if (m_voiceMode == VoiceMode::Poly) {
         std::optional<size_t> bestVoice;
 
-        // 1. Try to find a voice already playing or releasing this note (Affinity)
+        // 1. Try to find an idle voice (Round-Robin) so repeated notes rotate and alternate pan spread
         for (size_t i = 0; i < MaxVoices; i++) {
-            if (m_voices.at(i).active && m_voices.at(i).note == note) {
-                bestVoice = i;
+            const size_t voiceIndex = (m_polyNextVoice + i) % MaxVoices;
+            if (!m_voices.at(voiceIndex).active) {
+                bestVoice = voiceIndex;
                 break;
             }
         }
 
-        // 2. Try to find an idle voice (Round-Robin)
-        if (!bestVoice) {
-            for (size_t i = 0; i < MaxVoices; i++) {
-                const size_t voiceIndex = (m_polyNextVoice + i) % MaxVoices;
-                if (!m_voices.at(voiceIndex).active) {
-                    bestVoice = voiceIndex;
-                    m_polyNextVoice = (voiceIndex + 1) % MaxVoices;
-                    break;
-                }
-            }
-        }
-
-        // 3. Steal a voice
+        // 2. Steal a voice
         if (!bestVoice) {
             // Prefer voices in Release state (quietest first)
             float lowestAmp = 2.0f;
@@ -1225,6 +1231,7 @@ void SynthDevice::handleNoteOn(uint8_t note, uint8_t velocity)
         }
 
         if (bestVoice) {
+            m_polyNextVoice = (bestVoice.value() + 1) % MaxVoices;
             const Trigger trigger { note, m_nextTriggerId++, freq, voiceSpreadPan(bestVoice.value()), finalVel, m_portamento <= 0.001f };
             startVoice(m_voices.at(bestVoice.value()), trigger, 0);
         }
@@ -1957,7 +1964,7 @@ void SynthDevice::syncParameters()
         configureLfo1(voice.lfo);
         configureLfo2(voice.lfo2);
 
-        voice.ampEg.setAttackTime(ParameterMapper::mapExponential(m_ampAttack, 0.000001, 20.0));
+        voice.ampEg.setAttackTime(std::max(MinAmpAttackSeconds, ParameterMapper::mapExponential(m_ampAttack, 0.000001, 20.0)));
         voice.ampEg.setDecayTime(ParameterMapper::mapExponential(m_ampDecay, 0.01, 60.0));
         voice.ampEg.setSustainLevel(m_ampSustain);
         voice.ampEg.setReleaseTime(ParameterMapper::mapExponential(m_ampRelease, 0.001, 60.0));
