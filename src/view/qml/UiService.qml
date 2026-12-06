@@ -100,6 +100,7 @@ QtObject {
     signal songMetadataDialogRequested
     signal songNotesDialogRequested
     signal audioOverviewDialogRequested
+    signal mixingOverviewDialogRequested
     signal songOverviewDialogRequested
     signal songSettingsDialogRequested
     signal shortcutsDialogRequested
@@ -308,6 +309,9 @@ QtObject {
     }
     function requestAudioOverviewDialog(): void {
         audioOverviewDialogRequested();
+    }
+    function requestMixingOverviewDialog(): void {
+        mixingOverviewDialogRequested();
     }
     function requestSongOverviewDialog(): void {
         songOverviewDialogRequested();

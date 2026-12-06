@@ -85,6 +85,10 @@ AnimatedDialog {
             description: qsTr("Open or close the Song Overview")
         },
         {
+            key: qsTr("Ctrl + Shift + M"),
+            description: qsTr("Open or close the Mixing Overview")
+        },
+        {
             key: qsTr("Ctrl + Shift + R"),
             description: qsTr("Turn audio recording on or off")
         },

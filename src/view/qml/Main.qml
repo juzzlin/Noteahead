@@ -503,6 +503,10 @@ ApplicationWindow {
         id: audioOverviewDialog
         anchors.centerIn: parent
     }
+    MixingOverviewDialog {
+        id: mixingOverviewDialog
+        anchors.centerIn: parent
+    }
     SongOverviewDialog {
         id: songOverviewDialog
         anchors.centerIn: parent
@@ -888,6 +892,17 @@ ApplicationWindow {
             }
         }
     }
+    Shortcut {
+        sequence: "Ctrl+Shift+M"
+        context: Qt.ApplicationShortcut
+        onActivated: {
+            if (mixingOverviewDialog.visible) {
+                mixingOverviewDialog.accept();
+            } else {
+                UiService.requestMixingOverviewDialog();
+            }
+        }
+    }
     //! Closes whichever of the three windows is open and opens @p target through @p open, the path the
     //! menus take, unless @p target was the one open. Closed as by Ok, so that the rack's
     //! device-assignment offer still follows it.
@@ -1105,6 +1120,7 @@ ApplicationWindow {
             songNotesDialog.open();
         });
         UiService.audioOverviewDialogRequested.connect(audioOverviewDialog.open);
+        UiService.mixingOverviewDialogRequested.connect(mixingOverviewDialog.open);
         UiService.songOverviewDialogRequested.connect(songOverviewDialog.open);
         // The map opens the editors that already exist rather than carrying its own.
         audioOverviewController.deviceOpenRequested.connect(slotIndex => {
@@ -1114,6 +1130,22 @@ ApplicationWindow {
         audioOverviewController.masterEffectsOpenRequested.connect(() => {
             audioOverviewDialog.close();
             applicationService.requestMasterEffectsDialog();
+        });
+        mixingOverviewController.deviceOpenRequested.connect(slotIndex => {
+            mixingOverviewDialog.close();
+            deviceRackController.openDevice(slotIndex);
+        });
+        mixingOverviewController.masterEffectsOpenRequested.connect(() => {
+            mixingOverviewDialog.close();
+            applicationService.requestMasterEffectsDialog();
+        });
+        mixingOverviewController.sendEffectsOpenRequested.connect(() => {
+            mixingOverviewDialog.close();
+            applicationService.requestMasterEffectsDialog();
+        });
+        mixingOverviewController.renderDialogOpenRequested.connect(() => {
+            mixingOverviewDialog.close();
+            applicationService.requestAudioRenderDialog();
         });
         UiService.columnSettingsDialogRequested.connect((trackIndex, columnIndex) => {
             midiCcAutomationsModel.linesPerBeat = editorService.linesPerBeat;

@@ -78,6 +78,16 @@ AnimatedDialog {
             onClicked: UiService.requestCopyEffectRackDialog(tabBar.currentIndex === 0 ? qsTr("Master Insert Effects") : qsTr("Master Send Effects"))
         }
         AppButton {
+            text: qsTr("Mixing Overview...")
+            implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + leftPadding + rightPadding)
+            DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+            toolTipText: qsTr("Inspect gain staging, EQ balance, dynamics, and master chain checks")
+            onClicked: {
+                root.accept();
+                UiService.requestMixingOverviewDialog();
+            }
+        }
+        AppButton {
             text: qsTr("Ok")
             implicitWidth: Constants.defaultButtonWidth
             DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole

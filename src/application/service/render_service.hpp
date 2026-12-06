@@ -17,6 +17,7 @@
 #define RENDER_SERVICE_HPP
 
 #include "device_service.hpp"
+#include "mixing_overview_service.hpp"
 
 #include <memory>
 
@@ -66,6 +67,7 @@ public:
     Q_INVOKABLE void renderIndividualTracks(const QString & directory);
     Q_INVOKABLE void cancelRender();
     Q_INVOKABLE void calibrateMasterEffects();
+    Q_INVOKABLE void scanMixOverview();
     Q_INVOKABLE bool isRendering() const;
     Q_INVOKABLE bool isCanceling() const;
     Q_INVOKABLE double progress() const;
@@ -82,11 +84,13 @@ signals:
     void renderingFinished(bool success, QString message);
     void renderingCanceled();
     void calibrationFinished(bool success, QString message);
+    void mixOverviewScanFinished(bool success, QString message, noteahead::MixAudioScanResult result);
 
 private slots:
     void onWorkerFinished(bool success, QString message);
     void onWorkerCanceled();
     void onWorkerCalibrationFinished(bool success, QString message, bool applied);
+    void onWorkerMixOverviewScanFinished(bool success, QString message, noteahead::MixAudioScanResult result);
     void onWorkerProgressChanged(double progress);
     void updateElapsedSeconds();
 
@@ -112,6 +116,7 @@ private:
     bool m_isRendering = false;
     bool m_isCanceling = false;
     bool m_isCalibrating = false;
+    bool m_isScanningMix = false;
     double m_progress = 0.0;
     QElapsedTimer m_elapsedTimer;
     QTimer m_elapsedUpdateTimer;

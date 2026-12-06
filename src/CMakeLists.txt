@@ -157,6 +157,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/MidiExportDialog.qml
     ${QML_BASE_DIR}/Dialogs/MidiImportDialog.qml
     ${QML_BASE_DIR}/Dialogs/MixerDialog.qml
+    ${QML_BASE_DIR}/Dialogs/MixingOverviewDialog.qml
     ${QML_BASE_DIR}/Dialogs/ModulationGroupBox.qml
     ${QML_BASE_DIR}/Dialogs/ModulationTargetPicker.qml
     ${QML_BASE_DIR}/Dialogs/NoteFrequencyDialog.qml

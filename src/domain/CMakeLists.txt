@@ -172,6 +172,7 @@ set(HEADER_FILES
     utility/rta_core.hpp
     utility/spectrum_analyzer.hpp
     utility/spectrum_taps.hpp
+    utility/stereo_analyzer.hpp
     utility/stereo_field_meter.hpp
     utility/stereo_level_meter.hpp
 )
@@ -342,6 +343,7 @@ set(SOURCE_FILES
     utility/rta_core.cpp
     utility/spectrum_analyzer.cpp
     utility/spectrum_taps.cpp
+    utility/stereo_analyzer.cpp
     utility/stereo_field_meter.cpp
     utility/stereo_level_meter.cpp
 )

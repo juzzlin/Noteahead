@@ -77,5 +77,10 @@ FittedMenu {
         text: qsTr("Audio Overview...")
         onTriggered: UiService.requestAudioOverviewDialog()
     }
+    ShortcutHintAction {
+        text: qsTr("Mixing Overview...")
+        shortcutHint: "Ctrl+Shift+M"
+        onTriggered: UiService.requestMixingOverviewDialog()
+    }
     delegate: MenuItemDelegate {}
 }

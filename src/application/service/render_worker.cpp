@@ -27,6 +27,9 @@
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/parameter_automation_target.hpp"
 #include "../../domain/utility/loudness_analyzer.hpp"
+#include "../../domain/utility/mix_advisor.hpp"
+#include "../../domain/utility/spectrum_analyzer.hpp"
+#include "../../domain/utility/stereo_analyzer.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/audio/audio_file_recorder.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
@@ -211,7 +214,7 @@ void RenderWorker::render(const QString & fileName,
         if (hasCalibrationPass) {
             QString calibrationStatus;
             runMasterCalibrationPass(events, timing, maxTick, sampleRate,
-                                     canReusePreMaster ? options.oversampleFactor : quint8 { 1 },
+                                     options.oversampleFactor,
                                      0.0, 0.35, calibrationStatus,
                                      canReusePreMaster ? firstConsumerSlot : std::nullopt,
                                      canReusePreMaster ? &preMasterAudio : nullptr,
@@ -685,6 +688,253 @@ void RenderWorker::calibrateMasterOnly(const noteahead::RenderWorker::EventList 
 
     guard.release();
     emit calibrationFinished(ok, statusMessage, ok && calibrationApplied);
+}
+
+void RenderWorker::scanMixOverview(const noteahead::RenderWorker::EventList & events,
+                                   const noteahead::RenderWorker::Timing & timing,
+                                   quint64 maxTick,
+                                   quint32 sampleRate)
+{
+    if (m_isRendering) {
+        return;
+    }
+
+    m_isRendering = true;
+    m_audioEngine->setIsExclusive(true);
+    m_audioEngine->setFastRender(true);
+    m_audioEngine->setMasterRackProcessLimit(std::nullopt);
+
+    struct CleanupGuard
+    {
+        RenderWorker * self { nullptr };
+
+        void release()
+        {
+            if (self) {
+                self->cleanupAfterRender();
+                self = nullptr;
+            }
+        }
+
+        ~CleanupGuard()
+        {
+            release();
+        }
+    } guard { this };
+
+    struct TrackedDevice
+    {
+        int slot { -1 };
+        std::shared_ptr<Device> device;
+        bool prevMeterActive { false };
+        float maxPeakDb { -120.0f };
+        float maxRmsDb { -120.0f };
+    };
+    std::vector<TrackedDevice> trackedDevices;
+    for (size_t pos = 0; pos < Constants::deviceRackSize(); pos++) {
+        const int slot { static_cast<int>(m_deviceService->slotAt(pos)) };
+        const auto dev { m_deviceService->device(static_cast<size_t>(slot)) };
+        if (!dev || !dev->producesAudio()) {
+            continue;
+        }
+        const bool wasActive { dev->outputMeter().active() };
+        dev->outputMeter().setActive(true);
+        dev->outputMeter().restartSource();
+        dev->clipDetector().clear();
+        trackedDevices.push_back({ slot, dev, wasActive, -120.0f, -120.0f });
+    }
+
+    struct MeterGuard
+    {
+        std::vector<TrackedDevice> * list { nullptr };
+
+        void release()
+        {
+            if (list) {
+                for (const auto & td : *list) {
+                    if (td.device) {
+                        td.device->outputMeter().setActive(td.prevMeterActive);
+                    }
+                }
+                list = nullptr;
+            }
+        }
+
+        ~MeterGuard()
+        {
+            release();
+        }
+    } meterGuard { &trackedDevices };
+
+    MixAudioScanResult scanResult {};
+    scanResult.sampleRate = sampleRate;
+    QString statusMessage;
+    bool ok { false };
+
+    try {
+        std::map<quint64, std::vector<EventS>> eventMap {};
+        for (const auto & event : events) {
+            eventMap[event->tick()].push_back(event);
+        }
+
+        m_audioEngine->setBpm(static_cast<float>(timing.beatsPerMinute));
+        m_timing = timing;
+        m_deviceService->processMidiAllNotesOff();
+        m_deviceService->clearAutomation();
+        constexpr quint8 oversampleFactor { 1 };
+        m_audioEngine->prime(sampleRate, oversampleFactor);
+        m_audioEngine->reset();
+
+        std::set<const Instrument *> applied;
+        for (const auto & event : events) {
+            if (const auto & instrument { event->instrument() }; instrument && applied.insert(instrument.get()).second) {
+                m_deviceService->applyInstrumentSettings(*instrument);
+            }
+        }
+
+        const double secondsPerTick { 60.0 / (static_cast<double>(timing.beatsPerMinute * timing.linesPerBeat * timing.ticksPerLine)) };
+        const double samplesPerTick { secondsPerTick * static_cast<double>(sampleRate) };
+        const size_t maxAnalyzeFrames { static_cast<size_t>(sampleRate) * 60 * 15 };
+        quint64 latencyFramesToDrop { m_deviceService->masterLatencyFrames(static_cast<double>(sampleRate)) };
+        const quint64 initialLatencyFrames { latencyFramesToDrop };
+
+        LoudnessAnalyzer loudness { static_cast<double>(sampleRate) };
+        SpectrumAnalyzer spectrum { static_cast<double>(sampleRate), 2 };
+        StereoAnalyzer stereo { static_cast<double>(sampleRate) };
+        std::vector<double> audioBuffer {};
+        std::vector<float> floatBuf {};
+        quint64 analyzedFrames { 0 };
+
+        const auto processBlockOutput = [&](size_t totalSamples) {
+            for (auto & td : trackedDevices) {
+                td.maxPeakDb = std::max(td.maxPeakDb, td.device->outputMeter().takeSourcePeakDb());
+                td.maxRmsDb = std::max(td.maxRmsDb, td.device->outputMeter().takeSourceRmsDb());
+            }
+            const quint64 dropped { std::min<quint64>(latencyFramesToDrop, totalSamples / 2) };
+            latencyFramesToDrop -= dropped;
+            const size_t first { static_cast<size_t>(dropped) * 2 };
+            const size_t remaining { totalSamples - first };
+            const size_t remainingCap { analyzedFrames < maxAnalyzeFrames ? (maxAnalyzeFrames - analyzedFrames) * 2 : 0 };
+            const size_t toAnalyze { std::min(remaining, remainingCap) };
+            if (toAnalyze >= 2) {
+                floatBuf.resize(toAnalyze);
+                for (size_t i = 0; i < toAnalyze; i++) {
+                    floatBuf[i] = static_cast<float>(audioBuffer[first + i]);
+                }
+                loudness.process(floatBuf.data(), toAnalyze);
+                spectrum.process(floatBuf.data(), toAnalyze);
+                stereo.process(floatBuf.data(), toAnalyze);
+                analyzedFrames += toAnalyze / 2;
+            }
+        };
+
+        const quint64 maxTicksPerBlock { std::max<quint64>(1, static_cast<quint64>(targetRenderBlockFrames / samplesPerTick)) };
+        auto nextEventIt { eventMap.begin() };
+        double sampleCounter { 0.0 };
+        quint64 tick { 0 };
+        quint64 lastReportedProgressTick { 0 };
+
+        while (!isCanceled() && tick <= maxTick && analyzedFrames < maxAnalyzeFrames) {
+            if (nextEventIt != eventMap.end() && nextEventIt->first == tick) {
+                for (const auto & event : nextEventIt->second) {
+                    handleEvent(*event);
+                }
+                ++nextEventIt;
+            }
+
+            const quint64 nextEventTick { nextEventIt != eventMap.end() ? nextEventIt->first : (maxTick + 1) };
+            const quint64 ticksToNextEvent { nextEventTick > tick ? (nextEventTick - tick) : 1 };
+            const quint64 remainingTicks { (maxTick + 1) - tick };
+            const quint64 tickSpan { std::min({ maxTicksPerBlock, remainingTicks, ticksToNextEvent }) };
+
+            sampleCounter += samplesPerTick * static_cast<double>(tickSpan);
+            const quint32 framesToProcess { static_cast<quint32>(sampleCounter) };
+            if (framesToProcess > 0) {
+                const size_t totalSamples { static_cast<size_t>(framesToProcess) * 2 };
+                if (audioBuffer.size() < totalSamples) {
+                    audioBuffer.resize(totalSamples);
+                }
+                std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
+                AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), framesToProcess, sampleRate };
+                audioContext.oversampleFactor = oversampleFactor;
+                audioContext.offline = true;
+                m_audioEngine->process(audioContext);
+                processBlockOutput(totalSamples);
+                sampleCounter -= static_cast<double>(framesToProcess);
+            }
+
+            if (tick - lastReportedProgressTick >= 100) {
+                lastReportedProgressTick = tick;
+                const double frac { maxTick > 0 ? static_cast<double>(tick) / static_cast<double>(maxTick) : 1.0 };
+                emit progressChanged(0.95 * frac);
+            }
+
+            tick += tickSpan;
+        }
+
+        const quint32 finalFrames { static_cast<quint32>(std::round(sampleCounter)) };
+        if (!isCanceled() && finalFrames > 0 && analyzedFrames < maxAnalyzeFrames) {
+            const size_t totalSamples { static_cast<size_t>(finalFrames) * 2 };
+            if (audioBuffer.size() < totalSamples) {
+                audioBuffer.resize(totalSamples);
+            }
+            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
+            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), finalFrames, sampleRate };
+            audioContext.oversampleFactor = oversampleFactor;
+            audioContext.offline = true;
+            m_audioEngine->process(audioContext);
+            processBlockOutput(totalSamples);
+        }
+
+        quint64 latencyFramesOwed { initialLatencyFrames - latencyFramesToDrop };
+        latencyFramesToDrop = 0;
+        while (!isCanceled() && latencyFramesOwed > 0 && analyzedFrames < maxAnalyzeFrames) {
+            const quint32 frames { static_cast<quint32>(std::min(latencyFramesOwed, static_cast<quint64>(targetRenderBlockFrames))) };
+            const size_t totalSamples { static_cast<size_t>(frames) * 2 };
+            if (audioBuffer.size() < totalSamples) {
+                audioBuffer.resize(totalSamples);
+            }
+            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
+            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
+            audioContext.oversampleFactor = oversampleFactor;
+            audioContext.offline = true;
+            m_audioEngine->process(audioContext);
+            processBlockOutput(totalSamples);
+            latencyFramesOwed -= frames;
+        }
+
+        if (!isCanceled() && analyzedFrames > 0) {
+            scanResult.loudness = loudness.calculate();
+            scanResult.spectrum = spectrum.calculate();
+            scanResult.stereo = stereo.calculate();
+            scanResult.advice = MixAdvisor::advise(scanResult.spectrum, scanResult.loudness);
+            scanResult.durationSeconds = static_cast<double>(analyzedFrames) / static_cast<double>(std::max<quint32>(1, sampleRate));
+            for (const auto & td : trackedDevices) {
+                scanResult.devicePeaks.push_back({ td.slot, td.maxPeakDb, td.maxRmsDb, td.device->clipDetector().clipped() });
+            }
+            scanResult.isValid = true;
+            ok = true;
+            statusMessage = tr("Measured %1 s at 1x (%2 LUFS, %3 dBTP)")
+                              .arg(scanResult.durationSeconds, 0, 'f', 1)
+                              .arg(static_cast<double>(scanResult.loudness.integratedLoudness), 0, 'f', 1)
+                              .arg(static_cast<double>(scanResult.loudness.truePeak), 0, 'f', 1);
+            emit progressChanged(1.0);
+        } else if (isCanceled()) {
+            statusMessage = tr("Mix audio scan canceled.");
+            ok = false;
+        } else {
+            statusMessage = tr("Mix audio scan found no frames to analyze.");
+            ok = false;
+        }
+    } catch (const std::exception & e) {
+        juzzlin::L(TAG).error() << "Mix overview scan failed: " << e.what();
+        statusMessage = QString::fromStdString(e.what());
+        ok = false;
+    }
+
+    meterGuard.release();
+    guard.release();
+    emit mixOverviewScanFinished(ok, statusMessage, scanResult);
 }
 
 bool RenderWorker::runMasterCalibrationPass(const EventList & events,

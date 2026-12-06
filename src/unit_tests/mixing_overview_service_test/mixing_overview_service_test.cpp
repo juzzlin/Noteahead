@@ -1,0 +1,631 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+#include "mixing_overview_service_test.hpp"
+
+#include "../../application/service/automation_service.hpp"
+#include "../../application/service/device_service.hpp"
+#include "../../application/service/editor_service.hpp"
+#include "../../application/service/mixer_service.hpp"
+#include "../../application/service/mixing_overview_service.hpp"
+#include "../../application/service/property_service.hpp"
+#include "../../application/service/render_service.hpp"
+#include "../../application/service/render_worker.hpp"
+#include "../../application/service/side_chain_service.hpp"
+#include "../../common/constants.hpp"
+#include "../../common/parameter_mapper.hpp"
+#include "../../domain/devices/device.hpp"
+#include "../../domain/dsp/svf_filter.hpp"
+#include "../../domain/effects/effect_rack.hpp"
+#include "../../domain/tracker/event.hpp"
+#include "../../domain/tracker/instrument.hpp"
+#include "../../domain/tracker/note_data.hpp"
+#include "../../domain/utility/stereo_analyzer.hpp"
+#include "../../application/position.hpp"
+#include "../../domain/tracker/song.hpp"
+#include "../../infra/audio/audio_engine.hpp"
+#include "../../infra/data_service.hpp"
+#include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
+#include "../../plugins/effects/analog_bus/analog_bus.hpp"
+#include "../../plugins/effects/auto_ducker/auto_ducker.hpp"
+#include "../../plugins/effects/compressor/compressor.hpp"
+#include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
+#include "../../plugins/effects/gain/gain.hpp"
+#include "../../plugins/effects/magic_master/magic_master.hpp"
+#include "../../plugins/effects/reverb/reverb.hpp"
+#include "../../plugins/effects/true_peak_limiter/true_peak_limiter.hpp"
+#include "../../view/controllers/mixing_overview_controller.hpp"
+#include "unit_tests/runner/test_runner.hpp"
+
+#include <QCoreApplication>
+#include <QSignalSpy>
+#include <QTest>
+
+#include <algorithm>
+#include <cmath>
+#include <memory>
+#include <numbers>
+
+namespace noteahead {
+
+namespace {
+
+class StubDevice : public Device
+{
+public:
+    StubDevice(std::string name, std::string typeName)
+      : m_name { std::move(name) }
+      , m_typeName { std::move(typeName) }
+    {
+    }
+
+    std::string name() const override
+    {
+        return m_name;
+    }
+
+    std::string category() const override
+    {
+        return "Test";
+    }
+
+    std::string typeName() const override
+    {
+        return m_typeName;
+    }
+
+    std::string typeId() const override
+    {
+        return "stub-" + m_typeName;
+    }
+
+    void processDeviceMidiNoteOn(uint8_t, uint8_t) override
+    {
+    }
+
+    void processDeviceMidiNoteOff(uint8_t) override
+    {
+    }
+
+    void processDeviceMidiCc(uint8_t, uint8_t, uint8_t) override
+    {
+    }
+
+    void processMidiAllNotesOff() override
+    {
+    }
+
+    void processAudio(AudioContext & context) override
+    {
+        if (toneAmplitude <= 0.0 || toneFreqHz <= 0.0 || context.sampleRate == 0) {
+            return;
+        }
+        const double inc { 2.0 * std::numbers::pi * toneFreqHz / static_cast<double>(context.sampleRate) };
+        for (uint32_t i = 0; i < context.frameCount; i++) {
+            const double sample { toneAmplitude * std::sin(phase) };
+            context.buffer[i * 2] += sample;
+            context.buffer[i * 2 + 1] += rightPhaseSign * sample;
+            phase += inc;
+        }
+    }
+
+    bool hasActiveAudio() const override
+    {
+        return true;
+    }
+
+    double toneFreqHz { 0.0 };
+    double toneAmplitude { 0.0 };
+    double rightPhaseSign { 1.0 };
+
+private:
+    std::string m_name;
+    std::string m_typeName;
+    double phase { 0.0 };
+};
+
+struct Fixture
+{
+    Fixture()
+      : engine { std::make_shared<AudioEngine>() }
+      , deviceService { std::make_shared<DeviceService>(engine, std::make_shared<DataService>()) }
+      , editorService { std::make_shared<EditorService>() }
+      , mixerService { std::make_shared<MixerService>() }
+      , sideChainService { std::make_shared<SideChainService>() }
+      , service { std::make_shared<MixingOverviewService>(deviceService, editorService, mixerService, sideChainService) }
+    {
+        editorService->initialize();
+    }
+
+    std::shared_ptr<StubDevice> addStub(int slot, const std::string & name, const QString & typeName)
+    {
+        auto dev { std::make_shared<StubDevice>(name, typeName.toStdString()) };
+        deviceService->setDevice(static_cast<size_t>(slot), dev);
+        return dev;
+    }
+
+    void bindTrack(size_t trackIndex, const std::string & portName, uint8_t sampleNote = 60)
+    {
+        const auto song { editorService->song() };
+        song->setInstrument(trackIndex, std::make_shared<Instrument>(QString::fromStdString(portName)));
+        NoteData nd { trackIndex, 0 };
+        nd.setAsNoteOn(sampleNote, 100);
+        song->setNoteDataAtPosition(nd, { 0, trackIndex, 0, 0, 0 });
+    }
+
+    std::shared_ptr<AudioEngine> engine;
+    std::shared_ptr<DeviceService> deviceService;
+    std::shared_ptr<EditorService> editorService;
+    std::shared_ptr<MixerService> mixerService;
+    std::shared_ptr<SideChainService> sideChainService;
+    std::shared_ptr<MixingOverviewService> service;
+};
+
+void setEq8Band(Effect & eq, size_t band, SvfFilter::Type type, double hz, double db, double q = 1.414)
+{
+    namespace C = Constants::NahdXml;
+    eq.parameter(C::xmlKeyBandType(band).toStdString())->get().setValue(static_cast<float>(static_cast<int>(type)));
+    eq.parameter(C::xmlKeyBandFreq(band).toStdString())->get().setValue(static_cast<float>(ParameterMapper::unmapLogFrequency(hz, 20.0, 20000.0)));
+    eq.parameter(C::xmlKeyBandGain(band).toStdString())->get().setValue(static_cast<float>((db + 24.0) / 48.0));
+    eq.parameter(C::xmlKeyBandQ(band).toStdString())->get().setValue(static_cast<float>(ParameterMapper::unmapExponential(q, 0.1, 10.0)));
+}
+
+bool hasRule(const MixingOverviewService::Report & report, const QString & ruleId)
+{
+    return std::ranges::any_of(report.findings, [&](const auto & f) {
+        return f.ruleId == ruleId;
+    });
+}
+
+const MixingOverviewService::Finding & findRule(const MixingOverviewService::Report & report, const QString & ruleId)
+{
+    const auto it { std::ranges::find_if(report.findings, [&](const auto & f) { return f.ruleId == ruleId; }) };
+    Q_ASSERT(it != report.findings.end());
+    return *it;
+}
+
+} // namespace
+
+void MixingOverviewServiceTest::test_cleanMix_shouldReportZeroIssuesAndWarnings()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    auto eq { std::make_shared<Eq8BandParametric>() };
+    setEq8Band(*eq, 0, SvfFilter::Type::LowCut, 80.0, 0.0);
+    synth->insertEffectRack().setEffect(0, eq);
+    fx.bindTrack(0, synth->name(), 60);
+
+    auto limiter { std::make_shared<TruePeakLimiter>() };
+    fx.deviceService->insertEffectRack().setEffect(0, limiter);
+
+    const auto report { fx.service->analyze() };
+    QCOMPARE(report.issueCount, 0);
+    QCOMPARE(report.warningCount, 0);
+    QCOMPARE(report.tracks.size(), size_t { 1 });
+    QVERIFY(std::abs(report.tracks.front().hpfHz - 80.0) < 1.5);
+}
+
+void MixingOverviewServiceTest::test_stackedHotFaders_shouldFlagWarning()
+{
+    Fixture fx;
+    const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+    fx.deviceService->setDevice(1, subMixer);
+    const auto dev { fx.addStub(0, "Lead 1", Constants::synthDeviceName()) };
+    fx.bindTrack(0, dev->name(), 64);
+    fx.deviceService->addSubMixerMember(1, 0);
+
+    // Push both member and SubMixer faders above +0.5 dB (default unity is 0.75)
+    dev->setVolume(0.85f);
+    subMixer->setVolume(0.85f);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "fader_hot"));
+    QCOMPARE(findRule(report, "fader_hot").severity, MixingOverviewService::Severity::Warning);
+}
+
+void MixingOverviewServiceTest::test_cumulativeLowMidScoop_shouldFlagWarning()
+{
+    Fixture fx;
+    for (int i = 0; i < 3; i++) {
+        const auto dev { fx.addStub(i, "Synth " + std::to_string(i + 1), Constants::synthDeviceName()) };
+        auto eq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*eq, 0, SvfFilter::Type::Bell, 280.0, -2.5, 1.2);
+        dev->insertEffectRack().setEffect(0, eq);
+        fx.bindTrack(static_cast<size_t>(i), dev->name(), 60);
+    }
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "cumulative_low_mid_scoop"));
+    QCOMPARE(findRule(report, "cumulative_low_mid_scoop").severity, MixingOverviewService::Severity::Warning);
+}
+
+void MixingOverviewServiceTest::test_stackedLowEndBoost_shouldFlagWarning()
+{
+    Fixture fx;
+    const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+    auto kickEq { std::make_shared<Eq8BandParametric>() };
+    setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 55.0, 2.0, 1.2);
+    kick->insertEffectRack().setEffect(0, kickEq);
+    fx.bindTrack(0, kick->name(), 36);
+
+    const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthTdDeviceName()) };
+    auto bassEq { std::make_shared<Eq8BandParametric>() };
+    setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 80.0, 2.0, 1.2);
+    bass->insertEffectRack().setEffect(0, bassEq);
+    fx.bindTrack(1, bass->name(), 36);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "stacked_low_end_boost"));
+    QCOMPARE(findRule(report, "stacked_low_end_boost").severity, MixingOverviewService::Severity::Warning);
+}
+
+void MixingOverviewServiceTest::test_effectAfterLimiter_shouldFlagIssue()
+{
+    Fixture fx;
+    auto limiter { std::make_shared<TruePeakLimiter>() };
+    auto gainAfter { std::make_shared<Gain>() };
+    fx.deviceService->insertEffectRack().setEffect(0, limiter);
+    fx.deviceService->insertEffectRack().setEffect(1, gainAfter);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "effect_after_limiter"));
+    QCOMPARE(findRule(report, "effect_after_limiter").severity, MixingOverviewService::Severity::Issue);
+}
+
+void MixingOverviewServiceTest::test_doubleLimitingAndBypassedMasterRack_shouldFlagWarnings()
+{
+    Fixture fx;
+    auto mm { std::make_shared<MagicMaster>() };
+    MasterCalibration cal {};
+    cal.valid = true;
+    mm->setCalibration(cal);
+    auto tp { std::make_shared<TruePeakLimiter>() };
+    fx.deviceService->insertEffectRack().setEffect(0, mm);
+    fx.deviceService->insertEffectRack().setEffect(1, tp);
+    fx.deviceService->insertEffectRack().setEnabled(false);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "double_limiting"));
+    QVERIFY(hasRule(report, "master_rack_bypassed"));
+}
+
+void MixingOverviewServiceTest::test_magicMasterUncalibrated_shouldFlagWarning()
+{
+    Fixture fx;
+    auto mm { std::make_shared<MagicMaster>() };
+    fx.deviceService->insertEffectRack().setEffect(0, mm);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "magic_master_uncalibrated"));
+    QCOMPARE(findRule(report, "magic_master_uncalibrated").severity, MixingOverviewService::Severity::Warning);
+}
+
+void MixingOverviewServiceTest::test_vintageOnDrumsSubMixer_shouldFlagWarning()
+{
+    Fixture fx;
+    const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+    fx.deviceService->setDevice(1, subMixer);
+    const auto drums { fx.addStub(0, "Drums", Constants::drumSynth909DeviceName()) };
+    fx.bindTrack(0, drums->name(), 42);
+    fx.deviceService->addSubMixerMember(1, 0);
+
+    auto analogBus { std::make_shared<AnalogBus>() };
+    analogBus->parameter(Constants::NahdXml::xmlKeyVintage().toStdString())->get().setValue(1.0f);
+    subMixer->insertEffectRack().setEffect(0, analogBus);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "vintage_on_drums"));
+    QCOMPARE(findRule(report, "vintage_on_drums").severity, MixingOverviewService::Severity::Warning);
+}
+
+void MixingOverviewServiceTest::test_autoGainOnHighPassedEq_shouldFlagInfo()
+{
+    Fixture fx;
+    const auto dev { fx.addStub(0, "Lead 1", Constants::synthDeviceName()) };
+    auto eq { std::make_shared<Eq8BandParametric>() };
+    setEq8Band(*eq, 0, SvfFilter::Type::LowCut, 250.0, 0.0);
+    eq->parameter(Constants::NahdXml::xmlKeyAutoGain().toStdString())->get().setValue(1.0f);
+    dev->insertEffectRack().setEffect(0, eq);
+    fx.bindTrack(0, dev->name(), 64);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "auto_gain_on_hpf"));
+    QCOMPARE(findRule(report, "auto_gain_on_hpf").severity, MixingOverviewService::Severity::Info);
+}
+
+void MixingOverviewServiceTest::test_brokenSidechain_shouldFlagIssue()
+{
+    Fixture fx;
+    const auto dev { fx.addStub(0, "Bass 1", Constants::bassSynthDeviceName()) };
+    auto ducker { std::make_shared<AutoDucker>() };
+    // Point sidechain at empty slot 4
+    ducker->parameter(Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString())->get().setFromXml(4);
+    dev->insertEffectRack().setEffect(0, ducker);
+    fx.bindTrack(0, dev->name(), 36);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "broken_sidechain"));
+    QCOMPARE(findRule(report, "broken_sidechain").severity, MixingOverviewService::Severity::Issue);
+}
+
+void MixingOverviewServiceTest::test_soloLeftOn_shouldFlagWarning()
+{
+    Fixture fx;
+    const auto dev { fx.addStub(0, "Pad 1", Constants::synthDeviceName()) };
+    auto rev { std::make_shared<Reverb>() };
+    rev->parameter(Constants::NahdXml::xmlKeySolo().toStdString())->get().setValue(1.0f);
+    fx.deviceService->sendEffectRack().setEffect(0, rev);
+    fx.bindTrack(0, dev->name(), 60);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "solo_left_on"));
+    QCOMPARE(findRule(report, "solo_left_on").severity, MixingOverviewService::Severity::Warning);
+}
+
+void MixingOverviewServiceTest::test_sendBeforeSubMixerEq_shouldFlagInfo()
+{
+    Fixture fx;
+    const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+    fx.deviceService->setDevice(1, subMixer);
+    const auto dev { fx.addStub(0, "Lead 1", Constants::synthDeviceName()) };
+    fx.bindTrack(0, dev->name(), 64);
+    fx.deviceService->addSubMixerMember(1, 0);
+
+    subMixer->insertEffectRack().setEffect(0, std::make_shared<Eq8BandParametric>());
+    dev->setReverbSend(0, 0.3f);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "send_before_submixer_eq"));
+    QCOMPARE(findRule(report, "send_before_submixer_eq").severity, MixingOverviewService::Severity::Info);
+}
+
+void MixingOverviewServiceTest::test_repeatedPitchPileup_shouldFlagInfo()
+{
+    Fixture fx;
+    const auto song { fx.editorService->song() };
+    const auto dev1 { fx.addStub(0, "Lead 1", Constants::synthDeviceName()) };
+    const auto dev2 { fx.addStub(1, "Strings 1", Constants::synthDeviceName()) };
+    song->setInstrument(0, std::make_shared<Instrument>(QString::fromStdString(dev1->name())));
+    song->setInstrument(1, std::make_shared<Instrument>(QString::fromStdString(dev2->name())));
+
+    // 25 hits of G#5 (MIDI 80) on track 0 + 20 hits on track 1 = 45 hits (100% of upper hits)
+    for (size_t line = 0; line < 25; line++) {
+        NoteData nd { 0, 0 };
+        nd.setAsNoteOn(80, 100);
+        song->setNoteDataAtPosition(nd, { 0, 0, 0, line, 0 });
+    }
+    for (size_t line = 0; line < 20; line++) {
+        NoteData nd { 1, 0 };
+        nd.setAsNoteOn(80, 100);
+        song->setNoteDataAtPosition(nd, { 0, 1, 0, line, 0 });
+    }
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "pitch_pileup"));
+    QCOMPARE(findRule(report, "pitch_pileup").severity, MixingOverviewService::Severity::Info);
+}
+
+void MixingOverviewServiceTest::test_ditherOff16Bit_shouldFlagInfo()
+{
+    Fixture fx;
+    const auto song { fx.editorService->song() };
+    auto & rs { song->metadata().renderSettings() };
+    rs.setBitDepth(0); // BitDepth::PCM_16
+    rs.setDitherMode(0); // DitherMode::Off
+
+    const auto report { fx.service->analyze() };
+    QCOMPARE(report.master.bitDepth, 16);
+    QVERIFY(report.master.ditherOffOn16Bit);
+    QVERIFY(hasRule(report, "dither_off_16bit"));
+    QCOMPARE(findRule(report, "dither_off_16bit").severity, MixingOverviewService::Severity::Info);
+}
+
+void MixingOverviewServiceTest::test_stereoAnalyzer_shouldDistinguishMonoWideAndOutOfPhaseBass()
+{
+    constexpr double sampleRate { 48000.0 };
+    constexpr size_t frames { 48000 };
+
+    // 1. Pure mono 200 Hz signal -> correlation ~1.0, S/M ~0.0
+    {
+        StereoAnalyzer monoAnalyzer { sampleRate };
+        std::vector<float> buf(frames * 2);
+        for (size_t i = 0; i < frames; i++) {
+            const float s { static_cast<float>(0.4 * std::sin(2.0 * std::numbers::pi * 200.0 * static_cast<double>(i) / sampleRate)) };
+            buf[i * 2] = s;
+            buf[i * 2 + 1] = s;
+        }
+        monoAnalyzer.process(buf.data(), buf.size());
+        const auto res { monoAnalyzer.calculate() };
+        QVERIFY(res.isValid);
+        QVERIFY(res.overall.correlation > 0.99);
+        QVERIFY(res.overall.sideToMidRatio < 0.01);
+    }
+
+    // 2. Inverted-polarity 60 Hz sub + wide 4 kHz stereo quadrature pair
+    {
+        StereoAnalyzer wideAnalyzer { sampleRate };
+        std::vector<float> buf(frames * 2);
+        for (size_t i = 0; i < frames; i++) {
+            const double t { static_cast<double>(i) / sampleRate };
+            const double sub { 0.35 * std::sin(2.0 * std::numbers::pi * 60.0 * t) };
+            const double hiL { 0.25 * std::sin(2.0 * std::numbers::pi * 4000.0 * t) };
+            const double hiR { 0.25 * std::cos(2.0 * std::numbers::pi * 4000.0 * t) };
+            buf[i * 2] = static_cast<float>(sub + hiL);
+            buf[i * 2 + 1] = static_cast<float>(-sub + hiR);
+        }
+        wideAnalyzer.process(buf.data(), buf.size());
+        const auto res { wideAnalyzer.calculate() };
+        QVERIFY(res.isValid);
+        QVERIFY(res.bass.hasEnergy);
+        QVERIFY(res.bass.correlation < -0.9);
+        QVERIFY(res.high.hasEnergy);
+        QVERIFY(res.high.sideToMidRatio > 0.5);
+    }
+}
+
+void MixingOverviewServiceTest::test_audioScanMerge_shouldFlagClippedDeviceWideBassAndSpectralAdvice()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    fx.bindTrack(0, synth->name(), 60);
+
+    MixAudioScanResult scan {};
+    scan.isValid = true;
+    scan.sampleRate = 48000;
+    scan.durationSeconds = 4.0;
+    scan.loudness.integratedLoudness = -10.0f;
+    scan.loudness.loudnessRange = 2.1f;
+    scan.loudness.truePeak = -0.3f;
+    scan.stereo.isValid = true;
+    scan.stereo.overall = { 0.75, 0.35, true };
+    scan.stereo.bass = { 0.40, 0.60, true };
+    scan.advice.hasBalance = true;
+    scan.advice.tiltDbPerOctave = -4.2f;
+    scan.advice.findings.push_back({ MixAdvisor::Topic::LowMid, MixAdvisor::Severity::Caution, MixAdvisor::Direction::Below, -3.4f, 0.0 });
+    scan.devicePeaks.push_back({ 0, 0.5f, -6.0f, true });
+
+    const auto report { fx.service->analyze(&scan) };
+    QVERIFY(report.audioScan.isValid);
+    QVERIFY(hasRule(report, "device_clipped"));
+    QCOMPARE(findRule(report, "device_clipped").severity, MixingOverviewService::Severity::Issue);
+    QVERIFY(findRule(report, "device_clipped").measured);
+
+    QVERIFY(hasRule(report, "bass_stereo_phase"));
+    QCOMPARE(findRule(report, "bass_stereo_phase").severity, MixingOverviewService::Severity::Warning);
+    QVERIFY(findRule(report, "bass_stereo_phase").measured);
+
+    QVERIFY(hasRule(report, "lra_overcompressed"));
+    QVERIFY(findRule(report, "lra_overcompressed").measured);
+
+    const QString lowMidRule { QString { "measured_spectral_%1" }.arg(static_cast<int>(MixAdvisor::Topic::LowMid)) };
+    QVERIFY(hasRule(report, lowMidRule));
+    QVERIFY(findRule(report, lowMidRule).measured);
+
+    QCOMPARE(report.tracks.size(), size_t { 1 });
+    QVERIFY(report.tracks.front().hasMeasuredPeak);
+    QVERIFY(report.tracks.front().clipped);
+}
+
+void MixingOverviewServiceTest::test_renderWorkerScanMixOverview_shouldMeasureRenderedSong()
+{
+    qRegisterMetaType<noteahead::MixAudioScanResult>("noteahead::MixAudioScanResult");
+
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    synth->toneFreqHz = 220.0;
+    synth->toneAmplitude = 0.5;
+    fx.bindTrack(0, synth->name(), 57);
+
+    RenderWorker worker { fx.engine, fx.deviceService, fx.mixerService };
+    int calls { 0 };
+    bool ok { false };
+    QString msg;
+    MixAudioScanResult result {};
+    QObject::connect(&worker, &RenderWorker::mixOverviewScanFinished, &worker, [&](bool s, const QString & m, const MixAudioScanResult & r) {
+        calls++;
+        ok = s;
+        msg = m;
+        result = r;
+    });
+
+    RenderWorker::EventList events;
+    const auto inst { std::make_shared<Instrument>(QString::fromStdString(synth->name())) };
+    NoteData nd { 0, 0 };
+    nd.setAsNoteOn(57, 100);
+    auto ev { std::make_shared<Event>(0, nd) };
+    ev->setInstrument(inst);
+    events.push_back(ev);
+
+    RenderWorker::Timing timing { 120, 4, 6 };
+    worker.scanMixOverview(events, timing, 48, 48000);
+
+    QCOMPARE(calls, 1);
+    QVERIFY2(ok, qPrintable(msg));
+    QVERIFY(result.isValid);
+    QVERIFY(result.durationSeconds > 0.5);
+    QVERIFY(!result.devicePeaks.empty());
+    QVERIFY(result.stereo.isValid);
+    QVERIFY(result.stereo.overall.correlation > 0.99);
+}
+
+void MixingOverviewServiceTest::test_controller_filteringAndNavigation_shouldWork()
+{
+    Fixture fx;
+    const auto dev { fx.addStub(0, "Bass 1", Constants::bassSynthDeviceName()) };
+    auto ducker { std::make_shared<AutoDucker>() };
+    ducker->parameter(Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString())->get().setFromXml(5);
+    dev->insertEffectRack().setEffect(0, ducker);
+    fx.bindTrack(0, dev->name(), 36);
+
+    auto gainAfter { std::make_shared<Gain>() };
+    fx.deviceService->insertEffectRack().setEffect(0, std::make_shared<TruePeakLimiter>());
+    fx.deviceService->insertEffectRack().setEffect(1, gainAfter);
+
+    MixingOverviewController controller { fx.service };
+    controller.refresh();
+    QVERIFY(controller.issueCount() >= 2);
+
+    // Filter to MasterChain (category 3)
+    controller.setCategoryFilter(static_cast<int>(MixingOverviewService::Category::MasterChain));
+    const auto masterFindings { controller.findings() };
+    QVERIFY(!masterFindings.isEmpty());
+
+    QSignalSpy masterSpy { &controller, &MixingOverviewController::masterEffectsOpenRequested };
+    controller.openFindingTarget(0);
+    QCOMPARE(masterSpy.count(), 1);
+
+    // Filter to Dynamics (category 2) -> broken_sidechain targets device 0
+    controller.setCategoryFilter(static_cast<int>(MixingOverviewService::Category::Dynamics));
+    QSignalSpy deviceSpy { &controller, &MixingOverviewController::deviceOpenRequested };
+    controller.openFindingTarget(0);
+    QCOMPARE(deviceSpy.count(), 1);
+    QCOMPARE(deviceSpy.at(0).at(0).toInt(), 0);
+}
+
+void MixingOverviewServiceTest::test_controller_scanAudio_shouldRunQueuedWorkerAndUpdateReport()
+{
+    qRegisterMetaType<noteahead::MixAudioScanResult>("noteahead::MixAudioScanResult");
+
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    synth->toneFreqHz = 220.0;
+    synth->toneAmplitude = 0.4;
+    fx.bindTrack(0, synth->name(), 57);
+
+    const auto automationService { std::make_shared<AutomationService>(std::make_shared<PropertyService>()) };
+    const auto renderService { std::make_shared<RenderService>(fx.engine, fx.deviceService, fx.mixerService, fx.editorService, automationService, fx.sideChainService) };
+
+    MixingOverviewController controller { fx.service };
+    controller.setRenderService(renderService);
+    QVERIFY(!controller.hasAudioScan());
+
+    controller.scanAudio();
+    QVERIFY(controller.isScanning());
+    while (controller.isScanning()) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents | QEventLoop::WaitForMoreEvents);
+    }
+
+    QVERIFY2(controller.hasAudioScan(), qPrintable(controller.scanStatus()));
+    const auto summary { controller.audioSummary() };
+    QVERIFY(!summary.value("lufsText").toString().isEmpty());
+    QVERIFY(!summary.value("corrAllText").toString().isEmpty());
+
+    controller.clearAudioScan();
+    QVERIFY(!controller.hasAudioScan());
+}
+
+} // namespace noteahead
+
+NOTEAHEAD_GUILESS_TEST_MAIN(mixing_overview_service_test, noteahead::MixingOverviewServiceTest)

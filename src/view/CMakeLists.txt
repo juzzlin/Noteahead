@@ -14,6 +14,7 @@ set(HEADER_FILES
     controllers/fm_operator_controller.hpp
     controllers/knob_controller.hpp
     controllers/midi_mapping_controller.hpp
+    controllers/mixing_overview_controller.hpp
     controllers/nahd_xml_keys.hpp
     controllers/performance_panel_controller.hpp
     controllers/send_controller.hpp
@@ -51,6 +52,7 @@ set(SOURCE_FILES
     controllers/fm_operator_controller.cpp
     controllers/knob_controller.cpp
     controllers/midi_mapping_controller.cpp
+    controllers/mixing_overview_controller.cpp
     controllers/nahd_xml_keys.cpp
     controllers/performance_panel_controller.cpp
     controllers/send_controller.cpp

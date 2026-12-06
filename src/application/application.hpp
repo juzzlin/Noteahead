@@ -58,6 +58,8 @@ class PerformancePanelController;
 class PerformancePanelModel;
 class AudioOverviewController;
 class AudioOverviewService;
+class MixingOverviewController;
+class MixingOverviewService;
 class EditorService;
 class EffectRackController;
 class EventSelectionModel;
@@ -215,6 +217,8 @@ private:
     std::shared_ptr<MidiService> m_midiService;
     std::shared_ptr<MixerService> m_mixerService;
     std::shared_ptr<SideChainService> m_sideChainService;
+    std::shared_ptr<MixingOverviewService> m_mixingOverviewService;
+    std::shared_ptr<MixingOverviewController> m_mixingOverviewController;
     std::shared_ptr<PlayerService> m_playerService;
     std::shared_ptr<SongOverviewController> m_songOverviewController;
     std::shared_ptr<KeyboardService> m_keyboardService;

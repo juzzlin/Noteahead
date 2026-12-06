@@ -633,6 +633,14 @@
 </ul>
 <p>The level meter's tap is drawn where it really is, post-gain and pre-insert, which is why it does not move when the fader does. Clicking a box opens that device's own editor.</p>
 
+<h3>Mixing Overview</h3>
+<p>A mix and mastering diagnostic view, opened from <strong>View &gt; Mixing Overview</strong>, <strong>Ctrl + Shift + M</strong>, or the <strong>Mixing Overview...</strong> buttons in <strong>Mixer</strong> and <strong>Master Effects</strong>.</p>
+<ul>
+    <li><strong>Findings:</strong> inspects gain staging (stacked hot faders, excessive trim/makeup), EQ &amp; balance (cumulative low-mid scoops, stacked low-end boosts, unfiltered non-bass tracks, Analog Bus Vintage roll-off on drums, Auto Gain on high-passed tracks, repeated pitch pileups), dynamics (broken sidechains, missing kick/bass ducking, double limiting, compressor stacking), and master/export setup (effects placed after the limiter, uncalibrated Magic Master, bypassed racks, 16-bit dither off). Clicking <strong>Open</strong> jumps straight to the relevant device, Master Rack, or export dialog.</li>
+    <li><strong>Scan Audio (1x):</strong> runs an optional, non-blocking 1x offline audio pass to add measured LUFS, True Peak, LRA, spectral balance &amp; resonance findings, full-band &amp; bass stereo phase correlation, and per-device clipping/peak readings (tagged <strong>[Measured]</strong> in Findings and shown in the <strong>Peak</strong> column).</li>
+    <li><strong>Channels &amp; Chain:</strong> summarizes every populated device and Sub Mixer in one table (routing target, fader, gain, measured peak, HPF, EQ moves, ducking, and finding flags), plus the master chain and latency at the top. Clicking any row opens its editor.</li>
+</ul>
+
 <h3>Oscillator Roundness</h3>
 <p>A pulse leaves an analog oscillator through a stage of finite bandwidth, so its edges take a fixed time to cross from one rail to the other however high the note is. That is why a low square looks square on a scope and a high one looks trapezoidal, and it is a large part of why an analog square sounds warmer than a drawn one. <strong>Roundness</strong>, next to Shape in each VCO, sets that time.</p>
 <ul>

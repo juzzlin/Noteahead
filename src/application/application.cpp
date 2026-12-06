@@ -45,6 +45,7 @@
 #include "../view/controllers/effect_rack_controller.hpp"
 #include "../view/controllers/knob_controller.hpp"
 #include "../view/controllers/midi_mapping_controller.hpp"
+#include "../view/controllers/mixing_overview_controller.hpp"
 #include "../view/controllers/nahd_xml_keys.hpp"
 #include "../view/controllers/performance_panel_controller.hpp"
 #include "../view/controllers/send_controller.hpp"
@@ -96,6 +97,7 @@
 #include "service/midi_recording_service.hpp"
 #include "service/midi_service.hpp"
 #include "service/mixer_service.hpp"
+#include "service/mixing_overview_service.hpp"
 #include "service/player_service.hpp"
 #include "service/preset_service.hpp"
 #include "service/property_service.hpp"
@@ -204,6 +206,8 @@ Application::Application(int & argc, char ** argv)
   , m_midiService { m_smokeTest ? std::make_shared<DummyMidiService>(m_deviceService) : std::make_shared<MidiService>(m_deviceService) }
   , m_mixerService { std::make_shared<MixerService>() }
   , m_sideChainService { std::make_shared<SideChainService>() }
+  , m_mixingOverviewService { std::make_shared<MixingOverviewService>(m_deviceService, m_editorService, m_mixerService, m_sideChainService) }
+  , m_mixingOverviewController { std::make_shared<MixingOverviewController>(m_mixingOverviewService) }
   , m_playerService { std::make_shared<PlayerService>(m_midiService, m_mixerService, m_automationService, m_settingsService, m_sideChainService, m_jackService) }
   , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService) }
   , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService) }
@@ -279,6 +283,8 @@ Application::Application(int & argc, char ** argv)
 
     m_playerService->setSong(m_editorService->song());
     m_audioEngine->setBpm(static_cast<float>(m_playerService->beatsPerMinute()));
+    m_mixingOverviewController->setRenderService(m_renderService);
+    connect(m_editorService.get(), &EditorService::aboutToChangeSong, m_mixingOverviewController.get(), &MixingOverviewController::clearAudioScan);
 }
 
 void Application::registerTypes()
@@ -296,6 +302,7 @@ void Application::registerTypes()
     qRegisterMetaType<const noteahead::MidiNoteData &>("MidiNoteDataCR");
     qRegisterMetaType<noteahead::RenderWorker::Timing>("RenderWorker::Timing");
     qRegisterMetaType<noteahead::RenderWorker::EventList>("RenderWorker::EventList");
+    qRegisterMetaType<noteahead::MixAudioScanResult>("noteahead::MixAudioScanResult");
 
     qmlRegisterType<ApplicationService>("Noteahead", majorVersion, minorVersion, "ApplicationService");
     qmlRegisterType<AudioSettingsModel>("Noteahead", majorVersion, minorVersion, "AudioSettingsModel");
@@ -382,6 +389,7 @@ void Application::setContextProperties()
     }
     m_engine->rootContext()->setContextProperty("effectRackController", m_effectRackController.get());
     m_engine->rootContext()->setContextProperty("audioOverviewController", m_audioOverviewController.get());
+    m_engine->rootContext()->setContextProperty("mixingOverviewController", m_mixingOverviewController.get());
     m_engine->rootContext()->setContextProperty("songOverviewController", m_songOverviewController.get());
     m_engine->rootContext()->setContextProperty("selectionService", m_selectionService.get());
     m_engine->rootContext()->setContextProperty("eventSelectionModel", m_eventSelectionModel.get());

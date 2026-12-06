@@ -5,6 +5,11 @@ Release date:
 
 New features:
 
+* Mixing Overview: static and optional 1x audio-backed audit of gain staging, EQ balance, dynamics, routing, stereo phase, and the master chain
+  - Findings cards with category filters and direct jump buttons plus a full Channels & Chain summary table
+  - Optional Scan Audio (1x) pass measures LUFS, True Peak, LRA, spectral tilt/resonances, sub/bass stereo correlation, and per-device peak/clipping
+  - Accessible via View -> Mixing Overview... (Ctrl+Shift+M) and shortcut buttons in Mixer and Master Effects
+
 * Audio Renderer: deterministic TPDF and psychoacoustic noise-shaped dithering for 16- and 24-bit WAV and FLAC exports
 
 * Shimmer Reverb: a long reverb whose tail climbs an octave on every pass

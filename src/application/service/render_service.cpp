@@ -60,6 +60,7 @@ RenderService::RenderService(AudioEngineS audioEngine,
     connect(m_worker.get(), &RenderWorker::finished, this, &RenderService::onWorkerFinished);
     connect(m_worker.get(), &RenderWorker::canceled, this, &RenderService::onWorkerCanceled);
     connect(m_worker.get(), &RenderWorker::calibrationFinished, this, &RenderService::onWorkerCalibrationFinished);
+    connect(m_worker.get(), &RenderWorker::mixOverviewScanFinished, this, &RenderService::onWorkerMixOverviewScanFinished);
 
     m_elapsedUpdateTimer.setInterval(250);
     connect(&m_elapsedUpdateTimer, &QTimer::timeout, this, &RenderService::updateElapsedSeconds);
@@ -379,6 +380,59 @@ void RenderService::calibrateMasterEffects()
     }
 }
 
+void RenderService::onWorkerMixOverviewScanFinished(bool success, QString message, noteahead::MixAudioScanResult result)
+{
+    const bool wasCanceling { m_isCanceling };
+    m_isScanningMix = false;
+    m_isCanceling = false;
+    m_isRendering = false;
+    m_progress = 0.0;
+    emit progressChanged();
+    if (wasCanceling) {
+        emit isCancelingChanged();
+    }
+    emit isRenderingChanged();
+    emit mixOverviewScanFinished(success, message, std::move(result));
+}
+
+void RenderService::scanMixOverview()
+{
+    if (m_isRendering) {
+        return;
+    }
+
+    const auto song { m_editorService ? m_editorService->song() : nullptr };
+    if (!song) {
+        emit mixOverviewScanFinished(false, tr("No song loaded."), {});
+        return;
+    }
+
+    syncMasterSongContext();
+
+    RenderWorker::Timing timing;
+    timing.beatsPerMinute = m_editorService->beatsPerMinute();
+    timing.linesPerBeat = m_editorService->linesPerBeat();
+    timing.ticksPerLine = m_editorService->ticksPerLine();
+
+    const auto events { song->renderToEvents(m_automationService, m_sideChainService, 0) };
+    const auto maxTick { song->totalTicks() };
+    const auto & renderSettings { song->metadata().renderSettings() };
+    const auto sampleRate { static_cast<quint32>(renderSettings.sampleRate()) };
+
+    m_worker->resetCancel();
+    m_isScanningMix = true;
+    m_progress = 0.0;
+    emit progressChanged();
+    m_isRendering = true;
+    emit isRenderingChanged();
+
+    const auto renderWorker { m_worker.get() };
+    const bool invoked { QMetaObject::invokeMethod(renderWorker, [renderWorker, events, timing, maxTick, sampleRate]() { renderWorker->scanMixOverview(events, timing, maxTick, sampleRate); }, Qt::QueuedConnection) };
+    if (!invoked) {
+        onWorkerMixOverviewScanFinished(false, tr("Internal error: Failed to start audio scan worker."), {});
+    }
+}
+
 void RenderService::syncMasterSongContext() const
 {
     const auto song { m_editorService->song() };
@@ -399,7 +453,7 @@ void RenderService::onWorkerProgressChanged(double progress)
         return;
     }
 
-    if (m_isCalibrating) {
+    if (m_isCalibrating || m_isScanningMix) {
         m_progress = progress;
         emit progressChanged();
         return;

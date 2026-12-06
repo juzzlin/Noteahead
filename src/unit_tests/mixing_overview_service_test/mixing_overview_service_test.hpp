@@ -1,0 +1,51 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+#ifndef MIXING_OVERVIEW_SERVICE_TEST_HPP
+#define MIXING_OVERVIEW_SERVICE_TEST_HPP
+
+#include <QObject>
+
+namespace noteahead {
+
+class MixingOverviewServiceTest : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void test_cleanMix_shouldReportZeroIssuesAndWarnings();
+    void test_stackedHotFaders_shouldFlagWarning();
+    void test_cumulativeLowMidScoop_shouldFlagWarning();
+    void test_stackedLowEndBoost_shouldFlagWarning();
+    void test_effectAfterLimiter_shouldFlagIssue();
+    void test_doubleLimitingAndBypassedMasterRack_shouldFlagWarnings();
+    void test_magicMasterUncalibrated_shouldFlagWarning();
+    void test_vintageOnDrumsSubMixer_shouldFlagWarning();
+    void test_autoGainOnHighPassedEq_shouldFlagInfo();
+    void test_brokenSidechain_shouldFlagIssue();
+    void test_soloLeftOn_shouldFlagWarning();
+    void test_sendBeforeSubMixerEq_shouldFlagInfo();
+    void test_repeatedPitchPileup_shouldFlagInfo();
+    void test_ditherOff16Bit_shouldFlagInfo();
+    void test_stereoAnalyzer_shouldDistinguishMonoWideAndOutOfPhaseBass();
+    void test_audioScanMerge_shouldFlagClippedDeviceWideBassAndSpectralAdvice();
+    void test_renderWorkerScanMixOverview_shouldMeasureRenderedSong();
+    void test_controller_filteringAndNavigation_shouldWork();
+    void test_controller_scanAudio_shouldRunQueuedWorkerAndUpdateReport();
+};
+
+} // namespace noteahead
+
+#endif // MIXING_OVERVIEW_SERVICE_TEST_HPP

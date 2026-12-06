@@ -19,6 +19,7 @@
 #include "../../common/audio_backend.hpp"
 #include "../../domain/tracker/song.hpp"
 #include "audio_analysis.hpp"
+#include "mixing_overview_service.hpp"
 
 #include <atomic>
 #include <functional>
@@ -114,12 +115,17 @@ public slots:
                              quint64 maxTick,
                              quint32 sampleRate,
                              quint8 oversampleFactor);
+    void scanMixOverview(const noteahead::RenderWorker::EventList & events,
+                         const noteahead::RenderWorker::Timing & timing,
+                         quint64 maxTick,
+                         quint32 sampleRate);
 
 signals:
     void progressChanged(double progress);
     void finished(bool success, QString message);
     void canceled();
     void calibrationFinished(bool success, QString message, bool applied);
+    void mixOverviewScanFinished(bool success, QString message, noteahead::MixAudioScanResult result);
 
 private:
     void cleanupAfterRender();
