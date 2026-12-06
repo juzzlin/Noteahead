@@ -932,7 +932,7 @@ void MagicMasterTest::test_factoryPresets_shouldPreserveThresholdAndCeilingAndBe
     mm.setSampleRate(Rate);
 
     const auto & presets { mm.factoryPresets() };
-    QCOMPARE(presets.size(), size_t { 13 });
+    QCOMPARE(presets.size(), size_t { 21 });
     QCOMPARE(presets.front().name, std::string { "Init" });
 
     std::set<std::string> seen;
@@ -1230,24 +1230,24 @@ void MagicMasterTest::test_presets_shouldProduceDistinctBassPunchAndTonalBalance
     };
 
     BandDb dnb {};
-    BandDb bigRoom {};
+    BandDb festival {};
     BandDb techno {};
-    BandDb trance {};
+    BandDb brightAiry {};
     BandDb deepHouse {};
     BandDb transparent {};
-    measurePreset("Drum & Bass Weight", dnb);
-    measurePreset("Big Room Drop", bigRoom);
+    measurePreset("Drum & Bass", dnb);
+    measurePreset("Festival Drop", festival);
     measurePreset("Techno Raw", techno);
-    measurePreset("Uplifting Trance", trance);
-    measurePreset("Deep House Groove", deepHouse);
+    measurePreset("Bright & Airy", brightAiry);
+    measurePreset("Deep House", deepHouse);
     measurePreset("Transparent", transparent);
 
-    QVERIFY2(dnb.low - trance.low > 2.5, qPrintable(QString { "dnb.low=%1 trance.low=%2" }.arg(dnb.low).arg(trance.low)));
-    QVERIFY2(trance.high - deepHouse.high > 3.0, qPrintable(QString { "trance.high=%1 deepHouse.high=%2" }.arg(trance.high).arg(deepHouse.high)));
+    QVERIFY2(dnb.low - brightAiry.low > 2.5, qPrintable(QString { "dnb.low=%1 brightAiry.low=%2" }.arg(dnb.low).arg(brightAiry.low)));
+    QVERIFY2(brightAiry.high - deepHouse.high > 3.0, qPrintable(QString { "brightAiry.high=%1 deepHouse.high=%2" }.arg(brightAiry.high).arg(deepHouse.high)));
 
-    const double bigRoomScoop { 0.5 * (bigRoom.low + bigRoom.high) - bigRoom.mid };
+    const double festivalScoop { 0.5 * (festival.low + festival.high) - festival.mid };
     const double transparentScoop { 0.5 * (transparent.low + transparent.high) - transparent.mid };
-    QVERIFY2(bigRoomScoop - transparentScoop > 2.5, qPrintable(QString { "bigRoomScoop=%1 transparentScoop=%2" }.arg(bigRoomScoop).arg(transparentScoop)));
+    QVERIFY2(festivalScoop - transparentScoop > 2.5, qPrintable(QString { "festivalScoop=%1 transparentScoop=%2" }.arg(festivalScoop).arg(transparentScoop)));
 
     const double technoTilt { techno.mid - techno.high };
     const double deepHouseTilt { deepHouse.mid - deepHouse.high };
@@ -1319,11 +1319,11 @@ void MagicMasterTest::test_presets_shouldKeepLufsConsistentWhileShapingTone()
     };
 
     const std::array<ToneCase, 5> toneCases { {
-      { "Drum & Bass Weight", 3.0, -1.5, 1.0 },
-      { "Big Room Drop", 3.0, -2.5, 1.5 },
+      { "Drum & Bass", 3.0, -1.5, 1.0 },
+      { "Festival Drop", 3.0, -2.5, 1.5 },
       { "Techno Raw", 2.5, 1.0, -1.0 },
-      { "Uplifting Trance", 1.0, -1.5, 2.5 },
-      { "Deep House Groove", 2.0, -0.5, -2.5 },
+      { "Bright & Airy", 0.0, -1.0, 2.0 },
+      { "Deep House", 2.0, -0.5, -2.0 },
     } };
     for (const auto & tc : toneCases) {
         const double lufs { runToneOnly(tc.low, tc.mid, tc.high) };
@@ -1332,13 +1332,21 @@ void MagicMasterTest::test_presets_shouldKeepLufsConsistentWhileShapingTone()
     }
 
     // Part 2: Full-chain mastering presets on a wideband mix should stay close in LUFS
-    const std::array<const char *, 6> presetNames {
-        "Big Room Drop",
-        "Deep House Groove",
-        "Drum & Bass Weight",
+    const std::array<const char *, 14> presetNames {
+        "Acoustic & Ambient",
+        "Bass Heavy",
+        "Bright & Airy",
+        "Deep House",
+        "Drum & Bass",
+        "Festival Drop",
+        "Hip-Hop & Trap",
+        "Lo-Fi Vintage",
+        "Modern EDM",
+        "Pop & Vocal",
+        "Punchy",
+        "Synthwave",
         "Techno Raw",
         "Transparent",
-        "Uplifting Trance",
     };
     double minLufs { 100.0 };
     double maxLufs { -100.0 };
