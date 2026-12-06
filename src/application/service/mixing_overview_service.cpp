@@ -229,7 +229,7 @@ void inspectEq8(const Effect & effect, ChainEqAnalysis & out)
             } else if (db > 6.0) {
                 out.heavyBoostSumDb += db;
             }
-            if (hz >= 150.0 && hz <= 450.0 && db <= -1.5) {
+            if (hz >= 150.0 && hz <= 450.0 && db <= -2.0) {
                 out.hasLowMidScoop = true;
                 out.worstLowMidCutDb = std::min(out.worstLowMidCutDb, db);
             }
@@ -260,7 +260,7 @@ void inspectEq32(const Effect & effect, ChainEqAnalysis & out)
     for (size_t b = 0; b < 32; b++) {
         const double db { paramRealValue(effect, Constants::NahdXml::xmlKeyBandGain(b)).value_or(0.0) };
         const double hz { eq32CentreFreq(b) };
-        if (hz >= 150.0 && hz <= 450.0 && db <= -1.5) {
+        if (hz >= 150.0 && hz <= 450.0 && db <= -2.0) {
             lowMidCutPeak = std::min(lowMidCutPeak, db);
         }
         if (hz >= 40.0 && hz <= 120.0 && db >= 1.0) {
@@ -270,7 +270,7 @@ void inspectEq32(const Effect & effect, ChainEqAnalysis & out)
             out.hasHighBoost = true;
         }
     }
-    if (lowMidCutPeak <= -1.5) {
+    if (lowMidCutPeak <= -2.0) {
         out.hasLowMidScoop = true;
         out.worstLowMidCutDb = std::min(out.worstLowMidCutDb, lowMidCutPeak);
         out.eqMoves << QString { "EQ32 %1 dB low-mid" }.arg(lowMidCutPeak, 0, 'f', 1);
@@ -299,7 +299,7 @@ void inspectAirBandEq(const Effect & effect, ChainEqAnalysis & out)
             out.eqMoves << QString { "Air40 +%1 dB" }.arg(approxDb, 0, 'f', 1);
         }
     }
-    if (b2Pos <= -0.3) {
+    if (b2Pos <= -0.45) {
         const double approxDb { b2Pos * 4.5 };
         out.hasLowMidScoop = true;
         out.worstLowMidCutDb = std::min(out.worstLowMidCutDb, approxDb);
@@ -379,7 +379,7 @@ ChainEqAnalysis inspectEffectRackChain(const EffectRack & rack)
         } else if (type == Constants::RackEffectType::simpleEq()) {
             out.hasEnabledEqOrComp = true;
             const double amount { paramNormalized(*effect, Constants::NahdXml::xmlKeyAmount(), 0.0) };
-            if (amount * 3.0 >= 1.5) {
+            if (amount * 3.0 >= 2.0) {
                 out.hasLowMidScoop = true;
                 out.worstLowMidCutDb = std::min(out.worstLowMidCutDb, -amount * 3.0);
             }
@@ -649,8 +649,17 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
 
         // 1b. Cumulative positive gain / cut-boost fighting
-        const double pathGainDb { a.gainDb + a.chain.insertMakeupDb + (owner ? owner->gainDb + owner->chain.insertMakeupDb : 0.0) };
-        if (!a.muted && pathGainDb > 6.0) {
+        const double ownerGainDb { owner ? owner->gainDb : 0.0 };
+        const double ownerInsertDb { owner ? owner->chain.insertMakeupDb : 0.0 };
+        const double downstreamGainDb { a.chain.insertMakeupDb + ownerGainDb + ownerInsertDb };
+        const double pathGainDb { a.gainDb + downstreamGainDb };
+        const int boostingStages {
+            (a.gainDb > 1.0 ? 1 : 0)
+            + (a.chain.insertMakeupDb > 1.0 ? 1 : 0)
+            + (ownerGainDb > 1.0 ? 1 : 0)
+            + (ownerInsertDb > 1.0 ? 1 : 0)
+        };
+        if (!a.muted && (downstreamGainDb > 6.0 || (boostingStages >= 2 && pathGainDb > 8.0))) {
             addFinding({
               "gain_stacked",
               Category::GainStaging,
@@ -693,7 +702,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
 
         // 2. EQ & Balance checks
-        if (!a.muted && a.chain.hasLowMidScoop) {
+        if (!a.muted && a.chain.hasLowMidScoop && !a.isKick && !a.isDrumKit && a.typeName != Constants::snareSynthDeviceName()) {
             lowMidScoopNames << QString { "%1 (%2 dB)" }.arg(a.label).arg(a.chain.worstLowMidCutDb, 0, 'f', 1);
         }
         if (!a.muted && a.chain.hasLowEndBoost && (a.isKick || a.isBass || a.isSubMixer)) {
@@ -863,7 +872,13 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     }
 
     // Emit song-wide / aggregate EQ & balance findings
-    if (lowMidScoopNames.size() >= 3) {
+    const bool scanConfirmsLowMidHealthy {
+        audioScan && audioScan->isValid && audioScan->advice.hasBalance
+        && std::ranges::none_of(audioScan->advice.findings, [](const auto & mf) {
+            return mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below;
+        })
+    };
+    if (lowMidScoopNames.size() >= 3 && !scanConfirmsLowMidHealthy) {
         addFinding({
           "cumulative_low_mid_scoop",
           Category::EqBalance,

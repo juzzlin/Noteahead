@@ -432,6 +432,81 @@ void MixingOverviewServiceTest::test_ditherOff16Bit_shouldFlagInfo()
     QCOMPARE(findRule(report, "dither_off_16bit").severity, MixingOverviewService::Severity::Info);
 }
 
+void MixingOverviewServiceTest::test_gainStageAlone_shouldNotFlagGainStacked()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Lead", Constants::juSynth08DeviceName()) };
+    fx.bindTrack(0, synth->name(), 64);
+    // +10.4 dB Gain Stage trim alone (0 dB insert makeup, no SubMixer boost) must NOT warn
+    synth->setGain(static_cast<float>(10.4 / 60.0 + 0.5));
+    QVERIFY(!hasRule(fx.service->analyze(), "gain_stacked"));
+
+    // Two boosting stages (+5.0 dB device gain + +4.0 dB insert gain = +9.0 dB > 8 dB) DO warn
+    synth->setGain(static_cast<float>(5.0 / 60.0 + 0.5));
+    auto insertGain { std::make_shared<Gain>() };
+    insertGain->parameter(Constants::NahdXml::xmlKeyGain().toStdString())->get().setFromXml(400);
+    synth->insertEffectRack().setEffect(0, insertGain);
+    QVERIFY(hasRule(fx.service->analyze(), "gain_stacked"));
+
+    // +7.0 dB downstream insert makeup alone (> 6 dB) DOES warn even with 0 dB device gain
+    synth->setGain(0.5f);
+    insertGain->parameter(Constants::NahdXml::xmlKeyGain().toStdString())->get().setFromXml(700);
+    QVERIFY(hasRule(fx.service->analyze(), "gain_stacked"));
+}
+
+void MixingOverviewServiceTest::test_cumulativeLowMidScoop_shouldIgnoreDrumCutsAndHealthyScan()
+{
+    // 1. Kick (-1.5 dB), Snare (-3.0 dB), Synth (-2.5 dB), Bass (-3.0 dB): only 2 non-drum >= 2 dB cuts -> no warning
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick", Constants::kickSynthEdmDeviceName()) };
+        auto kickEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 220.0, -1.5, 1.2);
+        kick->insertEffectRack().setEffect(0, kickEq);
+        fx.bindTrack(0, kick->name(), 36);
+
+        const auto snare { fx.addStub(1, "Snare", Constants::snareSynthDeviceName()) };
+        auto snareEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*snareEq, 0, SvfFilter::Type::Bell, 350.0, -3.0, 1.2);
+        snare->insertEffectRack().setEffect(0, snareEq);
+        fx.bindTrack(1, snare->name(), 38);
+
+        const auto synth { fx.addStub(2, "Synth", Constants::synthDeviceName()) };
+        auto synthEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*synthEq, 0, SvfFilter::Type::Bell, 320.0, -2.5, 1.2);
+        synth->insertEffectRack().setEffect(0, synthEq);
+        fx.bindTrack(2, synth->name(), 60);
+
+        const auto bass { fx.addStub(3, "Bass", Constants::bassSynthDeviceName()) };
+        auto bassEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 300.0, -3.0, 1.2);
+        bass->insertEffectRack().setEffect(0, bassEq);
+        fx.bindTrack(3, bass->name(), 36);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+    }
+
+    // 2. Three non-drum >= 2 dB cuts warn statically, but clear when measured audio confirms low-mids are healthy
+    {
+        Fixture fx;
+        for (int i = 0; i < 3; i++) {
+            const auto dev { fx.addStub(i, "Synth " + std::to_string(i + 1), Constants::synthDeviceName()) };
+            auto eq { std::make_shared<Eq8BandParametric>() };
+            setEq8Band(*eq, 0, SvfFilter::Type::Bell, 280.0, -2.5, 1.2);
+            dev->insertEffectRack().setEffect(0, eq);
+            fx.bindTrack(static_cast<size_t>(i), dev->name(), 60);
+        }
+        QVERIFY(hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+
+        MixAudioScanResult healthyScan {};
+        healthyScan.isValid = true;
+        healthyScan.loudness.integratedLoudness = -10.0f;
+        healthyScan.loudness.truePeak = -1.2f;
+        healthyScan.advice.hasBalance = true;
+        QVERIFY(!hasRule(fx.service->analyze(&healthyScan), "cumulative_low_mid_scoop"));
+    }
+}
+
 void MixingOverviewServiceTest::test_stereoAnalyzer_shouldDistinguishMonoWideAndOutOfPhaseBass()
 {
     constexpr double sampleRate { 48000.0 };
@@ -528,6 +603,11 @@ void MixingOverviewServiceTest::test_renderWorkerScanMixOverview_shouldMeasureRe
     synth->toneAmplitude = 0.5;
     fx.bindTrack(0, synth->name(), 57);
 
+    const auto clipper { fx.addStub(1, "Hot", Constants::synthDeviceName()) };
+    clipper->toneFreqHz = 330.0;
+    clipper->toneAmplitude = 1.2;
+    fx.bindTrack(1, clipper->name(), 60);
+
     RenderWorker worker { fx.engine, fx.deviceService, fx.mixerService };
     int calls { 0 };
     bool ok { false };
@@ -555,7 +635,18 @@ void MixingOverviewServiceTest::test_renderWorkerScanMixOverview_shouldMeasureRe
     QVERIFY2(ok, qPrintable(msg));
     QVERIFY(result.isValid);
     QVERIFY(result.durationSeconds > 0.5);
-    QVERIFY(!result.devicePeaks.empty());
+    QCOMPARE(result.devicePeaks.size(), size_t { 2 });
+    const auto findPeak = [&](int slot) {
+        return std::ranges::find_if(result.devicePeaks, [&](const auto & dp) { return dp.slot == slot; });
+    };
+    const auto p0 { findPeak(0) };
+    const auto p1 { findPeak(1) };
+    QVERIFY(p0 != result.devicePeaks.end());
+    QVERIFY(p1 != result.devicePeaks.end());
+    // Default fader (1.0 -> +10 dB or unity): regardless, offline peak must be real (not -120 dBFS) and hot slot clipped
+    QVERIFY(p0->peakDb > -20.0f);
+    QVERIFY(p1->clipped);
+    QVERIFY(p1->peakDb >= 0.0f);
     QVERIFY(result.stereo.isValid);
     QVERIFY(result.stereo.overall.correlation > 0.99);
 }

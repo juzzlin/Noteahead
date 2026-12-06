@@ -189,6 +189,10 @@ public:
     void setFastRender(bool enabled);
     bool fastRender() const;
 
+    //! Enables writing each device's clip detector and output level meter during offline passes
+    //! (used by Mixing Overview's 1x audio scan).
+    void setMeasureDeviceOutputsOffline(bool enabled);
+
     //! Caps how many slots of the master insert rack process() runs (nullopt runs all slots).
     //! Used by single-pass master calibration to capture audio right before the master limiter/calibrator.
     void setMasterRackProcessLimit(std::optional<size_t> maxEffects);
@@ -382,6 +386,7 @@ private:
     Metronome m_metronome;
     std::atomic<uint8_t> m_playbackOversampleFactor { 2 };
     std::atomic<bool> m_fastRender { false };
+    std::atomic<bool> m_measureDeviceOutputsOffline { false };
 };
 
 } // namespace noteahead

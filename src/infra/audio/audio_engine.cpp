@@ -85,6 +85,7 @@ struct DeviceProcessContext
     double bpm {};
     uint8_t oversampleFactor {};
     bool offline {};
+    bool measureDeviceOutputsOffline {};
     //! Where this block starts on the engine's timeline. Last, like AudioContext's own, because the
     //! context is built positionally.
     uint64_t startFrame {};
@@ -197,6 +198,8 @@ void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t worker
             device->outputLoudnessMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
             // The same for the spectrum, whose bars would otherwise hang where the last hit left them
             device->outputSpectrum().processPost({}, deviceContext.frameCount, deviceContext.sampleRate);
+        } else if (deviceContext.measureDeviceOutputsOffline) {
+            device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
         }
         if (device->loadMeter().active()) {
             device->loadMeter().addBlock(std::chrono::nanoseconds::zero(), bufferSeconds);
@@ -281,6 +284,9 @@ void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t worker
         device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
         device->outputStereoMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
         device->outputLoudnessMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
+    } else if (deviceContext.measureDeviceOutputsOffline) {
+        device->clipDetector().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount);
+        device->outputMeter().write(workBuffer.deviceBuffer.data(), deviceContext.frameCount, deviceContext.sampleRate);
     }
 
     // The mute, after the taps above so that a muted row still shows what the device would
@@ -1149,6 +1155,7 @@ void AudioEngine::process(AudioContext & context)
             context.bpm,
             context.oversampleFactor,
             context.offline,
+            m_measureDeviceOutputsOffline.load(std::memory_order_relaxed),
             context.startFrame
         };
 
@@ -1657,6 +1664,11 @@ void AudioEngine::setFastRender(bool enabled)
 bool AudioEngine::fastRender() const
 {
     return m_fastRender;
+}
+
+void AudioEngine::setMeasureDeviceOutputsOffline(bool enabled)
+{
+    m_measureDeviceOutputsOffline = enabled;
 }
 
 void AudioEngine::setMasterRackProcessLimit(std::optional<size_t> maxEffects)

@@ -96,6 +96,7 @@ void RenderWorker::cleanupAfterRender()
     m_deviceService->processMidiAllNotesOff();
     m_audioEngine->reset();
     m_deviceService->clearAutomation();
+    m_audioEngine->setMeasureDeviceOutputsOffline(false);
     m_audioEngine->setFastRender(false);
     m_audioEngine->setIsExclusive(false);
     m_isRendering = false;
@@ -702,6 +703,7 @@ void RenderWorker::scanMixOverview(const noteahead::RenderWorker::EventList & ev
     m_isRendering = true;
     m_audioEngine->setIsExclusive(true);
     m_audioEngine->setFastRender(true);
+    m_audioEngine->setMeasureDeviceOutputsOffline(true);
     m_audioEngine->setMasterRackProcessLimit(std::nullopt);
 
     struct CleanupGuard
@@ -754,6 +756,7 @@ void RenderWorker::scanMixOverview(const noteahead::RenderWorker::EventList & ev
                 for (const auto & td : *list) {
                     if (td.device) {
                         td.device->outputMeter().setActive(td.prevMeterActive);
+                        td.device->clipDetector().clear();
                     }
                 }
                 list = nullptr;
