@@ -16,6 +16,7 @@
 #include "render_worker.hpp"
 
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
+#include "../../domain/dsp/dither.hpp"
 #include "../../domain/effects/effect.hpp"
 #include "../../domain/effects/effect_rack.hpp"
 #include "../../domain/effects/master_calibration.hpp"
@@ -247,10 +248,17 @@ void RenderWorker::render(const QString & fileName,
         AudioFileRecorder recorder { m_audioFileReaderFactory ? m_audioFileReaderFactory() : nullptr };
         const quint32 channelCount = 2;
         const size_t recordingBufferSize = static_cast<size_t>(sampleRate) * channelCount * 10; // 10 seconds buffer
+        const AudioFormat actualFormat = tempPath.isEmpty() ? format : AudioFormat::Wav;
+        const BitDepth resolvedBitDepth = Dither::effectiveBitDepth(actualBitDepth, actualFormat);
+        const bool useDither = tempPath.isEmpty() && Dither::appliesTo(options.ditherMode, resolvedBitDepth);
+        Dither dither {};
+        if (useDither) {
+            dither.configure(options.ditherMode, resolvedBitDepth, channelCount);
+        }
         // The scratch file is a WAV whatever the export format is; the final file is not. Tags go on
         // whichever of the two is the one being kept, which without a second pass is this one.
         recorder.start(renderPath.toStdString(), sampleRate, channelCount, recordingBufferSize, actualBitDepth,
-                       tempPath.isEmpty() ? format : AudioFormat::Wav);
+                       actualFormat, useDither);
         if (tempPath.isEmpty()) {
             finalFileOpened = true;
         } else {
@@ -293,6 +301,7 @@ void RenderWorker::render(const QString & fileName,
         double sampleCounter = 0.0;
         std::vector<double> audioBuffer {};
         std::vector<float> finalBuffer {};
+        std::vector<int32_t> finalPcmBuffer {};
 
         quint64 totalFramesWritten = 0;
         const quint64 targetTrimFrames = static_cast<quint64>(options.trimMinutes * 60 + options.trimSeconds) * sampleRate;
@@ -336,19 +345,38 @@ void RenderWorker::render(const QString & fileName,
             latencyFramesToDrop -= dropped;
             const size_t first = static_cast<size_t>(dropped) * 2;
             totalSamples -= first;
-            for (size_t i = 0; i < totalSamples; i++) {
-                auto sample = audioBuffer[first + i];
-                if (options.fadeOut) {
-                    sample *= fadeGain(startFrame + i / 2);
+            if (useDither) {
+                if (finalPcmBuffer.size() < totalSamples) {
+                    finalPcmBuffer.resize(totalSamples);
                 }
-                // Clamp to prevent overflow when writing to PCM, but leave Float_32 alone
-                finalBuffer[i] = static_cast<float>(actualBitDepth == BitDepth::Float_32 ? sample : std::clamp(sample, -1.0, 1.0));
-            }
-            while (totalSamples > 0 && !recorder.push(finalBuffer.data(), totalSamples)) {
-                if (isCanceled()) {
-                    return 0;
+                for (size_t i = 0; i < totalSamples; i++) {
+                    auto sample = audioBuffer[first + i];
+                    if (options.fadeOut) {
+                        sample *= fadeGain(startFrame + i / 2);
+                    }
+                    finalPcmBuffer[i] = dither.quantizeToPcmInt32(std::clamp(sample, -1.0, 1.0), i % channelCount);
                 }
-                std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+                while (totalSamples > 0 && !recorder.pushPcm(finalPcmBuffer.data(), totalSamples)) {
+                    if (isCanceled()) {
+                        return 0;
+                    }
+                    std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+                }
+            } else {
+                for (size_t i = 0; i < totalSamples; i++) {
+                    auto sample = audioBuffer[first + i];
+                    if (options.fadeOut) {
+                        sample *= fadeGain(startFrame + i / 2);
+                    }
+                    // Clamp to prevent overflow when writing to PCM, but leave Float_32 alone
+                    finalBuffer[i] = static_cast<float>(actualBitDepth == BitDepth::Float_32 ? sample : std::clamp(sample, -1.0, 1.0));
+                }
+                while (totalSamples > 0 && !recorder.push(finalBuffer.data(), totalSamples)) {
+                    if (isCanceled()) {
+                        return 0;
+                    }
+                    std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+                }
             }
             return totalSamples / 2;
         };
@@ -512,15 +540,28 @@ void RenderWorker::render(const QString & fileName,
         // than the trim
         if (!isCanceled() && hasFixedLength && totalFramesWritten < targetTotalFrames) {
             const quint64 remainingFrames = targetTotalFrames - totalFramesWritten;
-            std::vector<float> silenceBuffer(16384 * 2, 0.0f);
+            std::vector<float> silenceBuffer(useDither ? 0 : 16384 * 2, 0.0f);
+            std::vector<int32_t> silencePcmBuffer(useDither ? 16384 * 2 : 0, 0);
             quint64 framesLeft = remainingFrames;
             while (!isCanceled() && framesLeft > 0) {
                 const size_t chunkFrames = std::min(static_cast<size_t>(framesLeft), size_t { 16384 });
-                while (!recorder.push(silenceBuffer.data(), chunkFrames * 2)) {
-                    if (isCanceled()) {
-                        break;
+                if (useDither) {
+                    for (size_t i = 0; i < chunkFrames * 2; i++) {
+                        silencePcmBuffer[i] = dither.quantizeToPcmInt32(0.0, i % channelCount);
                     }
-                    std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+                    while (!recorder.pushPcm(silencePcmBuffer.data(), chunkFrames * 2)) {
+                        if (isCanceled()) {
+                            break;
+                        }
+                        std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+                    }
+                } else {
+                    while (!recorder.push(silenceBuffer.data(), chunkFrames * 2)) {
+                        if (isCanceled()) {
+                            break;
+                        }
+                        std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+                    }
                 }
                 framesLeft -= chunkFrames;
             }
@@ -554,7 +595,7 @@ void RenderWorker::render(const QString & fileName,
         }
 
         if (!tempPath.isEmpty()) {
-            writeFinalFile(tempPath, fileName, gain, sampleRate, recordingBufferSize, bitDepth, format, tags);
+            writeFinalFile(tempPath, fileName, gain, sampleRate, recordingBufferSize, bitDepth, format, options.ditherMode, tags);
             tempFileOpened = false;
             if (isCanceled()) {
                 finishCanceled("Render canceled while writing final file");
@@ -1002,12 +1043,19 @@ void RenderWorker::writeFinalFile(const QString & tempPath,
                                   quint32 recordingBufferSize,
                                   noteahead::BitDepth bitDepth,
                                   noteahead::AudioFormat format,
+                                  noteahead::DitherMode ditherMode,
                                   const std::map<noteahead::AudioFileReader::TagType, std::string> & tags)
 {
     juzzlin::L(TAG).info() << "Writing final audio to " << finalPath.toStdString();
     auto reader = m_audioFileReaderFactory ? m_audioFileReaderFactory() : std::make_unique<SndFileReader>();
     AudioFileRecorder finalRecorder { m_audioFileReaderFactory ? m_audioFileReaderFactory() : nullptr };
-    finalRecorder.start(finalPath.toStdString(), sampleRate, 2, recordingBufferSize, bitDepth, format);
+    const BitDepth resolvedBitDepth = Dither::effectiveBitDepth(bitDepth, format);
+    const bool useDither = Dither::appliesTo(ditherMode, resolvedBitDepth);
+    Dither dither {};
+    if (useDither) {
+        dither.configure(ditherMode, resolvedBitDepth, 2);
+    }
+    finalRecorder.start(finalPath.toStdString(), sampleRate, 2, recordingBufferSize, bitDepth, format, useDither);
 
     for (const auto & [type, value] : tags) {
         finalRecorder.setTag(type, value);
@@ -1019,17 +1067,34 @@ void RenderWorker::writeFinalFile(const QString & tempPath,
     }
 
     std::vector<float> writeBuffer(16384);
+    std::vector<int32_t> pcmBuffer(useDither ? 16384 : 0);
     int64_t read = 0;
     while (!isCanceled() && (read = reader->readFloat(writeBuffer)) > 0) {
         const int64_t numSamples = read * info.channels;
-        for (int64_t i = 0; i < numSamples; i++) {
-            writeBuffer[i] = static_cast<float>(std::clamp(writeBuffer[i] * gain, -1.0, 1.0));
-        }
-        while (!finalRecorder.push(writeBuffer.data(), numSamples)) {
-            if (isCanceled()) {
-                break;
+        if (useDither) {
+            if (pcmBuffer.size() < static_cast<size_t>(numSamples)) {
+                pcmBuffer.resize(static_cast<size_t>(numSamples));
             }
-            std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+            for (int64_t i = 0; i < numSamples; i++) {
+                const double scaled { std::clamp(static_cast<double>(writeBuffer[i]) * gain, -1.0, 1.0) };
+                pcmBuffer[i] = dither.quantizeToPcmInt32(scaled, static_cast<size_t>(i % info.channels));
+            }
+            while (!finalRecorder.pushPcm(pcmBuffer.data(), static_cast<size_t>(numSamples))) {
+                if (isCanceled()) {
+                    break;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+            }
+        } else {
+            for (int64_t i = 0; i < numSamples; i++) {
+                writeBuffer[i] = static_cast<float>(std::clamp(writeBuffer[i] * gain, -1.0, 1.0));
+            }
+            while (!finalRecorder.push(writeBuffer.data(), static_cast<size_t>(numSamples))) {
+                if (isCanceled()) {
+                    break;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+            }
         }
     }
     reader->close();

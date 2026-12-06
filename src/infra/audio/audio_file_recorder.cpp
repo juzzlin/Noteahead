@@ -39,9 +39,11 @@ AudioFileRecorder::~AudioFileRecorder()
     stop();
 }
 
-void AudioFileRecorder::start(const std::string & fileName, uint32_t sampleRate, uint32_t channelCount, size_t bufferSize, BitDepth bitDepth, AudioFormat format)
+void AudioFileRecorder::start(const std::string & fileName, uint32_t sampleRate, uint32_t channelCount, size_t bufferSize, BitDepth bitDepth, AudioFormat format, bool rawPcmInt)
 {
     stop();
+
+    m_rawPcmInt = rawPcmInt;
 
     AudioFileReader::Info info {};
     info.samplerate = static_cast<int>(sampleRate);
@@ -73,10 +75,17 @@ void AudioFileRecorder::start(const std::string & fileName, uint32_t sampleRate,
         throw std::runtime_error { "Error opening file for writing: " + fileName };
     }
 
-    if (bufferSize > 0) {
-        m_ringBuffer.resize(bufferSize);
+    if (m_rawPcmInt) {
+        if (bufferSize > 0) {
+            m_pcmRingBuffer.resize(bufferSize);
+        }
+        m_pcmRingBuffer.clear();
+    } else {
+        if (bufferSize > 0) {
+            m_ringBuffer.resize(bufferSize);
+        }
+        m_ringBuffer.clear();
     }
-    m_ringBuffer.clear();
 
     m_stopThread = false;
     m_abort = false;
@@ -124,8 +133,31 @@ bool AudioFileRecorder::push(const int32_t * data, size_t count)
     return m_ringBuffer.push(m_conversionBuffer.data(), count);
 }
 
+bool AudioFileRecorder::pushPcm(const int32_t * data, size_t count)
+{
+    return m_pcmRingBuffer.push(data, count);
+}
+
 void AudioFileRecorder::diskWriteLoop()
 {
+    if (m_rawPcmInt) {
+        std::vector<int32_t> tempPcmBuffer(16384);
+
+        while (!m_abort && (!m_stopThread || m_pcmRingBuffer.readAvailable() > 0)) {
+            const size_t available { m_pcmRingBuffer.readAvailable() };
+            if (available > 0) {
+                const size_t toRead { std::min(available, tempPcmBuffer.size()) };
+                const size_t read { m_pcmRingBuffer.pop(tempPcmBuffer.data(), toRead) };
+                if (read > 0 && m_writer->isOpen()) {
+                    m_writer->writeInt({ tempPcmBuffer.data(), read });
+                }
+            } else {
+                std::this_thread::sleep_for(10ms);
+            }
+        }
+        return;
+    }
+
     std::vector<float> tempBuffer(16384);
 
     while (!m_abort && (!m_stopThread || m_ringBuffer.readAvailable() > 0)) {

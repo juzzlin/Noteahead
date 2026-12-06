@@ -37,6 +37,7 @@ void populate(RenderSettings & settings)
     settings.setFormat(static_cast<int>(AudioFormat::Wav));
     settings.setSampleRate(96000);
     settings.setBitDepth(static_cast<int>(BitDepth::Float_32));
+    settings.setDitherMode(static_cast<int>(DitherMode::NoiseShaped));
     settings.setOversampleFactor(2);
     settings.setNormalizeEnabled(true);
     settings.setNormalizeLevelTenthsDb(-15);
@@ -58,6 +59,7 @@ void verify(const RenderSettings & settings)
     QCOMPARE(settings.format(), static_cast<int>(AudioFormat::Wav));
     QCOMPARE(settings.sampleRate(), 96000);
     QCOMPARE(settings.bitDepth(), static_cast<int>(BitDepth::Float_32));
+    QCOMPARE(settings.ditherMode(), static_cast<int>(DitherMode::NoiseShaped));
     QCOMPARE(settings.oversampleFactor(), 2);
     QCOMPARE(settings.normalizeEnabled(), true);
     QCOMPARE(settings.normalizeLevelTenthsDb(), -15);
@@ -108,6 +110,7 @@ void RenderSettingsTest::test_defaults_shouldBeTheOnesANewSongStartsFrom()
     QCOMPARE(settings.format(), static_cast<int>(AudioFormat::Flac));
     QCOMPARE(settings.sampleRate(), 48000);
     QCOMPARE(settings.bitDepth(), static_cast<int>(BitDepth::PCM_24));
+    QCOMPARE(settings.ditherMode(), static_cast<int>(DitherMode::Tpdf));
     QCOMPARE(settings.oversampleFactor(), 4);
     QCOMPARE(settings.analyzeEnabled(), true);
     QCOMPARE(settings.normalizeEnabled(), false);
@@ -332,6 +335,28 @@ void RenderSettingsTest::test_renderSettingsWithoutFastRender_shouldStayReproduc
     QVERIFY(!data.contains(Constants::NahdXml::xmlKeyFastRender().toUtf8()));
 
     QCOMPARE(deserialize(data).renderSettings().fastRender(), false);
+}
+
+void RenderSettingsTest::test_renderSettingsWithoutDitherMode_shouldFallBackToOff()
+{
+    QByteArray data;
+    QBuffer buffer { &data };
+    buffer.open(QIODevice::WriteOnly);
+    {
+        NahdXmlWriter writer { buffer };
+        Metadata metadata;
+        metadata.renderSettings().setDitherMode(static_cast<int>(DitherMode::NoiseShaped));
+        metadata.serializeToXml(writer);
+    }
+    buffer.close();
+
+    const auto attribute = Constants::NahdXml::xmlKeyDitherMode().toUtf8() + "=\"2\"";
+    const auto start = data.indexOf(attribute);
+    QVERIFY(start >= 0);
+    data.remove(start, attribute.size());
+    QVERIFY(!data.contains(Constants::NahdXml::xmlKeyDitherMode().toUtf8()));
+
+    QCOMPARE(deserialize(data).renderSettings().ditherMode(), static_cast<int>(DitherMode::Off));
 }
 
 } // namespace noteahead

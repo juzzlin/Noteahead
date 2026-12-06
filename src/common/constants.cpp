@@ -1322,6 +1322,11 @@ QString xmlKeyBitDepth()
     return "bitDepth";
 }
 
+QString xmlKeyDitherMode()
+{
+    return "ditherMode";
+}
+
 QString xmlKeyOversampleFactor()
 {
     return "oversampleFactor";

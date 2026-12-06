@@ -40,6 +40,13 @@ enum class BitDepth
     Float_32 = 3
 };
 
+enum class DitherMode
+{
+    Off = 0,
+    Tpdf = 1,
+    NoiseShaped = 2
+};
+
 } // namespace noteahead
 
 #endif // AUDIO_BACKEND_HPP

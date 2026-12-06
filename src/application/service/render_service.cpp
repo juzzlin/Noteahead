@@ -447,6 +447,9 @@ void RenderService::startNextRender()
         RenderOptions options;
         options.calibrateMaster = calibrateMaster;
         options.bitDepth = static_cast<BitDepth>(renderSettings.bitDepth());
+        options.ditherMode = static_cast<DitherMode>(std::clamp(renderSettings.ditherMode(),
+                                                                static_cast<int>(DitherMode::Off),
+                                                                static_cast<int>(DitherMode::NoiseShaped)));
         options.format = static_cast<AudioFormat>(renderSettings.format());
         options.normalize = renderSettings.normalizeEnabled();
         options.normalizeTargetDb = static_cast<double>(renderSettings.normalizeLevelTenthsDb()) / 10.0;

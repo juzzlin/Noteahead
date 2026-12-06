@@ -34,7 +34,7 @@ public:
     explicit AudioFileRecorder(std::unique_ptr<AudioFileReader> writer = nullptr);
     ~AudioFileRecorder();
 
-    void start(const std::string & fileName, uint32_t sampleRate, uint32_t channelCount, size_t bufferSize, BitDepth bitDepth = BitDepth::PCM_16, AudioFormat format = AudioFormat::Wav);
+    void start(const std::string & fileName, uint32_t sampleRate, uint32_t channelCount, size_t bufferSize, BitDepth bitDepth = BitDepth::PCM_16, AudioFormat format = AudioFormat::Wav, bool rawPcmInt = false);
     void stop();
     void abort();
 
@@ -42,11 +42,14 @@ public:
 
     bool push(const float * data, size_t count);
     bool push(const int32_t * data, size_t count);
+    bool pushPcm(const int32_t * data, size_t count);
 
 private:
     void diskWriteLoop();
 
     RingBuffer<float> m_ringBuffer;
+    RingBuffer<int32_t> m_pcmRingBuffer;
+    bool m_rawPcmInt { false };
     //! Conversion scratch for the int32 overload. That overload is called from the audio callback,
     //! which must not allocate, and only from there, so a plain member buffer is enough.
     std::vector<float> m_conversionBuffer;

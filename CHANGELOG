@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Audio Renderer: deterministic TPDF and psychoacoustic noise-shaped dithering for 16- and 24-bit WAV and FLAC exports
+
 * Magic Master on the Performance Panel
   - Loudness, true peak, gain reduction and stage lights, with Threshold and Ceiling to hand
 

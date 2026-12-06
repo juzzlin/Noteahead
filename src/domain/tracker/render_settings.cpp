@@ -15,12 +15,15 @@
 
 #include "render_settings.hpp"
 
+#include "../../common/audio_backend.hpp"
 #include "../../common/constants.hpp"
 #include "../../common/xml/project_reader.hpp"
 #include "../../common/xml/project_writer.hpp"
 
 #include <QString>
 #include <QVariant>
+
+#include <algorithm>
 
 namespace noteahead {
 
@@ -52,6 +55,16 @@ int RenderSettings::bitDepth() const
 void RenderSettings::setBitDepth(int bitDepth)
 {
     m_bitDepth = bitDepth;
+}
+
+int RenderSettings::ditherMode() const
+{
+    return m_ditherMode;
+}
+
+void RenderSettings::setDitherMode(int mode)
+{
+    m_ditherMode = std::clamp(mode, static_cast<int>(DitherMode::Off), static_cast<int>(DitherMode::NoiseShaped));
 }
 
 int RenderSettings::oversampleFactor() const
@@ -201,6 +214,7 @@ void RenderSettings::serializeToXml(ProjectWriter & writer) const
     writer.writeAttribute(Constants::NahdXml::xmlKeyFormat(), QString::number(m_format));
     writer.writeAttribute(Constants::NahdXml::xmlKeySampleRate(), QString::number(m_sampleRate));
     writer.writeAttribute(Constants::NahdXml::xmlKeyBitDepth(), QString::number(m_bitDepth));
+    writer.writeAttribute(Constants::NahdXml::xmlKeyDitherMode(), QString::number(m_ditherMode));
     writer.writeAttribute(Constants::NahdXml::xmlKeyOversampleFactor(), QString::number(m_oversampleFactor));
     writer.writeAttribute(Constants::NahdXml::xmlKeyFastRender(), m_fastRender ? Constants::NahdXml::xmlValueTrue() : Constants::NahdXml::xmlValueFalse());
     writer.writeAttribute(Constants::NahdXml::xmlKeyNormalizeEnabled(), m_normalizeEnabled ? Constants::NahdXml::xmlValueTrue() : Constants::NahdXml::xmlValueFalse());
@@ -233,6 +247,10 @@ void RenderSettings::deserializeFromXml(ProjectReader & reader)
     m_format = integer(Constants::NahdXml::xmlKeyFormat(), m_format);
     m_sampleRate = integer(Constants::NahdXml::xmlKeySampleRate(), m_sampleRate);
     m_bitDepth = integer(Constants::NahdXml::xmlKeyBitDepth(), m_bitDepth);
+    // Projects saved before ditherMode existed must keep rendering identically to before (Off).
+    m_ditherMode = std::clamp(integer(Constants::NahdXml::xmlKeyDitherMode(), static_cast<int>(DitherMode::Off)),
+                              static_cast<int>(DitherMode::Off),
+                              static_cast<int>(DitherMode::NoiseShaped));
     m_oversampleFactor = integer(Constants::NahdXml::xmlKeyOversampleFactor(), m_oversampleFactor);
     // Absent from projects written before the setting existed, and the fallback is off: those were
     // rendered serially, so that is what they keep doing.

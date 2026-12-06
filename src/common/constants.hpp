@@ -565,6 +565,7 @@ QString xmlKeySongSettings();
 QString xmlKeyFormat();
 QString xmlKeySampleRate();
 QString xmlKeyBitDepth();
+QString xmlKeyDitherMode();
 QString xmlKeyOversampleFactor();
 QString xmlKeyNormalize();
 QString xmlKeyNormalizeEnabled();

@@ -77,6 +77,7 @@ public:
     struct FileEntry
     {
         std::vector<float> data;
+        std::vector<int32_t> pcmData;
         Info info;
         std::map<TagType, std::string> tags;
     };
@@ -178,9 +179,23 @@ public:
         return static_cast<int64_t>(data.size() / 2);
     }
 
-    int64_t writeInt(std::span<const int32_t>) override
+    int64_t writeInt(std::span<const int32_t> data) override
     {
-        return 0;
+        if (m_registry) {
+            std::lock_guard<std::mutex> lock(*m_registryMutex);
+            auto & entry = (*m_registry)[m_filePath];
+            entry.pcmData.insert(entry.pcmData.end(), data.begin(), data.end());
+            for (const int32_t s : data) {
+                entry.data.push_back(static_cast<float>(static_cast<double>(s) / 2147483648.0));
+            }
+            return static_cast<int64_t>(data.size() / 2);
+        }
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_pcmData.insert(m_pcmData.end(), data.begin(), data.end());
+        for (const int32_t s : data) {
+            m_data.push_back(static_cast<float>(static_cast<double>(s) / 2147483648.0));
+        }
+        return static_cast<int64_t>(data.size() / 2);
     }
 
     bool seek(int64_t frames, int whence) override
@@ -243,6 +258,7 @@ private:
     Info m_info;
     std::string m_filePath;
     std::vector<float> m_data;
+    std::vector<int32_t> m_pcmData;
     std::map<TagType, std::string> m_tags;
     size_t m_readPos = 0;
     std::mutex m_mutex;
@@ -1852,6 +1868,193 @@ void RenderingTest::test_render_canceledDuringMasterCalibration_shouldRestoreByp
     QVERIFY(!QFileInfo::exists(path));
     QVERIFY(!audioEngine->isExclusive());
     QVERIFY(!audioEngine->fastRender());
+}
+
+void RenderingTest::test_render_dither_shouldQuantizeDeterministicallyAndDifferFromOff()
+{
+    const auto renderOnce = [](DitherMode ditherMode, BitDepth bitDepth, AudioFormat format, const QString & name) {
+        const auto audioEngine = std::make_shared<AudioEngine>();
+        const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+        const auto mixerService = std::make_shared<MixerService>();
+
+        const auto synth = std::make_shared<SynthDevice>("Noteahead Synth");
+        deviceService->setDevice(0, synth);
+
+        RenderWorker worker { audioEngine, deviceService, mixerService };
+        MockRenderIo::Registry registry;
+        std::mutex registryMutex;
+        worker.setAudioFileReaderFactory([&]() {
+            return std::make_unique<MockRenderIo>(&registry, &registryMutex);
+        });
+
+        RenderWorker::EventList events;
+        const auto instrument = std::make_shared<Instrument>("Noteahead Synth");
+        NoteData noteOn { 0, 0 };
+        noteOn.setAsNoteOn(60, 12);
+        const auto onEvent = std::make_shared<Event>(0, noteOn);
+        onEvent->setInstrument(instrument);
+        events.push_back(onEvent);
+
+        RenderWorker::Timing timing;
+        timing.beatsPerMinute = 120;
+        timing.linesPerBeat = 4;
+        timing.ticksPerLine = 6;
+
+        RenderOptions options;
+        options.bitDepth = bitDepth;
+        options.format = format;
+        options.ditherMode = ditherMode;
+        options.fadeOut = true;
+        options.fadeOutSeconds = 0;
+        options.fadeOutTenths = 3;
+
+        worker.render(name, events, timing, 24, 44100, options);
+        return registry[name.toStdString()];
+    };
+
+    const auto offEntry = renderOnce(DitherMode::Off, BitDepth::PCM_16, AudioFormat::Wav, "off.wav");
+    const auto tpdfEntry1 = renderOnce(DitherMode::Tpdf, BitDepth::PCM_16, AudioFormat::Wav, "tpdf1.wav");
+    const auto tpdfEntry2 = renderOnce(DitherMode::Tpdf, BitDepth::PCM_16, AudioFormat::Wav, "tpdf2.wav");
+    const auto shapedEntry = renderOnce(DitherMode::NoiseShaped, BitDepth::PCM_16, AudioFormat::Flac, "shaped.flac");
+
+    QVERIFY(offEntry.pcmData.empty());
+    QVERIFY(!offEntry.data.empty());
+    QVERIFY(!tpdfEntry1.pcmData.empty());
+    QCOMPARE(tpdfEntry1.pcmData, tpdfEntry2.pcmData);
+    QVERIFY(!shapedEntry.pcmData.empty());
+
+    size_t diffFromOff = 0;
+    for (size_t i = 0; i < tpdfEntry1.pcmData.size(); i++) {
+        QCOMPARE(tpdfEntry1.pcmData[i] & 0xFFFF, int32_t { 0 });
+        if (i < offEntry.data.size() && std::abs(tpdfEntry1.data[i] - offEntry.data[i]) > 1.0e-7f) {
+            diffFromOff++;
+        }
+    }
+    QVERIFY(diffFromOff > 100);
+
+    for (const int32_t s : shapedEntry.pcmData) {
+        QCOMPARE(s & 0xFFFF, int32_t { 0 });
+    }
+
+    // Float_32 WAV must ignore dither and stay on float write path
+    const auto floatEntry = renderOnce(DitherMode::NoiseShaped, BitDepth::Float_32, AudioFormat::Wav, "float.wav");
+    QVERIFY(floatEntry.pcmData.empty());
+    QVERIFY(!floatEntry.data.empty());
+}
+
+void RenderingTest::test_render_ditherWithNormalize_shouldDitherOnlyFinalPass()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto mixerService = std::make_shared<MixerService>();
+
+    const auto synth = std::make_shared<SynthDevice>("Noteahead Synth");
+    deviceService->setDevice(0, synth);
+
+    RenderWorker worker { audioEngine, deviceService, mixerService };
+    MockRenderIo::Registry registry;
+    std::mutex registryMutex;
+    worker.setAudioFileReaderFactory([&]() {
+        return std::make_unique<MockRenderIo>(&registry, &registryMutex);
+    });
+
+    RenderWorker::EventList events;
+    const auto instrument = std::make_shared<Instrument>("Noteahead Synth");
+    NoteData noteOn { 0, 0 };
+    noteOn.setAsNoteOn(60, 20);
+    const auto onEvent = std::make_shared<Event>(0, noteOn);
+    onEvent->setInstrument(instrument);
+    events.push_back(onEvent);
+
+    RenderWorker::Timing timing;
+    timing.beatsPerMinute = 120;
+    timing.linesPerBeat = 4;
+    timing.ticksPerLine = 6;
+
+    RenderOptions options;
+    options.bitDepth = BitDepth::PCM_16;
+    options.format = AudioFormat::Wav;
+    options.normalize = true;
+    options.normalizeTargetDb = -1.0;
+    options.ditherMode = DitherMode::NoiseShaped;
+
+    worker.render("norm_dither.wav", events, timing, 24, 44100, options);
+
+    std::string tempKey;
+    for (const auto & [path, entry] : registry) {
+        if (path != "norm_dither.wav") {
+            tempKey = path;
+        }
+    }
+    QVERIFY(!tempKey.empty());
+    QVERIFY(registry[tempKey].pcmData.empty());
+    QVERIFY(!registry["norm_dither.wav"].pcmData.empty());
+    for (const int32_t s : registry["norm_dither.wav"].pcmData) {
+        QCOMPARE(s & 0xFFFF, int32_t { 0 });
+    }
+}
+
+void RenderingTest::test_render_ditherRealDiskWavAndFlac_shouldRoundTripBitExactPcm16()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+
+    const auto renderToDisk = [&](AudioFormat format, const QString & fileName, std::vector<int32_t> & samples) {
+        const auto audioEngine = std::make_shared<AudioEngine>();
+        const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+        const auto mixerService = std::make_shared<MixerService>();
+
+        const auto synth = std::make_shared<SynthDevice>("Noteahead Synth");
+        deviceService->setDevice(0, synth);
+
+        RenderWorker worker { audioEngine, deviceService, mixerService };
+
+        RenderWorker::EventList events;
+        const auto instrument = std::make_shared<Instrument>("Noteahead Synth");
+        NoteData noteOn { 0, 0 };
+        noteOn.setAsNoteOn(60, 16);
+        const auto onEvent = std::make_shared<Event>(0, noteOn);
+        onEvent->setInstrument(instrument);
+        events.push_back(onEvent);
+
+        RenderWorker::Timing timing;
+        timing.beatsPerMinute = 120;
+        timing.linesPerBeat = 4;
+        timing.ticksPerLine = 6;
+
+        RenderOptions options;
+        options.bitDepth = BitDepth::PCM_16;
+        options.format = format;
+        options.ditherMode = DitherMode::Tpdf;
+
+        const QString path = directory.filePath(fileName);
+        worker.render(path, events, timing, 24, 44100, options);
+
+        SndFileReader reader;
+        AudioFileReader::Info info {};
+        QVERIFY(reader.open(path.toStdString(), AudioFileReader::Mode::Read, info));
+        QCOMPARE(info.channels, 2);
+        QCOMPARE(info.samplerate, 44100);
+        QVERIFY(info.frames > 0);
+        samples.resize(static_cast<size_t>(info.frames) * 2);
+        const int64_t readFrames = reader.readInt(samples);
+        QCOMPARE(readFrames, info.frames);
+        reader.close();
+    };
+
+    std::vector<int32_t> wavSamples1;
+    std::vector<int32_t> wavSamples2;
+    std::vector<int32_t> flacSamples;
+    renderToDisk(AudioFormat::Wav, "dither1.wav", wavSamples1);
+    renderToDisk(AudioFormat::Wav, "dither2.wav", wavSamples2);
+    renderToDisk(AudioFormat::Flac, "dither.flac", flacSamples);
+
+    QVERIFY(!wavSamples1.empty());
+    QCOMPARE(wavSamples1, wavSamples2);
+    QCOMPARE(wavSamples1, flacSamples);
+    for (const int32_t s : wavSamples1) {
+        QCOMPARE(s & 0xFFFF, int32_t { 0 });
+    }
 }
 
 } // namespace noteahead

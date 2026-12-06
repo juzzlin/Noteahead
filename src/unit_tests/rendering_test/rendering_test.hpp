@@ -41,6 +41,9 @@ private slots:
     void test_render_canceledDuringNormalization_shouldRemoveTempAndOutputFiles();
     void test_render_canceledDuringAnalysis_shouldWriteNoReportAndRemoveFile();
     void test_render_canceledDuringMasterCalibration_shouldRestoreBypassAndKeepPriorCalibration();
+    void test_render_dither_shouldQuantizeDeterministicallyAndDifferFromOff();
+    void test_render_ditherWithNormalize_shouldDitherOnlyFinalPass();
+    void test_render_ditherRealDiskWavAndFlac_shouldRoundTripBitExactPcm16();
 };
 
 } // namespace noteahead

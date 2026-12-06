@@ -17,6 +17,7 @@ set(HEADER_FILES
     dsp/delay_line.hpp
     dsp/divide_down_generator.hpp
     dsp/diode_ladder_filter.hpp
+    dsp/dither.hpp
     dsp/drum/clap_808_engine.hpp
     dsp/drum/clap_909_engine.hpp
     dsp/drum/drum_808_parts.hpp
@@ -193,6 +194,7 @@ set(SOURCE_FILES
     dsp/dc_blocker.cpp
     dsp/delay_line.cpp
     dsp/diode_ladder_filter.cpp
+    dsp/dither.cpp
     dsp/divide_down_generator.cpp
     dsp/drum/clap_808_engine.cpp
     dsp/drum/drum_808_parts.cpp

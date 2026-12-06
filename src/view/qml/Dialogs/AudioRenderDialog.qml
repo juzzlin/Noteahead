@@ -71,133 +71,166 @@ AnimatedDialog {
             SectionBox {
                 title: qsTr("Audio Settings")
                 Layout.fillWidth: true
-                RowLayout {
+                ColumnLayout {
                     width: parent.width
-                    spacing: 12
+                    spacing: 8
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignTop
-                        spacing: 6
+                        spacing: 12
 
-                        Label {
-                            text: qsTr("Format:")
-                        }
-                        ComboBox {
-                            id: formatComboBox
+                        RowLayout {
                             Layout.fillWidth: true
-                            model: [qsTr("WAV"), qsTr("FLAC")]
-                            currentIndex: renderSettingsModel.format
-                            onActivated: index => {
-                                renderSettingsModel.format = index;
-                                if (!rootItem.customFileName)
-                                    rootItem.outputFileName = renderService.defaultRenderFileName;
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 6
+
+                            Label {
+                                text: qsTr("Format:")
                             }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignTop
-                        spacing: 6
-
-                        Label {
-                            text: qsTr("Sample Rate:")
-                        }
-                        ComboBox {
-                            id: sampleRateComboBox
-                            Layout.fillWidth: true
-                            model: [44100, 48000, 88200, 96000, 176400, 192000]
-                            currentIndex: model.indexOf(renderSettingsModel.sampleRate)
-                            onActivated: index => {
-                                renderSettingsModel.sampleRate = model[index];
-                                if (!rootItem.customFileName)
-                                    rootItem.outputFileName = renderService.defaultRenderFileName;
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignTop
-                        spacing: 6
-
-                        Label {
-                            text: qsTr("Bit Depth:")
-                        }
-                        ComboBox {
-                            id: bitDepthComboBox
-                            Layout.fillWidth: true
-                            textRole: "text"
-                            valueRole: "value"
-                            model: renderSettingsModel.format === 1 ? [
-                                {
-                                    text: qsTr("16-bit PCM"),
-                                    value: 0
-                                },
-                                {
-                                    text: qsTr("24-bit PCM"),
-                                    value: 1
+                            ComboBox {
+                                id: formatComboBox
+                                Layout.fillWidth: true
+                                model: [qsTr("WAV"), qsTr("FLAC")]
+                                currentIndex: renderSettingsModel.format
+                                onActivated: index => {
+                                    renderSettingsModel.format = index;
+                                    if (!rootItem.customFileName)
+                                        rootItem.outputFileName = renderService.defaultRenderFileName;
                                 }
-                            ] : [
-                                {
-                                    text: qsTr("16-bit PCM"),
-                                    value: 0
-                                },
-                                {
-                                    text: qsTr("24-bit PCM"),
-                                    value: 1
-                                },
-                                {
-                                    text: qsTr("32-bit PCM"),
-                                    value: 2
-                                },
-                                {
-                                    text: qsTr("32-bit Float"),
-                                    value: 3
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 6
+
+                            Label {
+                                text: qsTr("Sample Rate:")
+                            }
+                            ComboBox {
+                                id: sampleRateComboBox
+                                Layout.fillWidth: true
+                                model: [44100, 48000, 88200, 96000, 176400, 192000]
+                                currentIndex: model.indexOf(renderSettingsModel.sampleRate)
+                                onActivated: index => {
+                                    renderSettingsModel.sampleRate = model[index];
+                                    if (!rootItem.customFileName)
+                                        rootItem.outputFileName = renderService.defaultRenderFileName;
                                 }
-                            ]
-                            currentIndex: renderSettingsModel.bitDepth
-                            onActivated: index => {
-                                renderSettingsModel.bitDepth = valueAt(index);
-                                if (!rootItem.customFileName)
-                                    rootItem.outputFileName = renderService.defaultRenderFileName;
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 6
+
+                            Label {
+                                text: qsTr("Bit Depth:")
+                            }
+                            ComboBox {
+                                id: bitDepthComboBox
+                                Layout.fillWidth: true
+                                textRole: "text"
+                                valueRole: "value"
+                                model: renderSettingsModel.format === 1 ? [
+                                    {
+                                        text: qsTr("16-bit PCM"),
+                                        value: 0
+                                    },
+                                    {
+                                        text: qsTr("24-bit PCM"),
+                                        value: 1
+                                    }
+                                ] : [
+                                    {
+                                        text: qsTr("16-bit PCM"),
+                                        value: 0
+                                    },
+                                    {
+                                        text: qsTr("24-bit PCM"),
+                                        value: 1
+                                    },
+                                    {
+                                        text: qsTr("32-bit PCM"),
+                                        value: 2
+                                    },
+                                    {
+                                        text: qsTr("32-bit Float"),
+                                        value: 3
+                                    }
+                                ]
+                                currentIndex: renderSettingsModel.bitDepth
+                                onActivated: index => {
+                                    renderSettingsModel.bitDepth = valueAt(index);
+                                    if (!rootItem.customFileName)
+                                        rootItem.outputFileName = renderService.defaultRenderFileName;
+                                }
                             }
                         }
                     }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignTop
-                        spacing: 6
+                        spacing: 12
 
-                        Label {
-                            text: qsTr("Quality:")
-                        }
-                        ComboBox {
-                            id: qualityComboBox
+                        RowLayout {
                             Layout.fillWidth: true
-                            readonly property var factors: [1, 2, 4]
-                            model: [qsTr("Draft (1x)"), qsTr("Normal (2x)"), qsTr("High (4x)")]
-                            currentIndex: Math.max(0, factors.indexOf(renderSettingsModel.oversampleFactor))
-                            onActivated: index => {
-                                renderSettingsModel.oversampleFactor = factors[index];
-                                if (!rootItem.customFileName)
-                                    rootItem.outputFileName = renderService.defaultRenderFileName;
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 6
+
+                            Label {
+                                text: qsTr("Dither:")
+                                enabled: ditherComboBox.enabled
+                            }
+                            ComboBox {
+                                id: ditherComboBox
+                                Layout.fillWidth: true
+                                enabled: renderSettingsModel.format === 1 || renderSettingsModel.bitDepth === 0 || renderSettingsModel.bitDepth === 1
+                                model: [qsTr("Off"), qsTr("TPDF"), qsTr("Noise-Shaped")]
+                                currentIndex: renderSettingsModel.ditherMode
+                                onActivated: index => renderSettingsModel.ditherMode = index
+                                ToolTip.delay: Constants.toolTipDelay
+                                ToolTip.timeout: Constants.toolTipTimeout
+                                ToolTip.visible: hovered
+                                ToolTip.text: qsTr("Applies deterministic dithering before 16-bit or 24-bit PCM quantization. Off truncates directly; TPDF adds a flat noise floor (safest if further processing follows); Noise-Shaped shifts quantization noise away from the 1–5 kHz ear band (recommended for final 16-bit masters).")
                             }
                         }
-                    }
 
-                    CheckBox {
-                        id: fastRenderCheckBox
-                        Layout.alignment: Qt.AlignTop
-                        text: qsTr("Fast render")
-                        checked: renderSettingsModel.fastRender
-                        onToggled: renderSettingsModel.fastRender = checked
-                        ToolTip.delay: Constants.toolTipDelay
-                        ToolTip.timeout: Constants.toolTipTimeout
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Renders the devices on all cores instead of one. Much faster, but not deterministic: the same song renders to a file that differs in the last bits every time. Leave this off when you need two renders to be identical.")
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 6
+
+                            Label {
+                                text: qsTr("Quality:")
+                            }
+                            ComboBox {
+                                id: qualityComboBox
+                                Layout.fillWidth: true
+                                readonly property var factors: [1, 2, 4]
+                                model: [qsTr("Draft (1x)"), qsTr("Normal (2x)"), qsTr("High (4x)")]
+                                currentIndex: Math.max(0, factors.indexOf(renderSettingsModel.oversampleFactor))
+                                onActivated: index => {
+                                    renderSettingsModel.oversampleFactor = factors[index];
+                                    if (!rootItem.customFileName)
+                                        rootItem.outputFileName = renderService.defaultRenderFileName;
+                                }
+                            }
+                        }
+
+                        CheckBox {
+                            id: fastRenderCheckBox
+                            Layout.alignment: Qt.AlignTop
+                            text: qsTr("Fast render")
+                            checked: renderSettingsModel.fastRender
+                            onToggled: renderSettingsModel.fastRender = checked
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Renders the devices on all cores instead of one. Much faster, but not deterministic: the same song renders to a file that differs in the last bits every time. Leave this off when you need two renders to be identical.")
+                        }
                     }
                 }
             }

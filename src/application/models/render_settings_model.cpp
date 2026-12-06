@@ -90,6 +90,16 @@ void RenderSettingsModel::setBitDepth(int bitDepth)
     apply([&](RenderSettings & settings) { settings.setBitDepth(bitDepth); });
 }
 
+int RenderSettingsModel::ditherMode() const
+{
+    return read(m_editorService, [](const RenderSettings & s) { return s.ditherMode(); });
+}
+
+void RenderSettingsModel::setDitherMode(int mode)
+{
+    apply([&](RenderSettings & settings) { settings.setDitherMode(mode); });
+}
+
 int RenderSettingsModel::oversampleFactor() const
 {
     return read(m_editorService, [](const RenderSettings & s) { return s.oversampleFactor(); });

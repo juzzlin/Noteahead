@@ -46,6 +46,10 @@ public:
     int bitDepth() const;
     void setBitDepth(int bitDepth);
 
+    //! A DitherMode enum value (0 = Off, 1 = TPDF, 2 = Noise-Shaped).
+    int ditherMode() const;
+    void setDitherMode(int mode);
+
     int oversampleFactor() const;
     void setOversampleFactor(int factor);
 
@@ -107,6 +111,7 @@ private:
     int m_format = 1; // AudioFormat::Flac
     int m_sampleRate = 48000;
     int m_bitDepth = 1; // BitDepth::PCM_24
+    int m_ditherMode = 1; // DitherMode::Tpdf
     int m_oversampleFactor = 4;
     bool m_fastRender = false;
     bool m_normalizeEnabled = false;

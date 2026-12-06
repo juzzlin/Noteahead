@@ -37,6 +37,7 @@ class RenderSettingsModel : public QObject
     Q_PROPERTY(int format READ format WRITE setFormat NOTIFY changed)
     Q_PROPERTY(int sampleRate READ sampleRate WRITE setSampleRate NOTIFY changed)
     Q_PROPERTY(int bitDepth READ bitDepth WRITE setBitDepth NOTIFY changed)
+    Q_PROPERTY(int ditherMode READ ditherMode WRITE setDitherMode NOTIFY changed)
     Q_PROPERTY(int oversampleFactor READ oversampleFactor WRITE setOversampleFactor NOTIFY changed)
     Q_PROPERTY(bool normalizeEnabled READ normalizeEnabled WRITE setNormalizeEnabled NOTIFY changed)
     //! Tenths of a decibel, which is also how the dialog's slider works. The project format holds no
@@ -70,6 +71,9 @@ public:
 
     int bitDepth() const;
     void setBitDepth(int bitDepth);
+
+    int ditherMode() const;
+    void setDitherMode(int mode);
 
     int oversampleFactor() const;
     void setOversampleFactor(int factor);

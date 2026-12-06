@@ -45,6 +45,7 @@ class AudioFileReader;
 struct RenderOptions
 {
     BitDepth bitDepth = BitDepth::PCM_16;
+    DitherMode ditherMode = DitherMode::Off;
     AudioFormat format = AudioFormat::Wav;
     bool normalize = false;
     double normalizeTargetDb = -0.3;
@@ -144,7 +145,7 @@ private:
     //! the song is being played or written to a file.
     std::optional<double> noteBeatsOf(const Event & event) const;
     double runNormalizationScan(const QString & tempPath);
-    void writeFinalFile(const QString & tempPath, const QString & finalPath, double gain, quint32 sampleRate, quint32 recordingBufferSize, noteahead::BitDepth bitDepth, noteahead::AudioFormat format, const std::map<noteahead::AudioFileReader::TagType, std::string> & tags);
+    void writeFinalFile(const QString & tempPath, const QString & finalPath, double gain, quint32 sampleRate, quint32 recordingBufferSize, noteahead::BitDepth bitDepth, noteahead::AudioFormat format, noteahead::DitherMode ditherMode, const std::map<noteahead::AudioFileReader::TagType, std::string> & tags);
 
     //! Loudness and balance, both measured in one pass over the finished file. Formatted by
     //! AnalysisReportFormatter, which the analysis tool uses on any file the same way.
