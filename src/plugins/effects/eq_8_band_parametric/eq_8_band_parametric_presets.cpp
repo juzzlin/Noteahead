@@ -62,11 +62,8 @@ double bellQForOctaves(double octaves)
 
 //! Maximally flat: -3 dB at the corner, with no dip below it or peak above it.
 //!
-//! One EQ band is a second-order section, so a high pass built on one is 12 dB/octave. The source
-//! notes ask for 24, which would take a second band at a second Q value -- and a preset that spends
-//! two of the eight bands on its high pass both looks like a duplicated band and leaves less room
-//! for the moves the preset is a starting point for. One band it is; the second is a knob away for
-//! anyone who wants the steeper slope.
+//! 12 dB/octave is used as the musical default slope for starting-point presets; steeper slopes
+//! are available per band via Slope for anyone who wants a harder cut.
 constexpr double HighPassQ = 0.70711;
 
 //! Standard flat shelf. Higher would put a dip below the corner and a bump above it.
@@ -132,48 +129,53 @@ const EffectPresetList & Eq8BandParametricPresets::presets()
         // Every band bypassed, which is also the effect's own default.
         preset("Flat", {}),
 
-        // Deep sub plus the punch an 808 is played for, and the mud between them taken out.
-        preset("808 Kick", { highPass(30.0), bell(50.0, 3.0, 1.0), bell(120.0, 2.0, 1.2), bell(250.0, -2.5, 1.2) }),
+        // Deep sub plus the punch an 808 is played for, with a narrow trim for boxiness.
+        preset("808 Kick", { highPass(30.0), bell(50.0, 2.0, 1.0), bell(110.0, 1.5, 1.4), bell(250.0, -1.5, 2.0) }),
 
-        // A 909 sits higher than an 808: sub at 55 Hz, boxiness at 220 Hz, and the click that
-        // carries it on a small speaker at 3.5 kHz.
-        preset("909 Kick", { highPass(30.0), bell(55.0, 3.0, 1.0), bell(220.0, -3.0, 1.2), bell(3500.0, 2.0, 1.5) }),
+        // A 909 sits higher than an 808: punch at 55 Hz, a narrow trim at 220 Hz, and beater click at 3.5 kHz.
+        preset("909 Kick", { highPass(30.0), bell(55.0, 2.0, 1.0), bell(220.0, -1.5, 2.0), bell(3500.0, 1.5, 1.5) }),
 
-        preset("Bass Guitar", { highPass(30.0), bell(3000.0, 3.0) }),
+        // Sub clean-up with warm fundamental, midrange growl, and finger/pick definition.
+        preset("Bass Guitar", { highPass(35.0), bell(100.0, 1.5, 1.2), bell(800.0, 1.5, 1.4), bell(2500.0, 1.5, 1.5) }),
 
-        preset("Choir", { bell(300.0, -2.0, 1.2), bell(2200.0, 1.5, 1.5), bell(10000.0, 2.0, 1.5) }),
+        // Gentle low cut keeps sub-bass clear while leaving chest warmth intact.
+        preset("Choir", { highPass(100.0), bell(2500.0, 1.0, 1.5), highShelf(10000.0, 1.5) }),
 
-        preset("Clap", { bell(400.0, -2.5, 1.2), bell(2000.0, 2.0, 1.5), bell(8000.0, 2.0, 1.5) }),
+        // Low rumble removed, narrow boxiness trim, and gentle snap.
+        preset("Clap", { highPass(140.0), bell(400.0, -1.5, 1.8), bell(2000.0, 1.5, 1.5), bell(8000.0, 1.0, 1.5) }),
 
-        // The notes ask for nothing but the high pass on a guitar, and a preset that invents the
-        // rest would be guessing at an instrument that is recorded a dozen different ways.
+        // Clean high pass only, leaving tonal shaping to the guitar recording itself.
         preset("Guitar", { highPass(80.0) }),
 
-        // 150 Hz is the lowest of the high passes: there is nothing under it on a cymbal but spill.
-        preset("Hi-Hats & Cymbals", { highPass(150.0), bell(700.0, -2.0, 1.2), bell(9500.0, 2.0, 1.5) }),
+        // 250 Hz high pass clears kick and snare bleed without thinning cymbal shimmer.
+        preset("Hi-Hats & Cymbals", { highPass(250.0), bell(800.0, -1.5, 1.5), highShelf(10000.0, 1.5) }),
 
-        preset("Kick Drum", { highPass(30.0), bell(60.0, 3.0), bell(300.0, -3.0), bell(4000.0, 3.0), highShelf(8000.0, 6.0) }),
+        // Punchy fundamental, narrow boxiness trim, and beater attack without harsh cymbal hiss.
+        preset("Kick Drum", { highPass(30.0), bell(60.0, 2.0), bell(280.0, -1.5, 2.0), bell(3500.0, 2.0) }),
 
-        preset("Lead Vocal", { highPass(100.0), bell(120.0, 3.0), bell(300.0, -3.0), bell(6000.0, 3.0), highShelf(12000.0, 3.0) }),
+        // Clean sub roll-off, narrow mud tidy, clear presence below sibilance, and gentle air.
+        preset("Lead Vocal", { highPass(85.0), bell(260.0, -1.5, 2.0), bell(3500.0, 1.5), highShelf(12000.0, 1.5) }),
 
-        // The air shelf is +3 dB where the source notes offer up to +8 dB, with the warning that
-        // +8 dB is often too much. A preset is what gets loaded before anyone listens, so it takes
-        // the cautious end of the range; the knob goes the rest of the way.
-        preset("Master Bus", { highPass(30.0), bell(80.0, 3.0), bell(500.0, -3.0), highShelf(16000.0, 3.0) }),
+        // Mastering-scale tilt: gentle sub roll-off, subtle low weight, and open top without scooping the mids.
+        preset("Master Bus", { highPass(25.0), bell(75.0, 1.0, 0.8), highShelf(14000.0, 1.0) }),
 
-        preset("Pads", { bell(250.0, -3.0, 1.0), bell(5000.0, 2.0, 1.5) }),
+        // High pass clears kick/bass room while keeping 150-400 Hz warmth untouched.
+        preset("Pads", { highPass(100.0), highShelf(6000.0, 1.0) }),
 
-        preset("Piano", { bell(280.0, -3.0, 1.0), bell(2500.0, 2.0, 1.2), bell(9000.0, 1.5, 1.5) }),
+        // Gentle low cut preserves lower-register warmth while adding hammer clarity and air.
+        preset("Piano", { highPass(70.0), bell(2500.0, 1.5, 1.4), highShelf(10000.0, 1.0) }),
 
-        // The high pass at 80 Hz and the lift at 100 Hz are both in the source notes, and they do
-        // pull against each other: the point of the pair is a defined bottom rather than a deeper one.
-        preset("Snare Drum", { highPass(80.0), bell(100.0, 3.0), bell(350.0, -3.0, 1.2), bell(2200.0, 3.0, 1.5), bell(6500.0, 2.0, 1.5) }),
+        // Snare body at 190 Hz above kick territory, narrow shell-ring tidy, plus crack and wire.
+        preset("Snare Drum", { highPass(95.0), bell(190.0, 2.0), bell(450.0, -1.5, 2.0), bell(2500.0, 1.5, 1.5), bell(6500.0, 1.0, 1.5) }),
 
-        preset("Strings", { bell(300.0, -2.0, 1.2), bell(7000.0, 2.0, 1.5) }),
+        // High pass clears sub rumble without hollowing cello/viola body; smooth top sheen.
+        preset("Strings", { highPass(90.0), highShelf(7000.0, 1.5) }),
 
-        preset("Synth Bass", { highPass(30.0), bell(90.0, 2.5, 1.0), bell(300.0, -3.0, 1.2), bell(2000.0, 1.5, 1.5) }),
+        // Solid low foundation with a light, narrow mud tidy so bass harmonics stay intact.
+        preset("Synth Bass", { highPass(30.0), bell(85.0, 1.5, 1.0), bell(280.0, -1.0, 2.0), bell(1500.0, 1.0, 1.5) }),
 
-        preset("Synth Lead", { bell(320.0, -2.5, 1.2), bell(3500.0, 2.0, 1.5), bell(8000.0, 1.5, 1.5) })
+        // Clears bass space cleanly with light low-mid control and smooth presence.
+        preset("Synth Lead", { highPass(120.0), bell(320.0, -1.0, 2.0), bell(3500.0, 1.5, 1.5), highShelf(9000.0, 1.0) })
     };
     return presets;
 }

@@ -54,25 +54,25 @@ const EffectPresetList & Eq32BandGraphicalPresets::presets()
         preset("Flat", {}),
 
         // A shelf-like lift of the very top, where a mix gets its sense of space.
-        preset("Air Lift", { { 8000.0, 0.5 }, { 10000.0, 1.0 }, { 12500.0, 2.0 }, { 16000.0, 3.0 }, { 20000.0, 3.0 } }),
+        preset("Air Lift", { { 8000.0, 0.5 }, { 10000.0, 1.0 }, { 12500.0, 1.5 }, { 16000.0, 2.0 }, { 20000.0, 2.0 } }),
 
-        // Sub rumble out, the punch of the kick and bass up, and the boom above it trimmed back.
-        preset("Bass Tighten", { { 16.0, -3.0 }, { 20.0, -2.0 }, { 25.0, -1.0 }, { 63.0, 1.0 }, { 80.0, 1.5 }, { 100.0, 1.0 }, { 200.0, -1.0 }, { 250.0, -1.5 }, { 315.0, -1.0 } }),
+        // Sub rumble out, the punch of the kick and bass up, and the boom above it trimmed gently.
+        preset("Bass Tighten", { { 16.0, -3.0 }, { 20.0, -2.0 }, { 25.0, -1.0 }, { 63.0, 1.0 }, { 80.0, 1.5 }, { 100.0, 1.0 }, { 200.0, -0.5 }, { 250.0, -1.0 }, { 315.0, -0.5 } }),
 
-        // The low mids where a dense mix turns cloudy.
-        preset("De-Mud", { { 200.0, -1.0 }, { 250.0, -2.0 }, { 315.0, -3.0 }, { 400.0, -2.0 }, { 500.0, -1.0 } }),
+        // The low mids where a dense mix turns cloudy, held to a gentle mastering trim.
+        preset("De-Mud", { { 200.0, -0.5 }, { 250.0, -1.5 }, { 315.0, -2.0 }, { 400.0, -1.5 }, { 500.0, -0.5 } }),
 
-        // The loudness-curve smile: lows and highs up, the middle left where it is.
-        preset("Gentle Smile", { { 31.5, 1.0 }, { 40.0, 2.0 }, { 50.0, 2.0 }, { 63.0, 1.5 }, { 80.0, 1.0 }, { 6300.0, 1.0 }, { 8000.0, 1.5 }, { 10000.0, 2.0 }, { 12500.0, 2.0 }, { 16000.0, 1.5 } }),
+        // Subtle loudness-curve smile: lows and highs nudged up while keeping the mids intact.
+        preset("Gentle Smile", { { 31.5, 0.5 }, { 40.0, 1.5 }, { 50.0, 1.5 }, { 63.0, 1.0 }, { 80.0, 0.5 }, { 6300.0, 0.5 }, { 8000.0, 1.0 }, { 10000.0, 1.5 }, { 12500.0, 1.5 }, { 16000.0, 1.0 } }),
 
-        // The upper mids the ear is most sensitive to, where a loud master starts to hurt.
-        preset("Harshness Tame", { { 2000.0, -1.0 }, { 2500.0, -2.0 }, { 3150.0, -2.5 }, { 4000.0, -2.0 }, { 5000.0, -1.0 } }),
+        // The upper mids the ear is most sensitive to, tamed without dulling the mix.
+        preset("Harshness Tame", { { 2000.0, -0.5 }, { 2500.0, -1.5 }, { 3150.0, -2.0 }, { 4000.0, -1.5 }, { 5000.0, -0.5 } }),
 
         // Below anything a speaker plays, where energy only costs headroom.
         preset("Rumble Cut", { { 16.0, -12.0 }, { 20.0, -9.0 }, { 25.0, -6.0 }, { 31.5, -3.0 } }),
 
-        // A vocal brought forward without reaching for its level, and the boxiness under it cleared.
-        preset("Vocal Presence", { { 250.0, -1.0 }, { 1600.0, 1.0 }, { 2000.0, 2.0 }, { 2500.0, 2.5 }, { 3150.0, 2.0 }, { 4000.0, 1.0 } }),
+        // A vocal brought forward without reaching for its level, with minimal low-mid trim.
+        preset("Vocal Presence", { { 250.0, -0.5 }, { 1600.0, 0.5 }, { 2000.0, 1.5 }, { 2500.0, 2.0 }, { 3150.0, 1.5 }, { 4000.0, 0.5 } }),
 
         // The low mids filled out and the top rolled off, for a mix that came out bright and thin.
         preset("Warm Master", { { 80.0, 1.0 }, { 100.0, 1.5 }, { 125.0, 1.5 }, { 160.0, 1.0 }, { 200.0, 0.5 }, { 8000.0, -0.5 }, { 10000.0, -1.0 }, { 12500.0, -1.5 }, { 16000.0, -2.0 }, { 20000.0, -2.0 } }),

@@ -335,7 +335,7 @@ void Eq32BandGraphicalTest::test_factoryPresets_flat_shouldComeFirst()
 
 void Eq32BandGraphicalTest::test_factoryPresets_slider_shouldLandOnItsBand()
 {
-    // The presets are written by nominal frequency; 315 Hz is band 13, and De-Mud takes 3 dB there
+    // The presets are written by nominal frequency; 315 Hz is band 13, and De-Mud takes 2 dB there
     Eq32BandGraphical eq;
     eq.setSampleRate(48000.0);
     const auto & presets = eq.factoryPresets();
@@ -344,7 +344,7 @@ void Eq32BandGraphicalTest::test_factoryPresets_slider_shouldLandOnItsBand()
     QVERIFY(eq.applyFactoryPreset(static_cast<size_t>(deMud - presets.begin())));
     eq.sync();
     QCOMPARE(Eq32BandGraphical::nominalLabel(13), std::string { "315 Hz" });
-    QVERIFY(std::abs(eq.magnitudeDbAt(GraphicEqDesigner::centreFrequency(13)) + 3.0) < 0.15);
+    QVERIFY(std::abs(eq.magnitudeDbAt(GraphicEqDesigner::centreFrequency(13)) + 2.0) < 0.15);
 }
 
 void Eq32BandGraphicalTest::test_parameterDisplay_everyBand_shouldBeDescribed()

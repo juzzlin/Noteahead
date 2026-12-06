@@ -201,11 +201,23 @@ void Eq8BandParametricPresetsTest::test_presets_bandsInUse_shouldRunLowToHigh()
 
 void Eq8BandParametricPresetsTest::test_presets_gains_shouldStayWithinAFewDecibels()
 {
-    // These are starting points, and a starting point that is already 12 dB into a decision is not
-    // one. The widest move in the source notes is the +6 dB shelf on a kick.
+    // These are starting points, and a starting point should never lock in an aggressive move.
     for (const auto & preset : Eq8BandParametricPresets::presets()) {
         for (const auto & band : activeBandsOf(QString::fromStdString(preset.name))) {
-            QVERIFY2(std::abs(band.db) <= 6.0, preset.name.c_str());
+            QVERIFY2(std::abs(band.db) <= 3.0, preset.name.c_str());
+        }
+    }
+}
+
+void Eq8BandParametricPresetsTest::test_presets_lowMidCuts_shouldStayGentleAndFocused()
+{
+    // Prevent wide, heavy low-mid scoops that cumulatively hollow out a full mix.
+    for (const auto & preset : Eq8BandParametricPresets::presets()) {
+        for (const auto & band : activeBandsOf(QString::fromStdString(preset.name))) {
+            if (band.type == SvfFilter::Type::Bell && band.hz >= 200.0 && band.hz <= 500.0 && band.db < 0.0) {
+                QVERIFY2(band.db >= -2.0, preset.name.c_str());
+                QVERIFY2(band.q >= 1.75, preset.name.c_str());
+            }
         }
     }
 }
@@ -222,47 +234,40 @@ void Eq8BandParametricPresetsTest::test_flat_shouldBypassEveryBand()
 
 void Eq8BandParametricPresetsTest::test_leadVocal_shouldMatchTheSourceNotes()
 {
-    // 100 Hz high pass, -3 dB at 300 Hz, +3 dB at 120 Hz, +3 dB at 6 kHz, +3 dB shelf at 12 kHz.
+    // 85 Hz high pass, -1.5 dB at 260 Hz (Q 2.0), +1.5 dB at 3.5 kHz, +1.5 dB shelf at 12 kHz.
     const auto bands = activeBandsOf("Lead Vocal");
-    QCOMPARE(bands.size(), size_t { 5 });
+    QCOMPARE(bands.size(), size_t { 4 });
 
     QCOMPARE(bands.at(0).type, SvfFilter::Type::LowCut);
-    QVERIFY(std::abs(bands.at(0).hz - 100.0) < 1.0);
+    QVERIFY(std::abs(bands.at(0).hz - 85.0) < 1.0);
 
     QCOMPARE(bands.at(1).type, SvfFilter::Type::Bell);
-    QVERIFY(std::abs(bands.at(1).hz - 120.0) < 1.0);
-    QVERIFY(std::abs(bands.at(1).db - 3.0) < 0.05);
+    QVERIFY(std::abs(bands.at(1).hz - 260.0) < 2.0);
+    QVERIFY(std::abs(bands.at(1).db + 1.5) < 0.05);
 
     QCOMPARE(bands.at(2).type, SvfFilter::Type::Bell);
-    QVERIFY(std::abs(bands.at(2).hz - 300.0) < 2.0);
-    QVERIFY(std::abs(bands.at(2).db + 3.0) < 0.05);
+    QVERIFY(std::abs(bands.at(2).hz - 3500.0) < 20.0);
+    QVERIFY(std::abs(bands.at(2).db - 1.5) < 0.05);
 
-    QCOMPARE(bands.at(3).type, SvfFilter::Type::Bell);
-    QVERIFY(std::abs(bands.at(3).hz - 6000.0) < 30.0);
-    QVERIFY(std::abs(bands.at(3).db - 3.0) < 0.05);
-
-    QCOMPARE(bands.at(4).type, SvfFilter::Type::HighShelf);
-    QVERIFY(std::abs(bands.at(4).hz - 12000.0) < 60.0);
-    QVERIFY(std::abs(bands.at(4).db - 3.0) < 0.05);
+    QCOMPARE(bands.at(3).type, SvfFilter::Type::HighShelf);
+    QVERIFY(std::abs(bands.at(3).hz - 12000.0) < 60.0);
+    QVERIFY(std::abs(bands.at(3).db - 1.5) < 0.05);
 }
 
 void Eq8BandParametricPresetsTest::test_masterBus_shouldMatchTheSourceNotes()
 {
-    // 30 Hz high pass, +3 dB at 80 Hz, -3 dB at 500 Hz, and an air shelf at 16 kHz held to +3 dB
-    // rather than the +8 dB the notes offer as the top of the range.
+    // 25 Hz high pass, +1.0 dB at 75 Hz (Q 0.8), and a gentle +1.0 dB air shelf at 14 kHz.
     const auto bands = activeBandsOf("Master Bus");
-    QCOMPARE(bands.size(), size_t { 4 });
+    QCOMPARE(bands.size(), size_t { 3 });
 
     QCOMPARE(bands.at(0).type, SvfFilter::Type::LowCut);
-    QVERIFY(std::abs(bands.at(0).hz - 30.0) < 0.5);
-    QVERIFY(std::abs(bands.at(1).hz - 80.0) < 1.0);
-    QVERIFY(std::abs(bands.at(1).db - 3.0) < 0.05);
-    QVERIFY(std::abs(bands.at(2).hz - 500.0) < 3.0);
-    QVERIFY(std::abs(bands.at(2).db + 3.0) < 0.05);
+    QVERIFY(std::abs(bands.at(0).hz - 25.0) < 0.5);
+    QVERIFY(std::abs(bands.at(1).hz - 75.0) < 1.0);
+    QVERIFY(std::abs(bands.at(1).db - 1.0) < 0.05);
 
-    QCOMPARE(bands.at(3).type, SvfFilter::Type::HighShelf);
-    QVERIFY(std::abs(bands.at(3).hz - 16000.0) < 80.0);
-    QVERIFY(std::abs(bands.at(3).db - 3.0) < 0.05);
+    QCOMPARE(bands.at(2).type, SvfFilter::Type::HighShelf);
+    QVERIFY(std::abs(bands.at(2).hz - 14000.0) < 70.0);
+    QVERIFY(std::abs(bands.at(2).db - 1.0) < 0.05);
 }
 
 void Eq8BandParametricPresetsTest::test_highPass_shouldBe12DbPerOctave()
@@ -272,9 +277,9 @@ void Eq8BandParametricPresetsTest::test_highPass_shouldBe12DbPerOctave()
     // peak there instead and nothing in the parameters would say so.
     auto eq = presetLoaded("Hi-Hats & Cymbals");
 
-    const auto atCorner = responseDb(*eq, 150.0);
-    const auto oneOctaveBelow = responseDb(*eq, 75.0);
-    const auto twoOctavesBelow = responseDb(*eq, 37.5);
+    const auto atCorner = responseDb(*eq, 250.0);
+    const auto oneOctaveBelow = responseDb(*eq, 125.0);
+    const auto twoOctavesBelow = responseDb(*eq, 62.5);
 
     QVERIFY2(std::abs(atCorner + 3.0) < 1.0, qPrintable(QString::number(atCorner)));
 
@@ -301,19 +306,21 @@ void Eq8BandParametricPresetsTest::test_oneOctaveBell_shouldUseTheQThatSpansAnOc
 {
     // "A one-octave bell" is Q of about 1.41, not the 1.0 the phrase invites, and every preset that
     // the notes give without a Q depends on that.
-    const auto bands = activeBandsOf("Lead Vocal");
-    QVERIFY(std::abs(bands.at(1).q - 1.4142) < 0.02);
-    QVERIFY(std::abs(bands.at(2).q - 1.4142) < 0.02);
+    const auto vocalBands = activeBandsOf("Lead Vocal");
+    QVERIFY(std::abs(vocalBands.at(2).q - 1.4142) < 0.02);
+
+    const auto kickBands = activeBandsOf("Kick Drum");
+    QVERIFY(std::abs(kickBands.at(1).q - 1.4142) < 0.02);
 }
 
 void Eq8BandParametricPresetsTest::test_applyFactoryPreset_shouldReachTheAudio()
 {
     // A preset that writes parameters but never reaches the filters would pass every check above.
     auto eq = presetLoaded("Hi-Hats & Cymbals");
-    // 50 Hz is a third of the 150 Hz corner, where a second-order high pass is about 19 dB down.
+    // 50 Hz is one fifth of the 250 Hz corner, where a second-order high pass rolls well below -15 dB.
     const auto belowCorner = responseDb(*eq, 50.0);
     QVERIFY2(belowCorner < -15.0, qPrintable(QString::number(belowCorner)));
-    QVERIFY(responseDb(*eq, 9500.0) > 1.0);
+    QVERIFY(responseDb(*eq, 16000.0) > 1.0);
 }
 
 void Eq8BandParametricPresetsTest::test_applyFactoryPreset_shouldReplaceThePreviousPreset()
@@ -332,7 +339,7 @@ void Eq8BandParametricPresetsTest::test_applyFactoryPreset_shouldReplaceThePrevi
     QVERIFY(eq.applyFactoryPreset(indexOf("Lead Vocal")));
     QVERIFY(eq.applyFactoryPreset(indexOf("Strings")));
 
-    // Strings uses two bands; the vocal's further three must not have survived into it.
+    // Strings uses two bands; the vocal's further two must not have survived into it.
     size_t active = 0;
     for (size_t i = 0; i < BandCount; i++) {
         if (bandOf(eq, i).type != SvfFilter::Type::Bypass) {
@@ -341,7 +348,7 @@ void Eq8BandParametricPresetsTest::test_applyFactoryPreset_shouldReplaceThePrevi
     }
     QCOMPARE(active, size_t { 2 });
 
-    QVERIFY2(responseDb(eq, 50.0) > -0.5, "Strings has no high pass, so the vocal's must be gone");
+    QVERIFY2(std::abs(responseDb(eq, 3500.0)) < 0.25, "Lead Vocal's 3.5 kHz presence boost must be gone");
 }
 
 void Eq8BandParametricPresetsTest::test_applyFactoryPreset_outOfRange_shouldFail()

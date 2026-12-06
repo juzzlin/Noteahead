@@ -573,14 +573,14 @@ void AirBandEqTest::test_presets_flat_shouldBeNeutral()
 
 void AirBandEqTest::test_presets_each_shouldStayGentle()
 {
-    // Program moves, not repairs: nothing in the audible range more than 9 dB from flat
+    // Program moves, not repairs: nothing in the audible range more than 6 dB from flat
     for (size_t i = 0; i < AirBandEqPresets::presets().size(); i++) {
         auto effectOwner = makeEq();
         auto & effect = *effectOwner;
         effect.applyFactoryPreset(i);
         for (const double hz : { 20.0, 40.0, 160.0, 650.0, 2500.0, 10000.0, 20000.0 }) {
             const double db = effect.magnitudeDbAt(hz);
-            QVERIFY2(std::abs(db) < 9.0, qPrintable(QString::fromStdString(AirBandEqPresets::presets().at(i).name) + " " + QString::number(db) + " dB at " + QString::number(hz)));
+            QVERIFY2(std::abs(db) < 6.0, qPrintable(QString::fromStdString(AirBandEqPresets::presets().at(i).name) + " " + QString::number(db) + " dB at " + QString::number(hz)));
         }
     }
 }

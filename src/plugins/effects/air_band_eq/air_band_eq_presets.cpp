@@ -61,25 +61,25 @@ const EffectPresetList & AirBandEqPresets::presets()
         preset("Flat", { 0.0, 0.0, 0.0, 0.0, 0.0 }, Air::Off, 0.0),
 
         // The top opened from far above the audible range, which brightens without a hard edge.
-        preset("Air Sheen", { 0.0, 0.0, 0.0, 0.0, 0.0 }, Air::At40kHz, 3.0),
+        preset("Air Sheen", { 0.0, 0.0, 0.0, 0.0, 0.0 }, Air::At40kHz, 2.0),
 
-        // The upper mids for diction and the air band for breath.
-        preset("Bright Vocal", { 0.0, 0.0, -0.5, 0.0, 1.5 }, Air::At10kHz, 2.0),
+        // Gentle diction lift and smooth air without pushing into sibilance.
+        preset("Bright Vocal", { 0.0, 0.0, -0.5, 0.0, 0.5 }, Air::At10kHz, 1.0),
 
-        // The thump of a kick at 40 Hz and its knock at 2.5 kHz, the boxiness between pulled back.
-        preset("Kick Punch", { 0.0, 2.0, 0.0, -1.0, 1.0 }, Air::Off, 0.0),
+        // Controlled 40 Hz thump and 2.5 kHz knock, with the boxiness between pulled back slightly.
+        preset("Kick Punch", { 0.0, 1.0, 0.0, -1.0, 0.5 }, Air::Off, 0.0),
 
-        // Weight under a mix, kept off the low mids where it would turn to mud.
-        preset("Low End Weight", { 1.0, 1.5, 0.0, 0.0, 0.0 }, Air::Off, 0.0),
+        // Weight under a mix without blowing low-end headroom.
+        preset("Low End Weight", { 0.5, 0.75, 0.0, 0.0, 0.0 }, Air::Off, 0.0),
 
-        // The gentle all-round lift the unit is put on a master bus for.
-        preset("Master Open", { 0.5, 0.5, 0.0, 0.0, 0.5 }, Air::At20kHz, 1.5),
+        // Subtle all-round lift for a master bus.
+        preset("Master Open", { 0.25, 0.25, 0.0, 0.0, 0.25 }, Air::At20kHz, 1.0),
 
-        // The low mids taken down where a dense mix clouds over.
-        preset("Mud Cut", { 0.0, 0.0, -2.0, -1.0, 0.0 }, Air::Off, 0.0),
+        // Gentle low-mid trim where a dense mix clouds over.
+        preset("Mud Cut", { 0.0, 0.0, -1.5, -1.0, 0.0 }, Air::Off, 0.0),
 
-        // Body for a thin source: the low mids filled out and a touch of top kept.
-        preset("Thicken", { 0.0, 0.5, 1.5, 0.5, 0.0 }, Air::At20kHz, 1.0),
+        // Body for a thin source: low mids filled out with a touch of air.
+        preset("Thicken", { 0.0, 0.25, 1.0, 0.25, 0.0 }, Air::At20kHz, 0.5),
     };
     return presets;
 }
