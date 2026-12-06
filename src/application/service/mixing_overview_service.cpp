@@ -173,6 +173,31 @@ double midiToHz(int midi)
     return 440.0 * std::exp2((static_cast<double>(std::clamp(midi, 0, 127)) - 69.0) / 12.0);
 }
 
+struct LowEndBoostBand
+{
+    double freqHz { 80.0 };
+    double gainDb { 0.0 };
+    double q { 1.0 };
+    bool isLowShelf { false };
+
+    double gainAtHz(double evalHz) const
+    {
+        if (gainDb <= 0.0 || evalHz <= 0.0 || freqHz <= 0.0) {
+            return 0.0;
+        }
+        const double ratio { evalHz / freqHz };
+        if (isLowShelf) {
+            if (ratio <= 1.0) {
+                return gainDb;
+            }
+            const double exponent { 2.0 * std::max(0.3, q) };
+            return gainDb / (1.0 + std::pow(ratio, exponent));
+        }
+        const double detune { (ratio - 1.0 / ratio) * std::max(0.2, q) };
+        return gainDb / (1.0 + detune * detune);
+    }
+};
+
 struct ChainEqAnalysis
 {
     double hpfHz { 0.0 };
@@ -180,6 +205,7 @@ struct ChainEqAnalysis
     double worstLowMidCutDb { 0.0 };
     bool hasLowEndBoost { false };
     double maxLowEndBoostDb { 0.0 };
+    std::vector<LowEndBoostBand> lowEndBoostBands;
     bool hasHighBoost { false };
     bool hasAutoGainOnHpf { false };
     bool hasVintageHfRollOff { false };
@@ -225,6 +251,52 @@ bool spansOverlap(const std::vector<NoteSpan> & a, const std::vector<NoteSpan> &
         }
     }
     return false;
+}
+
+bool hasOnBeatOverlap(const std::vector<NoteSpan> & a,
+                      bool aIsPercussive,
+                      const std::vector<NoteSpan> & b,
+                      bool bIsPercussive,
+                      double linesPerBeat)
+{
+    if (a.empty() || b.empty()) {
+        return false;
+    }
+    // Percussive hits often lack explicit NoteOff in patterns, so cap their effective low-end body under half a beat
+    // so an off-beat bassline doesn't falsely overlap an on-beat kick.
+    const double maxPercussiveLines { std::max(0.5, 0.45 * linesPerBeat) };
+    const auto effectiveEnd = [maxPercussiveLines](const NoteSpan & span, bool percussive) {
+        if (percussive) {
+            return std::min(span.endLine, span.startLine + maxPercussiveLines);
+        }
+        return span.endLine;
+    };
+    size_t i { 0 };
+    size_t j { 0 };
+    while (i < a.size() && j < b.size()) {
+        const double aStart { a[i].startLine };
+        const double aEnd { effectiveEnd(a[i], aIsPercussive) };
+        const double bStart { b[j].startLine };
+        const double bEnd { effectiveEnd(b[j], bIsPercussive) };
+        if (aStart < bEnd && bStart < aEnd) {
+            return true;
+        }
+        if (aEnd <= bStart) {
+            i++;
+        } else {
+            j++;
+        }
+    }
+    return false;
+}
+
+double lowEndBoostAtHz(const ChainEqAnalysis & chain, double hz)
+{
+    double total { 0.0 };
+    for (const auto & band : chain.lowEndBoostBands) {
+        total += band.gainAtHz(hz);
+    }
+    return total;
 }
 
 int countKickBassLowEndOverlaps(const std::vector<NoteSpan> & kickSpans,
@@ -305,6 +377,10 @@ void inspectEq8(const Effect & effect, ChainEqAnalysis & out)
                 out.hasLowEndBoost = true;
                 out.maxLowEndBoostDb = std::max(out.maxLowEndBoostDb, db);
             }
+            if ((type == SvfFilter::Type::Bell || type == SvfFilter::Type::LowShelf) && hz >= 30.0 && hz <= 130.0 && db >= 1.0) {
+                const double q { ParameterMapper::mapExponential(paramNormalized(effect, Constants::NahdXml::xmlKeyBandQ(b), 0.5753), 0.1, 10.0) };
+                out.lowEndBoostBands.push_back({ hz, db, q, type == SvfFilter::Type::LowShelf });
+            }
             if (hz >= 4000.0 && db >= 1.5) {
                 out.hasHighBoost = true;
             }
@@ -333,6 +409,9 @@ void inspectEq32(const Effect & effect, ChainEqAnalysis & out)
         }
         if (hz >= 40.0 && hz <= 120.0 && db >= 1.0) {
             lowEndBoostPeak = std::max(lowEndBoostPeak, db);
+        }
+        if (hz >= 30.0 && hz <= 130.0 && db >= 1.0) {
+            out.lowEndBoostBands.push_back({ hz, db, 4.3, false });
         }
         if (hz >= 4000.0 && db >= 1.5) {
             out.hasHighBoost = true;
@@ -364,6 +443,7 @@ void inspectAirBandEq(const Effect & effect, ChainEqAnalysis & out)
         if (approxDb >= 1.0) {
             out.hasLowEndBoost = true;
             out.maxLowEndBoostDb = std::max(out.maxLowEndBoostDb, approxDb);
+            out.lowEndBoostBands.push_back({ 40.0, approxDb, 0.7, true });
             out.eqMoves << QString { "Air40 +%1 dB" }.arg(approxDb, 0, 'f', 1);
         }
     }
@@ -401,6 +481,7 @@ void inspectAnalogBus(const Effect & effect, ChainEqAnalysis & out)
         if (lowDb >= 1.0) {
             out.hasLowEndBoost = true;
             out.maxLowEndBoostDb = std::max(out.maxLowEndBoostDb, lowDb);
+            out.lowEndBoostBands.push_back({ 80.0, lowDb, 0.7, true });
             out.eqMoves << QString { "Bus Low +%1 dB" }.arg(lowDb, 0, 'f', 1);
         }
         if (highDb >= 1.5 || airDb >= 1.5) {
@@ -420,6 +501,7 @@ void inspectMagicMaster(const Effect & effect, ChainEqAnalysis & out)
         if (lowDb >= 1.0) {
             out.hasLowEndBoost = true;
             out.maxLowEndBoostDb = std::max(out.maxLowEndBoostDb, lowDb);
+            out.lowEndBoostBands.push_back({ 60.0, lowDb, 0.8, false });
             out.hasLowMidScoop = true;
             out.worstLowMidCutDb = std::min(out.worstLowMidCutDb, -lowDb * 0.55);
             out.eqMoves << QString { "MM Tone Low +%1 dB" }.arg(lowDb, 0, 'f', 1);
@@ -454,6 +536,7 @@ ChainEqAnalysis inspectEffectRackChain(const EffectRack & rack)
             if (amount * 6.0 >= 1.0) {
                 out.hasLowEndBoost = true;
                 out.maxLowEndBoostDb = std::max(out.maxLowEndBoostDb, amount * 6.0);
+                out.lowEndBoostBands.push_back({ 80.0, amount * 6.0, 0.7, true });
             }
         } else if (type == Constants::RackEffectType::vintagePassiveEq()) {
             out.hasEnabledEqOrComp = true;
@@ -461,6 +544,7 @@ ChainEqAnalysis inspectEffectRackChain(const EffectRack & rack)
             if (lowBoost >= 1.0) {
                 out.hasLowEndBoost = true;
                 out.maxLowEndBoostDb = std::max(out.maxLowEndBoostDb, lowBoost);
+                out.lowEndBoostBands.push_back({ 60.0, lowBoost, 0.8, false });
             }
         } else if (type == Constants::RackEffectType::analogBus()) {
             inspectAnalogBus(*effect, out);
@@ -788,7 +872,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         if (!a.muted && a.chain.hasLowMidScoop && !a.isKick && !a.isDrumKit && a.typeName != Constants::snareSynthDeviceName()) {
             lowMidScoopNames << QString { "%1 (%2 dB)" }.arg(a.label).arg(a.chain.worstLowMidCutDb, 0, 'f', 1);
         }
-        if (!a.muted && a.chain.hasLowEndBoost && (a.isKick || a.isBass || a.isSubMixer)) {
+        if (!a.muted && !a.chain.lowEndBoostBands.empty() && (a.isKick || a.isBass || a.isSubMixer)) {
             lowEndBoostSlots.push_back(slot);
             lowEndBoostNames << QString { "%1 (+%2 dB)" }.arg(a.label).arg(a.chain.maxLowEndBoostDb, 0, 'f', 1);
         }
@@ -988,46 +1072,177 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         });
     }
 
-    // Only report device low-end boosts that actually stack in time (or stack into a SubMixer/Master boost)
-    std::vector<int> effectiveLowEndBoostSlots;
-    QStringList effectiveLowEndBoostNames;
-    for (int i = 0; i < static_cast<int>(lowEndBoostSlots.size()); i++) {
-        const int slot { lowEndBoostSlots[static_cast<size_t>(i)] };
-        const auto & a { auditsBySlot.at(slot) };
-        bool stacks { masterChain.hasLowEndBoost || a.isSubMixer };
-        if (!stacks) {
-            for (int j = 0; j < static_cast<int>(lowEndBoostSlots.size()); j++) {
-                if (i == j) {
+    const auto hasAnyDucking = [this](const DeviceAudit & ba) {
+        if (ba.chain.hasActiveAutoDucker) {
+            return true;
+        }
+        if (m_sideChainService && std::ranges::any_of(ba.usage.trackIndices, [this](size_t ti) {
+            return m_sideChainService->settings(ti).enabled;
+        })) {
+            return true;
+        }
+        for (const auto & eff : ba.device->insertEffectRack().effects()) {
+            if (eff && eff->enabled() && eff->sidechainSourceDeviceIndex().has_value()) {
+                return true;
+            }
+        }
+        return false;
+    };
+    const auto isBassDuckedByKick = [&hasAnyDucking](const DeviceAudit & ba, const DeviceAudit & ka) {
+        if (!hasAnyDucking(ba)) {
+            return false;
+        }
+        if (ba.chain.hasActiveAutoDucker && ba.chain.autoDuckerSourceSlot) {
+            const int src { *ba.chain.autoDuckerSourceSlot };
+            if (src == ka.slot || (ka.ownerSubMixer >= 0 && src == ka.ownerSubMixer)) {
+                return true;
+            }
+            for (const auto & eff : ba.device->insertEffectRack().effects()) {
+                if (eff && eff->enabled() && eff->sidechainSourceDeviceIndex()) {
+                    const int effSrc { static_cast<int>(*eff->sidechainSourceDeviceIndex()) };
+                    if (effSrc == ka.slot || (ka.ownerSubMixer >= 0 && effSrc == ka.ownerSubMixer)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        return true;
+    };
+
+    const bool scanConfirmsLowEndExcess {
+        audioScan && audioScan->isValid && audioScan->advice.hasBalance
+        && std::ranges::any_of(audioScan->advice.findings, [](const auto & mf) {
+            return (mf.topic == MixAdvisor::Topic::Sub || mf.topic == MixAdvisor::Topic::LowEnd)
+              && mf.direction == MixAdvisor::Direction::Above;
+        })
+    };
+    const bool suppressLowEndFromHealthyScan {
+        audioScan && audioScan->isValid && audioScan->advice.hasBalance && !scanConfirmsLowEndExcess
+    };
+
+    if (!suppressLowEndFromHealthyScan && !lowEndBoostSlots.empty()) {
+        static constexpr std::array<double, 8> evalFreqs { 40.0, 48.0, 55.0, 63.0, 72.0, 82.0, 95.0, 110.0 };
+        double worstHz { 0.0 };
+        double worstCombinedDb { 0.0 };
+        int worstPrimarySlot { -1 };
+        QStringList worstStageNames;
+
+        const auto considerCandidate = [&](double freqHz, double combinedDb, int primarySlot, QStringList stageNames) {
+            if (stageNames.size() >= 2 && combinedDb >= 4.0 && combinedDb > worstCombinedDb) {
+                worstHz = freqHz;
+                worstCombinedDb = combinedDb;
+                worstPrimarySlot = primarySlot;
+                worstStageNames = std::move(stageNames);
+            }
+        };
+
+        const auto slotAudits { [&](const DeviceAudit & audit) {
+            std::vector<const DeviceAudit *> sources;
+            if (!audit.isSubMixer) {
+                sources.push_back(&audit);
+            } else if (const auto mIt { subMixerMemberSlots.find(audit.slot) }; mIt != subMixerMemberSlots.end()) {
+                for (const int ms : mIt->second) {
+                    const auto & mAudit { auditsBySlot.at(ms) };
+                    if (!mAudit.muted && !mAudit.usage.activeNotes.empty()) {
+                        sources.push_back(&mAudit);
+                    }
+                }
+            }
+            return sources;
+        } };
+        const auto slotsOverlapOnBeat { [&](const DeviceAudit & a, const DeviceAudit & b) {
+            const auto sourcesA { slotAudits(a) };
+            const auto sourcesB { slotAudits(b) };
+            for (const auto * sa : sourcesA) {
+                for (const auto * sb : sourcesB) {
+                    if (hasOnBeatOverlap(sa->usage.activeNotes, sa->isKick || sa->isDrumKit, sb->usage.activeNotes, sb->isKick || sb->isDrumKit, linesPerBeat)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        } };
+
+        // 1. Serial paths: Device -> (optional SubMixer) -> Master, plus SubMixer -> Master
+        for (const int slot : lowEndBoostSlots) {
+            const auto & a { auditsBySlot.at(slot) };
+            const DeviceAudit * owner { a.ownerSubMixer >= 0 && auditsBySlot.contains(a.ownerSubMixer) && !auditsBySlot.at(a.ownerSubMixer).muted ? &auditsBySlot.at(a.ownerSubMixer) : nullptr };
+            for (const double freqHz : evalFreqs) {
+                double sumDb { 0.0 };
+                QStringList stages;
+                if (const double db { lowEndBoostAtHz(a.chain, freqHz) }; db >= 1.0) {
+                    sumDb += db;
+                    stages << QString { "%1 (+%2 dB)" }.arg(a.label).arg(db, 0, 'f', 1);
+                }
+                if (owner) {
+                    if (const double ownerDb { lowEndBoostAtHz(owner->chain, freqHz) }; ownerDb >= 1.0) {
+                        sumDb += ownerDb;
+                        stages << QString { "%1 (+%2 dB)" }.arg(owner->label).arg(ownerDb, 0, 'f', 1);
+                    }
+                }
+                if (const double masterDb { lowEndBoostAtHz(masterChain, freqHz) }; masterDb >= 1.0) {
+                    sumDb += masterDb;
+                    stages << QString { "Master (+%1 dB)" }.arg(masterDb, 0, 'f', 1);
+                }
+                considerCandidate(freqHz, sumDb, slot, std::move(stages));
+            }
+        }
+
+        // 2. Parallel pairs of active low-end devices / buses whose active notes overlap on the beat (unless Bass is ducked by Kick)
+        for (size_t i = 0; i < lowEndBoostSlots.size(); i++) {
+            const int slotA { lowEndBoostSlots[i] };
+            const auto & a { auditsBySlot.at(slotA) };
+            for (size_t j = i + 1; j < lowEndBoostSlots.size(); j++) {
+                const int slotB { lowEndBoostSlots[j] };
+                const auto & b { auditsBySlot.at(slotB) };
+                if (a.ownerSubMixer == slotB || b.ownerSubMixer == slotA) {
                     continue;
                 }
-                const int otherSlot { lowEndBoostSlots[static_cast<size_t>(j)] };
-                const auto & b { auditsBySlot.at(otherSlot) };
-                const bool sameSubMixerPath { (b.isSubMixer && a.ownerSubMixer == otherSlot) || (a.isSubMixer && b.ownerSubMixer == slot) };
-                if (sameSubMixerPath || spansOverlap(a.usage.activeNotes, b.usage.activeNotes, noteOverlapWindow, noteOverlapWindow)) {
-                    stacks = true;
-                    break;
+                if (!slotsOverlapOnBeat(a, b)) {
+                    continue;
+                }
+                const bool duckedKickBass {
+                    (a.isKick && b.isBass && isBassDuckedByKick(b, a))
+                    || (b.isKick && a.isBass && isBassDuckedByKick(a, b))
+                };
+                if (duckedKickBass) {
+                    continue;
+                }
+                for (const double freqHz : evalFreqs) {
+                    const double dbA { lowEndBoostAtHz(a.chain, freqHz) };
+                    const double dbB { lowEndBoostAtHz(b.chain, freqHz) };
+                    if (dbA < 1.0 || dbB < 1.0) {
+                        continue;
+                    }
+                    double sumDb { dbA + dbB };
+                    QStringList stages {
+                        QString { "%1 (+%2 dB)" }.arg(a.label).arg(dbA, 0, 'f', 1),
+                        QString { "%1 (+%2 dB)" }.arg(b.label).arg(dbB, 0, 'f', 1)
+                    };
+                    if (const double masterDb { lowEndBoostAtHz(masterChain, freqHz) }; masterDb >= 1.0) {
+                        sumDb += masterDb;
+                        stages << QString { "Master (+%1 dB)" }.arg(masterDb, 0, 'f', 1);
+                    }
+                    considerCandidate(freqHz, sumDb, slotA, std::move(stages));
                 }
             }
         }
-        if (stacks) {
-            effectiveLowEndBoostSlots.push_back(slot);
-            effectiveLowEndBoostNames << lowEndBoostNames[i];
-        }
-    }
-    if (masterChain.hasLowEndBoost) {
-        effectiveLowEndBoostNames << QString { "Master (+%1 dB)" }.arg(masterChain.maxLowEndBoostDb, 0, 'f', 1);
-    }
 
-    if (effectiveLowEndBoostNames.size() >= 2 && !effectiveLowEndBoostSlots.empty()) {
-        addFinding({
-          "stacked_low_end_boost",
-          Category::EqBalance,
-          Severity::Warning,
-          { TargetKind::Device, effectiveLowEndBoostSlots.front(), -1, tr("Low-End Path") },
-          tr("Stacked low-end boosts (40-120 Hz) across %1 stages").arg(effectiveLowEndBoostNames.size()),
-          tr("Simultaneous boosts stack up on the sub/bass: %1.").arg(effectiveLowEndBoostNames.join(", ")),
-          tr("Keep low boost at one stage (Kick OR Bass OR Master) so 50-100 Hz doesn't choke the limiter.")
-        });
+        if (worstPrimarySlot >= 0 && worstStageNames.size() >= 2) {
+            addFinding({
+              "stacked_low_end_boost",
+              Category::EqBalance,
+              Severity::Warning,
+              { TargetKind::Device, worstPrimarySlot, -1, tr("Low-End Path") },
+              tr("Stacked low-end boosts (~%1 Hz, +%2 dB) across %3 stages")
+                .arg(std::lround(worstHz))
+                .arg(worstCombinedDb, 0, 'f', 1)
+                .arg(worstStageNames.size()),
+              tr("Simultaneous overlapping boosts combine around %1 Hz: %2.").arg(std::lround(worstHz)).arg(worstStageNames.join(", ")),
+              tr("Narrow EQ bell Q, lower gain, duck Bass under Kick, or keep boost at one stage so ~%1 Hz doesn't choke the limiter.").arg(std::lround(worstHz))
+            });
+        }
     }
 
     if (missingHpfNames.size() >= 2 && firstMissingHpfSlot >= 0) {
@@ -1078,18 +1293,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             if (ba.effectiveHpfHz >= 120.0) {
                 continue;
             }
-            const bool hasSidechainMidi {
-                m_sideChainService && std::ranges::any_of(ba.usage.trackIndices, [this](size_t ti) {
-                    return m_sideChainService->settings(ti).enabled;
-                })
-            };
-            bool hasInsertDuckOrScComp { ba.chain.hasActiveAutoDucker };
-            for (const auto & eff : ba.device->insertEffectRack().effects()) {
-                if (eff && eff->enabled() && eff->sidechainSourceDeviceIndex().has_value()) {
-                    hasInsertDuckOrScComp = true;
-                }
-            }
-            if (!hasInsertDuckOrScComp && !hasSidechainMidi) {
+            if (!hasAnyDucking(ba)) {
                 const int bassOctaveShift { ba.device->supportsOctave() ? ba.device->octave() * 12 : 0 };
                 int overlapHits { 0 };
                 std::optional<int> lowestOverlapMidi;

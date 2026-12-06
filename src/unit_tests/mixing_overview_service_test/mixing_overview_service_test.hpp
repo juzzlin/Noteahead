@@ -29,6 +29,7 @@ private slots:
     void test_stackedHotFaders_shouldFlagWarning();
     void test_cumulativeLowMidScoop_shouldFlagWarning();
     void test_stackedLowEndBoost_shouldFlagWarning();
+    void test_stackedLowEndBoost_shouldRespectBellWidthOffBeatAndDucking();
     void test_effectAfterLimiter_shouldFlagIssue();
     void test_doubleLimitingAndBypassedMasterRack_shouldFlagWarnings();
     void test_magicMasterUncalibrated_shouldFlagWarning();

@@ -256,19 +256,138 @@ void MixingOverviewServiceTest::test_stackedLowEndBoost_shouldFlagWarning()
     Fixture fx;
     const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
     auto kickEq { std::make_shared<Eq8BandParametric>() };
-    setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 55.0, 2.0, 1.2);
+    setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 55.0, 3.0, 0.9);
     kick->insertEffectRack().setEffect(0, kickEq);
     fx.bindTrack(0, kick->name(), 36);
 
     const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthTdDeviceName()) };
     auto bassEq { std::make_shared<Eq8BandParametric>() };
-    setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 80.0, 2.0, 1.2);
+    setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 65.0, 3.0, 0.9);
     bass->insertEffectRack().setEffect(0, bassEq);
     fx.bindTrack(1, bass->name(), 36);
 
     const auto report { fx.service->analyze() };
     QVERIFY(hasRule(report, "stacked_low_end_boost"));
     QCOMPARE(findRule(report, "stacked_low_end_boost").severity, MixingOverviewService::Severity::Warning);
+}
+
+void MixingOverviewServiceTest::test_stackedLowEndBoost_shouldRespectBellWidthOffBeatAndDucking()
+{
+    // 1. Separated mild boosts (55 Hz +2.0 dB vs 85 Hz +1.5 dB, Q ~1.02) on same beat -> below 4 dB stack threshold
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        auto kickEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 55.0, 2.0, 1.02);
+        kick->insertEffectRack().setEffect(0, kickEq);
+        fx.bindTrack(0, kick->name(), 36);
+
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthTdDeviceName()) };
+        auto bassEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 85.0, 1.5, 1.02);
+        bass->insertEffectRack().setEffect(0, bassEq);
+        fx.bindTrack(1, bass->name(), 36);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+    }
+
+    // 2. Narrow high-Q bells far apart in frequency (50 Hz Q=3.5 vs 95 Hz Q=3.5) -> tails don't overlap >= 1 dB / 4 dB
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        auto kickEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 50.0, 3.0, 3.5);
+        kick->insertEffectRack().setEffect(0, kickEq);
+        fx.bindTrack(0, kick->name(), 36);
+
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthTdDeviceName()) };
+        auto bassEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 95.0, 3.0, 3.5);
+        bass->insertEffectRack().setEffect(0, bassEq);
+        fx.bindTrack(1, bass->name(), 36);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+    }
+
+    // 3. Off-beat rhythm: Kick on lines 0, 4, 8, 12; Bass short off-beat hits on lines 2, 6, 10, 14
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        auto kickEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 55.0, 3.0, 0.9);
+        kick->insertEffectRack().setEffect(0, kickEq);
+
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthTdDeviceName()) };
+        auto bassEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 65.0, 3.0, 0.9);
+        bass->insertEffectRack().setEffect(0, bassEq);
+
+        const auto song { fx.editorService->song() };
+        const size_t lpb { std::max<size_t>(2, song->linesPerBeat()) };
+        song->setInstrument(0, std::make_shared<Instrument>(QString::fromStdString(kick->name())));
+        song->setInstrument(1, std::make_shared<Instrument>(QString::fromStdString(bass->name())));
+        for (size_t beat = 0; beat < 4; beat++) {
+            const size_t kLine { beat * lpb };
+            const size_t bLine { kLine + lpb / 2 };
+            NoteData kd { 0, 0 };
+            kd.setAsNoteOn(36, 100);
+            song->setNoteDataAtPosition(kd, { 0, 0, 0, kLine, 0 });
+
+            NoteData bd { 1, 0 };
+            bd.setAsNoteOn(36, 100);
+            song->setNoteDataAtPosition(bd, { 0, 1, 0, bLine, 0 });
+            NoteData bdOff { 1, 0 };
+            bdOff.setAsNoteOff();
+            song->setNoteDataAtPosition(bdOff, { 0, 1, 0, bLine + 1, 0 });
+        }
+
+        QVERIFY(!hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+    }
+
+    // 4. Same-beat overlap with active AutoDucker keyed to Kick -> ducked cleanly, no stacked_low_end_boost
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        auto kickEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 55.0, 3.0, 0.9);
+        kick->insertEffectRack().setEffect(0, kickEq);
+        fx.bindTrack(0, kick->name(), 36);
+
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthTdDeviceName()) };
+        auto bassEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 65.0, 3.0, 0.9);
+        bass->insertEffectRack().setEffect(0, bassEq);
+        auto ducker { std::make_shared<AutoDucker>() };
+        ducker->parameter(Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString())->get().setFromXml(0);
+        ducker->parameter(Constants::NahdXml::xmlKeyAmount().toStdString())->get().setFromXml(-3.0);
+        bass->insertEffectRack().setEffect(1, ducker);
+        fx.bindTrack(1, bass->name(), 36);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+    }
+
+    // 5. Same-beat overlapping boosts without ducking -> flagged statically, cleared by healthy audio scan
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        auto kickEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 55.0, 3.0, 0.9);
+        kick->insertEffectRack().setEffect(0, kickEq);
+        fx.bindTrack(0, kick->name(), 36);
+
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthTdDeviceName()) };
+        auto bassEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 65.0, 3.0, 0.9);
+        bass->insertEffectRack().setEffect(0, bassEq);
+        fx.bindTrack(1, bass->name(), 36);
+
+        QVERIFY(hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+
+        MixAudioScanResult healthyScan {};
+        healthyScan.isValid = true;
+        healthyScan.advice.hasBalance = true;
+        QVERIFY(!hasRule(fx.service->analyze(&healthyScan), "stacked_low_end_boost"));
+    }
 }
 
 void MixingOverviewServiceTest::test_effectAfterLimiter_shouldFlagIssue()
