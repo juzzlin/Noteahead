@@ -566,24 +566,47 @@ void MixingOverviewServiceTest::test_ditherOff16Bit_shouldFlagInfo()
 
 void MixingOverviewServiceTest::test_gainStageAlone_shouldNotFlagGainStacked()
 {
+    {
+        Fixture fx;
+        const auto synth { fx.addStub(0, "Lead", Constants::juSynth08DeviceName()) };
+        fx.bindTrack(0, synth->name(), 64);
+        // +13.9 dB Gain Stage trim alone (0 dB insert makeup, no SubMixer boost) must NOT warn
+        synth->setGain(static_cast<float>(13.9 / 60.0 + 0.5));
+        QVERIFY(!hasRule(fx.service->analyze(), "gain_stacked"));
+
+        // +13.9 dB Gain Stage trim routed through a SubMixer with +3.0 dB Gain (downstream +3.0 dB <= 6 dB) must NOT warn
+        const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+        subMixer->setGain(static_cast<float>(3.0 / 60.0 + 0.5));
+        fx.deviceService->setDevice(1, subMixer);
+        fx.deviceService->addSubMixerMember(1, 0);
+        QVERIFY(!hasRule(fx.service->analyze(), "gain_stacked"));
+    }
+
     Fixture fx;
     const auto synth { fx.addStub(0, "Lead", Constants::juSynth08DeviceName()) };
     fx.bindTrack(0, synth->name(), 64);
-    // +10.4 dB Gain Stage trim alone (0 dB insert makeup, no SubMixer boost) must NOT warn
-    synth->setGain(static_cast<float>(10.4 / 60.0 + 0.5));
-    QVERIFY(!hasRule(fx.service->analyze(), "gain_stacked"));
 
-    // Two boosting stages (+5.0 dB device gain + +4.0 dB insert gain = +9.0 dB > 8 dB) DO warn
-    synth->setGain(static_cast<float>(5.0 / 60.0 + 0.5));
+    // +7.0 dB downstream insert makeup alone (> 6 dB) DOES warn without scan or when scan peak is hot
+    synth->setGain(0.5f);
     auto insertGain { std::make_shared<Gain>() };
-    insertGain->parameter(Constants::NahdXml::xmlKeyGain().toStdString())->get().setFromXml(400);
+    insertGain->parameter(Constants::NahdXml::xmlKeyGain().toStdString())->get().setFromXml(700);
     synth->insertEffectRack().setEffect(0, insertGain);
     QVERIFY(hasRule(fx.service->analyze(), "gain_stacked"));
 
-    // +7.0 dB downstream insert makeup alone (> 6 dB) DOES warn even with 0 dB device gain
-    synth->setGain(0.5f);
-    insertGain->parameter(Constants::NahdXml::xmlKeyGain().toStdString())->get().setFromXml(700);
-    QVERIFY(hasRule(fx.service->analyze(), "gain_stacked"));
+    // Healthy measured peak (-10.0 dBFS, not clipped) suppresses static gain_stacked
+    MixAudioScanResult healthyScan {};
+    healthyScan.isValid = true;
+    healthyScan.sampleRate = 48000;
+    healthyScan.durationSeconds = 4.0;
+    healthyScan.loudness.integratedLoudness = -14.0f;
+    healthyScan.loudness.truePeak = -2.0f;
+    healthyScan.devicePeaks.push_back({ 0, -10.0f, -18.0f, false });
+    QVERIFY(!hasRule(fx.service->analyze(&healthyScan), "gain_stacked"));
+
+    // Hot measured peak (-1.0 dBFS) still flags gain_stacked
+    MixAudioScanResult hotScan { healthyScan };
+    hotScan.devicePeaks[0].peakDb = -1.0f;
+    QVERIFY(hasRule(fx.service->analyze(&hotScan), "gain_stacked"));
 }
 
 void MixingOverviewServiceTest::test_cumulativeLowMidScoop_shouldIgnoreDrumCutsAndHealthyScan()

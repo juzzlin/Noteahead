@@ -990,6 +990,17 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     std::set<int> sidechainTargetsInUse;
     const double noteOverlapWindow { std::max(1.0, 0.5 * linesPerBeat) };
 
+    std::map<int, MixAudioScanResult::DevicePeak> peaksBySlot;
+    if (audioScan && audioScan->isValid) {
+        for (const auto & dp : audioScan->devicePeaks) {
+            peaksBySlot[dp.slot] = dp;
+        }
+    }
+    const auto isSlotHealthy = [&](int s) {
+        const auto it { peaksBySlot.find(s) };
+        return it != peaksBySlot.end() && !it->second.clipped && it->second.peakDb < -3.0f;
+    };
+
     for (const int slot : orderedSlots) {
         const auto & a { auditsBySlot.at(slot) };
 
@@ -1021,29 +1032,26 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             });
         }
 
-        // 1b. Cumulative positive gain / cut-boost fighting
+        // 1b. Cumulative downstream positive gain / cut-boost fighting
         const double ownerGainDb { owner ? owner->gainDb : 0.0 };
         const double ownerInsertDb { owner ? owner->chain.insertMakeupDb : 0.0 };
         const double downstreamGainDb { a.chain.insertMakeupDb + ownerGainDb + ownerInsertDb };
-        const double pathGainDb { a.gainDb + downstreamGainDb };
-        const int boostingStages {
-            (a.gainDb > 1.0 ? 1 : 0)
-            + (a.chain.insertMakeupDb > 1.0 ? 1 : 0)
-            + (ownerGainDb > 1.0 ? 1 : 0)
-            + (ownerInsertDb > 1.0 ? 1 : 0)
+        const bool scanConfirmsGainHealthy {
+            audioScan && audioScan->isValid && isSlotHealthy(slot)
+            && (!owner || isSlotHealthy(owner->slot))
         };
-        if (!a.muted && (downstreamGainDb > 6.0 || (boostingStages >= 2 && pathGainDb > 8.0))) {
+        if (!a.muted && downstreamGainDb > 6.0 && !scanConfirmsGainHealthy) {
             addFinding({
               "gain_stacked",
               Category::GainStaging,
               Severity::Warning,
               target,
-              tr("%1 stacks +%2 dB of trim/makeup gain").arg(a.label).arg(pathGainDb, 0, 'f', 1),
-              tr("Device gain (%1 dB), insert makeup (%2 dB), and group gain combine into +%3 dB before limiting.")
-                .arg(a.gainDb, 0, 'f', 1)
+              tr("%1 stacks +%2 dB of downstream makeup/bus gain").arg(a.label).arg(downstreamGainDb, 0, 'f', 1),
+              tr("Insert makeup (%1 dB) and SubMixer gain/makeup (%2 dB) combine into +%3 dB downstream of input Gain.")
                 .arg(a.chain.insertMakeupDb, 0, 'f', 1)
-                .arg(pathGainDb, 0, 'f', 1),
-              tr("Gain-stage closer to 0 dB per stage so nonlinear inserts and buses don't overload prematurely.")
+                .arg(ownerGainDb + ownerInsertDb, 0, 'f', 1)
+                .arg(downstreamGainDb, 0, 'f', 1),
+              tr("Reduce insert makeup or SubMixer gain so nonlinear effects and buses keep headroom; use device Gain for -18 dB input staging.")
             });
         } else if (!a.muted && a.gainDb <= -8.0 && a.chain.insertMakeupDb >= 8.0) {
             addFinding({
@@ -1759,7 +1767,6 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
 
     report.master = std::move(master);
 
-    std::map<int, MixAudioScanResult::DevicePeak> peaksBySlot;
     if (audioScan && audioScan->isValid) {
         report.audioScan = *audioScan;
         auto addMeasuredFinding = [&addFinding](Finding f) {
@@ -1931,7 +1938,6 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
 
         for (const auto & dp : audioScan->devicePeaks) {
-            peaksBySlot[dp.slot] = dp;
             const auto aIt { auditsBySlot.find(dp.slot) };
             if (aIt == auditsBySlot.end() || aIt->second.muted) {
                 continue;
