@@ -70,6 +70,9 @@ public:
     //! How much of the full correction the Auto EQ makes when Gentle is on: of the share of each
     //! difference it corrects, and of the most it moves a band
     static constexpr double GentleEqStrength { 0.5 };
+    static constexpr double MaxInputGainDb { 18.0 };
+    static constexpr double TargetCalibratedInputLufs { -16.0 };
+    static constexpr double CalibratedInputPeakCapDb { -1.0 };
     static constexpr double MaxToneGainDb { 6.0 };
     //! Upward boost cap on the 13 kHz Air band (full strength); downward cuts keep full range
     static constexpr double AirMaxBoostDb { 2.5 };
@@ -108,6 +111,8 @@ public:
     void clearCalibration() override;
     MasterCalibration calibration() const override;
     void setCalibrationBypass(bool bypass) override;
+    void applyCalibratedInputTrim(double trimDb) override;
+    double inputGainDb() const;
     double thresholdDb() const override;
     double ceilingDb() const override;
     EqProfile eqProfile() const;
@@ -142,6 +147,8 @@ public:
 
     static float thresholdPosition(double db);
     static float ceilingPosition(double db);
+    static float inputGainPosition(double db);
+    static double inputGainDb(float position);
     static float toneGainPosition(double db);
     static double toneGainDb(float position);
     static std::array<double, EqBandCount> eqProfileContour(EqProfile profile, const SongContext & context);
@@ -194,6 +201,7 @@ private:
     void publishTelemetry();
 
     // Parameters mirrored locally
+    double m_inputGainDb { 0.0 };
     double m_thresholdDb { -6.0 };
     double m_ceilingDb { -1.2 };
     EqProfile m_eqProfile { EqProfile::Edm };
@@ -246,6 +254,8 @@ private:
     LinkwitzRileyCrossover m_monoBassR;
     double m_subHpfHz { 28.0 };
     double m_monoBassHz { 125.0 };
+
+    AutoGain m_inputTrimGain;
 
     // Stage 2: Multiband Glue
     LinkwitzRileyCrossover m_mbLowSplitL;

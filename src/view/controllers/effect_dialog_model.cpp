@@ -102,4 +102,11 @@ void EffectDialogModel::setParameterValues(const std::vector<std::pair<QString, 
     }
 }
 
+void EffectDialogModel::notifyRackChanged()
+{
+    if (m_rack) {
+        m_rack->notifyParametersChanged();
+    }
+}
+
 } // namespace noteahead

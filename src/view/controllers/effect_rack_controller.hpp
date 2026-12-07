@@ -118,6 +118,7 @@ public:
     //! parameter summaries and the master rack labels are built with tr() at call time, so nothing
     //! else is needed to pick the new language up.
     void retranslate();
+    void notifyParametersChanged();
 
     QString targetDeviceName() const;
     void setTargetDeviceName(const QString & name);

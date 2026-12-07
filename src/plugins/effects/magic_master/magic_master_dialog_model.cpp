@@ -189,4 +189,9 @@ void MagicMasterDialogModel::resetToneEq()
     });
 }
 
+void MagicMasterDialogModel::notifyRackParametersChanged()
+{
+    notifyRackChanged();
+}
+
 } // namespace noteahead

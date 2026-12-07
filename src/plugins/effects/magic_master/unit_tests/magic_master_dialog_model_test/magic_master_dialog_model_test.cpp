@@ -135,6 +135,10 @@ void MagicMasterDialogModelTest::test_resetToneEq_shouldResetOnlyToneBandsToZero
     QVERIFY(std::abs(mm->highGainDb()) < 0.01);
     QVERIFY(std::abs(mm->thresholdDb() - (-11.0)) < 0.05);
     QCOMPARE(mm->eqProfile(), MagicMaster::EqProfile::PopVocal);
+
+    const int revBefore { controller.revision() };
+    model.notifyRackParametersChanged();
+    QVERIFY(controller.revision() > revBefore);
 }
 
 } // namespace noteahead

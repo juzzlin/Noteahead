@@ -153,6 +153,16 @@ MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, s
         mbRefDb = computeMultibandRefRmsDb(interleavedStereo, sr, ctx);
     }
 
+    double peakLin { 0.0 };
+    for (const float s : interleavedStereo) {
+        peakLin = std::max(peakLin, std::abs(static_cast<double>(s)));
+    }
+    result.measuredInputPeakDb = peakLin > 1.0e-10 ? 20.0 * std::log10(peakLin) : -70.0;
+    const double rawTrimDb { MagicMaster::TargetCalibratedInputLufs - result.measuredInputLufs };
+    const double peakCapDb { MagicMaster::CalibratedInputPeakCapDb - result.measuredInputPeakDb };
+    const double clampedTrimDb { std::clamp(std::min(rawTrimDb, peakCapDb), -MagicMaster::MaxInputGainDb, MagicMaster::MaxInputGainDb) };
+    result.recommendedInputTrimDb = std::round(clampedTrimDb * 10.0) / 10.0;
+
     if (specResult.isValid) {
         result.hasMeasuredSpectrum = true;
         result.measuredBandRelDb = {

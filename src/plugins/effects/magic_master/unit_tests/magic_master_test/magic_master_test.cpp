@@ -1498,6 +1498,93 @@ void MagicMasterTest::test_calibrator_longBuffer_shouldMatchSerialAndHandleSilen
     QVERIFY(!silentResult.valid);
 }
 
+void MagicMasterTest::test_inputTrim_shouldScaleRampAlignMultibandAndAutoCalibrate()
+{
+    // 1. Default inputGainDb is 0.0 and position helper round-trips
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+    QVERIFY(std::abs(mm.inputGainDb()) < 1.0e-6);
+    QVERIFY(std::abs(MagicMaster::inputGainDb(MagicMaster::inputGainPosition(7.3)) - 7.3) < 1.0e-4);
+
+    // 2. Calibrator recommendation targets -16 LUFS and respects -1 dBFS peak cap
+    const auto measureRecommendation = [&](double amplitude, double & outPeakDb, double & outLufs) {
+        const size_t frames { static_cast<size_t>(Rate * 2) };
+        const auto dbl { makeEdmSignal(frames, amplitude) };
+        std::vector<float> flt(dbl.size(), 0.0f);
+        for (size_t i = 0; i < dbl.size(); i++) {
+            flt[i] = static_cast<float>(dbl[i]);
+        }
+        const auto cal { MagicMasterCalibrator::calibrate(mm, flt, static_cast<uint32_t>(Rate)) };
+        outPeakDb = cal.measuredInputPeakDb;
+        outLufs = cal.measuredInputLufs;
+        return cal;
+    };
+
+    double quietPeak { 0.0 };
+    double quietLufs { 0.0 };
+    const auto quietCal { measureRecommendation(0.06, quietPeak, quietLufs) };
+    QVERIFY(quietCal.valid);
+    QVERIFY(quietCal.recommendedInputTrimDb > 0.0);
+    QVERIFY(quietPeak + quietCal.recommendedInputTrimDb <= -0.95);
+
+    double hotPeak { 0.0 };
+    double hotLufs { 0.0 };
+    const auto hotCal { measureRecommendation(0.45, hotPeak, hotLufs) };
+    QVERIFY(hotCal.valid);
+    QVERIFY(hotCal.recommendedInputTrimDb < 0.0);
+    QVERIFY(hotPeak + hotCal.recommendedInputTrimDb <= -0.95);
+
+    // 3. High-crest peaky signal: RMS/LUFS is quiet (~ -26 LUFS), but occasional peak sits near -3 dBFS -> capped by -1 dBFS peak headroom
+    {
+        const size_t frames { static_cast<size_t>(Rate * 2) };
+        std::vector<float> cresty(frames * 2, 0.0f);
+        for (size_t i = 0; i < frames; i++) {
+            const double t { static_cast<double>(i) / Rate };
+            double s { 0.05 * std::sin(2.0 * std::numbers::pi * 220.0 * t) };
+            if (i % 24000 == 100) {
+                s = 0.708; // ~ -3.0 dBFS spike
+            }
+            cresty[i * 2] = static_cast<float>(s);
+            cresty[i * 2 + 1] = static_cast<float>(s);
+        }
+        const auto peakyCal { MagicMasterCalibrator::calibrate(mm, cresty, static_cast<uint32_t>(Rate)) };
+        QVERIFY(peakyCal.valid);
+        QVERIFY(peakyCal.measuredInputPeakDb > -3.5);
+        QVERIFY2(peakyCal.recommendedInputTrimDb <= 2.2, qPrintable(QString { "trim=%1" }.arg(peakyCal.recommendedInputTrimDb)));
+        QVERIFY(peakyCal.measuredInputPeakDb + peakyCal.recommendedInputTrimDb <= -0.95);
+    }
+
+    // 4. Live change ramps smoothly over ~20 ms, while reset() jumps immediately for deterministic offline render
+    {
+        MagicMaster trimMm;
+        trimMm.setSampleRate(Rate);
+        disableAllStages(trimMm);
+        trimMm.applyCalibratedInputTrim(6.0);
+
+        const size_t frames { 2048 }; // ~42.7 ms at 48 kHz
+        std::vector<double> buf(frames * 2, 0.1);
+        AudioContext ctx { .buffer = buf, .frameCount = static_cast<uint32_t>(frames), .sampleRate = static_cast<uint32_t>(Rate) };
+        trimMm.process(ctx);
+
+        const double expectedLinear { std::pow(10.0, 6.0 / 20.0) * 0.1 };
+        // First sample starts ramping from unity (0.1), settled end samples match +6 dB
+        QVERIFY(buf[0] < expectedLinear * 0.8);
+        QVERIFY(std::abs(buf[(frames - 1) * 2] - expectedLinear) < 1.0e-4);
+
+        // After reset(), offline render starts immediately at +6 dB on sample 0
+        trimMm.reset();
+        std::vector<double> offlineBuf(64 * 2, 0.1);
+        AudioContext offCtx { .buffer = offlineBuf, .frameCount = 64, .sampleRate = static_cast<uint32_t>(Rate) };
+        offCtx.offline = true;
+        trimMm.process(offCtx);
+        QVERIFY(std::abs(offlineBuf[0] - expectedLinear) < 1.0e-4);
+
+        // Factory preset preserves calibrated Input Trim
+        QVERIFY(trimMm.applyFactoryPreset(0));
+        QVERIFY(std::abs(trimMm.inputGainDb() - 6.0) < 0.05);
+    }
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(magic_master_test, noteahead::MagicMasterTest)

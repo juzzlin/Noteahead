@@ -165,6 +165,29 @@ EffectDialog {
                     spacing: 12
 
                     Knob {
+                        id: inputTrimKnob
+                        label: qsTr("Input Trim")
+                        mapping: "value"
+                        suffix: "dB"
+                        from: -18
+                        to: 18
+                        stepSize: 0.1
+                        isInteger: false
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 110
+                        Layout.maximumWidth: 260
+                        Layout.alignment: Qt.AlignVCenter
+                        value: {
+                            effectRackController.revision;
+                            return -18 + effectRackController.parameterValue(root.effectIndex, NahdXml.inputGain) * 36;
+                        }
+                        onMoved: v => effectRackController.setParameterValue(root.effectIndex, NahdXml.inputGain, (v + 18) / 36)
+                        ToolTip.visible: inputTrimKnob.hovered
+                        ToolTip.delay: Constants.toolTipDelay
+                        ToolTip.text: qsTr("Pre-stage input gain (+/-18 dB). Auto-set by Analyze Song to normalize mix input to -16 LUFS (peak-capped at -1 dBFS).")
+                    }
+
+                    Knob {
                         label: qsTr("Threshold")
                         mapping: "value"
                         suffix: "dB"
@@ -173,8 +196,8 @@ EffectDialog {
                         stepSize: 0.1
                         isInteger: false
                         Layout.fillWidth: true
-                        Layout.minimumWidth: 125
-                        Layout.maximumWidth: 340
+                        Layout.minimumWidth: 110
+                        Layout.maximumWidth: 260
                         Layout.alignment: Qt.AlignVCenter
                         value: {
                             effectRackController.revision;
@@ -192,8 +215,8 @@ EffectDialog {
                         stepSize: 0.1
                         isInteger: false
                         Layout.fillWidth: true
-                        Layout.minimumWidth: 125
-                        Layout.maximumWidth: 340
+                        Layout.minimumWidth: 110
+                        Layout.maximumWidth: 260
                         Layout.alignment: Qt.AlignVCenter
                         value: {
                             effectRackController.revision;
@@ -393,7 +416,7 @@ EffectDialog {
                     }
                     ToolTip.visible: hovered
                     ToolTip.delay: Constants.toolTipDelay
-                    ToolTip.text: qsTr("Scan the full song off-line to lock in EDM Auto EQ balance and multiband thresholds.")
+                    ToolTip.text: qsTr("Scan the full song off-line to auto-set Input Trim (-16 LUFS, -1 dBFS peak cap) and lock in EDM Auto EQ balance and multiband thresholds.")
                 }
 
                 AppButton {
@@ -1044,6 +1067,7 @@ EffectDialog {
             }
             if (success) {
                 uiLogger.info("MagicMaster", message);
+                mmModel.notifyRackParametersChanged();
             } else {
                 uiLogger.warning("MagicMaster", message);
             }

@@ -51,6 +51,7 @@ public:
     Q_INVOKABLE void resetMeters();
     Q_INVOKABLE void clearCalibration();
     Q_INVOKABLE void resetToneEq();
+    Q_INVOKABLE void notifyRackParametersChanged();
 };
 
 } // namespace noteahead

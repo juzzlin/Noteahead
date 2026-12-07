@@ -77,13 +77,20 @@ void registerMagicMasterEffectView()
           const bool eqGentle { eqEnabled && eqGentleParam && eqGentleParam->get().shownValue() > 0.5f };
           const auto resonanceParam { effect->parameter(C::xmlKeyResonanceEnabled().toStdString()) };
           const bool noResonance { eqEnabled && resonanceParam && resonanceParam->get().shownValue() <= 0.5f };
+          const auto inParam { effect->parameter(C::xmlKeyInputGain().toStdString()) };
+          const double inDb { inParam ? MagicMaster::inputGainDb(inParam->get().shownValue()) : 0.0 };
+          const QString inPrefix { std::abs(inDb) >= 0.05
+                                     ? QString { "in=%1%2 dB, " }.arg(inDb >= 0.0 ? "+" : "").arg(inDb, 0, 'f', 1)
+                                     : QString {} };
           QString base { (eqEnabled && profileIdx > 0)
-                           ? QString { "(%1, thresh=%2 dB, ceil=%3 %4)" }
+                           ? QString { "(%1%2, thresh=%3 dB, ceil=%4 %5)" }
+                               .arg(inPrefix)
                                .arg(QString::fromLatin1(profileNames[profileIdx]))
                                .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
                                .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
                                .arg(ceilUnit)
-                           : QString { "(thresh=%1 dB, ceil=%2 %3)" }
+                           : QString { "(%1thresh=%2 dB, ceil=%3 %4)" }
+                               .arg(inPrefix)
                                .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
                                .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
                                .arg(ceilUnit) };

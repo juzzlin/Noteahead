@@ -32,6 +32,8 @@ struct MasterCalibration
     std::array<double, AutoEqBandCount> autoEqBandDb { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
     std::array<double, 3> multibandRefRmsDb { -18.0, -18.0, -20.0 };
     double measuredInputLufs { -70.0 };
+    double measuredInputPeakDb { -70.0 };
+    double recommendedInputTrimDb { 0.0 };
 };
 
 class MasterCalibrationConsumer
@@ -43,6 +45,7 @@ public:
     virtual void clearCalibration() = 0;
     virtual MasterCalibration calibration() const = 0;
     virtual void setCalibrationBypass(bool bypass) = 0;
+    virtual void applyCalibratedInputTrim(double trimDb) { (void)trimDb; }
     virtual double thresholdDb() const = 0;
     virtual double ceilingDb() const = 0;
     virtual MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t sampleRate) const = 0;

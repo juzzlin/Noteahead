@@ -5374,6 +5374,9 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyCeiling().toStdString()); p) {
         p->get().setValue(MagicMaster::ceilingPosition(-1.5));
     }
+    if (auto p = mm->parameter(Constants::NahdXml::xmlKeyInputGain().toStdString()); p) {
+        p->get().setValue(MagicMaster::inputGainPosition(6.5));
+    }
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyEqProfile().toStdString()); p) {
         p->get().setValue(static_cast<float>(MagicMaster::EqProfile::TranceAir));
     }
@@ -5435,6 +5438,7 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     QVERIFY(restored);
     QVERIFY(std::abs(restored->thresholdDb() - (-11.5)) < 0.05);
     QVERIFY(std::abs(restored->ceilingDb() - (-1.5)) < 0.05);
+    QVERIFY(std::abs(restored->inputGainDb() - 6.5) < 0.05);
     QCOMPARE(restored->eqProfile(), MagicMaster::EqProfile::TranceAir);
     QVERIFY(std::abs(restored->lowGainDb() - 3.5) < 0.05);
     QVERIFY(std::abs(restored->midGainDb() - (-2.0)) < 0.05);

@@ -141,7 +141,8 @@ private:
                                   std::vector<double> * preMasterCapture = nullptr,
                                   quint64 extraTrailingFrames = 0,
                                   std::vector<quint32> * preMasterBlockSizes = nullptr,
-                                  bool * calibrationApplied = nullptr);
+                                  bool * calibrationApplied = nullptr,
+                                  bool autoSetInputTrim = false);
     void handleEvent(const Event & event);
 
     //! How long a note lasts, in beats, or nothing when the render does not say.

@@ -179,6 +179,7 @@ MagicMaster::MagicMaster()
 
     addParameter(Parameter { C::xmlKeyThreshold().toStdString(), 0.75f, -2400, 0, -600, 100 });
     addParameter(Parameter { C::xmlKeyCeiling().toStdString(), 0.8f, -600, 0, -120, 100 });
+    addParameter(Parameter { C::xmlKeyInputGain().toStdString(), inputGainPosition(0.0), static_cast<int>(-MaxInputGainDb * 100.0), static_cast<int>(MaxInputGainDb * 100.0), 0, 100 });
     addParameter(Parameter { C::xmlKeyEqProfile().toStdString(), 0.0f, 0, static_cast<int>(EqProfileCount) - 1, 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeySubCleanEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyEqEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
@@ -197,6 +198,7 @@ MagicMaster::MagicMaster()
     using Display = ParameterDisplay;
     setParameterDisplay(C::xmlKeyThreshold().toStdString(), { .mapping = Display::Mapping::Value, .unit = "dB", .min = MinThresholdDb, .max = MaxThresholdDb, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Threshold") });
     setParameterDisplay(C::xmlKeyCeiling().toStdString(), { .mapping = Display::Mapping::Value, .unit = "dBTP", .min = MinCeilingDb, .max = MaxCeilingDb, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Ceiling") });
+    setParameterDisplay(C::xmlKeyInputGain().toStdString(), { .mapping = Display::Mapping::Value, .unit = "dB", .min = -MaxInputGainDb, .max = MaxInputGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Input Trim") });
     setParameterDisplay(C::xmlKeyLowGain().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -MaxToneGainDb, .max = MaxToneGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Low") });
     setParameterDisplay(C::xmlKeyMidGain().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -MaxToneGainDb, .max = MaxToneGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mid") });
     setParameterDisplay(C::xmlKeyHighGain().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -MaxToneGainDb, .max = MaxToneGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "High") });
@@ -216,6 +218,8 @@ MagicMaster::MagicMaster()
     m_limiter.setTruePeak(m_truePeakEnabled);
 
     updateStageConfigurations(true);
+    m_inputTrimGain.setTargetDb(m_inputGainDb, sampleRate());
+    m_inputTrimGain.reset();
     m_eqAutoGain.reset();
     m_toneAutoGain.reset();
     m_quietFrames = InitialQuietFrames;
@@ -244,6 +248,7 @@ std::vector<std::string> MagicMaster::modulationPriority() const
     return {
         C::xmlKeyThreshold().toStdString(),
         C::xmlKeyCeiling().toStdString(),
+        C::xmlKeyInputGain().toStdString(),
         C::xmlKeyLowGain().toStdString(),
         C::xmlKeyMidGain().toStdString(),
         C::xmlKeyHighGain().toStdString(),
@@ -259,7 +264,7 @@ Effect::PresetExemptValues MagicMaster::presetExemptValues() const
 {
     namespace C = Constants::NahdXml;
     auto values { Effect::presetExemptValues() };
-    for (const auto & key : { C::xmlKeyThreshold().toStdString(), C::xmlKeyCeiling().toStdString(), C::xmlKeyTruePeak().toStdString(), C::xmlKeyEqGentle().toStdString(), C::xmlKeyResonanceEnabled().toStdString() }) {
+    for (const auto & key : { C::xmlKeyThreshold().toStdString(), C::xmlKeyCeiling().toStdString(), C::xmlKeyInputGain().toStdString(), C::xmlKeyTruePeak().toStdString(), C::xmlKeyEqGentle().toStdString(), C::xmlKeyResonanceEnabled().toStdString() }) {
         if (const auto p { parameter(key) }; p) {
             values.emplace_back(key, p->get().value());
         }
@@ -390,6 +395,19 @@ void MagicMaster::setCalibrationBypass(bool bypass)
     m_calibrationBypass.store(bypass, std::memory_order_relaxed);
 }
 
+void MagicMaster::applyCalibratedInputTrim(double trimDb)
+{
+    if (const auto p { parameter(Constants::NahdXml::xmlKeyInputGain().toStdString()) }; p) {
+        p->get().setValue(inputGainPosition(trimDb));
+        sync();
+    }
+}
+
+double MagicMaster::inputGainDb() const
+{
+    return m_inputGainDb;
+}
+
 double MagicMaster::thresholdDb() const
 {
     return m_thresholdDb;
@@ -482,6 +500,7 @@ void MagicMaster::syncParameters()
 {
     namespace C = Constants::NahdXml;
 
+    const double prevInputGainDb { m_inputGainDb };
     const double prevThresholdDb { m_thresholdDb };
     const double prevCeilingDb { m_ceilingDb };
     const EqProfile prevEqProfile { m_eqProfile };
@@ -491,6 +510,9 @@ void MagicMaster::syncParameters()
     const bool prevEqGentle { m_eqGentle };
     const bool prevResonanceEnabled { m_resonanceEnabled };
     const bool prevLimiterEnabled { m_limiterEnabled };
+    if (const auto p { parameter(C::xmlKeyInputGain().toStdString()) }; p) {
+        m_inputGainDb = inputGainDb(p->get().value());
+    }
     if (const auto p { parameter(C::xmlKeyThreshold().toStdString()) }; p) {
         m_thresholdDb = MinThresholdDb + static_cast<double>(p->get().value()) * (MaxThresholdDb - MinThresholdDb);
     }
@@ -550,7 +572,12 @@ void MagicMaster::syncParameters()
         recalculateCalibratedEq();
     }
 
-    if (std::abs(m_thresholdDb - prevThresholdDb) > 1.0e-9
+    if (std::abs(m_inputGainDb - prevInputGainDb) > 1.0e-9) {
+        m_inputTrimGain.setTargetDb(m_inputGainDb, sampleRate());
+    }
+
+    if (std::abs(m_inputGainDb - prevInputGainDb) > 1.0e-9
+        || std::abs(m_thresholdDb - prevThresholdDb) > 1.0e-9
         || std::abs(m_ceilingDb - prevCeilingDb) > 1.0e-9
         || m_eqProfile != prevEqProfile) {
         updateMultibandThresholds();
@@ -765,7 +792,7 @@ void MagicMaster::updateMultibandThresholds()
         const double pushDb { basePushDb * (b == 0 ? voicing.mb.lowPushScale : 1.0) + voicing.mb.thresholdTrimDb };
         const double crestOffsetDb { b == 2 ? 4.0 : 0.0 };
         const double refRmsDb { m_activeCalibration.valid
-                                  ? m_activeCalibration.multibandRefRmsDb[b]
+                                  ? std::clamp(m_activeCalibration.multibandRefRmsDb[b] + m_inputGainDb, -36.0, -4.0)
                                   : (m_mbBandPower[b] > 1.0e-9 ? 10.0 * std::log10(m_mbBandPower[b]) : -24.0) };
         const double thresholdDb { std::clamp(refRmsDb + crestOffsetDb - pushDb, -32.0, -4.0) };
         const double bandRatio { b == 0 ? lowRatio : (b == 1 ? midRatio : highRatio) };
@@ -1302,6 +1329,12 @@ void MagicMaster::processSingleFrame(double & left, double & right)
         m_quietFrames = 0;
     }
 
+    if (!m_inputTrimGain.isUnity()) {
+        const double inGain { m_inputTrimGain.next() };
+        left *= inGain;
+        right *= inGain;
+    }
+
     if (m_subCleanEnabled) {
         processSubCleanStage(left, right);
     }
@@ -1436,6 +1469,12 @@ void MagicMaster::processBlock(AudioContext & context)
             m_quietFrames = 0;
         }
 
+        if (!m_inputTrimGain.isUnity()) {
+            const double inGain { m_inputTrimGain.next() };
+            left *= inGain;
+            right *= inGain;
+        }
+
         if (m_subCleanEnabled) {
             processSubCleanStage(left, right);
         }
@@ -1557,6 +1596,8 @@ void MagicMaster::reset()
 
     // Preserve m_pendingSongContext / m_activeSongContext and m_pendingCalibration / m_activeCalibration across reset()
     updateStageConfigurations(true);
+    m_inputTrimGain.setTargetDb(m_inputGainDb, sampleRate());
+    m_inputTrimGain.reset();
     m_eqAutoGain.reset();
     m_toneAutoGain.reset();
 
@@ -1686,6 +1727,16 @@ float MagicMaster::thresholdPosition(double db)
 float MagicMaster::ceilingPosition(double db)
 {
     return static_cast<float>(std::clamp((db - MinCeilingDb) / (MaxCeilingDb - MinCeilingDb), 0.0, 1.0));
+}
+
+float MagicMaster::inputGainPosition(double db)
+{
+    return static_cast<float>(std::clamp((db + MaxInputGainDb) / (2.0 * MaxInputGainDb), 0.0, 1.0));
+}
+
+double MagicMaster::inputGainDb(float position)
+{
+    return -MaxInputGainDb + static_cast<double>(std::clamp(position, 0.0f, 1.0f)) * (2.0 * MaxInputGainDb);
 }
 
 float MagicMaster::toneGainPosition(double db)

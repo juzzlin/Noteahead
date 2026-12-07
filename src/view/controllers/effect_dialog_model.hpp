@@ -73,6 +73,7 @@ protected:
     void setParameterValue(const QString & key, float value);
     //! Several at once, with one redraw for all of them.
     void setParameterValues(const std::vector<std::pair<QString, float>> & values);
+    void notifyRackChanged();
 
 private:
     QPointer<EffectRackController> m_rack;

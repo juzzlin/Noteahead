@@ -185,6 +185,12 @@ void EffectRackController::retranslate()
     emit revisionChanged();
 }
 
+void EffectRackController::notifyParametersChanged()
+{
+    m_revision++;
+    emit revisionChanged();
+}
+
 QString EffectRackController::targetDeviceName() const
 {
     return m_targetDeviceName;

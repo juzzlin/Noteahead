@@ -675,7 +675,7 @@ void RenderWorker::calibrateMasterOnly(const noteahead::RenderWorker::EventList 
     bool ok { false };
     bool calibrationApplied { false };
     try {
-        ok = runMasterCalibrationPass(events, timing, maxTick, sampleRate, oversampleFactor, 0.0, 1.0, statusMessage, std::nullopt, nullptr, 0, nullptr, &calibrationApplied);
+        ok = runMasterCalibrationPass(events, timing, maxTick, sampleRate, oversampleFactor, 0.0, 1.0, statusMessage, std::nullopt, nullptr, 0, nullptr, &calibrationApplied, true);
     } catch (const std::exception & e) {
         juzzlin::L(TAG).error() << "Calibration failed: " << e.what();
         statusMessage = QString::fromStdString(e.what());
@@ -952,7 +952,8 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
                                             std::vector<double> * preMasterCapture,
                                             quint64 extraTrailingFrames,
                                             std::vector<quint32> * preMasterBlockSizes,
-                                            bool * calibrationApplied)
+                                            bool * calibrationApplied,
+                                            bool autoSetInputTrim)
 {
     if (calibrationApplied) {
         *calibrationApplied = false;
@@ -1200,6 +1201,9 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         }
         for (const auto & consumer : consumers) {
             consumer->setCalibration(result);
+            if (autoSetInputTrim) {
+                consumer->applyCalibratedInputTrim(result.recommendedInputTrimDb);
+            }
         }
         double maxEq { 0.0 };
         for (const double eqDb : result.autoEqBandDb) {
@@ -1207,9 +1211,15 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
                 maxEq = eqDb;
             }
         }
-        statusMessage = tr("Calibrated EQ & Multiband (max EQ %1%2 dB)")
-                          .arg(maxEq >= 0.0 ? "+" : "")
-                          .arg(maxEq, 0, 'f', 1);
+        statusMessage = autoSetInputTrim
+                          ? tr("Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) & Multiband")
+                              .arg(result.recommendedInputTrimDb >= 0.0 ? "+" : "")
+                              .arg(result.recommendedInputTrimDb, 0, 'f', 1)
+                              .arg(maxEq >= 0.0 ? "+" : "")
+                              .arg(maxEq, 0, 'f', 1)
+                          : tr("Calibrated EQ & Multiband (max EQ %1%2 dB)")
+                              .arg(maxEq >= 0.0 ? "+" : "")
+                              .arg(maxEq, 0, 'f', 1);
     } else {
         statusMessage = tr("Calibration skipped: song audio is silent; kept live mode.");
     }
