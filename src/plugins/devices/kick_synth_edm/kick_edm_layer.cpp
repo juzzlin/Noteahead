@@ -309,9 +309,12 @@ double KickEdmLayer::renderVoice(Voice & voice)
     }
 
     const double sr { m_sampleRate };
+    const double bodyLevel { m_settings.bodyEnabled ? m_settings.bodyLevel : 0.0 };
+    const double beaterLevel { m_settings.beaterEnabled ? m_settings.beaterLevel : 0.0 };
+    const double clickLevel { m_settings.clickEnabled ? m_settings.clickLevel : 0.0 };
 
     double body { 0.0 };
-    if (m_settings.bodyLevel > 0.0) {
+    if (bodyLevel > 0.0) {
         // Body: the sweep falls from Pitch Depth to nothing over Pitch Time, bent as the envelope bends
         double sweep { 0.0 };
         if (voice.pitchProgress < 1.0) {
@@ -327,7 +330,7 @@ double KickEdmLayer::renderVoice(Voice & voice)
 
     // Beater: two damped modes that land on their pitch from Drop above it
     double beater { 0.0 };
-    if (m_settings.beaterLevel > 0.0 && voice.beaterAmplitude > SilenceThreshold) {
+    if (beaterLevel > 0.0 && voice.beaterAmplitude > SilenceThreshold) {
         const double beaterHz { m_settings.beaterTuneHz * std::exp2(m_settings.beaterDropSemitones * voice.beaterGlide / 12.0) };
         voice.beaterPhases.at(0) += std::min(beaterHz, sr * 0.45) / sr;
         voice.beaterPhases.at(1) += std::min(beaterHz * m_beaterRatio, sr * 0.45) / sr;
@@ -341,7 +344,7 @@ double KickEdmLayer::renderVoice(Voice & voice)
 
     // Click: a micro-swept impulse tick and a bandwidth-normalised noise burst, mixed by Noise
     double click { 0.0 };
-    if (m_settings.clickLevel > 0.0) {
+    if (clickLevel > 0.0) {
         const double mix { std::clamp(m_settings.clickNoise, 0.0, 1.0) };
         double tick { 0.0 };
         if (mix < 1.0 && voice.tickAmplitude > SilenceThreshold) {
@@ -363,7 +366,7 @@ double KickEdmLayer::renderVoice(Voice & voice)
         click = (1.0 - mix) * tick + mix * noise;
     }
 
-    double out { (body * m_settings.bodyLevel + beater * m_settings.beaterLevel + click * m_settings.clickLevel) * voice.velocity };
+    double out { (body * bodyLevel + beater * beaterLevel + click * clickLevel) * voice.velocity };
 
     if (voice.fadingOut) {
         voice.fade -= m_fadeStep;
@@ -374,9 +377,9 @@ double KickEdmLayer::renderVoice(Voice & voice)
         out *= voice.fade;
     }
 
-    const bool bodyActive { m_settings.bodyLevel > 0.0 && voice.envelope.isActive() };
-    const bool beaterActive { m_settings.beaterLevel > 0.0 && voice.beaterAmplitude > SilenceThreshold };
-    const bool clickActive { m_settings.clickLevel > 0.0
+    const bool bodyActive { bodyLevel > 0.0 && voice.envelope.isActive() };
+    const bool beaterActive { beaterLevel > 0.0 && voice.beaterAmplitude > SilenceThreshold };
+    const bool clickActive { clickLevel > 0.0
                              && ((m_settings.clickNoise < 1.0 && voice.tickAmplitude > SilenceThreshold)
                                  || (m_settings.clickNoise > 0.0 && voice.clickAmplitude > SilenceThreshold)) };
     if (!bodyActive && !beaterActive && !clickActive) {

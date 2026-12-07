@@ -37,6 +37,7 @@ private slots:
     void test_layer_offset_shouldDelayTheLayer();
     void test_layer_polarity_inverted_shouldNegate();
     void test_layer_disabled_shouldStaySilent();
+    void test_layer_sectionToggles_shouldMuteIndependentlyAndDeactivateCleanly();
     void test_device_init_shouldPlayLayerAOnly();
     void test_device_chromatic_shouldTransposeTheBody();
     void test_device_driveModes_every_shouldStayBounded();

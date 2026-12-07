@@ -4577,6 +4577,9 @@ void XmlSerializationTest::test_toXmlFromXml_kickSynthEdmDevice_shouldLoadCorrec
         kick->setKnob(knobs.at(i), 0.05f + 0.1f * static_cast<float>(i));
     }
     kick->setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyEnabled())), 1.0f);
+    kick->setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyBodyEnabled())), 0.0f);
+    kick->setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyBeaterEnabled())), 0.0f);
+    kick->setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyClickEnabled())), 0.0f);
     kick->setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity())), 1.0f);
     kick->setDiscrete(Xml::xmlKeyDriveMode(), static_cast<int>(KickSynthEdmDevice::DriveMode::Fold));
     kick->setDiscrete(Xml::xmlKeyLfoTarget(), static_cast<int>(KickSynthEdmDevice::LfoTarget::DecayB));
@@ -4601,6 +4604,10 @@ void XmlSerializationTest::test_toXmlFromXml_kickSynthEdmDevice_shouldLoadCorrec
         QVERIFY2(std::abs(restored->knob(knobs.at(i)) - (0.05f + 0.1f * static_cast<float>(i))) < 0.001f, knobs.at(i).toStdString().c_str());
     }
     QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyEnabled()))), 1.0f);
+    QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyBodyEnabled()))), 0.0f);
+    QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyBeaterEnabled()))), 0.0f);
+    QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyClickEnabled()))), 0.0f);
+    QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyBodyEnabled()))), 1.0f);
     QCOMPARE(restored->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity()))), 1.0f);
     QCOMPARE(restored->discrete(Xml::xmlKeyDriveMode()), static_cast<int>(KickSynthEdmDevice::DriveMode::Fold));
     QCOMPARE(restored->discrete(Xml::xmlKeyLfoTarget()), static_cast<int>(KickSynthEdmDevice::LfoTarget::DecayB));

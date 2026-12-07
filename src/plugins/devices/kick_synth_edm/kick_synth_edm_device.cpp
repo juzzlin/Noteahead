@@ -189,6 +189,9 @@ KickSynthEdmDevice::KickSynthEdmDevice(std::string name)
         }
         // Layer B is there to be switched on: Init is one layer, and so are the simplest presets
         addSwitch(layerKey(layer, Xml::xmlKeyEnabled()), layer == 0);
+        addSwitch(layerKey(layer, Xml::xmlKeyBodyEnabled()), true);
+        addSwitch(layerKey(layer, Xml::xmlKeyBeaterEnabled()), true);
+        addSwitch(layerKey(layer, Xml::xmlKeyClickEnabled()), true);
         addSwitch(layerKey(layer, Xml::xmlKeyPolarity()), false);
     }
 
@@ -745,6 +748,9 @@ void KickSynthEdmDevice::copyLayer(size_t sourceLayer, size_t targetLayer)
             copyParam(param.key);
         }
         copyParam(Xml::xmlKeyEnabled());
+        copyParam(Xml::xmlKeyBodyEnabled());
+        copyParam(Xml::xmlKeyBeaterEnabled());
+        copyParam(Xml::xmlKeyClickEnabled());
         copyParam(Xml::xmlKeyPolarity());
         syncParameters();
     }
@@ -810,6 +816,9 @@ KickEdmLayer::Settings KickSynthEdmDevice::layerSettings(size_t layer, const std
 
     KickEdmLayer::Settings settings;
     settings.enabled = value(layerKey(layer, Xml::xmlKeyEnabled())) >= 0.5f;
+    settings.bodyEnabled = value(layerKey(layer, Xml::xmlKeyBodyEnabled())) >= 0.5f;
+    settings.beaterEnabled = value(layerKey(layer, Xml::xmlKeyBeaterEnabled())) >= 0.5f;
+    settings.clickEnabled = value(layerKey(layer, Xml::xmlKeyClickEnabled())) >= 0.5f;
 
     settings.tuneHz = units(Xml::xmlKeyTune());
     settings.shape = percentOf(units(Xml::xmlKeyShape()));

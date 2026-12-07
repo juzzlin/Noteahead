@@ -34,14 +34,17 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_bassDecay { Constants::NahdXml::xmlKeyBassDecay() }
   , m_bassFreq { Constants::NahdXml::xmlKeyBassFreq() }
   , m_bassGain { Constants::NahdXml::xmlKeyBassGain() }
+  , m_beaterEnabled { Constants::NahdXml::xmlKeyBeaterEnabled() }
   , m_bias { Constants::NahdXml::xmlKeyBias() }
   , m_bitDepth { Constants::NahdXml::xmlKeyBitDepth() }
   , m_blend { Constants::NahdXml::xmlKeyBlend() }
+  , m_bodyEnabled { Constants::NahdXml::xmlKeyBodyEnabled() }
   , m_boost { Constants::NahdXml::xmlKeyBoost() }
   , m_ceiling { Constants::NahdXml::xmlKeyCeiling() }
   , m_ceilingMaterial { Constants::NahdXml::xmlKeyCeilingMaterial() }
   , m_channelMode { Constants::NahdXml::xmlKeyChannelMode() }
   , m_chromaticMode { Constants::NahdXml::xmlKeyChromaticMode() }
+  , m_clickEnabled { Constants::NahdXml::xmlKeyClickEnabled() }
   , m_clipperEnabled { Constants::NahdXml::xmlKeyClipperEnabled() }
   , m_color { Constants::NahdXml::xmlKeyColor() }
   , m_colorDrive { Constants::NahdXml::xmlKeyColorDrive() }

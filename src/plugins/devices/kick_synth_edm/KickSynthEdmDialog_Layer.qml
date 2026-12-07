@@ -32,6 +32,18 @@ ColumnLayout {
     spacing: 6
 
     readonly property var sectionTitles: [qsTr("Body"), qsTr("Amp"), qsTr("Beater"), qsTr("Click"), qsTr("Output")]
+    readonly property var sectionToggleKeys: [NahdXml.bodyEnabled, "", NahdXml.beaterEnabled, NahdXml.clickEnabled, NahdXml.enabled]
+    readonly property var sectionToggleToolTips: [
+        qsTr("Enables the pitched body oscillator and its amp envelope."),
+        "",
+        qsTr("Enables the low-mid beater knock."),
+        qsTr("Enables the transient attack click."),
+        qsTr("Plays this layer. A layer that is off costs nothing.")
+    ]
+    readonly property bool layerEnabled: {
+        kickSynthEdmController.knobRevision;
+        return kickSynthEdmController.isOn(root.layerIndex, NahdXml.enabled);
+    }
     // The sections by column: the amp envelope shapes the body, so it stands under it, and four
     // columns fit beside the global ones at 1024 px where five do not
     readonly property var columns: [[0, 1], [2], [3], [4]]
@@ -78,42 +90,57 @@ ColumnLayout {
                             delegate: ColumnLayout {
                                 id: section
                                 required property int modelData
+                                readonly property string toggleKey: root.sectionToggleKeys[section.modelData]
+                                readonly property bool sectionOn: {
+                                    kickSynthEdmController.knobRevision;
+                                    if (section.modelData === 1) {
+                                        return kickSynthEdmController.isOn(root.layerIndex, NahdXml.bodyEnabled);
+                                    }
+                                    return toggleKey === "" || kickSynthEdmController.isOn(root.layerIndex, toggleKey);
+                                }
                                 Layout.fillWidth: true
 
-                                SectionHeading {
-                                    text: root.sectionTitles[section.modelData]
-                                    Layout.alignment: Qt.AlignLeft
+                                RowLayout {
+                                    Layout.fillWidth: true
                                     Layout.topMargin: section.modelData === 1 ? 10 : 0
+                                    spacing: 4
+
+                                    SectionHeading {
+                                        text: root.sectionTitles[section.modelData]
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
+                                    Item {
+                                        Layout.fillWidth: true
+                                    }
+                                    Switch {
+                                        visible: section.toggleKey !== ""
+                                        leftPadding: 0
+                                        rightPadding: 0
+                                        topPadding: 0
+                                        bottomPadding: 0
+                                        checked: {
+                                            kickSynthEdmController.knobRevision;
+                                            return section.toggleKey !== "" && kickSynthEdmController.isOn(root.layerIndex, section.toggleKey);
+                                        }
+                                        onToggled: kickSynthEdmController.setOn(root.layerIndex, section.toggleKey, checked)
+                                        ToolTip.visible: hovered
+                                        ToolTip.delay: Constants.toolTipDelay
+                                        ToolTip.text: root.sectionToggleToolTips[section.modelData]
+                                    }
                                 }
 
-                                // The layer's switches, with the rest of what it does to its output
-                                // Wraps in a narrow column rather than cutting Invert off
-                                Flow {
+                                CheckBox {
                                     visible: section.modelData === 4
-                                    Layout.fillWidth: true
-                                    spacing: 10
-                                    CheckBox {
-                                        text: qsTr("On")
-                                        checked: {
-                                            kickSynthEdmController.knobRevision;
-                                            return kickSynthEdmController.isOn(root.layerIndex, NahdXml.enabled);
-                                        }
-                                        onToggled: kickSynthEdmController.setOn(root.layerIndex, NahdXml.enabled, checked)
-                                        ToolTip.visible: hovered
-                                        ToolTip.delay: Constants.toolTipDelay
-                                        ToolTip.text: qsTr("Plays this layer. A layer that is off costs nothing.")
+                                    text: qsTr("Invert")
+                                    opacity: root.layerEnabled ? 1.0 : 0.45
+                                    checked: {
+                                        kickSynthEdmController.knobRevision;
+                                        return kickSynthEdmController.isOn(root.layerIndex, NahdXml.polarity);
                                     }
-                                    CheckBox {
-                                        text: qsTr("Invert")
-                                        checked: {
-                                            kickSynthEdmController.knobRevision;
-                                            return kickSynthEdmController.isOn(root.layerIndex, NahdXml.polarity);
-                                        }
-                                        onToggled: kickSynthEdmController.setOn(root.layerIndex, NahdXml.polarity, checked)
-                                        ToolTip.visible: hovered
-                                        ToolTip.delay: Constants.toolTipDelay
-                                        ToolTip.text: qsTr("Turns this layer upside down: where two layers cancel each other in the low end, inverting one makes them add up instead.")
-                                    }
+                                    onToggled: kickSynthEdmController.setOn(root.layerIndex, NahdXml.polarity, checked)
+                                    ToolTip.visible: hovered
+                                    ToolTip.delay: Constants.toolTipDelay
+                                    ToolTip.text: qsTr("Turns this layer upside down: where two layers cancel each other in the low end, inverting one makes them add up instead.")
                                 }
 
                                 AppButton {
@@ -137,6 +164,7 @@ ColumnLayout {
                                             return kickSynthEdmController.layerKnob(root.layerIndex, modelData.key);
                                         }
                                         Layout.fillWidth: true
+                                        opacity: (root.layerEnabled && section.sectionOn) ? 1.0 : 0.45
 
                                         Knob {
                                             visible: !knobItem.isFilter

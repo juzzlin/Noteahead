@@ -43,6 +43,9 @@ public:
     struct Settings
     {
         bool enabled { true };
+        bool bodyEnabled { true };
+        bool beaterEnabled { true };
+        bool clickEnabled { true };
 
         double tuneHz { 50.0 };
         //! 0 a sine, 1 almost a square

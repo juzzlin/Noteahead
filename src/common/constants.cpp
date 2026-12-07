@@ -3592,14 +3592,29 @@ QString xmlKeyBeaterDrop()
     return "beaterDrop";
 }
 
+QString xmlKeyBeaterEnabled()
+{
+    return "beaterEnabled";
+}
+
 QString xmlKeyBodyLevel()
 {
     return "bodyLevel";
 }
 
+QString xmlKeyBodyEnabled()
+{
+    return "bodyEnabled";
+}
+
 QString xmlKeyClickLevel()
 {
     return "clickLevel";
+}
+
+QString xmlKeyClickEnabled()
+{
+    return "clickEnabled";
 }
 
 QString xmlKeyClickNoise()

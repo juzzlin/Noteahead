@@ -40,14 +40,17 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString bassDecay MEMBER m_bassDecay CONSTANT)
     Q_PROPERTY(QString bassFreq MEMBER m_bassFreq CONSTANT)
     Q_PROPERTY(QString bassGain MEMBER m_bassGain CONSTANT)
+    Q_PROPERTY(QString beaterEnabled MEMBER m_beaterEnabled CONSTANT)
     Q_PROPERTY(QString bias MEMBER m_bias CONSTANT)
     Q_PROPERTY(QString bitDepth MEMBER m_bitDepth CONSTANT)
     Q_PROPERTY(QString blend MEMBER m_blend CONSTANT)
+    Q_PROPERTY(QString bodyEnabled MEMBER m_bodyEnabled CONSTANT)
     Q_PROPERTY(QString boost MEMBER m_boost CONSTANT)
     Q_PROPERTY(QString ceiling MEMBER m_ceiling CONSTANT)
     Q_PROPERTY(QString ceilingMaterial MEMBER m_ceilingMaterial CONSTANT)
     Q_PROPERTY(QString channelMode MEMBER m_channelMode CONSTANT)
     Q_PROPERTY(QString chromaticMode MEMBER m_chromaticMode CONSTANT)
+    Q_PROPERTY(QString clickEnabled MEMBER m_clickEnabled CONSTANT)
     Q_PROPERTY(QString clipperEnabled MEMBER m_clipperEnabled CONSTANT)
     Q_PROPERTY(QString color MEMBER m_color CONSTANT)
     Q_PROPERTY(QString colorDrive MEMBER m_colorDrive CONSTANT)
@@ -239,14 +242,17 @@ private:
     QString m_bassDecay;
     QString m_bassFreq;
     QString m_bassGain;
+    QString m_beaterEnabled;
     QString m_bias;
     QString m_bitDepth;
     QString m_blend;
+    QString m_bodyEnabled;
     QString m_boost;
     QString m_ceiling;
     QString m_ceilingMaterial;
     QString m_channelMode;
     QString m_chromaticMode;
+    QString m_clickEnabled;
     QString m_clipperEnabled;
     QString m_color;
     QString m_colorDrive;

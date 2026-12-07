@@ -801,12 +801,18 @@ void KickSynthEdmTest::test_device_copyLayer_shouldCopyAllParametersFromAToB()
     setLayerValue(0, Xml::xmlKeyLevel(), 0.81f);
     setLayerValue(0, Xml::xmlKeyOffset(), 0.25f);
     setLayerValue(0, Xml::xmlKeyEnabled(), 1.0f);
+    setLayerValue(0, Xml::xmlKeyBodyEnabled(), 0.0f);
+    setLayerValue(0, Xml::xmlKeyBeaterEnabled(), 1.0f);
+    setLayerValue(0, Xml::xmlKeyClickEnabled(), 0.0f);
     setLayerValue(0, Xml::xmlKeyPolarity(), 1.0f);
 
     // Distinct Layer B settings and global settings that must not be touched
     setLayerValue(1, Xml::xmlKeyTune(), 0.15f);
     setLayerValue(1, Xml::xmlKeyDecay(), 0.10f);
     setLayerValue(1, Xml::xmlKeyEnabled(), 0.0f);
+    setLayerValue(1, Xml::xmlKeyBodyEnabled(), 1.0f);
+    setLayerValue(1, Xml::xmlKeyBeaterEnabled(), 0.0f);
+    setLayerValue(1, Xml::xmlKeyClickEnabled(), 1.0f);
     setLayerValue(1, Xml::xmlKeyPolarity(), 0.0f);
     device->setKnob(Xml::xmlKeyDrive(), 0.42f);
     device->setKnob(Xml::xmlKeyLfoIntensity(), 0.33f);
@@ -827,6 +833,9 @@ void KickSynthEdmTest::test_device_copyLayer_shouldCopyAllParametersFromAToB()
                  qPrintable(QString { "mismatch on %1: A=%2 B=%3" }.arg(param.key).arg(device->knob(keyA)).arg(device->knob(keyB))));
     }
     QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyEnabled()))), 1.0f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyBodyEnabled()))), 0.0f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyBeaterEnabled()))), 1.0f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyClickEnabled()))), 0.0f);
     QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity()))), 1.0f);
     QVERIFY(std::abs(device->knob(Xml::xmlKeyDrive()) - 0.42f) < 1.0e-5f);
     QVERIFY(std::abs(device->knob(Xml::xmlKeyLfoIntensity()) - 0.33f) < 1.0e-5f);
@@ -855,12 +864,80 @@ void KickSynthEdmTest::test_device_copyLayer_shouldCopyAllParametersFromAToB()
     setLayerValue(1, Xml::xmlKeyTune(), 0.28f);
     setLayerValue(1, Xml::xmlKeyDecay(), 0.41f);
     setLayerValue(1, Xml::xmlKeyPolarity(), 0.0f);
+    setLayerValue(1, Xml::xmlKeyBodyEnabled(), 1.0f);
+    setLayerValue(1, Xml::xmlKeyBeaterEnabled(), 0.0f);
+    setLayerValue(1, Xml::xmlKeyClickEnabled(), 1.0f);
     setLayerValue(1, Xml::xmlKeyEnabled(), 1.0f);
     model.copyLayer(1, 0);
     QVERIFY(std::abs(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyTune()))) - 0.28f) < 1.0e-5f);
     QVERIFY(std::abs(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyDecay()))) - 0.41f) < 1.0e-5f);
     QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyPolarity()))), 0.0f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyBodyEnabled()))), 1.0f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyBeaterEnabled()))), 0.0f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyClickEnabled()))), 1.0f);
     QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyEnabled()))), 1.0f);
+}
+
+void KickSynthEdmTest::test_layer_sectionToggles_shouldMuteIndependentlyAndDeactivateCleanly()
+{
+    KickSynthEdmDevice defaults { "Defaults" };
+    for (size_t layer = 0; layer < KickSynthEdmDevice::LayerCount; layer++) {
+        QCOMPARE(defaults.knob(QString::fromStdString(KickSynthEdmDevice::layerKey(layer, Xml::xmlKeyBodyEnabled()))), 1.0f);
+        QCOMPARE(defaults.knob(QString::fromStdString(KickSynthEdmDevice::layerKey(layer, Xml::xmlKeyBeaterEnabled()))), 1.0f);
+        QCOMPARE(defaults.knob(QString::fromStdString(KickSynthEdmDevice::layerKey(layer, Xml::xmlKeyClickEnabled()))), 1.0f);
+    }
+
+    const auto renderSingleHit = [](bool bodyOn, double bodyLvl, bool beaterOn, double beaterLvl, bool clickOn, double clickLvl, bool & stillActiveAfter) {
+        KickEdmLayer layer;
+        layer.setSampleRate(SampleRate);
+        auto settings { bodyOnly() };
+        settings.bodyEnabled = bodyOn;
+        settings.bodyLevel = bodyLvl;
+        settings.decaySeconds = 1.0;
+        settings.beaterEnabled = beaterOn;
+        settings.beaterLevel = beaterLvl;
+        settings.beaterDecaySeconds = 0.03;
+        settings.clickEnabled = clickOn;
+        settings.clickLevel = clickLvl;
+        settings.clickLengthSeconds = 0.005;
+        layer.setSettings(settings);
+        layer.trigger(1.0, 0.0);
+        const auto out { render(layer, 0.25) };
+        stillActiveAfter = layer.isActive();
+        return out;
+    };
+
+    bool activeBodyOff { true };
+    const auto outBodyOff { renderSingleHit(false, 1.0, true, 0.8, true, 0.8, activeBodyOff) };
+    bool activeBodyZero { true };
+    const auto outBodyZero { renderSingleHit(true, 0.0, true, 0.8, true, 0.8, activeBodyZero) };
+    QVERIFY(!activeBodyOff);
+    QVERIFY(!activeBodyZero);
+    QVERIFY(peak(outBodyOff) > 0.05);
+    for (size_t i = 0; i < outBodyOff.size(); i++) {
+        QVERIFY(std::abs(outBodyOff[i] - outBodyZero[i]) < 1.0e-12);
+    }
+
+    bool activeBeaterOff { true };
+    const auto outBeaterOff { renderSingleHit(true, 1.0, false, 0.8, true, 0.8, activeBeaterOff) };
+    bool activeBeaterZero { true };
+    const auto outBeaterZero { renderSingleHit(true, 1.0, true, 0.0, true, 0.8, activeBeaterZero) };
+    for (size_t i = 0; i < outBeaterOff.size(); i++) {
+        QVERIFY(std::abs(outBeaterOff[i] - outBeaterZero[i]) < 1.0e-12);
+    }
+
+    bool activeClickOff { true };
+    const auto outClickOff { renderSingleHit(true, 1.0, true, 0.8, false, 0.8, activeClickOff) };
+    bool activeClickZero { true };
+    const auto outClickZero { renderSingleHit(true, 1.0, true, 0.8, true, 0.0, activeClickZero) };
+    for (size_t i = 0; i < outClickOff.size(); i++) {
+        QVERIFY(std::abs(outClickOff[i] - outClickZero[i]) < 1.0e-12);
+    }
+
+    bool activeAllOff { true };
+    const auto outAllOff { renderSingleHit(false, 1.0, false, 0.8, false, 0.8, activeAllOff) };
+    QVERIFY(!activeAllOff);
+    QCOMPARE(peak(outAllOff), 0.0);
 }
 
 } // namespace noteahead
