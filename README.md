@@ -75,7 +75,7 @@ Noteahead is written in Qt/QML/C++20 on top of RtMidi back-end + RtAudio. It bui
 
 **Produce entire songs in the box.** Thirty-four internal instruments cover a lot of ground: a six-voice virtual analog Synth, a Prophet-5-style five-voice Synth 5, a Juno-60-style JU Synth, a Jupiter-8-style JU Synth 08, a Model D-style mono Synth D, an eight-voice Wavetable Synth, a four-operator FM Synth, an acid Bass Synth and a TB-303-style Bass Synth TD, a physically modelled Electric Bass, two Drum Synths, a TR-808-style Drum Synth 808, a TR-909-style Drum Synth 909 and an FM drum machine, physically modelled Kick and Snare Synths, a two-layer Kick Synth EDM, a 16-pad Sampler, four physically modelled pianos, one of them a concert grand, a TR-808-style Kick 808, a TR-909-style Kick 909, four vintage string machines after the VP-330/VC340 and the Solina, two formant speech synths, Noise FX for risers, sweeps and impacts, Space FX for trance sweeps, reverse crash builds, vocal formant swells and cosmic shimmer textures, and Stereo Percussions for the subtle percussion that widens a mix. Each one sits in a slot of the Virtual Device Rack with its own insert effects, sends, fader, level meter and clip LED, and the LFO and XY Pad devices can move any of their controls, or any effect's.
 
-**Mix and master without leaving the application.** All 55 rack effects and analyzers are available both on the master bus and as per-device inserts: six EQs including an 8-band parametric with Mid/Side, a 32-band graphical and a dynamic EQ, a resonance tamer, four reverbs including a Lexicon 224-style Reverb 224 and a shimmer reverb, an ambience, an early-reflections room and a Room Mics studio model, single-band and multiband compression, a gate, lookahead and true-peak limiters, Magic Master, transient shaping, saturation and tube stages, a bit crusher, chorus, flanger, phaser and tremolo, an auto filter — plus LUFS, true-peak, RTA and goniometer metering, and reference monitoring to tell you where you stand. The Mixer view puts every device side by side as channel strips, with gain, fader, pan and stereo width.
+**Mix and master without leaving the application.** All 55 rack effects and analyzers are available both on the master bus and as per-device inserts: six EQs including an 8-band parametric with Mid/Side, a 32-band graphical and a dynamic EQ, a resonance tamer, four reverbs including a Lexicon 224-style Reverb 224 and a shimmer reverb, an ambience, an early-reflections room and a Room Mics studio model, single-band and multiband compression, a gate, lookahead and true-peak limiters, Magic Master, transient shaping, saturation and tube stages, a bit crusher, chorus, flanger, phaser and tremolo, an auto filter — plus LUFS, true-peak, RTA and goniometer metering, and reference monitoring to tell you where you stand. The Mixer view puts every device side by side as channel strips, with gain, fader, pan, stereo width and mute, and the Mixing Overview audits the gain staging, EQ balance, dynamics and routing of the whole mix.
 
 **Sequence external gear.** Noteahead began as a MIDI brain and is still a very good one. Ports are hot-plugged, every track routes to its own port and channel, and CC and pitch bend automation, an arpeggiator, chords, step recording and MIDI side-chaining are all there. Internal and external instruments live happily in the same song.
 
@@ -85,7 +85,7 @@ Noteahead is written in Qt/QML/C++20 on top of RtMidi back-end + RtAudio. It bui
 
 **Easy to use.** Editing is driven from the keyboard, values are plain decimals rather than hex, and edits have undo and redo. Each instrument and effect opens in a dialog of its own, most with presets to start from, the gallery sorts them by category, and the whole interface is translated into ten languages.
 
-**Stable.** Noteahead is built to be trusted with a live set and a finished song. Its 244 automated test suites run on every commit, covering everything from the DSP of each instrument to the project file format, and a project saved by any earlier version still opens.
+**Stable.** Noteahead is built to be trusted with a live set and a finished song. Its 261 automated test suites run on every commit, covering everything from the DSP of each instrument to the project file format, and a project saved by any earlier version still opens.
 
 **Fast.** Noteahead is native C++20, and its Debian package is only 6–10 MB with thirty instruments and 54 effects inside. Playback runs in a thread of its own on timestamps computed ahead of time, the realtime audio can be spread across CPU cores, and offline rendering uses them all.
 
@@ -139,6 +139,8 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
   - Accent and cursor colors, plus an accent blend that pulls the track and automation palette towards the accent hue. Pattern Peek and the automation drawing style (Tint or Curve) are configurable too.
 - Session Timer
   - The menu bar shows the time spent on the song, this session and in all. It pauses after an idle timeout and is saved with the project.
+- Reproducible Renders
+  - Every project, rendered file and recording carries the version and Git commit of the build that made it, e.g. 13.0.0-e39e56a2, so that a song can be played back later with exactly the same code. Shown in Song Metadata, About and `--version`.
 - New Version Check
   - The menu bar says when a newer release is out. At most once a day Noteahead asks GitHub's API for the latest release, sending nothing but the request itself; turn it off in Settings and it connects only when you choose Help > Check for New Version.
 
@@ -230,8 +232,10 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
 - Dynamic Routing
   - Per-device Effect Sends for flexible mixing.
 - Mixer View
-  - Every device side by side as channel strips, with the same Gain, Fader and Pan as the device's own dialog, its meter and clip LED, and shortcuts to the device, its insert rack and its sends.
+  - Every device side by side as channel strips, with the same Gain, Fader and Pan as the device's own dialog, a Mute switch, its meter and clip LED, and shortcuts to the device, its insert rack and its sends.
   - Gain Stage: hold it while a device plays and its Gain moves until the loudest part reads at the gain staging target, by Peak or RMS, with a per-device trim.
+- Mixing Overview
+  - An audit of the whole mix as an engineer would do it: gain staging, EQ balance, dynamics, routing, stereo phase and the master chain, each finding with a button that jumps to the device or effect concerned. An optional Scan Audio pass renders the song at 1x to measure LUFS, true peak, LRA, spectral tilt and resonances, low-end correlation and per-device clipping. Under View => Mixing Overview... (Ctrl+Shift+M).
 - Song Overview
   - The whole song at a glance: a lane per track with its notes drawn as a piano roll, the play order running across them. A playhead follows the song and lights up each note it reaches with a circle sized by its velocity; clicking a note puts the editor on it. Tracks and columns can be muted at one play order position only, for builds and breakdowns without copying patterns, and what is muted where is marked in red.
 - Audio Overview
@@ -266,10 +270,13 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
   - Re-records the signal in a box room: place the stereo source and three stereo mic pairs (Close, Room and Far) by dragging on the room floor plan, choose the wall, floor and ceiling materials from Stone to Audience, and set each pair's polar pattern (Omni, Cardioid, Figure-8), spacing, angle and level. Early reflections are convolved from scattered image sources per octave band and handed over to a diffused FDN tail matched to the room's Eyring decay.
 - Compressor
   - Feed-forward compressor with soft-knee interpolation, lookahead support, Peak/RMS detection, side-chain source selection, and real-time gain reduction metering.
+  - Like the other compressors, it shows the average gain reduction of the last second heard, with a Match button that sets the makeup gain to put it back.
 - Compressor 2A
   - Optical leveler after the LA-2A: Peak Reduction, Gain and Compress/Limit, with a program-dependent two-stage release, a valve output stage and gain reduction metering.
 - Compressor 76
   - Feedback FET limiting amplifier after the 1176: Input, Output, microsecond Attack, two-stage Release, Ratio buttons including All-Buttons-In, sidechain Low Cut, Blackface/Blue Stripe character switch, oversampled saturation and gain reduction metering.
+- Compressor VCA
+  - Feed-forward VCA bus compressor after the SSL G-Bus: stepped Ratio and Attack, Auto, tempo-synced or Manual Release, side-chain Low Cut, Stereo Link, Drive into the VCA and output stages, and parallel Mix.
 - Multiband Compressor
   - Three bands split by Linkwitz-Riley crossovers that sum back flat, with per-band threshold, ratio, knee, attack, release, makeup, bypass, solo and gain reduction metering. The side chain source is split by the same crossovers.
 - Auto Ducker
@@ -281,7 +288,7 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
 - True Peak Limiter
   - 4x inter-sample true-peak lookahead brickwall limiter combining ITU-R BS.1770 polyphase FIR and Catmull-Rom detection with S-curve attack smoothing, Boost, BPM-synced Auto Release, and true-peak hold metering.
 - Magic Master
-  - EDM-focused six-stage automatic mastering processor (Sub & Phase, 7-band Auto EQ with selectable tonal profiles, Multiband Glue, Stereo & Air, 4x Soft Clipper, boosting True-Peak Limiter) with Threshold and Ceiling controls, display-only LUFS metering, offline Analyze Song calibration, song-context awareness, and gain-staging-preserving presets.
+  - EDM-focused six-stage automatic mastering processor (Sub & Phase, 7-band Auto EQ with selectable tonal profiles, Multiband Glue, Stereo & Air, 4x Soft Clipper, boosting True-Peak Limiter) with Threshold and Ceiling controls, an Input Trim that Analyze Song sets to bring the mix to -16 LUFS, display-only LUFS metering, offline Analyze Song calibration, song-context awareness, and 21 gain-staging-preserving presets.
 - Clipper
   - Hard/soft clipper with adjustable threshold and output gain.
 - Saturator
@@ -411,6 +418,8 @@ Noteahead reads and saves to a custom XML-based format. This has several pros:
 * It supports more feature than just a simple MIDI-file.
 * A plain text project file works well with version control systems like Git. You can immediately see what you have changed in the project. A binary-formatted project file is a black box and a PITA. 
 
+The file also records the version and Git commit of the Noteahead build that last saved it, so that an old song can be reproduced or debugged with exactly the same code.
+
 Several..? That was only two, come on!
 
 ##
@@ -484,6 +493,10 @@ Without it the application is still fully translated; only those Qt-supplied str
     $ ninja
 
     $ ./noteahead
+
+The build records the Git commit it is made from, so build from a Git checkout with `git` installed
+when you can. Without them it still builds, and a `git archive` tarball still knows its commit;
+otherwise pass it yourself with `cmake -DNOTEAHEAD_GIT_COMMIT=<hash> ..`.
 
 Optionally install locally:
 

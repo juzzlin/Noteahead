@@ -44,6 +44,7 @@ hold their default, and an element that holds nothing is usually left out too.
 
 ```text
 Project                    fileFormatVersion applicationName applicationVersion createdDate
+                           applicationCommit(optional) applicationCommitDirty(optional)
 ├─ Song                    beatsPerMinute linesPerBeat timeSpent(optional, seconds)
 │  ├─ Metadata
 │  │  ├─ Tags / Tag        name value
@@ -128,6 +129,13 @@ Other files use the same elements under another root:
   `Device`, `Effect` or `InsertEffects` and any `Data` a Sampler embeds.
 - **User presets**: `Preset fileFormatVersion applicationName applicationVersion createdDate typeId
   name`, holding `Parameters`.
+
+Every root element carries the same application attributes, written by
+`writeApplicationAttributes()` in `src/common/xml/`. `applicationVersion` and `applicationCommit` say
+which build last saved the file, so that a song can be reproduced or debugged with that code; the
+commit is the full hash and is left out when the build did not know it, and
+`applicationCommitDirty="true"` is written only when the build had uncommitted changes. The commit
+is looked up at build time by `cmake/GitRevision.cmake`.
 
 ## Effects and devices as plugins
 
@@ -263,10 +271,16 @@ architecture without breaking it.
 - **Gain staging is explicit and exempt from presets.** An automatic loudness servo drifts between
   breakdowns and drops, so Threshold and Ceiling are user-set while Short-Term/Integrated LUFS and
   True Peak are display-only. `Effect::presetExemptValues()` is virtual so `MagicMaster` exempts
-  `threshold`, `ceiling`, `truePeak`, `eqGentle` and `resonanceEnabled` alongside side-chain routing:
+  `threshold`, `ceiling`, `inputGain`, `truePeak`, `eqGentle` and `resonanceEnabled` alongside side-chain routing:
   loading factory or user presets switches mastering profiles, stage toggles and post-compressor
   Tone EQ without disturbing gain staging or Tame/Gentle/True-Peak preferences, while `.nahd` save
   and load still persist every parameter normally.
+- **Input Trim is set once, by Analyze Song.** The ±18 dB `inputGain` stage sits in front of every
+  other stage, so the chain sees a mix at a known level whatever the device faders add up to.
+  Analyze Song measures the input and sets it to bring the mix to `TargetCalibratedInputLufs`
+  (-16 LUFS), capped so that the input peak stays under `CalibratedInputPeakCapDb` (-1 dBFS); the
+  multiband reference levels are shifted by the trim. The calibration pass before a Master Mix
+  export leaves the trim alone, so an export never moves a knob the user may have set by hand.
 - **Auto EQ's embedded resonance tamer is surgical and independently bypassable.** Stage 3's
   `SpectralPeakDetector` + `TrackingBellBank` focuses on upper-mid/high harshness (`1200–11000 Hz`,
   `4` bells, `Q = 9.0`, `40 ms` attack, `180 ms` release, `1.5–2.0 dB` max depth halved by

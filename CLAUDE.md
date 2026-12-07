@@ -69,6 +69,7 @@ The codebase is split into five layers. Logic must never leak upward (domain kno
 - Parameter XML keys must be **generic** (no device/effect prefix). E.g., `"lpfCutoff"`, not `"synthLpfCutoff"`.
 - When renaming a key, register the old name(s) as legacy names in the `Parameter` constructor's `LegacyNameList`. `ParameterContainer` maps legacy names at deserialization time.
 - Every renamed key must have a corresponding legacy-name round-trip test in `xml_serialization_test`.
+- A file's root element gets its application name, version and Git commit from `writeApplicationAttributes()` (`src/common/xml/`). The commit comes from `cmake/GitRevision.cmake` at build time, through `Constants::applicationCommit()`; never write those attributes by hand.
 
 ## Adding a New Rack Effect (checklist)
 

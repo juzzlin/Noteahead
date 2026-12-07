@@ -27,6 +27,12 @@ ctest --test-dir build -R <name> # run one, e.g. -R xml_serialization_test
 Build and run the whole test suite before sending a change. CI has no display, so every test has
 to run headlessly (see [Unit tests](#unit-tests)).
 
+Every build looks up the Git commit it is made from (`cmake/GitRevision.cmake`) and stamps it into
+saved files, renders and `--version`. It never fails the build: without `git`, or outside a
+checkout, the commit is taken from a `git archive` tarball or from `-DNOTEAHEAD_GIT_COMMIT=<hash>`,
+and is otherwise left unknown. A build that runs as root in a container over a checkout owned by
+someone else still finds it. The GitHub CI checks that `--version` names the commit it built.
+
 ## Architecture in one paragraph
 
 The code is in five layers, and logic never leaks upward:
@@ -112,6 +118,8 @@ and both are serialized from them. A few rules keep old projects loading as they
 - **Renaming a key** means listing the old name in the `LegacyNameList` argument of the
   `Parameter` constructor, and adding a legacy-name round-trip test to `xml_serialization_test`.
 - **A persisted enum is append-only.** Its ordinals are saved in project files.
+- **A new file root** gets its application name, version and commit from
+  `writeApplicationAttributes()` in `src/common/xml/`, not from attributes of its own.
 
 The `Parameter` constructor is:
 

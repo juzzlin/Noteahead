@@ -14,6 +14,9 @@ New features:
 
 * Audio Renderer: deterministic TPDF and psychoacoustic noise-shaped dithering for 16- and 24-bit WAV and FLAC exports
 
+* Compressor VCA: a bus compressor after the SSL G-Bus
+  - Stepped Ratio and Attack, Classic, tempo-synced or Manual Release, side-chain Low Cut, Stereo Link, Drive and Mix; 7 presets
+
 * Shimmer Reverb: a long reverb whose tail climbs an octave on every pass
   - Size, Decay, Damping, Shimmer, Pre-Delay, Mod Depth/Rate, Width and Freeze; 8 presets
 
