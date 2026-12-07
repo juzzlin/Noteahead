@@ -378,6 +378,29 @@ void AudioAnalysisServiceTest::test_saveReport_shouldWriteTheComparison()
     QVERIFY(written.contains("100 Hz"));
 }
 
+void AudioAnalysisServiceTest::test_analyze_stereoImbalancedFile_shouldPopulateStereoBalance()
+{
+    const auto frames = static_cast<size_t>(3 * SampleRate);
+    std::vector<float> leftHeavy(frames * Channels, 0.0f);
+    for (size_t i = 0; i < frames; i++) {
+        const float s = static_cast<float>(std::sin(2.0 * std::numbers::pi * 440.0 * static_cast<double>(i) / SampleRate));
+        leftHeavy[i * 2] = 0.4f * s;
+        leftHeavy[i * 2 + 1] = 0.2f * s;
+    }
+
+    Library library { { "left.wav", std::move(leftHeavy) } };
+    AudioAnalysisService service;
+    service.setAudioFileReaderFactory([&library] { return std::make_unique<MockAudioFileReader>(library); });
+
+    analyzeAndWait(service, AudioAnalysisService::Side::Left, "left.wav");
+    const auto & result = service.analysis(AudioAnalysisService::Side::Left);
+    QVERIFY(result.isValid);
+    QVERIFY(result.stereo.isValid);
+    QVERIFY(std::abs(result.stereo.overall.balanceDb - 6.02) < 0.25);
+    QVERIFY(result.stereo.hasSectionBalance);
+    QVERIFY(std::abs(result.stereo.worstWindowBalanceDb - 6.02) < 0.25);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(audio_analysis_service_test, noteahead::AudioAnalysisServiceTest)

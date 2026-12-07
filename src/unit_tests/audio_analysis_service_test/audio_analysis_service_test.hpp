@@ -26,6 +26,7 @@ class AudioAnalysisServiceTest : public QObject
 
 private slots:
     void test_analyze_toneFile_shouldReportItsLoudness();
+    void test_analyze_stereoImbalancedFile_shouldPopulateStereoBalance();
     void test_analyze_unreadableFile_shouldFail();
     void test_analyze_brighterFile_shouldShowPositiveDifference();
     void test_swap_shouldInvertTheDifference();

@@ -20,6 +20,30 @@
 
 namespace noteahead {
 
+namespace {
+
+constexpr double MaxBalanceDb { 24.0 };
+constexpr double EnergyFloor { 1.0e-12 };
+constexpr double MinSectionRmsDb { -45.0 };
+constexpr double SectionPeakDropDb { 20.0 };
+constexpr size_t WindowChunks { 3 };
+
+double computeBalanceDb(double sumLL, double sumRR)
+{
+    if (sumLL <= EnergyFloor && sumRR <= EnergyFloor) {
+        return 0.0;
+    }
+    if (sumRR <= EnergyFloor) {
+        return MaxBalanceDb;
+    }
+    if (sumLL <= EnergyFloor) {
+        return -MaxBalanceDb;
+    }
+    return std::clamp(10.0 * std::log10(sumLL / sumRR), -MaxBalanceDb, MaxBalanceDb);
+}
+
+} // namespace
+
 void StereoAnalyzer::Accumulator::add(double left, double right)
 {
     sumLL += left * left;
@@ -45,11 +69,13 @@ StereoAnalyzer::BandMetrics StereoAnalyzer::Accumulator::metrics() const
         out.correlation = std::clamp(sumLR / denom, -1.0, 1.0);
     }
     out.sideToMidRatio = std::sqrt(sumSS / std::max(sumMM, 1.0e-12));
+    out.balanceDb = computeBalanceDb(sumLL, sumRR);
     return out;
 }
 
 StereoAnalyzer::StereoAnalyzer(double sampleRate)
   : m_sampleRate { std::max(1000.0, sampleRate) }
+  , m_framesPerChunk { std::max<size_t>(1, static_cast<size_t>(std::lround(m_sampleRate))) }
 {
     for (auto * xo : { &m_xoLowL, &m_xoLowR, &m_xoMidL, &m_xoMidR, &m_xoHighL, &m_xoHighR }) {
         xo->setSampleRate(m_sampleRate);
@@ -97,6 +123,20 @@ void StereoAnalyzer::process(const float * data, size_t numSamples)
         double highR { 0.0 };
         m_xoHighR.process(upperR, midR, highR);
 
+        if (m_chunkFrames == 0) {
+            m_chunkStartSeconds = static_cast<double>(m_totalFrames) / m_sampleRate;
+        }
+        m_chunkLL += l * l;
+        m_chunkRR += r * r;
+        m_chunkFrames++;
+        m_totalFrames++;
+        if (m_chunkFrames >= m_framesPerChunk) {
+            m_chunks.push_back({ m_chunkLL, m_chunkRR, m_chunkFrames, m_chunkStartSeconds });
+            m_chunkLL = 0.0;
+            m_chunkRR = 0.0;
+            m_chunkFrames = 0;
+        }
+
         // Gate silence so long trailing tails don't bias correlation/width
         if (l * l + r * r > 1.0e-8) {
             m_activeFrames++;
@@ -122,6 +162,71 @@ StereoAnalyzer::Result StereoAnalyzer::calculate() const
     result.mid = m_mid.metrics();
     result.high = m_high.metrics();
     result.isValid = result.overall.hasEnergy;
+
+    std::vector<ChunkEnergy> chunks { m_chunks };
+    if (m_chunkFrames >= m_framesPerChunk / 2) {
+        chunks.push_back({ m_chunkLL, m_chunkRR, m_chunkFrames, m_chunkStartSeconds });
+    }
+
+    if (!chunks.empty()) {
+        struct WindowMetrics
+        {
+            double rmsDb { -120.0 };
+            double balanceDb { 0.0 };
+            double startSeconds { 0.0 };
+        };
+
+        std::vector<WindowMetrics> windows;
+        const size_t span { std::min(WindowChunks, chunks.size()) };
+        windows.reserve(chunks.size() - span + 1);
+        double peakRmsDb { -120.0 };
+
+        for (size_t i = 0; i + span <= chunks.size(); i++) {
+            double winLL { 0.0 };
+            double winRR { 0.0 };
+            size_t winFrames { 0 };
+            for (size_t j = 0; j < span; j++) {
+                winLL += chunks[i + j].sumLL;
+                winRR += chunks[i + j].sumRR;
+                winFrames += chunks[i + j].frames;
+            }
+            const double meanPower { winFrames > 0 ? 0.5 * (winLL + winRR) / static_cast<double>(winFrames) : 0.0 };
+            const double rmsDb { meanPower > EnergyFloor ? 10.0 * std::log10(meanPower) : -120.0 };
+            peakRmsDb = std::max(peakRmsDb, rmsDb);
+            windows.push_back({ rmsDb, computeBalanceDb(winLL, winRR), chunks[i].startSeconds });
+        }
+
+        const double gateDb { std::max(MinSectionRmsDb, peakRmsDb - SectionPeakDropDb) };
+        double minBal { 0.0 };
+        double maxBal { 0.0 };
+        double worstAbsBal { -1.0 };
+        size_t activeCount { 0 };
+
+        for (const auto & w : windows) {
+            if (w.rmsDb < gateDb) {
+                continue;
+            }
+            if (activeCount == 0) {
+                minBal = w.balanceDb;
+                maxBal = w.balanceDb;
+            } else {
+                minBal = std::min(minBal, w.balanceDb);
+                maxBal = std::max(maxBal, w.balanceDb);
+            }
+            activeCount++;
+            if (std::abs(w.balanceDb) > worstAbsBal) {
+                worstAbsBal = std::abs(w.balanceDb);
+                result.worstWindowBalanceDb = w.balanceDb;
+                result.worstWindowTimeSeconds = w.startSeconds;
+            }
+        }
+
+        if (activeCount > 0) {
+            result.hasSectionBalance = true;
+            result.maxBalanceSwingDb = activeCount >= 2 ? (maxBal - minBal) : 0.0;
+        }
+    }
+
     return result;
 }
 

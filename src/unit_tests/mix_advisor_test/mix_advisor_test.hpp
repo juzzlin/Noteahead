@@ -34,6 +34,7 @@ private slots:
     void test_advise_findings_shouldComeWorstFirst();
     void test_advise_truePeak_shouldFlagOnlyWhatIsAboveTheCeiling();
     void test_advise_silentSpectrum_shouldStillJudgeTruePeak();
+    void test_advise_stereoImbalance_shouldFlagOverallAndSectionSkew();
     void test_fitTiltDbPerOctave_knownSlope_shouldRecoverIt();
     void test_sentence_everyFinding_shouldHaveWords();
 };

@@ -37,6 +37,14 @@ QString hz(double frequency)
       : QString { "%1 Hz" }.arg(frequency, 0, 'f', 0);
 }
 
+QString formatTime(double seconds)
+{
+    const long totalSec { std::max(0L, std::lround(seconds)) };
+    const long mins { totalSec / 60L };
+    const long secs { totalSec % 60L };
+    return QString { "%1:%2" }.arg(mins).arg(secs, 2, 10, QChar { '0' });
+}
+
 QString tiltSentence(float dbPerOctave)
 {
     // Half a decibel an octave is under what anyone hears across the range; below that the mix is
@@ -115,6 +123,16 @@ QString sentence(const MixAdvisor::Finding & finding)
 
     case MixAdvisor::Topic::TruePeak:
         return truePeakSentence(finding);
+
+    case MixAdvisor::Topic::StereoBalance:
+        return above
+          ? QCoreApplication::translate("MixAdvice", "Left sits %1 dB louder than right across the mix. Check panning, stereo effects, and oscillator pan spread.").arg(amount)
+          : QCoreApplication::translate("MixAdvice", "Right sits %1 dB louder than left across the mix. Check panning, stereo effects, and oscillator pan spread.").arg(amount);
+
+    case MixAdvisor::Topic::SectionStereoBalance:
+        return above
+          ? QCoreApplication::translate("MixAdvice", "Around %1, left sits %2 dB louder than right. Check panning and pan spread on instruments playing in that section.").arg(formatTime(finding.timeSeconds), amount)
+          : QCoreApplication::translate("MixAdvice", "Around %1, right sits %2 dB louder than left. Check panning and pan spread on instruments playing in that section.").arg(formatTime(finding.timeSeconds), amount);
     }
 
     return {};

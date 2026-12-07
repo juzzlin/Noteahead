@@ -18,6 +18,7 @@
 
 #include "loudness_analyzer.hpp"
 #include "spectrum_analyzer.hpp"
+#include "stereo_analyzer.hpp"
 
 #include <vector>
 
@@ -55,7 +56,9 @@ public:
         Air, //!< Above 10 kHz.
         PresenceAgainstHighs, //!< The number the report already prints, said in words.
         Resonance, //!< One band standing well above both of its neighbours.
-        TruePeak //!< What is left between the loudest peak and full scale.
+        TruePeak, //!< What is left between the loudest peak and full scale.
+        StereoBalance, //!< Overall L/R level difference across the mix.
+        SectionStereoBalance //!< Most skewed active 3-second passage across the mix.
     };
 
     enum class Severity
@@ -82,6 +85,8 @@ public:
         float valueDb { 0.0f };
         //! The band a finding is about, or zero when it is about a region or the whole mix.
         double frequencyHz { 0.0 };
+        //! Timestamp in seconds for section-level findings, or zero otherwise.
+        double timeSeconds { 0.0 };
     };
 
     struct Summary
@@ -97,7 +102,9 @@ public:
         bool hasBalance { false };
     };
 
-    static Summary advise(const SpectrumAnalyzer::Result & spectrum, const LoudnessAnalyzer::Result & loudness);
+    static Summary advise(const SpectrumAnalyzer::Result & spectrum,
+                          const LoudnessAnalyzer::Result & loudness,
+                          const StereoAnalyzer::Result & stereo = {});
 
     //! Slope in dB per octave of the least-squares line through @p bands, over the fitted range.
     //!

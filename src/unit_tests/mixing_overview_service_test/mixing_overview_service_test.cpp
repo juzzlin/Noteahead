@@ -1009,6 +1009,130 @@ void MixingOverviewServiceTest::test_stereoAnalyzer_shouldDistinguishMonoWideAnd
     }
 }
 
+void MixingOverviewServiceTest::test_stereoAnalyzer_shouldMeasureOverallAndSectionLrBalance()
+{
+    constexpr double sampleRate { 48000.0 };
+    constexpr size_t framesPerSec { 48000 };
+
+    // 1. Left-heavy (+6 dB) 3-second signal
+    {
+        StereoAnalyzer leftHeavy { sampleRate };
+        std::vector<float> buf(framesPerSec * 3 * 2);
+        for (size_t i = 0; i < framesPerSec * 3; i++) {
+            const double s { std::sin(2.0 * std::numbers::pi * 440.0 * static_cast<double>(i) / sampleRate) };
+            buf[i * 2] = static_cast<float>(0.4 * s);
+            buf[i * 2 + 1] = static_cast<float>(0.2 * s);
+        }
+        leftHeavy.process(buf.data(), buf.size());
+        const auto res { leftHeavy.calculate() };
+        QVERIFY(res.isValid);
+        QVERIFY(std::abs(res.overall.balanceDb - 6.02) < 0.2);
+        QVERIFY(res.hasSectionBalance);
+        QVERIFY(std::abs(res.worstWindowBalanceDb - 6.02) < 0.2);
+    }
+
+    // 2. Opposing 4 s Left-heavy (+6 dB) followed by 4 s Right-heavy (-6 dB): overall ~0 dB, section skew ~6 dB & swing ~12 dB
+    {
+        StereoAnalyzer swingAnalyzer { sampleRate };
+        std::vector<float> buf(framesPerSec * 8 * 2);
+        for (size_t i = 0; i < framesPerSec * 8; i++) {
+            const double s { std::sin(2.0 * std::numbers::pi * 440.0 * static_cast<double>(i) / sampleRate) };
+            const bool firstHalf { i < framesPerSec * 4 };
+            buf[i * 2] = static_cast<float>((firstHalf ? 0.4 : 0.2) * s);
+            buf[i * 2 + 1] = static_cast<float>((firstHalf ? 0.2 : 0.4) * s);
+        }
+        swingAnalyzer.process(buf.data(), buf.size());
+        const auto res { swingAnalyzer.calculate() };
+        QVERIFY(res.isValid);
+        QVERIFY(std::abs(res.overall.balanceDb) < 0.2);
+        QVERIFY(res.hasSectionBalance);
+        QVERIFY(std::abs(res.worstWindowBalanceDb) > 5.5);
+        QVERIFY(res.maxBalanceSwingDb > 11.0);
+    }
+}
+
+void MixingOverviewServiceTest::test_synthDPanSpread_shouldFlagAsymmetricOscillatorsAndIgnoreBalanced()
+{
+    namespace C = Constants::NahdXml;
+    const auto addSynthDParams = [](StubDevice & dev, float panSpread, bool vco1On, float vco1Level, bool vco2On, float vco2Level) {
+        dev.addParameter(Parameter { C::xmlKeyPanSpread().toStdString(), panSpread, 0, 10000, 0, 100, Parameter::Type::Continuous });
+        dev.addParameter(Parameter { C::xmlKeyVco1On().toStdString(), vco1On ? 1.0f : 0.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+        dev.addParameter(Parameter { C::xmlKeyVco1Level().toStdString(), vco1Level, 0, 10000, 10000, 100, Parameter::Type::Continuous });
+        dev.addParameter(Parameter { C::xmlKeyVco2On().toStdString(), vco2On ? 1.0f : 0.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+        dev.addParameter(Parameter { C::xmlKeyVco2Level().toStdString(), vco2Level, 0, 10000, 10000, 100, Parameter::Type::Continuous });
+        dev.addParameter(Parameter { C::xmlKeyVco3On().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+        dev.addParameter(Parameter { C::xmlKeyVco3Level().toStdString(), 0.0f, 0, 10000, 0, 100, Parameter::Type::Continuous });
+        dev.addParameter(Parameter { C::xmlKeyNoiseOn().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+        dev.addParameter(Parameter { C::xmlKeyNoiseLevel().toStdString(), 0.0f, 0, 10000, 0, 100, Parameter::Type::Continuous });
+    };
+
+    // Asymmetric VCO1 (0.5) vs VCO2 (0.2) with Pan Spread = 0.7 -> ~6.3 dB Left issue
+    {
+        Fixture fx;
+        const auto lead { fx.addStub(0, "Intro Lead", Constants::synthDDeviceName()) };
+        addSynthDParams(*lead, 0.7f, true, 0.5f, true, 0.2f);
+        fx.bindTrack(0, lead->name(), 72);
+
+        const auto report { fx.service->analyze() };
+        QVERIFY(hasRule(report, "osc_pan_spread_imbalance"));
+        const auto finding { findRule(report, "osc_pan_spread_imbalance") };
+        QCOMPARE(finding.severity, MixingOverviewService::Severity::Issue);
+        QVERIFY(finding.title.contains("Left"));
+    }
+
+    // Equal VCO1 == VCO2 with Pan Spread = 0.7 -> balanced (no finding)
+    {
+        Fixture fx;
+        const auto lead { fx.addStub(0, "Balanced Lead", Constants::synthDDeviceName()) };
+        addSynthDParams(*lead, 0.7f, true, 0.5f, true, 0.5f);
+        fx.bindTrack(0, lead->name(), 72);
+
+        const auto report { fx.service->analyze() };
+        QVERIFY(!hasRule(report, "osc_pan_spread_imbalance"));
+    }
+
+    // Asymmetric VCO1/VCO2 with Pan Spread = 0 -> mono (no finding)
+    {
+        Fixture fx;
+        const auto lead { fx.addStub(0, "Mono Lead", Constants::synthDDeviceName()) };
+        addSynthDParams(*lead, 0.0f, true, 0.5f, true, 0.2f);
+        fx.bindTrack(0, lead->name(), 72);
+
+        const auto report { fx.service->analyze() };
+        QVERIFY(!hasRule(report, "osc_pan_spread_imbalance"));
+    }
+}
+
+void MixingOverviewServiceTest::test_pianoKeyPanSpread_shouldFlagStackedRightOrLeftSkew()
+{
+    namespace C = Constants::NahdXml;
+
+    // High Pan Spread (0.7) + high-register note (MIDI 84) + right channel pan (0.7) -> Warning
+    {
+        Fixture fx;
+        const auto piano { fx.addStub(0, "Piano", Constants::pianoSynthAcousticDeviceName()) };
+        piano->addParameter(Parameter { C::xmlKeyPanSpread().toStdString(), 0.7f, 0, 10000, 6000, 100, Parameter::Type::Continuous });
+        piano->setPan(0.7f);
+        fx.bindTrack(0, piano->name(), 84);
+
+        const auto report { fx.service->analyze() };
+        QVERIFY(hasRule(report, "key_pan_spread_skew"));
+        QCOMPARE(findRule(report, "key_pan_spread_skew").severity, MixingOverviewService::Severity::Warning);
+    }
+
+    // Centered channel pan with same Pan Spread -> no stacked-skew warning
+    {
+        Fixture fx;
+        const auto piano { fx.addStub(0, "Piano", Constants::pianoSynthAcousticDeviceName()) };
+        piano->addParameter(Parameter { C::xmlKeyPanSpread().toStdString(), 0.7f, 0, 10000, 6000, 100, Parameter::Type::Continuous });
+        piano->setPan(0.5f);
+        fx.bindTrack(0, piano->name(), 84);
+
+        const auto report { fx.service->analyze() };
+        QVERIFY(!hasRule(report, "key_pan_spread_skew"));
+    }
+}
+
 void MixingOverviewServiceTest::test_audioScanMerge_shouldFlagClippedDeviceWideBassAndSpectralAdvice()
 {
     Fixture fx;
@@ -1050,6 +1174,51 @@ void MixingOverviewServiceTest::test_audioScanMerge_shouldFlagClippedDeviceWideB
     QCOMPARE(report.tracks.size(), size_t { 1 });
     QVERIFY(report.tracks.front().hasMeasuredPeak);
     QVERIFY(report.tracks.front().clipped);
+}
+
+void MixingOverviewServiceTest::test_audioScanMerge_shouldFlagOverallAndSectionLrImbalance()
+{
+    namespace C = Constants::NahdXml;
+    Fixture fx;
+    const auto lead { fx.addStub(0, "Intro Lead", Constants::synthDDeviceName()) };
+    lead->addParameter(Parameter { C::xmlKeyPanSpread().toStdString(), 0.7f, 0, 10000, 0, 100, Parameter::Type::Continuous });
+    lead->addParameter(Parameter { C::xmlKeyVco1On().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+    lead->addParameter(Parameter { C::xmlKeyVco1Level().toStdString(), 0.5f, 0, 10000, 10000, 100, Parameter::Type::Continuous });
+    lead->addParameter(Parameter { C::xmlKeyVco2On().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+    lead->addParameter(Parameter { C::xmlKeyVco2Level().toStdString(), 0.2f, 0, 10000, 10000, 100, Parameter::Type::Continuous });
+    fx.bindTrack(0, lead->name(), 72);
+
+    MixAudioScanResult scan {};
+    scan.isValid = true;
+    scan.sampleRate = 48000;
+    scan.durationSeconds = 120.0;
+    scan.loudness.integratedLoudness = -10.0f;
+    scan.loudness.truePeak = -1.2f;
+    scan.stereo.isValid = true;
+    scan.stereo.overall = { 0.65, 0.45, true, 2.1 };
+    scan.stereo.bass = { 1.0, 0.0, true, 0.0 };
+    scan.stereo.hasSectionBalance = true;
+    scan.stereo.worstWindowBalanceDb = -3.8;
+    scan.stereo.worstWindowTimeSeconds = 112.0;
+    scan.stereo.maxBalanceSwingDb = 5.9;
+    scan.advice.hasBalance = true;
+    scan.advice.findings.push_back({ MixAdvisor::Topic::StereoBalance, MixAdvisor::Severity::Note, MixAdvisor::Direction::Above, 2.1f, 0.0, 0.0 });
+    scan.advice.findings.push_back({ MixAdvisor::Topic::SectionStereoBalance, MixAdvisor::Severity::Note, MixAdvisor::Direction::Below, -3.8f, 0.0, 112.0 });
+
+    const auto report { fx.service->analyze(&scan) };
+    QVERIFY(hasRule(report, "lr_balance_overall"));
+    QCOMPARE(findRule(report, "lr_balance_overall").severity, MixingOverviewService::Severity::Warning);
+    QVERIFY(findRule(report, "lr_balance_overall").detail.contains(Constants::synthDDeviceName()));
+
+    QVERIFY(hasRule(report, "lr_balance_section"));
+    QCOMPARE(findRule(report, "lr_balance_section").severity, MixingOverviewService::Severity::Warning);
+    QVERIFY(findRule(report, "lr_balance_section").title.contains("1:52"));
+
+    // Should not duplicate MixAdvisor StereoBalance / SectionStereoBalance as measured_spectral_*
+    const QString dupOverall { QString { "measured_spectral_%1" }.arg(static_cast<int>(MixAdvisor::Topic::StereoBalance)) };
+    const QString dupSection { QString { "measured_spectral_%1" }.arg(static_cast<int>(MixAdvisor::Topic::SectionStereoBalance)) };
+    QVERIFY(!hasRule(report, dupOverall));
+    QVERIFY(!hasRule(report, dupSection));
 }
 
 void MixingOverviewServiceTest::test_renderWorkerScanMixOverview_shouldMeasureRenderedSong()

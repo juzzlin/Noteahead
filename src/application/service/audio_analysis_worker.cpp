@@ -18,6 +18,7 @@
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../domain/utility/loudness_analyzer.hpp"
 #include "../../domain/utility/spectrum_analyzer.hpp"
+#include "../../domain/utility/stereo_analyzer.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 
 #include <QCoreApplication>
@@ -60,20 +61,32 @@ void AudioAnalysisWorker::analyze(int side, QString filePath)
         return;
     }
 
-    // The same pass the render makes over a file it has just written: one read, both analyzers.
+    // The same pass the render makes over a file it has just written: one read, all analyzers.
     LoudnessAnalyzer loudness { static_cast<double>(info.samplerate) };
     SpectrumAnalyzer spectrum { static_cast<double>(info.samplerate), info.channels };
+    StereoAnalyzer stereo { static_cast<double>(info.samplerate) };
     std::vector<float> buffer(16384);
     int64_t read = 0;
     while ((read = reader->readFloat(buffer)) > 0) {
         const auto numSamples = static_cast<size_t>(read * info.channels);
         loudness.process(buffer.data(), numSamples);
         spectrum.process(buffer.data(), numSamples);
+        if (info.channels == 2) {
+            stereo.process(buffer.data(), numSamples);
+        }
     }
     reader->close();
 
-    const AudioAnalysis analysis { loudness.calculate(), spectrum.calculate(), filePath,
-                                   static_cast<quint32>(info.samplerate), info.channels, info.frames, true };
+    const AudioAnalysis analysis {
+        loudness.calculate(),
+        spectrum.calculate(),
+        info.channels == 2 ? stereo.calculate() : StereoAnalyzer::Result {},
+        filePath,
+        static_cast<quint32>(info.samplerate),
+        info.channels,
+        info.frames,
+        true
+    };
 
     juzzlin::L(TAG).info() << "Analyzed " << filePath.toStdString() << ": "
                            << analysis.loudness.integratedLoudness << " LUFS";

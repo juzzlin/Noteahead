@@ -1396,12 +1396,16 @@ AudioAnalysis RenderWorker::runLoudnessAnalysis(const QString & finalPath, quint
 
     LoudnessAnalyzer loudness { static_cast<double>(sampleRate) };
     SpectrumAnalyzer spectrum { static_cast<double>(sampleRate), info.channels };
+    StereoAnalyzer stereo { static_cast<double>(sampleRate) };
     std::vector<float> analyzeBuffer(16384);
     int64_t read = 0;
     while (!isCanceled() && (read = reader->readFloat(analyzeBuffer)) > 0) {
         const int64_t numSamples = read * info.channels;
         loudness.process(analyzeBuffer.data(), static_cast<size_t>(numSamples));
         spectrum.process(analyzeBuffer.data(), static_cast<size_t>(numSamples));
+        if (info.channels == 2) {
+            stereo.process(analyzeBuffer.data(), static_cast<size_t>(numSamples));
+        }
     }
     reader->close();
 
@@ -1409,7 +1413,16 @@ AudioAnalysis RenderWorker::runLoudnessAnalysis(const QString & finalPath, quint
         return {};
     }
 
-    return AudioAnalysis { loudness.calculate(), spectrum.calculate(), finalPath, sampleRate, info.channels, info.frames, true };
+    return AudioAnalysis {
+        loudness.calculate(),
+        spectrum.calculate(),
+        info.channels == 2 ? stereo.calculate() : StereoAnalyzer::Result {},
+        finalPath,
+        sampleRate,
+        info.channels,
+        info.frames,
+        true
+    };
 }
 
 } // namespace noteahead

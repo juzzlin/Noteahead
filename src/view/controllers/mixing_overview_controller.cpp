@@ -167,6 +167,16 @@ void MixingOverviewController::refresh()
         audio.insert("corrBassText", s.stereo.bass.hasEnergy ? QString::number(s.stereo.bass.correlation, 'f', 2) : tr("-"));
         audio.insert("bassCorrLow", s.stereo.bass.hasEnergy && s.stereo.bass.correlation < 0.85);
         audio.insert("widthText", s.stereo.overall.hasEnergy ? QString { "%1%" }.arg(std::lround(s.stereo.overall.sideToMidRatio * 100.0)) : tr("-"));
+        QString lrBalanceText { tr("-") };
+        if (s.stereo.overall.hasEnergy) {
+            lrBalanceText = std::abs(s.stereo.overall.balanceDb) < 0.05
+              ? QString { "0.0 dB" }
+              : QString { "%1 dB %2" }.arg(std::abs(s.stereo.overall.balanceDb), 0, 'f', 1).arg(s.stereo.overall.balanceDb > 0.0 ? tr("L") : tr("R"));
+        }
+        audio.insert("lrBalanceText", lrBalanceText);
+        audio.insert("lrBalanceWarn",
+                     (s.stereo.overall.hasEnergy && std::abs(s.stereo.overall.balanceDb) >= 1.5)
+                       || (s.stereo.hasSectionBalance && std::abs(s.stereo.worstWindowBalanceDb) >= 2.5));
         audio.insert("durationText", QString { "%1 s" }.arg(s.durationSeconds, 0, 'f', 1));
     }
     m_audioSummary = std::move(audio);

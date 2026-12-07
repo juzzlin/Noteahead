@@ -240,6 +240,12 @@ AnimatedDialog {
                     color: Theme.textSecondary
                     font.pixelSize: 11
                 }
+                Label {
+                    text: qsTr("L/R %1").arg(mixingOverviewController.audioSummary.lrBalanceText || "")
+                    color: mixingOverviewController.audioSummary.lrBalanceWarn ? "#e0a444" : Theme.textSecondary
+                    font.bold: Boolean(mixingOverviewController.audioSummary.lrBalanceWarn)
+                    font.pixelSize: 11
+                }
                 Item {
                     Layout.fillWidth: true
                 }

@@ -68,6 +68,38 @@ void AnalysisReportFormatterTest::test_text_shouldReportTheFileAndItsLoudness()
     QVERIFY(report.contains("-9.3 LUFS"));
     QVERIFY(report.contains("44100 Hz"));
     QVERIFY(report.contains("1.0 kHz"));
+    QVERIFY(!report.contains("L/R balance:"));
+}
+
+void AnalysisReportFormatterTest::test_textAndHtml_shouldIncludeStereoSectionAndImbalanceNotes()
+{
+    auto analysis = analysisOf("skewed.flac", { { 1000.0, 0.0f } }, -3.0f, -9.8f);
+    analysis.stereo.isValid = true;
+    analysis.stereo.overall = { 0.62, 0.49, true, 2.0 };
+    analysis.stereo.bass = { 1.00, 0.01, true, 0.0 };
+    analysis.stereo.hasSectionBalance = true;
+    analysis.stereo.worstWindowBalanceDb = -3.7;
+    analysis.stereo.worstWindowTimeSeconds = 112.0;
+    analysis.stereo.maxBalanceSwingDb = 5.7;
+
+    const auto textReport = AnalysisReportFormatter::text(analysis);
+    QVERIFY(textReport.contains("Stereo"));
+    QVERIFY(textReport.contains("2.0 dB L"));
+    QVERIFY(textReport.contains("3.7 dB R at 1:52 (5.7 dB swing)"));
+    QVERIFY(textReport.contains("0.62"));
+    QVERIFY(textReport.contains("1.00"));
+    QVERIFY(textReport.contains("49%"));
+    QVERIFY(textReport.contains("Left sits 2.0 dB louder than right"));
+    QVERIFY(textReport.contains("Around 1:52, right sits 3.7 dB louder than left"));
+
+    const auto htmlReport = AnalysisReportFormatter::html(analysis);
+    QVERIFY(htmlReport.contains("Stereo"));
+    QVERIFY(htmlReport.contains("2.0 dB L"));
+    QVERIFY(htmlReport.contains("3.7 dB R at 1:52 (5.7 dB swing)"));
+    QVERIFY(htmlReport.contains("0.62 (bass 1.00)"));
+    QVERIFY(htmlReport.contains("49%"));
+    QVERIFY(htmlReport.contains("Left sits 2.0 dB louder than right"));
+    QVERIFY(htmlReport.contains("Around 1:52, right sits 3.7 dB louder than left"));
 }
 
 void AnalysisReportFormatterTest::test_comparisonText_shouldSubtractTheLeftFromTheRight()

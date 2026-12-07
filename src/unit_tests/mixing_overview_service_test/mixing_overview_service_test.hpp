@@ -46,7 +46,11 @@ private slots:
     void test_gainStageAlone_shouldNotFlagGainStacked();
     void test_kickBassDucking_shouldRequireTimeAndOctaveOverlap();
     void test_stereoAnalyzer_shouldDistinguishMonoWideAndOutOfPhaseBass();
+    void test_stereoAnalyzer_shouldMeasureOverallAndSectionLrBalance();
+    void test_synthDPanSpread_shouldFlagAsymmetricOscillatorsAndIgnoreBalanced();
+    void test_pianoKeyPanSpread_shouldFlagStackedRightOrLeftSkew();
     void test_audioScanMerge_shouldFlagClippedDeviceWideBassAndSpectralAdvice();
+    void test_audioScanMerge_shouldFlagOverallAndSectionLrImbalance();
     void test_renderWorkerScanMixOverview_shouldMeasureRenderedSong();
     void test_controller_filteringAndNavigation_shouldWork();
     void test_controller_scanAudio_shouldRunQueuedWorkerAndUpdateReport();

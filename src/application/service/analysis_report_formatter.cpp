@@ -58,6 +58,31 @@ QString fileName(const AudioAnalysis & analysis)
     return QFileInfo { analysis.filePath }.fileName();
 }
 
+QString formatLrBalance(double balanceDb)
+{
+    if (std::abs(balanceDb) < 0.05) {
+        return QStringLiteral("0.0 dB (centered)");
+    }
+    return QString { "%1 dB %2" }.arg(std::abs(balanceDb), 0, 'f', 1).arg(balanceDb > 0.0 ? QStringLiteral("L") : QStringLiteral("R"));
+}
+
+QString formatTimestamp(double seconds)
+{
+    const long totalSec { std::max(0L, std::lround(seconds)) };
+    const long mins { totalSec / 60L };
+    const long secs { totalSec % 60L };
+    return QString { "%1:%2" }.arg(mins).arg(secs, 2, 10, QChar { '0' });
+}
+
+QString formatSectionSkew(const StereoAnalyzer::Result & stereo)
+{
+    QString text { QString { "%1 at %2" }.arg(formatLrBalance(stereo.worstWindowBalanceDb), formatTimestamp(stereo.worstWindowTimeSeconds)) };
+    if (stereo.maxBalanceSwingDb >= 2.0) {
+        text += QString { " (%1 dB swing)" }.arg(stereo.maxBalanceSwingDb, 0, 'f', 1);
+    }
+    return text;
+}
+
 } // namespace
 
 QString html(const AudioAnalysis & analysis)
@@ -104,9 +129,33 @@ QString html(const AudioAnalysis & analysis)
                          row("Presence - highs", result.spectrum.upperMidToHighDb, "#888888"));
     }
 
-    // What the numbers above amount to, in sentences. Read off the same two results the tables are,
+    if (result.stereo.isValid) {
+        const auto & st = result.stereo;
+        const QString balanceColor = std::abs(st.overall.balanceDb) >= 1.5 ? "#FF9800" : "#4CAF50";
+        const QString corrColor = (st.overall.correlation < 0.25 || (st.bass.hasEnergy && st.bass.correlation < 0.85)) ? "#FF9800" : "#4CAF50";
+        const QString bassCorrText = st.bass.hasEnergy ? QString::number(st.bass.correlation, 'f', 2) : QStringLiteral("-");
+        QString sectionRow;
+        if (st.hasSectionBalance) {
+            const QString skewColor = std::abs(st.worstWindowBalanceDb) >= 2.5 ? "#FF9800" : "#bbbbbb";
+            sectionRow = QString { "<tr><td>Peak Section Skew</td><td align='right'><font color='%1'><b>%2</b></font></td></tr>" }
+                           .arg(skewColor, formatSectionSkew(st).toHtmlEscaped());
+        }
+        report += QString { "<br><table width='100%' cellpadding='5' cellspacing='0'>"
+                            "<tr><td bgcolor='#2c2c2c'><b>Stereo</b></td><td align='right' bgcolor='#2c2c2c'><b>Value</b></td></tr>"
+                            "<tr><td>L/R Balance</td><td align='right'><font color='%1'><b>%2</b></font></td></tr>"
+                            "%3"
+                            "<tr><td>Phase Correlation</td><td align='right'><font color='%4'><b>%5 (bass %6)</b></font></td></tr>"
+                            "<tr><td>Stereo Width (S/M)</td><td align='right'><font color='#2196F3'><b>%7%</b></font></td></tr>"
+                            "</table>" }
+                    .arg(balanceColor, formatLrBalance(st.overall.balanceDb).toHtmlEscaped(), sectionRow, corrColor)
+                    .arg(st.overall.correlation, 0, 'f', 2)
+                    .arg(bassCorrText)
+                    .arg(std::lround(st.overall.sideToMidRatio * 100.0));
+    }
+
+    // What the numbers above amount to, in sentences. Read off the same results the tables are,
     // so the notes cannot describe a mix other than the one measured.
-    if (const auto advice = MixAdvisor::advise(result.spectrum, result.loudness); !advice.findings.empty()) {
+    if (const auto advice = MixAdvisor::advise(result.spectrum, result.loudness, result.stereo); !advice.findings.empty()) {
         QString notes;
         for (auto && finding : advice.findings) {
             const auto color = finding.severity == MixAdvisor::Severity::Caution ? "#FF9800" : "#bbbbbb";
@@ -163,9 +212,21 @@ QString text(const AudioAnalysis & analysis)
         }
     }
 
+    if (result.stereo.isValid) {
+        const auto & st = result.stereo;
+        report += "\nStereo\n";
+        report += label("L/R balance:", formatLrBalance(st.overall.balanceDb));
+        if (st.hasSectionBalance) {
+            report += label("Peak section skew:", formatSectionSkew(st));
+        }
+        report += label("Phase correlation:", QString::number(st.overall.correlation, 'f', 2));
+        report += label("Bass correlation:", st.bass.hasEnergy ? QString::number(st.bass.correlation, 'f', 2) : QStringLiteral("-"));
+        report += label("Stereo width (S/M):", QString { "%1%" }.arg(std::lround(st.overall.sideToMidRatio * 100.0)));
+    }
+
     // The same findings the dialog shows, from the same call: the file and the dialog disagreeing
     // about a mix would be worse than neither saying anything.
-    if (const auto advice = MixAdvisor::advise(result.spectrum, result.loudness); !advice.findings.empty()) {
+    if (const auto advice = MixAdvisor::advise(result.spectrum, result.loudness, result.stereo); !advice.findings.empty()) {
         report += "\n" + QCoreApplication::translate("AnalysisReport", "Notes") + "\n\n";
         for (auto && finding : advice.findings) {
             report += "- " + MixAdviceFormatter::sentence(finding) + "\n";
@@ -224,6 +285,9 @@ QString comparisonText(const AudioAnalysis & a, const AudioAnalysis & b)
         report += summary("Air 10-20 kHz:", a.spectrum.airDb, b.spectrum.airDb);
         report += summary("Integrated LUFS:", a.loudness.integratedLoudness, b.loudness.integratedLoudness);
         report += summary("True peak dBTP:", a.loudness.truePeak, b.loudness.truePeak);
+        if (a.stereo.isValid && b.stereo.isValid) {
+            report += summary("L/R balance dB:", static_cast<float>(a.stereo.overall.balanceDb), static_cast<float>(b.stereo.overall.balanceDb));
+        }
     }
 
     // Each file's own report in full after the comparison: what the difference is made of, for the

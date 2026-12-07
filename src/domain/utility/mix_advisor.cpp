@@ -84,6 +84,12 @@ constexpr float TruePeakCeilingDbTp = -1.0f;
 //! Loudness low enough that the file was silent or near enough, where true peak says nothing.
 constexpr float TruePeakFloorDbTp = -60.0f;
 
+//! L/R imbalance thresholds (dB) for full-mix and 3-second section skew.
+constexpr float StereoBalanceNoteDb = 1.5f;
+constexpr float StereoBalanceCautionDb = 3.0f;
+constexpr float SectionStereoBalanceNoteDb = 2.5f;
+constexpr float SectionStereoBalanceCautionDb = 4.0f;
+
 //! Mean level of the bands whose centre falls in [lowHz, highHz).
 //!
 //! Returns nothing rather than zero for an empty range: a region above the Nyquist of the rendered
@@ -189,7 +195,9 @@ float MixAdvisor::fitTiltDbPerOctave(const std::vector<SpectrumAnalyzer::Band> &
     return static_cast<float>(fitLine(bands).slope);
 }
 
-MixAdvisor::Summary MixAdvisor::advise(const SpectrumAnalyzer::Result & spectrum, const LoudnessAnalyzer::Result & loudness)
+MixAdvisor::Summary MixAdvisor::advise(const SpectrumAnalyzer::Result & spectrum,
+                                      const LoudnessAnalyzer::Result & loudness,
+                                      const StereoAnalyzer::Result & stereo)
 {
     Summary summary;
 
@@ -278,6 +286,26 @@ MixAdvisor::Summary MixAdvisor::advise(const SpectrumAnalyzer::Result & spectrum
           Direction::Neutral,
           loudness.truePeak,
           0.0 });
+    }
+
+    if (stereo.isValid && stereo.overall.hasEnergy && std::abs(stereo.overall.balanceDb) >= StereoBalanceNoteDb) {
+        summary.findings.push_back(Finding {
+          Topic::StereoBalance,
+          std::abs(stereo.overall.balanceDb) >= StereoBalanceCautionDb ? Severity::Caution : Severity::Note,
+          stereo.overall.balanceDb > 0.0 ? Direction::Above : Direction::Below,
+          static_cast<float>(stereo.overall.balanceDb),
+          0.0,
+          0.0 });
+    }
+
+    if (stereo.isValid && stereo.hasSectionBalance && std::abs(stereo.worstWindowBalanceDb) >= SectionStereoBalanceNoteDb) {
+        summary.findings.push_back(Finding {
+          Topic::SectionStereoBalance,
+          std::abs(stereo.worstWindowBalanceDb) >= SectionStereoBalanceCautionDb ? Severity::Caution : Severity::Note,
+          stereo.worstWindowBalanceDb > 0.0 ? Direction::Above : Direction::Below,
+          static_cast<float>(stereo.worstWindowBalanceDb),
+          0.0,
+          stereo.worstWindowTimeSeconds });
     }
 
     return summary;

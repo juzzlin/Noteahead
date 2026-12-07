@@ -224,6 +224,38 @@ void MixAdvisorTest::test_advise_silentSpectrum_shouldStillJudgeTruePeak()
     QVERIFY(hasTopic(summary, MixAdvisor::Topic::TruePeak));
 }
 
+void MixAdvisorTest::test_advise_stereoImbalance_shouldFlagOverallAndSectionSkew()
+{
+    StereoAnalyzer::Result centered {};
+    centered.isValid = true;
+    centered.overall = { 0.9, 0.2, true, 0.3 };
+    centered.hasSectionBalance = true;
+    centered.worstWindowBalanceDb = -0.8;
+    const auto clean { MixAdvisor::advise(makeSpectrum(), makeLoudness(), centered) };
+    QVERIFY(!hasTopic(clean, MixAdvisor::Topic::StereoBalance));
+    QVERIFY(!hasTopic(clean, MixAdvisor::Topic::SectionStereoBalance));
+
+    StereoAnalyzer::Result skewed {};
+    skewed.isValid = true;
+    skewed.overall = { 0.6, 0.5, true, 2.2 };
+    skewed.hasSectionBalance = true;
+    skewed.worstWindowBalanceDb = -4.2;
+    skewed.worstWindowTimeSeconds = 112.0;
+    const auto summary { MixAdvisor::advise(makeSpectrum(), makeLoudness(), skewed) };
+    QVERIFY(hasTopic(summary, MixAdvisor::Topic::StereoBalance));
+    QVERIFY(hasTopic(summary, MixAdvisor::Topic::SectionStereoBalance));
+    for (const auto & f : summary.findings) {
+        if (f.topic == MixAdvisor::Topic::StereoBalance) {
+            QCOMPARE(f.severity, MixAdvisor::Severity::Note);
+            QCOMPARE(f.direction, MixAdvisor::Direction::Above);
+        } else if (f.topic == MixAdvisor::Topic::SectionStereoBalance) {
+            QCOMPARE(f.severity, MixAdvisor::Severity::Caution);
+            QCOMPARE(f.direction, MixAdvisor::Direction::Below);
+            QCOMPARE(f.timeSeconds, 112.0);
+        }
+    }
+}
+
 void MixAdvisorTest::test_fitTiltDbPerOctave_knownSlope_shouldRecoverIt()
 {
     for (const float slope : { -4.5f, -1.5f, 0.0f, 2.0f }) {
@@ -238,7 +270,8 @@ void MixAdvisorTest::test_sentence_everyFinding_shouldHaveWords()
     using Topic = MixAdvisor::Topic;
     const std::vector<Topic> topics { Topic::Tilt, Topic::Balanced, Topic::Sub, Topic::LowEnd, Topic::LowMid,
                                       Topic::Mid, Topic::Presence, Topic::Top, Topic::Air,
-                                      Topic::PresenceAgainstHighs, Topic::Resonance, Topic::TruePeak };
+                                      Topic::PresenceAgainstHighs, Topic::Resonance, Topic::TruePeak,
+                                      Topic::StereoBalance, Topic::SectionStereoBalance };
 
     // A finding with no sentence would be a blank line in the report, which reads as a failure
     // rather than as a finding. Every combination the advisor can produce has to say something,
@@ -247,7 +280,7 @@ void MixAdvisorTest::test_sentence_everyFinding_shouldHaveWords()
         for (const auto severity : { MixAdvisor::Severity::Note, MixAdvisor::Severity::Caution }) {
             for (const auto direction : { MixAdvisor::Direction::Neutral, MixAdvisor::Direction::Above, MixAdvisor::Direction::Below }) {
                 for (const float value : { -5.0f, 0.0f, 5.0f }) {
-                    const MixAdvisor::Finding finding { topic, severity, direction, value, 800.0 };
+                    const MixAdvisor::Finding finding { topic, severity, direction, value, 800.0, 112.0 };
                     QVERIFY2(!MixAdviceFormatter::sentence(finding).isEmpty(),
                              qPrintable(QString { "topic %1, value %2" }.arg(static_cast<int>(topic)).arg(value)));
                 }

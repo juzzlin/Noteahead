@@ -716,6 +716,55 @@ double deviceSynthHpfHz(const Device & device)
     return 0.0;
 }
 
+double deviceParamNormalized(const Device & device, const QString & key, double fallback = 0.0)
+{
+    if (const auto p { device.parameter(key.toStdString()) }; p) {
+        return static_cast<double>(p->get().value());
+    }
+    return fallback;
+}
+
+bool deviceParamBool(const Device & device, const QString & key, bool fallback = false)
+{
+    if (const auto p { device.parameter(key.toStdString()) }; p) {
+        return p->get().value() >= 0.5f;
+    }
+    return fallback;
+}
+
+double estimateSynthDPanSpreadSkewDb(const Device & device, double & panSpreadOut, double & vco1EffOut, double & vco2EffOut)
+{
+    namespace C = Constants::NahdXml;
+    panSpreadOut = std::clamp(deviceParamNormalized(device, C::xmlKeyPanSpread(), 0.0), 0.0, 1.0);
+    const double vco1 { deviceParamBool(device, C::xmlKeyVco1On(), false) ? deviceParamNormalized(device, C::xmlKeyVco1Level(), 0.0) : 0.0 };
+    const double vco2 { deviceParamBool(device, C::xmlKeyVco2On(), false) ? deviceParamNormalized(device, C::xmlKeyVco2Level(), 0.0) : 0.0 };
+    const double vco3 { deviceParamBool(device, C::xmlKeyVco3On(), false) ? deviceParamNormalized(device, C::xmlKeyVco3Level(), 0.0) : 0.0 };
+    const double noise { deviceParamBool(device, C::xmlKeyNoiseOn(), false) ? deviceParamNormalized(device, C::xmlKeyNoiseLevel(), 0.0) : 0.0 };
+    vco1EffOut = vco1;
+    vco2EffOut = vco2;
+
+    if (panSpreadOut <= 0.05) {
+        return 0.0;
+    }
+
+    // Mirrors SynthDVoice: VCO1 at -panSpread, VCO2 at +panSpread, VCO3 & Noise centered.
+    const double far { 1.0 - panSpreadOut };
+    const double leftPower { vco1 * vco1 + (vco2 * far) * (vco2 * far) + vco3 * vco3 + noise * noise };
+    const double rightPower { (vco1 * far) * (vco1 * far) + vco2 * vco2 + vco3 * vco3 + noise * noise };
+    if (leftPower + rightPower <= 1.0e-12) {
+        return 0.0;
+    }
+    return std::clamp(10.0 * std::log10(std::max(leftPower, 1.0e-12) / std::max(rightPower, 1.0e-12)), -24.0, 24.0);
+}
+
+QString formatSectionTime(double seconds)
+{
+    const long totalSec { std::max(0L, std::lround(seconds)) };
+    const long mins { totalSec / 60L };
+    const long secs { totalSec % 60L };
+    return QString { "%1:%2" }.arg(mins).arg(secs, 2, 10, QChar { '0' });
+}
+
 } // namespace
 
 MixingOverviewService::MixingOverviewService(DeviceServiceS deviceService,
@@ -933,6 +982,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     QStringList activeLowEndBoostNames;
     QStringList simultaneousLowEndBoostNames;
     QStringList missingHpfNames;
+    QStringList activeLrImbalanceNames;
     int firstMissingHpfSlot { -1 };
 
     std::vector<int> activeKickSlots;
@@ -1206,6 +1256,65 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
               tr("Loaded instrument produces no triggered notes across active song patterns."),
               tr("Assign a track, remove unused devices to save CPU, or mute if kept for live sketching.")
             });
+        }
+
+        if (!a.isSubMixer && !a.muted && !a.usage.activeNotes.empty() && a.typeName == Constants::synthDDeviceName()) {
+            double panSpread { 0.0 };
+            double vco1Eff { 0.0 };
+            double vco2Eff { 0.0 };
+            const double skewDb { estimateSynthDPanSpreadSkewDb(*a.device, panSpread, vco1Eff, vco2Eff) };
+            if (std::abs(skewDb) >= 1.5) {
+                const QString sideName { skewDb > 0.0 ? tr("Left") : tr("Right") };
+                addFinding({
+                  "osc_pan_spread_imbalance",
+                  Category::EqBalance,
+                  std::abs(skewDb) >= 4.0 ? Severity::Issue : Severity::Warning,
+                  target,
+                  tr("%1 L/R imbalance from Pan Spread (~%2 dB %3)")
+                    .arg(a.label)
+                    .arg(std::abs(skewDb), 0, 'f', 1)
+                    .arg(sideName),
+                  tr("SynthD pans VCO 1 Left and VCO 2 Right at Pan Spread = %1%, while effective levels differ (VCO 1 %2%, VCO 2 %3%).")
+                    .arg(std::lround(panSpread * 100.0))
+                    .arg(std::lround(vco1Eff * 100.0))
+                    .arg(std::lround(vco2Eff * 100.0)),
+                  tr("Lower Pan Spread toward 0%, or match VCO 1 and VCO 2 levels if stereo oscillator split is desired.")
+                });
+                activeLrImbalanceNames << a.label;
+            }
+        }
+
+        if (!a.isSubMixer && !a.muted && !a.usage.activeNotes.empty() && a.typeName == Constants::pianoSynthAcousticDeviceName()) {
+            const double panSpread { std::clamp(deviceParamNormalized(*a.device, Constants::NahdXml::xmlKeyPanSpread(), 0.0), 0.0, 1.0) };
+            if (panSpread > 0.25) {
+                double sumKeyPan { 0.0 };
+                for (const auto & note : a.usage.activeNotes) {
+                    sumKeyPan += std::clamp(0.5 + 0.5 * panSpread * std::tanh((static_cast<double>(note.midiPitch) - 60.0) / 18.0), 0.0, 1.0);
+                }
+                const double meanKeyPan { sumKeyPan / static_cast<double>(a.usage.activeNotes.size()) };
+                const double keyOffset { meanKeyPan - 0.5 };
+                const double channelPan { static_cast<double>(a.device->pan()) };
+                const double channelOffset { channelPan - 0.5 };
+                const double combined { std::clamp(keyOffset + channelOffset, -0.5, 0.5) };
+                const bool sameDirection { (keyOffset > 0.03 && channelOffset > 0.05) || (keyOffset < -0.03 && channelOffset < -0.05) };
+                if (std::abs(combined) >= 0.35 && (std::abs(keyOffset) >= 0.08 || sameDirection)) {
+                    const QString sideName { combined < 0.0 ? tr("Left") : tr("Right") };
+                    const int panPct { static_cast<int>(std::lround((channelPan - 0.5) * 200.0)) };
+                    addFinding({
+                      "key_pan_spread_skew",
+                      Category::EqBalance,
+                      Severity::Warning,
+                      target,
+                      tr("%1 key Pan Spread and channel pan pull %2").arg(a.label, sideName),
+                      tr("Pan Spread (%1%) maps notes asymmetrically across stereo and stacks with channel Pan (%2% %3).")
+                        .arg(std::lround(panSpread * 100.0))
+                        .arg(std::abs(panPct))
+                        .arg(panPct < 0 ? tr("L") : tr("R")),
+                      tr("Center the channel Pan closer to 0% or reduce Pan Spread so keyboard pan and channel pan do not stack.")
+                    });
+                    activeLrImbalanceNames << a.label;
+                }
+            }
         }
     }
 
@@ -1659,7 +1768,10 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         };
 
         for (const auto & mf : audioScan->advice.findings) {
-            if (mf.topic == MixAdvisor::Topic::Tilt || mf.topic == MixAdvisor::Topic::Balanced) {
+            if (mf.topic == MixAdvisor::Topic::Tilt
+                || mf.topic == MixAdvisor::Topic::Balanced
+                || mf.topic == MixAdvisor::Topic::StereoBalance
+                || mf.topic == MixAdvisor::Topic::SectionStereoBalance) {
                 continue;
             }
             const QString sentence { MixAdviceFormatter::sentence(mf) };
@@ -1737,6 +1849,50 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
               tr("Mix stereo image is very narrow (S/M %1)").arg(st.overall.sideToMidRatio, 0, 'f', 2),
               tr("Side energy is low relative to mid, making the mix read near-mono."),
               tr("Spread complementary harmonies, hats, or sends in pan/width if more stereo depth is desired.")
+            });
+        }
+
+        if (st.overall.hasEnergy && std::abs(st.overall.balanceDb) >= 1.5) {
+            const QString sideName { st.overall.balanceDb > 0.0 ? tr("Left") : tr("Right") };
+            QString detail { tr("Full-mix energy sits %1 dB heavier on the %2 channel.").arg(std::abs(st.overall.balanceDb), 0, 'f', 1).arg(sideName) };
+            if (!activeLrImbalanceNames.isEmpty()) {
+                detail += " " + tr("Likely contributors from static audit: %1.").arg(activeLrImbalanceNames.join(", "));
+            }
+            addMeasuredFinding({
+              "lr_balance_overall",
+              Category::EqBalance,
+              std::abs(st.overall.balanceDb) >= 3.0 ? Severity::Issue : Severity::Warning,
+              { TargetKind::MasterRack, -1, -1, tr("Measured Mix") },
+              tr("Overall mix leans %1 dB to the %2").arg(std::abs(st.overall.balanceDb), 0, 'f', 1).arg(sideName),
+              detail,
+              tr("Check channel pan positions, stereo effects, and oscillator Pan Spread on active tracks.")
+            });
+        }
+
+        if (st.hasSectionBalance && std::abs(st.worstWindowBalanceDb) >= 2.5) {
+            const QString sideName { st.worstWindowBalanceDb > 0.0 ? tr("Left") : tr("Right") };
+            const QString timeStr { formatSectionTime(st.worstWindowTimeSeconds) };
+            QString detail { tr("A sustained 3-second passage around %1 leans %2 dB to the %3.")
+                               .arg(timeStr)
+                               .arg(std::abs(st.worstWindowBalanceDb), 0, 'f', 1)
+                               .arg(sideName) };
+            if (st.maxBalanceSwingDb >= 3.5) {
+                detail += " " + tr("Total L/R balance swing across sections reaches %1 dB.").arg(st.maxBalanceSwingDb, 0, 'f', 1);
+            }
+            if (!activeLrImbalanceNames.isEmpty()) {
+                detail += " " + tr("Likely contributors from static audit: %1.").arg(activeLrImbalanceNames.join(", "));
+            }
+            addMeasuredFinding({
+              "lr_balance_section",
+              Category::EqBalance,
+              std::abs(st.worstWindowBalanceDb) >= 4.0 ? Severity::Issue : Severity::Warning,
+              { TargetKind::MasterRack, -1, -1, tr("Measured Mix") },
+              tr("Section around %1 leans %2 dB to the %3")
+                .arg(timeStr)
+                .arg(std::abs(st.worstWindowBalanceDb), 0, 'f', 1)
+                .arg(sideName),
+              detail,
+              tr("Inspect the instruments active at %1 for off-center panning or asymmetric Pan Spread.").arg(timeStr)
             });
         }
 

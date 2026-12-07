@@ -11,8 +11,11 @@ New features:
 
 * Mixing Overview: static and optional 1x audio-backed audit of gain staging, EQ balance, dynamics, routing, stereo phase, and the master chain
   - Findings cards with category filters and direct jump buttons plus a full Channels & Chain summary table
-  - Optional Scan Audio (1x) pass measures LUFS, True Peak, LRA, spectral tilt/resonances, sub/bass stereo correlation, and per-device peak/clipping
+  - Optional Scan Audio (1x) pass measures LUFS, True Peak, LRA, spectral tilt/resonances, sub/bass stereo correlation, overall and per-section L/R balance, and per-device peak/clipping
+  - Static checks for L/R imbalance from SynthD oscillator Pan Spread and Piano Synth Acoustic key-pan/channel-pan stacking
   - Accessible via View -> Mixing Overview... (Ctrl+Shift+M) and shortcut buttons in Mixer and Master Effects
+
+* Loudness Analysis Report: added Stereo metrics (L/R balance, peak section skew with timestamp and swing, overall and bass phase correlation, and S/M width) plus L/R imbalance advisory notes on export/render and audio comparison
 
 * Audio Renderer: deterministic TPDF and psychoacoustic noise-shaped dithering for 16- and 24-bit WAV and FLAC exports
 

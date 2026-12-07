@@ -26,6 +26,7 @@ class AnalysisReportFormatterTest : public QObject
 
 private slots:
     void test_text_shouldReportTheFileAndItsLoudness();
+    void test_textAndHtml_shouldIncludeStereoSectionAndImbalanceNotes();
     void test_comparisonText_shouldSubtractTheLeftFromTheRight();
     void test_comparisonText_oneSideOnly_shouldLeaveTheDifferenceOut();
     void test_comparisonText_differentSampleRates_shouldCompareSharedBands();

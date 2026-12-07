@@ -18,13 +18,14 @@
 
 #include "../../domain/utility/loudness_analyzer.hpp"
 #include "../../domain/utility/spectrum_analyzer.hpp"
+#include "../../domain/utility/stereo_analyzer.hpp"
 
 #include <QMetaType>
 #include <QString>
 
 namespace noteahead {
 
-//! Loudness and balance of one audio file, measured in a single pass over it.
+//! Loudness, balance, and stereo metrics of one audio file, measured in a single pass over it.
 //!
 //! What a render reports about the file it has just written, and what the analysis tool reports
 //! about a file already on disk: the same measurement of the same kind of thing, so both go through
@@ -33,6 +34,7 @@ struct AudioAnalysis
 {
     LoudnessAnalyzer::Result loudness;
     SpectrumAnalyzer::Result spectrum;
+    StereoAnalyzer::Result stereo {};
 
     QString filePath;
     quint32 sampleRate { 0 };
