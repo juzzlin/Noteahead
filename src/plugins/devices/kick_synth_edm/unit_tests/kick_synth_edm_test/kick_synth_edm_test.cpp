@@ -850,6 +850,17 @@ void KickSynthEdmTest::test_device_copyLayer_shouldCopyAllParametersFromAToB()
         QVERIFY2(std::abs(audioA[i] - audioB[i]) < 1.0e-12,
                  qPrintable(QString { "audio mismatch at sample %1: A=%2 B=%3" }.arg(i).arg(audioA[i]).arg(audioB[i])));
     }
+
+    // Symmetric copy: tweak Layer B and copy B -> A
+    setLayerValue(1, Xml::xmlKeyTune(), 0.28f);
+    setLayerValue(1, Xml::xmlKeyDecay(), 0.41f);
+    setLayerValue(1, Xml::xmlKeyPolarity(), 0.0f);
+    setLayerValue(1, Xml::xmlKeyEnabled(), 1.0f);
+    model.copyLayer(1, 0);
+    QVERIFY(std::abs(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyTune()))) - 0.28f) < 1.0e-5f);
+    QVERIFY(std::abs(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyDecay()))) - 0.41f) < 1.0e-5f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyPolarity()))), 0.0f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(0, Xml::xmlKeyEnabled()))), 1.0f);
 }
 
 } // namespace noteahead

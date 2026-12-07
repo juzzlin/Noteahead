@@ -5,7 +5,7 @@ Release date:
 
 New features:
 
-* Kick Synth EDM: Copy from A button on Layer B to duplicate Layer A's parameters
+* Kick Synth EDM: Copy from A / Copy from B buttons to duplicate parameters between Layer A and Layer B
 
 * Magic Master: Input Trim (+/-18 dB) auto-set during Analyze Song to normalize mix input to -16 LUFS (with -1 dBFS peak headroom cap)
 

@@ -117,11 +117,13 @@ ColumnLayout {
                                 }
 
                                 AppButton {
-                                    visible: section.modelData === 4 && root.layerIndex === 1
-                                    text: qsTr("Copy from A")
-                                    toolTipText: qsTr("Copy all parameters from Layer A into Layer B.")
+                                    visible: section.modelData === 4
+                                    text: root.layerIndex === 0 ? qsTr("Copy from B") : qsTr("Copy from A")
+                                    toolTipText: root.layerIndex === 0
+                                                 ? qsTr("Copy all parameters from Layer B into Layer A.")
+                                                 : qsTr("Copy all parameters from Layer A into Layer B.")
                                     Layout.fillWidth: true
-                                    onClicked: kickSynthEdmController.copyLayer(0, 1)
+                                    onClicked: kickSynthEdmController.copyLayer(root.layerIndex === 0 ? 1 : 0, root.layerIndex)
                                 }
 
                                 Repeater {
