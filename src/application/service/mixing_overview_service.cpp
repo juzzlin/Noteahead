@@ -253,41 +253,165 @@ bool spansOverlap(const std::vector<NoteSpan> & a, const std::vector<NoteSpan> &
     return false;
 }
 
-bool hasOnBeatOverlap(const std::vector<NoteSpan> & a,
-                      bool aIsPercussive,
-                      const std::vector<NoteSpan> & b,
-                      bool bIsPercussive,
-                      double linesPerBeat)
+struct TimeSpan
 {
-    if (a.empty() || b.empty()) {
-        return false;
+    double start { 0.0 };
+    double end { 0.0 };
+};
+
+constexpr double kTimeOverlapEpsilon { 1.0e-6 };
+
+std::vector<TimeSpan> mergeTimeSpans(std::vector<TimeSpan> spans)
+{
+    std::vector<TimeSpan> merged;
+    std::ranges::sort(spans, [](const TimeSpan & a, const TimeSpan & b) {
+        if (a.start != b.start) {
+            return a.start < b.start;
+        }
+        return a.end < b.end;
+    });
+    for (const auto & span : spans) {
+        if (span.end <= span.start + kTimeOverlapEpsilon) {
+            continue;
+        }
+        if (merged.empty() || span.start > merged.back().end + kTimeOverlapEpsilon) {
+            merged.push_back(span);
+        } else {
+            merged.back().end = std::max(merged.back().end, span.end);
+        }
+    }
+    return merged;
+}
+
+std::vector<TimeSpan> buildEffectiveSpans(const std::vector<NoteSpan> & notes, bool percussive, double linesPerBeat)
+{
+    if (notes.empty()) {
+        return {};
     }
     // Percussive hits often lack explicit NoteOff in patterns, so cap their effective low-end body under half a beat
     // so an off-beat bassline doesn't falsely overlap an on-beat kick.
     const double maxPercussiveLines { std::max(0.5, 0.45 * linesPerBeat) };
-    const auto effectiveEnd = [maxPercussiveLines](const NoteSpan & span, bool percussive) {
-        if (percussive) {
-            return std::min(span.endLine, span.startLine + maxPercussiveLines);
+    std::vector<TimeSpan> spans;
+    spans.reserve(notes.size());
+    for (const auto & note : notes) {
+        const double endLine { percussive ? std::min(note.endLine, note.startLine + maxPercussiveLines) : note.endLine };
+        if (endLine > note.startLine + kTimeOverlapEpsilon) {
+            spans.push_back({ note.startLine, endLine });
         }
-        return span.endLine;
-    };
+    }
+    return mergeTimeSpans(std::move(spans));
+}
+
+bool timeSpansOverlap(const std::vector<TimeSpan> & a, const std::vector<TimeSpan> & b)
+{
+    if (a.empty() || b.empty()) {
+        return false;
+    }
     size_t i { 0 };
     size_t j { 0 };
     while (i < a.size() && j < b.size()) {
-        const double aStart { a[i].startLine };
-        const double aEnd { effectiveEnd(a[i], aIsPercussive) };
-        const double bStart { b[j].startLine };
-        const double bEnd { effectiveEnd(b[j], bIsPercussive) };
-        if (aStart < bEnd && bStart < aEnd) {
+        if (a[i].start + kTimeOverlapEpsilon < b[j].end && b[j].start + kTimeOverlapEpsilon < a[i].end) {
             return true;
         }
-        if (aEnd <= bStart) {
+        if (a[i].end <= b[j].start + kTimeOverlapEpsilon) {
             i++;
         } else {
             j++;
         }
     }
     return false;
+}
+
+struct TimedSource
+{
+    QString label;
+    double weight { 0.0 };
+    std::vector<TimeSpan> spans;
+};
+
+struct SimultaneousPeak
+{
+    QStringList names;
+    double totalWeight { 0.0 };
+};
+
+SimultaneousPeak findPeakSimultaneousSources(const std::vector<TimedSource> & sources,
+                                             const std::optional<std::pair<QString, double>> & masterSource)
+{
+    struct SweepEvent
+    {
+        double line { 0.0 };
+        int delta { 0 };
+        size_t sourceIndex { 0 };
+    };
+
+    std::vector<SweepEvent> events;
+    for (size_t i = 0; i < sources.size(); i++) {
+        for (const auto & span : sources[i].spans) {
+            events.push_back({ span.start, 1, i });
+            events.push_back({ span.end, -1, i });
+        }
+    }
+    if (events.empty()) {
+        return {};
+    }
+
+    std::ranges::sort(events, [](const SweepEvent & a, const SweepEvent & b) {
+        if (a.line != b.line) {
+            return a.line < b.line;
+        }
+        return a.delta < b.delta;
+    });
+
+    std::vector<bool> active(sources.size(), false);
+    size_t activeCount { 0 };
+    size_t bestCount { 0 };
+    double bestWeight { -1.0 };
+    std::vector<bool> bestActive;
+
+    for (size_t i = 0; i < events.size(); i++) {
+        const auto & ev { events[i] };
+        if (ev.delta > 0 && !active[ev.sourceIndex]) {
+            active[ev.sourceIndex] = true;
+            activeCount++;
+        } else if (ev.delta < 0 && active[ev.sourceIndex]) {
+            active[ev.sourceIndex] = false;
+            activeCount--;
+        }
+
+        const bool hasNonZeroInterval { i + 1 < events.size() && (events[i + 1].line - ev.line) > kTimeOverlapEpsilon };
+        if (!hasNonZeroInterval || activeCount == 0) {
+            continue;
+        }
+
+        const size_t totalCount { activeCount + (masterSource ? size_t { 1 } : size_t { 0 }) };
+        double totalWeight { masterSource ? masterSource->second : 0.0 };
+        for (size_t s = 0; s < sources.size(); s++) {
+            if (active[s]) {
+                totalWeight += sources[s].weight;
+            }
+        }
+        if (totalCount > bestCount || (totalCount == bestCount && totalWeight > bestWeight)) {
+            bestCount = totalCount;
+            bestWeight = totalWeight;
+            bestActive = active;
+        }
+    }
+
+    SimultaneousPeak peak {};
+    if (bestCount == 0) {
+        return peak;
+    }
+    for (size_t s = 0; s < sources.size(); s++) {
+        if (bestActive[s]) {
+            peak.names << sources[s].label;
+        }
+    }
+    if (masterSource) {
+        peak.names << masterSource->first;
+    }
+    peak.totalWeight = bestWeight;
+    return peak;
 }
 
 double lowEndBoostAtHz(const ChainEqAnalysis & chain, double hz)
@@ -661,7 +785,10 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 continue;
             }
             for (const auto & note : patIt->second.notes) {
-                const bool trackMuted { (m_mixerService && m_mixerService->isTrackMuted(note.track)) || row.isSilenced(note.track, note.column) };
+                const bool trackMuted {
+                    (m_mixerService && (m_mixerService->isTrackMuted(note.track) || m_mixerService->isColumnMuted(note.track, note.column)))
+                    || row.isSilenced(note.track, note.column)
+                };
                 totalSongNotes++;
                 const auto port { m_editorService->instrumentPortName(note.track) };
                 if (!port.isEmpty()) {
@@ -761,6 +888,32 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
     }
 
+    const auto isPercussiveAudit = [](const DeviceAudit & audit) {
+        return audit.isKick || audit.isDrumKit || audit.typeName == Constants::snareSynthDeviceName()
+          || audit.typeName == Constants::stereoPercussionsDeviceName()
+          || (!audit.usage.trackIndices.empty() && !audit.usage.hasNonDrumTrack);
+    };
+    const auto auditActiveSpans = [&](const DeviceAudit & audit, bool excludeDrums) {
+        if (!audit.isSubMixer) {
+            return buildEffectiveSpans(audit.usage.activeNotes, isPercussiveAudit(audit), linesPerBeat);
+        }
+        std::vector<TimeSpan> combined;
+        if (const auto mIt { subMixerMemberSlots.find(audit.slot) }; mIt != subMixerMemberSlots.end()) {
+            for (const int ms : mIt->second) {
+                const auto & mAudit { auditsBySlot.at(ms) };
+                if (mAudit.muted || mAudit.usage.activeNotes.empty()) {
+                    continue;
+                }
+                if (excludeDrums && (mAudit.isKick || mAudit.isDrumKit || mAudit.typeName == Constants::snareSynthDeviceName())) {
+                    continue;
+                }
+                auto memberSpans { buildEffectiveSpans(mAudit.usage.activeNotes, isPercussiveAudit(mAudit), linesPerBeat) };
+                combined.insert(combined.end(), memberSpans.begin(), memberSpans.end());
+            }
+        }
+        return mergeTimeSpans(std::move(combined));
+    };
+
     auto addFinding = [&report](Finding f) {
         if (f.severity == Severity::Issue) {
             report.issueCount++;
@@ -773,9 +926,12 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     };
 
     // --- Track / Device / SubMixer Rules ---
-    QStringList lowMidScoopNames;
+    std::vector<TimedSource> lowMidScoopSources;
+    QStringList activeLowMidScoopNames;
     std::vector<int> lowEndBoostSlots;
-    QStringList lowEndBoostNames;
+    std::map<int, std::vector<TimeSpan>> lowEndBoostSpans;
+    QStringList activeLowEndBoostNames;
+    QStringList simultaneousLowEndBoostNames;
     QStringList missingHpfNames;
     int firstMissingHpfSlot { -1 };
 
@@ -870,11 +1026,20 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
 
         // 2. EQ & Balance checks
         if (!a.muted && a.chain.hasLowMidScoop && !a.isKick && !a.isDrumKit && a.typeName != Constants::snareSynthDeviceName()) {
-            lowMidScoopNames << QString { "%1 (%2 dB)" }.arg(a.label).arg(a.chain.worstLowMidCutDb, 0, 'f', 1);
+            auto spans { auditActiveSpans(a, true) };
+            if (!spans.empty()) {
+                const QString label { QString { "%1 (%2 dB)" }.arg(a.label).arg(a.chain.worstLowMidCutDb, 0, 'f', 1) };
+                activeLowMidScoopNames << label;
+                lowMidScoopSources.push_back({ label, std::abs(a.chain.worstLowMidCutDb), std::move(spans) });
+            }
         }
         if (!a.muted && !a.chain.lowEndBoostBands.empty() && (a.isKick || a.isBass || a.isSubMixer)) {
-            lowEndBoostSlots.push_back(slot);
-            lowEndBoostNames << QString { "%1 (+%2 dB)" }.arg(a.label).arg(a.chain.maxLowEndBoostDb, 0, 'f', 1);
+            auto spans { auditActiveSpans(a, false) };
+            if (!spans.empty()) {
+                lowEndBoostSlots.push_back(slot);
+                lowEndBoostSpans.emplace(slot, std::move(spans));
+                activeLowEndBoostNames << QString { "%1 (+%2 dB)" }.arg(a.label).arg(a.chain.maxLowEndBoostDb, 0, 'f', 1);
+            }
         }
 
         // Missing HPF on non-bass, non-kick harmonic/percussive sources
@@ -1049,8 +1214,11 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     const auto & masterEffects { masterRack.effects() };
     const auto masterChain { inspectEffectRackChain(masterRack) };
 
+    std::optional<std::pair<QString, double>> masterLowMidScoop;
     if (masterChain.hasLowMidScoop) {
-        lowMidScoopNames << QString { "Master (%1 dB)" }.arg(masterChain.worstLowMidCutDb, 0, 'f', 1);
+        const QString masterLabel { QString { "Master (%1 dB)" }.arg(masterChain.worstLowMidCutDb, 0, 'f', 1) };
+        activeLowMidScoopNames << masterLabel;
+        masterLowMidScoop = { masterLabel, std::abs(masterChain.worstLowMidCutDb) };
     }
 
     // Emit song-wide / aggregate EQ & balance findings
@@ -1060,14 +1228,15 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             return mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below;
         })
     };
-    if (lowMidScoopNames.size() >= 3 && !scanConfirmsLowMidHealthy) {
+    const auto peakScoop { findPeakSimultaneousSources(lowMidScoopSources, masterLowMidScoop) };
+    if (peakScoop.names.size() >= 3 && !scanConfirmsLowMidHealthy) {
         addFinding({
           "cumulative_low_mid_scoop",
           Category::EqBalance,
           Severity::Warning,
           { TargetKind::MasterRack, -1, -1, tr("Master & Mix") },
-          tr("Cumulative low-mid scoop (150-450 Hz) across %1 sources").arg(lowMidScoopNames.size()),
-          tr("Multiple channels cut low-mids together: %1.").arg(lowMidScoopNames.join(", ")),
+          tr("Cumulative low-mid scoop (150-450 Hz) across %1 sources").arg(peakScoop.names.size()),
+          tr("Multiple channels cut low-mids together: %1.").arg(peakScoop.names.join(", ")),
           tr("Soften or narrow cuts on pads/leads/bass, or zero Magic Master Tone Low if it is dipping ~220 Hz.")
         });
     }
@@ -1137,33 +1306,6 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             }
         };
 
-        const auto slotAudits { [&](const DeviceAudit & audit) {
-            std::vector<const DeviceAudit *> sources;
-            if (!audit.isSubMixer) {
-                sources.push_back(&audit);
-            } else if (const auto mIt { subMixerMemberSlots.find(audit.slot) }; mIt != subMixerMemberSlots.end()) {
-                for (const int ms : mIt->second) {
-                    const auto & mAudit { auditsBySlot.at(ms) };
-                    if (!mAudit.muted && !mAudit.usage.activeNotes.empty()) {
-                        sources.push_back(&mAudit);
-                    }
-                }
-            }
-            return sources;
-        } };
-        const auto slotsOverlapOnBeat { [&](const DeviceAudit & a, const DeviceAudit & b) {
-            const auto sourcesA { slotAudits(a) };
-            const auto sourcesB { slotAudits(b) };
-            for (const auto * sa : sourcesA) {
-                for (const auto * sb : sourcesB) {
-                    if (hasOnBeatOverlap(sa->usage.activeNotes, sa->isKick || sa->isDrumKit, sb->usage.activeNotes, sb->isKick || sb->isDrumKit, linesPerBeat)) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        } };
-
         // 1. Serial paths: Device -> (optional SubMixer) -> Master, plus SubMixer -> Master
         for (const int slot : lowEndBoostSlots) {
             const auto & a { auditsBySlot.at(slot) };
@@ -1199,7 +1341,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 if (a.ownerSubMixer == slotB || b.ownerSubMixer == slotA) {
                     continue;
                 }
-                if (!slotsOverlapOnBeat(a, b)) {
+                if (!timeSpansOverlap(lowEndBoostSpans.at(slotA), lowEndBoostSpans.at(slotB))) {
                     continue;
                 }
                 const bool duckedKickBass {
@@ -1230,6 +1372,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
 
         if (worstPrimarySlot >= 0 && worstStageNames.size() >= 2) {
+            simultaneousLowEndBoostNames = worstStageNames;
             addFinding({
               "stacked_low_end_boost",
               Category::EqBalance,
@@ -1535,10 +1678,14 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             }
 
             QString detail { sentence };
-            if (mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below && !lowMidScoopNames.isEmpty()) {
-                detail += " " + tr("Likely contributors from static EQ audit: %1.").arg(lowMidScoopNames.join(", "));
-            } else if ((mf.topic == MixAdvisor::Topic::Sub || mf.topic == MixAdvisor::Topic::LowEnd) && mf.direction == MixAdvisor::Direction::Above && !lowEndBoostNames.isEmpty()) {
-                detail += " " + tr("Simultaneous static low boosts: %1.").arg(lowEndBoostNames.join(", "));
+            if (mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below && !activeLowMidScoopNames.isEmpty()) {
+                detail += " " + tr("Likely contributors from static EQ audit: %1.").arg(activeLowMidScoopNames.join(", "));
+            } else if ((mf.topic == MixAdvisor::Topic::Sub || mf.topic == MixAdvisor::Topic::LowEnd) && mf.direction == MixAdvisor::Direction::Above) {
+                if (!simultaneousLowEndBoostNames.isEmpty()) {
+                    detail += " " + tr("Simultaneous static low boosts: %1.").arg(simultaneousLowEndBoostNames.join(", "));
+                } else if (!activeLowEndBoostNames.isEmpty()) {
+                    detail += " " + tr("Active static low boosts: %1.").arg(activeLowEndBoostNames.join(", "));
+                }
             }
 
             const QString suggestion {

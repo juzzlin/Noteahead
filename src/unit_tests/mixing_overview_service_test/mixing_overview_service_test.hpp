@@ -28,8 +28,11 @@ private slots:
     void test_cleanMix_shouldReportZeroIssuesAndWarnings();
     void test_stackedHotFaders_shouldFlagWarning();
     void test_cumulativeLowMidScoop_shouldFlagWarning();
+    void test_cumulativeLowMidScoop_shouldIgnoreDrumCutsAndHealthyScan();
+    void test_cumulativeLowMidScoop_shouldRequireSimultaneousPlayback();
     void test_stackedLowEndBoost_shouldFlagWarning();
     void test_stackedLowEndBoost_shouldRespectBellWidthOffBeatAndDucking();
+    void test_stackedLowEndBoost_shouldIgnoreSilentAndNonOverlappingInstruments();
     void test_effectAfterLimiter_shouldFlagIssue();
     void test_doubleLimitingAndBypassedMasterRack_shouldFlagWarnings();
     void test_magicMasterUncalibrated_shouldFlagWarning();
@@ -41,7 +44,6 @@ private slots:
     void test_repeatedPitchPileup_shouldFlagInfo();
     void test_ditherOff16Bit_shouldFlagInfo();
     void test_gainStageAlone_shouldNotFlagGainStacked();
-    void test_cumulativeLowMidScoop_shouldIgnoreDrumCutsAndHealthyScan();
     void test_kickBassDucking_shouldRequireTimeAndOctaveOverlap();
     void test_stereoAnalyzer_shouldDistinguishMonoWideAndOutOfPhaseBass();
     void test_audioScanMerge_shouldFlagClippedDeviceWideBassAndSpectralAdvice();

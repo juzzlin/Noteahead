@@ -639,6 +639,265 @@ void MixingOverviewServiceTest::test_cumulativeLowMidScoop_shouldIgnoreDrumCutsA
     }
 }
 
+void MixingOverviewServiceTest::test_cumulativeLowMidScoop_shouldRequireSimultaneousPlayback()
+{
+    const auto addScoopedSynth = [](Fixture & fx, int slot, const std::string & name) {
+        const auto dev { fx.addStub(slot, name, Constants::synthDeviceName()) };
+        auto eq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*eq, 0, SvfFilter::Type::Bell, 280.0, -2.5, 1.2);
+        dev->insertEffectRack().setEffect(0, eq);
+        return dev;
+    };
+
+    // 1. 3 Synths on disjoint patterns (0, 1, 2) -> never simultaneous -> no warning
+    {
+        Fixture fx;
+        const auto song { fx.editorService->song() };
+        song->createPattern(1);
+        song->createPattern(2);
+        song->setLength(3);
+        song->setPatternAtSongPosition(1, 1);
+        song->setPatternAtSongPosition(2, 2);
+
+        for (size_t i = 0; i < 3; i++) {
+            const auto dev { addScoopedSynth(fx, static_cast<int>(i), "Synth " + std::to_string(i + 1)) };
+            song->setInstrument(i, std::make_shared<Instrument>(QString::fromStdString(dev->name())));
+            NoteData nd { i, 0 };
+            nd.setAsNoteOn(60, 100);
+            song->setNoteDataAtPosition(nd, { i, i, 0, 0, 0 });
+        }
+
+        QVERIFY(!hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+    }
+
+    // 2. 3 Synths on disjoint line ranges within Pattern 0 (0..16, 16..32, 32..48) -> no warning
+    {
+        Fixture fx;
+        const auto song { fx.editorService->song() };
+        for (size_t i = 0; i < 3; i++) {
+            const auto dev { addScoopedSynth(fx, static_cast<int>(i), "Synth " + std::to_string(i + 1)) };
+            song->setInstrument(i, std::make_shared<Instrument>(QString::fromStdString(dev->name())));
+            NoteData ndOn { i, 0 };
+            ndOn.setAsNoteOn(60, 100);
+            song->setNoteDataAtPosition(ndOn, { 0, i, 0, i * 16, 0 });
+            NoteData ndOff { i, 0 };
+            ndOff.setAsNoteOff();
+            song->setNoteDataAtPosition(ndOff, { 0, i, 0, (i + 1) * 16, 0 });
+        }
+
+        QVERIFY(!hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+    }
+
+    // 3. 2 Synths on disjoint patterns (0 and 1) + Master scoop -> max simultaneous is 2 -> no warning
+    {
+        Fixture fx;
+        const auto song { fx.editorService->song() };
+        song->createPattern(1);
+        song->setLength(2);
+        song->setPatternAtSongPosition(1, 1);
+
+        for (size_t i = 0; i < 2; i++) {
+            const auto dev { addScoopedSynth(fx, static_cast<int>(i), "Synth " + std::to_string(i + 1)) };
+            song->setInstrument(i, std::make_shared<Instrument>(QString::fromStdString(dev->name())));
+            NoteData nd { i, 0 };
+            nd.setAsNoteOn(60, 100);
+            song->setNoteDataAtPosition(nd, { i, i, 0, 0, 0 });
+        }
+
+        auto masterEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*masterEq, 0, SvfFilter::Type::Bell, 280.0, -2.5, 1.2);
+        fx.deviceService->insertEffectRack().setEffect(0, masterEq);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+    }
+
+    // 4. 2 simultaneous Synths on Pattern 0 + 1 silent Synth (no notes) -> no warning
+    {
+        Fixture fx;
+        for (int i = 0; i < 2; i++) {
+            const auto dev { addScoopedSynth(fx, i, "Synth " + std::to_string(i + 1)) };
+            fx.bindTrack(static_cast<size_t>(i), dev->name(), 60);
+        }
+        const auto silentDev { addScoopedSynth(fx, 2, "Silent Synth") };
+        fx.editorService->song()->setInstrument(2, std::make_shared<Instrument>(QString::fromStdString(silentDev->name())));
+
+        QVERIFY(!hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+    }
+
+    // 5. 2 simultaneous Synths where one plays a 3-note chord across columns -> still only 2 devices -> no warning
+    {
+        Fixture fx;
+        const auto song { fx.editorService->song() };
+        const auto dev0 { addScoopedSynth(fx, 0, "Synth 1") };
+        fx.bindTrack(0, dev0->name(), 60);
+
+        const auto dev1 { addScoopedSynth(fx, 1, "Chord Synth") };
+        song->setInstrument(1, std::make_shared<Instrument>(QString::fromStdString(dev1->name())));
+        song->addColumn(1);
+        song->addColumn(1);
+        for (size_t col = 0; col < 3; col++) {
+            NoteData nd { 1, col };
+            nd.setAsNoteOn(static_cast<uint8_t>(60 + col * 4), 100);
+            song->setNoteDataAtPosition(nd, { 0, 1, col, 0, 0 });
+        }
+
+        QVERIFY(!hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+    }
+
+    // 6. 2 simultaneous Synths on Pattern 0 + Master scoop -> simultaneous count is 3 -> flags warning
+    {
+        Fixture fx;
+        for (int i = 0; i < 2; i++) {
+            const auto dev { addScoopedSynth(fx, i, "Synth " + std::to_string(i + 1)) };
+            fx.bindTrack(static_cast<size_t>(i), dev->name(), 60);
+        }
+        auto masterEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*masterEq, 0, SvfFilter::Type::Bell, 280.0, -2.5, 1.2);
+        fx.deviceService->insertEffectRack().setEffect(0, masterEq);
+
+        QVERIFY(hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+    }
+
+    // 7. SubMixer with scoop owning Synth 1 (Pattern 0) + Synth 2 with scoop (Pattern 1) + Master scoop
+    //    -> max simultaneous is 2 (no warning); moving Synth 2 to Pattern 0 -> simultaneous count is 3 (flags warning)
+    {
+        Fixture fx;
+        const auto song { fx.editorService->song() };
+        song->createPattern(1);
+        song->setLength(2);
+        song->setPatternAtSongPosition(1, 1);
+
+        const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+        fx.deviceService->setDevice(2, subMixer);
+        auto subEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*subEq, 0, SvfFilter::Type::Bell, 280.0, -2.5, 1.2);
+        subMixer->insertEffectRack().setEffect(0, subEq);
+
+        const auto synth1 { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+        fx.bindTrack(0, synth1->name(), 60);
+        fx.deviceService->addSubMixerMember(2, 0);
+
+        const auto synth2 { addScoopedSynth(fx, 1, "Synth 2") };
+        song->setInstrument(1, std::make_shared<Instrument>(QString::fromStdString(synth2->name())));
+        NoteData nd2 { 1, 0 };
+        nd2.setAsNoteOn(64, 100);
+        song->setNoteDataAtPosition(nd2, { 1, 1, 0, 0, 0 });
+
+        auto masterEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*masterEq, 0, SvfFilter::Type::Bell, 280.0, -2.5, 1.2);
+        fx.deviceService->insertEffectRack().setEffect(0, masterEq);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+
+        // Move Synth 2 into Pattern 0 so SubMixer (via Synth 1), Synth 2, and Master coincide
+        song->setNoteDataAtPosition(nd2, { 0, 1, 0, 0, 0 });
+        QVERIFY(hasRule(fx.service->analyze(), "cumulative_low_mid_scoop"));
+    }
+}
+
+void MixingOverviewServiceTest::test_stackedLowEndBoost_shouldIgnoreSilentAndNonOverlappingInstruments()
+{
+    // 1. Silent Kick (+3.0 dB @ 60 Hz) + Master (+2.5 dB @ 60 Hz) -> no warning
+    {
+        Fixture fx;
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        auto kickEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*kickEq, 0, SvfFilter::Type::Bell, 60.0, 3.0, 0.9);
+        kick->insertEffectRack().setEffect(0, kickEq);
+
+        auto masterEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*masterEq, 0, SvfFilter::Type::Bell, 60.0, 2.5, 0.9);
+        fx.deviceService->insertEffectRack().setEffect(0, masterEq);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+    }
+
+    // 2. Silent SubMixer (+3.0 dB @ 60 Hz, owning a Kick with no notes) + Master (+2.5 dB @ 60 Hz) -> no warning,
+    //    then once Kick has an active note in Pattern 0 -> flags stacked_low_end_boost
+    {
+        Fixture fx;
+        const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+        fx.deviceService->setDevice(1, subMixer);
+        auto subEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*subEq, 0, SvfFilter::Type::Bell, 60.0, 3.0, 0.9);
+        subMixer->insertEffectRack().setEffect(0, subEq);
+
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        fx.deviceService->addSubMixerMember(1, 0);
+
+        auto masterEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*masterEq, 0, SvfFilter::Type::Bell, 60.0, 2.5, 0.9);
+        fx.deviceService->insertEffectRack().setEffect(0, masterEq);
+
+        QVERIFY(!hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+
+        fx.bindTrack(0, kick->name(), 36);
+        QVERIFY(hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+    }
+
+    // 3. Two Bass devices (+3.0 dB @ 60 Hz each) on sequential non-overlapping lines in Pattern 0 (0..16, 16..32) -> no warning
+    {
+        Fixture fx;
+        const auto song { fx.editorService->song() };
+
+        const auto bass1 { fx.addStub(0, "Bass 1", Constants::bassSynthTdDeviceName()) };
+        auto eq1 { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*eq1, 0, SvfFilter::Type::Bell, 60.0, 3.0, 0.9);
+        bass1->insertEffectRack().setEffect(0, eq1);
+        song->setInstrument(0, std::make_shared<Instrument>(QString::fromStdString(bass1->name())));
+        NoteData b1On { 0, 0 };
+        b1On.setAsNoteOn(36, 100);
+        song->setNoteDataAtPosition(b1On, { 0, 0, 0, 0, 0 });
+        NoteData b1Off { 0, 0 };
+        b1Off.setAsNoteOff();
+        song->setNoteDataAtPosition(b1Off, { 0, 0, 0, 16, 0 });
+
+        const auto bass2 { fx.addStub(1, "Bass 2", Constants::bassSynthDeviceName()) };
+        auto eq2 { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*eq2, 0, SvfFilter::Type::Bell, 60.0, 3.0, 0.9);
+        bass2->insertEffectRack().setEffect(0, eq2);
+        song->setInstrument(1, std::make_shared<Instrument>(QString::fromStdString(bass2->name())));
+        NoteData b2On { 1, 0 };
+        b2On.setAsNoteOn(36, 100);
+        song->setNoteDataAtPosition(b2On, { 0, 1, 0, 16, 0 });
+        NoteData b2Off { 1, 0 };
+        b2Off.setAsNoteOff();
+        song->setNoteDataAtPosition(b2Off, { 0, 1, 0, 32, 0 });
+
+        QVERIFY(!hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+    }
+
+    // 4. SubMixer (+3.0 dB @ 60 Hz owning active Kick in Pattern 0) + Bass (+3.0 dB @ 60 Hz active in Pattern 1) -> no warning
+    {
+        Fixture fx;
+        const auto song { fx.editorService->song() };
+        song->createPattern(1);
+        song->setLength(2);
+        song->setPatternAtSongPosition(1, 1);
+
+        const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+        fx.deviceService->setDevice(2, subMixer);
+        auto subEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*subEq, 0, SvfFilter::Type::Bell, 60.0, 3.0, 0.9);
+        subMixer->insertEffectRack().setEffect(0, subEq);
+
+        const auto kick { fx.addStub(0, "Kick 1", Constants::kickSynthEdmDeviceName()) };
+        fx.bindTrack(0, kick->name(), 36);
+        fx.deviceService->addSubMixerMember(2, 0);
+
+        const auto bass { fx.addStub(1, "Bass 1", Constants::bassSynthDeviceName()) };
+        auto bassEq { std::make_shared<Eq8BandParametric>() };
+        setEq8Band(*bassEq, 0, SvfFilter::Type::Bell, 60.0, 3.0, 0.9);
+        bass->insertEffectRack().setEffect(0, bassEq);
+        song->setInstrument(1, std::make_shared<Instrument>(QString::fromStdString(bass->name())));
+        NoteData bassNd { 1, 0 };
+        bassNd.setAsNoteOn(36, 100);
+        song->setNoteDataAtPosition(bassNd, { 1, 1, 0, 0, 0 });
+
+        QVERIFY(!hasRule(fx.service->analyze(), "stacked_low_end_boost"));
+    }
+}
+
 void MixingOverviewServiceTest::test_kickBassDucking_shouldRequireTimeAndOctaveOverlap()
 {
     // 1. Kick on pattern 0 and Bass on pattern 1 (disjoint song sections) -> no ducking or stacked low-boost warning
