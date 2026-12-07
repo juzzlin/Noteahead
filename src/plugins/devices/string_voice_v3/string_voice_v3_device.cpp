@@ -32,6 +32,8 @@
 #include <limits>
 #include <numbers>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace noteahead {
 
@@ -126,6 +128,27 @@ void setStartPhases(Voice & v, int i, int maxVoices)
     v.driftPhase = static_cast<double>((i * 7) % maxVoices) / static_cast<double>(maxVoices);
 }
 
+constexpr double PanSmoothTimeSeconds { 0.06 };
+constexpr std::array<double, 3> StrUnisonPanOffsets { -0.35, 0.0, 0.35 };
+// The Voice section runs through fixed resonant vocal formants whose gain varies by pitch; scaling
+// per-voice chord spread to +-50% keeps Choir chords wide without hard-panning formant peaks.
+constexpr double VoicePanSpreadScale { 0.5 };
+
+std::pair<double, double> constantPowerPanGains(double panPosition, double panSpread)
+{
+    const double spread { std::clamp(panSpread, 0.0, 1.0) };
+    if (spread <= 0.0) {
+        return { 0.5, 0.5 };
+    }
+    const double pos { std::clamp(panPosition, -1.0, 1.0) };
+    const double pan { 0.5 + 0.5 * pos * spread };
+    const double angle { pan * (std::numbers::pi * 0.5) };
+    // Scaled by sqrt(0.5) so center (pan = 0.5) matches the 0.5 / 0.5 center gain while total
+    // stereo power (L^2 + R^2 = 0.5) stays constant across Pan Spread.
+    constexpr double CenterScale { std::numbers::sqrt2 * 0.5 };
+    return { std::cos(angle) * CenterScale, std::sin(angle) * CenterScale };
+}
+
 } // namespace
 
 void StringVoiceV3Device::Voice::reset()
@@ -148,8 +171,11 @@ void StringVoiceV3Device::Voice::reset()
     note = 0;
     velocity = 1.0f;
     active = false;
+    gated = false;
+    sustained = false;
     triggerFrame = 0;
-    pan = 0.5;
+    panPosition = 0.0;
+    targetPanPosition = 0.0;
 }
 
 StringVoiceV3Device::StringVoiceV3Device(std::string name)
@@ -306,10 +332,12 @@ int StringVoiceV3Device::findVoiceForNote(uint8_t note) const
 
 int StringVoiceV3Device::allocateVoice()
 {
-    // 1. Prefer a fully idle voice.
-    for (int i { 0 }; i < MaxVoices; ++i) {
-        if (!m_voices[static_cast<size_t>(i)].active) {
-            return i;
+    // 1. Prefer a fully idle voice (round-robin so monophonic lines spread evenly if needed).
+    for (int offset { 0 }; offset < MaxVoices; ++offset) {
+        const size_t idx { (m_nextVoice + static_cast<size_t>(offset)) % MaxVoices };
+        if (!m_voices[idx].active) {
+            m_nextVoice = (idx + 1) % MaxVoices;
+            return static_cast<int>(idx);
         }
     }
 
@@ -329,6 +357,7 @@ int StringVoiceV3Device::allocateVoice()
         }
     }
     if (bestReleasing >= 0) {
+        m_nextVoice = (static_cast<size_t>(bestReleasing) + 1) % MaxVoices;
         return bestReleasing;
     }
 
@@ -341,7 +370,55 @@ int StringVoiceV3Device::allocateVoice()
             oldest = i;
         }
     }
+    m_nextVoice = (static_cast<size_t>(oldest) + 1) % MaxVoices;
     return oldest;
+}
+
+void StringVoiceV3Device::updateChordPanTargets()
+{
+    std::vector<size_t> gatedIndices;
+    gatedIndices.reserve(MaxVoices);
+    for (size_t i { 0 }; i < MaxVoices; i++) {
+        if (m_voices[i].active && m_voices[i].gated) {
+            gatedIndices.push_back(i);
+        }
+    }
+    const size_t k { gatedIndices.size() };
+    if (k == 0) {
+        return;
+    }
+
+    std::sort(gatedIndices.begin(), gatedIndices.end(), [this](size_t a, size_t b) {
+        if (m_voices[a].note != m_voices[b].note) {
+            return m_voices[a].note < m_voices[b].note;
+        }
+        return m_voices[a].triggerId < m_voices[b].triggerId;
+    });
+
+    for (size_t r { 0 }; r < k; r++) {
+        double pos { 0.0 };
+        if (k == 1) {
+            pos = 0.0;
+        } else if (k == 2) {
+            pos = (r == 0) ? -0.6 : 0.6;
+        } else if (k % 2 == 1) {
+            if (r > 0) {
+                const size_t pair { (r + 1) / 2 };
+                const double side { (r % 2 == 1) ? -1.0 : 1.0 };
+                pos = side * static_cast<double>(pair) / static_cast<double>((k - 1) / 2);
+            }
+        } else {
+            const size_t pair { r / 2 };
+            const double side { (r % 2 == 0) ? -1.0 : 1.0 };
+            pos = side * static_cast<double>(2 * pair + 1) / static_cast<double>(k - 1);
+        }
+
+        auto & v { m_voices[gatedIndices[r]] };
+        v.targetPanPosition = pos;
+        if (v.triggerFrame == 0) {
+            v.panPosition = pos;
+        }
+    }
 }
 
 void StringVoiceV3Device::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
@@ -387,10 +464,10 @@ void StringVoiceV3Device::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity
     v.note = note;
     v.velocity = static_cast<float>(velocity) / 127.0f;
     v.active = true;
+    v.gated = true;
     v.sustained = false;
     v.triggerFrame = 0;
-    const float side { (idx % 2 == 0) ? -1.0f : 1.0f };
-    v.pan = 0.5 + (side * m_panSpread * 0.5);
+    updateChordPanTargets();
 }
 
 void StringVoiceV3Device::processDeviceMidiNoteOff(uint8_t note)
@@ -399,19 +476,25 @@ void StringVoiceV3Device::processDeviceMidiNoteOff(uint8_t note)
 
     juzzlin::L("StringVoiceV3Device").trace() << "Note Off: " << int(note);
 
+    bool released { false };
     for (auto & v : m_voices) {
         if (v.active && v.note == note && !v.sustained) {
             if (m_sustainPedal) {
                 v.sustained = true;
             } else {
                 releaseVoice(v);
+                released = true;
             }
         }
     }
+    if (released) {
+        updateChordPanTargets();
+    }
 }
 
-void StringVoiceV3Device::releaseVoice(Voice & voice) const
+void StringVoiceV3Device::releaseVoice(Voice & voice)
 {
+    voice.gated = false;
     voice.stringEg.setReleaseTime(ParameterMapper::mapExponential(m_stringsRelease, 0.005, 10.0));
     voice.voiceEg.setReleaseTime(ParameterMapper::mapExponential(m_voiceRelease, 0.005, 10.0));
     voice.stringEg.release();
@@ -420,13 +503,18 @@ void StringVoiceV3Device::releaseVoice(Voice & voice) const
 
 void StringVoiceV3Device::liftSustainPedal()
 {
+    bool released { false };
     for (auto & v : m_voices) {
         if (v.active && v.sustained) {
             v.sustained = false;
             releaseVoice(v);
+            released = true;
         }
     }
     m_sustainPedal = false;
+    if (released) {
+        updateChordPanTargets();
+    }
 }
 
 void StringVoiceV3Device::processDeviceMidiCc(uint8_t controller, uint8_t value, uint8_t)
@@ -466,6 +554,7 @@ void StringVoiceV3Device::processMidiAllNotesOff()
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
     for (auto & v : m_voices) {
         if (v.active) {
+            v.gated = false;
             v.sustained = false;
             v.stringEg.release();
             v.voiceEg.release();
@@ -577,6 +666,8 @@ void StringVoiceV3Device::processAudio(AudioContext & context)
     const double deviceGain { linearGainInternal() * 0.25 };
     const double stringsBalance { static_cast<double>(m_stringsBalance) };
     const double voiceBalance { static_cast<double>(m_voiceBalance) };
+    const double panSpread { static_cast<double>(m_panSpread) };
+    const double panSmoothCoeff { 1.0 - std::exp(-1.0 / (PanSmoothTimeSeconds * sRate)) };
     const double pwmInc { pwmRateHz * invSampleRate };
 
     double * __restrict strOutL { m_stringsSumL.data() };
@@ -606,8 +697,13 @@ void StringVoiceV3Device::processAudio(AudioContext & context)
         const double voiceGain { velocityLevel * deviceGain };
         const double strScale { (StringsSectionGain / StringUnisonCount) * voiceGain * stringsBalance };
         const double vocScale { voiceGain * voiceBalance };
-        const double panL { 1.0 - v.pan };
-        const double panR { v.pan };
+        const bool needsPanSmooth { std::abs(v.targetPanPosition - v.panPosition) > 1.0e-6 };
+        auto [panL, panR] = constantPowerPanGains(v.panPosition * VoicePanSpreadScale, panSpread);
+        std::array<std::pair<double, double>, StringUnisonCount> strUnisonPan {
+            constantPowerPanGains(v.panPosition + StrUnisonPanOffsets[0], panSpread),
+            constantPowerPanGains(v.panPosition + StrUnisonPanOffsets[1], panSpread),
+            constantPowerPanGains(v.panPosition + StrUnisonPanOffsets[2], panSpread)
+        };
 
         const double baseNoteFreq { midiNoteToFreq(v.note) * v.detuneRatio };
         const double vibInc { vibRateHz * v.vibratoRateRatio * invSampleRate };
@@ -619,11 +715,20 @@ void StringVoiceV3Device::processAudio(AudioContext & context)
         };
 
         for (uint32_t i { 0 }; i < context.frameCount; ++i) {
+            if (needsPanSmooth) {
+                v.panPosition += (v.targetPanPosition - v.panPosition) * panSmoothCoeff;
+                std::tie(panL, panR) = constantPowerPanGains(v.panPosition * VoicePanSpreadScale, panSpread);
+                for (size_t ui { 0 }; ui < StringUnisonCount; ui++) {
+                    strUnisonPan[ui] = constantPowerPanGains(v.panPosition + StrUnisonPanOffsets[ui], panSpread);
+                }
+            }
+
             const double strEnv { v.stringEg.nextSample() };
             const double vocEnv { v.voiceEg.nextSample() };
 
             if (v.stringEg.isSilent() && v.voiceEg.isSilent()) {
                 v.active = false;
+                v.gated = false;
                 break;
             }
 
@@ -659,7 +764,9 @@ void StringVoiceV3Device::processAudio(AudioContext & context)
             const double baseFreq { baseNoteFreq * pitchModRatio };
 
             if (renderStrings) {
-                double strSampleRaw { 0.0 };
+                double strL { 0.0 };
+                double strR { 0.0 };
+                const double strEnvScale { strEnv * strScale };
                 for (size_t ui { 0 }; ui < StringUnisonCount; ui++) {
                     v.stringDriftPhase[ui] += strDriftInc[ui];
                     if (v.stringDriftPhase[ui] >= 1.0) {
@@ -670,11 +777,12 @@ void StringVoiceV3Device::processAudio(AudioContext & context)
 
                     v.stringOsc[ui].setFrequency(copyFreq);
                     const double phase { v.stringOsc[ui].phase() };
-                    strSampleRaw += v.stringOsc[ui].nextSample() + fastSineCycles(phase) * StringsFundamentalLift;
+                    const double copySample { (v.stringOsc[ui].nextSample() + fastSineCycles(phase) * StringsFundamentalLift) * strEnvScale };
+                    strL += copySample * strUnisonPan[ui].first;
+                    strR += copySample * strUnisonPan[ui].second;
                 }
-                const double strSample { strSampleRaw * strEnv * strScale };
-                strOutL[i] += strSample * panL;
-                strOutR[i] += strSample * panR;
+                strOutL[i] += strL;
+                strOutR[i] += strR;
             } else {
                 for (size_t ui { 0 }; ui < StringUnisonCount; ui++) {
                     v.stringDriftPhase[ui] += strDriftInc[ui];
@@ -810,6 +918,7 @@ void StringVoiceV3Device::resetDeviceAudio()
     m_sustainPedal = false;
     m_vocoder.reset();
     m_nextTriggerId = 1;
+    m_nextVoice = 0;
     for (int i { 0 }; i < MaxVoices; ++i) {
         auto & v { m_voices[static_cast<size_t>(i)] };
         v.reset();

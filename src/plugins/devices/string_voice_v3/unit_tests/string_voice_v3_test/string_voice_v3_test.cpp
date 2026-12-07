@@ -989,22 +989,143 @@ void StringVoiceV3Test::test_panSpread_shouldCreateStereoSeparation()
     dev.processMidiAllNotesOff();
     renderFrames(dev, 44100);
 
-    // With panSpread 1.0, a single voice should be panned entirely to one side
+    // With panSpread 1.0, a single Strings note spreads symmetrically across L/R without tilting Left
     dev.setPanSpread(1.0f);
-    dev.processMidiNoteOn(60, 100); // idx will be 0, side will be -1.0, pan will be 0.0
-    std::vector<double> bufferStereo(512 * 2, 0.0);
-    auto ctxStereo = makeContext(bufferStereo, 512);
+    dev.processMidiNoteOn(60, 100);
+    std::vector<double> bufferStereo(4096 * 2, 0.0);
+    auto ctxStereo = makeContext(bufferStereo, 4096);
     dev.processAudio(ctxStereo);
 
-    // If pan is 0.0, the signal is entirely on the Left channel (Right should be silent)
-    double peakL { 0.0 };
-    double peakR { 0.0 };
-    for (uint32_t i = 0; i < 512; ++i) {
-        peakL = std::max(peakL, std::abs(bufferStereo[i * 2]));
-        peakR = std::max(peakR, std::abs(bufferStereo[i * 2 + 1]));
+    double energyL { 0.0 };
+    double energyR { 0.0 };
+    double maxDiff { 0.0 };
+    for (uint32_t i { 0 }; i < 4096; ++i) {
+        const double l { bufferStereo[i * 2] };
+        const double r { bufferStereo[i * 2 + 1] };
+        energyL += l * l;
+        energyR += r * r;
+        maxDiff = std::max(maxDiff, std::abs(l - r));
     }
-    QVERIFY(peakL > 0.001);
-    QCOMPARE(peakR, 0.0);
+    QVERIFY(energyL > 0.001);
+    QVERIFY(energyR > 0.001);
+    QVERIFY(maxDiff > 0.001);
+    const double lrDb { 10.0 * std::log10(energyL / energyR) };
+    QVERIFY2(std::abs(lrDb) < 0.25, qPrintable(QString { "Single-note L/R skew = %1 dB" }.arg(lrDb)));
+}
+
+void StringVoiceV3Test::test_panSpread_chordsAndConstantPower_shouldStayBalancedAndLiveUpdatable()
+{
+    const auto measureLr = [](const std::vector<double> & buf) {
+        double l2 { 0.0 };
+        double r2 { 0.0 };
+        double diff2 { 0.0 };
+        const size_t frames { buf.size() / 2 };
+        for (size_t i { 0 }; i < frames; i++) {
+            const double l { buf[i * 2] };
+            const double r { buf[i * 2 + 1] };
+            l2 += l * l;
+            r2 += r * r;
+            diff2 += (l - r) * (l - r);
+        }
+        return std::tuple<double, double, double> { l2, r2, diff2 };
+    };
+
+    // 1. Dyad, triad, and 4-note chord with Strings only (Voice off, Ensemble off):
+    //    must spread into stereo AND remain L/R balanced without +3 dB loudness jump
+    for (const auto & chord : { std::vector<uint8_t> { 60, 64 },
+                                std::vector<uint8_t> { 60, 64, 67 },
+                                std::vector<uint8_t> { 57, 60, 64, 67 } }) {
+        const auto renderChord = [&chord](float spread) {
+            StringVoiceV3Device dev { "Test Strings" };
+            dev.setSampleRate(44100);
+            dev.setStringsBalance(1.0f);
+            dev.setVoiceBalance(0.0f);
+            dev.setStringsAttack(0.0f);
+            dev.setEnsembleEnabled(false);
+            dev.setPanSpread(spread);
+            for (const uint8_t n : chord) {
+                dev.processMidiNoteOn(n, 100);
+            }
+            std::vector<double> buf(8192 * 2, 0.0);
+            auto ctx = makeContext(buf, 8192);
+            dev.processAudio(ctx);
+            return buf;
+        };
+
+        const auto [lMono, rMono, diffMono] = measureLr(renderChord(0.0f));
+        QCOMPARE(diffMono, 0.0);
+
+        const auto [lSpread, rSpread, diffSpread] = measureLr(renderChord(1.0f));
+        QVERIFY(diffSpread > 1.0e-3);
+        const double lrDb { 10.0 * std::log10(lSpread / rSpread) };
+        QVERIFY2(std::abs(lrDb) < 0.6, qPrintable(QString { "Strings chord size %1 L/R skew = %2 dB" }.arg(chord.size()).arg(lrDb)));
+
+        const double powerDeltaDb { 10.0 * std::log10((lSpread + rSpread) / (lMono + rMono)) };
+        QVERIFY2(std::abs(powerDeltaDb) < 0.6, qPrintable(QString { "Strings chord size %1 power delta = %2 dB" }.arg(chord.size()).arg(powerDeltaDb)));
+    }
+
+    // 2. Choir-only (Strings off, Ensemble off):
+    //    single note stays centered (L == R), 3-note triad spreads cleanly with constant power
+    {
+        const auto renderChoir = [](const std::vector<uint8_t> & notes, float spread) {
+            StringVoiceV3Device dev { "Test Choir" };
+            dev.setSampleRate(44100);
+            dev.setStringsBalance(0.0f);
+            dev.setVoiceBalance(1.0f);
+            dev.setVoiceUpperMale8(0.8f);
+            dev.setVoiceAttack(0.0f);
+            dev.setEnsembleEnabled(false);
+            dev.setPanSpread(spread);
+            for (const uint8_t n : notes) {
+                dev.processMidiNoteOn(n, 100);
+            }
+            std::vector<double> buf(8192 * 2, 0.0);
+            auto ctx = makeContext(buf, 8192);
+            dev.processAudio(ctx);
+            return buf;
+        };
+
+        const auto [lSingle, rSingle, diffSingle] = measureLr(renderChoir({ 60 }, 1.0f));
+        QVERIFY(lSingle > 1.0e-3);
+        QVERIFY(rSingle > 1.0e-3);
+        QCOMPARE(diffSingle, 0.0);
+
+        const auto [lMono, rMono, diffMono] = measureLr(renderChoir({ 60, 64, 67 }, 0.0f));
+        QCOMPARE(diffMono, 0.0);
+        const auto [lTriad, rTriad, diffTriad] = measureLr(renderChoir({ 60, 64, 67 }, 1.0f));
+        QVERIFY(diffTriad > 1.0e-3);
+        const double triadLrDb { 10.0 * std::log10(lTriad / rTriad) };
+        QVERIFY2(std::abs(triadLrDb) < 2.0, qPrintable(QString { "Choir triad L/R skew = %1 dB" }.arg(triadLrDb)));
+        const double powerDeltaDb { 10.0 * std::log10((lTriad + rTriad) / (lMono + rMono)) };
+        QVERIFY2(std::abs(powerDeltaDb) < 0.6, qPrintable(QString { "Choir triad power delta = %1 dB" }.arg(powerDeltaDb)));
+    }
+
+    // 3. Live Pan Spread update on a held chord takes effect immediately without retriggering
+    {
+        StringVoiceV3Device dev { "Test Live" };
+        dev.setSampleRate(44100);
+        dev.setStringsAttack(0.0f);
+        dev.setVoiceAttack(0.0f);
+        dev.setEnsembleEnabled(false);
+        dev.setPanSpread(0.0f);
+        for (const uint8_t n : { uint8_t { 60 }, uint8_t { 64 }, uint8_t { 67 } }) {
+            dev.processMidiNoteOn(n, 100);
+        }
+
+        std::vector<double> buf0(2048 * 2, 0.0);
+        auto ctx0 = makeContext(buf0, 2048);
+        dev.processAudio(ctx0);
+        const auto diff0 { std::get<2>(measureLr(buf0)) };
+        QCOMPARE(diff0, 0.0);
+
+        dev.setPanSpread(1.0f);
+        std::vector<double> buf1(2048 * 2, 0.0);
+        auto ctx1 = makeContext(buf1, 2048);
+        dev.processAudio(ctx1);
+        const auto [l1, r1, diff1] = measureLr(buf1);
+        QVERIFY(diff1 > 1.0e-3);
+        QVERIFY(std::abs(10.0 * std::log10(l1 / r1)) < 1.0);
+    }
 }
 
 void StringVoiceV3Test::test_reset_shouldReplayPolyChordWithVibratoAndAllRegistersDeterministically()

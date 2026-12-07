@@ -177,6 +177,7 @@ private:
         uint8_t note { 0 };
         float velocity { 1.0f };
         bool active { false };
+        bool gated { false };
         //! Let go of while the sustain pedal was down, and held until it comes up
         bool sustained { false };
         uint32_t triggerFrame { 0 }; // used to calculate vibrato delay time
@@ -187,7 +188,8 @@ private:
         double vibratoRateRatio { 1.0 };
         double driftPhase { 0.0 }; // slow tuning wander, the voice section's alone
         double driftRateRatio { 1.0 };
-        double pan { 0.5 };
+        double panPosition { 0.0 };
+        double targetPanPosition { 0.0 };
 
         void reset();
     };
@@ -195,10 +197,12 @@ private:
     std::optional<size_t> vocoderSidechainIndex() const;
     int findVoiceForNote(uint8_t note) const;
     int allocateVoice();
+    void updateChordPanTargets();
 
     std::string m_name;
     std::array<Voice, MaxVoices> m_voices;
     uint64_t m_nextTriggerId { 1 };
+    size_t m_nextVoice { 0 };
 
     // Device Parameters cache
     //! Section balance, the hardware's own Balance sliders: one level per section, so a patch can
@@ -239,7 +243,7 @@ private:
     //! Lets the pedal up, releasing the notes it was holding: for a pedal-up and for Reset All
     //! Controllers alike.
     void liftSustainPedal();
-    void releaseVoice(Voice & voice) const;
+    void releaseVoice(Voice & voice);
     int m_ensembleMode { 0 };
 
     bool m_vocoderEnabled { false };
