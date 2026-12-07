@@ -71,6 +71,10 @@ static void initLogger()
 
 int main(int argc, char ** argv)
 {
+    if (noteahead::Application::printVersionIfRequested(argc, argv)) {
+        return EXIT_SUCCESS;
+    }
+
     qputenv("QML_XHR_ALLOW_FILE_READ", "1");
 
     QCoreApplication::setOrganizationName(noteahead::Constants::qSettingsCompanyName());

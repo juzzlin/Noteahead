@@ -72,7 +72,10 @@ jobs:
     # its commit still succeeds, so a broken lookup would otherwise go unnoticed.
     - name: Check the Git commit stamp
       shell: bash
-      run: ./build/noteahead --version | tee /dev/stderr | grep -q -- "-${GITHUB_SHA::8}"
+      run: |
+        version=$(./build/noteahead --version)
+        echo "$version"
+        [[ $version == *"-${GITHUB_SHA::8}"* ]]
 
     - name: Test
       run: |

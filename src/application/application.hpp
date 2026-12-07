@@ -111,6 +111,9 @@ public:
 
     int run();
 
+    //! Prints the version if the arguments ask for it. Call before creating an Application.
+    static bool printVersionIfRequested(int argc, char ** argv);
+
 private:
     void applyAllInstruments();
     void applyAllMidiCcSettings();

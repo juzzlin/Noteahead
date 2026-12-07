@@ -161,9 +161,28 @@ bool smokeTestRequested(int argc, char ** argv)
     });
 }
 
+//! The version is printed before anything else is created: the audio and MIDI services fail without
+//! devices, and a CI machine or a packager's build host asks for the version without having any.
+bool versionRequested(int argc, char ** argv)
+{
+    return std::any_of(argv + 1, argv + argc, [](const char * argument) {
+        const std::string_view option { argument };
+        return option == "-v" || option == "--version";
+    });
+}
+
 } // namespace
 
 static const auto TAG = "Application";
+
+bool Application::printVersionIfRequested(int argc, char ** argv)
+{
+    if (!versionRequested(argc, argv)) {
+        return false;
+    }
+    std::cout << "Noteahead version " << Constants::applicationVersionWithCommit().toStdString() << std::endl;
+    return true;
+}
 
 Application::Application(int & argc, char ** argv)
   : m_smokeTest { smokeTestRequested(argc, argv) }
@@ -437,9 +456,8 @@ void Application::handleCommandLineArguments(int & argc, char ** argv)
         juzzlin::SimpleLogger::setBatchInterval(0ms);
     });
 
-    ae.addOption({ "-v", "--version" }, [] {
-        std::cout << "Noteahead version " << Constants::applicationVersionWithCommit().toStdString() << std::endl;
-        std::exit(EXIT_SUCCESS); }, false, "Print the version and exit.");
+    // Handled by printVersionIfRequested() before the application is created; listed here for --help
+    ae.addOption({ "-v", "--version" }, [] { }, false, "Print the version and exit.");
 
     ae.addOption({ "--window-size" }, [this](const std::string & value) {
         // The size is written straight to the settings the next run reads, so anything that is not a
