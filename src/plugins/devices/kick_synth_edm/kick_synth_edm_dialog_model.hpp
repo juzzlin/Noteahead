@@ -83,6 +83,7 @@ public:
     //! A choice from a list, the LFO's waveform say
     Q_INVOKABLE int choice(const QString & key) const;
     Q_INVOKABLE void setChoice(const QString & key, int value);
+    Q_INVOKABLE void copyLayer(int sourceLayer, int targetLayer);
 
     void retranslate() override;
     Q_INVOKABLE void requestSettings() override;

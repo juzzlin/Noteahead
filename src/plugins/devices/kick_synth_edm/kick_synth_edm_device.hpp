@@ -138,6 +138,7 @@ public:
 
     void loadPreset(int index);
     void applyPreset(int index, bool authored);
+    void copyLayer(size_t sourceLayer, size_t targetLayer);
 
     //! The key of a layer's parameter, prefix and all
     static std::string layerKey(size_t layer, const QString & key);

@@ -251,6 +251,14 @@ void KickSynthEdmDialogModel::setChoice(const QString & key, int value)
     }
 }
 
+void KickSynthEdmDialogModel::copyLayer(int sourceLayer, int targetLayer)
+{
+    if (m_device && sourceLayer >= 0 && targetLayer >= 0) {
+        m_device->copyLayer(static_cast<size_t>(sourceLayer), static_cast<size_t>(targetLayer));
+        requestSettings();
+    }
+}
+
 void KickSynthEdmDialogModel::retranslate()
 {
     DeviceDialogModel::retranslate();

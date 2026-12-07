@@ -726,6 +726,32 @@ void KickSynthEdmDevice::applyPreset(int index, bool authored)
     }
 }
 
+void KickSynthEdmDevice::copyLayer(size_t sourceLayer, size_t targetLayer)
+{
+    if (sourceLayer >= LayerCount || targetLayer >= LayerCount || sourceLayer == targetLayer) {
+        return;
+    }
+
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        const auto copyParam { [this, sourceLayer, targetLayer](const QString & key) {
+            const auto src { parameter(layerKey(sourceLayer, key)) };
+            const auto dst { parameter(layerKey(targetLayer, key)) };
+            if (src && dst) {
+                dst->get().setValue(src->get().value());
+            }
+        } };
+        for (const auto & param : layerParameters()) {
+            copyParam(param.key);
+        }
+        copyParam(Xml::xmlKeyEnabled());
+        copyParam(Xml::xmlKeyPolarity());
+        syncParameters();
+    }
+
+    emit dataChanged();
+}
+
 float KickSynthEdmDevice::value(const std::string & key) const
 {
     if (const auto p = parameter(key); p) {

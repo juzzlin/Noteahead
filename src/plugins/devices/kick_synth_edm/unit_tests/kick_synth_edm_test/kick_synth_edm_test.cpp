@@ -778,6 +778,80 @@ void KickSynthEdmTest::test_preview_spectrum_shouldTapOnlyWhileShown()
     QVERIFY(!device->outputSpectrum().isEnabled());
 }
 
+void KickSynthEdmTest::test_device_copyLayer_shouldCopyAllParametersFromAToB()
+{
+    const auto device { std::make_shared<KickSynthEdmDevice>("Kick") };
+    KickSynthEdmDialogModel model { device };
+
+    const auto setLayerValue = [&](size_t layer, const QString & key, float val) {
+        device->setKnob(QString::fromStdString(KickSynthEdmDevice::layerKey(layer, key)), val);
+    };
+
+    // Configure distinct non-default Layer A settings
+    setLayerValue(0, Xml::xmlKeyTune(), 0.72f);
+    setLayerValue(0, Xml::xmlKeyShape(), 0.44f);
+    setLayerValue(0, Xml::xmlKeyPitchDepth(), 0.55f);
+    setLayerValue(0, Xml::xmlKeyDecay(), 0.63f);
+    setLayerValue(0, Xml::xmlKeyBeaterLevel(), 0.48f);
+    setLayerValue(0, Xml::xmlKeyBeaterTune(), 0.37f);
+    setLayerValue(0, Xml::xmlKeyClickLevel(), 0.61f);
+    setLayerValue(0, Xml::xmlKeyDrive(), 0.35f);
+    setLayerValue(0, Xml::xmlKeyLpfCutoff(), 0.52f);
+    setLayerValue(0, Xml::xmlKeyHpfCutoff(), 0.18f);
+    setLayerValue(0, Xml::xmlKeyLevel(), 0.81f);
+    setLayerValue(0, Xml::xmlKeyOffset(), 0.25f);
+    setLayerValue(0, Xml::xmlKeyEnabled(), 1.0f);
+    setLayerValue(0, Xml::xmlKeyPolarity(), 1.0f);
+
+    // Distinct Layer B settings and global settings that must not be touched
+    setLayerValue(1, Xml::xmlKeyTune(), 0.15f);
+    setLayerValue(1, Xml::xmlKeyDecay(), 0.10f);
+    setLayerValue(1, Xml::xmlKeyEnabled(), 0.0f);
+    setLayerValue(1, Xml::xmlKeyPolarity(), 0.0f);
+    device->setKnob(Xml::xmlKeyDrive(), 0.42f);
+    device->setKnob(Xml::xmlKeyLfoIntensity(), 0.33f);
+
+    const int revBefore { model.knobRevision() };
+    // Invalid / no-op copies should not crash or alter B
+    model.copyLayer(0, 0);
+    model.copyLayer(0, 5);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyTune()))), 0.15f);
+
+    model.copyLayer(0, 1);
+    QVERIFY(model.knobRevision() > revBefore);
+
+    for (const auto & param : KickSynthEdmDevice::layerParameters()) {
+        const auto keyA { QString::fromStdString(KickSynthEdmDevice::layerKey(0, param.key)) };
+        const auto keyB { QString::fromStdString(KickSynthEdmDevice::layerKey(1, param.key)) };
+        QVERIFY2(std::abs(device->knob(keyA) - device->knob(keyB)) < 1.0e-5f,
+                 qPrintable(QString { "mismatch on %1: A=%2 B=%3" }.arg(param.key).arg(device->knob(keyA)).arg(device->knob(keyB))));
+    }
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyEnabled()))), 1.0f);
+    QCOMPARE(device->knob(QString::fromStdString(KickSynthEdmDevice::layerKey(1, Xml::xmlKeyPolarity()))), 1.0f);
+    QVERIFY(std::abs(device->knob(Xml::xmlKeyDrive()) - 0.42f) < 1.0e-5f);
+    QVERIFY(std::abs(device->knob(Xml::xmlKeyLfoIntensity()) - 0.33f) < 1.0e-5f);
+
+    // Rendering A solo vs B solo must produce identical audio
+    const auto renderSoloLayer = [&](size_t activeLayer) {
+        setLayerValue(0, Xml::xmlKeyEnabled(), activeLayer == 0 ? 1.0f : 0.0f);
+        setLayerValue(1, Xml::xmlKeyEnabled(), activeLayer == 1 ? 1.0f : 0.0f);
+        device->reset();
+        device->setKnob(Xml::xmlKeyLfoIntensity(), 0.0f);
+        device->processDeviceMidiNoteOn(KickSynthEdmDevice::RootNote, 100);
+        constexpr uint32_t frames { 4096 };
+        std::vector<double> buf(frames * 2, 0.0);
+        AudioContext ctx { .buffer = buf, .frameCount = frames, .sampleRate = static_cast<uint32_t>(SampleRate) };
+        device->processAudio(ctx);
+        return buf;
+    };
+    const auto audioA { renderSoloLayer(0) };
+    const auto audioB { renderSoloLayer(1) };
+    for (size_t i = 0; i < audioA.size(); i++) {
+        QVERIFY2(std::abs(audioA[i] - audioB[i]) < 1.0e-12,
+                 qPrintable(QString { "audio mismatch at sample %1: A=%2 B=%3" }.arg(i).arg(audioA[i]).arg(audioB[i])));
+    }
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(kick_synth_edm_test, noteahead::KickSynthEdmTest)
