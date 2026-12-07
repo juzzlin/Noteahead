@@ -438,7 +438,7 @@ void Application::handleCommandLineArguments(int & argc, char ** argv)
     });
 
     ae.addOption({ "-v", "--version" }, [] {
-        std::cout << "Noteahead version " << VERSION << std::endl;
+        std::cout << "Noteahead version " << Constants::applicationVersionWithCommit().toStdString() << std::endl;
         std::exit(EXIT_SUCCESS); }, false, "Print the version and exit.");
 
     ae.addOption({ "--window-size" }, [this](const std::string & value) {
@@ -1010,7 +1010,8 @@ QString Application::buildAudioFileName() const
             }
         }
         const auto date = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
-        return QString { "%1_%2_%3.wav" }.arg(projectFileName, sanitizeFileName(activeTrackAndSoloedColumnNames.join("_")), date);
+        // The build that made the recording, so that it can be reproduced with the same code
+        return QString { "%1_%2_%3_%4.wav" }.arg(projectFileName, sanitizeFileName(activeTrackAndSoloedColumnNames.join("_")), date, Constants::applicationVersionWithCommit());
     }
 
     return {};

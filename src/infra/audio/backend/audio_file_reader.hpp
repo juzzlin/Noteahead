@@ -50,7 +50,9 @@ public:
         Date,
         Comment,
         Genre,
-        TrackNumber
+        TrackNumber,
+        //! The program that wrote the file
+        Software
     };
 
     virtual bool open(const std::string & filePath, Mode mode, Info & info) = 0;

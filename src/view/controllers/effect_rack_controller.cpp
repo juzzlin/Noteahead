@@ -22,6 +22,7 @@
 #include "../../application/service/preset_service.hpp"
 #include "../../common/constants.hpp"
 #include "../../common/parameter_mapper.hpp"
+#include "../../common/xml/application_attributes.hpp"
 #include "../../domain/dsp/lfo.hpp"
 #include "../../domain/effects/effect_factory.hpp"
 #include "../../domain/effects/effect_rack.hpp"
@@ -1576,8 +1577,7 @@ bool EffectRackController::exportSettings(ProjectWriter & writer) const
     writer.writeStartDocument();
     writer.writeStartElement(Constants::NahdXml::xmlKeySettings());
     writer.writeAttribute(Constants::NahdXml::xmlKeyFileFormatVersion(), Constants::fileFormatVersion());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationName(), Constants::applicationName());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationVersion(), Constants::applicationVersion());
+    writeApplicationAttributes(writer);
     writer.writeAttribute(Constants::NahdXml::xmlKeyCreatedDate(), QDateTime::currentDateTime().toString(Qt::DateFormat::ISODateWithMs));
     writer.writeStartElement(Constants::NahdXml::xmlKeyInsertEffects());
     rack->get().serializeEffectsToXml(writer);

@@ -75,6 +75,8 @@ public:
 
     Q_INVOKABLE QString applicationName() const;
     Q_INVOKABLE QString applicationVersion() const;
+    //! With the build's Git commit, e.g. "13.0.0-e39e56a2"
+    Q_INVOKABLE QString applicationVersionWithCommit() const;
     Q_INVOKABLE QString copyright() const;
     Q_INVOKABLE QString deviceSettingsExtension() const;
     Q_INVOKABLE QString effectSettingsExtension() const;

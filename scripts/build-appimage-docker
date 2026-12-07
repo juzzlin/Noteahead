@@ -35,6 +35,7 @@ PACKAGES=(
     cmake
     curl
     file
+    git
     ninja-build
     pkg-config
     libjack-jackd2-dev

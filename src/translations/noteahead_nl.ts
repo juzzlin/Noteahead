@@ -14849,6 +14849,22 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Begin het totaal van het nummer weer bij nul, zoals voor een sjabloon</translation>
     </message>
     <message>
+        <source>Saved With</source>
+        <translation>Opgeslagen met</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Versie</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>Nog niet opgeslagen</translation>
+    </message>
+    <message>
+        <source>The version and Git commit of the build that last saved the project. &quot;dirty&quot; means the build had uncommitted changes.</source>
+        <translation>De versie en Git-commit van de build die het project het laatst heeft opgeslagen. &quot;dirty&quot; betekent dat de build niet-gecommitte wijzigingen bevatte.</translation>
+    </message>
+    <message>
         <source>Describes the song itself and is saved in the project. A rendered audio file is tagged with these unless the render dialog says otherwise.</source>
         <translation>Beschrijft de song zelf en wordt in het project opgeslagen. Een gerenderd audiobestand wordt hiermee getagd, tenzij het rendervenster anders aangeeft.</translation>
     </message>

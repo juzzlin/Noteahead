@@ -39,6 +39,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <sndfile.h>
 #include <span>
 #include <vector>
 
@@ -434,6 +435,9 @@ void RenderServiceTest::test_renderIndividualTracks_shouldSkipNonInternalInstrum
     // the oversampling, which changes the master audibly and would otherwise leave two renders of
     // the same song differing only in their timestamp.
     QVERIFY2(containsGlob(files, "Track0_*k_*bit_*x_*.flac"), qPrintable(files.join(", ")));
+
+    // And last, after the date, the build that rendered it
+    QVERIFY2(containsGlob(files, "Track0_*_" + Constants::applicationVersionWithCommit() + ".flac"), qPrintable(files.join(", ")));
 }
 
 void RenderServiceTest::test_renderIndividualTracks_shouldRestoreMixerState()
@@ -672,6 +676,39 @@ void RenderServiceTest::test_renderMaster_parameterAutomation_shouldSweepTheDevi
 
     // And the render leaves the knob as the user set it
     QCOMPARE(probe->parameter("probe")->get().value(), 0.8f);
+}
+
+void RenderServiceTest::test_renderMaster_shouldTagTheBuild()
+{
+    // The project only knows the build that last saved it, so the file says which build rendered it
+    for (const auto format : { AudioFormat::Wav, AudioFormat::Flac }) {
+        auto audioEngine = std::make_shared<AudioEngine>();
+        auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+        auto editorService = std::make_shared<MockEditorService>();
+        auto song = std::make_shared<Song>();
+        song->metadata().renderSettings().setFormat(static_cast<int>(format));
+        song->setInstrument(0, std::make_shared<Instrument>(Constants::internalDevicePortPrefix() + " 1"));
+        editorService->setSong(song);
+        editorService->setTrackIndices({ 0 });
+        editorService->setInstrumentPort(0, Constants::internalDevicePortPrefix() + " 1");
+
+        RenderService renderService { audioEngine, deviceService, std::make_shared<MixerService>(), editorService, std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<SideChainService>() };
+        QTemporaryDir tempDir;
+        const auto path = tempDir.filePath(format == AudioFormat::Flac ? "render.flac" : "render.wav");
+        QSignalSpy spy { &renderService, &RenderService::renderingFinished };
+        renderService.renderMaster(path);
+        waitForRenders(spy, 1);
+        QVERIFY(spy.at(0).at(0).toBool());
+
+        SF_INFO info {};
+        const auto file = sf_open(path.toStdString().c_str(), SFM_READ, &info);
+        QVERIFY(file);
+        const auto software = sf_get_string(file, SF_STR_SOFTWARE);
+        const QString tag = software ? software : "";
+        sf_close(file);
+        // libsndfile adds its own name to a WAV's: "Noteahead 13.0.0-e39e56a2 (libsndfile-1.2.2)"
+        QVERIFY2(tag.startsWith(Constants::applicationName() + " " + Constants::applicationVersionWithCommit()), qPrintable(tag));
+    }
 }
 
 namespace {

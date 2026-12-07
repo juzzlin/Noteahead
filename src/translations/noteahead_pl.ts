@@ -14851,6 +14851,22 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Zacznij łączny czas utworu od zera, jak dla szablonu</translation>
     </message>
     <message>
+        <source>Saved With</source>
+        <translation>Zapisano w</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Wersja</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>Jeszcze nie zapisano</translation>
+    </message>
+    <message>
+        <source>The version and Git commit of the build that last saved the project. &quot;dirty&quot; means the build had uncommitted changes.</source>
+        <translation>Wersja i commit Git kompilacji, która ostatnio zapisała projekt. &quot;dirty&quot; oznacza, że kompilacja zawierała niezatwierdzone zmiany.</translation>
+    </message>
+    <message>
         <source>Describes the song itself and is saved in the project. A rendered audio file is tagged with these unless the render dialog says otherwise.</source>
         <translation>Opisuje sam utwór i jest zapisywane w projekcie. Wyrenderowany plik dźwiękowy zostaje nimi oznaczony, chyba że okno renderowania stanowi inaczej.</translation>
     </message>

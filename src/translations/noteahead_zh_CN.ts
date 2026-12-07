@@ -14847,6 +14847,22 @@ Audio files will appear next to the current project file.</source>
         <translation>将这首歌的总计时间从零开始，例如用于模板</translation>
     </message>
     <message>
+        <source>Saved With</source>
+        <translation>保存版本</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>尚未保存</translation>
+    </message>
+    <message>
+        <source>The version and Git commit of the build that last saved the project. &quot;dirty&quot; means the build had uncommitted changes.</source>
+        <translation>最后保存此项目的构建的版本和 Git 提交。&quot;dirty&quot; 表示该构建包含未提交的更改。</translation>
+    </message>
+    <message>
         <source>Describes the song itself and is saved in the project. A rendered audio file is tagged with these unless the render dialog says otherwise.</source>
         <translation>描述乐曲本身并保存在项目中。渲染出的音频文件会以这些信息标记，除非渲染对话框另有设置。</translation>
     </message>

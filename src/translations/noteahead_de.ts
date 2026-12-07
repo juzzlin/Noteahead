@@ -14849,6 +14849,22 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
         <translation>Die Gesamtzeit des Songs wieder bei null beginnen, etwa für eine Vorlage</translation>
     </message>
     <message>
+        <source>Saved With</source>
+        <translation>Gespeichert mit</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>Noch nicht gespeichert</translation>
+    </message>
+    <message>
+        <source>The version and Git commit of the build that last saved the project. &quot;dirty&quot; means the build had uncommitted changes.</source>
+        <translation>Version und Git-Commit des Builds, der das Projekt zuletzt gespeichert hat. &quot;dirty&quot; bedeutet, dass der Build nicht committete Änderungen enthielt.</translation>
+    </message>
+    <message>
         <source>Describes the song itself and is saved in the project. A rendered audio file is tagged with these unless the render dialog says otherwise.</source>
         <translation>Beschreibt den Song selbst und wird im Projekt gespeichert. Eine gerenderte Audiodatei wird damit getaggt, sofern der Render-Dialog nichts anderes sagt.</translation>
     </message>

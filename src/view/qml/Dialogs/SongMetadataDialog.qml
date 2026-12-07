@@ -25,7 +25,7 @@ AnimatedDialog {
     title: "<strong>" + qsTr("Song metadata") + "</strong>"
     modal: true
     width: parent ? parent.width * Constants.largeDialogScale : 700
-    height: parent ? parent.height * Constants.defaultDialogScale : 500
+    height: parent ? parent.height * Constants.largeDialogScale : 600
     readonly property string _tag: "SongMetadataDialog"
     // An explicit button box rather than standardButtons, which stretches a lone button over the
     // whole dialog width.
@@ -138,6 +138,30 @@ AnimatedDialog {
                         ToolTip.timeout: Constants.toolTipTimeout
                         ToolTip.visible: hovered
                         ToolTip.text: qsTr("Start the song's total over from zero, as for a template")
+                    }
+                }
+            }
+            SectionBox {
+                title: qsTr("Saved With")
+                Layout.fillWidth: true
+                GridLayout {
+                    columns: 2
+                    rowSpacing: 6
+                    columnSpacing: 12
+                    width: parent.width
+                    Label {
+                        text: qsTr("Version")
+                    }
+                    // Read-only but selectable, so that the commit can be copied to check it out
+                    TextField {
+                        Layout.fillWidth: true
+                        readOnly: true
+                        selectByMouse: true
+                        text: editorService.savedWithVersion || qsTr("Not saved yet")
+                        ToolTip.delay: Constants.toolTipDelay
+                        ToolTip.timeout: Constants.toolTipTimeout
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("The version and Git commit of the build that last saved the project. \"dirty\" means the build had uncommitted changes.")
                     }
                 }
             }

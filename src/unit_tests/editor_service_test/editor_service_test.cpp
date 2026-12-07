@@ -39,6 +39,7 @@
 
 #include <QRegularExpression>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 
 namespace noteahead {
@@ -2702,6 +2703,63 @@ void EditorServiceTest::test_createdDate_newSong_shouldStampOnFirstSave()
 
     editorService.initialize();
     QVERIFY(re.match(editorService.toXml()).captured(1) != QString { "2020-01-01T00:00:00.000" });
+}
+
+void EditorServiceTest::test_toXml_applicationCommit_shouldStampTheBuild()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    const auto xml = editorService.toXml();
+
+    // Left out when the build does not know its commit, and the dirty flag when it is clean, so
+    // that nothing new is written that an older version would have to understand
+    const QRegularExpression commitRe { R"re(applicationCommit="([0-9a-f]+)")re" };
+    QCOMPARE(commitRe.match(xml).hasMatch(), Constants::applicationCommit().has_value());
+    if (Constants::applicationCommit().has_value()) {
+        QCOMPARE(commitRe.match(xml).captured(1), *Constants::applicationCommit());
+    }
+    QCOMPARE(xml.contains(R"(applicationCommitDirty="true")"), Constants::applicationCommitDirty());
+}
+
+void EditorServiceTest::test_savedWithVersion_loadedProject_shouldShowItsVersionAndCommit()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    const QRegularExpression stampRe { R"re(applicationVersion="[^"]*"( applicationCommit="[^"]*")?( applicationCommitDirty="[^"]*")?)re" };
+    const auto stamped = [&](const QString & stamp) {
+        auto xml = editorService.toXml();
+        return xml.replace(stampRe.match(xml).captured(0), stamp);
+    };
+
+    QCOMPARE(editorService.savedWithVersion(), QString {});
+
+    editorService.fromXml(stamped(R"(applicationVersion="1.2.3" applicationCommit="0123456789abcdef0123456789abcdef01234567" applicationCommitDirty="true")"));
+    QCOMPARE(editorService.savedWithVersion(), QString { "1.2.3-01234567-dirty" });
+
+    editorService.fromXml(stamped(R"(applicationVersion="1.2.3" applicationCommit="0123456789abcdef0123456789abcdef01234567")"));
+    QCOMPARE(editorService.savedWithVersion(), QString { "1.2.3-01234567" });
+
+    // A project saved before the commit was recorded
+    editorService.fromXml(stamped(R"(applicationVersion="1.2.3")"));
+    QCOMPARE(editorService.savedWithVersion(), QString { "1.2.3" });
+
+    // A new song has not been saved by anything
+    editorService.initialize();
+    QCOMPARE(editorService.savedWithVersion(), QString {});
+}
+
+void EditorServiceTest::test_savedWithVersion_saveAs_shouldShowThisBuild()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    auto xml = editorService.toXml();
+    xml.replace(QRegularExpression { R"re(applicationVersion="[^"]*"( applicationCommit="[^"]*")?( applicationCommitDirty="[^"]*")?)re" }, R"(applicationVersion="1.2.3")");
+    editorService.fromXml(xml);
+    QCOMPARE(editorService.savedWithVersion(), QString { "1.2.3" });
+
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    QSignalSpy spy { &editorService, &EditorService::savedWithVersionChanged };
+    editorService.saveAs(tempDir.filePath("song.nahd"));
+    QCOMPARE(editorService.savedWithVersion(), Constants::applicationVersionWithCommit());
+    QCOMPARE(spy.count(), 1);
 }
 
 void EditorServiceTest::test_fromXml_songWithoutTrackIndexZero_shouldNotThrow()

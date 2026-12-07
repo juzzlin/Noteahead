@@ -18,6 +18,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <optional>
 
 #include <QString>
 #include <QStringList>
@@ -33,6 +34,15 @@ QString exampleSongPath();
 //! Resource path of the song template @p name embedded in the binary, e.g. "Template-EDM".
 QString templatePath(QString name);
 QString applicationVersion();
+//! The Git commit this build was made from, in full, if the build could find it out
+std::optional<QString> applicationCommit();
+//! Whether this build had uncommitted changes on top of applicationCommit()
+bool applicationCommitDirty();
+//! The version with the build's commit, e.g. "13.0.0-e39e56a2". See versionWithCommit().
+QString applicationVersionWithCommit();
+//! @p version with the short hash of @p commit and, if @p dirty, a "-dirty" flag: "13.0.0-e39e56a2-dirty".
+//! Just @p version when the commit is unknown.
+QString versionWithCommit(const QString & version, const std::optional<QString> & commit, bool dirty);
 
 QString copyright();
 
@@ -428,6 +438,8 @@ QString xmlKeyFileFormatVersion();
 
 QString xmlKeyApplicationName();
 QString xmlKeyApplicationVersion();
+QString xmlKeyApplicationCommit();
+QString xmlKeyApplicationCommitDirty();
 
 QString xmlKeyCreatedDate();
 

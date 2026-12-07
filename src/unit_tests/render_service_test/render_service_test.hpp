@@ -18,6 +18,7 @@ private slots:
     void test_renderMaster_parameterAutomation_shouldSweepTheDevice();
     void test_renderMaster_masterLatency_shouldBeTakenOut();
     void test_renderMaster_disabledLatency_shouldNotBeTakenOut();
+    void test_renderMaster_shouldTagTheBuild();
     void test_calibrateMasterEffects_shouldCalibrateWithoutEmittingRenderingFinished();
     void test_calibrateMasterEffects_silentSong_shouldNotMarkModified();
     void test_calibrateMasterEffects_shouldStopBeforeConsumerSlotAndUse1xOversampling();

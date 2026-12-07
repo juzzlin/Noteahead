@@ -17,6 +17,7 @@
 
 #include "../../common/constants.hpp"
 #include "../../common/utils.hpp"
+#include "../../common/xml/application_attributes.hpp"
 #include "../../common/xml/project_reader.hpp"
 #include "../../common/xml/project_writer.hpp"
 #include "effect_factory.hpp"
@@ -463,8 +464,7 @@ bool EffectRack::exportEffectSettings(size_t index, ProjectWriter & writer) cons
     writer.writeStartDocument();
     writer.writeStartElement(Constants::NahdXml::xmlKeySettings());
     writer.writeAttribute(Constants::NahdXml::xmlKeyFileFormatVersion(), Constants::fileFormatVersion());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationName(), Constants::applicationName());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationVersion(), Constants::applicationVersion());
+    writeApplicationAttributes(writer);
     writer.writeAttribute(Constants::NahdXml::xmlKeyCreatedDate(), QDateTime::currentDateTime().toString(Qt::DateFormat::ISODateWithMs));
 
     writer.writeStartElement(Constants::NahdXml::xmlKeyEffect());

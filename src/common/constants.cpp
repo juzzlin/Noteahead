@@ -15,6 +15,8 @@
 
 #include "constants.hpp"
 
+#include "git_revision.hpp"
+
 #include <map>
 
 namespace noteahead::Constants {
@@ -37,6 +39,34 @@ QString templatePath(QString name)
 QString applicationVersion()
 {
     return VERSION;
+}
+
+std::optional<QString> applicationCommit()
+{
+    if (const QString commit = GitRevision::commit(); !commit.isEmpty()) {
+        return commit;
+    }
+    return {};
+}
+
+bool applicationCommitDirty()
+{
+    return applicationCommit().has_value() && GitRevision::isDirty();
+}
+
+QString applicationVersionWithCommit()
+{
+    return versionWithCommit(applicationVersion(), applicationCommit(), applicationCommitDirty());
+}
+
+QString versionWithCommit(const QString & version, const std::optional<QString> & commit, bool dirty)
+{
+    // The length git log --oneline shows, and enough to find the commit again
+    constexpr qsizetype shortHashLength = 8;
+    if (!commit.has_value() || commit->isEmpty()) {
+        return version;
+    }
+    return version + "-" + commit->left(shortHashLength) + (dirty ? "-dirty" : "");
 }
 
 QString copyright()
@@ -752,6 +782,16 @@ QString xmlKeyApplicationName()
 QString xmlKeyApplicationVersion()
 {
     return "applicationVersion";
+}
+
+QString xmlKeyApplicationCommit()
+{
+    return "applicationCommit";
+}
+
+QString xmlKeyApplicationCommitDirty()
+{
+    return "applicationCommitDirty";
 }
 
 QString xmlKeyCreatedDate()

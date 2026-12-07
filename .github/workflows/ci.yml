@@ -68,6 +68,12 @@ jobs:
     - name: Build
       run: cmake --build build
 
+    # Projects and renders carry the commit of the build that made them. A build that cannot find
+    # its commit still succeeds, so a broken lookup would otherwise go unnoticed.
+    - name: Check the Git commit stamp
+      shell: bash
+      run: ./build/noteahead --version | tee /dev/stderr | grep -q -- "-${GITHUB_SHA::8}"
+
     - name: Test
       run: |
         cd build

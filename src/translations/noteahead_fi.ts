@@ -14849,6 +14849,22 @@ Audio files will appear next to the current project file.</source>
         <translation>Aloita kappaleen kokonaisaika alusta, esimerkiksi pohjaa varten</translation>
     </message>
     <message>
+        <source>Saved With</source>
+        <translation>Tallennettu ohjelmalla</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Versio</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>Ei vielä tallennettu</translation>
+    </message>
+    <message>
+        <source>The version and Git commit of the build that last saved the project. &quot;dirty&quot; means the build had uncommitted changes.</source>
+        <translation>Projektin viimeksi tallentaneen ohjelman versio ja Git-commit. &quot;dirty&quot; tarkoittaa, että ohjelmassa oli commitoimattomia muutoksia.</translation>
+    </message>
+    <message>
         <source>Describes the song itself and is saved in the project. A rendered audio file is tagged with these unless the render dialog says otherwise.</source>
         <translation>Kuvaa kappaletta itseään ja tallennetaan projektiin. Renderöity äänitiedosto merkitään näillä tiedoilla, ellei renderöinti-ikkunassa toisin määrätä.</translation>
     </message>

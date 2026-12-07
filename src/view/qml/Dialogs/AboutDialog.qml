@@ -26,7 +26,7 @@ AnimatedDialog {
     // One format string rather than a prefix concatenated onto the name: languages differ in what
     // has to sit between "about" and a product name. Finnish needs a case-marked noun, French a
     // preposition, Italian another one; a bare prefix cannot express any of them.
-    title: qsTr("About %1 %2").arg(applicationService.applicationName()).arg(applicationService.applicationVersion())
+    title: qsTr("About %1 %2").arg(applicationService.applicationName()).arg(applicationService.applicationVersionWithCommit())
     modal: true
     footer: DialogButtonBox {
         AppButton {

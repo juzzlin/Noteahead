@@ -81,6 +81,9 @@ class EditorService : public QObject
     // every metadata edit notifies would be reset under the user's cursor.
     Q_PROPERTY(QString songNotes READ songNotes WRITE setSongNotes NOTIFY songNotesChanged)
 
+    //! The version and Git commit of the build that last saved the project, e.g. "13.0.0-e39e56a2"
+    Q_PROPERTY(QString savedWithVersion READ savedWithVersion NOTIFY savedWithVersionChanged)
+
     Q_PROPERTY(QString exportMetadataTitle READ exportMetadataTitle WRITE setExportMetadataTitle NOTIFY exportMetadataChanged)
     Q_PROPERTY(QString exportMetadataArtist READ exportMetadataArtist WRITE setExportMetadataArtist NOTIFY exportMetadataChanged)
     Q_PROPERTY(QString exportMetadataAlbum READ exportMetadataAlbum WRITE setExportMetadataAlbum NOTIFY exportMetadataChanged)
@@ -188,6 +191,9 @@ public:
     virtual Q_INVOKABLE void setSongMetadataTrackNumber(const QString & trackNumber);
 
     virtual Q_INVOKABLE QString songNotes() const;
+
+    //! Empty for a project that has never been saved
+    QString savedWithVersion() const;
     virtual Q_INVOKABLE void setSongNotes(const QString & notes);
 
     virtual Q_INVOKABLE QString exportMetadataTitle() const;
@@ -498,6 +504,8 @@ signals:
 
     void songNotesChanged();
 
+    void savedWithVersionChanged();
+
     void horizontalScrollChanged();
 
     void aboutToInitialize();
@@ -584,7 +592,16 @@ private:
     NoteChangeList pastingChanges(const CopyManager::PasteChangeList & pastes) const;
     void insertNoteAtPosition(const Position & position);
 
-    SongS deserializeProject(ProjectReader & reader, QString & createdDate);
+    //! The build that saved a project, as its <Project> element says
+    struct SavedWith
+    {
+        QString version;
+        std::optional<QString> commit;
+        bool commitDirty = false;
+    };
+
+    SongS deserializeProject(ProjectReader & reader, QString & createdDate, SavedWith & savedWith);
+    void setSavedWith(SavedWith savedWith);
     void doVersionCheck(QString fileFormatVersion);
 
     void logPosition() const;
@@ -661,6 +678,10 @@ private:
     //! changes, which would lose the date and make the next save stamp the project as new.
     //! Empty for a song that has never been saved; toXml() stamps it then, once.
     QString m_createdDate;
+
+    //! The build that last saved the project; kept apart from State for the same reason as
+    //! m_createdDate. Empty for a song that has never been saved.
+    SavedWith m_savedWith;
 };
 
 } // namespace noteahead

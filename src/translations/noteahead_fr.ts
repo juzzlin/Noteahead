@@ -14849,6 +14849,22 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Remettre à zéro le total du morceau, comme pour un modèle</translation>
     </message>
     <message>
+        <source>Saved With</source>
+        <translation>Enregistré avec</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>Pas encore enregistré</translation>
+    </message>
+    <message>
+        <source>The version and Git commit of the build that last saved the project. &quot;dirty&quot; means the build had uncommitted changes.</source>
+        <translation>La version et le commit Git de la compilation qui a enregistré le projet en dernier. &quot;dirty&quot; signifie que la compilation contenait des modifications non validées.</translation>
+    </message>
+    <message>
         <source>Describes the song itself and is saved in the project. A rendered audio file is tagged with these unless the render dialog says otherwise.</source>
         <translation>Décrit le morceau lui-même et est enregistré dans le projet. Le fichier audio rendu est tagué avec ces données, sauf indication contraire dans la fenêtre de rendu.</translation>
     </message>

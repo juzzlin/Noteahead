@@ -14849,6 +14849,22 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
         <translation>Volver a empezar el total de la canción desde cero, como para una plantilla</translation>
     </message>
     <message>
+        <source>Saved With</source>
+        <translation>Guardado con</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Versión</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>Aún no guardado</translation>
+    </message>
+    <message>
+        <source>The version and Git commit of the build that last saved the project. &quot;dirty&quot; means the build had uncommitted changes.</source>
+        <translation>La versión y el commit de Git de la compilación que guardó el proyecto por última vez. &quot;dirty&quot; significa que la compilación tenía cambios sin confirmar.</translation>
+    </message>
+    <message>
         <source>Describes the song itself and is saved in the project. A rendered audio file is tagged with these unless the render dialog says otherwise.</source>
         <translation>Describe la propia canción y se guarda en el proyecto. El archivo de audio renderizado se etiqueta con estos datos salvo que el diálogo de renderizado indique otra cosa.</translation>
     </message>

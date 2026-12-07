@@ -20,6 +20,7 @@
 
 #include "../../common/constants.hpp"
 #include "../../common/utils.hpp"
+#include "../../common/xml/application_attributes.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/tracker/auto_note_off_offset.hpp"
@@ -138,6 +139,7 @@ void EditorService::setSong(SongS song)
     // A song arriving here is a new one as far as the editor is concerned; a loaded project sets
     // its own creation date afterwards, in fromXml().
     m_createdDate.clear();
+    setSavedWith({});
 
     m_song = song;
 
@@ -244,7 +246,7 @@ void EditorService::doVersionCheck(QString fileFormatVersion)
     }
 }
 
-EditorService::SongS EditorService::deserializeProject(ProjectReader & reader, QString & createdDate)
+EditorService::SongS EditorService::deserializeProject(ProjectReader & reader, QString & createdDate, SavedWith & savedWith)
 {
     try {
         juzzlin::L(TAG).info() << "Reading project started";
@@ -254,6 +256,12 @@ EditorService::SongS EditorService::deserializeProject(ProjectReader & reader, Q
         juzzlin::L(TAG).info() << "Creator application name: " << applicationName.toStdString();
         const auto applicationVersion = reader.attribute(Constants::NahdXml::xmlKeyApplicationVersion()).toString();
         juzzlin::L(TAG).info() << "Creator application version: " << applicationVersion.toStdString();
+        savedWith.version = applicationVersion;
+        if (const auto commit = reader.attribute(Constants::NahdXml::xmlKeyApplicationCommit()).toString(); !commit.isEmpty()) {
+            savedWith.commit = commit;
+            savedWith.commitDirty = reader.attribute(Constants::NahdXml::xmlKeyApplicationCommitDirty()).toString() == "true";
+            juzzlin::L(TAG).info() << "Creator application commit: " << commit.toStdString() << (savedWith.commitDirty ? " (dirty)" : "");
+        }
         createdDate = reader.attribute(Constants::NahdXml::xmlKeyCreatedDate()).toString();
         juzzlin::L(TAG).info() << "Created date: " << createdDate.toStdString();
         const auto mixerDeserializationCallback = [this](ProjectReader & reader) {
@@ -302,12 +310,14 @@ void EditorService::fromXml(QString xml)
         juzzlin::L(TAG).trace() << "Current element: " << reader.name().toString().toStdString();
         if (reader.isStartElement() && !reader.name().compare(Constants::NahdXml::xmlKeyProject())) {
             QString createdDate;
-            if (const auto song = deserializeProject(reader, createdDate); song) {
+            SavedWith savedWith;
+            if (const auto song = deserializeProject(reader, createdDate, savedWith); song) {
                 // setSong() resets the transient editor state, so the date the project was created
                 // is carried over the top of it. Without this the project would be stamped as
                 // created today on the next save, every time it was opened.
                 setSong(song);
                 m_createdDate = createdDate;
+                setSavedWith(savedWith);
             }
         }
         reader.readNext();
@@ -394,8 +404,7 @@ QString EditorService::toXml()
 
     writer.writeStartElement(Constants::NahdXml::xmlKeyProject());
     writer.writeAttribute(Constants::NahdXml::xmlKeyFileFormatVersion(), Constants::fileFormatVersion());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationName(), Constants::applicationName());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationVersion(), Constants::applicationVersion());
+    writeApplicationAttributes(writer);
     // Stamped once, when a project that has never been saved is written for the first time. A
     // project that already carries a creation date keeps it for the rest of its life.
     if (m_createdDate.isEmpty()) {
@@ -442,8 +451,7 @@ QString EditorService::toXmlAsTemplate()
 
     writer.writeStartElement(Constants::NahdXml::xmlKeyProject());
     writer.writeAttribute(Constants::NahdXml::xmlKeyFileFormatVersion(), Constants::fileFormatVersion());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationName(), Constants::applicationName());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationVersion(), Constants::applicationVersion());
+    writeApplicationAttributes(writer);
     writer.writeAttribute(Constants::NahdXml::xmlKeyCreatedDate(), QDateTime::currentDateTime().toString(Qt::DateFormat::ISODateWithMs));
 
     const auto mixerSerializationCallback = [this](ProjectWriter & writer) {
@@ -476,6 +484,7 @@ void EditorService::saveAs(QString fileName)
         m_song->setFileName(fileName.toStdString());
         emit projectPathChanged(QFileInfo { fileName }.absolutePath().toStdString());
         file.write(toXml().toUtf8());
+        setSavedWith({ Constants::applicationVersion(), Constants::applicationCommit(), Constants::applicationCommitDirty() });
         const auto message = QString { "Project successfully saved to: %1 " }.arg(fileName);
         juzzlin::L(TAG).info() << message.toStdString();
         emit statusTextRequested(message);
@@ -647,6 +656,20 @@ void EditorService::setSongMetadataTrackNumber(const QString & trackNumber)
 QString EditorService::songNotes() const
 {
     return QString::fromStdString(m_song->metadata().notes());
+}
+
+QString EditorService::savedWithVersion() const
+{
+    return m_savedWith.version.isEmpty() ? QString {} : Constants::versionWithCommit(m_savedWith.version, m_savedWith.commit, m_savedWith.commitDirty);
+}
+
+void EditorService::setSavedWith(SavedWith savedWith)
+{
+    const auto oldVersion = savedWithVersion();
+    m_savedWith = std::move(savedWith);
+    if (savedWithVersion() != oldVersion) {
+        emit savedWithVersionChanged();
+    }
 }
 
 void EditorService::setSongNotes(const QString & notes)

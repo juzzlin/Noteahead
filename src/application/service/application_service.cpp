@@ -63,6 +63,11 @@ QString ApplicationService::applicationVersion() const
     return Constants::applicationVersion();
 }
 
+QString ApplicationService::applicationVersionWithCommit() const
+{
+    return Constants::applicationVersionWithCommit();
+}
+
 QString ApplicationService::copyright() const
 {
     return Constants::copyright();

@@ -16,6 +16,7 @@
 
 #include "../../common/constants.hpp"
 #include "../../common/utils.hpp"
+#include "../../common/xml/application_attributes.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../domain/devices/device_factory.hpp"
 #include "../../domain/devices/modulation_source.hpp"
@@ -1116,8 +1117,7 @@ bool DeviceService::exportDeviceSettings(int slotIndex, ProjectWriter & writer) 
     writer.writeStartDocument();
     writer.writeStartElement(Constants::NahdXml::xmlKeySettings());
     writer.writeAttribute(Constants::NahdXml::xmlKeyFileFormatVersion(), Constants::fileFormatVersion());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationName(), Constants::applicationName());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationVersion(), Constants::applicationVersion());
+    writeApplicationAttributes(writer);
     writer.writeAttribute(Constants::NahdXml::xmlKeyCreatedDate(), QDateTime::currentDateTime().toString(Qt::DateFormat::ISODateWithMs));
 
     dev->serializeToXml(writer);

@@ -34,6 +34,9 @@ New features:
 * Search the Effects and Device Galleries by keyword, e.g. glue, sidechain, LA-2A or 303
   - foo+bar, -word, "two words" and OR work as in a search engine
 
+* Projects, renders and recordings record the Git commit of the build that made them
+  - Shown in Song => Metadata..., in About and by --version, e.g. 13.0.0-e39e56a2
+
 * Compressors: the average gain reduction of the last second, and a Match button that sets the makeup gain to it
   - Silence does not count, so the average holds when the music stops
 

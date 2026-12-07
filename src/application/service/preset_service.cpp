@@ -16,6 +16,7 @@
 #include "preset_service.hpp"
 
 #include "../../common/constants.hpp"
+#include "../../common/xml/application_attributes.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/effects/effect.hpp"
@@ -148,8 +149,7 @@ bool PresetService::saveUserPreset(const QString & typeId, const QString & prese
     writer.writeStartDocument();
     writer.writeStartElement(Constants::NahdXml::xmlKeyPreset());
     writer.writeAttribute(Constants::NahdXml::xmlKeyFileFormatVersion(), Constants::fileFormatVersion());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationName(), Constants::applicationName());
-    writer.writeAttribute(Constants::NahdXml::xmlKeyApplicationVersion(), Constants::applicationVersion());
+    writeApplicationAttributes(writer);
     writer.writeAttribute(Constants::NahdXml::xmlKeyCreatedDate(), QDateTime::currentDateTime().toString(Qt::DateFormat::ISODateWithMs));
     writer.writeAttribute(Constants::NahdXml::xmlKeyTypeId(), typeId);
     writer.writeAttribute(Constants::NahdXml::xmlKeyName(), presetName);

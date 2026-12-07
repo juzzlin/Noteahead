@@ -88,6 +88,9 @@ void SndFileReader::setTag(TagType type, const std::string & value)
     case TagType::TrackNumber:
         sfType = SF_STR_TRACKNUMBER;
         break;
+    case TagType::Software:
+        sfType = SF_STR_SOFTWARE;
+        break;
     }
 
     if (sfType != 0 && !value.empty()) {

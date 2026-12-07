@@ -219,7 +219,9 @@ QString RenderService::renderFileName(const QString & baseName) const
     // it must not differ only in their timestamp either.
     const auto oversampleSuffix = QString::number(std::max(1, renderSettings.oversampleFactor())) + "x";
     const auto ext = static_cast<AudioFormat>(renderSettings.format()) == AudioFormat::Flac ? ".flac" : ".wav";
-    return QString { "%1_%2_%3_%4_%5%6" }.arg(baseName, sampleRateSuffix, bitDepthSuffix, oversampleSuffix, date, ext);
+    // Last, after the date: the build that rendered the file, so that it can be reproduced with the
+    // same code. The project only knows the build that last saved it.
+    return QString { "%1_%2_%3_%4_%5_%6%7" }.arg(baseName, sampleRateSuffix, bitDepthSuffix, oversampleSuffix, date, Constants::applicationVersionWithCommit(), ext);
 }
 
 QString RenderService::defaultRenderFileName() const
@@ -546,6 +548,7 @@ void RenderService::startNextRender()
             else if (key == Constants::NahdXml::xmlKeyTrackNumber().toStdString())
                 t[AudioFileReader::TagType::TrackNumber] = value;
         }
+        t[AudioFileReader::TagType::Software] = (Constants::applicationName() + " " + Constants::applicationVersionWithCommit()).toStdString();
         return t;
     }();
 

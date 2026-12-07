@@ -168,6 +168,9 @@ private slots:
     void test_fromXml_songWithoutTrackIndexZero_shouldNotThrow();
     void test_createdDate_reSave_shouldKeepTheOriginalDate();
     void test_createdDate_newSong_shouldStampOnFirstSave();
+    void test_toXml_applicationCommit_shouldStampTheBuild();
+    void test_savedWithVersion_loadedProject_shouldShowItsVersionAndCommit();
+    void test_savedWithVersion_saveAs_shouldShowThisBuild();
 };
 
 } // namespace noteahead

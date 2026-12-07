@@ -714,6 +714,14 @@
     <li><strong>Reset</strong>: click the clock to open <code>Song => Metadata...</code>, where <strong>Time Spent</strong> shows both figures and <strong>Reset</strong> starts the total over, as for a template.</li>
 </ul>
 
+<h3>Build Version</h3>
+<p>Noteahead knows the Git commit it was built from, and writes it next to the version, e.g. <code>13.0.0-e39e56a2</code>, so that a song can be played back later with exactly the same code. <code>-dirty</code> after it means the build had uncommitted changes, which the commit alone cannot bring back.</p>
+<ul>
+    <li><strong>Projects</strong>: <code>Song => Metadata...</code> shows under <strong>Saved With</strong> the build that last saved the project.</li>
+    <li><strong>Renders and recordings</strong>: the version comes last in the file name, after the date, and a rendered WAV or FLAC also carries it in its Software tag. This is the build that made the audio, which need not be the one that saved the project.</li>
+    <li><strong>The build itself</strong>: <code>Help => About</code> and <code>noteahead --version</code>. A build made without Git, or from sources that are not a Git checkout or a <code>git archive</code> tarball, shows the version alone; packagers can pass the commit with <code>-DNOTEAHEAD_GIT_COMMIT=</code>.</li>
+</ul>
+
 <h3>Column Settings</h3>
 <p>Accessed by clicking the <strong>wheel icon</strong> in the column header or by <strong>right-clicking</strong> a note column and selecting <strong>Column settings</strong>, this dialog allows you to fine-tune the behavior of individual columns using three tabs:</p>
 <ul>
