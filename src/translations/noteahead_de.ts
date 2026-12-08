@@ -17436,6 +17436,253 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>StringVoiceV4Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Balance</name>
+    <message>
+        <source>Balance</source>
+        <translation>Balance</translation>
+    </message>
+    <message>
+        <source>One level per section, so the two can be balanced without re-tuning each footage.</source>
+        <translation>Ein Pegel je Sektion, damit sich beide ausbalancieren lassen, ohne jede Fußlage neu einzustellen.</translation>
+    </message>
+    <message>
+        <source>Human Voice</source>
+        <translation>Menschliche Stimme</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>Streicher</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Ensemble</name>
+    <message>
+        <source>Ensemble</source>
+        <translation>Ensemble</translation>
+    </message>
+    <message>
+        <source>Enable Ensemble</source>
+        <translation>Ensemble aktivieren</translation>
+    </message>
+    <message>
+        <source>Applies to the Voice section only, as on the hardware. The Strings have a BBD chorus of their own that is always on.</source>
+        <translation>Gilt nur für die Voice-Sektion, wie bei der Hardware. Die Strings haben einen eigenen BBD-Chorus, der immer aktiv ist.</translation>
+    </message>
+    <message>
+        <source>Voice section only. The Strings have their own BBD chorus, always on.</source>
+        <translation>Nur Voice-Sektion. Die Strings haben ihren eigenen BBD-Chorus, immer aktiv.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Vibrato</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Rate</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Tiefe</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Delay</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Global</name>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>Pitch-Bend-Bereich</translation>
+    </message>
+    <message>
+        <source>Global</source>
+        <translation>Global</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorama</translation>
+    </message>
+    <message>
+        <source>Pan Spread</source>
+        <translation>Panorama-Spreizung</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF-Cutoff</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF-Cutoff</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Preset:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Die aktuellen Einstellungen als eigenes Preset speichern</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Das ausgewählte eigene Preset löschen</translation>
+    </message>
+    <message>
+        <source>Divide-down BBD strings, choir and vocoder</source>
+        <translation>Divide-down-BBD-Strings, Chor und Vocoder</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Strings</name>
+    <message>
+        <source>Strings Section</source>
+        <translation>Streicherbereich</translation>
+    </message>
+    <message>
+        <source>Upper</source>
+        <translation>Oben</translation>
+    </message>
+    <message>
+        <source>Lower</source>
+        <translation>Unten</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Klang</translation>
+    </message>
+    <message>
+        <source>Attack Time</source>
+        <translation>Attack-Zeit</translation>
+    </message>
+    <message>
+        <source>Release Time</source>
+        <translation>Release-Zeit</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Velocity</name>
+    <message>
+        <source>Velocity</source>
+        <translation>Velocity</translation>
+    </message>
+    <message>
+        <source>How far both sections follow how hard a key is struck. Fully down they ignore it.</source>
+        <translation>Wie stark beide Sektionen dem Anschlag folgen. Ganz unten ignorieren sie ihn.</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Velocity-Empfindlichkeit</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Vocoder</name>
+    <message>
+        <source>Direct Mic / Sibilance</source>
+        <translation>Direktmikrofon / Zischlaute</translation>
+    </message>
+    <message>
+        <source>Vocoder</source>
+        <translation>Vocoder</translation>
+    </message>
+    <message>
+        <source>Enable Vocoder</source>
+        <translation>Vocoder aktivieren</translation>
+    </message>
+    <message>
+        <source>Modulator:</source>
+        <translation>Modulator:</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keine</translation>
+    </message>
+    <message>
+        <source>Device %1</source>
+        <translation>Gerät %1</translation>
+    </message>
+    <message>
+        <source>Device %1: %2</source>
+        <translation>Gerät %1: %2</translation>
+    </message>
+    <message>
+        <source>Device %1: %2 — %3</source>
+        <translation>Gerät %1: %2 — %3</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Voice</name>
+    <message>
+        <source>Voice Section</source>
+        <translation>Stimmbereich</translation>
+    </message>
+    <message>
+        <source>Lower (below C4)</source>
+        <translation>Unten (unter C4)</translation>
+    </message>
+    <message>
+        <source>Male 8&apos;</source>
+        <translation>Männlich 8&apos;</translation>
+    </message>
+    <message>
+        <source>Male 4&apos;</source>
+        <translation>Männlich 4&apos;</translation>
+    </message>
+    <message>
+        <source>Upper (C4 and above)</source>
+        <translation>Oben (C4 und höher)</translation>
+    </message>
+    <message>
+        <source>Female 4&apos;</source>
+        <translation>Weiblich 4&apos;</translation>
+    </message>
+    <message>
+        <source>The female voice sounds only above the split, an octave up, as on the hardware.</source>
+        <translation>Die weibliche Stimme erklingt nur oberhalb des Splits, eine Oktave höher, wie beim Original.</translation>
+    </message>
+    <message>
+        <source>Attack Time</source>
+        <translation>Attack-Zeit</translation>
+    </message>
+    <message>
+        <source>Release Time</source>
+        <translation>Release-Zeit</translation>
+    </message>
+</context>
+<context>
     <name>SubMixerDialog</name>
     <message>
         <source>Sub Mixer (Slot %1)</source>

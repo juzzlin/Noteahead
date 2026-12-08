@@ -17434,6 +17434,253 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
 </context>
 <context>
+    <name>StringVoiceV4Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Balance</name>
+    <message>
+        <source>Balance</source>
+        <translation>平衡</translation>
+    </message>
+    <message>
+        <source>One level per section, so the two can be balanced without re-tuning each footage.</source>
+        <translation>每个部分一个电平，这样无需重新调整每个音栓脚长即可平衡两者。</translation>
+    </message>
+    <message>
+        <source>Human Voice</source>
+        <translation>人声</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>弦乐</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Ensemble</name>
+    <message>
+        <source>Ensemble</source>
+        <translation>合奏</translation>
+    </message>
+    <message>
+        <source>Enable Ensemble</source>
+        <translation>启用合奏</translation>
+    </message>
+    <message>
+        <source>Applies to the Voice section only, as on the hardware. The Strings have a BBD chorus of their own that is always on.</source>
+        <translation>仅应用于 Voice 部分，与硬件一致。Strings 部分拥有独立的 BBD 合唱，始终开启。</translation>
+    </message>
+    <message>
+        <source>Voice section only. The Strings have their own BBD chorus, always on.</source>
+        <translation>仅 Voice 部分。Strings 拥有独立的 BBD 合唱，始终开启。</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>颤音</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>速率</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>深度</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>延迟</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Global</name>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>弯音范围</translation>
+    </message>
+    <message>
+        <source>Global</source>
+        <translation>全局</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>Pan Spread</source>
+        <translation>声像扩散</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>滤波器</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>低通截止频率</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>高通截止频率</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>预设：</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>将当前设置保存为自定义预设</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>删除所选的自定义预设</translation>
+    </message>
+    <message>
+        <source>Divide-down BBD strings, choir and vocoder</source>
+        <translation>分频 BBD 弦乐、合唱与声码器</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Strings</name>
+    <message>
+        <source>Strings Section</source>
+        <translation>弦乐部</translation>
+    </message>
+    <message>
+        <source>Upper</source>
+        <translation>上</translation>
+    </message>
+    <message>
+        <source>Lower</source>
+        <translation>下</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>音色</translation>
+    </message>
+    <message>
+        <source>Attack Time</source>
+        <translation>起音时间</translation>
+    </message>
+    <message>
+        <source>Release Time</source>
+        <translation>释音时间</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Velocity</name>
+    <message>
+        <source>Velocity</source>
+        <translation>力度</translation>
+    </message>
+    <message>
+        <source>How far both sections follow how hard a key is struck. Fully down they ignore it.</source>
+        <translation>两个部分跟随按键力度的程度。调至最低时将忽略力度。</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>力度灵敏度</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Vocoder</name>
+    <message>
+        <source>Direct Mic / Sibilance</source>
+        <translation>直通麦克风 / 齿音</translation>
+    </message>
+    <message>
+        <source>Vocoder</source>
+        <translation>声码器</translation>
+    </message>
+    <message>
+        <source>Enable Vocoder</source>
+        <translation>启用声码器</translation>
+    </message>
+    <message>
+        <source>Modulator:</source>
+        <translation>调制源：</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Device %1</source>
+        <translation>设备 %1</translation>
+    </message>
+    <message>
+        <source>Device %1: %2</source>
+        <translation>设备 %1: %2</translation>
+    </message>
+    <message>
+        <source>Device %1: %2 — %3</source>
+        <translation>设备 %1: %2 — %3</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Voice</name>
+    <message>
+        <source>Voice Section</source>
+        <translation>人声部分</translation>
+    </message>
+    <message>
+        <source>Lower (below C4)</source>
+        <translation>下部（C4 以下）</translation>
+    </message>
+    <message>
+        <source>Male 8&apos;</source>
+        <translation>男声 8&apos;</translation>
+    </message>
+    <message>
+        <source>Male 4&apos;</source>
+        <translation>男声 4&apos;</translation>
+    </message>
+    <message>
+        <source>Upper (C4 and above)</source>
+        <translation>上部（C4 及以上）</translation>
+    </message>
+    <message>
+        <source>Female 4&apos;</source>
+        <translation>女声 4&apos;</translation>
+    </message>
+    <message>
+        <source>The female voice sounds only above the split, an octave up, as on the hardware.</source>
+        <translation>女声仅在分割点以上发声，高一个八度，与硬件一致。</translation>
+    </message>
+    <message>
+        <source>Attack Time</source>
+        <translation>起音时间</translation>
+    </message>
+    <message>
+        <source>Release Time</source>
+        <translation>释音时间</translation>
+    </message>
+</context>
+<context>
     <name>SubMixerDialog</name>
     <message>
         <source>Sub Mixer (Slot %1)</source>

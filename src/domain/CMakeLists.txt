@@ -10,6 +10,7 @@ set(HEADER_FILES
     dsp/all_pass_chain.hpp
     dsp/auto_gain.hpp
     dsp/base_rate_source.hpp
+    dsp/bbd_ensemble.hpp
     dsp/cascaded_svf.hpp
     dsp/cem3320_filter.hpp
     dsp/compressor_core.hpp
@@ -100,6 +101,8 @@ set(HEADER_FILES
     dsp/true_peak_limiter_core.hpp
     dsp/true_stereo_panner.hpp
     dsp/upsampler.hpp
+    dsp/vc340_formant_bank.hpp
+    dsp/vc340_vocoder.hpp
     dsp/vca_compressor_core.hpp
     dsp/vocal_formant_filter.hpp
     dsp/volume.hpp
@@ -191,6 +194,7 @@ set(SOURCE_FILES
     dsp/all_pass_chain.cpp
     dsp/auto_gain.cpp
     dsp/base_rate_source.cpp
+    dsp/bbd_ensemble.cpp
     dsp/cascaded_svf.cpp
     dsp/cem3320_filter.cpp
     dsp/compressor_core.cpp
@@ -281,6 +285,8 @@ set(SOURCE_FILES
     dsp/true_peak_limiter_core.cpp
     dsp/true_stereo_panner.cpp
     dsp/upsampler.cpp
+    dsp/vc340_formant_bank.cpp
+    dsp/vc340_vocoder.cpp
     dsp/vca_compressor_core.cpp
     dsp/vocal_formant_filter.cpp
     dsp/volume.cpp

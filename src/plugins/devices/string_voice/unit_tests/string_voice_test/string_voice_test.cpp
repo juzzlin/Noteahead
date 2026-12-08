@@ -23,6 +23,7 @@
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../../string_voice_v2/string_voice_v2_device.hpp"
 #include "../../../string_voice_v3/string_voice_v3_device.hpp"
+#include "../../../string_voice_v4/string_voice_v4_device.hpp"
 #include "../../string_voice_device.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
@@ -706,6 +707,7 @@ void StringVoiceTest::test_sustainPedal_everyVersion_shouldHoldNotesUntilLifted(
     checkSustainPedal<StringVoiceDevice>();
     checkSustainPedal<StringVoiceV2Device>();
     checkSustainPedal<StringVoiceV3Device>();
+    checkSustainPedal<StringVoiceV4Device>();
 }
 
 } // namespace noteahead

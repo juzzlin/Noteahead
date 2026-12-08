@@ -17,6 +17,7 @@ import QtQuick 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Universal 2.15
+import QtQuick.Window 2.15
 import Noteahead 1.0
 import "../Components"
 
@@ -40,10 +41,10 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
-    RowLayout {
+    ColumnLayout {
         Layout.fillWidth: true
         enabled: stringVoiceV3Controller.vocoderEnabled
-        spacing: 10
+        spacing: 4
 
         Label {
             text: qsTr("Modulator:")
@@ -56,8 +57,8 @@ ColumnLayout {
                 // on its own. Reading the active language makes the dependency explicit.
                 languageService.activeLanguage;
                 deviceRackController.revision;
-                var items = [qsTr("None")];
-                for (var i = 0; i < deviceRackController.deviceCount; i++) {
+                let items = [qsTr("None")];
+                for (let i = 0; i < deviceRackController.deviceCount; i++) {
                     // The type and the tracks are what identify a source, the way the Device Rack names one.
                     // An empty slot has neither and stays a bare number.
                     const typeName = deviceRackController.deviceTypeName(i);
@@ -72,6 +73,21 @@ ColumnLayout {
                 }
                 return items;
             }
+            // The labels name the device and the tracks it plays on, so they run long: the list
+            // opens as wide as its longest entry, as far as the window allows, rather than eliding
+            // them all to the box's width.
+            popup.width: Math.max(width, Math.min(longestLabelWidth + 2 * edgeMargin + leftPadding + rightPadding, (Window.width > 0 ? Window.width : 1024) - 2 * edgeMargin))
+            popup.leftMargin: edgeMargin
+            popup.rightMargin: edgeMargin
+            readonly property int edgeMargin: 10
+            readonly property real longestLabelWidth: model.reduce((widest, label) => Math.max(widest, labelMetrics.advanceWidth(label)), 0)
+            FontMetrics {
+                id: labelMetrics
+                font: sideChainCombo.font
+            }
+            ToolTip.visible: hovered && currentIndex > 0 && contentItem.truncated === true
+            ToolTip.text: displayText
+            ToolTip.delay: Constants.toolTipDelay
             currentIndex: stringVoiceV3Controller.vocoderSidechain + 1
             onActivated: index => stringVoiceV3Controller.vocoderSidechain = index - 1
             Layout.fillWidth: true

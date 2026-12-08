@@ -562,6 +562,7 @@ void DeviceRackControllerTest::test_availableDevices_shouldReturnCorrectList()
         "String & Voice",
         "String & Voice V2",
         "String & Voice V3",
+        "String & Voice V4",
         "String Ensemble",
         "Sub Mixer",
         "Synth",

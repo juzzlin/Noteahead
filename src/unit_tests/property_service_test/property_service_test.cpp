@@ -41,6 +41,7 @@
 #include "../../plugins/devices/string_voice/string_voice_device.hpp"
 #include "../../plugins/devices/string_voice_v2/string_voice_v2_device.hpp"
 #include "../../plugins/devices/string_voice_v3/string_voice_v3_device.hpp"
+#include "../../plugins/devices/string_voice_v4/string_voice_v4_device.hpp"
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/devices/wavetable_synth/wavetable_synth_device.hpp"
@@ -592,6 +593,7 @@ void PropertyServiceTest::test_automationTargets_everySynth_shouldOfferItsContro
     check(std::make_shared<StringVoiceDevice>("String Voice"), { C::xmlKeyVoiceBalance(), C::xmlKeyStringsLevel8(), C::xmlKeyVibratoDepth() });
     check(std::make_shared<StringVoiceV2Device>("String Voice V2"), { C::xmlKeyVoiceBalance(), C::xmlKeyStringsTone(), C::xmlKeyVelocitySensitivity() });
     check(std::make_shared<StringVoiceV3Device>("String Voice V3"), { C::xmlKeyVoiceBalance(), C::xmlKeyStringsTone(), C::xmlKeyVelocitySensitivity() });
+    check(std::make_shared<StringVoiceV4Device>("String Voice V4"), { C::xmlKeyVoiceBalance(), C::xmlKeyStringsTone(), C::xmlKeyVelocitySensitivity(), C::xmlKeySibilance() });
     check(std::make_shared<StringEnsembleDevice>("Ensemble"), { C::xmlKeyVolumeBass(), C::xmlKeyPhaserColor(), C::xmlKeyPhaserRate() });
     check(std::make_shared<SpeechDevice>("Speech"), { C::xmlKeyFormantShift(), C::xmlKeyBreathiness(), C::xmlKeyVibratoDepth() });
     check(std::make_shared<SpeechV2Device>("Speech V2"), { C::xmlKeyFormantShift(), C::xmlKeyBreathiness(), C::xmlKeyVibratoDepth() });

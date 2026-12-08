@@ -17436,6 +17436,253 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>StringVoiceV4Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuleren</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Balance</name>
+    <message>
+        <source>Balance</source>
+        <translation>Balans</translation>
+    </message>
+    <message>
+        <source>One level per section, so the two can be balanced without re-tuning each footage.</source>
+        <translation>Eén niveau per sectie, zodat beide te balanceren zijn zonder elke voetmaat opnieuw af te stemmen.</translation>
+    </message>
+    <message>
+        <source>Human Voice</source>
+        <translation>Menselijke stem</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>Strijkers</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Ensemble</name>
+    <message>
+        <source>Ensemble</source>
+        <translation>Ensemble</translation>
+    </message>
+    <message>
+        <source>Enable Ensemble</source>
+        <translation>Ensemble inschakelen</translation>
+    </message>
+    <message>
+        <source>Applies to the Voice section only, as on the hardware. The Strings have a BBD chorus of their own that is always on.</source>
+        <translation>Geldt alleen voor de Voice-sectie, net als op de hardware. De Strings hebben een eigen BBD-chorus die altijd aan staat.</translation>
+    </message>
+    <message>
+        <source>Voice section only. The Strings have their own BBD chorus, always on.</source>
+        <translation>Alleen Voice-sectie. De Strings hebben een eigen BBD-chorus, altijd aan.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Vibrato</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Snelheid</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Diepte</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Delay</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Global</name>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>Pitch bend-bereik</translation>
+    </message>
+    <message>
+        <source>Global</source>
+        <translation>Globaal</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panning</translation>
+    </message>
+    <message>
+        <source>Pan Spread</source>
+        <translation>Panning-spreiding</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF-cutoff</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF-cutoff</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Preset:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Opslaan</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>De huidige instellingen opslaan als eigen preset</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Het geselecteerde eigen preset verwijderen</translation>
+    </message>
+    <message>
+        <source>Divide-down BBD strings, choir and vocoder</source>
+        <translation>Deel-oktavige BBD-strijkers, koor en vocoder</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Strings</name>
+    <message>
+        <source>Strings Section</source>
+        <translation>Strijkersgedeelte</translation>
+    </message>
+    <message>
+        <source>Upper</source>
+        <translation>Boven</translation>
+    </message>
+    <message>
+        <source>Lower</source>
+        <translation>Onder</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Toon</translation>
+    </message>
+    <message>
+        <source>Attack Time</source>
+        <translation>Attack-tijd</translation>
+    </message>
+    <message>
+        <source>Release Time</source>
+        <translation>Release-tijd</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Velocity</name>
+    <message>
+        <source>Velocity</source>
+        <translation>Velocity</translation>
+    </message>
+    <message>
+        <source>How far both sections follow how hard a key is struck. Fully down they ignore it.</source>
+        <translation>Hoe sterk beide secties de aanslagsterkte volgen. Helemaal omlaag negeren ze die.</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Velocity-gevoeligheid</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Vocoder</name>
+    <message>
+        <source>Direct Mic / Sibilance</source>
+        <translation>Directe mic / Sibilantie</translation>
+    </message>
+    <message>
+        <source>Vocoder</source>
+        <translation>Vocoder</translation>
+    </message>
+    <message>
+        <source>Enable Vocoder</source>
+        <translation>Vocoder inschakelen</translation>
+    </message>
+    <message>
+        <source>Modulator:</source>
+        <translation>Modulator:</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Geen</translation>
+    </message>
+    <message>
+        <source>Device %1</source>
+        <translation>Apparaat %1</translation>
+    </message>
+    <message>
+        <source>Device %1: %2</source>
+        <translation>Apparaat %1: %2</translation>
+    </message>
+    <message>
+        <source>Device %1: %2 — %3</source>
+        <translation>Apparaat %1: %2 — %3</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Voice</name>
+    <message>
+        <source>Voice Section</source>
+        <translation>Stemgedeelte</translation>
+    </message>
+    <message>
+        <source>Lower (below C4)</source>
+        <translation>Onder (onder C4)</translation>
+    </message>
+    <message>
+        <source>Male 8&apos;</source>
+        <translation>Mannelijk 8&apos;</translation>
+    </message>
+    <message>
+        <source>Male 4&apos;</source>
+        <translation>Mannelijk 4&apos;</translation>
+    </message>
+    <message>
+        <source>Upper (C4 and above)</source>
+        <translation>Boven (C4 en hoger)</translation>
+    </message>
+    <message>
+        <source>Female 4&apos;</source>
+        <translation>Vrouwelijk 4&apos;</translation>
+    </message>
+    <message>
+        <source>The female voice sounds only above the split, an octave up, as on the hardware.</source>
+        <translation>De vrouwenstem klinkt alleen boven het splitpunt, een octaaf hoger, net als op de hardware.</translation>
+    </message>
+    <message>
+        <source>Attack Time</source>
+        <translation>Attack-tijd</translation>
+    </message>
+    <message>
+        <source>Release Time</source>
+        <translation>Release-tijd</translation>
+    </message>
+</context>
+<context>
     <name>SubMixerDialog</name>
     <message>
         <source>Sub Mixer (Slot %1)</source>

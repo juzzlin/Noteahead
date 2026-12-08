@@ -17436,6 +17436,253 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>StringVoiceV4Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Balance</name>
+    <message>
+        <source>Balance</source>
+        <translation>Balanssi</translation>
+    </message>
+    <message>
+        <source>One level per section, so the two can be balanced without re-tuning each footage.</source>
+        <translation>Yksi taso osaa kohden, jotta nämä kaksi voi tasapainottaa virittämättä jokaista jalkalukua uudelleen.</translation>
+    </message>
+    <message>
+        <source>Human Voice</source>
+        <translation>Ihmisääni</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>Jouset</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Ensemble</name>
+    <message>
+        <source>Ensemble</source>
+        <translation>Ensemble</translation>
+    </message>
+    <message>
+        <source>Enable Ensemble</source>
+        <translation>Ota ensemble käyttöön</translation>
+    </message>
+    <message>
+        <source>Applies to the Voice section only, as on the hardware. The Strings have a BBD chorus of their own that is always on.</source>
+        <translation>Koskee vain Voice-osaa, kuten laitteessakin. Strings-osalla on oma BBD-kuoro, joka on aina päällä.</translation>
+    </message>
+    <message>
+        <source>Voice section only. The Strings have their own BBD chorus, always on.</source>
+        <translation>Vain Voice-osa. Strings-osalla on oma BBD-kuoro, aina päällä.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Vibrato</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Nopeus</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Syvyys</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Delay</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Global</name>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>Pitch bend -alue</translation>
+    </message>
+    <message>
+        <source>Global</source>
+        <translation>Yleiset</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
+    </message>
+    <message>
+        <source>Pan Spread</source>
+        <translation>Panoroinnin levitys</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Suodin</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF cutoff</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF cutoff</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Esiasetus:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Poista valittu oma esiasetus</translation>
+    </message>
+    <message>
+        <source>Divide-down BBD strings, choir and vocoder</source>
+        <translation>Jakajakello-BBD-jouset, kuoro ja vokooderi</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Strings</name>
+    <message>
+        <source>Strings Section</source>
+        <translation>Jousiosa</translation>
+    </message>
+    <message>
+        <source>Upper</source>
+        <translation>Ylä</translation>
+    </message>
+    <message>
+        <source>Lower</source>
+        <translation>Ala</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Sävy</translation>
+    </message>
+    <message>
+        <source>Attack Time</source>
+        <translation>Attack-aika</translation>
+    </message>
+    <message>
+        <source>Release Time</source>
+        <translation>Release-aika</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Velocity</name>
+    <message>
+        <source>Velocity</source>
+        <translation>Voimakkuus</translation>
+    </message>
+    <message>
+        <source>How far both sections follow how hard a key is struck. Fully down they ignore it.</source>
+        <translation>Kuinka paljon molemmat osat seuraavat koskettimen iskuvoimaa. Täysin alhaalla ne jättävät sen huomiotta.</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Voimakkuusherkkyys</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Vocoder</name>
+    <message>
+        <source>Direct Mic / Sibilance</source>
+        <translation>Suora mikki / Sibilanssi</translation>
+    </message>
+    <message>
+        <source>Vocoder</source>
+        <translation>Vokooderi</translation>
+    </message>
+    <message>
+        <source>Enable Vocoder</source>
+        <translation>Ota vokooderi käyttöön</translation>
+    </message>
+    <message>
+        <source>Modulator:</source>
+        <translation>Modulaattori:</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ei mitään</translation>
+    </message>
+    <message>
+        <source>Device %1</source>
+        <translation>Laite %1</translation>
+    </message>
+    <message>
+        <source>Device %1: %2</source>
+        <translation>Laite %1: %2</translation>
+    </message>
+    <message>
+        <source>Device %1: %2 — %3</source>
+        <translation>Laite %1: %2 — %3</translation>
+    </message>
+</context>
+<context>
+    <name>StringVoiceV4Dialog_Voice</name>
+    <message>
+        <source>Voice Section</source>
+        <translation>Ääniosa</translation>
+    </message>
+    <message>
+        <source>Lower (below C4)</source>
+        <translation>Ala (alle C4)</translation>
+    </message>
+    <message>
+        <source>Male 8&apos;</source>
+        <translation>Mies 8&apos;</translation>
+    </message>
+    <message>
+        <source>Male 4&apos;</source>
+        <translation>Mies 4&apos;</translation>
+    </message>
+    <message>
+        <source>Upper (C4 and above)</source>
+        <translation>Ylä (C4 ja ylöspäin)</translation>
+    </message>
+    <message>
+        <source>Female 4&apos;</source>
+        <translation>Nainen 4&apos;</translation>
+    </message>
+    <message>
+        <source>The female voice sounds only above the split, an octave up, as on the hardware.</source>
+        <translation>Naisääni soi vain jakokohdan yläpuolella, oktaavia ylempänä, kuten laitteessa.</translation>
+    </message>
+    <message>
+        <source>Attack Time</source>
+        <translation>Attack-aika</translation>
+    </message>
+    <message>
+        <source>Release Time</source>
+        <translation>Release-aika</translation>
+    </message>
+</context>
+<context>
     <name>SubMixerDialog</name>
     <message>
         <source>Sub Mixer (Slot %1)</source>

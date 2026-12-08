@@ -156,6 +156,7 @@ QString subMixerDeviceName();
 QString stringVoiceDeviceName();
 QString stringVoiceV2DeviceName();
 QString stringVoiceV3DeviceName();
+QString stringVoiceV4DeviceName();
 QString stringEnsembleDeviceName();
 QString speechDeviceName();
 QString speechV2DeviceName();

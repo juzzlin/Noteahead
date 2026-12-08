@@ -1,0 +1,22 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        string_voice_v4_device.cpp
+        string_voice_v4_device.hpp
+        string_voice_v4_presets.cpp
+        string_voice_v4_presets.hpp
+        string_voice_v4_registration.cpp
+    VIEW_SOURCES
+        string_voice_v4_dialog_model.cpp
+        string_voice_v4_dialog_model.hpp
+        string_voice_v4_view_registration.cpp
+    QML_FILES
+        StringVoiceV4Dialog.qml
+        StringVoiceV4Dialog_Balance.qml
+        StringVoiceV4Dialog_Ensemble.qml
+        StringVoiceV4Dialog_Global.qml
+        StringVoiceV4Dialog_Presets.qml
+        StringVoiceV4Dialog_Strings.qml
+        StringVoiceV4Dialog_Velocity.qml
+        StringVoiceV4Dialog_Vocoder.qml
+        StringVoiceV4Dialog_Voice.qml
+)

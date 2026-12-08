@@ -369,6 +369,11 @@ QString stringVoiceV3DeviceName()
     return "Noteahead String & Voice V3";
 }
 
+QString stringVoiceV4DeviceName()
+{
+    return "Noteahead String & Voice V4";
+}
+
 QString stringEnsembleDeviceName()
 {
     return "Noteahead String Ensemble";

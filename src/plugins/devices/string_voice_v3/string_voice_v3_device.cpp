@@ -275,7 +275,6 @@ StringVoiceV3Device::StringVoiceV3Device(std::string name)
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyVoiceMale8(), QT_TRANSLATE_NOOP("ParameterDisplay", "Male 8'"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyVoiceMale4(), QT_TRANSLATE_NOOP("ParameterDisplay", "Male 4'"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyVoiceUpperMale8(), QT_TRANSLATE_NOOP("ParameterDisplay", "Upper Male 8'"));
-    DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyVoiceFemale8(), QT_TRANSLATE_NOOP("ParameterDisplay", "Female 8'"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyVoiceFemale4(), QT_TRANSLATE_NOOP("ParameterDisplay", "Female 4'"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyVoiceAttack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Voice Attack"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyVoiceRelease(), QT_TRANSLATE_NOOP("ParameterDisplay", "Voice Release"));
@@ -347,7 +346,7 @@ int StringVoiceV3Device::allocateVoice()
     double lowestLevel { std::numeric_limits<double>::max() };
     for (int i { 0 }; i < MaxVoices; ++i) {
         const auto & v { m_voices[static_cast<size_t>(i)] };
-        const bool releasing { v.stringEg.state() == AdsrEnvelope::State::Release && v.voiceEg.state() == AdsrEnvelope::State::Release };
+        const bool releasing { !v.gated && !v.sustained };
         if (releasing) {
             const double level { v.stringEg.value() + v.voiceEg.value() };
             if (level < lowestLevel) {
@@ -376,19 +375,18 @@ int StringVoiceV3Device::allocateVoice()
 
 void StringVoiceV3Device::updateChordPanTargets()
 {
-    std::vector<size_t> gatedIndices;
-    gatedIndices.reserve(MaxVoices);
+    std::array<size_t, MaxVoices> gatedIndices {};
+    size_t k { 0 };
     for (size_t i { 0 }; i < MaxVoices; i++) {
         if (m_voices[i].active && m_voices[i].gated) {
-            gatedIndices.push_back(i);
+            gatedIndices[k++] = i;
         }
     }
-    const size_t k { gatedIndices.size() };
     if (k == 0) {
         return;
     }
 
-    std::sort(gatedIndices.begin(), gatedIndices.end(), [this](size_t a, size_t b) {
+    std::sort(gatedIndices.begin(), gatedIndices.begin() + static_cast<std::ptrdiff_t>(k), [this](size_t a, size_t b) {
         if (m_voices[a].note != m_voices[b].note) {
             return m_voices[a].note < m_voices[b].note;
         }
@@ -549,16 +547,25 @@ void StringVoiceV3Device::processDeviceMidiCc(uint8_t controller, uint8_t value,
     }
 }
 
+void StringVoiceV3Device::processMidiPitchBend(uint16_t value, uint8_t)
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    m_pitchBend = value;
+}
+
 void StringVoiceV3Device::processMidiAllNotesOff()
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    bool released { false };
     for (auto & v : m_voices) {
         if (v.active) {
-            v.gated = false;
             v.sustained = false;
-            v.stringEg.release();
-            v.voiceEg.release();
+            releaseVoice(v);
+            released = true;
         }
+    }
+    if (released) {
+        updateChordPanTargets();
     }
 }
 
@@ -669,6 +676,8 @@ void StringVoiceV3Device::processAudio(AudioContext & context)
     const double panSpread { static_cast<double>(m_panSpread) };
     const double panSmoothCoeff { 1.0 - std::exp(-1.0 / (PanSmoothTimeSeconds * sRate)) };
     const double pwmInc { pwmRateHz * invSampleRate };
+    const double pbOffset { (static_cast<double>(m_pitchBend) - 8192.0) / 8192.0 * 2.0 };
+    const double pbRatio { std::exp2(pbOffset / 12.0) };
 
     double * __restrict strOutL { m_stringsSumL.data() };
     double * __restrict strOutR { m_stringsSumR.data() };
@@ -705,7 +714,7 @@ void StringVoiceV3Device::processAudio(AudioContext & context)
             constantPowerPanGains(v.panPosition + StrUnisonPanOffsets[2], panSpread)
         };
 
-        const double baseNoteFreq { midiNoteToFreq(v.note) * v.detuneRatio };
+        const double baseNoteFreq { midiNoteToFreq(v.note) * v.detuneRatio * pbRatio };
         const double vibInc { vibRateHz * v.vibratoRateRatio * invSampleRate };
         const double driftInc { DriftRateHz * v.driftRateRatio * invSampleRate };
         const std::array<double, StringUnisonCount> strDriftInc {
@@ -749,7 +758,9 @@ void StringVoiceV3Device::processAudio(AudioContext & context)
                 const double vibratoLfoVal { fastSineCycles(v.vibratoPhase) };
                 pitchModRatio = fastSmallExp2(vibratoLfoVal * currentVibratoDepth);
             }
-            v.triggerFrame++;
+            if (v.triggerFrame < std::numeric_limits<uint32_t>::max()) {
+                v.triggerFrame++;
+            }
 
             v.driftPhase += driftInc;
             if (v.driftPhase >= 1.0) {
@@ -916,6 +927,7 @@ void StringVoiceV3Device::resetDeviceAudio()
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
     m_sustainPedal = false;
+    m_pitchBend = 8192;
     m_vocoder.reset();
     m_nextTriggerId = 1;
     m_nextVoice = 0;

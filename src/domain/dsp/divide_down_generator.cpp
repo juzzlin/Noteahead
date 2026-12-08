@@ -15,6 +15,7 @@
 
 #include "divide_down_generator.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace noteahead {
@@ -74,36 +75,83 @@ void DivideDownGenerator::updateIncrements()
 
 void DivideDownGenerator::tick()
 {
+    tick(1.0);
+}
+
+void DivideDownGenerator::tick(double pitchRatio)
+{
+    const double ratio = std::max(0.01, pitchRatio);
+    m_lastPitchRatio = ratio;
     for (auto && master : m_masters) {
-        master.phase += master.increment;
+        master.phase += master.increment * ratio;
         if (master.phase >= 1.0) {
             master.phase -= std::floor(master.phase);
         }
     }
 }
 
-double DivideDownGenerator::saw(uint8_t note, int octaveOffset) const
+std::optional<std::pair<double, double>> DivideDownGenerator::tapPhaseAndIncrement(uint8_t note, int octaveOffset) const
 {
     const int octave = static_cast<int>(note) / PitchClassCount + octaveOffset;
     if (octave < 0) {
-        return 0.0;
+        return std::nullopt;
     }
 
     const auto & master = m_masters.at(static_cast<size_t>(note % PitchClassCount));
     const double divider = std::exp2(static_cast<double>(octave));
-    const double increment = master.increment * divider;
-    if (increment > MaxIncrement) {
-        return 0.0;
+    const double increment = master.increment * divider * m_lastPitchRatio;
+    if (increment <= 0.0 || increment > MaxIncrement) {
+        return std::nullopt;
     }
 
     const double scaled = master.phase * divider;
     const double phase = scaled - std::floor(scaled);
+    return std::pair<double, double> { phase, increment };
+}
 
+double DivideDownGenerator::saw(uint8_t note, int octaveOffset) const
+{
+    double unusedPhase = 0.0;
+    return sawWithPhase(note, octaveOffset, unusedPhase);
+}
+
+double DivideDownGenerator::sawWithPhase(uint8_t note, int octaveOffset, double & phaseOut) const
+{
+    const auto tap = tapPhaseAndIncrement(note, octaveOffset);
+    if (!tap) {
+        phaseOut = 0.0;
+        return 0.0;
+    }
+    const double phase = tap->first;
+    const double increment = tap->second;
+    phaseOut = phase;
     return 2.0 * phase - 1.0 - polyBlep(phase, increment);
+}
+
+double DivideDownGenerator::pulse(uint8_t note, int octaveOffset, double pulseWidth) const
+{
+    const auto tap = tapPhaseAndIncrement(note, octaveOffset);
+    if (!tap) {
+        return 0.0;
+    }
+    const double phase = tap->first;
+    const double increment = tap->second;
+    const double pw = std::clamp(pulseWidth, 0.01, 0.99);
+
+    double value = (phase < pw) ? 1.0 : -1.0;
+    value -= (2.0 * pw - 1.0);
+    value += polyBlep(phase, increment);
+    double fallingPhase = phase + (1.0 - pw);
+    if (fallingPhase >= 1.0) {
+        fallingPhase -= 1.0;
+    }
+    value -= polyBlep(fallingPhase, increment);
+    return value;
 }
 
 void DivideDownGenerator::reset()
 {
+    m_lastPitchRatio = 1.0;
     for (auto && master : m_masters) {
         master.phase = 0.0;
     }

@@ -54,6 +54,7 @@ public:
     void processDeviceMidiNoteOn(uint8_t note, uint8_t velocity) override;
     void processDeviceMidiNoteOff(uint8_t note) override;
     void processDeviceMidiCc(uint8_t controller, uint8_t value, uint8_t channel) override;
+    void processMidiPitchBend(uint16_t value, uint8_t channel) override;
     void processMidiAllNotesOff() override;
 
     void processAudio(AudioContext & context) override;
@@ -220,8 +221,8 @@ private:
     //! Shared by both sections, as the hardware's keyboard is. Half by default: the sections keep
     //! some life from how hard a key is struck without going silent under a light one.
     float m_velocitySensitivity { 0.5f };
-    float m_stringsAttack { 50.0f };
-    float m_stringsRelease { 800.0f };
+    float m_stringsAttack { 0.2f };
+    float m_stringsRelease { 0.4f };
 
     // The registers follow the hardware's two switches: Lower carries Male 8' and 4', Upper carries
     // Male 8' and Female 4'. There is no Female 8' - the female voice exists only an octave up, in
@@ -230,16 +231,17 @@ private:
     float m_voiceMale4 { 0.0f };
     float m_voiceUpperMale8 { 0.8f };
     float m_voiceFemale4 { 0.0f };
-    float m_voiceAttack { 100.0f };
-    float m_voiceRelease { 1000.0f };
+    float m_voiceAttack { 0.25f };
+    float m_voiceRelease { 0.45f };
 
-    float m_vibratoRate { 6.0f };
+    float m_vibratoRate { 0.596f };
     float m_vibratoDepth { 0.0f };
     float m_vibratoDelay { 0.0f };
     float m_panSpread { 0.0f };
 
     bool m_ensembleEnabled { true };
     bool m_sustainPedal { false };
+    uint16_t m_pitchBend { 8192 };
     //! Lets the pedal up, releasing the notes it was holding: for a pedal-up and for Reset All
     //! Controllers alike.
     void liftSustainPedal();

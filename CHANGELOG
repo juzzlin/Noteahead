@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* String & Voice V4: fourth-generation VC340/VP-330 string, choir, and vocoder instrument with free-running top-octave divide-down oscillators, dedicated 3-phase short-delay BBD ensembles for Strings and Voice, RC exponential envelopes, click-free retriggering, 4-formant vocal bank, pre-formant 10-band vocoder with Direct Mic / Sibilance, Pitch Bend Range, and 10 factory presets
+
 * Wavetable Synth: added hard sync and ring modulation for Oscillators 2 and 3, coupled waveform previews, and 2 new presets (`Ring Bell`, `Sync Lead`)
 
 * Snare Synth: added Octave knob (-2 to +2) in Global for shifting MIDI note pitch in Chromatic mode
@@ -142,6 +144,8 @@ New features:
 * Wavetable Synth: waveform previews beside the Oscillator 1 and 2 headings, as in the Synth
 
 Bug fixes:
+
+* String & Voice V3: fixed releasing-voice stealing when one envelope finishes first, updated AllNotesOff to use live release times, removed audio-thread vector allocations in chord panning, and added MIDI Pitch Bend support
 
 * Mixer: pre-fader sends no longer skip the device's insert effects when its fader sits before them
 

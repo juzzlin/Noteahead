@@ -20,6 +20,8 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
+#include <utility>
 
 namespace noteahead {
 
@@ -46,9 +48,15 @@ public:
 
     //! Advances every master phasor by one sample. Call once per frame, before reading taps.
     void tick();
+    //! Advances every master phasor scaled by @p pitchRatio (vibrato / pitch bend on the master clock).
+    void tick(double pitchRatio);
 
     //! Band-limited saw for a key, transposed by octaveOffset octaves (0 = 8', -1 = 16', 1 = 4').
     double saw(uint8_t note, int octaveOffset) const;
+    //! Band-limited saw plus the tap's [0, 1) phase, for fundamental reinforcement.
+    double sawWithPhase(uint8_t note, int octaveOffset, double & phaseOut) const;
+    //! DC-centered band-limited pulse from the same master phasor.
+    double pulse(uint8_t note, int octaveOffset, double pulseWidth) const;
 
     void reset();
 
@@ -59,9 +67,11 @@ private:
         double increment { 0.0 };
     };
 
+    std::optional<std::pair<double, double>> tapPhaseAndIncrement(uint8_t note, int octaveOffset) const;
     void updateIncrements();
 
     std::array<Master, PitchClassCount> m_masters;
+    double m_lastPitchRatio { 1.0 };
 };
 
 } // namespace noteahead

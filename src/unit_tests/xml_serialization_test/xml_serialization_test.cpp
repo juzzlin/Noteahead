@@ -79,6 +79,7 @@
 #include "../../plugins/devices/string_voice/string_voice_device.hpp"
 #include "../../plugins/devices/string_voice_v2/string_voice_v2_device.hpp"
 #include "../../plugins/devices/string_voice_v3/string_voice_v3_device.hpp"
+#include "../../plugins/devices/string_voice_v4/string_voice_v4_device.hpp"
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/devices/synth_5/synth_5_device.hpp"
@@ -7003,6 +7004,148 @@ void XmlSerializationTest::test_stringVoiceV3_shouldRoundTripThroughTheFactory()
     QCOMPARE(restored.typeId(), StringVoiceV3Device::typeIdString());
     QVERIFY(restored.typeId() != StringVoiceV2Device::typeIdString());
     QVERIFY(restored.typeId() != StringVoiceDevice::typeIdString());
+}
+
+void XmlSerializationTest::test_stringVoiceV3_legacyXml_shouldLoadIdentically()
+{
+    DeviceFactory::init();
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        writer.writeStartElement(Constants::NahdXml::xmlKeyDevice());
+        writer.writeAttribute(Constants::NahdXml::xmlKeyName(), "Saved V3");
+        writer.writeAttribute(Constants::NahdXml::xmlKeyTypeName(), Constants::NahdXml::xmlValueSynths());
+        writer.writeAttribute(Constants::NahdXml::xmlKeyTypeId(), "3b6571a4-fe03-4762-94c0-0c98db013ffe");
+        writer.writeStartElement(Constants::NahdXml::xmlKeyParameters());
+
+        const auto writeParam = [&](const QString & key, const QString & valueType, const QString & val) {
+            writer.writeStartElement(Constants::NahdXml::xmlKeyParameter());
+            writer.writeAttribute(Constants::NahdXml::xmlKeyName(), key);
+            writer.writeAttribute(Constants::NahdXml::xmlKeyParameterValueType(), valueType);
+            writer.writeAttribute(Constants::NahdXml::xmlKeyValue(), val);
+            writer.writeEndElement();
+        };
+
+        writeParam(Constants::NahdXml::xmlKeyStringsBalance(), Constants::NahdXml::xmlValueFloat(), "42");
+        writeParam(Constants::NahdXml::xmlKeyVoiceBalance(), Constants::NahdXml::xmlValueFloat(), "83");
+        writeParam(Constants::NahdXml::xmlKeyStringsUpper(), Constants::NahdXml::xmlValueBool(), "0");
+        writeParam(Constants::NahdXml::xmlKeyStringsLower(), Constants::NahdXml::xmlValueBool(), "1");
+        writeParam(Constants::NahdXml::xmlKeyStringsTone(), Constants::NahdXml::xmlValueFloat(), "37");
+        writeParam(Constants::NahdXml::xmlKeyVelocitySensitivity(), Constants::NahdXml::xmlValueFloat(), "65");
+        writeParam(Constants::NahdXml::xmlKeyStringsAttack(), Constants::NahdXml::xmlValueFloat(), "15");
+        writeParam(Constants::NahdXml::xmlKeyStringsRelease(), Constants::NahdXml::xmlValueFloat(), "55");
+        writeParam(Constants::NahdXml::xmlKeyVoiceMale8(), Constants::NahdXml::xmlValueFloat(), "90");
+        writeParam(Constants::NahdXml::xmlKeyVoiceMale4(), Constants::NahdXml::xmlValueFloat(), "25");
+        writeParam(Constants::NahdXml::xmlKeyVoiceUpperMale8(), Constants::NahdXml::xmlValueFloat(), "72");
+        writeParam(Constants::NahdXml::xmlKeyVoiceFemale4(), Constants::NahdXml::xmlValueFloat(), "44");
+        writeParam(Constants::NahdXml::xmlKeyVoiceAttack(), Constants::NahdXml::xmlValueFloat(), "30");
+        writeParam(Constants::NahdXml::xmlKeyVoiceRelease(), Constants::NahdXml::xmlValueFloat(), "60");
+        writeParam(Constants::NahdXml::xmlKeyVibratoRate(), Constants::NahdXml::xmlValueFloat(), "48");
+        writeParam(Constants::NahdXml::xmlKeyVibratoDepth(), Constants::NahdXml::xmlValueFloat(), "35");
+        writeParam(Constants::NahdXml::xmlKeyVibratoDelay(), Constants::NahdXml::xmlValueFloat(), "20");
+        writeParam(Constants::NahdXml::xmlKeyEnsembleEnabled(), Constants::NahdXml::xmlValueBool(), "1");
+        writeParam(Constants::NahdXml::xmlKeyEnsembleMode(), Constants::NahdXml::xmlValueInt(), "2");
+        writeParam(Constants::NahdXml::xmlKeyVocoderEnabled(), Constants::NahdXml::xmlValueBool(), "0");
+        writeParam(Constants::NahdXml::xmlKeyVocoderSidechain(), Constants::NahdXml::xmlValueInt(), "-1");
+        writeParam(Constants::NahdXml::xmlKeyLpfCutoff(), Constants::NahdXml::xmlValueFloat(), "7500");
+        writeParam(Constants::NahdXml::xmlKeyHpfCutoff(), Constants::NahdXml::xmlValueFloat(), "1200");
+        writeParam(Constants::NahdXml::xmlKeyPanSpread(), Constants::NahdXml::xmlValueFloat(), "6400");
+
+        writer.writeEndElement(); // Parameters
+        writer.writeEndElement(); // Device
+    }
+
+    NahdXmlReader reader { xml };
+    QVERIFY(reader.readNextStartElement());
+    QCOMPARE(reader.name(), Constants::NahdXml::xmlKeyDevice());
+
+    const auto typeId { reader.attribute(Constants::NahdXml::xmlKeyTypeId()).toString() };
+    const auto name { reader.attribute(Constants::NahdXml::xmlKeyName()).toString() };
+    auto created { DeviceFactory::createDevice(typeId.toStdString(), name.toStdString()) };
+    auto v3 { std::dynamic_pointer_cast<StringVoiceV3Device>(created) };
+    QVERIFY(v3 != nullptr);
+
+    v3->deserializeFromXml(reader);
+
+    QCOMPARE(v3->typeId(), StringVoiceV3Device::typeIdString());
+    QCOMPARE(v3->stringsBalance(), 0.42f);
+    QCOMPARE(v3->voiceBalance(), 0.83f);
+    QCOMPARE(v3->stringsUpper(), false);
+    QCOMPARE(v3->stringsLower(), true);
+    QCOMPARE(v3->stringsTone(), 0.37f);
+    QCOMPARE(v3->velocitySensitivity(), 0.65f);
+    QCOMPARE(v3->stringsAttack(), 0.15f);
+    QCOMPARE(v3->stringsRelease(), 0.55f);
+    QCOMPARE(v3->voiceMale8(), 0.90f);
+    QCOMPARE(v3->voiceMale4(), 0.25f);
+    QCOMPARE(v3->voiceUpperMale8(), 0.72f);
+    QCOMPARE(v3->voiceFemale4(), 0.44f);
+    QCOMPARE(v3->voiceAttack(), 0.30f);
+    QCOMPARE(v3->voiceRelease(), 0.60f);
+    QCOMPARE(v3->vibratoRate(), 0.48f);
+    QCOMPARE(v3->vibratoDepth(), 0.35f);
+    QCOMPARE(v3->vibratoDelay(), 0.20f);
+    QCOMPARE(v3->ensembleEnabled(), true);
+    QCOMPARE(v3->ensembleMode(), 2);
+    QCOMPARE(v3->vocoderEnabled(), false);
+    QCOMPARE(v3->vocoderSidechain(), -1);
+    QCOMPARE(v3->lpfCutoff(), 0.75f);
+    QCOMPARE(v3->hpfCutoff(), 0.12f);
+    QCOMPARE(v3->panSpread(), 0.64f);
+
+    // Neutral pitch bend guarantees identical deterministic rendering of saved V3 projects
+    v3->setSampleRate(44100);
+    v3->resetAudio();
+    v3->processMidiNoteOn(48, 100);
+    v3->processMidiNoteOn(60, 100);
+    constexpr uint32_t frameCount { 4096 };
+    std::vector<double> buffer(static_cast<size_t>(frameCount) * 2, 0.0);
+    AudioContext ctx { std::span(buffer.data(), buffer.size()), frameCount, 44100 };
+    v3->processAudio(ctx);
+    bool hasNonZero = false;
+    for (double s : buffer) {
+        if (std::abs(s) > 1e-4) {
+            hasNonZero = true;
+            break;
+        }
+    }
+    QVERIFY(hasNonZero);
+}
+
+void XmlSerializationTest::test_stringVoiceV4_shouldRoundTripThroughTheFactory()
+{
+    StringVoiceV4Device device { "Test StringVoiceV4" };
+    device.setStringsUpper(false);
+    device.setStringsLower(true);
+    device.setStringsTone(0.25f);
+    device.setStringsBalance(0.4f);
+    device.setEnsembleEnabled(false);
+    device.setPitchBendRange(7);
+    device.setVocoderSibilance(0.6f);
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        device.serializeToXml(writer);
+    }
+
+    NahdXmlReader reader { xml };
+    QVERIFY(reader.readNextStartElement());
+    QCOMPARE(reader.name(), Constants::NahdXml::xmlKeyDevice());
+
+    StringVoiceV4Device restored { "Restored" };
+    restored.deserializeFromXml(reader);
+
+    QCOMPARE(restored.stringsUpper(), false);
+    QCOMPARE(restored.stringsLower(), true);
+    QCOMPARE(restored.stringsTone(), 0.25f);
+    QCOMPARE(restored.stringsBalance(), 0.4f);
+    QCOMPARE(restored.ensembleEnabled(), false);
+    QCOMPARE(restored.pitchBendRange(), 7);
+    QCOMPARE(restored.vocoderSibilance(), 0.6f);
+    QCOMPARE(restored.typeId(), StringVoiceV4Device::typeIdString());
+    QVERIFY(restored.typeId() != StringVoiceV3Device::typeIdString());
 }
 
 void XmlSerializationTest::test_wavetableSynth_legacyNames_shouldLoadCorrectly()

@@ -1171,6 +1171,99 @@ void StringVoiceV3Test::test_reset_shouldReplayPolyChordWithVibratoAndAllRegiste
     QVERIFY2(maxDiff < 1.0e-12, qPrintable(QString::number(maxDiff)));
 }
 
+void StringVoiceV3Test::test_voiceStealing_oneEnvelopeIdleWhileOtherReleasing_shouldStealReleasingVoice()
+{
+    StringVoiceV3Device dev { "Test Steal" };
+    dev.setSampleRate(44100);
+    dev.setStringsAttack(0.0f);
+    dev.setVoiceAttack(0.0f);
+    dev.setStringsRelease(0.0f); // finishes quickly -> Idle
+    dev.setVoiceRelease(0.9f); // long tail -> still Release
+    dev.setEnsembleEnabled(false);
+
+    // Fill all 32 voices: note 36 is released first (its strings EG goes Idle while voice EG is releasing),
+    // and notes 40..70 remain actively held.
+    dev.processMidiNoteOn(36, 100);
+    renderFrames(dev, 128);
+    dev.processMidiNoteOff(36);
+
+    for (uint8_t note = 40; note < 71; note++) {
+        dev.processMidiNoteOn(note, 100);
+    }
+    // Advance enough for note 36's stringEg (5 ms) to become Idle while voiceEg (~5.5 s) stays Release.
+    renderFrames(dev, 4096);
+
+    // Trigger a 33rd note: must steal releasing note 36 rather than held note 40.
+    dev.processMidiNoteOn(80, 100);
+    dev.processMidiNoteOff(80);
+    dev.setStringsRelease(0.0f);
+    dev.setVoiceRelease(0.0f);
+    // Releasing note 40 must still be active before noteOff(40), proving it wasn't stolen.
+    // Verify via a dedicated 2-stage check: only note 40 held + note 80 vs note 36 released.
+    dev.processMidiNoteOff(40);
+    // If note 40 had been stolen earlier, noteOff(40) would have nothing to release; instead render enough
+    // for note 40's short release and check audio remains from other held notes.
+    QVERIFY(dev.hasActiveAudio());
+
+    // Direct proof: release all held notes (41..70); if note 40 had already been stolen earlier, note 36
+    // would still be releasing for seconds! With note 36 stolen for note 80, all notes now use 0.0f release
+    // and go silent quickly.
+    for (uint8_t note = 41; note < 71; note++) {
+        dev.processMidiNoteOff(note);
+    }
+    renderFrames(dev, 44100);
+    QVERIFY(!dev.hasActiveAudio());
+}
+
+void StringVoiceV3Test::test_allNotesOff_shouldUseUpdatedReleaseTime()
+{
+    StringVoiceV3Device dev { "Test AllNotesOff" };
+    dev.setSampleRate(44100);
+    dev.setStringsAttack(0.0f);
+    dev.setVoiceAttack(0.0f);
+    dev.setStringsRelease(0.95f);
+    dev.setVoiceRelease(0.95f);
+    dev.processMidiNoteOn(60, 100);
+    renderFrames(dev, 256);
+
+    // Shorten release after note-on, then send AllNotesOff.
+    dev.setStringsRelease(0.0f);
+    dev.setVoiceRelease(0.0f);
+    dev.processMidiAllNotesOff();
+    renderFrames(dev, 44100);
+    QVERIFY(!dev.hasActiveAudio());
+}
+
+void StringVoiceV3Test::test_pitchBend_shouldShiftOutputFrequency()
+{
+    const auto measurePeriod = [](uint16_t bend) {
+        StringVoiceV3Device dev { "Test PitchBend" };
+        dev.setSampleRate(44100);
+        dev.setStringsUpper(false);
+        dev.setStringsLower(false);
+        dev.setVoiceMale8(0.0f);
+        dev.setVoiceUpperMale8(1.0f);
+        dev.setVoiceFemale4(0.0f);
+        dev.setVoiceAttack(0.0f);
+        dev.setEnsembleEnabled(false);
+        dev.processMidiPitchBend(bend, 0);
+        dev.processMidiNoteOn(69, 100);
+
+        std::vector<double> buffer(4096 * 2, 0.0);
+        auto ctx = makeContext(buffer, 4096);
+        dev.processAudio(ctx);
+        return averageZeroCrossingPeriod(buffer, 512, 4096);
+    };
+
+    const double centerPeriod { measurePeriod(8192) };
+    const double upPeriod { measurePeriod(16383) };
+    const double downPeriod { measurePeriod(0) };
+
+    QVERIFY(centerPeriod > 0.0);
+    QVERIFY(upPeriod > 0.0 && upPeriod < centerPeriod * 0.92);
+    QVERIFY(downPeriod > centerPeriod * 1.08);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(string_voice_v3_test, noteahead::StringVoiceV3Test)

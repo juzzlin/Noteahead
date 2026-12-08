@@ -204,6 +204,8 @@ private slots:
     void test_stringVoice_legacyFemale8_shouldLoadAsUpperMale8();
     void test_stringVoiceV2_shouldRoundTripThroughTheFactory();
     void test_stringVoiceV3_shouldRoundTripThroughTheFactory();
+    void test_stringVoiceV3_legacyXml_shouldLoadIdentically();
+    void test_stringVoiceV4_shouldRoundTripThroughTheFactory();
     void test_wavetableSynth_legacyNames_shouldLoadCorrectly();
     void test_wavetableSynth_legacyWavetableRange_shouldPreserveSelection();
     void test_eq8BandParametric_legacyNames_shouldLoadCorrectly();

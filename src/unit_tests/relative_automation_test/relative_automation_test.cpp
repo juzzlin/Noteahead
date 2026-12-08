@@ -66,6 +66,8 @@
 #include "../../plugins/devices/string_voice_v2/string_voice_v2_dialog_model.hpp"
 #include "../../plugins/devices/string_voice_v3/string_voice_v3_device.hpp"
 #include "../../plugins/devices/string_voice_v3/string_voice_v3_dialog_model.hpp"
+#include "../../plugins/devices/string_voice_v4/string_voice_v4_device.hpp"
+#include "../../plugins/devices/string_voice_v4/string_voice_v4_dialog_model.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/devices/synth/synth_dialog_model.hpp"
 #include "../../plugins/devices/wavetable_synth/wavetable_synth_device.hpp"
@@ -171,6 +173,7 @@ std::vector<Case> cases()
         makeCase<StringVoiceDevice, StringVoiceDialogModel>("String & Voice"),
         makeCase<StringVoiceV2Device, StringVoiceV2DialogModel>("String & Voice V2"),
         makeCase<StringVoiceV3Device, StringVoiceV3DialogModel>("String & Voice V3"),
+        makeCase<StringVoiceV4Device, StringVoiceV4DialogModel>("String & Voice V4"),
         makeDrumCase<DrumSynthDevice, DrumSynthDialogModel>("Drum Synth"),
         makeDrumCase<DrumSynthV2Device, DrumSynthV2DialogModel>("Drum Synth V2"),
         makeDrumCase<FmDrumsDevice, FmDrumsDialogModel>("FM Drums"),

@@ -52,6 +52,9 @@ private slots:
     void test_panSpread_shouldCreateStereoSeparation();
     void test_panSpread_chordsAndConstantPower_shouldStayBalancedAndLiveUpdatable();
     void test_reset_shouldReplayPolyChordWithVibratoAndAllRegistersDeterministically();
+    void test_voiceStealing_oneEnvelopeIdleWhileOtherReleasing_shouldStealReleasingVoice();
+    void test_allNotesOff_shouldUseUpdatedReleaseTime();
+    void test_pitchBend_shouldShiftOutputFrequency();
 };
 
 } // namespace noteahead
