@@ -45,7 +45,12 @@ public:
     virtual void clearCalibration() = 0;
     virtual MasterCalibration calibration() const = 0;
     virtual void setCalibrationBypass(bool bypass) = 0;
-    virtual void applyCalibratedInputTrim(double trimDb) { (void)trimDb; }
+
+    virtual void applyCalibratedInputTrim(double trimDb)
+    {
+        (void)trimDb;
+    }
+
     virtual double thresholdDb() const = 0;
     virtual double ceilingDb() const = 0;
     virtual MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t sampleRate) const = 0;

@@ -196,8 +196,8 @@ float MixAdvisor::fitTiltDbPerOctave(const std::vector<SpectrumAnalyzer::Band> &
 }
 
 MixAdvisor::Summary MixAdvisor::advise(const SpectrumAnalyzer::Result & spectrum,
-                                      const LoudnessAnalyzer::Result & loudness,
-                                      const StereoAnalyzer::Result & stereo)
+                                       const LoudnessAnalyzer::Result & loudness,
+                                       const StereoAnalyzer::Result & stereo)
 {
     Summary summary;
 

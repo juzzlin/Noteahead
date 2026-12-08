@@ -17,6 +17,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
+#include <set>
+#include <tuple>
 
 #include "../../common/constants.hpp"
 #include "../../common/utils.hpp"
@@ -1914,32 +1917,28 @@ Position columnLine(const Position & position, size_t line)
     return at;
 }
 
-std::optional<NoteSpan> noteSpanAt(const Song & song, const Position & position)
+//! What a column holds on a line, as an edit in progress sees it: the event there, or none.
+using EventLookup = std::function<std::optional<NoteData>(size_t line)>;
+
+//! The note starting on @p line of a column of @p lineCount lines, its events read through @p eventAt.
+std::optional<NoteSpan> noteSpanAt(size_t lineCount, size_t line, const EventLookup & eventAt)
 {
-    if (!song.hasPattern(position.pattern) || !song.hasTrack(position.track) || position.column >= song.columnCount(position.pattern, position.track)) {
+    if (line >= lineCount) {
         return {};
     }
-    const size_t lineCount = song.lineCount(position.pattern);
-    if (position.line >= lineCount) {
-        return {};
-    }
-    const auto noteData = song.noteDataAtPosition(position);
+    const auto noteData = eventAt(line);
     if (!noteData || noteData->type() != NoteData::Type::NoteOn || !noteData->note().has_value()) {
         return {};
     }
-    const auto eventAt = [&](size_t line) {
-        const auto data = song.noteDataAtPosition(columnLine(position, line));
-        return data && data->type() != NoteData::Type::None ? data : nullptr;
-    };
     NoteSpan span { .note = *noteData, .noteOff = {}, .end = lineCount, .limit = lineCount, .endsPrevious = false };
-    for (size_t line = position.line + 1; line < lineCount; line++) {
-        if (const auto event = eventAt(line); event) {
-            span.end = line;
-            span.limit = line;
+    for (size_t at = line + 1; at < lineCount; at++) {
+        if (const auto event = eventAt(at); event) {
+            span.end = at;
+            span.limit = at;
             if (event->type() == NoteData::Type::NoteOff) {
                 span.noteOff = *event;
                 span.limit = lineCount;
-                for (size_t next = line + 1; next < lineCount; next++) {
+                for (size_t next = at + 1; next < lineCount; next++) {
                     if (eventAt(next)) {
                         span.limit = next;
                         break;
@@ -1949,8 +1948,8 @@ std::optional<NoteSpan> noteSpanAt(const Song & song, const Position & position)
             break;
         }
     }
-    for (size_t line = position.line; line-- > 0;) {
-        if (const auto event = eventAt(line); event) {
+    for (size_t at = line; at-- > 0;) {
+        if (const auto event = eventAt(at); event) {
             span.endsPrevious = event->type() == NoteData::Type::NoteOn;
             break;
         }
@@ -1958,16 +1957,62 @@ std::optional<NoteSpan> noteSpanAt(const Song & song, const Position & position)
     return span;
 }
 
+bool hasColumn(const Song & song, const Position & position)
+{
+    return song.hasPattern(position.pattern) && song.hasTrack(position.track) && position.column < song.columnCount(position.pattern, position.track);
+}
+
+//! The events of the column of @p position as the song holds them, with @p edits over them.
+EventLookup columnEvents(const Song & song, const Position & position, const std::map<size_t, NoteData> & edits)
+{
+    return [&song, position, &edits](size_t line) -> std::optional<NoteData> {
+        if (const auto edited = edits.find(line); edited != edits.end()) {
+            return edited->second.type() != NoteData::Type::None ? std::optional { edited->second } : std::nullopt;
+        }
+        const auto data = song.noteDataAtPosition(columnLine(position, line));
+        return data && data->type() != NoteData::Type::None ? std::optional { *data } : std::nullopt;
+    };
+}
+
+std::optional<NoteSpan> noteSpanAt(const Song & song, const Position & position)
+{
+    if (!hasColumn(song, position)) {
+        return {};
+    }
+    const std::map<size_t, NoteData> noEdits;
+    return noteSpanAt(song.lineCount(position.pattern), position.line, columnEvents(song, position, noEdits));
+}
+
+//! The notes of @p notes by column, each column's lines in order
+std::map<std::tuple<size_t, size_t, size_t>, std::set<size_t>> notesByColumn(const std::vector<Position> & notes)
+{
+    std::map<std::tuple<size_t, size_t, size_t>, std::set<size_t>> columns;
+    for (auto && note : notes) {
+        columns[{ note.pattern, note.track, note.column }].insert(note.line);
+    }
+    return columns;
+}
+
 } // namespace
 
-void EditorService::pushColumnLineEdit(const Position & position, const std::map<size_t, NoteData> & newData)
+void EditorService::appendColumnLineChanges(NoteChangeList & changes, const Position & position, const std::map<size_t, NoteData> & newData) const
 {
-    NoteEditCommand::ChangeList changes;
     for (auto && [line, noteData] : newData) {
         const auto at = columnLine(position, line);
         const auto oldNoteData = m_song->noteDataAtPosition(at);
         changes.emplace_back(at, oldNoteData ? *oldNoteData : NoteData { position.track, position.column }, noteData);
     }
+}
+
+void EditorService::pushColumnLineEdit(const Position & position, const std::map<size_t, NoteData> & newData)
+{
+    NoteChangeList changes;
+    appendColumnLineChanges(changes, position, newData);
+    pushNoteChanges(std::move(changes));
+}
+
+void EditorService::pushNoteChanges(NoteChangeList changes)
+{
     m_undoStack->push(std::make_shared<NoteEditCommand>(m_song, std::move(changes), m_state.cursorPosition, m_state.cursorPosition, [this](const Position & p) {
         emit noteDataAtPositionChanged(p);
         setIsModified(true); }, [this](const Position & p) { requestPosition(p); }));
@@ -2085,25 +2130,91 @@ bool EditorService::requestNoteDelete(quint64 pattern, quint64 track, quint64 co
     position.track = track;
     position.column = column;
     position.line = line;
-    const auto span = noteSpanAt(*m_song, position);
-    if (!span) {
+    return requestNotesDelete({ position });
+}
+
+bool EditorService::requestNotesDelete(const std::vector<Position> & notes)
+{
+    NoteChangeList changes;
+    size_t deleted = 0;
+    for (auto && [column, lines] : notesByColumn(notes)) {
+        Position position;
+        std::tie(position.pattern, position.track, position.column) = column;
+        if (!hasColumn(*m_song, position)) {
+            continue;
+        }
+        // Earliest first, each seeing what the ones before it did: a note whose previous note is
+        // deleted too then has nothing to end, and gets no note-off for it
+        std::map<size_t, NoteData> newData;
+        const auto eventAt = columnEvents(*m_song, position, newData);
+        const NoteData empty { position.track, position.column };
+        for (auto && line : lines) {
+            const auto span = noteSpanAt(m_song->lineCount(position.pattern), line, eventAt);
+            if (!span) {
+                continue;
+            }
+            newData[line] = empty;
+            if (span->noteOff) {
+                newData[span->end] = empty;
+            }
+            // The note this one ended would otherwise run on to the next event
+            if (span->endsPrevious) {
+                NoteData noteOff { position.track, position.column };
+                noteOff.setAsNoteOff();
+                newData[line] = noteOff;
+            }
+            deleted++;
+        }
+        appendColumnLineChanges(changes, position, newData);
+    }
+    if (!deleted) {
         return false;
     }
 
-    std::map<size_t, NoteData> newData;
-    newData[line] = NoteData { track, column };
-    if (span->noteOff) {
-        newData[span->end] = NoteData { track, column };
+    juzzlin::L(TAG).info() << "Deleting " << deleted << " note(s)";
+    pushNoteChanges(std::move(changes));
+    return true;
+}
+
+bool EditorService::requestNotesTranspose(const std::vector<Position> & notes, int semitones)
+{
+    if (semitones == 0) {
+        return false;
     }
-    // The note this one ended would otherwise run on to the next event
-    if (span->endsPrevious) {
-        NoteData noteOff { track, column };
-        noteOff.setAsNoteOff();
-        newData[line] = noteOff;
+    NoteChangeList changes;
+    size_t transposed = 0;
+    for (auto && [column, lines] : notesByColumn(notes)) {
+        Position position;
+        std::tie(position.pattern, position.track, position.column) = column;
+        std::map<size_t, NoteData> newData;
+        for (auto && line : lines) {
+            position.line = line;
+            const auto span = noteSpanAt(*m_song, position);
+            if (!span) {
+                continue;
+            }
+            // All or nothing: a group squashed against the end of the range would lose its shape
+            if (const int pitch = static_cast<int>(*span->note.note()) + semitones; pitch < 0 || pitch > 127) {
+                return false;
+            }
+            NoteData note { span->note };
+            note.transpose(semitones);
+            newData[line] = note;
+            if (span->noteOff && span->noteOff->note()) {
+                NoteData noteOff { *span->noteOff };
+                noteOff.transpose(semitones);
+                newData[span->end] = noteOff;
+            }
+            transposed++;
+        }
+        appendColumnLineChanges(changes, position, newData);
+    }
+    if (!transposed) {
+        return false;
     }
 
-    juzzlin::L(TAG).info() << "Deleting note at " << position.toString();
-    pushColumnLineEdit(position, newData);
+    juzzlin::L(TAG).info() << "Transposing " << transposed << " note(s) by " << semitones << " semitones";
+    pushNoteChanges(std::move(changes));
     return true;
 }
 

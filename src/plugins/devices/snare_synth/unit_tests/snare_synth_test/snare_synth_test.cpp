@@ -20,8 +20,8 @@
 #include "plugins/devices/snare_synth/snare_synth_device.hpp"
 #include "plugins/devices/snare_synth/snare_synth_dialog_model.hpp"
 #include "plugins/devices/snare_synth/snare_synth_presets.hpp"
-#include "view/controllers/drum_hit_waveform_model.hpp"
 #include "unit_tests/runner/test_runner.hpp"
+#include "view/controllers/drum_hit_waveform_model.hpp"
 
 #include <QSignalSpy>
 #include <QTest>

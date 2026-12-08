@@ -853,9 +853,9 @@ void JuSynth08Device::processAudio(AudioContext & context)
                         t2 -= 1.0;
                     }
                     vco1Instant = ((voice.phaseVco1 < currentPw ? 1.0 : -1.0)
-                        + polyBlep(voice.phaseVco1, phaseIncVco1)
-                        - polyBlep(t2, phaseIncVco1)
-                        - squareDc)
+                                   + polyBlep(voice.phaseVco1, phaseIncVco1)
+                                   - polyBlep(t2, phaseIncVco1)
+                                   - squareDc)
                       * pwNorm;
                     break;
                 }
@@ -912,8 +912,8 @@ void JuSynth08Device::processAudio(AudioContext & context)
                         t2 -= 1.0;
                     }
                     const double rawSq = ((voice.phaseVco2 < currentPw ? 1.0 : -1.0)
-                        - polyBlep(t2, phaseIncVco2)
-                        - squareDc)
+                                          - polyBlep(t2, phaseIncVco2)
+                                          - squareDc)
                       * pwNorm;
                     vco2Instant = rawSq + (didSyncReset ? syncBlepCurrent : polyBlep(voice.phaseVco2, phaseIncVco2) * pwNorm);
                     break;

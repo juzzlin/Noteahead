@@ -732,6 +732,7 @@ void RenderWorker::scanMixOverview(const noteahead::RenderWorker::EventList & ev
         float maxPeakDb { -120.0f };
         float maxRmsDb { -120.0f };
     };
+
     std::vector<TrackedDevice> trackedDevices;
     for (size_t pos = 0; pos < Constants::deviceRackSize(); pos++) {
         const int slot { static_cast<int>(m_deviceService->slotAt(pos)) };
@@ -1212,14 +1213,14 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
             }
         }
         statusMessage = autoSetInputTrim
-                          ? tr("Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) & Multiband")
-                              .arg(result.recommendedInputTrimDb >= 0.0 ? "+" : "")
-                              .arg(result.recommendedInputTrimDb, 0, 'f', 1)
-                              .arg(maxEq >= 0.0 ? "+" : "")
-                              .arg(maxEq, 0, 'f', 1)
-                          : tr("Calibrated EQ & Multiband (max EQ %1%2 dB)")
-                              .arg(maxEq >= 0.0 ? "+" : "")
-                              .arg(maxEq, 0, 'f', 1);
+          ? tr("Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) & Multiband")
+              .arg(result.recommendedInputTrimDb >= 0.0 ? "+" : "")
+              .arg(result.recommendedInputTrimDb, 0, 'f', 1)
+              .arg(maxEq >= 0.0 ? "+" : "")
+              .arg(maxEq, 0, 'f', 1)
+          : tr("Calibrated EQ & Multiband (max EQ %1%2 dB)")
+              .arg(maxEq >= 0.0 ? "+" : "")
+              .arg(maxEq, 0, 'f', 1);
     } else {
         statusMessage = tr("Calibration skipped: song audio is silent; kept live mode.");
     }

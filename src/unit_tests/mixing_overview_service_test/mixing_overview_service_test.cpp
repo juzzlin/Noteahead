@@ -15,6 +15,7 @@
 
 #include "mixing_overview_service_test.hpp"
 
+#include "../../application/position.hpp"
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
@@ -31,13 +32,12 @@
 #include "../../domain/dsp/svf_filter.hpp"
 #include "../../domain/effects/effect_rack.hpp"
 #include "../../domain/midi/midi_mapping.hpp"
-#include "../../domain/tracker/parameter.hpp"
 #include "../../domain/tracker/event.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/note_data.hpp"
-#include "../../domain/utility/stereo_analyzer.hpp"
-#include "../../application/position.hpp"
+#include "../../domain/tracker/parameter.hpp"
 #include "../../domain/tracker/song.hpp"
+#include "../../domain/utility/stereo_analyzer.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"

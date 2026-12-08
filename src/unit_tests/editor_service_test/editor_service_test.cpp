@@ -1731,6 +1731,102 @@ void EditorServiceTest::test_requestNoteDelete_legato_shouldKeepPreviousNoteLeng
     QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 8), "C-3");
 }
 
+namespace {
+
+Position noteAt(quint64 line, quint64 column = 0)
+{
+    Position position;
+    position.column = column;
+    position.line = line;
+    return position;
+}
+
+} // namespace
+
+void EditorServiceTest::test_requestNotesDelete_legatoRun_shouldLeaveNoStrayNoteOff()
+{
+    // The first note keeps its length; the deleted ones leave a single note-off, not one each
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    putNoteOn(editorService, 0);
+    putNoteOn(editorService, 4);
+    putNoteOn(editorService, 8);
+
+    QVERIFY(editorService.requestNotesDelete({ noteAt(8), noteAt(4) }));
+
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "C-3");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 4), "OFF");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 8), editorService.noDataString());
+}
+
+void EditorServiceTest::test_requestNotesDelete_twoColumns_shouldBeOneUndoStep()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    editorService.requestNewColumn(0);
+    putNoteOn(editorService, 0);
+    putNoteOff(editorService, 2);
+    QVERIFY(editorService.requestPosition(0, 0, 1, 4, 0));
+    QVERIFY(editorService.requestNoteOnAtCurrentPosition(1, 3, 64));
+
+    QVERIFY(editorService.requestNotesDelete({ noteAt(0), noteAt(4, 1) }));
+
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), editorService.noDataString());
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 2), editorService.noDataString());
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 1, 4), editorService.noDataString());
+
+    editorService.undo();
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "C-3");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 2), "OFF");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 1, 4), "C-3");
+}
+
+void EditorServiceTest::test_requestNotesDelete_noNotes_shouldChangeNothing()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    putNoteOn(editorService, 0);
+    putNoteOff(editorService, 4);
+    editorService.setIsModified(false);
+
+    QVERIFY(!editorService.requestNotesDelete({ noteAt(1), noteAt(4) }));
+    QVERIFY(!editorService.requestNotesDelete({}));
+
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "C-3");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 4), "OFF");
+    QVERIFY(!editorService.isModified());
+}
+
+void EditorServiceTest::test_requestNotesTranspose_shouldTransposeEveryNote()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    putNoteOn(editorService, 0);
+    putNoteOff(editorService, 4);
+    putNoteOn(editorService, 8);
+    putNoteOn(editorService, 12);
+
+    QVERIFY(editorService.requestNotesTranspose({ noteAt(0), noteAt(8) }, 13));
+
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "C#4");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 4), "OFF");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 8), "C#4");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 12), "C-3");
+
+    editorService.undo();
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "C-3");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 8), "C-3");
+}
+
+void EditorServiceTest::test_requestNotesTranspose_outOfRange_shouldChangeNothing()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    putNoteOn(editorService, 0);
+    QVERIFY(editorService.requestPosition(0, 0, 0, 4, 0));
+    QVERIFY(editorService.requestNoteOnAtCurrentPosition(1, 9, 64));
+
+    QVERIFY(!editorService.requestNotesTranspose({ noteAt(0), noteAt(4) }, 12));
+
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "C-3");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 4), "C-9");
+}
+
 void EditorServiceTest::test_requestNoteOffAtTrackFirstLine_shouldAddNoteOff()
 {
     EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };

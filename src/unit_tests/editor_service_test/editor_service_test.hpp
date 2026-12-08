@@ -118,6 +118,11 @@ private slots:
     void test_requestNoteLength_pastNextNote_shouldEndAtNextNote();
     void test_requestNoteDelete_withNoteOff_shouldDeleteBoth();
     void test_requestNoteDelete_legato_shouldKeepPreviousNoteLength();
+    void test_requestNotesDelete_legatoRun_shouldLeaveNoStrayNoteOff();
+    void test_requestNotesDelete_twoColumns_shouldBeOneUndoStep();
+    void test_requestNotesDelete_noNotes_shouldChangeNothing();
+    void test_requestNotesTranspose_shouldTransposeEveryNote();
+    void test_requestNotesTranspose_outOfRange_shouldChangeNothing();
     void test_requestNoteOffAtTrackFirstLine_shouldAddNoteOff();
     void test_requestNoteOffAtPatternFirstLine_shouldAddNoteOff();
 

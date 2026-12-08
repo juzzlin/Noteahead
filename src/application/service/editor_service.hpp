@@ -27,6 +27,7 @@
 #include <optional>
 #include <set>
 #include <utility>
+#include <vector>
 
 namespace noteahead {
 
@@ -320,6 +321,13 @@ public:
     //! Deletes the note starting on @p line of the column and its own note-off, as one undo step.
     //! A note it ended keeps its length. False, and nothing changed, when there is no note there.
     virtual Q_INVOKABLE bool requestNoteDelete(quint64 pattern, quint64 track, quint64 column, quint64 line);
+    //! Deletes the notes starting at @p notes (pattern, track, column and line) and their own
+    //! note-offs, as one undo step. A note one of them ended keeps its length, unless it is deleted
+    //! too. Positions without a note are passed over. False, and nothing changed, when none has one.
+    virtual bool requestNotesDelete(const std::vector<Position> & notes);
+    //! Transposes the notes starting at @p notes and their own note-offs by @p semitones, as one undo
+    //! step. False, and nothing changed, when any of them would leave the note range or none is a note.
+    virtual bool requestNotesTranspose(const std::vector<Position> & notes, int semitones);
 
     virtual Q_INVOKABLE void requestColumnCut();
     virtual Q_INVOKABLE void requestColumnCopy();
@@ -583,6 +591,10 @@ private:
 
     //! Writes @p newData, line by line, to the column of @p position as one undo step.
     void pushColumnLineEdit(const Position & position, const std::map<size_t, NoteData> & newData);
+    //! Adds what writing @p newData to the column of @p position changes to @p changes.
+    void appendColumnLineChanges(NoteChangeList & changes, const Position & position, const std::map<size_t, NoteData> & newData) const;
+    //! Pushes @p changes as one undo step.
+    void pushNoteChanges(NoteChangeList changes);
 
     //! Pushes a note edit and the automations it adds and removes as one undo step.
     void pushNoteAndAutomationEdit(NoteChangeList changes, AutomationSet additions, AutomationSet deletions);
