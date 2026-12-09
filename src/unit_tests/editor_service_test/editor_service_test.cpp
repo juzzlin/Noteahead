@@ -1821,7 +1821,7 @@ void EditorServiceTest::test_requestNotesTranspose_outOfRange_shouldChangeNothin
     QVERIFY(editorService.requestPosition(0, 0, 0, 4, 0));
     QVERIFY(editorService.requestNoteOnAtCurrentPosition(1, 9, 64));
 
-    QVERIFY(!editorService.requestNotesTranspose({ noteAt(0), noteAt(4) }, 12));
+    QVERIFY(!editorService.requestNotesTranspose({ noteAt(0), noteAt(4) }, 24));
 
     QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "C-3");
     QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 4), "C-9");

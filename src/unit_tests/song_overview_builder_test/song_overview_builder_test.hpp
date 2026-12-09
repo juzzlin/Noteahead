@@ -45,6 +45,14 @@ private slots:
 
     void test_noteAt_overlappingNotes_shouldReturnTheTopOne();
     void test_noteAt_outsideTolerance_shouldReturnNothing();
+    void test_notesIn_shouldReturnTheNotesReachingIntoTheRange();
+    void test_notesIn_shouldKeepToItsTrackAndPitches();
+    void test_controller_toggleNote_shouldSelectAndDeselect();
+    void test_controller_selectAll_tracks_shouldSelectOnlyTheirNotes();
+    void test_controller_deleteSelection_shouldBeOneUndoStep();
+    void test_controller_transposeSelection_shouldKeepTheSelection();
+    void test_controller_selection_noteGone_shouldBePruned();
+    void test_controller_inactive_shouldClearTheSelection();
 
     void test_controller_targetAt_note_shouldGoToItsTrackColumnAndStart();
     void test_controller_targetAt_emptyLane_shouldGoToTheLanesTrack();

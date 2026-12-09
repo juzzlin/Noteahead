@@ -82,6 +82,9 @@ class SongOverviewRenderer : public QQuickPaintedItem
     Q_PROPERTY(qreal contentHeight READ contentHeight NOTIFY layoutChanged)
     //! The song's length in lines, so the view can work out what fits.
     Q_PROPERTY(qreal totalLines READ totalLines NOTIFY totalLinesChanged)
+    //! Set by the view while the selection is dragged: where it would go, in semitones, drawn as
+    //! an outline over each selected note.
+    Q_PROPERTY(int selectionShift READ selectionShift WRITE setSelectionShift NOTIFY selectionShiftChanged)
 
 public:
     explicit SongOverviewRenderer(QQuickItem * parent = nullptr);
@@ -128,6 +131,9 @@ public:
     qreal contentHeight() const;
     qreal totalLines() const;
 
+    int selectionShift() const;
+    void setSelectionShift(int semitones);
+
     //! The content x of @p songLine on the timeline, and the content y of @p lane's top: the lane
     //! is the track's position in the overview, and a hidden one's top is its next shown one's.
     Q_INVOKABLE qreal songLineX(double songLine) const;
@@ -141,6 +147,10 @@ public:
     //! near the point comes first: valid, isCurve, curveKind, automationId, comment, controller (-1
     //! for none), parameter, trackName, row and lane.
     Q_INVOKABLE QVariantMap hitTest(qreal x, qreal y, bool includeCurves = false) const;
+
+    //! Selects the notes whose bars reach into the view rectangle between (@p x1, @p y1) and
+    //! (@p x2, @p y2), in the lanes shown: in place of the selection or, with @p extend, as well as it.
+    Q_INVOKABLE void selectRect(qreal x1, qreal y1, qreal x2, qreal y2, bool extend);
 
     //! Draws the automation of @p kind and @p automationId thicker, wherever it is drawn; a negative
     //! @p kind draws none so.
@@ -162,6 +172,7 @@ signals:
     void markedTracksChanged();
     //! Apart from layoutChanged(), which setting the zoom emits: the zoom is bound to this.
     void totalLinesChanged();
+    void selectionShiftChanged();
 
 protected:
     void geometryChange(const QRectF & newGeometry, const QRectF & oldGeometry) override;
@@ -195,6 +206,10 @@ private:
 
     //! Where pitches land in the lane at @p lane, laid out as @p geometry.
     PitchScale pitchScale(size_t lane, const LaneGeometry & geometry) const;
+    //! Where @p note of the row starting at @p rowStart is drawn, @p semitoneShift semitones up.
+    QRectF noteBar(const SongOverview::Note & note, double rowStart, const PitchScale & scale, int semitoneShift = 0) const;
+    //! Marks @p bar as selected, and outlines where the selection's drag would put it.
+    void paintSelectedNote(QPainter * painter, const SongOverview::Note & note, double rowStart, const PitchScale & scale, const QRectF & bar) const;
 
     void paintStrip(QPainter * painter) const;
     void paintTrackColumn(QPainter * painter) const;
@@ -220,6 +235,7 @@ private:
     std::set<size_t> m_focusedTracks;
     std::set<size_t> m_markedTracks;
     qreal m_pixelsPerLine { 4.0 };
+    int m_selectionShift { 0 };
 };
 
 } // namespace noteahead

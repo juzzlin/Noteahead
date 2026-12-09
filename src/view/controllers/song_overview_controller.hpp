@@ -23,7 +23,9 @@
 
 #include <memory>
 #include <optional>
+#include <set>
 #include <utility>
+#include <vector>
 
 namespace noteahead {
 
@@ -49,6 +51,8 @@ class SongOverviewController : public QObject
     Q_PROPERTY(double playheadLine READ playheadLine NOTIFY playheadChanged)
     //! The playhead on the song's timeline: the row's start plus the line in it.
     Q_PROPERTY(double playheadSongLine READ playheadSongLine NOTIFY playheadChanged)
+    //! How many notes are selected. A selected note is selected wherever its pattern plays.
+    Q_PROPERTY(int selectionCount READ selectionCount NOTIFY selectionChanged)
 
 public:
     using AutomationServiceS = std::shared_ptr<AutomationService>;
@@ -99,6 +103,23 @@ public:
     //! Rebuilds from the song now.
     Q_INVOKABLE void refresh();
 
+    int selectionCount() const;
+    //! Whether the note starting at @p position is selected.
+    bool isSelected(const Position & position) const;
+    //! Selects @p notes, in place of the selection or, with @p extend, as well as it.
+    void selectNotes(const std::vector<Position> & notes, bool extend);
+    Q_INVOKABLE bool isNoteSelected(quint64 pattern, quint64 track, quint64 column, quint64 line) const;
+    //! Selects the note if it is not, and the other way round.
+    Q_INVOKABLE void toggleNote(quint64 pattern, quint64 track, quint64 column, quint64 line);
+    //! Selects every note of @p tracks, the track indices shown; every note when it is empty.
+    Q_INVOKABLE void selectAll(const QVariantList & tracks);
+    Q_INVOKABLE void clearSelection();
+    //! Deletes the selected notes as one undo step, which leaves nothing selected.
+    Q_INVOKABLE bool deleteSelection();
+    //! Transposes the selected notes by @p semitones as one undo step; nothing, if one would leave
+    //! the note range. They stay selected.
+    Q_INVOKABLE bool transposeSelection(int semitones);
+
 signals:
     void activeChanged();
     void overviewChanged();
@@ -108,6 +129,7 @@ signals:
     void notesStarted(const QVariantList & notes);
     //! A mute or solo changed: nothing to rebuild, only to repaint.
     void mixChanged();
+    void selectionChanged();
 
 private:
     //! Asks for a rebuild on the next pass of the event loop, so a paste of a thousand notes
@@ -117,6 +139,9 @@ private:
     void updatePlayheadFromTick(quint64 tick);
     void setPlayhead(int row, double line);
     void addPositionMutes(QVariantMap & target, const SongOverview::Row & row, size_t track, size_t column) const;
+    //! Drops what is no longer a note: undone, deleted or moved by an edit elsewhere.
+    void pruneSelection();
+    std::vector<Position> selection() const;
 
     EditorServiceS m_editorService;
     PlayerServiceS m_playerService;
@@ -124,6 +149,7 @@ private:
     AutomationServiceS m_automationService;
 
     SongOverview m_overview;
+    std::set<Position> m_selection;
     bool m_active { false };
     bool m_refreshScheduled { false };
     int m_playheadRow { 0 };

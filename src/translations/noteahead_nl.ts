@@ -14995,6 +14995,30 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Noot verwijderen</translation>
     </message>
     <message>
+        <source>Shift+drag selects notes and Ctrl+click adds or removes one; Delete deletes them, and dragging one of them or Ctrl+Up/Down transposes them.</source>
+        <translation>Shift+slepen selecteert noten en Ctrl+klik voegt er een toe of haalt er een weg; Delete verwijdert ze, en een ervan slepen of Ctrl+Omhoog/Omlaag transponeert ze.</translation>
+    </message>
+    <message>
+        <source>Delete %1 notes</source>
+        <translation>%1 noten verwijderen</translation>
+    </message>
+    <message>
+        <source>Transpose up a semitone</source>
+        <translation>Een halve toon omhoog transponeren</translation>
+    </message>
+    <message>
+        <source>Transpose down a semitone</source>
+        <translation>Een halve toon omlaag transponeren</translation>
+    </message>
+    <message>
+        <source>Transpose up an octave</source>
+        <translation>Een octaaf omhoog transponeren</translation>
+    </message>
+    <message>
+        <source>Transpose down an octave</source>
+        <translation>Een octaaf omlaag transponeren</translation>
+    </message>
+    <message>
         <source>Line</source>
         <translation>Regel</translation>
     </message>

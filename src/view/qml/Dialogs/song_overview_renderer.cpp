@@ -84,6 +84,8 @@ const QColor MutedTint { 200, 40, 40, 45 };
 const QColor MutedHatch { 230, 70, 70, 110 };
 const QColor MutedText { "#ff6b6b" };
 const QColor MutedNoteOutline { 150, 150, 150, 170 };
+const QColor SelectedNoteOutline { "#ffffff" };
+const QColor SelectionShiftOutline { 255, 255, 255, 170 };
 constexpr qreal ColumnMuteBarHeight { 3.0 };
 constexpr qreal StripMuteBarHeight { 3.0 };
 
@@ -140,6 +142,7 @@ void SongOverviewRenderer::setController(QObject * controller)
             update();
         });
         connect(m_controller, &SongOverviewController::mixChanged, this, [this] { update(); });
+        connect(m_controller, &SongOverviewController::selectionChanged, this, [this] { update(); });
     }
     emit controllerChanged();
     emit totalLinesChanged();
@@ -487,6 +490,77 @@ SongOverviewRenderer::PitchScale SongOverviewRenderer::pitchScale(size_t lane, c
     };
 }
 
+QRectF SongOverviewRenderer::noteBar(const SongOverview::Note & note, double rowStart, const PitchScale & scale, int semitoneShift) const
+{
+    const double barHeight = std::max(scale.pixelsPerSemitone, MinBarHeight);
+    return {
+        songLineX(rowStart + note.startLine),
+        scale.top + (scale.highest - note.pitch - semitoneShift) * scale.pixelsPerSemitone + (scale.pixelsPerSemitone - barHeight) / 2.0,
+        std::max(note.lengthLines * m_pixelsPerLine, 1.0),
+        barHeight
+    };
+}
+
+void SongOverviewRenderer::paintSelectedNote(QPainter * painter, const SongOverview::Note & note, double rowStart, const PitchScale & scale, const QRectF & bar) const
+{
+    painter->setBrush(Qt::NoBrush);
+    painter->setPen(QPen { SelectedNoteOutline, 1.5 });
+    painter->drawRect(bar.adjusted(-0.75, -0.75, 0.75, 0.75));
+    if (m_selectionShift != 0) {
+        painter->setPen(QPen { SelectionShiftOutline, 1.0, Qt::DashLine });
+        painter->drawRect(noteBar(note, rowStart, scale, m_selectionShift).adjusted(0.5, 0.5, -0.5, -0.5));
+    }
+}
+
+int SongOverviewRenderer::selectionShift() const
+{
+    return m_selectionShift;
+}
+
+void SongOverviewRenderer::setSelectionShift(int semitones)
+{
+    if (m_selectionShift != semitones) {
+        m_selectionShift = semitones;
+        emit selectionShiftChanged();
+        update();
+    }
+}
+
+void SongOverviewRenderer::selectRect(qreal x1, qreal y1, qreal x2, qreal y2, bool extend)
+{
+    if (!m_controller) {
+        return;
+    }
+    const auto & overview = m_controller->overview();
+    const auto layout = laneLayout();
+    // Content coordinates, and not over the frozen track column or strip
+    const double left = std::max(std::min(x1, x2), TrackColumnWidth) + m_scrollX;
+    const double right = std::max(x1, x2) + m_scrollX;
+    const double top = std::max(std::min(y1, y2), StripHeight) + m_scrollY;
+    const double bottom = std::max(y1, y2) + m_scrollY;
+    const double fromSongLine = (left - TrackColumnWidth) / m_pixelsPerLine;
+    const double toSongLine = (right - TrackColumnWidth) / m_pixelsPerLine;
+
+    std::vector<Position> notes;
+    if (right > left && bottom > top) {
+        for (size_t lane = 0; lane < layout.size(); lane++) {
+            if (!layout.at(lane) || layout.at(lane)->top >= bottom || layout.at(lane)->top + layout.at(lane)->height <= top) {
+                continue;
+            }
+            const auto scale = pitchScale(lane, *layout.at(lane));
+            // The pitches whose rows of the lane the rectangle reaches into
+            const double lowPitch = scale.highest - (bottom - scale.top) / scale.pixelsPerSemitone;
+            const double highPitch = scale.highest + 1.0 - (top - scale.top) / scale.pixelsPerSemitone;
+            for (size_t row = 0; row < overview.rows.size(); row++) {
+                const double rowStart = static_cast<double>(overview.rows.at(row).startLine);
+                const auto rowNotes = overview.notesIn(row, overview.tracks.at(lane).index, fromSongLine - rowStart, toSongLine - rowStart, std::nextafter(lowPitch, highPitch), std::nextafter(highPitch, lowPitch));
+                notes.insert(notes.end(), rowNotes.begin(), rowNotes.end());
+            }
+        }
+    }
+    m_controller->selectNotes(notes, extend);
+}
+
 QColor SongOverviewRenderer::trackColor(int trackPosition) const
 {
     // Golden-ratio steps round the hue circle: neighbours never look alike, however many tracks
@@ -620,11 +694,12 @@ QVariantMap SongOverviewRenderer::hitTest(qreal x, qreal y, bool includeCurves) 
     if (target.value("isNote").toBool()) {
         const auto trackIndex = overview.tracks.at(static_cast<size_t>(lane)).index;
         if (const auto note = overview.noteAt(*row, trackIndex, line, pitch, tolerance); note.has_value()) {
-            const double barHeight = std::max(scale.pixelsPerSemitone, MinBarHeight);
-            target["barX"] = songLineX(static_cast<double>(overview.rows.at(*row).startLine) + note->startLine);
-            target["barY"] = scale.top + (scale.highest - note->pitch) * scale.pixelsPerSemitone + (scale.pixelsPerSemitone - barHeight) / 2.0;
-            target["barWidth"] = std::max(note->lengthLines * m_pixelsPerLine, 1.0);
-            target["barHeight"] = barHeight;
+            const auto bar = noteBar(*note, static_cast<double>(overview.rows.at(*row).startLine), scale);
+            target["barX"] = bar.x();
+            target["barY"] = bar.y();
+            target["barWidth"] = bar.width();
+            target["barHeight"] = bar.height();
+            target["selected"] = m_controller->isSelected(SongOverview::notePosition(overview.rows.at(*row).pattern, *note));
         }
     }
     return target;
@@ -659,7 +734,6 @@ void SongOverviewRenderer::paintLanes(QPainter * painter) const
         const double top = geometry.top;
         const double laneHeight = geometry.height;
         const auto scale = pitchScale(lane, geometry);
-        const double barHeight = std::max(scale.pixelsPerSemitone, MinBarHeight);
         const QColor trackColour = trackColor(static_cast<int>(lane));
 
         painter->fillRect(QRectF { TrackColumnWidth, top, rightEdge - TrackColumnWidth, laneHeight }, PastEndFill);
@@ -707,17 +781,16 @@ void SongOverviewRenderer::paintLanes(QPainter * painter) const
                     if (note.track != track.index) {
                         continue;
                     }
+                    const QRectF bar = noteBar(note, rowStart, scale);
+                    const bool selected = m_controller->isSelected(SongOverview::notePosition(row.pattern, note));
                     if (row.isSilenced(note.track, note.column)) {
                         // Left out where this position plays: an outline only
-                        const QRectF bar {
-                            songLineX(rowStart + note.startLine),
-                            scale.top + (scale.highest - note.pitch) * scale.pixelsPerSemitone + (scale.pixelsPerSemitone - barHeight) / 2.0,
-                            std::max(note.lengthLines * m_pixelsPerLine, 1.0),
-                            barHeight
-                        };
                         painter->setPen(QPen { MutedNoteOutline, 1.0 });
                         painter->setBrush(Qt::NoBrush);
                         painter->drawRect(bar.adjusted(0.5, 0.5, -0.5, -0.5));
+                        if (selected) {
+                            paintSelectedNote(painter, note, rowStart, scale, bar);
+                        }
                         continue;
                     }
                     QColor color = trackColour;
@@ -726,17 +799,14 @@ void SongOverviewRenderer::paintLanes(QPainter * painter) const
                         alpha *= 0.25;
                     }
                     color.setAlphaF(static_cast<float>(alpha));
-                    const QRectF bar {
-                        songLineX(rowStart + note.startLine),
-                        scale.top + (scale.highest - note.pitch) * scale.pixelsPerSemitone + (scale.pixelsPerSemitone - barHeight) / 2.0,
-                        std::max(note.lengthLines * m_pixelsPerLine, 1.0),
-                        barHeight
-                    };
                     painter->fillRect(bar, color);
                     // A darker edge keeps notes side by side apart
                     if (bar.width() >= 4.0 && bar.height() >= 3.0) {
                         painter->setPen(QPen { color.darker(180), 1.0 });
                         painter->drawRect(bar.adjusted(0.5, 0.5, -0.5, -0.5));
+                    }
+                    if (selected) {
+                        paintSelectedNote(painter, note, rowStart, scale, bar);
                     }
                 }
             }

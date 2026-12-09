@@ -104,6 +104,7 @@ void SongOverviewController::setActive(bool active)
         // Nothing kept for a closed view
         m_overview = {};
         emit overviewChanged();
+        clearSelection();
     }
     emit activeChanged();
 }
@@ -277,9 +278,118 @@ void SongOverviewController::refresh()
         return;
     }
     m_overview = m_automationService ? SongOverview::build(*m_editorService->song(), *m_automationService) : SongOverview::build(*m_editorService->song());
+    pruneSelection();
     emit overviewChanged();
     // The playhead's place on the timeline moves with the rows before it
     emit playheadChanged();
+}
+
+int SongOverviewController::selectionCount() const
+{
+    return static_cast<int>(m_selection.size());
+}
+
+bool SongOverviewController::isSelected(const Position & position) const
+{
+    return m_selection.contains(position);
+}
+
+void SongOverviewController::selectNotes(const std::vector<Position> & notes, bool extend)
+{
+    std::set<Position> selection;
+    if (extend) {
+        selection = m_selection;
+    }
+    selection.insert(notes.begin(), notes.end());
+    if (selection != m_selection) {
+        m_selection = std::move(selection);
+        emit selectionChanged();
+    }
+}
+
+namespace {
+
+Position notePosition(quint64 pattern, quint64 track, quint64 column, quint64 line)
+{
+    Position position;
+    position.pattern = pattern;
+    position.track = track;
+    position.column = column;
+    position.line = line;
+    return position;
+}
+
+} // namespace
+
+bool SongOverviewController::isNoteSelected(quint64 pattern, quint64 track, quint64 column, quint64 line) const
+{
+    return isSelected(notePosition(pattern, track, column, line));
+}
+
+void SongOverviewController::toggleNote(quint64 pattern, quint64 track, quint64 column, quint64 line)
+{
+    if (const auto position = notePosition(pattern, track, column, line); !m_selection.erase(position)) {
+        if (!m_overview.hasNote(position)) {
+            return;
+        }
+        m_selection.insert(position);
+    }
+    emit selectionChanged();
+}
+
+void SongOverviewController::selectAll(const QVariantList & tracks)
+{
+    std::set<size_t> shown;
+    for (auto && track : tracks) {
+        shown.insert(track.toULongLong());
+    }
+    std::vector<Position> notes;
+    for (auto && [patternIndex, pattern] : m_overview.patterns) {
+        for (auto && note : pattern.notes) {
+            if (shown.empty() || shown.contains(note.track)) {
+                notes.push_back(SongOverview::notePosition(patternIndex, note));
+            }
+        }
+    }
+    selectNotes(notes, false);
+}
+
+void SongOverviewController::clearSelection()
+{
+    if (!m_selection.empty()) {
+        m_selection.clear();
+        emit selectionChanged();
+    }
+}
+
+std::vector<Position> SongOverviewController::selection() const
+{
+    return { m_selection.begin(), m_selection.end() };
+}
+
+bool SongOverviewController::deleteSelection()
+{
+    if (!m_editorService || m_selection.empty() || (m_playerService && m_playerService->isPlaying())) {
+        return false;
+    }
+    const auto deleted = m_editorService->requestNotesDelete(selection());
+    clearSelection();
+    return deleted;
+}
+
+bool SongOverviewController::transposeSelection(int semitones)
+{
+    if (!m_editorService || m_selection.empty() || (m_playerService && m_playerService->isPlaying())) {
+        return false;
+    }
+    return m_editorService->requestNotesTranspose(selection(), semitones);
+}
+
+void SongOverviewController::pruneSelection()
+{
+    if (std::erase_if(m_selection, [this](auto && position) { return !m_overview.hasNote(position); })) {
+        emit selectionChanged();
+    }
 }
 
 void SongOverviewController::scheduleRefresh()

@@ -14995,6 +14995,30 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
         <translation>Note löschen</translation>
     </message>
     <message>
+        <source>Shift+drag selects notes and Ctrl+click adds or removes one; Delete deletes them, and dragging one of them or Ctrl+Up/Down transposes them.</source>
+        <translation>Umschalt+Ziehen wählt Noten aus, Strg+Klick fügt eine hinzu oder entfernt sie; Entf löscht sie, und das Ziehen einer davon oder Strg+Pfeil hoch/runter transponiert sie.</translation>
+    </message>
+    <message>
+        <source>Delete %1 notes</source>
+        <translation>%1 Noten löschen</translation>
+    </message>
+    <message>
+        <source>Transpose up a semitone</source>
+        <translation>Einen Halbton nach oben transponieren</translation>
+    </message>
+    <message>
+        <source>Transpose down a semitone</source>
+        <translation>Einen Halbton nach unten transponieren</translation>
+    </message>
+    <message>
+        <source>Transpose up an octave</source>
+        <translation>Eine Oktave nach oben transponieren</translation>
+    </message>
+    <message>
+        <source>Transpose down an octave</source>
+        <translation>Eine Oktave nach unten transponieren</translation>
+    </message>
+    <message>
         <source>Line</source>
         <translation>Zeile</translation>
     </message>

@@ -16,6 +16,8 @@
 #ifndef SONG_OVERVIEW_BUILDER_HPP
 #define SONG_OVERVIEW_BUILDER_HPP
 
+#include "../position.hpp"
+
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -124,6 +126,16 @@ struct SongOverview
     //! The note of @p track under @p line (in @p row's pattern) and @p pitch, within
     //! @p pitchTolerance semitones: the one drawn last where several are, which is the one seen.
     std::optional<Note> noteAt(size_t row, size_t track, double line, double pitch, double pitchTolerance) const;
+
+    //! Where the editor has @p note of @p pattern: the line it starts on, its delay left out.
+    static Position notePosition(size_t pattern, const Note & note);
+
+    //! The notes of @p track in @p row's pattern whose bars reach into the lines between @p fromLine
+    //! and @p toLine, with pitches from @p lowPitch to @p highPitch, as notePosition() has them.
+    std::vector<Position> notesIn(size_t row, size_t track, double fromLine, double toLine, double lowPitch, double highPitch) const;
+
+    //! Whether a note starts at @p position.
+    bool hasNote(const Position & position) const;
 
     //! The row playing at @p songLine on the timeline, if any.
     std::optional<size_t> rowAt(double songLine) const;

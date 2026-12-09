@@ -14995,6 +14995,30 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Supprimer la note</translation>
     </message>
     <message>
+        <source>Shift+drag selects notes and Ctrl+click adds or removes one; Delete deletes them, and dragging one of them or Ctrl+Up/Down transposes them.</source>
+        <translation>Maj+glisser sélectionne des notes et Ctrl+clic en ajoute ou en retire une ; Suppr les supprime, et glisser l&apos;une d&apos;elles ou Ctrl+Haut/Bas les transpose.</translation>
+    </message>
+    <message>
+        <source>Delete %1 notes</source>
+        <translation>Supprimer %1 notes</translation>
+    </message>
+    <message>
+        <source>Transpose up a semitone</source>
+        <translation>Transposer d&apos;un demi-ton vers le haut</translation>
+    </message>
+    <message>
+        <source>Transpose down a semitone</source>
+        <translation>Transposer d&apos;un demi-ton vers le bas</translation>
+    </message>
+    <message>
+        <source>Transpose up an octave</source>
+        <translation>Transposer d&apos;une octave vers le haut</translation>
+    </message>
+    <message>
+        <source>Transpose down an octave</source>
+        <translation>Transposer d&apos;une octave vers le bas</translation>
+    </message>
+    <message>
         <source>Line</source>
         <translation>Ligne</translation>
     </message>

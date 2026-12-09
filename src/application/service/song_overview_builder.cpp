@@ -208,6 +208,46 @@ std::optional<SongOverview::Note> SongOverview::noteAt(size_t row, size_t track,
     return {};
 }
 
+Position SongOverview::notePosition(size_t pattern, const Note & note)
+{
+    Position position;
+    position.pattern = pattern;
+    position.track = note.track;
+    position.column = note.column;
+    position.line = static_cast<quint64>(std::floor(note.startLine));
+    return position;
+}
+
+std::vector<Position> SongOverview::notesIn(size_t row, size_t track, double fromLine, double toLine, double lowPitch, double highPitch) const
+{
+    std::vector<Position> found;
+    if (row >= rows.size()) {
+        return found;
+    }
+    const auto patternIndex = rows.at(row).pattern;
+    const auto pattern = patterns.find(patternIndex);
+    if (pattern == patterns.end()) {
+        return found;
+    }
+    for (auto && note : pattern->second.notes) {
+        const double pitch = static_cast<double>(note.pitch);
+        if (note.track == track && note.startLine < toLine && note.startLine + note.lengthLines > fromLine && pitch >= lowPitch && pitch <= highPitch) {
+            found.push_back(notePosition(patternIndex, note));
+        }
+    }
+    return found;
+}
+
+bool SongOverview::hasNote(const Position & position) const
+{
+    const auto pattern = patterns.find(position.pattern);
+    if (pattern == patterns.end()) {
+        return false;
+    }
+    const auto startsThere = [&](auto && note) { return notePosition(position.pattern, note) == position; };
+    return std::ranges::any_of(pattern->second.notes, startsThere);
+}
+
 bool SongOverview::Row::isSilenced(size_t track, size_t column) const
 {
     return mutedTracks.contains(track) || mutedColumns.contains({ track, column });

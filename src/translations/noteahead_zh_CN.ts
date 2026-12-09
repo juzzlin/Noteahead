@@ -14993,6 +14993,30 @@ Audio files will appear next to the current project file.</source>
         <translation>删除音符</translation>
     </message>
     <message>
+        <source>Shift+drag selects notes and Ctrl+click adds or removes one; Delete deletes them, and dragging one of them or Ctrl+Up/Down transposes them.</source>
+        <translation>Shift+拖动可选择音符，Ctrl+单击可添加或移除一个；Delete 删除它们，拖动其中一个或 Ctrl+上/下 可移调。</translation>
+    </message>
+    <message>
+        <source>Delete %1 notes</source>
+        <translation>删除 %1 个音符</translation>
+    </message>
+    <message>
+        <source>Transpose up a semitone</source>
+        <translation>升高一个半音</translation>
+    </message>
+    <message>
+        <source>Transpose down a semitone</source>
+        <translation>降低一个半音</translation>
+    </message>
+    <message>
+        <source>Transpose up an octave</source>
+        <translation>升高一个八度</translation>
+    </message>
+    <message>
+        <source>Transpose down an octave</source>
+        <translation>降低一个八度</translation>
+    </message>
+    <message>
         <source>Line</source>
         <translation>行</translation>
     </message>

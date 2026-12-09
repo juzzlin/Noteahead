@@ -35,6 +35,7 @@ AnimatedDialog {
     onAboutToShow: {
         songOverviewController.active = true;
         cancelNoteDrag();
+        cancelBandSelect();
         setHover({});
         Qt.callLater(followPlayhead);
     }
@@ -49,6 +50,9 @@ AnimatedDialog {
     //! The view being dragged by a press off the notes: where it started, in the Flickable's
     //! coordinates, which stay put while the view scrolls. Null when it is not.
     property var pan: null
+    //! The rectangle a Shift+drag selects the notes in, in view coordinates, and whether it adds to
+    //! the selection (Ctrl held too). Null when none is being drawn.
+    property var bandSelect: null
     readonly property real lengthHandleWidth: 6
     //! 1 fits the whole song to the view's width; Ctrl+wheel zooms in from there.
     property real zoom: 1.0
@@ -120,10 +124,14 @@ AnimatedDialog {
         return renderer.pitchY(lane, 60) - renderer.pitchY(lane, 61);
     }
 
+    // A selected note of a selection of several transposes them all, and only that; any other note
+    // is moved or, by its end, lengthened on its own
     function startNoteDrag(target: var, x: real, y: real): void {
+        const group = target.selected === true && songOverviewController.selectionCount > 1;
         noteDrag = {
             "target": target,
-            "resize": isOnNoteEnd(target, x + flickable.contentX),
+            "group": group,
+            "resize": !group && isOnNoteEnd(target, x + flickable.contentX),
             "pressX": x,
             "pressY": y,
             "moved": false,
@@ -147,8 +155,11 @@ AnimatedDialog {
             // As far as the editor lets it go: not before its own line, nor past the next note
             drag.endLine = Math.min(Math.max(drag.target.line + 1, Math.round(drag.target.noteStartLine + drag.target.noteLengthLines + lines)), drag.target.noteLimitLine);
         } else {
-            drag.lineDelta = Math.round(lines);
+            drag.lineDelta = drag.group ? 0 : Math.round(lines);
             drag.semitoneDelta = Math.round((drag.pressY - y) / pixelsPerSemitone(drag.target.lane));
+        }
+        if (drag.group) {
+            renderer.selectionShift = drag.semitoneDelta;
         }
         noteDrag = Object.assign({}, drag);
     }
@@ -157,12 +168,17 @@ AnimatedDialog {
         const drag = noteDrag;
         noteDrag = null;
         flickable.interactive = true;
+        renderer.selectionShift = 0;
         if (!drag || !drag.moved) {
             return;
         }
         dragJustEnded = true;
         const t = drag.target;
-        if (drag.resize) {
+        if (drag.group) {
+            if (drag.semitoneDelta !== 0) {
+                songOverviewController.transposeSelection(drag.semitoneDelta);
+            }
+        } else if (drag.resize) {
             editorService.requestNoteLength(t.pattern, t.track, t.column, t.line, drag.endLine);
         } else if (drag.lineDelta !== 0 || drag.semitoneDelta !== 0) {
             editorService.requestNoteMove(t.pattern, t.track, t.column, t.line, drag.lineDelta, drag.semitoneDelta);
@@ -200,6 +216,60 @@ AnimatedDialog {
     function cancelNoteDrag(): void {
         noteDrag = null;
         flickable.interactive = true;
+        renderer.selectionShift = 0;
+    }
+
+    function startBandSelect(x: real, y: real, extend: bool): void {
+        bandSelect = { x1: x, y1: y, x2: x, y2: y, extend: extend };
+        flickable.interactive = false;
+        setHover({});
+    }
+
+    function updateBandSelect(x: real, y: real): void {
+        bandSelect = Object.assign({}, bandSelect, { x2: x, y2: y });
+    }
+
+    function endBandSelect(): void {
+        if (bandSelect === null) {
+            return;
+        }
+        const band = bandSelect;
+        bandSelect = null;
+        flickable.interactive = true;
+        dragJustEnded = true;
+        renderer.selectRect(band.x1, band.y1, band.x2, band.y2, band.extend);
+    }
+
+    function cancelBandSelect(): void {
+        bandSelect = null;
+        flickable.interactive = true;
+    }
+
+    // Delete, Ctrl+Up/Down a semitone (with Shift an octave), Ctrl+A and Escape, while stopped
+    function handleSelectionKey(event: var): bool {
+        if (UiService.isPlaying()) {
+            return false;
+        }
+        const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+        const hasSelection = songOverviewController.selectionCount > 0;
+        if ((event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace) && hasSelection) {
+            songOverviewController.deleteSelection();
+            return true;
+        }
+        if (ctrl && (event.key === Qt.Key_Up || event.key === Qt.Key_Down) && hasSelection) {
+            const step = (event.modifiers & Qt.ShiftModifier) !== 0 ? 12 : 1;
+            songOverviewController.transposeSelection(event.key === Qt.Key_Up ? step : -step);
+            return true;
+        }
+        if (ctrl && event.key === Qt.Key_A) {
+            songOverviewController.selectAll(focusedTracks);
+            return true;
+        }
+        if (event.key === Qt.Key_Escape && hasSelection) {
+            songOverviewController.clearSelection();
+            return true;
+        }
+        return false;
     }
 
     //! What is under the pointer, and the automation curve drawn thicker if it is one
@@ -348,6 +418,9 @@ AnimatedDialog {
             UiService.togglePlay();
             event.accepted = true;
         }
+        Keys.onPressed: event => {
+            event.accepted = root.handleSelectionKey(event);
+        }
 
         ColumnLayout {
             anchors.fill: parent
@@ -358,7 +431,7 @@ AnimatedDialog {
                 Layout.fillWidth: true
                 spacing: 12
                 Label {
-                    text: qsTr("The song as it plays: a lane per track, the play order across. Click a note to go to it in the editor, or a lane to go to that line on its track; double-click to also close this. Ctrl+wheel zooms.") + " " + qsTr("The button by a track's name focuses on it.") + " " + qsTr("Drag a note to move it, or its end to change its length.") + " " + qsTr("Right-click a lane to mute its track or column at that position only, or a note to delete it.")
+                    text: qsTr("The song as it plays: a lane per track, the play order across. Click a note to go to it in the editor, or a lane to go to that line on its track; double-click to also close this. Ctrl+wheel zooms.") + " " + qsTr("The button by a track's name focuses on it.") + " " + qsTr("Drag a note to move it, or its end to change its length.") + " " + qsTr("Right-click a lane to mute its track or column at that position only, or a note to delete it.") + " " + qsTr("Shift+drag selects notes and Ctrl+click adds or removes one; Delete deletes them, and dragging one of them or Ctrl+Up/Down transposes them.")
                     wrapMode: Text.WordWrap
                     color: Theme.textSecondary
                     font.pixelSize: 12
@@ -481,7 +554,7 @@ AnimatedDialog {
                         }
                         // Where the dragged note would go, at every position that plays its pattern
                         Repeater {
-                            model: root.noteDrag !== null && root.noteDrag.moved ? root.noteDrag.copies : []
+                            model: root.noteDrag !== null && root.noteDrag.moved && !root.noteDrag.group ? root.noteDrag.copies : []
                             Rectangle {
                                 readonly property var drag: root.noteDrag
                                 readonly property var target: drag ? drag.target : ({})
@@ -498,12 +571,26 @@ AnimatedDialog {
                         }
                     }
 
+                    // The rectangle a Shift+drag selects in
+                    Rectangle {
+                        visible: root.bandSelect !== null
+                        x: root.bandSelect !== null ? Math.min(root.bandSelect.x1, root.bandSelect.x2) : 0
+                        y: root.bandSelect !== null ? Math.min(root.bandSelect.y1, root.bandSelect.y2) : 0
+                        width: root.bandSelect !== null ? Math.abs(root.bandSelect.x2 - root.bandSelect.x1) : 0
+                        height: root.bandSelect !== null ? Math.abs(root.bandSelect.y2 - root.bandSelect.y1) : 0
+                        color: Qt.rgba(themeService.accentColor.r, themeService.accentColor.g, themeService.accentColor.b, 0.12)
+                        border.color: themeService.accentColor
+                        border.width: 1
+                    }
+
                     // A right-clicked lane's menu, while stopped: the mutes of the position under
-                    // the pointer, and for a note its deletion
+                    // the pointer, and for a note its deletion, or for a note of a selection of
+                    // several the selection's deletion and transposing
                     Menu {
                         id: laneMenu
                         property var target: ({})
                         readonly property bool isNote: target.isNote === true
+                        readonly property bool isGroup: isNote && target.selected === true && songOverviewController.selectionCount > 1
                         readonly property bool hasColumns: (target.columnCount || 1) > 1
                         Universal.theme: Universal.Dark
                         Universal.accent: themeService.accentColor
@@ -542,7 +629,7 @@ AnimatedDialog {
                             height: visible ? implicitHeight : 0
                         }
                         MenuItemDelegate {
-                            visible: laneMenu.isNote
+                            visible: laneMenu.isNote && !laneMenu.isGroup
                             height: visible ? implicitHeight : 0
                             text: qsTr("Delete note")
                             onTriggered: {
@@ -550,6 +637,51 @@ AnimatedDialog {
                                 if (!UiService.isPlaying() && t.isNote === true) {
                                     editorService.requestNoteDelete(t.pattern, t.track, t.column, t.line);
                                 }
+                                root.setHover({});
+                            }
+                        }
+                        MenuItemDelegate {
+                            visible: laneMenu.isGroup
+                            height: visible ? implicitHeight : 0
+                            text: qsTr("Delete %1 notes").arg(songOverviewController.selectionCount)
+                            onTriggered: {
+                                songOverviewController.deleteSelection();
+                                root.setHover({});
+                            }
+                        }
+                        MenuItemDelegate {
+                            visible: laneMenu.isGroup
+                            height: visible ? implicitHeight : 0
+                            text: qsTr("Transpose up a semitone")
+                            onTriggered: {
+                                songOverviewController.transposeSelection(1);
+                                root.setHover({});
+                            }
+                        }
+                        MenuItemDelegate {
+                            visible: laneMenu.isGroup
+                            height: visible ? implicitHeight : 0
+                            text: qsTr("Transpose down a semitone")
+                            onTriggered: {
+                                songOverviewController.transposeSelection(-1);
+                                root.setHover({});
+                            }
+                        }
+                        MenuItemDelegate {
+                            visible: laneMenu.isGroup
+                            height: visible ? implicitHeight : 0
+                            text: qsTr("Transpose up an octave")
+                            onTriggered: {
+                                songOverviewController.transposeSelection(12);
+                                root.setHover({});
+                            }
+                        }
+                        MenuItemDelegate {
+                            visible: laneMenu.isGroup
+                            height: visible ? implicitHeight : 0
+                            text: qsTr("Transpose down an octave")
+                            onTriggered: {
+                                songOverviewController.transposeSelection(-12);
                                 root.setHover({});
                             }
                         }
@@ -571,7 +703,7 @@ AnimatedDialog {
                             }
                             return root.hover.valid ? Qt.PointingHandCursor : Qt.ArrowCursor;
                         }
-                        preventStealing: root.noteDrag !== null || root.pan !== null
+                        preventStealing: root.noteDrag !== null || root.pan !== null || root.bandSelect !== null
                         // A note is dragged to move it, or by its end to change its length, while stopped;
                         // anywhere else, or while playing, a drag moves the view
                         onPressed: mouse => {
@@ -591,7 +723,16 @@ AnimatedDialog {
                                 }
                                 return;
                             }
+                            // Shift+drag draws a rectangle to select the notes in, Ctrl+Shift+drag adds them
+                            if ((mouse.modifiers & Qt.ShiftModifier) !== 0) {
+                                root.startBandSelect(mouse.x, mouse.y, (mouse.modifiers & Qt.ControlModifier) !== 0);
+                                return;
+                            }
                             const target = root.hitTest(mouse.x, mouse.y);
+                            if (target.isNote === true && (mouse.modifiers & Qt.ControlModifier) !== 0) {
+                                // A Ctrl+click selects or deselects it, see onClicked
+                                return;
+                            }
                             if (target.isNote === true) {
                                 root.startNoteDrag(target, mouse.x, mouse.y);
                             } else if (target.isTrack !== true) {
@@ -601,13 +742,17 @@ AnimatedDialog {
                         onReleased: {
                             root.endNoteDrag();
                             root.endPan();
+                            root.endBandSelect();
                         }
                         onCanceled: {
                             root.cancelNoteDrag();
                             root.endPan();
+                            root.cancelBandSelect();
                         }
                         onPositionChanged: mouse => {
-                            if (root.noteDrag !== null) {
+                            if (root.bandSelect !== null) {
+                                root.updateBandSelect(mouse.x, mouse.y);
+                            } else if (root.noteDrag !== null) {
                                 root.updateNoteDrag(mouse.x, mouse.y);
                             } else if (root.pan !== null) {
                                 root.updatePan(mapToItem(flickable, mouse.x, mouse.y));
@@ -616,7 +761,7 @@ AnimatedDialog {
                             }
                         }
                         onExited: {
-                            if (root.noteDrag === null && root.pan === null) {
+                            if (root.noteDrag === null && root.pan === null && root.bandSelect === null) {
                                 root.setHover({});
                             }
                         }
@@ -625,9 +770,15 @@ AnimatedDialog {
                                 return;
                             }
                             const target = root.hitTest(mouse.x, mouse.y);
+                            const ctrl = (mouse.modifiers & Qt.ControlModifier) !== 0;
                             if (target.isFocusButton === true) {
-                                root.toggleFocus(target.track, (mouse.modifiers & Qt.ControlModifier) !== 0);
+                                root.toggleFocus(target.track, ctrl);
+                            } else if (target.isNote === true && ctrl) {
+                                if (!UiService.isPlaying()) {
+                                    songOverviewController.toggleNote(target.pattern, target.track, target.column, target.line);
+                                }
                             } else {
+                                songOverviewController.clearSelection();
                                 root.jumpTo(target);
                             }
                         }
@@ -654,7 +805,7 @@ AnimatedDialog {
                             flickable.contentX = Math.min(Math.max(songLine * renderer.pixelsPerLine + renderer.trackColumnWidth - wheel.x, 0), root.maxContentX());
                             root.setHover({});
                         }
-                        ToolTip.visible: containsMouse && root.noteDrag === null && root.pan === null && (root.hover.isNote === true || root.hover.isTrack === true || root.hover.isCurve === true)
+                        ToolTip.visible: containsMouse && root.noteDrag === null && root.pan === null && root.bandSelect === null && (root.hover.isNote === true || root.hover.isTrack === true || root.hover.isCurve === true)
                         ToolTip.text: root.hover.isFocusButton === true ? root.focusToolTip(root.hover.track) : root.hover.isTrack === true ? root.trackToolTip(root.hover.track) : root.hover.isCurve === true ? root.hover.trackName + "  " + root.curveName(root.hover) : root.hover.isNote === true ? root.hover.trackName + "  " + root.hover.noteName + "  " + qsTr("Line") + " " + root.hover.line + ((root.hover.trackMutedAtPosition === true || root.hover.columnMutedAtPosition === true) ? "  " + qsTr("(muted at position %1)").arg(root.hover.position) : "") : ""
                         ToolTip.delay: Constants.toolTipDelay
                         ToolTip.timeout: Constants.toolTipTimeout

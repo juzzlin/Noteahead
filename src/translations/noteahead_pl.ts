@@ -14997,6 +14997,30 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Usuń nutę</translation>
     </message>
     <message>
+        <source>Shift+drag selects notes and Ctrl+click adds or removes one; Delete deletes them, and dragging one of them or Ctrl+Up/Down transposes them.</source>
+        <translation>Shift+przeciągnięcie zaznacza nuty, a Ctrl+kliknięcie dodaje lub usuwa jedną; Delete je usuwa, a przeciągnięcie jednej z nich lub Ctrl+Góra/Dół je transponuje.</translation>
+    </message>
+    <message>
+        <source>Delete %1 notes</source>
+        <translation>Usuń nuty (%1)</translation>
+    </message>
+    <message>
+        <source>Transpose up a semitone</source>
+        <translation>Transponuj o półton w górę</translation>
+    </message>
+    <message>
+        <source>Transpose down a semitone</source>
+        <translation>Transponuj o półton w dół</translation>
+    </message>
+    <message>
+        <source>Transpose up an octave</source>
+        <translation>Transponuj o oktawę w górę</translation>
+    </message>
+    <message>
+        <source>Transpose down an octave</source>
+        <translation>Transponuj o oktawę w dół</translation>
+    </message>
+    <message>
         <source>Line</source>
         <translation>Wiersz</translation>
     </message>

@@ -374,6 +374,153 @@ void SongOverviewBuilderTest::test_noteAt_outsideTolerance_shouldReturnNothing()
     QVERIFY(!overview.noteAt(0, 1, 1.0, 60.0, 0.5).has_value());
 }
 
+namespace {
+
+Position notePosition(size_t track, size_t line, size_t column = 0)
+{
+    Position position;
+    position.track = track;
+    position.column = column;
+    position.line = line;
+    return position;
+}
+
+std::vector<uint8_t> pitchesOf(const SongOverview & overview)
+{
+    std::vector<uint8_t> pitches;
+    for (auto && note : overview.patterns.at(0).notes) {
+        pitches.push_back(note.pitch);
+    }
+    return pitches;
+}
+
+} // namespace
+
+void SongOverviewBuilderTest::test_notesIn_shouldReturnTheNotesReachingIntoTheRange()
+{
+    Song song;
+    setNoteOn(song, 0, 0, 0, 0, 60);
+    setNoteOn(song, 0, 0, 0, 4, 64);
+    setNoteOn(song, 0, 0, 0, 8, 60);
+    const auto overview = SongOverview::build(song);
+
+    // The note at 4 lasts to 8: a range from 3 reaches into the first one's end too
+    QCOMPARE(overview.notesIn(0, 0, 4.5, 6.0, 0.0, 127.0), std::vector<Position> { notePosition(0, 4) });
+    QCOMPARE(overview.notesIn(0, 0, 3.0, 6.0, 0.0, 127.0), (std::vector<Position> { notePosition(0, 0), notePosition(0, 4) }));
+    // Where a bar ends is not in it
+    QCOMPARE(overview.notesIn(0, 0, 8.0, 8.5, 0.0, 127.0), std::vector<Position> { notePosition(0, 8) });
+}
+
+void SongOverviewBuilderTest::test_notesIn_shouldKeepToItsTrackAndPitches()
+{
+    Song song;
+    setNoteOn(song, 0, 0, 0, 0, 60);
+    setNoteOn(song, 0, 0, 0, 4, 64);
+    setNoteOn(song, 0, 1, 0, 0, 64);
+    const auto overview = SongOverview::build(song);
+
+    QCOMPARE(overview.notesIn(0, 0, 0.0, 16.0, 63.0, 65.0), std::vector<Position> { notePosition(0, 4) });
+    QCOMPARE(overview.notesIn(0, 1, 0.0, 16.0, 0.0, 127.0), std::vector<Position> { notePosition(1, 0) });
+    QVERIFY(overview.notesIn(1, 0, 0.0, 16.0, 0.0, 127.0).empty());
+}
+
+void SongOverviewBuilderTest::test_controller_toggleNote_shouldSelectAndDeselect()
+{
+    const auto context = createControllerContext();
+    setNoteOn(*context.song, 0, 0, 0, 4, 60);
+    context.controller->setActive(true);
+
+    context.controller->toggleNote(0, 0, 0, 4);
+    QCOMPARE(context.controller->selectionCount(), 1);
+    QVERIFY(context.controller->isNoteSelected(0, 0, 0, 4));
+
+    // Not a note: nothing to select
+    context.controller->toggleNote(0, 0, 0, 5);
+    QCOMPARE(context.controller->selectionCount(), 1);
+
+    context.controller->toggleNote(0, 0, 0, 4);
+    QCOMPARE(context.controller->selectionCount(), 0);
+}
+
+void SongOverviewBuilderTest::test_controller_selectAll_tracks_shouldSelectOnlyTheirNotes()
+{
+    const auto context = createControllerContext();
+    setNoteOn(*context.song, 0, 0, 0, 0, 60);
+    setNoteOn(*context.song, 0, 1, 0, 0, 60);
+    setNoteOn(*context.song, 0, 2, 0, 0, 60);
+    context.controller->setActive(true);
+
+    context.controller->selectAll({ 0, 2 });
+    QCOMPARE(context.controller->selectionCount(), 2);
+    QVERIFY(!context.controller->isNoteSelected(0, 1, 0, 0));
+
+    context.controller->selectAll({});
+    QCOMPARE(context.controller->selectionCount(), 3);
+}
+
+void SongOverviewBuilderTest::test_controller_deleteSelection_shouldBeOneUndoStep()
+{
+    const auto context = createControllerContext();
+    setNoteOn(*context.song, 0, 0, 0, 0, 60);
+    setNoteOn(*context.song, 0, 1, 0, 4, 64);
+    setNoteOn(*context.song, 0, 1, 0, 8, 67);
+    context.controller->setActive(true);
+    context.controller->selectNotes({ notePosition(0, 0), notePosition(1, 8) }, false);
+
+    QVERIFY(context.controller->deleteSelection());
+    context.controller->refresh();
+
+    QCOMPARE(context.controller->selectionCount(), 0);
+    QCOMPARE(pitchesOf(context.controller->overview()), std::vector<uint8_t> { 64 });
+
+    context.editorService->undo();
+    context.controller->refresh();
+    QCOMPARE(context.controller->overview().patterns.at(0).notes.size(), size_t { 3 });
+}
+
+void SongOverviewBuilderTest::test_controller_transposeSelection_shouldKeepTheSelection()
+{
+    const auto context = createControllerContext();
+    setNoteOn(*context.song, 0, 0, 0, 0, 60);
+    setNoteOn(*context.song, 0, 1, 0, 4, 64);
+    context.controller->setActive(true);
+    context.controller->selectAll({});
+
+    QVERIFY(context.controller->transposeSelection(-12));
+    context.controller->refresh();
+
+    QCOMPARE(pitchesOf(context.controller->overview()), (std::vector<uint8_t> { 48, 52 }));
+    QCOMPARE(context.controller->selectionCount(), 2);
+}
+
+void SongOverviewBuilderTest::test_controller_selection_noteGone_shouldBePruned()
+{
+    const auto context = createControllerContext();
+    setNoteOn(*context.song, 0, 0, 0, 0, 60);
+    setNoteOn(*context.song, 0, 0, 0, 4, 64);
+    context.controller->setActive(true);
+    context.controller->selectAll({});
+
+    QVERIFY(context.editorService->requestNoteDelete(0, 0, 0, 4));
+    context.controller->refresh();
+
+    QCOMPARE(context.controller->selectionCount(), 1);
+    QVERIFY(context.controller->isNoteSelected(0, 0, 0, 0));
+}
+
+void SongOverviewBuilderTest::test_controller_inactive_shouldClearTheSelection()
+{
+    const auto context = createControllerContext();
+    setNoteOn(*context.song, 0, 0, 0, 0, 60);
+    context.controller->setActive(true);
+    context.controller->selectAll({});
+
+    context.controller->setActive(false);
+    context.controller->setActive(true);
+
+    QCOMPARE(context.controller->selectionCount(), 0);
+}
+
 void SongOverviewBuilderTest::test_controller_targetAt_note_shouldGoToItsTrackColumnAndStart()
 {
     const auto context = createControllerContext();

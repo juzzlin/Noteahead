@@ -14995,6 +14995,30 @@ Audio files will appear next to the current project file.</source>
         <translation>Poista nuotti</translation>
     </message>
     <message>
+        <source>Shift+drag selects notes and Ctrl+click adds or removes one; Delete deletes them, and dragging one of them or Ctrl+Up/Down transposes them.</source>
+        <translation>Vaihto+veto valitsee nuotteja ja Ctrl+napsautus lisää tai poistaa yhden; Delete poistaa ne, ja niistä yhden vetäminen tai Ctrl+ylös/alas transponoi ne.</translation>
+    </message>
+    <message>
+        <source>Delete %1 notes</source>
+        <translation>Poista %1 nuottia</translation>
+    </message>
+    <message>
+        <source>Transpose up a semitone</source>
+        <translation>Transponoi puolisävelaskel ylös</translation>
+    </message>
+    <message>
+        <source>Transpose down a semitone</source>
+        <translation>Transponoi puolisävelaskel alas</translation>
+    </message>
+    <message>
+        <source>Transpose up an octave</source>
+        <translation>Transponoi oktaavi ylös</translation>
+    </message>
+    <message>
+        <source>Transpose down an octave</source>
+        <translation>Transponoi oktaavi alas</translation>
+    </message>
+    <message>
         <source>Line</source>
         <translation>Rivi</translation>
     </message>
