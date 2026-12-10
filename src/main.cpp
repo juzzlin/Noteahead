@@ -77,6 +77,12 @@ int main(int argc, char ** argv)
 
     qputenv("QML_XHR_ALLOW_FILE_READ", "1");
 
+    // A render from the command line shows nothing, so it must not need a display either
+    const bool headlessRender = noteahead::Application::headlessRenderRequested(argc, argv);
+    if (headlessRender && qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) {
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+    }
+
     QCoreApplication::setOrganizationName(noteahead::Constants::qSettingsCompanyName());
     QCoreApplication::setApplicationName(noteahead::Constants::qSettingSoftwareName());
 #ifdef Q_OS_WIN32
@@ -85,6 +91,10 @@ int main(int argc, char ** argv)
 
     try {
         initLogger();
+        if (headlessRender) {
+            // The terminal gets the render's own progress; the log still goes to its file
+            juzzlin::L::enableEchoMode(false);
+        }
         return noteahead::Application(argc, argv).run();
     } catch (std::exception & e) {
         std::cerr << e.what() << std::endl;

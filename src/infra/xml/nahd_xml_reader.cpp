@@ -18,6 +18,9 @@
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
 
+#include <format>
+#include <stdexcept>
+
 namespace noteahead {
 
 NahdXmlReader::NahdXmlReader(QIODevice & device)
@@ -44,6 +47,12 @@ bool NahdXmlReader::readNextStartElement()
 
 ProjectReader::TokenType NahdXmlReader::readNext()
 {
+    // Reading on after an error gets the same error back forever. The deserializers loop until the
+    // end element of what they read, which a truncated or broken file never has, so without this
+    // opening one would hang instead of failing. A loop that stops at atEnd() never gets here.
+    if (m_reader->hasError()) {
+        throw std::runtime_error { std::format("Invalid XML on line {}: {}", m_reader->lineNumber(), m_reader->errorString().toStdString()) };
+    }
     switch (m_reader->readNext()) {
     case QXmlStreamReader::StartElement:
         return TokenType::StartElement;

@@ -18,6 +18,7 @@
 
 #include "../infra/midi/export/midi_exporter.hpp"
 #include "../infra/midi/import/midi_importer.hpp"
+#include "service/command_line_render_service.hpp"
 #include "state_machine.hpp"
 
 #include <memory>
@@ -27,6 +28,7 @@
 
 class QGuiApplication;
 class QQmlApplicationEngine;
+class QSocketNotifier;
 class QTimer;
 
 namespace juzzlin {
@@ -114,6 +116,10 @@ public:
     //! Prints the version if the arguments ask for it. Call before creating an Application.
     static bool printVersionIfRequested(int argc, char ** argv);
 
+    //! Whether the arguments ask for a render without the UI. Read before creating an Application,
+    //! which then needs no display.
+    static bool headlessRenderRequested(int argc, char ** argv);
+
 private:
     void applyAllInstruments();
     void applyAllMidiCcSettings();
@@ -149,6 +155,8 @@ private:
     int initialize();
     void initializeApplicationEngine();
     int initializeTracker();
+    int runHeadlessRender();
+    void cancelRenderOnInterrupt();
 
     //! Re-runs everything that renders a translated string after the UI language changed.
     void retranslateUi();
@@ -166,6 +174,9 @@ private:
     //! Read before Argengine runs, and declared first, because it decides how the audio and MIDI
     //! services below are built: a smoke test leaves them unopened.
     const bool m_smokeTest;
+
+    //! Like a smoke test, a render from the command line opens no audio or MIDI device.
+    const bool m_headlessRender;
 
     std::unique_ptr<UiLogger> m_uiLogger;
 
@@ -258,6 +269,10 @@ private:
     std::unique_ptr<QTimer> m_instrumentTimer;
 
     int m_qmlWarningCount { 0 };
+
+    CommandLineRenderService::Request m_renderRequest;
+    std::unique_ptr<CommandLineRenderService> m_commandLineRenderService;
+    std::unique_ptr<QSocketNotifier> m_interruptNotifier;
 };
 
 } // namespace noteahead

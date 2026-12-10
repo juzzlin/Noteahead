@@ -309,9 +309,11 @@ void EditorService::fromXml(QString xml)
     m_dataService->extractDataFromXml(xml);
     juzzlin::L(TAG).trace() << xml.toStdString();
     NahdXmlReader reader { xml };
+    bool projectFound = false;
     while (!(reader.atEnd())) {
         juzzlin::L(TAG).trace() << "Current element: " << reader.name().toString().toStdString();
         if (reader.isStartElement() && !reader.name().compare(Constants::NahdXml::xmlKeyProject())) {
+            projectFound = true;
             QString createdDate;
             SavedWith savedWith;
             if (const auto song = deserializeProject(reader, createdDate, savedWith); song) {
@@ -323,7 +325,20 @@ void EditorService::fromXml(QString xml)
                 setSavedWith(savedWith);
             }
         }
+        // Already reported by deserializeProject(), which read up to the error
+        if (reader.hasError()) {
+            break;
+        }
         reader.readNext();
+    }
+
+    // A file broken before its project starts, or no project at all: said so, as a broken project
+    // is, rather than left showing the song that was open before
+    if (!projectFound) {
+        const auto message = reader.hasError() ? QString { "Invalid XML: %1" }.arg(reader.errorString()) : QString { "No project found in the file" };
+        juzzlin::L(TAG).error() << message.toStdString();
+        emit errorTextRequested(message);
+        initialize();
     }
 }
 

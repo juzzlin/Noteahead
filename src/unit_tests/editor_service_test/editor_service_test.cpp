@@ -2858,6 +2858,25 @@ void EditorServiceTest::test_savedWithVersion_saveAs_shouldShowThisBuild()
     QCOMPARE(spy.count(), 1);
 }
 
+void EditorServiceTest::test_fromXml_truncated_shouldReportErrorInsteadOfHanging()
+{
+    // The deserializers read on until the end element of what they read, which a file cut short
+    // never has: opening one used to hang in whichever loop the cut fell into.
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    const auto xml = editorServiceOut.toXml();
+
+    // Cut in the project's own start tag, inside the song and near its end
+    for (auto && fraction : { 0.1, 0.5, 0.9 }) {
+        EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+        QSignalSpy errorSpy { &editorServiceIn, &EditorService::errorTextRequested };
+        editorServiceIn.fromXml(xml.left(static_cast<qsizetype>(static_cast<double>(xml.size()) * fraction)));
+
+        QCOMPARE(errorSpy.count(), 1);
+        QVERIFY2(errorSpy.at(0).at(0).toString().contains("Invalid XML"), qPrintable(errorSpy.at(0).at(0).toString()));
+        QVERIFY(editorServiceIn.song());
+    }
+}
+
 void EditorServiceTest::test_fromXml_songWithoutTrackIndexZero_shouldNotThrow()
 {
     // Track indices are ids, not positions, so a song need not have one at zero: deleting the first

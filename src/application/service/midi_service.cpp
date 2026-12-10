@@ -137,7 +137,9 @@ void MidiService::handleInstrumentRequest(const InstrumentRequest & instrumentRe
         handleInternalDeviceInstrumentRequest(instrumentRequest);
         return;
     }
-    m_outputWorker->handleInstrumentRequest(instrumentRequest);
+    if (m_outputWorker) {
+        m_outputWorker->handleInstrumentRequest(instrumentRequest);
+    }
 }
 
 void MidiService::handleInternalDeviceInstrumentRequest(const InstrumentRequest & instrumentRequest)
@@ -168,13 +170,19 @@ void MidiService::setControllerPort(QString portName)
 
 void MidiService::setMidiSyncEnabled(bool enabled)
 {
-    m_inputWorker->setMidiSyncEnabled(enabled);
+    if (m_inputWorker) {
+        m_inputWorker->setMidiSyncEnabled(enabled);
+    }
 }
 
 void MidiService::setIsPlaying(bool isPlaying)
 {
-    m_inputWorker->setIsPlaying(isPlaying);
-    m_outputWorker->setIsPlaying(isPlaying);
+    if (m_inputWorker) {
+        m_inputWorker->setIsPlaying(isPlaying);
+    }
+    if (m_outputWorker) {
+        m_outputWorker->setIsPlaying(isPlaying);
+    }
 }
 
 void MidiService::playAndStopMiddleC(QString portName, quint8 channel, quint8 velocity)
@@ -184,7 +192,9 @@ void MidiService::playAndStopMiddleC(QString portName, quint8 channel, quint8 ve
         // FIXME: need a way to stop it after a delay for internal devices if wanted
         return;
     }
-    m_outputWorker->playAndStopMiddleC(portName, channel, velocity);
+    if (m_outputWorker) {
+        m_outputWorker->playAndStopMiddleC(portName, channel, velocity);
+    }
 }
 
 void MidiService::playNote(InstrumentW instrument, MidiNoteDataCR data)
@@ -194,7 +204,9 @@ void MidiService::playNote(InstrumentW instrument, MidiNoteDataCR data)
         if (m_deviceService && m_deviceService->isInternalDevice(portName)) {
             m_deviceService->processMidiNoteOn(portName, data.note(), data.velocity(), data.noteBeats());
         } else {
-            m_outputWorker->playNote(portName, instr->midiAddress().channel(), data.note(), data.velocity());
+            if (m_outputWorker) {
+                m_outputWorker->playNote(portName, instr->midiAddress().channel(), data.note(), data.velocity());
+            }
         }
     }
 }
@@ -285,7 +297,9 @@ void MidiService::stopNote(InstrumentW instrument, MidiNoteDataCR data)
         if (m_deviceService && m_deviceService->isInternalDevice(portName)) {
             m_deviceService->processMidiNoteOff(portName, data.note());
         } else {
-            m_outputWorker->stopNote(portName, instr->midiAddress().channel(), data.note());
+            if (m_outputWorker) {
+                m_outputWorker->stopNote(portName, instr->midiAddress().channel(), data.note());
+            }
         }
     }
 }
@@ -298,7 +312,9 @@ void MidiService::stopAllNotes(InstrumentW instrument)
             m_deviceService->processMidiAllNotesOff(portName);
             m_deviceService->processMidiCc(portName, static_cast<uint8_t>(MidiCcMapping::Controller::ResetAllControllers), 127, instr->midiAddress().channel());
         } else {
-            m_outputWorker->stopAllNotes(portName, instr->midiAddress().channel());
+            if (m_outputWorker) {
+                m_outputWorker->stopAllNotes(portName, instr->midiAddress().channel());
+            }
         }
     }
 }
@@ -311,7 +327,9 @@ void MidiService::releaseAllNotes(InstrumentW instrument)
             m_deviceService->processMidiAllNotesOff(portName);
             m_deviceService->processMidiCc(portName, static_cast<uint8_t>(MidiCcMapping::Controller::SustainPedal), 0, instr->midiAddress().channel());
         } else {
-            m_outputWorker->stopAllNotes(portName, instr->midiAddress().channel());
+            if (m_outputWorker) {
+                m_outputWorker->stopAllNotes(portName, instr->midiAddress().channel());
+            }
         }
     }
 }
@@ -359,9 +377,13 @@ void MidiService::sendPortMidiData(const std::string & portName, quint8 channel,
         last->second = wireValue;
     }
     if (controller) {
-        m_outputWorker->sendCcData(QString::fromStdString(portName), channel, *controller, static_cast<quint8>(wireValue));
+        if (m_outputWorker) {
+            m_outputWorker->sendCcData(QString::fromStdString(portName), channel, *controller, static_cast<quint8>(wireValue));
+        }
     } else {
-        m_outputWorker->sendPitchBendData(QString::fromStdString(portName), channel, bend.msb(), bend.lsb());
+        if (m_outputWorker) {
+            m_outputWorker->sendPitchBendData(QString::fromStdString(portName), channel, bend.msb(), bend.lsb());
+        }
     }
 }
 
@@ -376,7 +398,9 @@ void MidiService::sendCcData(InstrumentW instrument, MidiCcDataCR data)
         } else {
             // Last line of defence for the wire: an internal device may accept values past the MIDI
             // 1.0 range, but those are not legal data bytes once they leave the application.
-            m_outputWorker->sendCcData(portName, instr->midiAddress().channel(), data.controller(), std::min<uint8_t>(data.value(), 127));
+            if (m_outputWorker) {
+                m_outputWorker->sendCcData(portName, instr->midiAddress().channel(), data.controller(), std::min<uint8_t>(data.value(), 127));
+            }
         }
     }
 }
@@ -384,21 +408,27 @@ void MidiService::sendCcData(InstrumentW instrument, MidiCcDataCR data)
 void MidiService::sendClock(MidiService::InstrumentW instrument)
 {
     if (const auto instr = instrument.lock()) {
-        m_outputWorker->sendClock(instr->midiAddress().portName());
+        if (m_outputWorker) {
+            m_outputWorker->sendClock(instr->midiAddress().portName());
+        }
     }
 }
 
 void MidiService::sendStart(MidiService::InstrumentW instrument)
 {
     if (const auto instr = instrument.lock()) {
-        m_outputWorker->sendStart(instr->midiAddress().portName());
+        if (m_outputWorker) {
+            m_outputWorker->sendStart(instr->midiAddress().portName());
+        }
     }
 }
 
 void MidiService::sendStop(MidiService::InstrumentW instrument)
 {
     if (const auto instr = instrument.lock()) {
-        m_outputWorker->sendStop(instr->midiAddress().portName());
+        if (m_outputWorker) {
+            m_outputWorker->sendStop(instr->midiAddress().portName());
+        }
     }
 }
 
@@ -409,7 +439,9 @@ void MidiService::sendPitchBendData(InstrumentW instrument, MidiService::PitchBe
         if (m_deviceService && m_deviceService->isInternalDevice(portName)) {
             m_deviceService->processMidiPitchBend(portName, data.value14(), instr->midiAddress().channel());
         } else {
-            m_outputWorker->sendPitchBendData(portName, instr->midiAddress().channel(), data.msb(), data.lsb());
+            if (m_outputWorker) {
+                m_outputWorker->sendPitchBendData(portName, instr->midiAddress().channel(), data.msb(), data.lsb());
+            }
         }
     }
 }

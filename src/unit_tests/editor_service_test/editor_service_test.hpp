@@ -171,6 +171,7 @@ private slots:
     void test_midiNotesAtPosition_shouldReturnCorrectNotes();
     void test_setSongLength_clampingPosition_shouldClampCorrectly();
     void test_fromXml_songWithoutTrackIndexZero_shouldNotThrow();
+    void test_fromXml_truncated_shouldReportErrorInsteadOfHanging();
     void test_createdDate_reSave_shouldKeepTheOriginalDate();
     void test_createdDate_newSong_shouldStampOnFirstSave();
     void test_toXml_applicationCommit_shouldStampTheBuild();

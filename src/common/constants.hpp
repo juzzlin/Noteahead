@@ -90,6 +90,12 @@ constexpr const char * smokeTestOption()
     return "--smoke-test";
 }
 
+//! Renders a project without the UI and exits; see CommandLineRenderService.
+constexpr const char * renderOption()
+{
+    return "--render";
+}
+
 //! How long --smoke-test keeps the UI running before it quits.
 constexpr std::chrono::seconds smokeTestDuration()
 {

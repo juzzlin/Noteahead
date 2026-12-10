@@ -86,3 +86,9 @@ jobs:
     # distribution's Qt passes every unit test but leaves the user with a broken window.
     - name: Smoke test
       run: ./build/noteahead --smoke-test
+
+    # Renders the example from the command line without audio or MIDI devices, as a script would
+    - name: Render test
+      run: |
+        ./build/noteahead --render examples/songs/Example.nahd --output "$RUNNER_TEMP/Example.flac"
+        test -s "$RUNNER_TEMP/Example.flac"

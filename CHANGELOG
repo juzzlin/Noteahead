@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Render a project from the command line: `--render song.nahd`, with `--output` for the master or `--stems` for one file per track
+
 * Song Overview: select notes with Shift+drag or Ctrl+click, then delete or transpose them together
 
 * String & Voice V4: fourth-generation VC340/VP-330 string, choir, and vocoder instrument with free-running top-octave divide-down oscillators, dedicated 3-phase short-delay BBD ensembles for Strings and Voice, RC exponential envelopes, click-free retriggering, 4-formant vocal bank, pre-formant 10-band vocoder with Direct Mic / Sibilance, Pitch Bend Range, and 10 factory presets
@@ -146,6 +148,8 @@ New features:
 * Wavetable Synth: waveform previews beside the Oscillator 1 and 2 headings, as in the Synth
 
 Bug fixes:
+
+* Opening a truncated or broken project shows an error instead of hanging
 
 * String & Voice V3: fixed releasing-voice stealing when one envelope finishes first, updated AllNotesOff to use live release times, removed audio-thread vector allocations in chord panning, and added MIDI Pitch Bend support
 

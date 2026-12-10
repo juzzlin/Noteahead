@@ -20,8 +20,10 @@
 
 namespace noteahead {
 
-//! A MidiService without the workers that open MIDI ports, for --smoke-test: a container or a CI
-//! machine has no MIDI sequencer, and its absence says nothing about whether the package starts.
+//! A MidiService without the workers that open MIDI ports, for --smoke-test and --render: a
+//! container or a CI machine has no MIDI sequencer, and its absence says nothing about whether the
+//! package starts or a project renders. MidiService checks for the workers before every call, so
+//! what would go to an external port goes nowhere.
 class DummyMidiService : public MidiService
 {
 public:

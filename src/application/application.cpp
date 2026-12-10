@@ -121,13 +121,19 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQmlError>
+#include <QSocketNotifier>
 #include <QTimer>
 
 #include <algorithm>
+#include <csignal>
 #include <iomanip>
 #include <iostream>
 #include <regex>
 #include <string_view>
+
+#ifdef Q_OS_UNIX
+#include <unistd.h>
+#endif
 
 Q_DECLARE_METATYPE(noteahead::InstrumentRequest)
 Q_DECLARE_METATYPE(noteahead::Position)
@@ -171,6 +177,24 @@ bool versionRequested(int argc, char ** argv)
     });
 }
 
+//! Whether an argument is the given option, also when its value is joined to it with '='.
+bool isOption(std::string_view argument, std::string_view option)
+{
+    return argument == option || (argument.starts_with(option) && argument.size() > option.size() && argument.at(option.size()) == '=');
+}
+
+#ifdef Q_OS_UNIX
+//! Ctrl+C during a command-line render: the handler may only write to a pipe, which the event loop
+//! then reads, so that the render is canceled from the thread that started it.
+int interruptPipe[2] { -1, -1 };
+
+void handleInterrupt(int)
+{
+    const char byte = 1;
+    [[maybe_unused]] const auto written = ::write(interruptPipe[1], &byte, sizeof(byte));
+}
+#endif
+
 } // namespace
 
 static const auto TAG = "Application";
@@ -184,8 +208,16 @@ bool Application::printVersionIfRequested(int argc, char ** argv)
     return true;
 }
 
+bool Application::headlessRenderRequested(int argc, char ** argv)
+{
+    return std::any_of(argv + 1, argv + argc, [](const char * argument) {
+        return isOption(argument, Constants::renderOption());
+    });
+}
+
 Application::Application(int & argc, char ** argv)
   : m_smokeTest { smokeTestRequested(argc, argv) }
+  , m_headlessRender { headlessRenderRequested(argc, argv) }
   , m_uiLogger { std::make_unique<UiLogger>() }
   , m_application { std::make_unique<QGuiApplication>(argc, argv) }
   , m_applicationService { std::make_shared<ApplicationService>() }
@@ -218,11 +250,11 @@ Application::Application(int & argc, char ** argv)
   , m_performancePanelController { std::make_unique<PerformancePanelController>(m_deviceService, *m_performancePanelModel) }
   , m_knobController { std::make_shared<KnobController>() }
   , m_jackService { std::make_shared<JackService>(m_settingsService, m_audioEngine) }
-  , m_audioService { m_smokeTest ? std::make_shared<DummyAudioService>(m_settingsService, m_jackService, m_audioEngine) : std::make_shared<AudioService>(m_settingsService, m_jackService, m_audioEngine) }
+  , m_audioService { m_smokeTest || m_headlessRender ? std::make_shared<DummyAudioService>(m_settingsService, m_jackService, m_audioEngine) : std::make_shared<AudioService>(m_settingsService, m_jackService, m_audioEngine) }
   , m_audioAnalysisService { std::make_shared<AudioAnalysisService>() }
   , m_audioAnalysisController { std::make_shared<AudioAnalysisController>(m_audioAnalysisService) }
   , m_eventSelectionModel { std::make_shared<EventSelectionModel>() }
-  , m_midiService { m_smokeTest ? std::make_shared<DummyMidiService>(m_deviceService) : std::make_shared<MidiService>(m_deviceService) }
+  , m_midiService { m_smokeTest || m_headlessRender ? std::make_shared<DummyMidiService>(m_deviceService) : std::make_shared<MidiService>(m_deviceService) }
   , m_mixerService { std::make_shared<MixerService>() }
   , m_sideChainService { std::make_shared<SideChainService>() }
   , m_mixingOverviewService { std::make_shared<MixingOverviewService>(m_deviceService, m_editorService, m_mixerService, m_sideChainService, m_automationService) }
@@ -504,14 +536,30 @@ void Application::handleCommandLineArguments(int & argc, char ** argv)
 
     ae.addOption({ "--screenshots" }, [this](const std::string & value) { m_applicationService->setScreenshotDirectory(QString::fromStdString(value)); }, false, "Open the example, save the main view and every dialog as PNGs into the given directory, and quit. For reviewing UI changes.");
 
+    ae.addOption({ Constants::renderOption() }, [this](const std::string & value) { m_renderRequest.projectPath = QString::fromStdString(value); }, false, "Render the given project without the UI, with the render settings saved in it, and exit. The master goes next to the project with the name the Render dialog suggests.");
+
+    ae.addOption({ "--output" }, [this](const std::string & value) { m_renderRequest.outputFile = QString::fromStdString(value); }, false, "With --render: the file to render the master to.");
+
+    ae.addOption({ "--stems" }, [this](const std::string & value) { m_renderRequest.stemsDirectory = QString::fromStdString(value); }, false, "With --render: render every track to its own file in the given directory instead of the master.");
+
     ae.setPositionalArgumentCallback([this](const std::vector<std::string> & args) {
         if (!args.empty()) {
+            if (m_headlessRender) {
+                throw std::runtime_error { "--render takes the project to render; give no other file." };
+            }
             const QString path = QString::fromStdString(args.front());
             m_applicationService->setInitialFilePath(QFileInfo { path }.absoluteFilePath());
         }
     });
 
     ae.parse();
+
+    if (!m_headlessRender && (m_renderRequest.outputFile || m_renderRequest.stemsDirectory)) {
+        throw std::runtime_error { "--output and --stems only go with --render." };
+    }
+    if (m_renderRequest.outputFile && m_renderRequest.stemsDirectory) {
+        throw std::runtime_error { "--output renders the master and --stems the tracks; give one of them." };
+    }
 }
 
 void Application::connectServices()
@@ -1141,7 +1189,54 @@ int Application::initializeTracker()
 
 int Application::initialize()
 {
-    return initializeTracker();
+    return m_headlessRender ? runHeadlessRender() : initializeTracker();
+}
+
+int Application::runHeadlessRender()
+{
+    juzzlin::L(TAG).info() << "Rendering without the UI";
+
+    // The services as the UI has them, so that the project loads and renders as it does there. No
+    // QML engine and no state machine: nothing is shown, and nothing asks the user anything.
+    connectServices();
+
+    m_commandLineRenderService = std::make_unique<CommandLineRenderService>(m_editorService, m_deviceService, m_renderService);
+    connect(m_commandLineRenderService.get(), &CommandLineRenderService::messageRequested, this, [](const QString & message) {
+        std::cout << message.toStdString() << std::endl;
+    });
+    connect(m_commandLineRenderService.get(), &CommandLineRenderService::finished, this, [this](bool success, const QString & message) {
+        (success ? std::cout : std::cerr) << message.toStdString() << std::endl;
+        m_application->exit(success ? EXIT_SUCCESS : EXIT_FAILURE);
+    });
+    cancelRenderOnInterrupt();
+
+    QTimer::singleShot(0, this, [this] {
+        m_commandLineRenderService->start(m_renderRequest);
+    });
+
+    return m_application->exec();
+}
+
+void Application::cancelRenderOnInterrupt()
+{
+#ifdef Q_OS_UNIX
+    if (::pipe(interruptPipe)) {
+        return;
+    }
+    m_interruptNotifier = std::make_unique<QSocketNotifier>(interruptPipe[0], QSocketNotifier::Read);
+    connect(m_interruptNotifier.get(), &QSocketNotifier::activated, this, [this] {
+        char byte {};
+        [[maybe_unused]] const auto bytesRead = ::read(interruptPipe[0], &byte, sizeof(byte));
+        // Before the render has started there is nothing to clean up
+        if (m_commandLineRenderService->cancel()) {
+            std::cerr << "Canceling the render" << std::endl;
+        } else {
+            m_application->exit(EXIT_FAILURE);
+        }
+    });
+    std::signal(SIGINT, handleInterrupt);
+    std::signal(SIGTERM, handleInterrupt);
+#endif
 }
 
 void Application::retranslateUi()
