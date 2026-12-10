@@ -33,6 +33,17 @@ checkout, the commit is taken from a `git archive` tarball or from `-DNOTEAHEAD_
 and is otherwise left unknown. A build that runs as root in a container over a checkout owned by
 someone else still finds it. The GitHub CI checks that `--version` names the commit it built.
 
+To hear what a change does to a real song, render it without the UI. It needs no display, audio
+or MIDI device and uses the render settings saved in the song; the CI renders the bundled example
+this way:
+
+```sh
+./build/noteahead --render song.nahd --output /tmp/new.flac
+./build/noteahead --render song.nahd --stems /tmp/stems
+```
+
+To compare against older code, build it in a `git worktree` and render the same song with both.
+
 ## Architecture in one paragraph
 
 The code is in five layers, and logic never leaks upward:

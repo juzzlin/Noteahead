@@ -35,6 +35,10 @@ machine.
   old file or 1/10000 of one in a new file. Example: sends are written as `level` and an older
   `value` is still read.
 - Parameter keys are generic, and renamed keys are registered as legacy names; see `CLAUDE.md`.
+- A broken file fails to open, it never hangs. The deserializers read until the end element of
+  what they read, which a truncated file does not have, so `NahdXmlReader::readNext()` throws once
+  the XML has an error. A new loop over the reader needs nothing more; one that catches and goes on
+  reading must stop at `hasError()`.
 
 ### Elements and attributes
 

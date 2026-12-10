@@ -86,6 +86,7 @@ Adherence to these standards is mandatory for all contributions:
 
 - **Build**: Use `cmake --build build` to build the project.
 - **Run Tests**: Use `ctest --test-dir build` to run all tests.
+- **Render a song**: `./build/noteahead --render song.nahd --output out.flac` (or `--stems <dir>`) renders headlessly with the song's own render settings, to check a DSP change on real material.
 
 ## 🚀 Performance & Timing
 
