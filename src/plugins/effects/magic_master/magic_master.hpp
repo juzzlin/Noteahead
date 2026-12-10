@@ -74,6 +74,8 @@ public:
     static constexpr double TargetCalibratedInputLufs { -16.0 };
     static constexpr double CalibratedInputPeakCapDb { -1.0 };
     static constexpr double MaxToneGainDb { 6.0 };
+    //! Upward boost cap on the 40 Hz Sub band (full strength); downward cuts keep full range
+    static constexpr double SubMaxBoostDb { 3.0 };
     //! Upward boost cap on the 13 kHz Air band (full strength); downward cuts keep full range
     static constexpr double AirMaxBoostDb { 2.5 };
     static constexpr double CalibratedEqSlope { 0.85 };
@@ -155,6 +157,8 @@ public:
     //! @p strength scales both the share of each difference corrected (@p slope) and the most a band
     //! is moved, so that a gentler EQ is gentler on large differences too rather than only on small
     static std::array<double, EqBandCount> computeAutoEqGains(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength);
+    static double computeSubHpfHz(const SongContext & context);
+    static double guardStereoWidth(double desiredWidth, double correlation);
 
 private:
     static constexpr size_t MbBandCount { 3 };

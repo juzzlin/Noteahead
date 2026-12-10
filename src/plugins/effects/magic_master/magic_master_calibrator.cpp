@@ -112,6 +112,25 @@ std::array<double, 3> computeMultibandRefRmsDb(std::span<const float> interleave
     return refDb;
 }
 
+double computeCalibratedSubDb(const SpectrumAnalyzer::Result & specResult, double activeSubHpfHz)
+{
+    const double minSubHz { std::max(30.0, activeSubHpfHz) };
+    constexpr double MaxSubHz { 55.0 };
+
+    double powerSum { 0.0 };
+    size_t count { 0 };
+    for (const auto & band : specResult.bands) {
+        if (band.centerHz >= minSubHz && band.centerHz <= MaxSubHz) {
+            powerSum += std::pow(10.0, static_cast<double>(band.levelDb) / 10.0);
+            count++;
+        }
+    }
+    if (count == 0) {
+        return static_cast<double>(specResult.subDb);
+    }
+    return 10.0 * std::log10(std::max(1.0e-12, powerSum / static_cast<double>(count)));
+}
+
 } // namespace
 
 MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, std::span<const float> interleavedStereo, uint32_t sampleRate)
@@ -166,7 +185,7 @@ MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, s
     if (specResult.isValid) {
         result.hasMeasuredSpectrum = true;
         result.measuredBandRelDb = {
-            static_cast<double>(specResult.subDb),
+            computeCalibratedSubDb(specResult, MagicMaster::computeSubHpfHz(ctx)),
             static_cast<double>(specResult.bassDb),
             static_cast<double>(specResult.lowMidDb),
             static_cast<double>(specResult.midDb),

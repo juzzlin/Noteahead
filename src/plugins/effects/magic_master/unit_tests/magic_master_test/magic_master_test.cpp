@@ -17,6 +17,7 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
+#include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../../../../domain/utility/loudness_analyzer.hpp"
 #include "../../../../../domain/utility/mix_advisor.hpp"
 #include "../../../../../domain/utility/spectrum_analyzer.hpp"
@@ -668,34 +669,69 @@ void MagicMasterTest::test_calibration_shouldLockEqAndMultibandAndRespectCeiling
 void MagicMasterTest::test_computeAutoEqGains_fullStrength_shouldMatchTheFormula()
 {
     // EDM's contour is { 4.0, 3.5, 0.8, 0.2, -0.3, -1.7, -5.5 }; each difference past the 0.25 dB
-    // dead zone is corrected by the slope, with Air upward boost capped at AirMaxBoostDb (+2.5 dB)
+    // dead zone is corrected by the slope, with Sub upward boost capped at SubMaxBoostDb (+3.0 dB)
+    // and Air upward boost capped at AirMaxBoostDb (+2.5 dB)
     SongContext context;
     context.arrangementDensity = 0.5;
     const std::array<double, MagicMaster::EqBandCount> measured { -6.0, 0.0, 0.0, 0.0, 0.0, 0.0, -12.0 };
     const auto gains { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
-    const std::array<double, MagicMaster::EqBandCount> expected { 6.0, 2.4375, 0.4125, 0.0, -0.0375, -1.0875, MagicMaster::AirMaxBoostDb };
+    const std::array<double, MagicMaster::EqBandCount> expected { MagicMaster::SubMaxBoostDb, 2.4375, 0.4125, 0.0, -0.0375, -1.0875, MagicMaster::AirMaxBoostDb };
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(gains[b] - expected[b]) < 1.0e-9, qPrintable(QString { "band %1 got=%2 exp=%3" }.arg(b).arg(gains[b]).arg(expected[b])));
     }
 
-    // Excess Air energy still receives full downward cut headroom (-6.0 dB max)
+    // Middle bands still reach the full +/-6.0 dB move cap
+    const std::array<double, MagicMaster::EqBandCount> scoopedMid { 0.0, 0.0, -12.0, 0.0, 0.0, 0.0, 0.0 };
+    const auto midBoostGains { MagicMaster::computeAutoEqGains(scoopedMid, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    QCOMPARE(midBoostGains[2], 6.0);
+
+    // Excess Sub & Air energy still receive full downward cut headroom (-6.0 dB max)
+    const std::array<double, MagicMaster::EqBandCount> hotSub { 12.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    const auto subCutGains { MagicMaster::computeAutoEqGains(hotSub, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    QVERIFY2(subCutGains[0] < -5.0, qPrintable(QString { "hotSub cut=%1" }.arg(subCutGains[0])));
+
     const std::array<double, MagicMaster::EqBandCount> hotAir { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0 };
     const auto cutGains { MagicMaster::computeAutoEqGains(hotAir, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
     QVERIFY2(cutGains[MagicMaster::EqBandCount - 1] < -5.0, qPrintable(QString { "hotAir cut=%1" }.arg(cutGains[MagicMaster::EqBandCount - 1])));
+
+    // Bass-excess coupling: when 85 Hz Bass is already hot above TranceAir contour (2.5 dB), Sub upward boost tapers to zero
+    const std::array<double, MagicMaster::EqBandCount> hotBassLowSub { -8.35, 7.92, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    const auto hotBassGains { MagicMaster::computeAutoEqGains(hotBassLowSub, MagicMaster::EqProfile::TranceAir, context, MagicMaster::CalibratedEqSlope, 1.0) };
+    QCOMPARE(hotBassGains[0], 0.0);
+    QVERIFY2(hotBassGains[1] < -3.0, qPrintable(QString { "hotBass band1=%1" }.arg(hotBassGains[1])));
+
+    // Moderate bass excess (1.5 dB over EDM's 3.5 dB bass target -> +5.0 dB) tapers Sub cap to SubMaxBoostDb - 1.5
+    const std::array<double, MagicMaster::EqBandCount> modBassLowSub { -6.0, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    const auto modBassGains { MagicMaster::computeAutoEqGains(modBassLowSub, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    QVERIFY2(std::abs(modBassGains[0] - (MagicMaster::SubMaxBoostDb - 1.5)) < 1.0e-9,
+             qPrintable(QString { "modBass band0=%1" }.arg(modBassGains[0])));
+
+    // When both Sub and Bass are hot, downward Sub cut still applies in full
+    const std::array<double, MagicMaster::EqBandCount> hotBoth { 12.0, 8.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    const auto hotBothGains { MagicMaster::computeAutoEqGains(hotBoth, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    QVERIFY2(hotBothGains[0] < -5.0, qPrintable(QString { "hotBoth band0=%1" }.arg(hotBothGains[0])));
 }
 
 void MagicMasterTest::test_computeAutoEqGains_gentle_shouldHalveEveryBandIncludingTheCap()
 {
     SongContext context;
     context.arrangementDensity = 0.5;
-    // The sub is far enough off to hit the cap at either strength
-    const std::array<double, MagicMaster::EqBandCount> measured { -12.0, 3.0, -2.0, 1.5, 0.0, -4.0, 2.0 };
+    // Bands are far enough off to hit the sub/air/full caps and bass-tapered cap at either strength
+    const std::array<double, MagicMaster::EqBandCount> measured { -12.0, 3.0, -12.0, 1.5, 0.0, -4.0, -12.0 };
     const auto full { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
     const auto gentle { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, MagicMaster::GentleEqStrength) };
-    QCOMPARE(full[0], 6.0);
+    QCOMPARE(full[0], MagicMaster::SubMaxBoostDb);
+    QCOMPARE(full[2], 6.0);
+    QCOMPARE(full[MagicMaster::EqBandCount - 1], MagicMaster::AirMaxBoostDb);
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(gentle[b] - full[b] * 0.5) < 1.0e-9, qPrintable(QString { "band %1 gentle=%2 full=%3" }.arg(b).arg(gentle[b]).arg(full[b])));
     }
+
+    const std::array<double, MagicMaster::EqBandCount> taperedMeasured { -6.0, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    const auto taperedFull { MagicMaster::computeAutoEqGains(taperedMeasured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    const auto taperedGentle { MagicMaster::computeAutoEqGains(taperedMeasured, MagicMaster::EqProfile::Edm, context, 0.75, MagicMaster::GentleEqStrength) };
+    QVERIFY2(std::abs(taperedGentle[0] - taperedFull[0] * 0.5) < 1.0e-9,
+             qPrintable(QString { "tapered gentle=%1 full=%2" }.arg(taperedGentle[0]).arg(taperedFull[0])));
 }
 
 void MagicMasterTest::test_autoEq_balancedEdmMix_shouldNotOverBrightenOrStripBass()
@@ -1496,6 +1532,184 @@ void MagicMasterTest::test_calibrator_longBuffer_shouldMatchSerialAndHandleSilen
     const std::vector<float> silent(totalFrames * 2, 0.0f);
     const auto silentResult { MagicMasterCalibrator::calibrate(mm, silent, static_cast<uint32_t>(Rate)) };
     QVERIFY(!silentResult.valid);
+}
+
+void MagicMasterTest::test_calibrator_highPassedBassHeavyMix_shouldNotBoostSubIntoSpike()
+{
+    const size_t totalFrames { static_cast<size_t>(Rate * 2.0) };
+
+    const auto makePinkBed = [&](uint32_t seed) {
+        std::mt19937 rng { seed };
+        std::uniform_real_distribution<double> dist { -1.0, 1.0 };
+        double b0 { 0.0 };
+        double b1 { 0.0 };
+        double b2 { 0.0 };
+        std::vector<double> mono(totalFrames, 0.0);
+        for (size_t i = 0; i < totalFrames; i++) {
+            const double w { dist(rng) };
+            b0 = 0.99765 * b0 + w * 0.0990460;
+            b1 = 0.96300 * b1 + w * 0.2965164;
+            b2 = 0.57000 * b2 + w * 1.0526913;
+            mono[i] = (b0 + b1 + b2 + w * 0.1848) * 0.035;
+        }
+        return mono;
+    };
+
+    // 1. Cleanly high-passed (~35 Hz 4th-order) mix with strong 50-85 Hz bass (like "This Planet")
+    const auto pinkHpf { makePinkBed(101u) };
+    SvfFilter hpf1;
+    SvfFilter hpf2;
+    hpf1.calculateLowCut(35.0, Rate, 0.54119610);
+    hpf2.calculateLowCut(35.0, Rate, 1.30656296);
+
+    std::vector<float> hpMix(totalFrames * 2, 0.0f);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        const double raw { pinkHpf[i]
+                           + 0.16 * std::sin(2.0 * std::numbers::pi * 50.0 * t)
+                           + 0.22 * std::sin(2.0 * std::numbers::pi * 78.0 * t) };
+        const float s { static_cast<float>(hpf2.process(hpf1.process(raw))) };
+        hpMix[i * 2] = s;
+        hpMix[i * 2 + 1] = s;
+    }
+
+    SpectrumAnalyzer specAnalyzer { Rate, 2 };
+    specAnalyzer.process(hpMix.data(), hpMix.size());
+    const auto specResult { specAnalyzer.calculate() };
+    QVERIFY(specResult.isValid);
+
+    for (const auto profile : { MagicMaster::EqProfile::TranceAir, MagicMaster::EqProfile::Edm }) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        setParam(mm, C::xmlKeyEqProfile(), static_cast<float>(profile));
+        const auto cal { MagicMasterCalibrator::calibrate(mm, hpMix, static_cast<uint32_t>(Rate)) };
+        QVERIFY(cal.valid);
+        QVERIFY(cal.hasMeasuredSpectrum);
+        // Calibrated sub reading above active HPF must not be dragged down by attenuated 25/31 Hz bins
+        QVERIFY2(cal.measuredBandRelDb[0] > static_cast<double>(specResult.subDb) + 2.0,
+                 qPrintable(QString { "profile=%1 calSub=%2 specSub=%3" }.arg(static_cast<int>(profile)).arg(cal.measuredBandRelDb[0]).arg(specResult.subDb)));
+        // Must never slam +40 Hz boost on a cleanly high-passed bass-heavy mix
+        QVERIFY2(cal.autoEqBandDb[0] <= 0.5,
+                 qPrintable(QString { "profile=%1 autoEq[0]=%2 bass=%3" }.arg(static_cast<int>(profile)).arg(cal.autoEqBandDb[0]).arg(cal.measuredBandRelDb[1])));
+    }
+
+    // 2. Excess 32 Hz + 40 Hz sub boom still triggers a clear negative cut
+    const auto pinkBoom { makePinkBed(202u) };
+    std::vector<float> boomMix(totalFrames * 2, 0.0f);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        const float s { static_cast<float>(pinkBoom[i]
+                                           + 0.35 * std::sin(2.0 * std::numbers::pi * 32.0 * t)
+                                           + 0.35 * std::sin(2.0 * std::numbers::pi * 42.0 * t)) };
+        boomMix[i * 2] = s;
+        boomMix[i * 2 + 1] = s;
+    }
+    MagicMaster mmBoom;
+    mmBoom.setSampleRate(Rate);
+    setParam(mmBoom, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::Edm));
+    const auto boomCal { MagicMasterCalibrator::calibrate(mmBoom, boomMix, static_cast<uint32_t>(Rate)) };
+    QVERIFY(boomCal.valid);
+    QVERIFY2(boomCal.autoEqBandDb[0] < -2.0, qPrintable(QString { "boomCal band0=%1" }.arg(boomCal.autoEqBandDb[0])));
+
+    // 3. Genuinely thin low-end mix receives bounded upward support (<= SubMaxBoostDb)
+    const auto pinkThin { makePinkBed(303u) };
+    SvfFilter thinHpf1;
+    SvfFilter thinHpf2;
+    thinHpf1.calculateLowCut(160.0, Rate, 0.54119610);
+    thinHpf2.calculateLowCut(160.0, Rate, 1.30656296);
+    std::vector<float> thinMix(totalFrames * 2, 0.0f);
+    for (size_t i = 0; i < totalFrames; i++) {
+        const float s { static_cast<float>(thinHpf2.process(thinHpf1.process(pinkThin[i]))) };
+        thinMix[i * 2] = s;
+        thinMix[i * 2 + 1] = s;
+    }
+    MagicMaster mmThin;
+    mmThin.setSampleRate(Rate);
+    setParam(mmThin, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::Edm));
+    const auto thinCal { MagicMasterCalibrator::calibrate(mmThin, thinMix, static_cast<uint32_t>(Rate)) };
+    QVERIFY(thinCal.valid);
+    QVERIFY2(thinCal.autoEqBandDb[0] > 0.5 && thinCal.autoEqBandDb[0] <= MagicMaster::SubMaxBoostDb + 1.0e-6,
+             qPrintable(QString { "thinCal band0=%1" }.arg(thinCal.autoEqBandDb[0])));
+}
+
+void MagicMasterTest::test_stereoAir_lowCorrelationGuard_shouldNotWidenPhaseyMaterial()
+{
+    // 1. Verify exact boundary curve and monotonicity of guardStereoWidth
+    QVERIFY(std::abs(MagicMaster::guardStereoWidth(1.35, 0.25) - 1.0) < 1.0e-9);
+    QVERIFY(MagicMaster::guardStereoWidth(1.35, 0.20) < 1.0);
+    QVERIFY(std::abs(MagicMaster::guardStereoWidth(1.35, 0.0) - 0.90) < 1.0e-9);
+    QVERIFY(std::abs(MagicMaster::guardStereoWidth(1.35, -0.5) - 0.75) < 1.0e-9);
+    QVERIFY(std::abs(MagicMaster::guardStereoWidth(1.35, -1.0) - 0.75) < 1.0e-9);
+    QVERIFY(std::abs(MagicMaster::guardStereoWidth(1.35, 0.40) - 1.175) < 1.0e-9);
+    QVERIFY(std::abs(MagicMaster::guardStereoWidth(1.35, 0.55) - 1.35) < 1.0e-9);
+    QVERIFY(MagicMaster::guardStereoWidth(0.92, 0.20) <= 0.92 + 1.0e-9);
+
+    const size_t totalFrames { static_cast<size_t>(Rate * 1.5) };
+    const size_t measureStart { static_cast<size_t>(Rate * 0.5) };
+
+    const auto makeStereoNoise = [&](double sideScale, uint32_t seed) {
+        std::mt19937 rng { seed };
+        std::uniform_real_distribution<double> dist { -1.0, 1.0 };
+        std::vector<double> buf(totalFrames * 2, 0.0);
+        for (size_t i = 0; i < totalFrames; i++) {
+            const double mid { dist(rng) * 0.15 };
+            const double side { dist(rng) * 0.15 * sideScale };
+            buf[i * 2] = mid + side;
+            buf[i * 2 + 1] = mid - side;
+        }
+        return buf;
+    };
+
+    const auto measureCorrelation = [&](std::span<const double> buf) {
+        double lr { 0.0 };
+        double ll { 0.0 };
+        double rr { 0.0 };
+        for (size_t i = measureStart; i < totalFrames; i++) {
+            const double l { buf[i * 2] };
+            const double r { buf[i * 2 + 1] };
+            lr += l * r;
+            ll += l * l;
+            rr += r * r;
+        }
+        return lr / std::sqrt(std::max(1.0e-20, ll * rr));
+    };
+
+    // 2. Phasey/already-wide signal (corr ~ +0.20): TranceAir StereoAir must not widen and should improve correlation
+    const auto wideInput { makeStereoNoise(0.82, 77u) }; // E[m^2 - s^2] / (m^2 + s^2) = (1 - 0.67)/(1 + 0.67) ~ 0.20
+    const double inputCorr { measureCorrelation(wideInput) };
+    QVERIFY2(inputCorr > 0.10 && inputCorr < 0.25, qPrintable(QString { "inputCorr=%1" }.arg(inputCorr)));
+
+    MagicMaster mmWide;
+    mmWide.setSampleRate(Rate);
+    disableAllStages(mmWide);
+    setParam(mmWide, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::TranceAir));
+    setParam(mmWide, C::xmlKeyStereoEnabled(), 1.0f);
+
+    auto wideOut { wideInput };
+    AudioContext wideCtx { .buffer = wideOut, .frameCount = static_cast<uint32_t>(totalFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+    mmWide.process(wideCtx);
+    const double outCorr { measureCorrelation(wideOut) };
+    QVERIFY2(mmWide.stereoWidthPercent() <= 100.0f,
+             qPrintable(QString { "wide stereoWidthPercent=%1" }.arg(mmWide.stereoWidthPercent())));
+    QVERIFY2(outCorr >= inputCorr,
+             qPrintable(QString { "outCorr=%1 inputCorr=%2" }.arg(outCorr).arg(inputCorr)));
+
+    // 3. Well-correlated stereo signal (corr ~ +0.85): TranceAir widens normally
+    const auto normalInput { makeStereoNoise(0.28, 88u) }; // (1 - 0.078)/(1 + 0.078) ~ 0.85
+    const double normalCorr { measureCorrelation(normalInput) };
+    QVERIFY2(normalCorr > 0.75, qPrintable(QString { "normalCorr=%1" }.arg(normalCorr)));
+
+    MagicMaster mmNormal;
+    mmNormal.setSampleRate(Rate);
+    disableAllStages(mmNormal);
+    setParam(mmNormal, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::TranceAir));
+    setParam(mmNormal, C::xmlKeyStereoEnabled(), 1.0f);
+
+    auto normalOut { normalInput };
+    AudioContext normalCtx { .buffer = normalOut, .frameCount = static_cast<uint32_t>(totalFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+    mmNormal.process(normalCtx);
+    QVERIFY2(mmNormal.stereoWidthPercent() > 105.0f,
+             qPrintable(QString { "normal stereoWidthPercent=%1" }.arg(mmNormal.stereoWidthPercent())));
 }
 
 void MagicMasterTest::test_inputTrim_shouldScaleRampAlignMultibandAndAutoCalibrate()

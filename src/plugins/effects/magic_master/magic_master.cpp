@@ -631,17 +631,49 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
     std::array<double, EqBandCount> eqDb {};
     const auto contour { eqProfileContour(profile, context) };
     const double maxMove { (context.arrangementDensity <= 0.3 ? 4.5 : 6.0) * strength };
+    const double bassExcessDb { std::max(0.0, measuredRelDb[1] - contour[1]) };
+    const double maxSubBoost { std::max(0.0, SubMaxBoostDb - bassExcessDb) * strength };
     const double maxAirBoost { AirMaxBoostDb * strength };
     for (size_t b = 0; b < EqBandCount; b++) {
         const double err { contour[b] - measuredRelDb[b] };
         if (std::abs(err) > 0.25) {
             const double excess { std::abs(err) - 0.25 };
             const double raw { (err >= 0.0 ? excess : -excess) * slope * strength };
-            const double upLimit { b == EqBandCount - 1 ? std::min(maxMove, maxAirBoost) : maxMove };
+            double upLimit { maxMove };
+            if (b == 0) {
+                upLimit = std::min(maxMove, maxSubBoost);
+            } else if (b == EqBandCount - 1) {
+                upLimit = std::min(maxMove, maxAirBoost);
+            }
             eqDb[b] = std::clamp(raw, -maxMove, upLimit);
         }
     }
     return eqDb;
+}
+
+double MagicMaster::computeSubHpfHz(const SongContext & context)
+{
+    return context.hasSongData
+      ? std::clamp(context.lowestBassHz * 0.72, 22.0, context.hasSubOr808 ? 26.0 : 36.0)
+      : 28.0;
+}
+
+double MagicMaster::guardStereoWidth(double desiredWidth, double correlation)
+{
+    constexpr double NarrowCeilingCorr { 0.25 };
+    constexpr double FullWidthFloorCorr { 0.55 };
+
+    if (correlation <= NarrowCeilingCorr) {
+        const double safeCap { correlation < 0.0
+                                 ? std::clamp(0.90 + 0.30 * correlation, 0.75, 0.90)
+                                 : 0.90 + 0.10 * (correlation / NarrowCeilingCorr) };
+        return std::min(desiredWidth, safeCap);
+    }
+    if (desiredWidth <= 1.0 || correlation >= FullWidthFloorCorr) {
+        return desiredWidth;
+    }
+    const double ramp { (correlation - NarrowCeilingCorr) / (FullWidthFloorCorr - NarrowCeilingCorr) };
+    return 1.0 + (desiredWidth - 1.0) * ramp;
 }
 
 void MagicMaster::publishAutoEqMeters()
@@ -809,9 +841,7 @@ void MagicMaster::updateStageConfigurations(bool force)
 {
     const double sr { sampleRate() > 0.0 ? sampleRate() : 48000.0 };
     const double activeBpm { m_activeSongContext.hasSongData ? std::clamp(m_activeSongContext.bpm, 40.0, 300.0) : static_cast<double>(bpm()) };
-    const double activeSubHpfHz { m_activeSongContext.hasSongData
-                                    ? std::clamp(m_activeSongContext.lowestBassHz * 0.72, 22.0, m_activeSongContext.hasSubOr808 ? 26.0 : 36.0)
-                                    : 28.0 };
+    const double activeSubHpfHz { computeSubHpfHz(m_activeSongContext) };
     const double activeMonoBassHz { (m_activeSongContext.hasSubOr808 || activeBpm < 118.0) ? 115.0 : (activeBpm >= 145.0 ? 135.0 : 125.0) };
     const double activeLowMidHz { m_activeSongContext.hasSubOr808 ? 125.0 : (activeBpm >= 145.0 ? 150.0 : 140.0) };
     const double activeMidHighHz { m_activeSongContext.hasBrightOrFmSynths ? 2800.0 : 3000.0 };
@@ -1133,18 +1163,8 @@ void MagicMaster::processStereoAirStage(double & left, double & right)
     const double desiredMid { std::clamp(1.00 + (1.0 - spreadHint) * 0.12 + voicing.stereo.midWidthTrim, 0.85, 1.30) };
     const double desiredHigh { std::clamp(1.05 + (1.0 - spreadHint) * 0.19 + voicing.stereo.highWidthTrim, 0.90, 1.45) };
 
-    const auto guardWidth = [](double desired, double corr) {
-        if (corr < 0.0) {
-            return std::clamp(1.0 + 0.20 * corr, 0.80, 1.0);
-        }
-        if (corr < 0.35) {
-            return 1.0 + (desired - 1.0) * (corr / 0.35);
-        }
-        return desired;
-    };
-
-    const double targetMidW { guardWidth(desiredMid, m_corrMid.lastCorrelation) };
-    const double targetHighW { guardWidth(desiredHigh, m_corrHigh.lastCorrelation) };
+    const double targetMidW { guardStereoWidth(desiredMid, m_corrMid.lastCorrelation) };
+    const double targetHighW { guardStereoWidth(desiredHigh, m_corrHigh.lastCorrelation) };
 
     m_currentMidWidth = m_widthSmoothCoeff * m_currentMidWidth + (1.0 - m_widthSmoothCoeff) * targetMidW;
     m_currentHighWidth = m_widthSmoothCoeff * m_currentHighWidth + (1.0 - m_widthSmoothCoeff) * targetHighW;

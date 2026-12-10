@@ -51,6 +51,8 @@ private slots:
     void test_reset_shouldBeDeterministicWhilePreservingContextAndCalibration();
     void test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks();
     void test_calibrator_longBuffer_shouldMatchSerialAndHandleSilence();
+    void test_calibrator_highPassedBassHeavyMix_shouldNotBoostSubIntoSpike();
+    void test_stereoAir_lowCorrelationGuard_shouldNotWidenPhaseyMaterial();
     void test_inputTrim_shouldScaleRampAlignMultibandAndAutoCalibrate();
 };
 
