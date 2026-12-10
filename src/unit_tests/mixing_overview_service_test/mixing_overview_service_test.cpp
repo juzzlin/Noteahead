@@ -1552,6 +1552,60 @@ void MixingOverviewServiceTest::test_controller_openFindingTarget_shouldEmitAuto
     QCOMPARE(pbSpy.count(), 1);
 }
 
+void MixingOverviewServiceTest::test_audioScanMerge_shouldWarnOnBoxyMidAndStrongResonance()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Boxy Synth", Constants::synthDeviceName()) };
+    fx.bindTrack(0, synth->name(), 60);
+
+    SpectrumAnalyzer::Result spectrum {};
+    for (const double center : SpectrumAnalyzer::bandCenters()) {
+        spectrum.bands.push_back(SpectrumAnalyzer::Band { center, 0.0f });
+    }
+    for (auto & band : spectrum.bands) {
+        if (band.centerHz >= 125.0 && band.centerHz < 390.0) {
+            band.levelDb = -2.8f;
+        } else if (band.centerHz >= 390.0 && band.centerHz < 1250.0) {
+            band.levelDb = 2.2f;
+        } else if (band.centerHz >= 48.0 && band.centerHz < 52.0) {
+            band.levelDb = 7.0f;
+        }
+    }
+    spectrum.isValid = true;
+
+    MixAudioScanResult scan {};
+    scan.isValid = true;
+    scan.sampleRate = 48000;
+    scan.durationSeconds = 10.0;
+    scan.loudness.integratedLoudness = -10.0f;
+    scan.loudness.truePeak = -1.2f;
+    scan.loudness.loudnessRange = 5.0f;
+    scan.stereo.isValid = true;
+    scan.stereo.overall = { 0.85, 0.30, true, 0.0 };
+    scan.stereo.bass = { 1.0, 0.0, true, 0.0 };
+    scan.advice = MixAdvisor::advise(spectrum, scan.loudness, scan.stereo);
+
+    const auto report { fx.service->analyze(&scan) };
+    const QString midRule { QString { "measured_spectral_%1" }.arg(static_cast<int>(MixAdvisor::Topic::Mid)) };
+    const QString lowMidRule { QString { "measured_spectral_%1" }.arg(static_cast<int>(MixAdvisor::Topic::LowMid)) };
+    const QString resRule { QString { "measured_spectral_%1" }.arg(static_cast<int>(MixAdvisor::Topic::Resonance)) };
+
+    QVERIFY(hasRule(report, midRule));
+    QCOMPARE(findRule(report, midRule).severity, MixingOverviewService::Severity::Warning);
+    QVERIFY(findRule(report, midRule).measured);
+    QVERIFY(findRule(report, midRule).suggestion.contains("400-1000 Hz"));
+
+    QVERIFY(hasRule(report, lowMidRule));
+    QCOMPARE(findRule(report, lowMidRule).severity, MixingOverviewService::Severity::Warning);
+    QVERIFY(findRule(report, lowMidRule).measured);
+    QVERIFY(findRule(report, lowMidRule).suggestion.contains("150-400 Hz"));
+
+    QVERIFY(hasRule(report, resRule));
+    QCOMPARE(findRule(report, resRule).severity, MixingOverviewService::Severity::Warning);
+    QVERIFY(findRule(report, resRule).measured);
+    QVERIFY(findRule(report, resRule).suggestion.contains("50 Hz"));
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(mixing_overview_service_test, noteahead::MixingOverviewServiceTest)

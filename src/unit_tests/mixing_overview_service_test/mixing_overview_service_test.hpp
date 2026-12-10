@@ -51,6 +51,7 @@ private slots:
     void test_pianoKeyPanSpread_shouldFlagStackedRightOrLeftSkew();
     void test_audioScanMerge_shouldFlagClippedDeviceWideBassAndSpectralAdvice();
     void test_audioScanMerge_shouldFlagOverallAndSectionLrImbalance();
+    void test_audioScanMerge_shouldWarnOnBoxyMidAndStrongResonance();
     void test_renderWorkerScanMixOverview_shouldMeasureRenderedSong();
     void test_controller_filteringAndNavigation_shouldWork();
     void test_controller_scanAudio_shouldRunQueuedWorkerAndUpdateReport();

@@ -46,16 +46,8 @@ struct Region
     //! means something, because nothing about a mix requires it. Thin at the bottom is caught by
     //! LowEnd, which is inside the fit and is where the ear looks for it anyway.
     bool reportBelow;
-};
-
-constexpr Region Regions[] {
-    { MixAdvisor::Topic::Sub, 20.0, 50.0, false },
-    { MixAdvisor::Topic::LowEnd, 50.0, 125.0, true },
-    { MixAdvisor::Topic::LowMid, 125.0, 400.0, true },
-    { MixAdvisor::Topic::Mid, 400.0, 1250.0, true },
-    { MixAdvisor::Topic::Presence, 1250.0, 4000.0, true },
-    { MixAdvisor::Topic::Top, 4000.0, 10000.0, true },
-    { MixAdvisor::Topic::Air, 10000.0, 20000.0, false }
+    float noteDb;
+    float cautionDb;
 };
 
 //! How far a region has to depart from the fitted tilt before it is worth a line, in dB.
@@ -67,12 +59,32 @@ constexpr Region Regions[] {
 constexpr float RegionNoteDb = 2.5f;
 constexpr float RegionCautionDb = 4.5f;
 
+//! Low-mid mud/scoop (125-400 Hz) and mid boxiness (400 Hz - 1.25 kHz) are audible at smaller
+//! departures than sub/top tilt variations.
+constexpr float LowMidMidNoteDb = 2.0f;
+constexpr float LowMidMidCautionDb = 2.5f;
+
+//! A boxy Mid hump (>= LowMidMidNoteDb) perched above a scooped LowMid reads much harsher
+//! than a standalone mid lift and warrants a Caution once the contrast reaches this span.
+constexpr float BoxyContrastCautionDb = 4.0f;
+
+constexpr Region Regions[] {
+    { MixAdvisor::Topic::Sub, 20.0, 50.0, false, RegionNoteDb, RegionCautionDb },
+    { MixAdvisor::Topic::LowEnd, 50.0, 125.0, true, RegionNoteDb, RegionCautionDb },
+    { MixAdvisor::Topic::LowMid, 125.0, 390.0, true, LowMidMidNoteDb, LowMidMidCautionDb },
+    { MixAdvisor::Topic::Mid, 390.0, 1250.0, true, LowMidMidNoteDb, LowMidMidCautionDb },
+    { MixAdvisor::Topic::Presence, 1250.0, 4000.0, true, RegionNoteDb, RegionCautionDb },
+    { MixAdvisor::Topic::Top, 4000.0, 10000.0, true, RegionNoteDb, RegionCautionDb },
+    { MixAdvisor::Topic::Air, 10000.0, 20000.0, false, RegionNoteDb, RegionCautionDb }
+};
+
 //! How far above both of its neighbours a single third-octave band has to stand to be called out.
 //!
 //! Wide enough not to fire on the ordinary lumpiness of a real spectrum, and deliberately one-sided:
 //! a band sitting low between two higher ones is what a note simply not being played sounds like,
 //! while a band standing above both is a sustained note, a room mode or a resonance.
 constexpr float ResonanceDb = 4.0f;
+constexpr float ResonanceCautionDb = 6.0f;
 
 //! Ceiling a master wants to leave under full scale, in dBTP.
 //!
@@ -108,9 +120,9 @@ std::optional<float> meanLevel(const std::vector<SpectrumAnalyzer::Band> & bands
     return count ? std::optional<float> { static_cast<float>(sum / count) } : std::nullopt;
 }
 
-MixAdvisor::Severity severityOf(float deviationDb)
+MixAdvisor::Severity severityOf(float deviationDb, float cautionDb = RegionCautionDb)
 {
-    return std::abs(deviationDb) >= RegionCautionDb ? MixAdvisor::Severity::Caution : MixAdvisor::Severity::Note;
+    return std::abs(deviationDb) >= cautionDb ? MixAdvisor::Severity::Caution : MixAdvisor::Severity::Note;
 }
 
 //! A band as the fit sees it: octaves from 1 kHz against level.
@@ -218,17 +230,22 @@ MixAdvisor::Summary MixAdvisor::advise(const SpectrumAnalyzer::Result & spectrum
             residuals.push_back(static_cast<float>(band.levelDb - line.at(std::log2(band.centerHz / 1000.0))));
         }
 
+        const auto lowMidResidual { meanLevel(spectrum.bands, 125.0, 390.0, residuals) };
         for (auto && region : Regions) {
             const auto level = meanLevel(spectrum.bands, region.lowHz, region.highHz, residuals);
-            if (!level || std::abs(*level) < RegionNoteDb) {
+            if (!level || std::abs(*level) < region.noteDb) {
                 continue;
             }
             if (*level < 0.0f && !region.reportBelow) {
                 continue;
             }
+            auto severity { severityOf(*level, region.cautionDb) };
+            if (region.topic == Topic::Mid && *level > 0.0f && lowMidResidual && (*level - *lowMidResidual) >= BoxyContrastCautionDb) {
+                severity = Severity::Caution;
+            }
             balanceFindings.push_back(Finding {
               region.topic,
-              severityOf(*level),
+              severity,
               *level > 0.0f ? Direction::Above : Direction::Below,
               *level,
               0.0 });
@@ -258,7 +275,7 @@ MixAdvisor::Summary MixAdvisor::advise(const SpectrumAnalyzer::Result & spectrum
             if (againstNeighbours >= ResonanceDb) {
                 balanceFindings.push_back(Finding {
                   Topic::Resonance,
-                  Severity::Note,
+                  againstNeighbours >= ResonanceCautionDb ? Severity::Caution : Severity::Note,
                   Direction::Neutral,
                   againstNeighbours,
                   spectrum.bands[i].centerHz });

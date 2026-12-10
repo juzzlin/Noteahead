@@ -28,6 +28,8 @@ private slots:
     void test_advise_flatCurve_shouldFindNothingToSay();
     void test_advise_darkButSmooth_shouldReportTheTiltAndNothingElse();
     void test_advise_lowMidBump_shouldFlagOnlyTheLowMids();
+    void test_advise_boxyMidAndLowMidThresholds_shouldTightenNotesAndCautions();
+    void test_advise_strongResonance_shouldPromoteToCaution();
     void test_advise_scoopedPresence_shouldFlagPresenceAndTheHollowNumber();
     void test_advise_rolledOffEnds_shouldNotFlagWhatEveryMixDoes();
     void test_advise_singleBandPeak_shouldNameItsFrequency();

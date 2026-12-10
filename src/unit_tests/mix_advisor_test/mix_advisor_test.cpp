@@ -128,6 +128,111 @@ void MixAdvisorTest::test_advise_lowMidBump_shouldFlagOnlyTheLowMids()
     QCOMPARE(findings.front().severity, MixAdvisor::Severity::Caution);
 }
 
+void MixAdvisorTest::test_advise_boxyMidAndLowMidThresholds_shouldTightenNotesAndCautions()
+{
+    const auto findTopic = [](const MixAdvisor::Summary & summary, MixAdvisor::Topic topic) -> std::optional<MixAdvisor::Finding> {
+        for (const auto & f : summary.findings) {
+            if (f.topic == topic) {
+                return f;
+            }
+        }
+        return std::nullopt;
+    };
+
+    // 1. Mid (390-1250 Hz) +2.2 dB -> Note; +2.7 dB -> Caution
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 390.0, 1250.0, 2.2f);
+        const auto mid { findTopic(MixAdvisor::advise(spectrum, makeLoudness()), MixAdvisor::Topic::Mid) };
+        QVERIFY(mid.has_value());
+        QCOMPARE(mid->direction, MixAdvisor::Direction::Above);
+        QCOMPARE(mid->severity, MixAdvisor::Severity::Note);
+    }
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 390.0, 1250.0, 2.7f);
+        const auto mid { findTopic(MixAdvisor::advise(spectrum, makeLoudness()), MixAdvisor::Topic::Mid) };
+        QVERIFY(mid.has_value());
+        QCOMPARE(mid->direction, MixAdvisor::Direction::Above);
+        QCOMPARE(mid->severity, MixAdvisor::Severity::Caution);
+    }
+
+    // 2. Boxy contrast: LowMid (-2.5 dB) + Mid (+2.1 dB) -> Mid promoted to Caution
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 125.0, 390.0, -2.5f);
+        bump(spectrum, 390.0, 1250.0, 2.1f);
+        const auto summary { MixAdvisor::advise(spectrum, makeLoudness()) };
+        const auto mid { findTopic(summary, MixAdvisor::Topic::Mid) };
+        const auto lowMid { findTopic(summary, MixAdvisor::Topic::LowMid) };
+        QVERIFY(mid.has_value());
+        QCOMPARE(mid->direction, MixAdvisor::Direction::Above);
+        QCOMPARE(mid->severity, MixAdvisor::Severity::Caution);
+        QVERIFY(lowMid.has_value());
+        QCOMPARE(lowMid->direction, MixAdvisor::Direction::Below);
+        QCOMPARE(lowMid->severity, MixAdvisor::Severity::Caution);
+    }
+
+    // 3. LowMid (125-390 Hz) +2.2 dB -> Note; +2.7 dB -> Caution
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 125.0, 390.0, 2.2f);
+        const auto lowMid { findTopic(MixAdvisor::advise(spectrum, makeLoudness()), MixAdvisor::Topic::LowMid) };
+        QVERIFY(lowMid.has_value());
+        QCOMPARE(lowMid->direction, MixAdvisor::Direction::Above);
+        QCOMPARE(lowMid->severity, MixAdvisor::Severity::Note);
+    }
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 125.0, 390.0, 2.7f);
+        const auto lowMid { findTopic(MixAdvisor::advise(spectrum, makeLoudness()), MixAdvisor::Topic::LowMid) };
+        QVERIFY(lowMid.has_value());
+        QCOMPARE(lowMid->direction, MixAdvisor::Direction::Above);
+        QCOMPARE(lowMid->severity, MixAdvisor::Severity::Caution);
+    }
+
+    // 4. Nominal 400 Hz band (~396.85 Hz) bumped alone sits in Mid, not LowMid
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 390.0, 410.0, 5.0f);
+        const auto summary { MixAdvisor::advise(spectrum, makeLoudness()) };
+        QVERIFY(!hasTopic(summary, MixAdvisor::Topic::LowMid));
+    }
+
+    // 5. Mild +/-1.5 dB departures stay silent
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 125.0, 390.0, -1.5f);
+        bump(spectrum, 390.0, 1250.0, 1.5f);
+        const auto summary { MixAdvisor::advise(spectrum, makeLoudness()) };
+        QVERIFY2(balanceFindings(summary).empty(), qPrintable(topicsOf(summary)));
+    }
+}
+
+void MixAdvisorTest::test_advise_strongResonance_shouldPromoteToCaution()
+{
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 790.0, 810.0, 4.5f);
+        const auto summary { MixAdvisor::advise(spectrum, makeLoudness()) };
+        const auto it { std::find_if(summary.findings.begin(), summary.findings.end(), [](const auto & f) {
+            return f.topic == MixAdvisor::Topic::Resonance;
+        }) };
+        QVERIFY(it != summary.findings.end());
+        QCOMPARE(it->severity, MixAdvisor::Severity::Note);
+    }
+    {
+        auto spectrum { makeSpectrum() };
+        bump(spectrum, 790.0, 810.0, 6.5f);
+        const auto summary { MixAdvisor::advise(spectrum, makeLoudness()) };
+        const auto it { std::find_if(summary.findings.begin(), summary.findings.end(), [](const auto & f) {
+            return f.topic == MixAdvisor::Topic::Resonance;
+        }) };
+        QVERIFY(it != summary.findings.end());
+        QCOMPARE(it->severity, MixAdvisor::Severity::Caution);
+    }
+}
+
 void MixAdvisorTest::test_advise_scoopedPresence_shouldFlagPresenceAndTheHollowNumber()
 {
     auto spectrum = makeSpectrum();

@@ -2041,11 +2041,18 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 }
             }
 
-            const QString suggestion {
-                mf.topic == MixAdvisor::Topic::Resonance && mf.frequencyHz > 0.0
-                  ? tr("Inspect the track(s) carrying content near %1 Hz and tame with a narrow parametric cut or Resonance Tamer.").arg(std::lround(mf.frequencyHz))
-                  : tr("Adjust channel EQ or Magic Master tonal balance and re-scan to confirm.")
-            };
+            QString suggestion;
+            if (mf.topic == MixAdvisor::Topic::Resonance && mf.frequencyHz > 0.0) {
+                suggestion = tr("Inspect the track(s) carrying content near %1 Hz and tame with a narrow parametric cut or Resonance Tamer.").arg(std::lround(mf.frequencyHz));
+            } else if (mf.topic == MixAdvisor::Topic::Mid && mf.direction == MixAdvisor::Direction::Above) {
+                suggestion = tr("Dip 1.5-3 dB around 400-1000 Hz on the dominant synths, pads, or leads, or enable Magic Master Resonance Tamer / lower Mid tone slightly.");
+            } else if (mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Above) {
+                suggestion = tr("High-pass non-bass layers above 120-200 Hz or add a light 150-350 Hz cut on crowded pads, chords, or bass harmonics.");
+            } else if (mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below) {
+                suggestion = tr("Ease overlapping 150-400 Hz EQ cuts on synths/pads or reduce Magic Master Tone Low if its 220 Hz dip is thinning the body.");
+            } else {
+                suggestion = tr("Adjust channel EQ or Magic Master tonal balance and re-scan to confirm.");
+            }
 
             addMeasuredFinding({ QString { "measured_spectral_%1" }.arg(static_cast<int>(mf.topic)),
                                  Category::EqBalance,

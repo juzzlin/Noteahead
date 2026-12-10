@@ -168,6 +168,10 @@ Bug fixes:
 
 Other:
 
+* Mixing Overview & Mix Advisor: tighten low-mid and boxiness detection
+  - Tighten low-mid (`125-400 Hz`) and boxy mid (`400 Hz - 1.25 kHz`) thresholds (`2.0 dB` note, `2.5 dB` warning, plus warning on `>= 4.0 dB` mid-over-low-mid boxy contrast) and align the `400 Hz` band into the boxy mid region
+  - Promote strong single-band resonances (`>= 6.0 dB`) to warnings and add targeted EQ suggestions for low-mid mud, low-mid scoop, and mid boxiness
+
 * Synth D: Cutoff and LFO Rate read out in Hz, and its own knobs have tooltips
 
 * Settings: new devices place the fader after the insert effects by default
