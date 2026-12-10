@@ -533,6 +533,7 @@ void DeviceRackControllerTest::test_availableDevices_shouldReturnCorrectList()
     const QStringList expected {
         "Bass Synth",
         "Bass Synth TD",
+        "Bass Synth TD V2",
         "Drum Synth",
         "Drum Synth 808",
         "Drum Synth 909",

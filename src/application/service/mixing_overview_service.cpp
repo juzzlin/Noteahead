@@ -108,6 +108,7 @@ bool isBassDeviceType(const QString & typeName)
 {
     return typeName == Constants::bassSynthDeviceName()
       || typeName == Constants::bassSynthTdDeviceName()
+      || typeName == Constants::bassSynthTdV2DeviceName()
       || typeName == Constants::electricBassDeviceName();
 }
 

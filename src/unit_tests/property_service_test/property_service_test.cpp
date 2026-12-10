@@ -24,6 +24,7 @@
 #include "../../infra/data_service.hpp"
 #include "../../infra/midi/midi_cc_mapping.hpp"
 #include "../../plugins/devices/bass_synth/bass_synth_device.hpp"
+#include "../../plugins/devices/bass_synth_td_v2/bass_synth_td_v2_device.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
 #include "../../plugins/devices/drum_synth_v2/drum_synth_v2_constants.hpp"
 #include "../../plugins/devices/drum_synth_v2/drum_synth_v2_device.hpp"
@@ -582,6 +583,7 @@ void PropertyServiceTest::test_automationTargets_everySynth_shouldOfferItsContro
     };
     namespace C = Constants::NahdXml;
     check(std::make_shared<BassSynthDevice>("Bass"), { C::xmlKeyLpfResonance(), C::xmlKeyEnvMod(), C::xmlKeyAccent(), C::xmlKeyPitch(), C::xmlKeyDistDrive() });
+    check(std::make_shared<BassSynthTdV2Device>("Bass TD V2"), { C::xmlKeyLpfResonance(), C::xmlKeyEnvMod(), C::xmlKeyDecay(), C::xmlKeyAccent(), C::xmlKeySlide(), C::xmlKeySubLevel(), C::xmlKeyPitch(), C::xmlKeyDistDrive() });
     check(std::make_shared<Kick808Device>("Kick"), { C::xmlKeyTune(), C::xmlKeyDecay(), C::xmlKeyPitchDepth() });
     check(std::make_shared<KickSynthFmDevice>("Kick FM"), { C::xmlKeyFrequency(), C::xmlKeyPitchDepth(), C::xmlKeyDrive(), C::xmlKeyOperatorLevel(0) });
     check(std::make_shared<SnareSynthDevice>("Snare"), { C::xmlKeyTune(), C::xmlKeyDecay(), C::xmlKeySnappy(), C::xmlKeyPanSpread() });

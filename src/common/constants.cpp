@@ -259,6 +259,11 @@ QString bassSynthTdDeviceName()
     return "Noteahead BassSynthTD";
 }
 
+QString bassSynthTdV2DeviceName()
+{
+    return "Noteahead BassSynthTD V2";
+}
+
 QString drumSynthDeviceName()
 {
     return "Noteahead DrumSynth";

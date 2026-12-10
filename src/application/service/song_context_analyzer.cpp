@@ -42,7 +42,7 @@ namespace {
 
 bool isSubOr808Device(const QString & typeName)
 {
-    return typeName == Constants::kick808DeviceName() || typeName == Constants::drumSynth808DeviceName() || typeName == Constants::bassSynthDeviceName() || typeName == Constants::bassSynthTdDeviceName() || typeName == Constants::electricBassDeviceName();
+    return typeName == Constants::kick808DeviceName() || typeName == Constants::drumSynth808DeviceName() || typeName == Constants::bassSynthDeviceName() || typeName == Constants::bassSynthTdDeviceName() || typeName == Constants::bassSynthTdV2DeviceName() || typeName == Constants::electricBassDeviceName();
 }
 
 bool isKickOnlyDevice(const QString & typeName)

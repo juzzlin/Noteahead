@@ -49,6 +49,7 @@
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
 #include "../../plugins/devices/bass_synth_td/bass_synth_td_device.hpp"
+#include "../../plugins/devices/bass_synth_td_v2/bass_synth_td_v2_device.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_constants.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
 #include "../../plugins/devices/drum_synth_808/drum_synth_808_device.hpp"
@@ -4818,6 +4819,63 @@ void XmlSerializationTest::test_toXmlFromXml_bassSynthTdDevice_shouldLoadCorrect
     const auto restored { std::dynamic_pointer_cast<BassSynthTdDevice>(deviceServiceIn.device(size_t { 1 })) };
     QVERIFY(restored);
     QCOMPARE(restored->typeId(), BassSynthTdDevice::typeIdString());
+    QCOMPARE(restored->waveform(), PolyBlepOscillator::Waveform::Square);
+    QVERIFY(std::abs(restored->tuning() - 0.62f) < 0.002f);
+    QVERIFY(std::abs(restored->subLevel() - 0.45f) < 0.002f);
+    QCOMPARE(restored->subOctave(), 2);
+    QVERIFY(std::abs(restored->lpfCutoff() - 0.31f) < 0.002f);
+    QVERIFY(std::abs(restored->lpfResonance() - 0.78f) < 0.002f);
+    QVERIFY(std::abs(restored->hpfCutoff() - 0.18f) < 0.002f);
+    QVERIFY(std::abs(restored->envMod() - 0.64f) < 0.002f);
+    QVERIFY(std::abs(restored->decay() - 0.41f) < 0.002f);
+    QVERIFY(std::abs(restored->accent() - 0.73f) < 0.002f);
+    QVERIFY(std::abs(restored->slide() - 0.35f) < 0.002f);
+    QCOMPARE(restored->pitchBendRange(), 12);
+    QVERIFY(std::abs(restored->distDrive() - 0.48f) < 0.002f);
+    QVERIFY(std::abs(restored->distTone() - 0.33f) < 0.002f);
+    QVERIFY(std::abs(restored->distLevel() - 0.82f) < 0.002f);
+}
+
+void XmlSerializationTest::test_toXmlFromXml_bassSynthTdV2Device_shouldLoadCorrectly()
+{
+    DeviceFactory::init();
+
+    const auto engineOut { std::make_shared<AudioEngine>() };
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    auto bassSynth { std::make_shared<BassSynthTdV2Device>("BassSynthTdV2") };
+    bassSynth->setWaveform(PolyBlepOscillator::Waveform::Square);
+    bassSynth->setTuning(0.62f);
+    bassSynth->setSubLevel(0.45f);
+    bassSynth->setSubOctave(2);
+    bassSynth->setLpfCutoff(0.31f);
+    bassSynth->setLpfResonance(0.78f);
+    bassSynth->setHpfCutoff(0.18f);
+    bassSynth->setEnvMod(0.64f);
+    bassSynth->setDecay(0.41f);
+    bassSynth->setAccent(0.73f);
+    bassSynth->setSlide(0.35f);
+    bassSynth->setPitchBendRange(12);
+    bassSynth->setDistDrive(0.48f);
+    bassSynth->setDistTone(0.33f);
+    bassSynth->setDistLevel(0.82f);
+    deviceServiceOut.setDevice(1, bassSynth);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+
+    const auto xml { editorServiceOut.toXml() };
+
+    const auto engineIn { std::make_shared<AudioEngine>() };
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+
+    editorServiceIn.fromXml(xml);
+
+    const auto restored { std::dynamic_pointer_cast<BassSynthTdV2Device>(deviceServiceIn.device(size_t { 1 })) };
+    QVERIFY(restored);
+    QCOMPARE(restored->typeId(), BassSynthTdV2Device::typeIdString());
     QCOMPARE(restored->waveform(), PolyBlepOscillator::Waveform::Square);
     QVERIFY(std::abs(restored->tuning() - 0.62f) < 0.002f);
     QVERIFY(std::abs(restored->subLevel() - 0.45f) < 0.002f);

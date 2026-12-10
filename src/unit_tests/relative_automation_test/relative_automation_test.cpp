@@ -27,6 +27,8 @@
 #include "../../plugins/devices/bass_synth/bass_synth_dialog_model.hpp"
 #include "../../plugins/devices/bass_synth_td/bass_synth_td_device.hpp"
 #include "../../plugins/devices/bass_synth_td/bass_synth_td_dialog_model.hpp"
+#include "../../plugins/devices/bass_synth_td_v2/bass_synth_td_v2_device.hpp"
+#include "../../plugins/devices/bass_synth_td_v2/bass_synth_td_v2_dialog_model.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_dialog_model.hpp"
 #include "../../plugins/devices/drum_synth_v2/drum_synth_v2_device.hpp"
@@ -160,6 +162,7 @@ std::vector<Case> cases()
         makeCase<JuSynth08Device, JuSynth08DialogModel>("JU Synth 08"),
         makeCase<BassSynthDevice, BassSynthDialogModel>("Bass Synth"),
         makeCase<BassSynthTdDevice, BassSynthTdDialogModel>("Bass Synth TD"),
+        makeCase<BassSynthTdV2Device, BassSynthTdV2DialogModel>("Bass Synth TD V2"),
         makeCase<Kick808Device, Kick808DialogModel>("Kick 808"),
         makeCase<SnareSynthDevice, SnareSynthDialogModel>("Snare Synth"),
         makeCase<SpaceFxDevice, SpaceFxDialogModel>("Space FX"),

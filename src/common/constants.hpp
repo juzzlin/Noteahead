@@ -140,6 +140,7 @@ QString synthDeviceName();
 QString wavetableSynthDeviceName();
 QString bassSynthDeviceName();
 QString bassSynthTdDeviceName();
+QString bassSynthTdV2DeviceName();
 QString drumSynthDeviceName();
 QString drumSynthV2DeviceName();
 QString juSynthDeviceName();

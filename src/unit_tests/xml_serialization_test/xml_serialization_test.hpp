@@ -154,6 +154,7 @@ private slots:
     void test_toXmlFromXml_kickSynthFmDevice_shouldLoadCorrectly();
     void test_toXmlFromXml_stereoPercussionsDevice_shouldLoadCorrectly();
     void test_toXmlFromXml_bassSynthTdDevice_shouldLoadCorrectly();
+    void test_toXmlFromXml_bassSynthTdV2Device_shouldLoadCorrectly();
     void test_toXmlFromXml_synth5Device_shouldLoadCorrectly();
     void test_toXmlFromXml_synthDDevice_shouldLoadCorrectly();
     void test_toXmlFromXml_snareSynthDevice_shouldLoadCorrectly();

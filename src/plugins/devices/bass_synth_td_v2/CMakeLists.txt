@@ -1,0 +1,23 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        acb_control_circuit.cpp
+        acb_control_circuit.hpp
+        acb_diode_ladder_filter.cpp
+        acb_diode_ladder_filter.hpp
+        bass_synth_td_v2_device.cpp
+        bass_synth_td_v2_device.hpp
+        bass_synth_td_v2_presets.cpp
+        bass_synth_td_v2_presets.hpp
+        bass_synth_td_v2_registration.cpp
+    VIEW_SOURCES
+        bass_synth_td_v2_dialog_model.cpp
+        bass_synth_td_v2_dialog_model.hpp
+        bass_synth_td_v2_view_registration.cpp
+    QML_FILES
+        BassSynthTdV2Dialog.qml
+        BassSynthTdV2Dialog_Distortion.qml
+        BassSynthTdV2Dialog_Filter.qml
+        BassSynthTdV2Dialog_Global.qml
+        BassSynthTdV2Dialog_Oscillator.qml
+        BassSynthTdV2Dialog_Presets.qml
+)
