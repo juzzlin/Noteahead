@@ -84,9 +84,8 @@ AnimatedDialog {
         Label {
             Layout.fillWidth: true
             text: qsTr("Analyze 1 or more finished reference tracks (5–15 tracks works best to average out individual keys) to learn their tonal balance, punch/crest factor, and stereo width.")
-            color: Theme.textSecondary
-            font.pixelSize: 11
-            wrapMode: Text.Wrap
+            color: themeService.accentColor
+            wrapMode: Text.WordWrap
         }
 
         // Section 1: Learn new profile
@@ -110,7 +109,6 @@ AnimatedDialog {
                     Label {
                         text: qsTr("Name:")
                         color: Theme.textSecondary
-                        font.pixelSize: 11
                     }
 
                     TextField {
@@ -154,7 +152,6 @@ AnimatedDialog {
                         visible: root.selectedFiles.length === 0
                         text: qsTr("No reference audio files added yet (WAV, FLAC, MP3, OGG, AIFF).")
                         color: Theme.textSecondary
-                        font.pixelSize: 11
                     }
 
                     ListView {
@@ -190,7 +187,6 @@ AnimatedDialog {
                         Layout.fillWidth: !(root.model && (root.model.isLearning || root.model.learnStatus !== ""))
                         text: root.model && root.model.learnStatus !== "" ? root.model.learnStatus : qsTr("%1 file(s) queued").arg(root.selectedFiles.length)
                         color: Theme.textSecondary
-                        font.pixelSize: 10
                         elide: Text.ElideRight
                     }
 
@@ -208,7 +204,7 @@ AnimatedDialog {
         // Section 2: Saved profiles
         Label {
             text: qsTr("Saved Learned Profiles")
-            font.pixelSize: 12
+            font.pixelSize: Theme.headingPixelSize
             font.bold: true
             color: Theme.textBright
         }
@@ -225,7 +221,6 @@ AnimatedDialog {
                 visible: !root.model || root.model.learnedProfileNames.length === 0
                 text: qsTr("No learned profiles saved yet.")
                 color: Theme.textSecondary
-                font.pixelSize: 11
             }
 
             ListView {
@@ -241,12 +236,13 @@ AnimatedDialog {
                     readonly property var details: root.model ? root.model.learnedProfileDetails(modelData) : ({})
                     readonly property bool isActive: root.model && root.model.activeCustomProfileName === modelData
                     width: ListView.view ? ListView.view.width - 10 : 500
-                    height: 54
+                    height: Math.max(58, delegateRow.implicitHeight + 12)
                     color: Theme.surfacePanel
                     border.color: isActive ? themeService.accentColor : Theme.borderSubtle
                     radius: 3
 
                     RowLayout {
+                        id: delegateRow
                         anchors.fill: parent
                         anchors.margins: 6
                         spacing: 8
@@ -292,7 +288,6 @@ AnimatedDialog {
 
                             Label {
                                 text: modelData
-                                font.pixelSize: 11
                                 font.bold: true
                                 color: isActive ? themeService.accentColor : Theme.textBright
                                 elide: Text.ElideRight
@@ -306,7 +301,6 @@ AnimatedDialog {
                                           .arg(Number(details.targetLufs).toFixed(1))
                                           .arg(Number(details.targetLra).toFixed(1))
                                       : ""
-                                font.pixelSize: 10
                                 color: Theme.textSecondary
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
@@ -461,7 +455,6 @@ AnimatedDialog {
             Label {
                 text: qsTr("New profile name:")
                 color: Theme.textSecondary
-                font.pixelSize: 12
             }
 
             TextField {
@@ -474,7 +467,6 @@ AnimatedDialog {
                 visible: renameDialog.nameExists
                 text: qsTr("A profile with this name already exists.")
                 color: Theme.danger
-                font.pixelSize: 11
             }
         }
 
