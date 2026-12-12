@@ -113,10 +113,32 @@ SectionBox {
                     ToolTip.text: qsTr("Show a dimmed glimpse of the previous/next patterns in the editor's offset areas")
                 }
                 Label {
-                    text: qsTr("Automation display:")
+                    text: qsTr("Spell notes by key:")
                     Layout.column: 0
                     Layout.columnSpan: 1
                     Layout.row: 3
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                }
+                CheckBox {
+                    id: spellNotesByKeyCheckBox
+                    Layout.column: 1
+                    Layout.columnSpan: 1
+                    Layout.row: 3
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    checked: settingsService.spellNotesByKey
+                    onCheckedChanged: settingsService.setSpellNotesByKey(checked)
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.")
+                }
+                Label {
+                    text: qsTr("Automation display:")
+                    Layout.column: 0
+                    Layout.columnSpan: 1
+                    Layout.row: 4
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                 }
@@ -124,7 +146,7 @@ SectionBox {
                     id: automationDisplayModeComboBox
                     Layout.column: 1
                     Layout.columnSpan: 1
-                    Layout.row: 3
+                    Layout.row: 4
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     model: [qsTr("Tint"), qsTr("Curve")]
@@ -139,7 +161,7 @@ SectionBox {
                     text: qsTr("Automation line thickness:")
                     Layout.column: 0
                     Layout.columnSpan: 1
-                    Layout.row: 4
+                    Layout.row: 5
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                 }
@@ -147,7 +169,7 @@ SectionBox {
                     id: automationCurveThicknessSpinBox
                     Layout.column: 1
                     Layout.columnSpan: 1
-                    Layout.row: 4
+                    Layout.row: 5
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     // Tenths of a pixel: the useful range is finer than a whole pixel
@@ -171,14 +193,14 @@ SectionBox {
                     ToolTip.text: qsTr("Width of a drawn automation curve, in pixels")
                 }
                 LayoutSeparator {
-                    Layout.row: 5
+                    Layout.row: 6
                     Layout.columnSpan: 2
                 }
                 Label {
                     text: qsTr("Adaptive Track Count:")
                     Layout.column: 0
                     Layout.columnSpan: 1
-                    Layout.row: 6
+                    Layout.row: 7
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                 }
@@ -186,7 +208,7 @@ SectionBox {
                     id: autoTrackCountCheckBox
                     Layout.column: 1
                     Layout.columnSpan: 1
-                    Layout.row: 6
+                    Layout.row: 7
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     checked: settingsService.autoTrackCount
@@ -200,7 +222,7 @@ SectionBox {
                     text: qsTr("Bottom Bar Tips:")
                     Layout.column: 0
                     Layout.columnSpan: 1
-                    Layout.row: 7
+                    Layout.row: 8
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                 }
@@ -208,7 +230,7 @@ SectionBox {
                     id: tipsCheckBox
                     Layout.column: 1
                     Layout.columnSpan: 1
-                    Layout.row: 7
+                    Layout.row: 8
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     checked: settingsService.tipsEnabled

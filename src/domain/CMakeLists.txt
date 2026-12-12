@@ -147,6 +147,7 @@ set(HEADER_FILES
     tracker/mixer_unit.hpp
     tracker/modulation.hpp
     tracker/modulation_source_id.hpp
+    tracker/musical_key.hpp
     tracker/note_data.hpp
     tracker/note_data_manipulator.hpp
     tracker/parameter.hpp
@@ -323,6 +324,7 @@ set(SOURCE_FILES
     tracker/line_event.cpp
     tracker/metadata.cpp
     tracker/mixer_unit.cpp
+    tracker/musical_key.cpp
     tracker/note_data.cpp
     tracker/note_data_manipulator.cpp
     tracker/parameter.cpp

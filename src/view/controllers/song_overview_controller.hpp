@@ -30,6 +30,7 @@
 namespace noteahead {
 
 class AutomationService;
+class KeyService;
 class EditorService;
 class MixerService;
 class PlayerService;
@@ -56,11 +57,12 @@ class SongOverviewController : public QObject
 
 public:
     using AutomationServiceS = std::shared_ptr<AutomationService>;
+    using KeyServiceS = std::shared_ptr<KeyService>;
     using EditorServiceS = std::shared_ptr<EditorService>;
     using MixerServiceS = std::shared_ptr<MixerService>;
     using PlayerServiceS = std::shared_ptr<PlayerService>;
 
-    SongOverviewController(EditorServiceS editorService, PlayerServiceS playerService, MixerServiceS mixerService, AutomationServiceS automationService, QObject * parent = nullptr);
+    SongOverviewController(EditorServiceS editorService, PlayerServiceS playerService, MixerServiceS mixerService, AutomationServiceS automationService, KeyServiceS keyService = nullptr, QObject * parent = nullptr);
 
     bool active() const;
     void setActive(bool active);
@@ -147,6 +149,7 @@ private:
     PlayerServiceS m_playerService;
     MixerServiceS m_mixerService;
     AutomationServiceS m_automationService;
+    KeyServiceS m_keyService;
 
     SongOverview m_overview;
     std::set<Position> m_selection;

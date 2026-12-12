@@ -64,6 +64,7 @@ class MixingOverviewController;
 class ColumnSplitService;
 class MixingOverviewService;
 class EditorService;
+class KeyService;
 class EffectRackController;
 class EventSelectionModel;
 class Instrument;
@@ -236,6 +237,7 @@ private:
     std::shared_ptr<MixingOverviewService> m_mixingOverviewService;
     std::shared_ptr<MixingOverviewController> m_mixingOverviewController;
     std::shared_ptr<PlayerService> m_playerService;
+    std::shared_ptr<KeyService> m_keyService;
     std::shared_ptr<SongOverviewController> m_songOverviewController;
     std::shared_ptr<KeyboardService> m_keyboardService;
     std::shared_ptr<XyPadRecordingService> m_xyPadRecordingService;

@@ -3,6 +3,8 @@
 
 #include <QObject>
 
+#include "../../domain/tracker/musical_key.hpp"
+
 #include <map>
 #include <memory>
 #include <optional>
@@ -15,6 +17,7 @@ namespace noteahead {
 
 class AutomationService;
 class EditorService;
+class KeyService;
 class NoteColumnLineContainerHelper;
 class NoteColumnModel;
 class SelectionService;
@@ -32,8 +35,9 @@ public:
     using EditorServiceS = std::shared_ptr<EditorService>;
     using SelectionServiceS = std::shared_ptr<SelectionService>;
     using AutomationServiceS = std::shared_ptr<AutomationService>;
+    using KeyServiceS = std::shared_ptr<KeyService>;
     using NoteColumnLineContainerHelperS = std::shared_ptr<NoteColumnLineContainerHelper>;
-    explicit NoteColumnModelHandler(EditorServiceS editorService, SelectionServiceS selectionService, AutomationServiceS automationService, SettingsServiceS settingsService, QObject * parent = nullptr);
+    explicit NoteColumnModelHandler(EditorServiceS editorService, SelectionServiceS selectionService, AutomationServiceS automationService, SettingsServiceS settingsService, KeyServiceS keyService = nullptr, QObject * parent = nullptr);
     virtual ~NoteColumnModelHandler() override;
 
     Q_INVOKABLE QAbstractListModel * columnModel(quint64 pattern, quint64 track, quint64 column);
@@ -64,11 +68,16 @@ private:
     void updateNoteDataAtPosition(const Position & position);
     void updatePosition(const Position & newPosition, const Position & oldPosition);
 
+    //! The key the notes of @p pattern are written by: none, meaning sharps, unless the setting is on.
+    std::optional<MusicalKey> spellingKey(quint64 pattern) const;
+    void updateSpellingKeys();
+
     EditorServiceS m_editorService;
     SelectionServiceS m_selectionService;
     AutomationServiceS m_automationService;
     NoteColumnLineContainerHelperS m_helper;
     SettingsServiceS m_settingsService;
+    KeyServiceS m_keyService;
 
     using NoteColumnModelMap = std::map<ColumnAddress, NoteColumnModelP>;
     NoteColumnModelMap m_noteColumnModels;

@@ -57,6 +57,7 @@ const auto metronomeEnabledKey = "metronomeEnabled";
 const auto metronomeClickDuringTakeKey = "metronomeClickDuringTake";
 const auto metronomePreCountBarsKey = "metronomePreCountBars";
 const auto patternPeekEnabledKey = "patternPeekEnabled";
+const auto spellNotesByKeyKey = "spellNotesByKey";
 const auto songOverviewAutomationsVisibleKey = "songOverviewAutomationsVisible";
 const auto tipsEnabledKey = "tipsEnabled";
 
@@ -624,6 +625,23 @@ void setPatternPeekEnabled(bool enabled)
     QSettings settings;
     settings.beginGroup(settingsGroupEditor);
     settings.setValue(patternPeekEnabledKey, enabled);
+    settings.endGroup();
+}
+
+bool spellNotesByKey()
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupEditor);
+    const auto enabled = settings.value(spellNotesByKeyKey, false).toBool();
+    settings.endGroup();
+    return enabled;
+}
+
+void setSpellNotesByKey(bool enabled)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupEditor);
+    settings.setValue(spellNotesByKeyKey, enabled);
     settings.endGroup();
 }
 

@@ -238,6 +238,18 @@ std::vector<Position> SongOverview::notesIn(size_t row, size_t track, double fro
     return found;
 }
 
+void SongOverview::setKeyChanges(const KeyChangeList & keyChanges)
+{
+    for (auto && row : rows) {
+        row.keyChange.reset();
+    }
+    for (auto && change : keyChanges) {
+        if (change.position < rows.size()) {
+            rows.at(change.position).keyChange = change.key ? change.key->name() : std::string {};
+        }
+    }
+}
+
 bool SongOverview::hasNote(const Position & position) const
 {
     const auto pattern = patterns.find(position.pattern);

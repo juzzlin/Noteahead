@@ -50,6 +50,9 @@ class SettingsService : public QObject
     Q_PROPERTY(bool performancePanelEnabled READ performancePanelEnabled WRITE setPerformancePanelEnabled NOTIFY performancePanelEnabledChanged)
     Q_PROPERTY(int performancePanelHeight READ performancePanelHeight WRITE setPerformancePanelHeight NOTIFY performancePanelHeightChanged)
     Q_PROPERTY(bool patternPeekEnabled READ patternPeekEnabled WRITE setPatternPeekEnabled NOTIFY patternPeekEnabledChanged)
+    //! Whether the editor writes a black key as a sharp or a flat by the key the song is in, e.g. Db3
+    //! in Ab major. Off writes sharps, as the editor always has.
+    Q_PROPERTY(bool spellNotesByKey READ spellNotesByKey WRITE setSpellNotesByKey NOTIFY spellNotesByKeyChanged)
 
     //! Whether the Song Overview draws the automations over the notes. On by default.
     Q_PROPERTY(bool songOverviewAutomationsVisible READ songOverviewAutomationsVisible WRITE setSongOverviewAutomationsVisible NOTIFY songOverviewAutomationsVisibleChanged)
@@ -158,6 +161,8 @@ public:
 
     virtual Q_INVOKABLE bool patternPeekEnabled() const;
     virtual Q_INVOKABLE void setPatternPeekEnabled(bool enabled);
+    virtual Q_INVOKABLE bool spellNotesByKey() const;
+    virtual Q_INVOKABLE void setSpellNotesByKey(bool enabled);
 
     bool songOverviewAutomationsVisible() const;
     void setSongOverviewAutomationsVisible(bool visible);
@@ -246,6 +251,7 @@ signals:
     void performancePanelEnabledChanged();
     void performancePanelHeightChanged();
     void patternPeekEnabledChanged();
+    void spellNotesByKeyChanged();
     void songOverviewAutomationsVisibleChanged();
     void tipsEnabledChanged();
     void checkForNewVersionsChanged();
@@ -294,6 +300,7 @@ private:
     bool m_performancePanelEnabled;
     int m_performancePanelHeight;
     bool m_patternPeekEnabled;
+    bool m_spellNotesByKey;
     bool m_songOverviewAutomationsVisible;
     bool m_tipsEnabled;
     bool m_checkForNewVersions;

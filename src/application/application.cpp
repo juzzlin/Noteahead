@@ -92,6 +92,7 @@
 #include "service/editor_service.hpp"
 #include "service/gain_staging_service.hpp"
 #include "service/jack_service.hpp"
+#include "service/key_service.hpp"
 #include "service/keyboard_service.hpp"
 #include "service/language_service.hpp"
 #include "service/manual_service.hpp"
@@ -262,7 +263,8 @@ Application::Application(int & argc, char ** argv)
   , m_mixingOverviewService { std::make_shared<MixingOverviewService>(m_deviceService, m_editorService, m_mixerService, m_sideChainService, m_automationService) }
   , m_mixingOverviewController { std::make_shared<MixingOverviewController>(m_mixingOverviewService) }
   , m_playerService { std::make_shared<PlayerService>(m_midiService, m_mixerService, m_automationService, m_settingsService, m_sideChainService, m_jackService) }
-  , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService) }
+  , m_keyService { std::make_shared<KeyService>(m_editorService, m_deviceService, m_settingsService) }
+  , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService) }
   , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService) }
   , m_xyPadRecordingService { std::make_shared<XyPadRecordingService>(m_deviceService, m_editorService, m_automationService) }
   , m_midiRecordingService { std::make_shared<MidiRecordingService>(m_editorService, m_automationService) }
@@ -285,7 +287,7 @@ Application::Application(int & argc, char ** argv)
   , m_audioSettingsModel { std::make_unique<AudioSettingsModel>(m_audioService, m_settingsService) }
   , m_noteColumnLineContainerHelper { std::make_shared<NoteColumnLineContainerHelper>(
       m_automationService, m_editorService, m_selectionService, m_settingsService, m_utilService) }
-  , m_noteColumnModelHandler { std::make_unique<NoteColumnModelHandler>(m_editorService, m_selectionService, m_automationService, m_settingsService) }
+  , m_noteColumnModelHandler { std::make_unique<NoteColumnModelHandler>(m_editorService, m_selectionService, m_automationService, m_settingsService, m_keyService) }
   , m_engine { std::make_unique<QQmlApplicationEngine>() }
 {
     EffectFactory::init();

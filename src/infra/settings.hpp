@@ -117,6 +117,8 @@ void setWaveViewEnabled(bool enabled);
 
 bool patternPeekEnabled();
 void setPatternPeekEnabled(bool enabled);
+bool spellNotesByKey();
+void setSpellNotesByKey(bool enabled);
 
 bool songOverviewAutomationsVisible();
 void setSongOverviewAutomationsVisible(bool visible);

@@ -642,6 +642,136 @@ PlayOrder::ColumnSet Song::mutedColumnsAtPosition(size_t position) const
     return m_playOrder->mutedColumns(position);
 }
 
+PitchClassHistogram Song::pitchClassHistogram(size_t position, const KeyDetectionOptions & options) const
+{
+    PitchClassHistogram histogram {};
+    const size_t patternIndex = patternAtSongPosition(position);
+    if (!hasPattern(patternIndex)) {
+        return histogram;
+    }
+    const auto songPattern = pattern(patternIndex);
+    for (const size_t trackIndex : trackIndices()) {
+        if (options.excludedTracks.contains(trackIndex)) {
+            continue;
+        }
+        const auto trackInstrument = instrument(trackIndex);
+        if (trackInstrument && trackInstrument->settings().drumTrack) {
+            continue;
+        }
+        // What sounds, which is what the key is of
+        const int transpose = trackInstrument ? trackInstrument->settings().transpose : 0;
+        for (const size_t columnIndex : songPattern->columnIndices(trackIndex)) {
+            if (isColumnSilencedAtPosition(position, trackIndex, columnIndex)) {
+                continue;
+            }
+            // A note sounds until the next note or note-off of its column, or the pattern's end,
+            // and counts by how long and how loud it is
+            const auto columnLines = lines({ .pattern = patternIndex, .track = trackIndex, .column = columnIndex });
+            std::optional<std::pair<size_t, NoteDataS>> open;
+            const auto close = [&](size_t endLine) {
+                if (open) {
+                    const auto & [startLine, noteData] = *open;
+                    const int pitch = static_cast<int>(*noteData->note()) + transpose;
+                    histogram.at(static_cast<size_t>((pitch % 12 + 12) % 12)) += static_cast<double>(endLine - startLine) * static_cast<double>(noteData->velocity());
+                    open.reset();
+                }
+            };
+            for (size_t lineIndex = 0; lineIndex < columnLines.size(); lineIndex++) {
+                const auto noteData = columnLines.at(lineIndex) ? columnLines.at(lineIndex)->noteData() : nullptr;
+                if (!noteData || noteData->type() == NoteData::Type::None) {
+                    continue;
+                }
+                close(lineIndex);
+                if (noteData->type() == NoteData::Type::NoteOn && noteData->note().has_value()) {
+                    open = { lineIndex, noteData };
+                }
+            }
+            close(columnLines.size());
+        }
+    }
+    return histogram;
+}
+
+KeyChangeList Song::detectKeys(const KeyDetectionOptions & options) const
+{
+    // What it costs to change key, against the 0 to 1 a position's fit adds up to. A chord or two
+    // from outside the key does not pay for changing there and back, while a section that stays in
+    // another key does.
+    constexpr double SwitchPenalty = 0.5;
+    // Below this mean fit the notes are too ambiguous, or too chromatic, to name a key.
+    constexpr double MinConfidence = 0.5;
+
+    const auto keys = MusicalKey::all();
+    const size_t keyCount = keys.size();
+
+    struct Step
+    {
+        size_t position = 0;
+        bool hasNotes = false;
+        std::vector<double> fits;
+    };
+
+    std::vector<Step> steps;
+    for (size_t position = 0; position < length(); position++) {
+        if (isSkipped(position)) {
+            continue;
+        }
+        const auto histogram = pitchClassHistogram(position, options);
+        Step step { .position = position, .hasNotes = std::ranges::any_of(histogram, [](double weight) { return weight > 0.0; }), .fits = std::vector<double>(keyCount, 0.0) };
+        if (step.hasNotes) {
+            std::ranges::transform(keys, step.fits.begin(), [&histogram](const MusicalKey & key) { return key.fit(histogram); });
+        }
+        steps.push_back(std::move(step));
+    }
+    if (std::ranges::none_of(steps, &Step::hasNotes)) {
+        return {};
+    }
+
+    // Viterbi: the sequence of keys that fits best, each change paying the penalty. Staying wins a
+    // tie, so that positions without notes keep the key they are in.
+    std::vector<double> score(keyCount, 0.0);
+    std::vector<std::vector<size_t>> cameFrom(steps.size(), std::vector<size_t>(keyCount, 0));
+    for (size_t stepIndex = 0; stepIndex < steps.size(); stepIndex++) {
+        const auto best = static_cast<size_t>(std::distance(score.begin(), std::ranges::max_element(score)));
+        std::vector<double> next(keyCount, 0.0);
+        for (size_t key = 0; key < keyCount; key++) {
+            const bool switches = stepIndex > 0 && score.at(best) - SwitchPenalty > score.at(key);
+            cameFrom.at(stepIndex).at(key) = switches ? best : key;
+            next.at(key) = (switches ? score.at(best) - SwitchPenalty : score.at(key)) + steps.at(stepIndex).fits.at(key);
+        }
+        score = std::move(next);
+    }
+    std::vector<size_t> path(steps.size(), 0);
+    path.back() = static_cast<size_t>(std::distance(score.begin(), std::ranges::max_element(score)));
+    for (size_t stepIndex = steps.size() - 1; stepIndex > 0; stepIndex--) {
+        path.at(stepIndex - 1) = cameFrom.at(stepIndex).at(path.at(stepIndex));
+    }
+
+    // The runs of one key, each named only when its notes fit it well enough
+    KeyChangeList changes;
+    for (size_t first = 0; first < steps.size();) {
+        size_t last = first;
+        while (last + 1 < steps.size() && path.at(last + 1) == path.at(first)) {
+            last++;
+        }
+        double fitSum = 0.0;
+        size_t fitCount = 0;
+        for (size_t stepIndex = first; stepIndex <= last; stepIndex++) {
+            if (steps.at(stepIndex).hasNotes) {
+                fitSum += steps.at(stepIndex).fits.at(path.at(first));
+                fitCount++;
+            }
+        }
+        const double confidence = fitCount > 0 ? std::max(fitSum / static_cast<double>(fitCount), 0.0) : 0.0;
+        const auto key = confidence >= MinConfidence ? std::optional { keys.at(path.at(first)) } : std::nullopt;
+        if (changes.empty() || changes.back().key != key) {
+            changes.push_back({ .position = steps.at(first).position, .key = key, .confidence = confidence });
+        }
+        first = last + 1;
+    }
+    return changes;
+}
+
 void Song::removeMissingPositionMutes()
 {
     PlayOrder::TrackSet tracks;

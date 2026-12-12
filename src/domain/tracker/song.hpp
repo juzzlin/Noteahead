@@ -31,6 +31,7 @@
 #include "../../application/position.hpp"
 #include "instrument.hpp"
 #include "metadata.hpp"
+#include "musical_key.hpp"
 #include "note_data.hpp"
 #include "play_order.hpp"
 #include "song_settings.hpp"
@@ -185,6 +186,18 @@ public:
     bool hasMutesAtPosition(size_t position) const;
     PlayOrder::TrackSet mutedTracksAtPosition(size_t position) const;
     PlayOrder::ColumnSet mutedColumnsAtPosition(size_t position) const;
+
+    struct KeyDetectionOptions
+    {
+        //! Tracks to leave out besides drum tracks, e.g. the ones that play a drum machine, which
+        //! only the device layer knows about.
+        std::set<size_t> excludedTracks;
+    };
+
+    //! The keys the song is in, from the notes it plays: an entry for the first position and one
+    //! for each position where the key changes. Skipped positions, drum tracks and whatever is muted
+    //! at a position are left out. Empty for a song without any pitched notes.
+    KeyChangeList detectKeys(const KeyDetectionOptions & options = {}) const;
 
     size_t addTrackToRightOf(size_t trackIndex);
     size_t addTrackToLeftOf(size_t trackIndex);
@@ -347,6 +360,8 @@ private:
     //! @p events, the pattern rendered at @p position from @p startTick, without the notes the
     //! position mutes, and with a note-off where each muted column starts.
     EventList applyPositionMutes(EventListCR events, size_t position, size_t startTick) const;
+    PitchClassHistogram pitchClassHistogram(size_t position, const KeyDetectionOptions & options) const;
+
     EventsAndTick renderPatterns(AutomationServiceS automationService, EventListCR eventList, size_t tick, size_t startPosition, size_t endPosition) const;
     EventList renderContent(AutomationServiceS automationService, SideChainServiceS sideChainService, size_t startPosition, size_t endPosition) const;
 

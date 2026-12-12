@@ -60,7 +60,10 @@ QString NoteColumnModel::noDataString() const
 QString NoteColumnModel::displayNote(const Line & line) const
 {
     if (const auto noteData = line.noteData(); noteData->type() != NoteData::Type::None) {
-        return noteData->type() == NoteData::Type::NoteOff ? "OFF" : QString::fromStdString(NoteConverter::midiToString(*noteData->note()));
+        if (noteData->type() == NoteData::Type::NoteOff) {
+            return "OFF";
+        }
+        return QString::fromStdString(m_spellingKey ? m_spellingKey->spell(*noteData->note()) : NoteConverter::midiToString(*noteData->note()));
     } else {
         return noDataString();
     }
@@ -395,6 +398,16 @@ void NoteColumnModel::clear()
     m_nextPattern.reset();
     m_focusedLines.clear();
     endResetModel();
+}
+
+void NoteColumnModel::setSpellingKey(std::optional<MusicalKey> key)
+{
+    if (m_spellingKey != key) {
+        m_spellingKey = key;
+        if (rowCount() > 0) {
+            emit dataChanged(index(0, 0), index(rowCount() - 1, 0));
+        }
+    }
 }
 
 void NoteColumnModel::notifyDataChanged(int startLine, int endLine, const QList<int> & roles)

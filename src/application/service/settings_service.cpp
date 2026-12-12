@@ -64,6 +64,7 @@ SettingsService::SettingsService()
   , m_performancePanelEnabled { Settings::performancePanelEnabled() }
   , m_performancePanelHeight { Settings::performancePanelHeight(Constants::defaultPerformancePanelHeight()) }
   , m_patternPeekEnabled { Settings::patternPeekEnabled() }
+  , m_spellNotesByKey { Settings::spellNotesByKey() }
   , m_songOverviewAutomationsVisible { Settings::songOverviewAutomationsVisible() }
   , m_tipsEnabled { Settings::tipsEnabled() }
   , m_checkForNewVersions { Settings::checkForNewVersions() }
@@ -415,6 +416,20 @@ void SettingsService::setPatternPeekEnabled(bool enabled)
         m_patternPeekEnabled = enabled;
         Settings::setPatternPeekEnabled(enabled);
         emit patternPeekEnabledChanged();
+    }
+}
+
+bool SettingsService::spellNotesByKey() const
+{
+    return m_spellNotesByKey;
+}
+
+void SettingsService::setSpellNotesByKey(bool enabled)
+{
+    if (m_spellNotesByKey != enabled) {
+        m_spellNotesByKey = enabled;
+        Settings::setSpellNotesByKey(enabled);
+        emit spellNotesByKeyChanged();
     }
 }
 

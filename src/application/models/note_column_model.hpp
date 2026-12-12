@@ -20,6 +20,7 @@
 #include <tuple>
 #include <unordered_set>
 
+#include "../../domain/tracker/musical_key.hpp"
 #include "../service/automation_service.hpp"
 
 #include <QAbstractListModel>
@@ -91,6 +92,10 @@ public:
     void setGhostData(LineListCR previousLines, LineListCR nextLines, PatternIndex previousPattern = std::nullopt, PatternIndex nextPattern = std::nullopt);
     void setColumnAddress(const ColumnAddress & columnAddress);
 
+    //! The key black keys are written by, as sharps or flats, e.g. "Db3" in Ab major. None writes
+    //! sharps. The ghost rows go by it too.
+    void setSpellingKey(std::optional<MusicalKey> key);
+
     //! Automation traces for a range of *rows*, for the renderer to draw over this column.
     //!
     //! Takes rows rather than lines because the two are not the same: rows are shifted by the
@@ -137,6 +142,7 @@ private:
     PatternIndex m_previousPattern; //!< Pattern m_previousLines came from, for its automation
     PatternIndex m_nextPattern; //!< Pattern m_nextLines came from, for its automation
     std::unordered_map<quint64, quint64> m_focusedLines;
+    std::optional<MusicalKey> m_spellingKey;
 };
 
 } // namespace noteahead

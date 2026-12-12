@@ -88,6 +88,7 @@ const QColor SelectedNoteOutline { "#ffffff" };
 const QColor SelectionShiftOutline { 255, 255, 255, 170 };
 constexpr qreal ColumnMuteBarHeight { 3.0 };
 constexpr qreal StripMuteBarHeight { 3.0 };
+constexpr qreal KeyChangeMarkWidth { 2.0 };
 
 double distanceToSegment(const QPointF & point, const QPointF & a, const QPointF & b)
 {
@@ -920,7 +921,10 @@ void SongOverviewRenderer::paintStrip(QPainter * painter) const
     font.setPixelSize(11);
     QFont smallFont = font;
     smallFont.setPixelSize(9);
+    QFont smallBoldFont = smallFont;
+    smallBoldFont.setBold(true);
     const QFontMetricsF metrics { font };
+    const QFontMetricsF smallMetrics { smallFont };
     const QFontMetricsF boldMetrics { boldFont };
 
     const double firstLine = m_scrollX / m_pixelsPerLine;
@@ -949,6 +953,15 @@ void SongOverviewRenderer::paintStrip(QPainter * painter) const
             painter->setFont(smallFont);
             painter->setPen(FaintText);
             painter->drawText(QRectF { inner.left(), inner.top() + 1.0, inner.width(), 11.0 }, Qt::AlignLeft | Qt::AlignVCenter, QString::number(row.position));
+            if (row.keyChange) {
+                // The key the song changes to here, after the position, or a question mark where
+                // the notes fit no key
+                const double keyLeft = inner.left() + smallMetrics.horizontalAdvance(QString::number(row.position)) + 6.0;
+                painter->setFont(smallBoldFont);
+                painter->setPen(row.keyChange->empty() ? FaintText : m_accentColor);
+                painter->drawText(QRectF { keyLeft, inner.top() + 1.0, std::max(inner.right() - keyLeft, 0.0), 11.0 }, Qt::AlignLeft | Qt::AlignVCenter,
+                                  row.keyChange->empty() ? QStringLiteral("?") : QString::fromStdString(*row.keyChange));
+            }
             const auto number = QString::number(row.pattern);
             const QRectF bottom { inner.left(), inner.top() + 12.0, inner.width(), inner.height() - 13.0 };
             painter->setFont(boldFont);
@@ -963,6 +976,10 @@ void SongOverviewRenderer::paintStrip(QPainter * painter) const
                 painter->drawText(QRectF { nameLeft, bottom.top(), bottom.right() - nameLeft, bottom.height() }, Qt::AlignLeft | Qt::AlignVCenter,
                                   metrics.elidedText(name, Qt::ElideRight, bottom.right() - nameLeft));
             }
+        }
+        if (row.keyChange && !row.keyChange->empty()) {
+            // Where a key starts, so that it shows even where the block is too narrow for its name
+            painter->fillRect(QRectF { block.left(), block.top(), KeyChangeMarkWidth, block.height() }, m_accentColor);
         }
         if (row.hasMutes()) {
             // Something here is muted at this position only: marked on the strip, so it shows

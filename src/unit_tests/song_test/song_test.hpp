@@ -145,6 +145,19 @@ private slots:
     void test_insertPatternToPlayOrder_atEnd_shouldIncreaseLengthByOne();
     void test_insertPatternToPlayOrder_inMiddle_shouldIncreaseLengthByOne();
     void test_removePatternFromPlayOrder_shouldDecreaseLengthByOne();
+    void test_musicalKey_name_shouldFollowKeySignature();
+    void test_musicalKey_spell_shouldUseKeyAccidentals();
+    void test_detectKeys_emptySong_shouldReturnNothing();
+    void test_detectKeys_majorProgression_shouldDetectMajorKey();
+    void test_detectKeys_minorProgression_shouldNotMistakeRelativeMajor();
+    void test_detectKeys_modulation_shouldChangeAtPosition();
+    void test_detectKeys_shortExcursion_shouldKeepKey();
+    void test_detectKeys_drumTrack_shouldBeIgnored();
+    void test_detectKeys_excludedTrack_shouldBeIgnored();
+    void test_detectKeys_skippedPosition_shouldBeIgnored();
+    void test_detectKeys_mutedTracks_shouldBeIgnored();
+    void test_detectKeys_chromatic_shouldLeaveKeyUndecided();
+    void test_detectKeys_transposedInstrument_shouldDetectSoundingKey();
 };
 
 } // namespace noteahead

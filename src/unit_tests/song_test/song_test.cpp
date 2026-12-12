@@ -24,7 +24,9 @@
 #include "../../domain/tracker/auto_note_off_offset.hpp"
 #include "../../domain/tracker/column_settings.hpp"
 #include "../../domain/tracker/event.hpp"
+#include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/line.hpp"
+#include "../../domain/tracker/musical_key.hpp"
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/pattern.hpp"
 #include "../../domain/tracker/song.hpp"
@@ -2308,6 +2310,233 @@ void SongTest::test_deleteUnusedPatterns_recreatedPatternHasNoNoteData()
     song.createPattern(2);
     QVERIFY(song.hasPattern(2));
     QVERIFY(!song.pattern(2)->hasData()); // This should be empty, without the note data!
+}
+
+namespace {
+
+using Chord = std::vector<uint8_t>;
+
+constexpr uint8_t C4 = 48;
+const Chord CMajor { C4, C4 + 4, C4 + 7 };
+const Chord FMajor { C4 + 5, C4 + 9, C4 + 12 };
+const Chord GMajor { C4 + 7, C4 + 11, C4 + 14 };
+const Chord DMajor { C4 + 2, C4 + 6, C4 + 9 };
+const Chord AbMajor { C4 + 8, C4 + 12, C4 + 15 };
+const Chord AMinor { C4 + 9, C4 + 12, C4 + 16 };
+const Chord DMinor { C4 + 2, C4 + 5, C4 + 9 };
+const Chord EMajor { C4 + 4, C4 + 8, C4 + 11 };
+
+//! Writes @p chords one after another into the pattern, a voice per track from track 0, each chord
+//! as long as the others.
+void writeChords(Song & song, size_t patternIndex, const std::vector<Chord> & chords)
+{
+    if (!song.hasPattern(patternIndex)) {
+        song.createPattern(patternIndex);
+    }
+    const size_t linesPerChord = song.lineCount(patternIndex) / chords.size();
+    for (size_t chordIndex = 0; chordIndex < chords.size(); chordIndex++) {
+        for (size_t voice = 0; voice < chords.at(chordIndex).size(); voice++) {
+            song.noteDataAtPosition({ .pattern = patternIndex, .track = voice, .column = 0, .line = chordIndex * linesPerChord })->setAsNoteOn(chords.at(chordIndex).at(voice), 100);
+        }
+    }
+}
+
+//! Plays @p patterns in this order.
+void setPlayOrder(Song & song, const std::vector<size_t> & patterns)
+{
+    for (size_t position = 0; position < patterns.size(); position++) {
+        song.setPatternAtSongPosition(position, patterns.at(position));
+    }
+    song.setLength(patterns.size());
+}
+
+} // namespace
+
+void SongTest::test_musicalKey_name_shouldFollowKeySignature()
+{
+    QCOMPARE(MusicalKey(0, MusicalKey::Mode::Major).name(), std::string { "C" });
+    QCOMPARE(MusicalKey(3, MusicalKey::Mode::Major).name(), std::string { "Eb" });
+    QCOMPARE(MusicalKey(6, MusicalKey::Mode::Major).name(), std::string { "F#" });
+    QCOMPARE(MusicalKey(9, MusicalKey::Mode::Minor).name(), std::string { "Am" });
+    QCOMPARE(MusicalKey(1, MusicalKey::Mode::Minor).name(), std::string { "C#m" });
+    QCOMPARE(MusicalKey(3, MusicalKey::Mode::Minor).name(), std::string { "Ebm" });
+    QCOMPARE(MusicalKey(2, MusicalKey::Mode::Minor).name(), std::string { "Dm" });
+}
+
+void SongTest::test_musicalKey_spell_shouldUseKeyAccidentals()
+{
+    // Written as the editor writes notes, a natural padded to the width of an accidental
+    const MusicalKey eFlatMajor { 3, MusicalKey::Mode::Major };
+    const MusicalKey aMajor { 9, MusicalKey::Mode::Major };
+    QCOMPARE(eFlatMajor.spell(61), std::string { "Db5" });
+    QCOMPARE(aMajor.spell(61), std::string { "C#5" });
+    QCOMPARE(eFlatMajor.spell(60), std::string { "C-5" });
+    QCOMPARE(aMajor.spell(0), std::string { "C-0" });
+}
+
+void SongTest::test_detectKeys_emptySong_shouldReturnNothing()
+{
+    const Song song;
+    QVERIFY(song.detectKeys().empty());
+}
+
+void SongTest::test_detectKeys_majorProgression_shouldDetectMajorKey()
+{
+    Song song;
+    writeChords(song, 0, { CMajor, FMajor, GMajor, CMajor });
+    setPlayOrder(song, { 0 });
+
+    const auto keys = song.detectKeys();
+
+    QCOMPARE(keys.size(), size_t { 1 });
+    QCOMPARE(keys.at(0).position, size_t { 0 });
+    QVERIFY(keys.at(0).key == MusicalKey(0, MusicalKey::Mode::Major));
+    QVERIFY(keys.at(0).confidence > 0.9);
+}
+
+void SongTest::test_detectKeys_minorProgression_shouldNotMistakeRelativeMajor()
+{
+    // A minor has every note of C major in it
+    Song song;
+    writeChords(song, 0, { AMinor, DMinor, EMajor, AMinor });
+    setPlayOrder(song, { 0 });
+
+    const auto keys = song.detectKeys();
+
+    QCOMPARE(keys.size(), size_t { 1 });
+    QVERIFY(keys.at(0).key == MusicalKey(9, MusicalKey::Mode::Minor));
+}
+
+void SongTest::test_detectKeys_modulation_shouldChangeAtPosition()
+{
+    Song song;
+    writeChords(song, 0, { CMajor, FMajor, GMajor, CMajor });
+    writeChords(song, 1, { GMajor, CMajor, DMajor, GMajor });
+    setPlayOrder(song, { 0, 0, 1, 1 });
+
+    const auto keys = song.detectKeys();
+
+    QCOMPARE(keys.size(), size_t { 2 });
+    QCOMPARE(keys.at(0).position, size_t { 0 });
+    QVERIFY(keys.at(0).key == MusicalKey(0, MusicalKey::Mode::Major));
+    QCOMPARE(keys.at(1).position, size_t { 2 });
+    QVERIFY(keys.at(1).key == MusicalKey(7, MusicalKey::Mode::Major));
+}
+
+void SongTest::test_detectKeys_shortExcursion_shouldKeepKey()
+{
+    // A position of nothing but a chord from outside the key is not worth changing there and back
+    Song song;
+    writeChords(song, 0, { CMajor, FMajor, GMajor, CMajor });
+    writeChords(song, 1, { AbMajor });
+    setPlayOrder(song, { 0, 0, 1, 0, 0 });
+
+    const auto keys = song.detectKeys();
+
+    QCOMPARE(keys.size(), size_t { 1 });
+    QVERIFY(keys.at(0).key == MusicalKey(0, MusicalKey::Mode::Major));
+}
+
+void SongTest::test_detectKeys_drumTrack_shouldBeIgnored()
+{
+    // The drums are all on G# here, which would pull C major to Ab major or C minor
+    Song song;
+    writeChords(song, 0, { CMajor, FMajor, GMajor, CMajor });
+    for (size_t line = 0; line < song.lineCount(0); line += 2) {
+        song.noteDataAtPosition({ .pattern = 0, .track = 3, .column = 0, .line = line })->setAsNoteOn(C4 + 8, 127);
+    }
+    setPlayOrder(song, { 0 });
+    QVERIFY(song.detectKeys().at(0).key != MusicalKey(0, MusicalKey::Mode::Major));
+
+    const auto drums = std::make_shared<Instrument>("Drums");
+    auto settings = drums->settings();
+    settings.drumTrack = true;
+    drums->setSettings(settings);
+    song.setInstrument(3, drums);
+
+    QVERIFY(song.detectKeys().at(0).key == MusicalKey(0, MusicalKey::Mode::Major));
+}
+
+void SongTest::test_detectKeys_excludedTrack_shouldBeIgnored()
+{
+    Song song;
+    writeChords(song, 0, { CMajor, FMajor, GMajor, CMajor });
+    for (size_t line = 0; line < song.lineCount(0); line += 2) {
+        song.noteDataAtPosition({ .pattern = 0, .track = 3, .column = 0, .line = line })->setAsNoteOn(C4 + 8, 127);
+    }
+    setPlayOrder(song, { 0 });
+
+    const auto keys = song.detectKeys({ .excludedTracks = { 3 } });
+
+    QVERIFY(keys.at(0).key == MusicalKey(0, MusicalKey::Mode::Major));
+}
+
+void SongTest::test_detectKeys_skippedPosition_shouldBeIgnored()
+{
+    Song song;
+    writeChords(song, 0, { CMajor, FMajor, GMajor, CMajor });
+    writeChords(song, 1, { GMajor, CMajor, DMajor, GMajor });
+    setPlayOrder(song, { 0, 0, 1, 1 });
+    song.setSkipped(2, true);
+    song.setSkipped(3, true);
+
+    const auto keys = song.detectKeys();
+
+    QCOMPARE(keys.size(), size_t { 1 });
+    QVERIFY(keys.at(0).key == MusicalKey(0, MusicalKey::Mode::Major));
+}
+
+void SongTest::test_detectKeys_mutedTracks_shouldBeIgnored()
+{
+    Song song;
+    writeChords(song, 0, { CMajor, FMajor, GMajor, CMajor });
+    writeChords(song, 1, { GMajor, CMajor, DMajor, GMajor });
+    setPlayOrder(song, { 0, 0, 1, 1 });
+    for (const size_t position : { 2, 3 }) {
+        for (const size_t track : { 0, 1, 2 }) {
+            song.setTrackMutedAtPosition(position, track, true);
+        }
+    }
+
+    const auto keys = song.detectKeys();
+
+    QCOMPARE(keys.size(), size_t { 1 });
+    QVERIFY(keys.at(0).key == MusicalKey(0, MusicalKey::Mode::Major));
+}
+
+void SongTest::test_detectKeys_chromatic_shouldLeaveKeyUndecided()
+{
+    Song song;
+    std::vector<Chord> chromatic;
+    for (uint8_t note = C4; note < C4 + 12; note++) {
+        chromatic.push_back({ note });
+    }
+    // All twelve equally long
+    song.setLineCount(0, 48);
+    writeChords(song, 0, chromatic);
+    setPlayOrder(song, { 0 });
+
+    const auto keys = song.detectKeys();
+
+    QCOMPARE(keys.size(), size_t { 1 });
+    QVERIFY(!keys.at(0).key.has_value());
+}
+
+void SongTest::test_detectKeys_transposedInstrument_shouldDetectSoundingKey()
+{
+    // Written in C, played a fifth up
+    Song song;
+    writeChords(song, 0, { CMajor, FMajor, GMajor, CMajor });
+    setPlayOrder(song, { 0 });
+    for (const size_t track : { 0, 1, 2 }) {
+        const auto instrument = std::make_shared<Instrument>("Synth");
+        auto settings = instrument->settings();
+        settings.transpose = 7;
+        instrument->setSettings(settings);
+        song.setInstrument(track, instrument);
+    }
+
+    QVERIFY(song.detectKeys().at(0).key == MusicalKey(7, MusicalKey::Mode::Major));
 }
 
 } // namespace noteahead

@@ -19,6 +19,7 @@
 #include "../../application/position.hpp"
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/editor_service.hpp"
+#include "../../application/service/key_service.hpp"
 #include "../../application/service/mixer_service.hpp"
 #include "../../application/service/player_service.hpp"
 #include "../../domain/tracker/song.hpp"
@@ -30,12 +31,13 @@
 
 namespace noteahead {
 
-SongOverviewController::SongOverviewController(EditorServiceS editorService, PlayerServiceS playerService, MixerServiceS mixerService, AutomationServiceS automationService, QObject * parent)
+SongOverviewController::SongOverviewController(EditorServiceS editorService, PlayerServiceS playerService, MixerServiceS mixerService, AutomationServiceS automationService, KeyServiceS keyService, QObject * parent)
   : QObject { parent }
   , m_editorService { std::move(editorService) }
   , m_playerService { std::move(playerService) }
   , m_mixerService { std::move(mixerService) }
   , m_automationService { std::move(automationService) }
+  , m_keyService { std::move(keyService) }
 {
     if (m_editorService) {
         // Everything that changes what is drawn. Each only asks for a rebuild, which an inactive
@@ -67,6 +69,9 @@ SongOverviewController::SongOverviewController(EditorServiceS editorService, Pla
     if (m_automationService) {
         // An automation added, edited, enabled or deleted
         connect(m_automationService.get(), &AutomationService::lineDataChanged, this, [this] { scheduleRefresh(); });
+    }
+    if (m_keyService) {
+        connect(m_keyService.get(), &KeyService::keysChanged, this, [this] { scheduleRefresh(); });
     }
     if (m_playerService) {
         connect(m_playerService.get(), &PlayerService::tickUpdated, this, &SongOverviewController::updatePlayheadFromTick);
@@ -198,7 +203,8 @@ QVariantMap SongOverviewController::targetAt(int row, int lane, double line, dou
         target["line"] = static_cast<quint64>(std::floor(note->startLine));
         target["isNote"] = true;
         target["trackName"] = QString::fromStdString(track.name);
-        target["noteName"] = QString::fromStdString(NoteConverter::midiToString(note->pitch));
+        const auto spellingKey = m_keyService ? m_keyService->spellingKeyAtPosition(static_cast<size_t>(row)) : std::nullopt;
+        target["noteName"] = QString::fromStdString(spellingKey ? spellingKey->spell(note->pitch) : NoteConverter::midiToString(note->pitch));
         target["pitch"] = static_cast<int>(note->pitch);
         target["noteStartLine"] = note->startLine;
         target["noteLengthLines"] = note->lengthLines;
@@ -278,6 +284,9 @@ void SongOverviewController::refresh()
         return;
     }
     m_overview = m_automationService ? SongOverview::build(*m_editorService->song(), *m_automationService) : SongOverview::build(*m_editorService->song());
+    if (m_keyService) {
+        m_overview.setKeyChanges(m_keyService->keyChanges());
+    }
     pruneSelection();
     emit overviewChanged();
     // The playhead's place on the timeline moves with the rows before it

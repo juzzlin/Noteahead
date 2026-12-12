@@ -5,6 +5,10 @@ Release date:
 
 New features:
 
+* Song Overview: the detected key of the song, and where it changes, on the play order strip
+
+* Settings => General: Spell notes by key writes black keys as sharps or flats by the detected key, e.g. Db3 in Ab major
+
 * Noise FX: add Whistle filter mode with parallel roaring body and dual stereo-crossed high-Q Aeolian whistle resonators, upgrade Wind / Howling Wind / Storm Gale presets, and add Arctic Blizzard preset
 * Magic Master: add Learned Reference Profiles to learn mastering targets from local audio files (WAV, FLAC, MP3, OGG, AIFF)
   - Analyzes single tracks or folders offline using median aggregation across tonal balance, crest/dynamics, and stereo width

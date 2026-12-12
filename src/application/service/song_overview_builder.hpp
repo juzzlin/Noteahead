@@ -16,6 +16,7 @@
 #ifndef SONG_OVERVIEW_BUILDER_HPP
 #define SONG_OVERVIEW_BUILDER_HPP
 
+#include "../../domain/tracker/musical_key.hpp"
 #include "../position.hpp"
 
 #include <cstddef>
@@ -93,6 +94,8 @@ struct SongOverview
         //! What the position mutes of its own: those notes are left out when it plays
         std::set<size_t> mutedTracks {};
         std::set<std::pair<size_t, size_t>> mutedColumns {};
+        //! Set where the song changes key: the new key's name, or empty where the notes fit no key.
+        std::optional<std::string> keyChange {};
 
         //! Whether the position leaves out the notes of the column, by its own mute or its track's
         bool isSilenced(size_t track, size_t column) const;
@@ -136,6 +139,9 @@ struct SongOverview
 
     //! Whether a note starts at @p position.
     bool hasNote(const Position & position) const;
+
+    //! Marks the rows where the song changes key, as KeyService has detected it.
+    void setKeyChanges(const KeyChangeList & keyChanges);
 
     //! The row playing at @p songLine on the timeline, if any.
     std::optional<size_t> rowAt(double songLine) const;
