@@ -5,6 +5,19 @@ Release date:
 
 New features:
 
+Bug fixes:
+
+Other:
+
+14.0.0
+=====
+
+Release date:
+
+Thu, 10 Dec 2026 17:42:54 +0200
+
+New features:
+
 * Magic Master: add calibrated full-spectrum peak notches (40 Hz - 8 kHz) and 3-state Tame switch (Full / Highs / Off)
 
 * Render audio: add Lead-in silence and Fade in, mirroring Fade out and Lead-out (was Silence)

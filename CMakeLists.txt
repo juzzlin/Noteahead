@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(Noteahead LANGUAGES CXX)
 
 # Global version
-set(VERSION_MAJOR 13)
+set(VERSION_MAJOR 14)
 set(VERSION_MINOR 0)
 set(VERSION_PATCH 0)
 set(VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
