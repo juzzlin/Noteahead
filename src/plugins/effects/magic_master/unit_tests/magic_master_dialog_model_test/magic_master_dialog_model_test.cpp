@@ -30,6 +30,7 @@
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -224,10 +225,31 @@ void MagicMasterDialogModelTest::test_learnedProfileLibrary_andModelActions_shou
     model.matchLearnedProfileLoudness();
     QVERIFY2(mm->thresholdDb() < prevThreshold, qPrintable(QString { "newThresh=%1 prev=%2" }.arg(mm->thresholdDb()).arg(prevThreshold)));
 
-    model.deleteLearnedProfile("DarudeRef");
+    // Verify rename rejects invalid/conflicting names and preserves active & stored data on valid rename
+    QVERIFY(!model.renameLearnedProfile("DarudeRef", "   "));
+    QVERIFY(!model.renameLearnedProfile("DarudeRef", "DarudeRef"));
+    MasterProfile secondProfile { learned };
+    secondProfile.name = "ExistingProfile";
+    QVERIFY(library.saveProfile(secondProfile));
+    QVERIFY(!model.renameLearnedProfile("DarudeRef", "ExistingProfile"));
+
+    QVERIFY(model.renameLearnedProfile("DarudeRef", "TranceRef"));
+    QCOMPARE(model.learnedProfileNames(), QStringList({ QStringLiteral("ExistingProfile"), QStringLiteral("TranceRef") }));
+    QVERIFY(!library.loadProfile("DarudeRef").has_value());
+    QVERIFY(!QFileInfo::exists(library.profileFilePath("DarudeRef")));
+    const auto renamed { library.loadProfile("TranceRef") };
+    QVERIFY(renamed.has_value());
+    QCOMPARE(renamed->name, std::string { "TranceRef" });
+    QCOMPARE(renamed->sourceTrackCount, size_t { 1 });
+    QVERIFY(std::abs(renamed->targetLufs - (-8.0)) < 1.0e-4);
+    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("TranceRef"));
+    QCOMPARE(mm->customProfile().name, std::string { "TranceRef" });
+
+    model.deleteLearnedProfile("ExistingProfile");
+    model.deleteLearnedProfile("TranceRef");
     QVERIFY(model.learnedProfileNames().isEmpty());
     // Embedded active profile on the track stays valid until switched away
-    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("DarudeRef"));
+    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("TranceRef"));
 }
 
 } // namespace noteahead

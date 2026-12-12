@@ -317,6 +317,28 @@ void MagicMasterDialogModel::applyLearnedProfile(const QString & name)
     }
 }
 
+bool MagicMasterDialogModel::renameLearnedProfile(const QString & oldName, const QString & newName)
+{
+    const QString trimmedNew { newName.trimmed() };
+    if (m_isLearning.load(std::memory_order_acquire) || !m_profileLibrary.renameProfile(oldName, trimmedNew)) {
+        return false;
+    }
+
+    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
+        auto activeProfile { mm->customProfile() };
+        if (activeProfile.valid && activeProfile.name == oldName.toStdString()) {
+            activeProfile.name = trimmedNew.toStdString();
+            mm->setCustomProfile(activeProfile);
+            mm->sync();
+            notifyRackChanged();
+            emit customProfileChanged();
+        }
+    }
+
+    emit learnedProfilesChanged();
+    return true;
+}
+
 void MagicMasterDialogModel::deleteLearnedProfile(const QString & name)
 {
     if (m_profileLibrary.deleteProfile(name)) {

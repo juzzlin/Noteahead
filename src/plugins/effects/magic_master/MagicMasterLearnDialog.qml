@@ -195,7 +195,7 @@ AnimatedDialog {
                     }
 
                     AppButton {
-                        text: root.model && root.model.isLearning ? qsTr("Learning...") : qsTr("Learn & Apply")
+                        text: root.model && root.model.isLearning ? qsTr("Learning...") : qsTr("Learn")
                         highlighted: true
                         implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                         enabled: root.model && !root.model.isLearning && nameField.text.trim() !== "" && root.selectedFiles.length > 0
@@ -342,6 +342,17 @@ AnimatedDialog {
                         }
 
                         AppButton {
+                            text: qsTr("Rename")
+                            implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
+                            enabled: root.model && !root.model.isLearning
+                            onClicked: {
+                                renameDialog.originalName = modelData;
+                                renameField.text = modelData;
+                                renameDialog.open();
+                            }
+                        }
+
+                        AppButton {
                             text: qsTr("Delete")
                             implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                             enabled: root.model && !root.model.isLearning
@@ -397,6 +408,94 @@ AnimatedDialog {
                     nameField.text = folderName;
                 }
             }
+        }
+    }
+
+    AnimatedDialog {
+        id: renameDialog
+        title: "<strong>" + qsTr("Rename Profile") + "</strong>"
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        width: 440
+
+        Universal.theme: Universal.Dark
+        Universal.accent: themeService.accentColor
+
+        background: Rectangle {
+            color: Theme.surfaceDialog
+            border.color: Theme.borderSubtle
+            radius: 2
+        }
+
+        property string originalName: ""
+        readonly property string trimmedName: renameField.text.trim()
+        readonly property bool nameExists: {
+            if (!root.model || trimmedName === "" || trimmedName === originalName) {
+                return false;
+            }
+            const names = root.model.learnedProfileNames;
+            for (let i = 0; i < names.length; i++) {
+                if (names[i] === trimmedName) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        readonly property bool canRename: trimmedName !== "" && trimmedName !== originalName && !nameExists
+
+        function confirmRename() {
+            if (!canRename || !root.model) {
+                return;
+            }
+            if (root.model.renameLearnedProfile(renameDialog.originalName, renameDialog.trimmedName)) {
+                root.profileApplied();
+                renameDialog.accept();
+            }
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 8
+
+            Label {
+                text: qsTr("New profile name:")
+                color: Theme.textSecondary
+                font.pixelSize: 12
+            }
+
+            TextField {
+                id: renameField
+                Layout.fillWidth: true
+                onAccepted: renameDialog.confirmRename()
+            }
+
+            Label {
+                visible: renameDialog.nameExists
+                text: qsTr("A profile with this name already exists.")
+                color: Theme.danger
+                font.pixelSize: 11
+            }
+        }
+
+        footer: DialogButtonBox {
+            AppButton {
+                text: qsTr("Rename")
+                highlighted: true
+                enabled: renameDialog.canRename
+                implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
+                onClicked: renameDialog.confirmRename()
+            }
+            AppButton {
+                text: qsTr("Cancel")
+                implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+        }
+
+        onOpened: {
+            renameField.forceActiveFocus();
+            renameField.selectAll();
         }
     }
 

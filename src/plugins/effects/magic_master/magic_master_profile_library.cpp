@@ -37,6 +37,20 @@ namespace noteahead {
 
 namespace {
 
+std::optional<MasterProfile> readProfileFromFile(const QString & path)
+{
+    QFile file { path };
+    if (!file.open(QIODevice::ReadOnly)) {
+        return std::nullopt;
+    }
+    NahdXmlReader reader { file };
+    if (!reader.readNextStartElement() || reader.name() != Constants::NahdXml::xmlKeyMasterProfile()) {
+        return std::nullopt;
+    }
+    const auto profile { deserializeMasterProfileFromXml(reader) };
+    return profile.valid ? std::optional<MasterProfile> { profile } : std::nullopt;
+}
+
 QString sanitizedFileName(const QString & profileName)
 {
     QString sanitized;
@@ -144,44 +158,37 @@ QStringList MagicMasterProfileLibrary::listProfileNames() const
     return names;
 }
 
-std::optional<MasterProfile> MagicMasterProfileLibrary::loadProfile(const QString & name) const
+QString MagicMasterProfileLibrary::findProfilePath(const QString & name) const
 {
     if (name.isEmpty()) {
-        return std::nullopt;
+        return {};
     }
 
     const QDir dir { m_rootDirectory };
     if (!dir.exists()) {
-        return std::nullopt;
+        return {};
     }
-
-    auto readFromFile = [](const QString & path) -> std::optional<MasterProfile> {
-        QFile file { path };
-        if (!file.open(QIODevice::ReadOnly)) {
-            return std::nullopt;
-        }
-        NahdXmlReader reader { file };
-        if (!reader.readNextStartElement() || reader.name() != Constants::NahdXml::xmlKeyMasterProfile()) {
-            return std::nullopt;
-        }
-        const auto profile { deserializeMasterProfileFromXml(reader) };
-        return profile.valid ? std::optional<MasterProfile> { profile } : std::nullopt;
-    };
 
     const QString directPath { profileFilePath(name) };
     if (QFileInfo::exists(directPath)) {
-        if (const auto profile { readFromFile(directPath) }; profile && profile->name == name.toStdString()) {
-            return profile;
+        if (const auto profile { readProfileFromFile(directPath) }; profile && profile->name == name.toStdString()) {
+            return directPath;
         }
     }
 
     const auto entries { dir.entryInfoList(QStringList { QStringLiteral("*.xml") }, QDir::Files | QDir::Readable) };
     for (const auto & entry : entries) {
-        if (const auto profile { readFromFile(entry.filePath()) }; profile && profile->name == name.toStdString()) {
-            return profile;
+        if (const auto profile { readProfileFromFile(entry.filePath()) }; profile && profile->name == name.toStdString()) {
+            return entry.filePath();
         }
     }
-    return std::nullopt;
+    return {};
+}
+
+std::optional<MasterProfile> MagicMasterProfileLibrary::loadProfile(const QString & name) const
+{
+    const QString path { findProfilePath(name) };
+    return path.isEmpty() ? std::nullopt : readProfileFromFile(path);
 }
 
 bool MagicMasterProfileLibrary::saveProfile(const MasterProfile & profile) const
@@ -209,35 +216,45 @@ bool MagicMasterProfileLibrary::saveProfile(const MasterProfile & profile) const
     return true;
 }
 
+bool MagicMasterProfileLibrary::renameProfile(const QString & oldName, const QString & newName) const
+{
+    const QString trimmedNew { newName.trimmed() };
+    if (oldName.isEmpty() || trimmedNew.isEmpty() || oldName == trimmedNew) {
+        return false;
+    }
+    if (!findProfilePath(trimmedNew).isEmpty()) {
+        return false;
+    }
+
+    const QString oldPath { findProfilePath(oldName) };
+    if (oldPath.isEmpty()) {
+        return false;
+    }
+
+    auto profileOpt { readProfileFromFile(oldPath) };
+    if (!profileOpt || !profileOpt->valid) {
+        return false;
+    }
+
+    const QString newPath { profileFilePath(trimmedNew) };
+    if (newPath != oldPath && QFileInfo::exists(newPath)) {
+        return false;
+    }
+
+    profileOpt->name = trimmedNew.toStdString();
+    if (!saveProfile(*profileOpt)) {
+        return false;
+    }
+    if (oldPath != newPath) {
+        QFile::remove(oldPath);
+    }
+    return true;
+}
+
 bool MagicMasterProfileLibrary::deleteProfile(const QString & name) const
 {
-    if (name.isEmpty()) {
-        return false;
-    }
-
-    const QString directPath { profileFilePath(name) };
-    if (QFileInfo::exists(directPath)) {
-        return QFile::remove(directPath);
-    }
-
-    const QDir dir { m_rootDirectory };
-    if (!dir.exists()) {
-        return false;
-    }
-    const auto entries { dir.entryInfoList(QStringList { QStringLiteral("*.xml") }, QDir::Files | QDir::Readable) };
-    for (const auto & entry : entries) {
-        QFile file { entry.filePath() };
-        if (file.open(QIODevice::ReadOnly)) {
-            NahdXmlReader reader { file };
-            if (reader.readNextStartElement() && reader.name() == Constants::NahdXml::xmlKeyMasterProfile()) {
-                if (reader.attribute(Constants::NahdXml::xmlKeyName()).toString() == name) {
-                    file.close();
-                    return QFile::remove(entry.filePath());
-                }
-            }
-        }
-    }
-    return false;
+    const QString path { findProfilePath(name) };
+    return !path.isEmpty() && QFile::remove(path);
 }
 
 QStringList MagicMasterProfileLibrary::supportedExtensions()

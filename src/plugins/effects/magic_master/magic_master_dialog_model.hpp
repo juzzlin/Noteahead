@@ -84,6 +84,7 @@ public:
 
     Q_INVOKABLE QVariantMap learnedProfileDetails(const QString & name) const;
     Q_INVOKABLE void applyLearnedProfile(const QString & name);
+    Q_INVOKABLE bool renameLearnedProfile(const QString & oldName, const QString & newName);
     Q_INVOKABLE void deleteLearnedProfile(const QString & name);
     Q_INVOKABLE void matchLearnedProfileLoudness();
     Q_INVOKABLE QStringList scanAudioFolder(const QUrl & folderUrl) const;

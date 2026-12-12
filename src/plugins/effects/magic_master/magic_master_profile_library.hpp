@@ -38,6 +38,7 @@ public:
     QStringList listProfileNames() const;
     std::optional<MasterProfile> loadProfile(const QString & name) const;
     bool saveProfile(const MasterProfile & profile) const;
+    bool renameProfile(const QString & oldName, const QString & newName) const;
     bool deleteProfile(const QString & name) const;
 
     static QStringList supportedExtensions();
@@ -48,6 +49,8 @@ public:
       const std::function<void(int done, int total, const QString & currentFile)> & onProgress = {});
 
 private:
+    QString findProfilePath(const QString & name) const;
+
     QString m_rootDirectory;
 };
 
