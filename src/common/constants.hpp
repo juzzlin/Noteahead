@@ -110,6 +110,7 @@ constexpr std::chrono::seconds versionCheckTimeout()
 //! Directory holding the user's own presets, under the application's configuration directory. One
 //! subdirectory per device or effect type, so that no type can ever be offered another's presets.
 QString userPresetDirectoryName();
+QString magicMasterProfileDirectoryName();
 
 //! Appended to a user preset's name in a preset dropdown. The user's own patches sit in the same
 //! numbering as the factory ones, so this is what tells the two apart.
@@ -537,6 +538,14 @@ QString xmlKeyMidiSideChain();
 QString xmlKeyMixer();
 QString xmlKeyMasterEffects();
 QString xmlKeyMasterCalibration();
+QString xmlKeyMasterProfile();
+QString xmlKeySourceTrackCount();
+QString xmlKeyContour();
+QString xmlKeyMbVoicing();
+QString xmlKeyStereoVoicing();
+QString xmlKeyClipperVoicing();
+QString xmlKeyTargetLufs();
+QString xmlKeyTargetLra();
 QString xmlKeyHasMeasuredSpectrum();
 QString xmlKeyMeasuredSpectrum();
 QString xmlKeyAutoEq();

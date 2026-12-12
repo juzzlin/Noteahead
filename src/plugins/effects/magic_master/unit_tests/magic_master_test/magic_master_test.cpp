@@ -23,6 +23,7 @@
 #include "../../../../../domain/utility/spectrum_analyzer.hpp"
 #include "../../magic_master.hpp"
 #include "../../magic_master_calibrator.hpp"
+#include "../../magic_master_profile_learner.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
@@ -1435,10 +1436,12 @@ void MagicMasterTest::test_newProfiles_shouldVoiceDistinctContoursAndDynamics()
     QCOMPARE(static_cast<int>(MagicMaster::EqProfile::AcousticAmbient), 9);
     QCOMPARE(static_cast<int>(MagicMaster::EqProfile::HipHopTrap), 10);
     QCOMPARE(static_cast<int>(MagicMaster::EqProfile::LoFiVintage), 11);
-    QCOMPARE(MagicMaster::EqProfileCount, size_t { 12 });
+    QCOMPARE(static_cast<int>(MagicMaster::EqProfile::Custom), 12);
+    QCOMPARE(MagicMaster::BuiltInProfileCount, size_t { 12 });
+    QCOMPARE(MagicMaster::EqProfileCount, size_t { 13 });
 
     const size_t frames { 4096 };
-    for (size_t i = 0; i < MagicMaster::EqProfileCount; i++) {
+    for (size_t i = 0; i < MagicMaster::BuiltInProfileCount; i++) {
         MagicMaster mm;
         mm.setSampleRate(Rate);
         setParam(mm, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-10.0));
@@ -1949,6 +1952,133 @@ void MagicMasterTest::test_calibratedPeakNotches_detectAndProcess_shouldRespectT
     QVERIFY2(gentleRatioDb - offRatioDb < -1.3 && gentleRatioDb - offRatioDb > -2.2, qPrintable(QString { "gentleDiff=%1" }.arg(gentleRatioDb - offRatioDb)));
     QVERIFY(fullMeterCut <= -3.4f);
     QVERIFY(std::abs(gentleMeterCut - (-1.75)) < 0.05);
+}
+
+void MagicMasterTest::test_profileLearner_medianRobustnessAndVoicingBounds()
+{
+    // Empty or silent measurements produce invalid profiles
+    QVERIFY(!MagicMasterProfileLearner::learnFromMeasurements("Empty", {}).valid);
+    MagicMasterProfileLearner::TrackMeasurements silent {};
+    silent.valid = false;
+    QVERIFY(!MagicMasterProfileLearner::learnFromMeasurements("Silent", { silent }).valid);
+
+    // Helper to synthesize a reference TrackMeasurements with controlled tonal tilt, dynamics, and stereo spread
+    const auto makeRef = [](double sub, double bass, double lowMid, double mid, double upperMid, double high, double air, double lufs, double peak, double lra, double midS2M, double highS2M) {
+        MagicMasterProfileLearner::TrackMeasurements m {};
+        m.valid = true;
+        m.spectrum.isValid = true;
+        m.spectrum.subDb = static_cast<float>(sub);
+        m.spectrum.bassDb = static_cast<float>(bass);
+        m.spectrum.lowMidDb = static_cast<float>(lowMid);
+        m.spectrum.midDb = static_cast<float>(mid);
+        m.spectrum.upperMidDb = static_cast<float>(upperMid);
+        m.spectrum.highDb = static_cast<float>(high);
+        m.spectrum.airDb = static_cast<float>(air);
+        m.loudness.integratedLoudness = static_cast<float>(lufs);
+        m.loudness.truePeak = static_cast<float>(peak);
+        m.loudness.loudnessRange = static_cast<float>(lra);
+        m.stereo.isValid = true;
+        m.stereo.mid.hasEnergy = true;
+        m.stereo.mid.sideToMidRatio = midS2M;
+        m.stereo.high.hasEnergy = true;
+        m.stereo.high.sideToMidRatio = highS2M;
+        return m;
+    };
+
+    // 4 bright/loud/wide trance references + 1 dark extreme outlier -> median ignores the outlier
+    const std::vector<MagicMasterProfileLearner::TrackMeasurements> tranceSet {
+        makeRef(4.0, 3.8, 1.0, -0.2, 0.5, 0.2, -2.5, -8.0, -1.0, 3.0, 0.45, 0.65),
+        makeRef(4.2, 3.6, 1.2, 0.0, 0.4, 0.0, -2.8, -8.2, -1.0, 3.2, 0.48, 0.62),
+        makeRef(3.9, 3.9, 0.9, -0.1, 0.6, 0.1, -2.6, -7.8, -1.0, 2.8, 0.44, 0.60),
+        makeRef(4.1, 3.7, 1.1, 0.1, 0.3, -0.1, -2.4, -8.1, -1.0, 3.1, 0.46, 0.64),
+        makeRef(-15.0, -12.0, -8.0, 8.0, 8.0, -12.0, -20.0, -22.0, -2.0, 14.0, 0.05, 0.05) // outlier
+    };
+    const auto trance { MagicMasterProfileLearner::learnFromMeasurements("TranceRef", tranceSet) };
+    QVERIFY(trance.valid);
+    QCOMPARE(trance.sourceTrackCount, size_t { 5 });
+    QCOMPARE(trance.name, std::string { "TranceRef" });
+    QVERIFY(std::abs(trance.contour[1] - 3.8) < 0.25);
+    QVERIFY(std::abs(trance.contour[6] - (-2.6)) < 0.3);
+    QVERIFY(std::abs(trance.targetLufs - (-8.1)) < 0.2);
+
+    // Compare against a warm/dynamic/narrow acoustic reference set
+    const std::vector<MagicMasterProfileLearner::TrackMeasurements> dynamicSet {
+        makeRef(0.5, 1.8, 2.2, 0.5, -0.4, -3.2, -8.5, -15.0, -1.5, 9.0, 0.18, 0.22),
+        makeRef(0.8, 2.0, 2.0, 0.4, -0.3, -3.0, -8.0, -14.5, -1.2, 8.5, 0.20, 0.25)
+    };
+    const auto acoustic { MagicMasterProfileLearner::learnFromMeasurements("AcousticRef", dynamicSet) };
+    QVERIFY(acoustic.valid);
+    QVERIFY(trance.contour[5] > acoustic.contour[5] + 2.0);
+    QVERIFY(trance.stereoHighWidthTrim > acoustic.stereoHighWidthTrim + 0.05);
+    QVERIFY(trance.clipCeilingOffsetDb < acoustic.clipCeilingOffsetDb);
+    QVERIFY(trance.mbLowPushScale > acoustic.mbLowPushScale);
+
+    // Single-track smoothing & safety clamps on extreme values
+    const auto extremeSingle { MagicMasterProfileLearner::learnFromMeasurements("Extreme", { makeRef(12.0, 14.0, -10.0, 0.0, 0.0, 8.0, 2.0, -5.0, -0.5, 1.5, 0.8, 0.9) }) };
+    QVERIFY(extremeSingle.valid);
+    QVERIFY(extremeSingle.contour[0] <= 7.5 && extremeSingle.contour[1] <= 6.5);
+    QVERIFY(extremeSingle.contour[2] >= -0.5);
+    QVERIFY(extremeSingle.contour[6] <= -1.5);
+
+    // Threshold estimation bounds
+    const double thLoud { MagicMasterProfileLearner::computeThresholdForTargetLufs(-8.0, -1.0) };
+    QVERIFY(thLoud <= -6.0 && thLoud >= -10.0);
+    const double thQuiet { MagicMasterProfileLearner::computeThresholdForTargetLufs(-16.0, -1.2) };
+    QCOMPARE(thQuiet, -1.2);
+}
+
+void MagicMasterTest::test_customProfile_shouldApplyContourAndRecalculateCalibratedEq()
+{
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+    disableAllStages(mm);
+    setParam(mm, C::xmlKeyEqEnabled(), 1.0f);
+
+    MasterProfile custom {};
+    custom.valid = true;
+    custom.name = "MyReference";
+    custom.sourceTrackCount = 6;
+    custom.contour = { 5.5, 4.5, 1.8, 0.0, 0.2, 1.0, -2.0 };
+    custom.mbLowAttackMs = 30.0;
+    custom.mbLowRatioScale = 1.1;
+    custom.mbLowPushScale = 1.1;
+    custom.mbThresholdTrimDb = 0.5;
+    custom.stereoMidWidthTrim = 0.06;
+    custom.stereoHighWidthTrim = 0.12;
+    custom.stereoSheenOffsetDb = 2.0;
+    custom.clipCeilingOffsetDb = 1.0;
+    custom.clipKneeDb = 2.5;
+    custom.targetLufs = -8.5;
+    custom.targetLra = 3.2;
+
+    MasterCalibration cal {};
+    cal.valid = true;
+    cal.hasMeasuredSpectrum = true;
+    cal.measuredBandRelDb = { 0.0, 0.0, 0.0, 0.0, 0.0, -3.5, -8.0 };
+    cal.autoEqBandDb = MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::Edm, mm.songContext(), MagicMaster::CalibratedEqSlope, 1.0);
+    mm.setCalibration(cal);
+    mm.setCustomProfile(custom);
+    mm.sync();
+
+    const float edmHighDb { mm.autoEqBandDb(5) };
+
+    // Switching to EqProfile::Custom immediately applies the custom contour and recalculates calibrated EQ without rescan
+    setParam(mm, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::Custom));
+    QCOMPARE(mm.eqProfile(), MagicMaster::EqProfile::Custom);
+    QVERIFY(std::abs(mm.autoEqBandDb(5) - edmHighDb) > 1.5f);
+    const auto expectedCustomEq { MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::Custom, mm.songContext(), MagicMaster::CalibratedEqSlope, 1.0, &custom) };
+    QVERIFY(std::abs(mm.autoEqBandDb(5) - static_cast<float>(expectedCustomEq[5])) < 0.01f);
+    QVERIFY(QString::fromStdString(mm.songContextSummary()).contains("Learned: MyReference (6t)"));
+
+    // Updating the custom profile while already on Custom updates calibrated EQ immediately
+    custom.contour[5] = -5.0;
+    mm.setCustomProfile(custom);
+    mm.sync();
+    QVERIFY(mm.autoEqBandDb(5) < 0.0f);
+
+    // Switching back to Edm restores built-in voicing cleanly
+    setParam(mm, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::Edm));
+    QVERIFY(std::abs(mm.autoEqBandDb(5) - edmHighDb) < 0.01f);
 }
 
 } // namespace noteahead

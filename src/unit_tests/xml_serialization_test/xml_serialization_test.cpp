@@ -5674,6 +5674,73 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     QVERIFY(legacyMmTrue->resonanceEnabled());
 }
 
+void XmlSerializationTest::test_toXmlFromXml_magicMasterProfile_shouldLoadCorrectly()
+{
+    EffectFactory::init();
+    const auto engineOut = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceOut { engineOut, std::make_shared<DataService>() };
+
+    auto mm = std::make_shared<MagicMaster>();
+    if (auto p = mm->parameter(Constants::NahdXml::xmlKeyEqProfile().toStdString()); p) {
+        p->get().setValue(static_cast<float>(MagicMaster::EqProfile::Custom));
+    }
+
+    MasterProfile profile {};
+    profile.valid = true;
+    profile.name = "2000s Trance";
+    profile.sourceTrackCount = 8;
+    profile.contour = { 4.2, 3.8, 1.4, 0.1, 0.3, -0.5, -3.1 };
+    profile.mbLowAttackMs = 28.5;
+    profile.mbLowRatioScale = 1.05;
+    profile.mbLowPushScale = 0.95;
+    profile.mbThresholdTrimDb = -0.25;
+    profile.stereoMidWidthTrim = 0.04;
+    profile.stereoHighWidthTrim = 0.11;
+    profile.stereoSheenOffsetDb = 1.8;
+    profile.clipCeilingOffsetDb = 1.3;
+    profile.clipKneeDb = 2.6;
+    profile.targetLufs = -8.9;
+    profile.targetLra = 3.4;
+    mm->setCustomProfile(profile);
+    deviceServiceOut.insertEffectRack().setEffect(0, mm);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+
+    const auto xml = editorServiceOut.toXml();
+    QVERIFY(xml.contains("<MasterProfile"));
+
+    const auto engineIn = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceIn { engineIn, std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+
+    editorServiceIn.fromXml(xml);
+
+    const auto restored = std::dynamic_pointer_cast<MagicMaster>(deviceServiceIn.insertEffectRack().effect(0));
+    QVERIFY(restored);
+    QCOMPARE(restored->eqProfile(), MagicMaster::EqProfile::Custom);
+
+    const auto restoredProfile = restored->customProfile();
+    QVERIFY(restoredProfile.valid);
+    QCOMPARE(restoredProfile.name, profile.name);
+    QCOMPARE(restoredProfile.sourceTrackCount, size_t { 8 });
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        QVERIFY(std::abs(restoredProfile.contour[b] - profile.contour[b]) < 1.0e-4);
+    }
+    QVERIFY(std::abs(restoredProfile.mbLowAttackMs - 28.5) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.mbLowRatioScale - 1.05) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.mbLowPushScale - 0.95) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.mbThresholdTrimDb - (-0.25)) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.stereoMidWidthTrim - 0.04) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.stereoHighWidthTrim - 0.11) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.stereoSheenOffsetDb - 1.8) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.clipCeilingOffsetDb - 1.3) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.clipKneeDb - 2.6) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.targetLufs - (-8.9)) < 1.0e-4);
+    QVERIFY(std::abs(restoredProfile.targetLra - 3.4) < 1.0e-4);
+}
+
 void XmlSerializationTest::test_toXmlFromXml_autoDuckerEffect_shouldLoadCorrectly()
 {
     const auto engineOut = std::make_shared<AudioEngine>();

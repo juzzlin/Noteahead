@@ -21,12 +21,16 @@
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect_factory.hpp"
 #include "../../../../../infra/audio/audio_engine.hpp"
+#include "../../../../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../../../../infra/data_service.hpp"
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
 #include "../../magic_master.hpp"
 #include "../../magic_master_dialog_model.hpp"
+#include "../../magic_master_profile_library.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QDir>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <cmath>
@@ -139,6 +143,91 @@ void MagicMasterDialogModelTest::test_resetToneEq_shouldResetOnlyToneBandsToZero
     const int revBefore { controller.revision() };
     model.notifyRackParametersChanged();
     QVERIFY(controller.revision() > revBefore);
+}
+
+void MagicMasterDialogModelTest::test_learnedProfileLibrary_andModelActions_shouldPersistAndApply()
+{
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+
+    // Write a short synthetic 16-bit stereo WAV file to verify SndFileReader folder scan & offline learning
+    const QString wavPath { tempDir.filePath("ref_trance.wav") };
+    {
+        SndFileReader writer;
+        AudioFileReader::Info info {};
+        info.samplerate = 48000;
+        info.channels = 2;
+        info.format = SF_FORMAT_WAV | SF_FORMAT_PCM_16;
+        QVERIFY(writer.open(wavPath.toStdString(), AudioFileReader::Mode::Write, info));
+        const size_t frames { 48000 };
+        std::vector<float> audio(frames * 2, 0.0f);
+        for (size_t i = 0; i < frames; i++) {
+            const double t { static_cast<double>(i) / 48000.0 };
+            const float l { static_cast<float>(0.25 * std::sin(2.0 * std::numbers::pi * 60.0 * t) + 0.15 * std::sin(2.0 * std::numbers::pi * 2000.0 * t)) };
+            const float r { static_cast<float>(0.25 * std::sin(2.0 * std::numbers::pi * 60.0 * t) + 0.12 * std::cos(2.0 * std::numbers::pi * 2000.0 * t)) };
+            audio[i * 2] = l;
+            audio[i * 2 + 1] = r;
+        }
+        QCOMPARE(writer.writeFloat(audio), static_cast<int64_t>(frames));
+        writer.close();
+    }
+
+    const auto scanned { MagicMasterProfileLibrary::scanFolderForAudioFiles(tempDir.path()) };
+    QCOMPARE(scanned.size(), 1);
+    QCOMPARE(scanned.first(), wavPath);
+
+    const auto learned { MagicMasterProfileLibrary::learnFromFiles("DarudeRef", scanned) };
+    QVERIFY(learned.valid);
+    QCOMPARE(learned.name, std::string { "DarudeRef" });
+    QCOMPARE(learned.sourceTrackCount, size_t { 1 });
+
+    const QString libDir { tempDir.filePath("profiles") };
+    MagicMasterProfileLibrary library { libDir };
+    QVERIFY(library.saveProfile(learned));
+    QCOMPARE(library.listProfileNames(), QStringList { QStringLiteral("DarudeRef") });
+    const auto reloaded { library.loadProfile("DarudeRef") };
+    QVERIFY(reloaded.has_value());
+    QCOMPARE(reloaded->name, learned.name);
+    QVERIFY(std::abs(reloaded->targetLufs - learned.targetLufs) < 1.0e-4);
+
+    // Wire up MagicMasterDialogModel and verify applyLearnedProfile / matchLearnedProfileLoudness / deleteLearnedProfile
+    EffectFactory::init();
+    const auto engine { std::make_shared<AudioEngine>() };
+    const auto deviceService { std::make_shared<DeviceService>(engine, std::make_shared<DataService>()) };
+    const auto editorService { std::make_shared<EditorService>() };
+    EffectRackController controller { deviceService, editorService };
+    controller.setIsInsertRack(true);
+    controller.setEffect(0, QString::fromStdString(MagicMaster::typeIdString()));
+
+    MagicMasterDialogModel model;
+    model.setProfileLibraryRoot(libDir);
+    model.setRack(&controller);
+    model.setEffectIndex(0);
+
+    QCOMPARE(model.learnedProfileNames(), QStringList { QStringLiteral("DarudeRef") });
+    const auto details { model.learnedProfileDetails("DarudeRef") };
+    QVERIFY(details.value("valid").toBool());
+    QCOMPARE(details.value("trackCount").toInt(), 1);
+
+    model.applyLearnedProfile("DarudeRef");
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(deviceService->insertEffectRack().effect(0)) };
+    QVERIFY(mm);
+    QCOMPARE(mm->eqProfile(), MagicMaster::EqProfile::Custom);
+    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("DarudeRef"));
+    QCOMPARE(model.activeCustomProfileTrackCount(), 1);
+
+    const double prevThreshold { mm->thresholdDb() };
+    MasterProfile loudProfile { learned };
+    loudProfile.targetLufs = -8.0;
+    QVERIFY(library.saveProfile(loudProfile));
+    model.applyLearnedProfile("DarudeRef");
+    model.matchLearnedProfileLoudness();
+    QVERIFY2(mm->thresholdDb() < prevThreshold, qPrintable(QString { "newThresh=%1 prev=%2" }.arg(mm->thresholdDb()).arg(prevThreshold)));
+
+    model.deleteLearnedProfile("DarudeRef");
+    QVERIFY(model.learnedProfileNames().isEmpty());
+    // Embedded active profile on the track stays valid until switched away
+    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("DarudeRef"));
 }
 
 } // namespace noteahead

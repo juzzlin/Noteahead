@@ -17,8 +17,16 @@
 #define MAGIC_MASTER_DIALOG_MODEL_HPP
 
 #include "../../../view/controllers/effect_dialog_model.hpp"
+#include "magic_master_profile_library.hpp"
 
 #include <QString>
+#include <QStringList>
+#include <QUrl>
+#include <QVariantList>
+#include <QVariantMap>
+
+#include <atomic>
+#include <thread>
 
 namespace noteahead {
 
@@ -26,8 +34,20 @@ class MagicMasterDialogModel : public EffectDialogModel
 {
     Q_OBJECT
 
+    Q_PROPERTY(QStringList learnedProfileNames READ learnedProfileNames NOTIFY learnedProfilesChanged)
+    Q_PROPERTY(bool isLearning READ isLearning NOTIFY isLearningChanged)
+    Q_PROPERTY(double learnProgress READ learnProgress NOTIFY learnProgressChanged)
+    Q_PROPERTY(QString learnStatus READ learnStatus NOTIFY learnStatusChanged)
+    Q_PROPERTY(QString activeCustomProfileName READ activeCustomProfileName NOTIFY customProfileChanged)
+    Q_PROPERTY(int activeCustomProfileTrackCount READ activeCustomProfileTrackCount NOTIFY customProfileChanged)
+    Q_PROPERTY(double activeCustomProfileTargetLufs READ activeCustomProfileTargetLufs NOTIFY customProfileChanged)
+    Q_PROPERTY(double activeCustomProfileTargetLra READ activeCustomProfileTargetLra NOTIFY customProfileChanged)
+
 public:
     explicit MagicMasterDialogModel(QObject * parent = nullptr);
+    ~MagicMasterDialogModel() override;
+
+    void setProfileLibraryRoot(const QString & rootDirectory);
 
     Q_INVOKABLE float shortTermLufs() const;
     Q_INVOKABLE float integratedLufs() const;
@@ -52,6 +72,41 @@ public:
     Q_INVOKABLE void clearCalibration();
     Q_INVOKABLE void resetToneEq();
     Q_INVOKABLE void notifyRackParametersChanged();
+
+    QStringList learnedProfileNames() const;
+    bool isLearning() const;
+    double learnProgress() const;
+    QString learnStatus() const;
+    QString activeCustomProfileName() const;
+    int activeCustomProfileTrackCount() const;
+    double activeCustomProfileTargetLufs() const;
+    double activeCustomProfileTargetLra() const;
+
+    Q_INVOKABLE QVariantMap learnedProfileDetails(const QString & name) const;
+    Q_INVOKABLE void applyLearnedProfile(const QString & name);
+    Q_INVOKABLE void deleteLearnedProfile(const QString & name);
+    Q_INVOKABLE void matchLearnedProfileLoudness();
+    Q_INVOKABLE QStringList scanAudioFolder(const QUrl & folderUrl) const;
+    Q_INVOKABLE QString localPathFromUrl(const QUrl & url) const;
+    Q_INVOKABLE void startLearning(const QString & profileName, const QStringList & filePaths);
+    Q_INVOKABLE void refreshLearnedProfiles();
+
+signals:
+    void learnedProfilesChanged();
+    void isLearningChanged();
+    void learnProgressChanged();
+    void learnStatusChanged();
+    void customProfileChanged();
+    void learningFinished(bool success, const QString & name, const QString & message);
+
+private:
+    void finishLearningOnMainThread(const MasterProfile & profile, int totalFiles);
+
+    MagicMasterProfileLibrary m_profileLibrary;
+    std::thread m_learnThread;
+    std::atomic<bool> m_isLearning = false;
+    double m_learnProgress = 0.0;
+    QString m_learnStatus;
 };
 
 } // namespace noteahead

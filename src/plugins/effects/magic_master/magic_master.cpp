@@ -83,7 +83,7 @@ struct ProfileVoicing
     } clipper;
 };
 
-constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicings { {
+constexpr std::array<ProfileVoicing, MagicMaster::BuiltInProfileCount> ProfileVoicings { {
   // Edm
   { { 4.0, 3.5, 1.6, 0.2, -0.3, -1.7, -5.5 },
     { 22.0, 1.0, 1.0, 0.0 },
@@ -146,9 +146,17 @@ constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicing
     { 1.6, 5.0 } },
 } };
 
-const ProfileVoicing & profileVoicing(MagicMaster::EqProfile profile)
+ProfileVoicing resolveProfileVoicing(MagicMaster::EqProfile profile, const MasterProfile * customProfile = nullptr)
 {
-    const size_t idx { std::min(static_cast<size_t>(profile), MagicMaster::EqProfileCount - 1) };
+    if (profile == MagicMaster::EqProfile::Custom && customProfile && customProfile->valid) {
+        return ProfileVoicing {
+            customProfile->contour,
+            { customProfile->mbLowAttackMs, customProfile->mbLowRatioScale, customProfile->mbLowPushScale, customProfile->mbThresholdTrimDb },
+            { customProfile->stereoMidWidthTrim, customProfile->stereoHighWidthTrim, customProfile->stereoSheenOffsetDb },
+            { customProfile->clipCeilingOffsetDb, customProfile->clipKneeDb }
+        };
+    }
+    const size_t idx { std::min(static_cast<size_t>(profile), MagicMaster::BuiltInProfileCount - 1) };
     return ProfileVoicings[idx];
 }
 
@@ -428,6 +436,26 @@ void MagicMaster::applyCalibratedInputTrim(double trimDb)
     }
 }
 
+void MagicMaster::setCustomProfile(const MasterProfile & profile)
+{
+    {
+        std::lock_guard<std::mutex> lock { m_stateMutex };
+        m_pendingCustomProfile = profile;
+    }
+    m_customProfileDirty.store(true, std::memory_order_release);
+}
+
+void MagicMaster::clearCustomProfile()
+{
+    setCustomProfile(MasterProfile {});
+}
+
+MasterProfile MagicMaster::customProfile() const
+{
+    std::lock_guard<std::mutex> lock { m_stateMutex };
+    return m_pendingCustomProfile;
+}
+
 double MagicMaster::inputGainDb() const
 {
     return m_inputGainDb;
@@ -505,6 +533,17 @@ void MagicMaster::pullPendingSnapshots()
         }
     }
 
+    bool customProfileUpdated { false };
+    if (m_customProfileDirty.load(std::memory_order_acquire)) {
+        std::unique_lock<std::mutex> lock { m_stateMutex, std::try_to_lock };
+        if (lock.owns_lock()) {
+            m_activeCustomProfile = m_pendingCustomProfile;
+            m_customProfileDirty.store(false, std::memory_order_relaxed);
+            m_customProfileVersion++;
+            customProfileUpdated = true;
+        }
+    }
+
     if (m_calibrationDirty.load(std::memory_order_acquire)) {
         std::unique_lock<std::mutex> lock { m_stateMutex, std::try_to_lock };
         if (lock.owns_lock()) {
@@ -513,7 +552,7 @@ void MagicMaster::pullPendingSnapshots()
             m_meterIsCalibrated.store(m_activeCalibration.valid, std::memory_order_relaxed);
             if (m_activeCalibration.valid) {
                 if (m_activeCalibration.hasMeasuredSpectrum) {
-                    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength());
+                    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile);
                 }
                 m_eqGainDb = m_activeCalibration.autoEqBandDb;
                 updateAutoEqCoefficients();
@@ -525,6 +564,13 @@ void MagicMaster::pullPendingSnapshots()
             publishResonanceMeter();
             updateMultibandThresholds();
         }
+    } else if (customProfileUpdated && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
+        recalculateCalibratedEq();
+        updateMultibandThresholds();
+        updateClipperLevels();
+    } else if (customProfileUpdated) {
+        updateMultibandThresholds();
+        updateClipperLevels();
     }
 }
 
@@ -642,9 +688,9 @@ void MagicMaster::syncParameters()
     m_meterLimiterBoostDb.store(m_limiterEnabled ? static_cast<float>(std::max(0.0, m_ceilingDb - m_thresholdDb)) : 0.0f, std::memory_order_relaxed);
 }
 
-std::array<double, MagicMaster::EqBandCount> MagicMaster::eqProfileContour(EqProfile profile, const SongContext & context)
+std::array<double, MagicMaster::EqBandCount> MagicMaster::eqProfileContour(EqProfile profile, const SongContext & context, const MasterProfile * customProfile)
 {
-    auto contour { profileVoicing(profile).contour };
+    auto contour { resolveProfileVoicing(profile, customProfile).contour };
     if (profile != EqProfile::FlatPink) {
         if (context.hasSubOr808) {
             contour[0] -= 0.5;
@@ -664,10 +710,11 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
   EqProfile profile,
   const SongContext & context,
   double slope,
-  double strength)
+  double strength,
+  const MasterProfile * customProfile)
 {
     std::array<double, EqBandCount> eqDb {};
-    const auto contour { eqProfileContour(profile, context) };
+    const auto contour { eqProfileContour(profile, context, customProfile) };
     const double maxMove { (context.arrangementDensity <= 0.3 ? 4.5 : 6.0) * strength };
     const double bassExcessDb { std::max(0.0, measuredRelDb[1] - contour[1]) };
     const double maxSubBoost { std::max(0.0, SubMaxBoostDb - bassExcessDb) * strength };
@@ -749,7 +796,7 @@ void MagicMaster::publishResonanceMeter()
 
 void MagicMaster::recalculateCalibratedEq()
 {
-    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength());
+    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile);
     m_eqGainDb = m_activeCalibration.autoEqBandDb;
     updateAutoEqCoefficients();
     publishAutoEqMeters();
@@ -758,7 +805,7 @@ void MagicMaster::recalculateCalibratedEq()
 
 void MagicMaster::updateClipperLevels()
 {
-    const auto & voicing { profileVoicing(m_eqProfile) };
+    const auto voicing { resolveProfileVoicing(m_eqProfile, &m_activeCustomProfile) };
     const double clipCeilingDb { m_limiterEnabled
                                    ? std::min(0.0, std::min(m_thresholdDb, m_ceilingDb) + voicing.clipper.clipCeilingOffsetDb)
                                    : m_ceilingDb };
@@ -896,7 +943,7 @@ void MagicMaster::updateToneEqCoefficients()
 
 void MagicMaster::updateMultibandThresholds()
 {
-    const auto & voicing { profileVoicing(m_eqProfile) };
+    const auto voicing { resolveProfileVoicing(m_eqProfile, &m_activeCustomProfile) };
     const double boostDb { std::max(0.0, m_ceilingDb - m_thresholdDb) };
     const double aggressiveness { std::clamp(boostDb / 12.0, 0.0, 1.0) };
     const double basePushDb { 1.5 + 3.0 * aggressiveness };
@@ -931,8 +978,8 @@ void MagicMaster::updateStageConfigurations(bool force)
     const double activeMidHighHz { m_activeSongContext.hasBrightOrFmSynths ? 2800.0 : 3000.0 };
 
     const bool srChanged { force || sr != m_configuredSampleRate };
-    const bool profileChanged { m_eqProfile != m_configuredEqProfile };
-    const auto & voicing { profileVoicing(m_eqProfile) };
+    const bool profileChanged { m_eqProfile != m_configuredEqProfile || m_customProfileVersion != m_configuredCustomProfileVersion };
+    const auto voicing { resolveProfileVoicing(m_eqProfile, &m_activeCustomProfile) };
     if (srChanged) {
         m_dcBlockerL.setSampleRate(sr);
         m_dcBlockerR.setSampleRate(sr);
@@ -1086,6 +1133,7 @@ void MagicMaster::updateStageConfigurations(bool force)
     }
 
     m_configuredEqProfile = m_eqProfile;
+    m_configuredCustomProfileVersion = m_customProfileVersion;
 }
 
 void MagicMaster::processSubCleanStage(double & left, double & right)
@@ -1134,7 +1182,7 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
                 for (size_t b = 0; b < EqBandCount; b++) {
                     measuredRelDb[b] = bandDb[b] - midRefDb;
                 }
-                const auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength()) };
+                const auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength(), &m_activeCustomProfile) };
                 for (size_t b = 0; b < EqBandCount; b++) {
                     m_eqGainDb[b] = m_eqSmoothCoeff * m_eqGainDb[b] + (1.0 - m_eqSmoothCoeff) * targetGains[b];
                 }
@@ -1247,7 +1295,7 @@ void MagicMaster::processStereoAirStage(double & left, double & right)
     m_corrMid.update(midL, midR, m_corrCoeff);
     m_corrHigh.update(highL, highR, m_corrCoeff);
 
-    const auto & voicing { profileVoicing(m_eqProfile) };
+    const auto voicing { resolveProfileVoicing(m_eqProfile, &m_activeCustomProfile) };
     const double spreadHint { m_activeSongContext.hasSongData ? m_activeSongContext.stereoSpreadHint : 0.5 };
     const double desiredMid { std::clamp(1.00 + (1.0 - spreadHint) * 0.12 + voicing.stereo.midWidthTrim, 0.85, 1.30) };
     const double desiredHigh { std::clamp(1.05 + (1.0 - spreadHint) * 0.19 + voicing.stereo.highWidthTrim, 0.90, 1.45) };
@@ -1793,6 +1841,16 @@ bool MagicMaster::isCalibrated() const
 std::string MagicMaster::songContextSummary() const
 {
     std::lock_guard<std::mutex> lock { m_stateMutex };
+    if (m_eqProfile == EqProfile::Custom && m_pendingCustomProfile.valid) {
+        std::string customLabel { "Learned: " + m_pendingCustomProfile.name };
+        if (m_pendingCustomProfile.sourceTrackCount > 0) {
+            customLabel += " (" + std::to_string(m_pendingCustomProfile.sourceTrackCount) + "t)";
+        }
+        if (!m_pendingSongContext.summaryText.empty()) {
+            return customLabel + " · " + m_pendingSongContext.summaryText;
+        }
+        return customLabel;
+    }
     return m_pendingSongContext.summaryText;
 }
 

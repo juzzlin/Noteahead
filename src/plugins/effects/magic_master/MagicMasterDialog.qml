@@ -378,8 +378,9 @@ EffectDialog {
                 }
 
                 ComboBox {
-                    implicitWidth: 156
-                    model: [
+                    id: profileCombo
+                    implicitWidth: 168
+                    readonly property var builtInProfiles: [
                         qsTr("EDM"),
                         qsTr("Club Bass"),
                         qsTr("Festival"),
@@ -393,17 +394,64 @@ EffectDialog {
                         qsTr("Hip-Hop / Trap"),
                         qsTr("Lo-Fi / Vintage")
                     ]
+                    readonly property bool hasEmbeddedOnlyProfile: {
+                        effectRackController.revision;
+                        const activeIdx = Math.round(effectRackController.parameterValue(root.effectIndex, NahdXml.eqProfile));
+                        const name = mmModel.activeCustomProfileName;
+                        return activeIdx === 12 && name !== "" && mmModel.learnedProfileNames.indexOf(name) < 0;
+                    }
+                    model: {
+                        const list = builtInProfiles.slice();
+                        const learned = mmModel.learnedProfileNames;
+                        for (let i = 0; i < learned.length; i++) {
+                            list.push("★ " + learned[i]);
+                        }
+                        if (hasEmbeddedOnlyProfile) {
+                            list.push("★ " + mmModel.activeCustomProfileName + " (" + qsTr("Project") + ")");
+                        }
+                        return list;
+                    }
                     currentIndex: {
                         effectRackController.revision;
-                        return Math.round(effectRackController.parameterValue(root.effectIndex, NahdXml.eqProfile));
+                        const idx = Math.round(effectRackController.parameterValue(root.effectIndex, NahdXml.eqProfile));
+                        if (idx < 12) {
+                            return idx;
+                        }
+                        const learned = mmModel.learnedProfileNames;
+                        const match = learned.indexOf(mmModel.activeCustomProfileName);
+                        if (match >= 0) {
+                            return 12 + match;
+                        }
+                        if (hasEmbeddedOnlyProfile) {
+                            return 12 + learned.length;
+                        }
+                        return 0;
                     }
                     onActivated: index => {
-                        effectRackController.setParameterValue(root.effectIndex, NahdXml.eqProfile, index);
+                        if (index < 12) {
+                            effectRackController.setParameterValue(root.effectIndex, NahdXml.eqProfile, index);
+                        } else {
+                            const learnedIdx = index - 12;
+                            const learned = mmModel.learnedProfileNames;
+                            if (learnedIdx >= 0 && learnedIdx < learned.length) {
+                                mmModel.applyLearnedProfile(learned[learnedIdx]);
+                            }
+                        }
                         root.refreshTelemetry();
                     }
                     ToolTip.visible: hovered
                     ToolTip.delay: Constants.toolTipDelay
                     ToolTip.text: qsTr("Overall mastering voicing profile across Auto EQ, Multiband Glue, Stereo & Air, and Soft Clipper.")
+                }
+
+                AppButton {
+                    text: qsTr("Learn...")
+                    implicitWidth: Math.max(64, implicitContentWidth + 14)
+                    enabled: !renderService.isRendering
+                    onClicked: learnDialog.open()
+                    ToolTip.visible: hovered
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.text: qsTr("Learn a custom mastering profile from local reference audio tracks (WAV, FLAC, MP3, OGG, AIFF).")
                 }
 
                 AppButton {
@@ -1083,6 +1131,12 @@ EffectDialog {
         running: root.opened
         repeat: true
         onTriggered: root.refreshTelemetry()
+    }
+
+    MagicMasterLearnDialog {
+        id: learnDialog
+        model: mmModel
+        onProfileApplied: root.refreshTelemetry()
     }
 
     MagicMasterDialogModel {

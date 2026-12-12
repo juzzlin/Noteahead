@@ -53,6 +53,8 @@ private slots:
     void test_setSampleRate_unchanged_shouldKeepStateBetweenBlocks();
     void test_calibrator_longBuffer_shouldMatchSerialAndHandleSilence();
     void test_calibrator_highPassedBassHeavyMix_shouldNotBoostSubIntoSpike();
+    void test_profileLearner_medianRobustnessAndVoicingBounds();
+    void test_customProfile_shouldApplyContourAndRecalculateCalibratedEq();
     void test_stereoAir_lowCorrelationGuard_shouldNotWidenPhaseyMaterial();
     void test_inputTrim_shouldScaleRampAlignMultibandAndAutoCalibrate();
     void test_idleFastPath_silenceAfterAudio_shouldDecayMetersAndSettleIdle();

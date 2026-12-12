@@ -29,6 +29,7 @@
 #include "../../../domain/effects/effect_presets.hpp"
 #include "../../../domain/effects/loudness_meter_resettable.hpp"
 #include "../../../domain/effects/master_calibration.hpp"
+#include "../../../domain/effects/master_profile.hpp"
 #include "../../../domain/effects/song_context_consumer.hpp"
 #include "../../../domain/utility/dbtp_meter.hpp"
 #include "../../../domain/utility/loudness_meter.hpp"
@@ -47,7 +48,8 @@ namespace noteahead {
 class MagicMaster : public Effect,
                     public SongContextConsumer,
                     public LoudnessMeterResettable,
-                    public MasterCalibrationConsumer
+                    public MasterCalibrationConsumer,
+                    public MasterProfileConsumer
 {
 public:
     enum class EqProfile
@@ -63,7 +65,8 @@ public:
         PopVocal,
         AcousticAmbient,
         HipHopTrap,
-        LoFiVintage
+        LoFiVintage,
+        Custom
     };
     enum class TameMode
     {
@@ -72,7 +75,8 @@ public:
         Highs = 2
     };
     static constexpr size_t EqBandCount { 7 };
-    static constexpr size_t EqProfileCount { 12 };
+    static constexpr size_t BuiltInProfileCount = 12;
+    static constexpr size_t EqProfileCount = 13;
     //! How much of the full correction the Auto EQ makes when Gentle is on: of the share of each
     //! difference it corrects, and of the most it moves a band
     static constexpr double GentleEqStrength { 0.5 };
@@ -123,6 +127,10 @@ public:
     MasterCalibration calibration() const override;
     void setCalibrationBypass(bool bypass) override;
     void applyCalibratedInputTrim(double trimDb) override;
+
+    void setCustomProfile(const MasterProfile & profile) override;
+    void clearCustomProfile() override;
+    MasterProfile customProfile() const override;
     double inputGainDb() const;
     double thresholdDb() const override;
     double ceilingDb() const override;
@@ -163,10 +171,10 @@ public:
     static double inputGainDb(float position);
     static float toneGainPosition(double db);
     static double toneGainDb(float position);
-    static std::array<double, EqBandCount> eqProfileContour(EqProfile profile, const SongContext & context);
+    static std::array<double, EqBandCount> eqProfileContour(EqProfile profile, const SongContext & context, const MasterProfile * customProfile = nullptr);
     //! @p strength scales both the share of each difference corrected (@p slope) and the most a band
     //! is moved, so that a gentler EQ is gentler on large differences too rather than only on small
-    static std::array<double, EqBandCount> computeAutoEqGains(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength);
+    static std::array<double, EqBandCount> computeAutoEqGains(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength, const MasterProfile * customProfile = nullptr);
     static double computeSubHpfHz(const SongContext & context);
     static double guardStereoWidth(double desiredWidth, double correlation);
 
@@ -245,6 +253,13 @@ private:
     MasterCalibration m_activeCalibration {};
     std::atomic<bool> m_calibrationDirty { false };
     std::atomic<bool> m_calibrationBypass { false };
+
+    MasterProfile m_pendingCustomProfile {};
+    MasterProfile m_activeCustomProfile {};
+    std::atomic<bool> m_customProfileDirty { false };
+    uint64_t m_customProfileVersion = 0;
+    uint64_t m_configuredCustomProfileVersion = 0;
+
     std::atomic<bool> m_resetMetersRequested { false };
 
     double m_configuredSampleRate { 0.0 };

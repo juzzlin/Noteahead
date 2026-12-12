@@ -66,13 +66,23 @@ void registerMagicMasterEffectView()
           const bool eqEnabled { !eqEnabledParam || eqEnabledParam->get().shownValue() > 0.5f };
           const bool tpOn { !truePeakParam || truePeakParam->get().shownValue() > 0.5f };
           const QString ceilUnit { tpOn ? QStringLiteral("dBTP") : QStringLiteral("dBFS") };
-          static constexpr std::array<const char *, MagicMaster::EqProfileCount> profileNames {
+          static constexpr std::array<const char *, MagicMaster::BuiltInProfileCount> profileNames {
               "EDM", "Club Bass", "Festival", "House Warm", "Techno Punch", "Trance Air", "Synthwave", "Flat (Pink)",
               "Pop / Vocal", "Acoustic / Ambient", "Hip-Hop / Trap", "Lo-Fi / Vintage"
           };
           const size_t profileIdx { eqProfileParam
-                                      ? std::clamp(static_cast<size_t>(std::lround(eqProfileParam->get().shownValue())), size_t { 0 }, profileNames.size() - 1)
+                                      ? std::clamp(static_cast<size_t>(std::lround(eqProfileParam->get().shownValue())), size_t { 0 }, MagicMaster::EqProfileCount - 1)
                                       : size_t { 0 } };
+          QString profileLabel;
+          if (profileIdx == static_cast<size_t>(MagicMaster::EqProfile::Custom)) {
+              const auto * mm { dynamic_cast<const MagicMaster *>(effect.get()) };
+              const auto custom { mm ? mm->customProfile() : MasterProfile {} };
+              profileLabel = custom.valid && !custom.name.empty()
+                ? QString::fromStdString("Learned: " + custom.name)
+                : EffectSummary::tr("Custom");
+          } else if (profileIdx > 0) {
+              profileLabel = QString::fromLatin1(profileNames[profileIdx]);
+          }
           const auto eqGentleParam { effect->parameter(C::xmlKeyEqGentle().toStdString()) };
           const bool eqGentle { eqEnabled && eqGentleParam && eqGentleParam->get().shownValue() > 0.5f };
           const auto resonanceParam { effect->parameter(C::xmlKeyResonanceEnabled().toStdString()) };
@@ -82,10 +92,10 @@ void registerMagicMasterEffectView()
           const QString inPrefix { std::abs(inDb) >= 0.05
                                      ? QString { "in=%1%2 dB, " }.arg(inDb >= 0.0 ? "+" : "").arg(inDb, 0, 'f', 1)
                                      : QString {} };
-          QString base { (eqEnabled && profileIdx > 0)
+          QString base { (eqEnabled && !profileLabel.isEmpty())
                            ? QString { "(%1%2, thresh=%3 dB, ceil=%4 %5)" }
                                .arg(inPrefix)
-                               .arg(QString::fromLatin1(profileNames[profileIdx]))
+                               .arg(profileLabel)
                                .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
                                .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
                                .arg(ceilUnit)

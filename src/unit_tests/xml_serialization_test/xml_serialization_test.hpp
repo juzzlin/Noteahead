@@ -168,6 +168,7 @@ private slots:
     void test_toXmlFromXml_limiterEffect_shouldLoadCorrectly();
     void test_toXmlFromXml_truePeakLimiterEffect_shouldLoadCorrectly();
     void test_toXmlFromXml_magicMasterEffect_shouldLoadCorrectly();
+    void test_toXmlFromXml_magicMasterProfile_shouldLoadCorrectly();
     void test_toXmlFromXml_autoDuckerEffect_shouldLoadCorrectly();
     void test_toXmlFromXml_multibandCompressorEffect_shouldLoadCorrectly();
     void test_toXmlFromXml_stereoWidenerEffect_shouldLoadCorrectly();

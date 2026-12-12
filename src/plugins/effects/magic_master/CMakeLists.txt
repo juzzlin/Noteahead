@@ -6,14 +6,19 @@ noteahead_add_effect(
         magic_master_calibrator.hpp
         magic_master_presets.cpp
         magic_master_presets.hpp
+        magic_master_profile_learner.cpp
+        magic_master_profile_learner.hpp
         magic_master_registration.cpp
     VIEW_SOURCES
         magic_master_dialog_model.cpp
         magic_master_dialog_model.hpp
         magic_master_panel_renderer.cpp
         magic_master_panel_renderer.hpp
+        magic_master_profile_library.cpp
+        magic_master_profile_library.hpp
         magic_master_view_registration.cpp
     QML_FILES
         MagicMasterDialog.qml
+        MagicMasterLearnDialog.qml
         MagicMasterPanelElement.qml
 )

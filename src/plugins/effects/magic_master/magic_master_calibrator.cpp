@@ -193,7 +193,8 @@ MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, s
             static_cast<double>(specResult.highDb),
             static_cast<double>(specResult.airDb),
         };
-        result.autoEqBandDb = MagicMaster::computeAutoEqGains(result.measuredBandRelDb, source.eqProfile(), ctx, MagicMaster::CalibratedEqSlope, source.eqStrength());
+        const MasterProfile customProfile { source.customProfile() };
+        result.autoEqBandDb = MagicMaster::computeAutoEqGains(result.measuredBandRelDb, source.eqProfile(), ctx, MagicMaster::CalibratedEqSlope, source.eqStrength(), &customProfile);
         result.peakNotchCount = detectPeakNotches(specResult, result.peakNotches);
     }
     result.multibandRefRmsDb = mbRefDb;

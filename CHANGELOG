@@ -5,6 +5,10 @@ Release date:
 
 New features:
 
+* Magic Master: add Learned Reference Profiles to learn mastering targets from local audio files (WAV, FLAC, MP3, OGG, AIFF)
+  - Analyzes single tracks or folders offline using median aggregation across tonal balance, crest/dynamics, and stereo width
+  - Saves profiles locally and embeds active custom profiles in project files for portability, with opt-in loudness matching
+
 Bug fixes:
 
 Other:

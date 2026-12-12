@@ -144,6 +144,11 @@ QString userPresetDirectoryName()
     return "presets";
 }
 
+QString magicMasterProfileDirectoryName()
+{
+    return "magic_master_profiles";
+}
+
 QString userPresetMarker()
 {
     return " *";
@@ -1148,6 +1153,46 @@ QString xmlKeyMasterEffects()
 QString xmlKeyMasterCalibration()
 {
     return "MasterCalibration";
+}
+
+QString xmlKeyMasterProfile()
+{
+    return "MasterProfile";
+}
+
+QString xmlKeySourceTrackCount()
+{
+    return "sourceTrackCount";
+}
+
+QString xmlKeyContour()
+{
+    return "contour";
+}
+
+QString xmlKeyMbVoicing()
+{
+    return "mbVoicing";
+}
+
+QString xmlKeyStereoVoicing()
+{
+    return "stereoVoicing";
+}
+
+QString xmlKeyClipperVoicing()
+{
+    return "clipperVoicing";
+}
+
+QString xmlKeyTargetLufs()
+{
+    return "targetLufs";
+}
+
+QString xmlKeyTargetLra()
+{
+    return "targetLra";
 }
 
 QString xmlKeyHasMeasuredSpectrum()
