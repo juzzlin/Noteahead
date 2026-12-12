@@ -23,27 +23,8 @@ import "../Components"
 EffectDialog {
     id: root
     title: "<strong>" + qsTr("Phase Scope (Slot %1)").arg(effectIndex + 1) + "</strong>"
-    modal: true
-    focus: true
     width: parent ? parent.width * Constants.largeDialogScale : 1000
     height: parent ? parent.height * Constants.largeDialogScale : 700
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
-
-    function parameterValue(key: string): real {
-        effectRackController.revision;
-        return effectRackController.parameterValue(root.effectIndex, key);
-    }
-    function setParameterValue(key: string, value: real): void {
-        effectRackController.setParameterValue(root.effectIndex, key, value);
-    }
 
     // The scope is gated on the dialog being open, so a Phase Scope left in a rack costs nothing
     onVisibleChanged: {

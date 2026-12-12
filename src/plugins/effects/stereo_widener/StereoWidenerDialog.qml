@@ -26,17 +26,6 @@ EffectDialog {
     title: "<strong>" + qsTr("Stereo Widener (Slot %1)").arg(effectIndex + 1) + "</strong>"
     height: parent ? parent.height * Constants.defaultDialogScale : 600
     width: parent ? parent.width * Constants.defaultDialogScale : 800
-    modal: true
-    focus: true
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     ScrollView {
         id: scrollView

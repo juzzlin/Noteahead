@@ -25,17 +25,6 @@ EffectDialog {
     title: "<strong>" + qsTr("Doubler (Slot %1)").arg(effectIndex + 1) + "</strong>"
     width: parent ? parent.width * Constants.defaultDialogScale : 700
     height: parent ? parent.height * Constants.defaultDialogScale : 560
-    modal: true
-    focus: true
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     ScrollView {
         id: scrollView

@@ -23,19 +23,8 @@ import "../Components"
 EffectDialog {
     id: root
     title: "<strong>" + qsTr("Resonance Tamer (Slot %1)").arg(effectIndex + 1) + "</strong>"
-    modal: true
-    focus: true
     width: parent ? parent.width * Constants.largeDialogScale : 900
     height: parent ? parent.height * Constants.largeDialogScale : 650
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     readonly property int linkedMode: 0
     readonly property int stereoMode: {

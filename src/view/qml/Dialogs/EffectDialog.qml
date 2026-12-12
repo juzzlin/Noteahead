@@ -28,6 +28,27 @@ AnimatedDialog {
     // is taken.
     property int effectIndex: -1
 
+    modal: true
+    focus: true
+
+    Universal.theme: Universal.Dark
+    Universal.accent: themeService.accentColor
+
+    background: Rectangle {
+        color: Theme.surfaceDialog
+        border.color: Theme.borderSubtle
+        radius: 2
+    }
+
+    function parameterValue(key: string): real {
+        effectRackController.revision;
+        return effectRackController.parameterValue(root.effectIndex, key);
+    }
+
+    function setParameterValue(key: string, value: real): void {
+        effectRackController.setParameterValue(root.effectIndex, key, value);
+    }
+
     // Not a plain onAboutToShow: a dialog declaring one of its own would replace it
     Connections {
         target: root

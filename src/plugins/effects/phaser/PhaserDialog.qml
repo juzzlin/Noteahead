@@ -26,26 +26,6 @@ EffectDialog {
     title: "<strong>" + qsTr("Phaser Parameters (Slot %1)").arg(effectIndex + 1) + "</strong>"
     height: parent ? parent.height * Constants.defaultDialogScale : 600
     width: parent ? parent.width * Constants.defaultDialogScale : 800
-    modal: true
-    focus: true
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
-
-    function parameterValue(key) {
-        effectRackController.revision;
-        return effectRackController.parameterValue(root.effectIndex, key);
-    }
-
-    function setParameterValue(key, value) {
-        effectRackController.setParameterValue(root.effectIndex, key, value);
-    }
 
     component SectionLabel: Label {
         font.bold: true

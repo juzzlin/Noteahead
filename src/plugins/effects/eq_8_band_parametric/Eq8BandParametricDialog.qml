@@ -25,8 +25,6 @@ EffectDialog {
     title: "<strong>" + qsTr("EQ 8-Band Parametric (Slot %1)").arg(effectIndex + 1) + "</strong>"
     height: parent ? parent.height * Constants.defaultDialogScale : 600
     width: parent ? parent.width * Constants.defaultDialogScale : 800
-    modal: true
-    focus: true
 
     // Main.qml keeps one instance of this dialog and hands it whichever slot is being edited, so
     // the band grid would otherwise open wherever the previous visit left it scrolled. Put back
@@ -36,15 +34,6 @@ EffectDialog {
     onAboutToShow: {
         scrollView.contentItem.contentX = 0;
         scrollView.contentItem.contentY = 0;
-    }
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
     }
 
     ColumnLayout {

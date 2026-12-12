@@ -24,19 +24,8 @@ EffectDialog {
     id: root
     property real currentSaturationDb: 0.0
     title: "<strong>" + qsTr("Bass Grinder Parameters (Slot %1)").arg(effectIndex + 1) + "</strong>"
-    modal: true
-    focus: true
     width: parent ? parent.width * Constants.defaultDialogScale : 700
     height: parent ? parent.height * Constants.defaultDialogScale : 560
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     ScrollView {
         id: dialogScrollView

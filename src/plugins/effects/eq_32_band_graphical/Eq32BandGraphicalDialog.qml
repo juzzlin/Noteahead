@@ -23,20 +23,9 @@ import "../Components"
 EffectDialog {
     id: root
     title: "<strong>" + qsTr("EQ 32-Band Graphical (Slot %1)").arg(effectIndex + 1) + "</strong>"
-    modal: true
-    focus: true
     // 32 sliders want the width, so the large share of the window
     width: parent ? parent.width * Constants.largeDialogScale : 1000
     height: parent ? parent.height * Constants.largeDialogScale : 700
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     //! A slider position in dB, from the parameter's 0..1.
     function sliderDb(value: real): real {

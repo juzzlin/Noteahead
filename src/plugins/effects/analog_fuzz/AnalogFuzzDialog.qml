@@ -23,19 +23,8 @@ import "../Components"
 EffectDialog {
     id: root
     title: "<strong>" + qsTr("Analog Fuzz (Slot %1)").arg(effectIndex + 1) + "</strong>"
-    modal: true
-    focus: true
     width: parent ? parent.width * Constants.defaultDialogScale : 700
     height: parent ? parent.height * Constants.effectDialogScale : 500
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     property real currentSaturationDb: 0.0
 

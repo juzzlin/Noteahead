@@ -28,26 +28,6 @@ EffectDialog {
     // Four sections of controls rather than the row or two the other effect dialogs hold, so it
     // is sized like the rack dialogs instead.
     width: parent ? parent.width * Constants.defaultDialogScale : 800
-    modal: true
-    focus: true
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
-
-    function parameterValue(key) {
-        effectRackController.revision;
-        return effectRackController.parameterValue(root.effectIndex, key);
-    }
-
-    function setParameterValue(key, value) {
-        effectRackController.setParameterValue(root.effectIndex, key, value);
-    }
 
     component SectionLabel: Label {
         font.bold: true

@@ -20,23 +20,11 @@ import QtQuick.Layouts 1.15
 import Noteahead 1.0
 import "../Components"
 
-
 EffectDialog {
     id: root
     title: "<strong>" + qsTr("Ambience (Slot %1)").arg(effectIndex + 1) + "</strong>"
-    modal: true
-    focus: true
     width: parent ? parent.width * Constants.largeDialogScale : 800
     height: parent ? parent.height * Constants.largeDialogScale : 600
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     //! A knob on one of the effect's parameters, which run 0..1 and are shown over 0..scale.
     component ParameterKnob: Knob {

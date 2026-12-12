@@ -23,13 +23,8 @@ import "../Components"
 EffectDialog {
     id: root
     title: "<strong>" + qsTr("Monitor (Slot %1)").arg(effectIndex + 1) + "</strong>"
-    modal: true
-    focus: true
     width: parent ? parent.width * Constants.effectDialogScale : 520
     height: parent ? parent.height * Constants.effectDialogScale : 300
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
 
     // The selected mode, read back from the effect rather than held here: the buttons below are not
     // checkable and own no state, so this is the only thing that says which one is lit. Cancel and
@@ -37,12 +32,6 @@ EffectDialog {
     readonly property int mode: {
         effectRackController.revision;
         return Math.round(effectRackController.parameterValue(root.effectIndex, NahdXml.mode));
-    }
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
     }
 
     ScrollView {

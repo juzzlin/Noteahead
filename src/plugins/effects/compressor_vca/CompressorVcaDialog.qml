@@ -25,17 +25,6 @@ EffectDialog {
     title: "<strong>" + qsTr("Compressor VCA (Slot %1)").arg(effectIndex + 1) + "</strong>"
     width: parent ? parent.width * Constants.defaultDialogScale : 760
     height: parent ? parent.height * Constants.defaultDialogScale : 600
-    modal: true
-    focus: true
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     //! The reduction the meter's full width stands for, in dB.
     readonly property real meterRangeDb: 20

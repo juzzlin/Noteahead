@@ -23,19 +23,8 @@ import "../Components"
 EffectDialog {
     id: root
     title: "<strong>" + qsTr("Magic Master (Slot %1)").arg(effectIndex + 1) + "</strong>"
-    modal: true
-    focus: true
     width: parent ? parent.width * Constants.defaultDialogScale : 880
     height: parent ? parent.height * Constants.defaultDialogScale : 640
-
-    Universal.theme: Universal.Dark
-    Universal.accent: themeService.accentColor
-
-    background: Rectangle {
-        color: Theme.surfaceDialog
-        border.color: Theme.borderSubtle
-        radius: 2
-    }
 
     property real currentShortTermLufs: -70.0
     property real currentIntegratedLufs: -70.0
