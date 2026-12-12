@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Noteahead - A MIDI tracker, sequencer and music production environment written in C++/Qt/QML</title>
-        <meta name="description" content="Noteahead is a free, open source tracker and music studio for Linux: keyboard-driven editing, 28 internal instruments, 49 effects, a mixer, automation and precise MIDI sequencing.">
+        <meta name="description" content="Noteahead is a free, open source tracker and music studio for Linux: keyboard-driven editing, 37 internal instruments, 57 effects, a mixer, automation and precise MIDI sequencing.">
         <meta name="theme-color" content="#0e0f10">
         <meta property="og:type" content="website">
         <meta property="og:title" content="Noteahead - a MIDI tracker and complete music studio for Linux">
@@ -49,8 +49,8 @@
 
             <section class="stats" aria-label="At a glance">
                 <div class="wrap stats-inner">
-                    <div><strong>28</strong><span>internal instruments</span></div>
-                    <div><strong>49</strong><span>effects &amp; analyzers</span></div>
+                    <div><strong>37</strong><span>internal instruments</span></div>
+                    <div><strong>57</strong><span>effects &amp; analyzers</span></div>
                     <div><strong>10</strong><span>languages</span></div>
                     <div><strong>100%</strong><span>free, forever</span></div>
                 </div>
@@ -117,33 +117,36 @@
                         <div>
                             <h3>Instruments</h3>
                             <ul>
-                                <li>28 internal instruments in a Virtual Device Rack</li>
-                                <li>Virtual analog with a VPM engine, wavetable, four-operator FM and acid bass synths</li>
-                                <li>JU Synth, JU Synth 08 and Synth D, after the Juno-60, the Jupiter-8 and the Model D</li>
+                                <li>37 internal instruments in a Virtual Device Rack</li>
+                                <li>Virtual analog with a VPM engine, wavetable, four-operator FM and three acid bass synths, two after the TB&#8209;303</li>
+                                <li>Synth 5, JU Synth, JU Synth 08 and Synth D, after the Prophet-5, the Juno-60, the Jupiter-8 and the Model D</li>
                                 <li>Five drum machines, Drum Synth 808 and 909 among them, modelled on an RD-8 and an RD-9</li>
-                                <li>Kick 808 and Kick 909, and physically modelled kick and snare synths</li>
+                                <li>Kick 808, Kick 909, the two-layer Kick Synth EDM and the four-operator Kick Synth FM, and physically modelled kick and snare synths</li>
                                 <li>Four physically modelled pianos, voiced against a CP-80 and a concert grand</li>
                                 <li>A physically modelled, finger-played 5-string electric bass</li>
-                                <li>Four string machines, after the VP-330/VC340 and the Solina</li>
-                                <li>A 16-pad sampler with recording, a speech synth and Noise FX</li>
+                                <li>Five string machines, after the VP-330/VC340 and the Solina</li>
+                                <li>Stereo Percussions: the subtle, wide percussion layer, with Euclidean patterns</li>
+                                <li>A 16-pad sampler with recording, two speech synths, Noise FX and Space FX</li>
                             </ul>
                         </div>
                     </div>
 
                     <div class="feature reverse">
                         <figure class="window">
-                            <img src="img/DynamicEQ-960.webp" width="960" height="575" loading="lazy" alt="The Dynamic EQ effect dialog">
+                            <img src="img/MagicMaster-960.webp" width="960" height="559" loading="lazy" alt="The Magic Master effect dialog">
                         </figure>
                         <div>
                             <h3>Mixing &amp; effects</h3>
                             <ul>
-                                <li>49 rack effects and analyzers, on the master, inserts and sends</li>
-                                <li>Mixer view with channel strips, pan and stereo width, IN/OUT meters and clip LEDs</li>
-                                <li>Parametric, 32-band graphical, dynamic and vintage EQs</li>
-                                <li>Reverb 224 after the Lexicon 224, Room Mics, plus reverbs, ambience and early reflections</li>
-                                <li>Compression, an LA-2A-style optical leveler, gate, limiter, transient shaping, saturation and fuzz</li>
+                                <li>57 rack effects and analyzers, on the master, inserts and sends</li>
+                                <li>Mixer view with channel strips, pan and stereo width, IN/OUT meters, clip LEDs, mutes and gain staging</li>
+                                <li>Mixing Overview: audits the gain staging, EQ balance, dynamics, routing and stereo of the whole mix</li>
+                                <li>Parametric, 32-band graphical, dynamic and vintage EQs, and a resonance tamer</li>
+                                <li>Reverb 224 after the Lexicon 224, Room Mics, Shimmer Reverb, plus reverbs, ambience and early reflections</li>
+                                <li>Compression, LA-2A-, 1176- and SSL G-Bus-style compressors, a de-esser, Analog Bus console color, gate, limiters, transient shaping, saturation and fuzz</li>
+                                <li>Magic Master: automatic mastering for EDM in six stages</li>
                                 <li>LUFS, true-peak, RTA and phase scope metering, reference monitoring</li>
-                                <li>Offline renderer to WAV or FLAC, master mix or per-track stems</li>
+                                <li>Offline renderer to WAV or FLAC, master mix or per-track stems, also from the command line</li>
                             </ul>
                         </div>
                     </div>
@@ -171,9 +174,12 @@
                             <li>Keyboard-driven tracker editing in decimal values (0-127)</li>
                             <li>Automate any device or effect parameter, or draw the curve node by node</li>
                             <li>Arpeggiator, chords, step recording and live play</li>
-                            <li>Song Overview: the song's tracks as lanes in play order, with a playhead</li>
+                            <li>Song Overview: the song's tracks as lanes in play order, with notes and automations edited in place</li>
+                            <li>Mute a track or a column at one play order position only</li>
+                            <li>Split a column by note, e.g. the open hats out of the closed ones</li>
                             <li>MIDI hot-plug, per-track port and channel, SMF Type 1 export</li>
                             <li>ALSA, PulseAudio and JACK with optional transport sync</li>
+                            <li>Search the instruments and effects by keyword, e.g. glue, sidechain or 303</li>
                             <li>Translated into ten languages; saves to an open XML-based .nahd format</li>
                             <li>Will always be 100% FREE</li>
                         </ul>
