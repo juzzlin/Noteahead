@@ -27,17 +27,8 @@ EffectDialog {
     height: parent ? parent.height * Constants.largeDialogScale : 600
 
     //! A knob on one of the effect's parameters, which run 0..1 and are shown over 0..scale.
-    component ParameterKnob: Knob {
-        property string key
-        property real scale: 100
-        from: 0
-        to: scale
-        value: {
-            effectRackController.revision;
-            return effectRackController.parameterValue(root.effectIndex, key) * scale;
-        }
-        onMoved: v => effectRackController.setParameterValue(root.effectIndex, key, v / scale)
-        Layout.fillWidth: true
+    component ParameterKnob: EffectParameterKnob {
+        effectIndex: root.effectIndex
     }
 
     component SectionLabel: Label {

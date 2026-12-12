@@ -66,11 +66,13 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Components/AutomationRowHeading.qml
     ${QML_BASE_DIR}/Components/ClipLed.qml
     ${QML_BASE_DIR}/Components/ColumnsPopup.qml
+    ${QML_BASE_DIR}/Components/ComboBoxColumn.qml
     ${QML_BASE_DIR}/Components/DateField.qml
     ${QML_BASE_DIR}/Components/DeviceMenuButton.qml
     ${QML_BASE_DIR}/Components/DrumPad.qml
     ${QML_BASE_DIR}/Components/EffectDialogLauncher.qml
     ${QML_BASE_DIR}/Components/EffectEnabledCheckBox.qml
+    ${QML_BASE_DIR}/Components/EffectParameterKnob.qml
     ${QML_BASE_DIR}/Components/EffectPresetRow.qml
     ${QML_BASE_DIR}/Components/EffectSendsView.qml
     ${QML_BASE_DIR}/Components/EqCurveView.qml

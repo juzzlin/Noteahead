@@ -34,28 +34,6 @@ EffectDialog {
         Layout.topMargin: 10
     }
 
-    component ComboBoxColumn: ColumnLayout {
-        id: comboBoxColumn
-        property string label: ""
-        property alias model: comboBox.model
-        property int currentIndex: 0
-        signal activated(int index)
-        spacing: 5
-        Layout.alignment: Qt.AlignTop
-        Label {
-            text: comboBoxColumn.label
-            font.bold: true
-            font.pixelSize: 11
-            color: Theme.textSecondary
-        }
-        ComboBox {
-            id: comboBox
-            currentIndex: comboBoxColumn.currentIndex
-            onActivated: index => comboBoxColumn.activated(index)
-            Layout.fillWidth: true
-        }
-    }
-
     ScrollView {
         id: dialogScrollView
         anchors.fill: parent
