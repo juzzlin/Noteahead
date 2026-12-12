@@ -338,6 +338,31 @@ bool MagicMaster::isSettled() const
     return (!m_limiterEnabled || m_limiter.isSettled()) && (!m_eqEnabled || !m_resonanceEnabled || m_resonanceBank.isSettled()) && (m_quietFrames >= currentLatency);
 }
 
+bool MagicMaster::isDspIdle() const
+{
+    if (!isSettled()) {
+        return false;
+    }
+    if (m_clipperEnabled && std::abs(m_clipReductionDb) >= 1.0e-4) {
+        return false;
+    }
+    if (m_multibandEnabled && std::ranges::any_of(m_mbComps, [](const auto & comp) { return std::abs(comp.reductionDb()) >= 1.0e-4; })) {
+        return false;
+    }
+    return true;
+}
+
+bool MagicMaster::isIdle() const
+{
+    if (m_calibrationBypass.load(std::memory_order_relaxed)) {
+        return true;
+    }
+    if (m_contextDirty.load(std::memory_order_relaxed) || m_calibrationDirty.load(std::memory_order_relaxed) || m_resetMetersRequested.load(std::memory_order_relaxed)) {
+        return false;
+    }
+    return isDspIdle() && m_outputLoudness.isSettled() && m_outputTruePeak.isSettled();
+}
+
 void MagicMaster::setSongContext(const SongContext & context)
 {
     {
@@ -1477,6 +1502,35 @@ void MagicMaster::processBlock(AudioContext & context)
 
     const uint32_t frames { context.frameCount };
     double * buf { context.buffer.data() };
+
+    if (!context.priming && isDspIdle()) {
+        const size_t sampleCount { static_cast<size_t>(frames) * 2 };
+        bool bufferSilent { true };
+        for (size_t i = 0; i < sampleCount; i++) {
+            if (std::abs(buf[i]) >= 1.0e-12) {
+                bufferSilent = false;
+                break;
+            }
+        }
+        if (bufferSilent) {
+            m_inputTrimGain.reset();
+            m_toneAutoGain.reset();
+            m_eqAutoGain.reset();
+            m_clipReductionDb = 0.0;
+            if (!context.offline) {
+                if (!m_outputLoudness.isSettled()) {
+                    m_outputLoudness.processBlock(buf, frames);
+                }
+                if (!m_outputTruePeak.isSettled()) {
+                    m_outputTruePeak.ensureSampleRate(context.sampleRate);
+                    m_outputTruePeak.processBlock(context);
+                }
+            }
+            publishTelemetry();
+            return;
+        }
+    }
+
     for (uint32_t i = 0; i < frames; i++) {
         double & left { buf[i * 2] };
         double & right { buf[i * 2 + 1] };
@@ -1523,10 +1577,9 @@ void MagicMaster::processBlock(AudioContext & context)
     }
 
     if (!context.offline) {
-        for (uint32_t i = 0; i < frames; i++) {
-            m_outputLoudness.processSample(buf[i * 2], buf[i * 2 + 1]);
-            m_outputTruePeak.processSample(buf[i * 2], buf[i * 2 + 1]);
-        }
+        m_outputLoudness.processBlock(buf, frames);
+        m_outputTruePeak.ensureSampleRate(context.sampleRate);
+        m_outputTruePeak.processBlock(context);
     }
 
     publishTelemetry();

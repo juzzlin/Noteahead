@@ -1799,6 +1799,53 @@ void MagicMasterTest::test_inputTrim_shouldScaleRampAlignMultibandAndAutoCalibra
     }
 }
 
+void MagicMasterTest::test_idleFastPath_silenceAfterAudio_shouldDecayMetersAndSettleIdle()
+{
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+    QVERIFY(mm.isIdle());
+
+    // 1. Live audio wakes meters and keeps isIdle() false while meters are active
+    const size_t blockFrames { 512 };
+    std::vector<double> tone(blockFrames * 2, 0.0);
+    for (size_t b = 0; b < 50; b++) { // ~0.53 s at 48 kHz (past 400ms gating threshold for integrated LUFS)
+        for (size_t i = 0; i < blockFrames; i++) {
+            const size_t sampleIdx { b * blockFrames + i };
+            const double s { 0.4 * std::sin(2.0 * std::numbers::pi * 1000.0 * static_cast<double>(sampleIdx) / Rate) };
+            tone[i * 2] = s;
+            tone[i * 2 + 1] = s;
+        }
+        AudioContext ctx { .buffer = tone, .frameCount = static_cast<uint32_t>(blockFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+    }
+    QVERIFY(!mm.isIdle());
+    QVERIFY(mm.shortTermLufs() > -30.0f);
+    QVERIFY(mm.truePeakDb() > -20.0f);
+    QVERIFY(mm.truePeakHoldDb() > -20.0f);
+    const float integratedDuringAudio { mm.integratedLufs() };
+    QVERIFY(integratedDuringAudio > -30.0f);
+
+    // 2. Live silence must keep ticking LUFS and True Peak until they reach their floors, then mark isIdle() true
+    std::vector<double> silence(blockFrames * 2, 0.0);
+    for (int block = 0; block < 750 && !mm.isIdle(); block++) { // up to 8 seconds at 48 kHz
+        std::fill(silence.begin(), silence.end(), 0.0);
+        AudioContext ctx { .buffer = silence, .frameCount = static_cast<uint32_t>(blockFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(ctx);
+    }
+    QVERIFY(mm.isIdle());
+    QCOMPARE(mm.shortTermLufs(), -70.0f);
+    QCOMPARE(mm.truePeakDb(), -70.0f);
+    QCOMPARE(mm.truePeakHoldDb(), -70.0f);
+    QVERIFY(mm.integratedLufs() > -30.0f);
+
+    // 3. New tone wakes processing immediately
+    AudioContext wakeCtx { .buffer = tone, .frameCount = static_cast<uint32_t>(blockFrames), .sampleRate = static_cast<uint32_t>(Rate) };
+    mm.process(wakeCtx);
+    QVERIFY(!mm.isIdle());
+    const double peak { std::ranges::max(tone) };
+    QVERIFY(peak > 0.05);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(magic_master_test, noteahead::MagicMasterTest)

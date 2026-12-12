@@ -98,6 +98,7 @@ public:
     void setBpm(float bpm) override;
     size_t latencyFrames(double sampleRate) const override;
     bool isSettled() const override;
+    bool isIdle() const override;
 
     void processSample(double & left, double & right) override;
     void processBlock(AudioContext & context) override;
@@ -203,6 +204,7 @@ private:
     double softClip4xSample(double x) const;
     void updateClipperMeter(double peakPre, double peakPost);
     void publishTelemetry();
+    bool isDspIdle() const;
 
     // Parameters mirrored locally
     double m_inputGainDb { 0.0 };

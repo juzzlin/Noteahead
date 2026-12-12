@@ -109,10 +109,12 @@ public:
     //!
     //! Taken as vectors straight from the analyzer rather than through a QML list, for the same
     //! reason RtaRenderer takes them that way: this is called thirty times a second.
-    void setSpectrumLevels(std::vector<float> pre, std::vector<float> post);
+    //! Returns true when the levels changed and a repaint was scheduled.
+    bool setSpectrumLevels(std::vector<float> pre, std::vector<float> post);
 
     //! Where the bands sit, as normalised log-frequency spans, and which layout they came from.
-    void setSpectrumLayout(const std::vector<std::pair<float, float>> & positions, uint32_t generation);
+    //! Returns true when the layout changed and a repaint was scheduled.
+    bool setSpectrumLayout(const std::vector<std::pair<float, float>> & positions, uint32_t generation);
     uint32_t spectrumLayoutGeneration() const;
 
     void paint(QPainter * painter) override;

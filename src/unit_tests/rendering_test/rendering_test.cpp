@@ -5,7 +5,9 @@
 #include "../../application/service/render_worker.hpp"
 #include "../../common/constants.hpp"
 #include "../../domain/devices/device_factory.hpp"
+#include "../../domain/effects/effect.hpp"
 #include "../../domain/effects/effect_factory.hpp"
+#include "../../domain/effects/effect_rack.hpp"
 #include "../../domain/effects/master_calibration.hpp"
 #include "../../domain/midi/pitch_bend_data.hpp"
 #include "../../domain/tracker/event.hpp"
@@ -35,6 +37,7 @@
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/devices/wavetable_synth/wavetable_synth_device.hpp"
 #include "../../plugins/effects/analog_bus/analog_bus.hpp"
+#include "../../plugins/effects/delay/delay.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
 #include "../../plugins/effects/magic_master/magic_master.hpp"
 
@@ -2055,6 +2058,97 @@ void RenderingTest::test_render_ditherRealDiskWavAndFlac_shouldRoundTripBitExact
     for (const int32_t s : wavSamples1) {
         QCOMPARE(s & 0xFFFF, int32_t { 0 });
     }
+}
+
+namespace {
+
+class MasterRackCountingEffect : public Effect
+{
+public:
+    std::string type() const override
+    {
+        return "TestCounting";
+    }
+
+    std::string typeId() const override
+    {
+        return "00000000-0000-0000-0000-000000000001";
+    }
+
+    void processSample(double &, double &) override
+    {
+    }
+
+    void processBlock(AudioContext &) override
+    {
+        calls++;
+    }
+
+    size_t calls { 0 };
+};
+
+} // namespace
+
+void RenderingTest::test_masterInsertRack_idleSilence_shouldSkipSettledEffectsAndWakeOnSignal()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto delay = std::make_shared<Delay>();
+    if (const auto p { delay->parameter(Constants::NahdXml::xmlKeyDelayTime().toStdString()) }; p) {
+        p->get().setValue(0.004f); // 40 ms -> 1920 frames at 48 kHz
+    }
+    if (const auto p { delay->parameter(Constants::NahdXml::xmlKeyDelayMix().toStdString()) }; p) {
+        p->get().setValue(0.5f);
+    }
+    const auto counter = std::make_shared<MasterRackCountingEffect>();
+
+    audioEngine->insertEffectRack().setEffect(0, delay);
+    audioEngine->insertEffectRack().setEffect(1, counter);
+
+    constexpr uint32_t blockFrames { 512 };
+    std::vector<double> buffer(blockFrames * 2, 0.0);
+
+    // 1. After rack update, first idle block runs once, subsequent silent blocks skip both settled effects
+    for (int i = 0; i < 6; i++) {
+        std::fill(buffer.begin(), buffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { buffer }, blockFrames, 48000 };
+        audioEngine->process(ctx);
+    }
+    QCOMPARE(counter->calls, size_t { 1 });
+
+    // 2. Impulse wakes Delay & counter immediately
+    std::fill(buffer.begin(), buffer.end(), 0.0);
+    buffer[0] = 0.5;
+    buffer[1] = 0.5;
+    AudioContext impulseCtx { std::span<double> { buffer }, blockFrames, 48000 };
+    audioEngine->process(impulseCtx);
+    QCOMPARE(counter->calls, size_t { 2 });
+
+    // 3. Subsequent silent blocks must let Delay stay awake for its 40 ms echo and wake counter on the echo block
+    double echoPeak { 0.0 };
+    for (int i = 0; i < 6; i++) {
+        std::fill(buffer.begin(), buffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { buffer }, blockFrames, 48000 };
+        audioEngine->process(ctx);
+        for (const double s : buffer) {
+            echoPeak = std::max(echoPeak, std::abs(s));
+        }
+    }
+    QVERIFY(echoPeak > 0.05);
+    QVERIFY(counter->calls >= size_t { 4 });
+
+    // 4. After Delay tail completely settles, further silent blocks skip counter again
+    for (int i = 0; i < 200; i++) {
+        std::fill(buffer.begin(), buffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { buffer }, blockFrames, 48000 };
+        audioEngine->process(ctx);
+    }
+    const size_t callsBeforeIdle { counter->calls };
+    for (int i = 0; i < 10; i++) {
+        std::fill(buffer.begin(), buffer.end(), 0.0);
+        AudioContext ctx { std::span<double> { buffer }, blockFrames, 48000 };
+        audioEngine->process(ctx);
+    }
+    QCOMPARE(counter->calls, callsBeforeIdle);
 }
 
 } // namespace noteahead

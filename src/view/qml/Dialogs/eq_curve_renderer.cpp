@@ -60,6 +60,10 @@ QVariantList EqCurveRenderer::response() const
 
 void EqCurveRenderer::setResponse(const QVariantList & response)
 {
+    if (m_response == response) {
+        return;
+    }
+
     m_response = response;
     update();
     emit responseChanged();
@@ -72,6 +76,10 @@ QVariantList EqCurveRenderer::secondaryResponse() const
 
 void EqCurveRenderer::setSecondaryResponse(const QVariantList & response)
 {
+    if (m_secondaryResponse == response) {
+        return;
+    }
+
     m_secondaryResponse = response;
     update();
     emit secondaryResponseChanged();
@@ -174,18 +182,28 @@ bool EqCurveRenderer::spectrumUsesPost() const
     return m_spectrumMode == SpectrumPost || m_spectrumMode == SpectrumBoth || m_spectrumMode == SpectrumPreMinusPost || m_spectrumMode == SpectrumPostMinusPre;
 }
 
-void EqCurveRenderer::setSpectrumLevels(std::vector<float> pre, std::vector<float> post)
+bool EqCurveRenderer::setSpectrumLevels(std::vector<float> pre, std::vector<float> post)
 {
+    if (m_preLevels == pre && m_postLevels == post) {
+        return false;
+    }
+
     m_preLevels = std::move(pre);
     m_postLevels = std::move(post);
     update();
+    return true;
 }
 
-void EqCurveRenderer::setSpectrumLayout(const std::vector<std::pair<float, float>> & positions, uint32_t generation)
+bool EqCurveRenderer::setSpectrumLayout(const std::vector<std::pair<float, float>> & positions, uint32_t generation)
 {
+    if (m_spectrumPositions == positions && m_spectrumLayoutGeneration == generation) {
+        return false;
+    }
+
     m_spectrumPositions = positions;
     m_spectrumLayoutGeneration = generation;
     update();
+    return true;
 }
 
 uint32_t EqCurveRenderer::spectrumLayoutGeneration() const

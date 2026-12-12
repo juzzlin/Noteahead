@@ -56,9 +56,12 @@ void LufsMeter::processBlock(AudioContext & context)
     if (context.offline) {
         return;
     }
-    for (uint32_t i = 0; i < context.frameCount; i++) {
-        m_meter.processSample(context.buffer[i * 2], context.buffer[i * 2 + 1]);
-    }
+    m_meter.processBlock(context.buffer.data(), context.frameCount);
+}
+
+bool LufsMeter::isSettled() const
+{
+    return m_meter.isSettled();
 }
 
 void LufsMeter::reset()

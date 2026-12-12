@@ -100,6 +100,9 @@ public:
 
     void reset();
 
+    //! Whether every active tier has seen a full window of silence and all bands have decayed to FloorDb.
+    bool isSilent() const;
+
     std::vector<float> bandMagnitudesDb() const;
     std::vector<std::pair<float, float>> bandLogPositions() const;
 
@@ -128,7 +131,13 @@ private:
         int hopSize = 0;
         int hopFill = 0;
         int writePos = 0;
+        int quietFrames = 0;
+        bool settled = true;
     };
+
+    static constexpr float FloorDb { -100.0f };
+    static constexpr double SilenceSampleFloor { 1.0e-12 };
+    static constexpr double SilencePowerFloor { 1.0e-10 };
 
     //! Six resolutions span a factor of 32 in window length, which covers the ratio between the
     //! widest and narrowest band of a log display without leaving a gap a band can fall into.
@@ -187,6 +196,7 @@ private:
     std::vector<std::pair<float, float>> m_bandLogXPublic;
 
     std::atomic<uint32_t> m_layoutGeneration { 0 };
+    std::atomic<bool> m_allTiersSettled { true };
 
     double m_sampleRateCached = 44100.0;
     uint32_t m_lastSampleRate = 0;

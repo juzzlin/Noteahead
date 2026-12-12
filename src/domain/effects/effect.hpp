@@ -163,7 +163,13 @@ public:
     //! device running until then. True unless overridden: most effects have nothing to settle.
     //! A reverb or delay tail is not one of them: the engine keeps a device running for as long as
     //! its output, inserts included, had signal in the block before, so a tail is never cut.
+    //! Whether the effect is back at rest, i.e. it would do nothing to a silent input.
     virtual bool isSettled() const;
+
+    //! Whether the effect can be skipped completely on an idle silent block on an insert rack
+    //! without leaving live telemetry meters (such as LUFS / True Peak) frozen above floor.
+    //! Defaults to isSettled().
+    virtual bool isIdle() const;
 
     //! Whether Solo is registered and engaged. Public for the engine: on a send bus the effect
     //! leaves Solo alone, the bus returning only what it adds anyway, and Solo there means the

@@ -54,6 +54,7 @@ private slots:
     void test_calibrator_highPassedBassHeavyMix_shouldNotBoostSubIntoSpike();
     void test_stereoAir_lowCorrelationGuard_shouldNotWidenPhaseyMaterial();
     void test_inputTrim_shouldScaleRampAlignMultibandAndAutoCalibrate();
+    void test_idleFastPath_silenceAfterAudio_shouldDecayMetersAndSettleIdle();
 };
 
 } // namespace noteahead

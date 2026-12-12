@@ -267,6 +267,12 @@ private:
     std::vector<std::shared_ptr<Effect>> m_sendEffectsSnapshot;
     uint64_t m_sendEffectsVersion = std::numeric_limits<uint64_t>::max();
 
+    // Same snapshot for the master insert rack, plus per-slot active flags so settled effects on
+    // idle silent blocks can be skipped without holding m_insertEffectRack's mutex.
+    std::vector<std::shared_ptr<Effect>> m_masterEffectsSnapshot;
+    uint64_t m_masterEffectsVersion = std::numeric_limits<uint64_t>::max();
+    std::vector<uint8_t> m_masterEffectActiveFlags;
+
     // The same treatment for the chains, one snapshot per bus. A chain is read on the audio thread
     // once per block and EffectRack guards itself with a mutex, so going through the rack there
     // would put a lock on the send path -- see the jitter notes in DeviceService.

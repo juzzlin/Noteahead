@@ -231,6 +231,11 @@ bool Effect::isSettled() const
     return true;
 }
 
+bool Effect::isIdle() const
+{
+    return isSettled();
+}
+
 size_t Effect::latencyFrames(double) const
 {
     return 0;

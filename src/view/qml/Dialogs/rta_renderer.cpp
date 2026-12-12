@@ -32,20 +32,35 @@ RtaRenderer::RtaRenderer(QQuickItem * parent)
     m_clock.start();
 }
 
-void RtaRenderer::setBandLevels(const std::vector<float> & levels)
+bool RtaRenderer::setBandLevels(const std::vector<float> & levels)
 {
-    m_bands = levels;
+    const bool bandsChanged { m_bands != levels };
+    if (bandsChanged) {
+        m_bands = levels;
+    }
+
+    const int previousTopDb { m_topDb };
     if (m_autoTop && !levels.empty()) {
         fitTop(std::ranges::max(levels), static_cast<double>(m_clock.elapsed()) / 1000.0);
     }
-    update();
+
+    if (bandsChanged) {
+        update();
+    }
+
+    return bandsChanged || m_topDb != previousTopDb;
 }
 
-void RtaRenderer::setBandLayout(const std::vector<std::pair<float, float>> & positions, uint32_t generation)
+bool RtaRenderer::setBandLayout(const std::vector<std::pair<float, float>> & positions, uint32_t generation)
 {
+    if (m_bandPositions == positions && m_layoutGeneration == generation) {
+        return false;
+    }
+
     m_bandPositions = positions;
     m_layoutGeneration = generation;
     update();
+    return true;
 }
 
 uint32_t RtaRenderer::layoutGeneration() const

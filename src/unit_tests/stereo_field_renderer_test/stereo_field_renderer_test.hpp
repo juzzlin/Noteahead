@@ -31,6 +31,9 @@ private slots:
     void test_widthClass_aLongWayPastABoundary_shouldSkipToTheRightClass();
 
     void test_phaseRisk_crossingZero_shouldLatchUntilTheMarginIsPassed();
+
+    void test_setPoints_identicalInput_shouldNotEmitSignal();
+    void test_setBandCorrelations_identicalInput_shouldNotEmitSignal();
 };
 
 } // namespace noteahead

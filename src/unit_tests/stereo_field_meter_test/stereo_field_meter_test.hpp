@@ -41,6 +41,7 @@ private slots:
     void test_balance_centredInput_shouldReadCentre();
 
     void test_analysis_disabled_shouldNotUpdateTheReading();
+    void test_processBlock_silenceAfterTone_shouldDecayToFloorSettleAndWake();
 };
 
 } // namespace noteahead

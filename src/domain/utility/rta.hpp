@@ -47,6 +47,7 @@ public:
     //! the engine skips a quiet device and with it the insert rack, and the spectrum would then
     //! hang at the last block that had anything in it instead of falling away.
     bool isSettled() const override;
+    bool isSilent() const;
 
     //! Something has started or stopped showing the spectrum. The analysis runs while anything
     //! shows it: the RTA's dialog and the performance panel can both be open on the same one.

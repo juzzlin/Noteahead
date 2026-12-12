@@ -56,6 +56,11 @@ bool Rta::isSettled() const
     return m_analysisViewers.load(std::memory_order_relaxed) == 0;
 }
 
+bool Rta::isSilent() const
+{
+    return m_core.isSilent();
+}
+
 void Rta::addAnalysisViewer()
 {
     m_analysisViewers.fetch_add(1, std::memory_order_relaxed);

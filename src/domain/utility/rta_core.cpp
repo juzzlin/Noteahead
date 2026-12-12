@@ -118,11 +118,13 @@ void RtaCore::buildBands()
         if (newFftN != tier.fftN) {
             tier.fftN = newFftN;
             tier.specBins = newFftN / 2 + 1;
-            tier.hopFill = 0;
-            tier.writePos = 0;
-            std::fill(tier.inBuf.begin(), tier.inBuf.end(), 0.0);
             buildTierWindow(tier);
         }
+        std::fill_n(tier.inBuf.begin(), tier.fftN, 0.0);
+        tier.hopFill = 0;
+        tier.writePos = 0;
+        tier.quietFrames = tier.fftN;
+        tier.settled = true;
         tier.bands.clear();
         requestedFftN /= TierSizeRatio;
     }
@@ -217,9 +219,10 @@ void RtaCore::buildBands()
     m_smoothedPow.assign(actualB, 0.0);
     {
         const std::lock_guard<std::mutex> lock { m_bandMutex };
-        m_bandDb.assign(actualB, -100.0f);
+        m_bandDb.assign(actualB, FloorDb);
         m_bandLogXPublic = m_bandLogX;
     }
+    m_allTiersSettled.store(true, std::memory_order_relaxed);
     m_layoutGeneration.fetch_add(1, std::memory_order_release);
 }
 
@@ -250,19 +253,22 @@ void RtaCore::runTierAnalysis(Tier & tier)
         return;
     }
 
-    // The input is circular, so the window is applied while gathering rather than by shifting the
-    // whole buffer down every hop. The oldest sample is the one about to be overwritten.
-    const int tail = tier.fftN - tier.writePos;
-    for (int i = 0; i < tail; i++) {
-        tier.timeBuf[i] = tier.inBuf[tier.writePos + i] * tier.window[i];
-    }
-    for (int i = 0; i < tier.writePos; i++) {
-        tier.timeBuf[tail + i] = tier.inBuf[i] * tier.window[tail + i];
-    }
+    const bool inputQuiet { tier.quietFrames >= tier.fftN };
+    if (!inputQuiet) {
+        // The input is circular, so the window is applied while gathering rather than by shifting the
+        // whole buffer down every hop. The oldest sample is the one about to be overwritten.
+        const int tail = tier.fftN - tier.writePos;
+        for (int i = 0; i < tail; i++) {
+            tier.timeBuf[i] = tier.inBuf[tier.writePos + i] * tier.window[i];
+        }
+        for (int i = 0; i < tier.writePos; i++) {
+            tier.timeBuf[tail + i] = tier.inBuf[i] * tier.window[tail + i];
+        }
 
-    // Real input, so half a transform is all it takes: the bins above Nyquist mirror the ones below
-    // and the band sums never look at them.
-    Fft::forwardReal(tier.timeBuf.data(), tier.fftRe.data(), tier.fftIm.data(), tier.fftN);
+        // Real input, so half a transform is all it takes: the bins above Nyquist mirror the ones below
+        // and the band sums never look at them.
+        Fft::forwardReal(tier.timeBuf.data(), tier.fftRe.data(), tier.fftIm.data(), tier.fftN);
+    }
 
     double attackCoeff = 0.0, releaseCoeff = 0.0;
     smoothingCoefficients(tier, attackCoeff, releaseCoeff);
@@ -271,17 +277,27 @@ void RtaCore::runTierAnalysis(Tier & tier)
 
     auto & updates = m_bandUpdates;
     updates.clear();
+    bool allAtFloor { true };
     for (const int b : tier.bands) {
-        const auto [kLo, kHi] = m_bandBins[b];
-        const int weightOffset = m_bandWeightOffsets[b];
         double sumPow = 0.0;
-        for (int k = kLo; k <= kHi; k++) {
-            const double power = tier.fftRe[k] * tier.fftRe[k] + tier.fftIm[k] * tier.fftIm[k];
-            sumPow += m_bandWeights[weightOffset + k - kLo] * power * scale * scale;
+        if (!inputQuiet) {
+            const auto [kLo, kHi] = m_bandBins[b];
+            const int weightOffset = m_bandWeightOffsets[b];
+            for (int k = kLo; k <= kHi; k++) {
+                const double power = tier.fftRe[k] * tier.fftRe[k] + tier.fftIm[k] * tier.fftIm[k];
+                sumPow += m_bandWeights[weightOffset + k - kLo] * power * scale * scale;
+            }
         }
         const double coeff = (sumPow > m_smoothedPow[b]) ? attackCoeff : releaseCoeff;
         m_smoothedPow[b] = coeff * m_smoothedPow[b] + (1.0 - coeff) * sumPow;
-        updates.push_back({ b, static_cast<float>(10.0 * std::log10(m_smoothedPow[b] + 1e-20)) });
+        if (m_smoothedPow[b] <= SilencePowerFloor) {
+            m_smoothedPow[b] = 0.0;
+            updates.push_back({ b, FloorDb });
+        } else {
+            allAtFloor = false;
+            const float db { std::max(FloorDb, static_cast<float>(10.0 * std::log10(m_smoothedPow[b] + 1e-20))) };
+            updates.push_back({ b, db });
+        }
     }
 
     // Never waits on the drawing side: when it holds the levels, this hop's are dropped and the
@@ -290,6 +306,9 @@ void RtaCore::runTierAnalysis(Tier & tier)
     if (const std::unique_lock<std::mutex> lock { m_bandMutex, std::try_to_lock }; lock.owns_lock()) {
         for (const auto & [idx, db] : updates) {
             m_bandDb[idx] = db;
+        }
+        if (inputQuiet && allAtFloor) {
+            tier.settled = true;
         }
     }
 }
@@ -333,6 +352,25 @@ void RtaCore::setSampleRate(uint32_t sampleRate)
 void RtaCore::process(const AudioContext & context)
 {
     setSampleRate(context.sampleRate);
+
+    if (m_allTiersSettled.load(std::memory_order_relaxed)) {
+        uint32_t firstActive { context.frameCount };
+        for (uint32_t i = 0; i < context.frameCount; i++) {
+            const double mono { (context.buffer[i * 2] + context.buffer[i * 2 + 1]) * 0.5 };
+            if (std::abs(mono) > SilenceSampleFloor) {
+                firstActive = i;
+                break;
+            }
+        }
+        if (firstActive >= context.frameCount) {
+            return;
+        }
+        for (uint32_t i = firstActive; i < context.frameCount; i++) {
+            addSample((context.buffer[i * 2] + context.buffer[i * 2 + 1]) * 0.5);
+        }
+        return;
+    }
+
     for (uint32_t i = 0; i < context.frameCount; i++) {
         addSample((context.buffer[i * 2] + context.buffer[i * 2 + 1]) * 0.5);
     }
@@ -340,18 +378,55 @@ void RtaCore::process(const AudioContext & context)
 
 void RtaCore::addSample(double mono)
 {
-    for (auto & tier : m_tiers) {
-        tier.inBuf[tier.writePos] = mono;
-        tier.writePos++;
-        if (tier.writePos >= tier.fftN) {
-            tier.writePos = 0;
+    const bool silent { std::abs(mono) <= SilenceSampleFloor };
+    if (silent && m_allTiersSettled.load(std::memory_order_relaxed)) {
+        return;
+    }
+
+    if (!silent) {
+        m_allTiersSettled.store(false, std::memory_order_relaxed);
+        for (auto & tier : m_tiers) {
+            if (!tier.bands.empty()) {
+                tier.quietFrames = 0;
+                tier.settled = false;
+            }
         }
+    }
+
+    bool anyUnsettled { false };
+    for (auto & tier : m_tiers) {
+        if (tier.bands.empty() || tier.settled) {
+            continue;
+        }
+
+        if (!silent || tier.quietFrames < tier.fftN) {
+            tier.inBuf[tier.writePos] = silent ? 0.0 : mono;
+            tier.writePos++;
+            if (tier.writePos >= tier.fftN) {
+                tier.writePos = 0;
+            }
+            tier.quietFrames = silent ? (tier.quietFrames + 1) : 0;
+        }
+
         tier.hopFill++;
         if (tier.hopFill >= tier.hopSize) {
             tier.hopFill = 0;
             runTierAnalysis(tier);
         }
+
+        if (!tier.settled) {
+            anyUnsettled = true;
+        }
     }
+
+    if (silent && !anyUnsettled) {
+        m_allTiersSettled.store(true, std::memory_order_relaxed);
+    }
+}
+
+bool RtaCore::isSilent() const
+{
+    return m_allTiersSettled.load(std::memory_order_relaxed);
 }
 
 void RtaCore::reset()
@@ -360,12 +435,15 @@ void RtaCore::reset()
         std::fill(tier.inBuf.begin(), tier.inBuf.end(), 0.0);
         tier.hopFill = 0;
         tier.writePos = 0;
+        tier.quietFrames = tier.fftN;
+        tier.settled = true;
     }
     std::fill(m_smoothedPow.begin(), m_smoothedPow.end(), 0.0);
     {
         const std::lock_guard<std::mutex> lock { m_bandMutex };
-        std::fill(m_bandDb.begin(), m_bandDb.end(), -100.0f);
+        std::fill(m_bandDb.begin(), m_bandDb.end(), FloorDb);
     }
+    m_allTiersSettled.store(true, std::memory_order_relaxed);
 }
 
 } // namespace noteahead

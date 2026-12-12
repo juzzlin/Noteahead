@@ -53,6 +53,10 @@ SpectrumCompareRenderer::SpectrumCompareRenderer(QQuickItem * parent)
 
 void SpectrumCompareRenderer::setBands(const Bands & left, const Bands & right)
 {
+    if (m_left == left && m_right == right) {
+        return;
+    }
+
     m_left = left;
     m_right = right;
     update();
@@ -60,6 +64,10 @@ void SpectrumCompareRenderer::setBands(const Bands & left, const Bands & right)
 
 void SpectrumCompareRenderer::setNames(const QString & left, const QString & right)
 {
+    if (m_leftName == left && m_rightName == right) {
+        return;
+    }
+
     m_leftName = left;
     m_rightName = right;
     update();

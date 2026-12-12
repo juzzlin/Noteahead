@@ -18,6 +18,7 @@
 #include "../../view/qml/Dialogs/stereo_field_renderer.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QSignalSpy>
 #include <QTest>
 
 namespace noteahead {
@@ -100,6 +101,44 @@ void StereoFieldRendererTest::test_phaseRisk_crossingZero_shouldLatchUntilTheMar
     // Once flagged it stays flagged until the reading is clear of zero, not merely back at it.
     QVERIFY(StereoFieldRenderer::nextPhaseRisk(true, 0.01));
     QVERIFY(!StereoFieldRenderer::nextPhaseRisk(true, 0.05));
+}
+
+void StereoFieldRendererTest::test_setPoints_identicalInput_shouldNotEmitSignal()
+{
+    StereoFieldRenderer renderer;
+    QSignalSpy spy { &renderer, &StereoFieldRenderer::pointsChanged };
+
+    const QVariantList idlePoints = { 0.0, 0.0, 0.0, 0.0 };
+    renderer.setPoints(idlePoints);
+    QCOMPARE(spy.count(), 1);
+
+    renderer.setPoints(idlePoints);
+    QCOMPARE(spy.count(), 1);
+
+    const QVariantList activePoints = { 0.25, -0.25, 0.5, 0.1 };
+    renderer.setPoints(activePoints);
+    QCOMPARE(spy.count(), 2);
+
+    renderer.setPoints(activePoints);
+    QCOMPARE(spy.count(), 2);
+}
+
+void StereoFieldRendererTest::test_setBandCorrelations_identicalInput_shouldNotEmitSignal()
+{
+    StereoFieldRenderer renderer;
+    QSignalSpy spy { &renderer, &StereoFieldRenderer::bandCorrelationsChanged };
+
+    // Default matches { 1.0, 1.0, 1.0 }, so setting the idle value emits nothing.
+    const QVariantList idleCorrelations = { 1.0, 1.0, 1.0 };
+    renderer.setBandCorrelations(idleCorrelations);
+    QCOMPARE(spy.count(), 0);
+
+    const QVariantList wideCorrelations = { 0.9, 0.4, -0.2 };
+    renderer.setBandCorrelations(wideCorrelations);
+    QCOMPARE(spy.count(), 1);
+
+    renderer.setBandCorrelations(wideCorrelations);
+    QCOMPARE(spy.count(), 1);
 }
 
 } // namespace noteahead

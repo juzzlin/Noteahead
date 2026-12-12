@@ -137,6 +137,11 @@ bool StereoFieldMeter::isSettled() const
     return m_analysisViewers.load(std::memory_order_relaxed) == 0;
 }
 
+bool StereoFieldMeter::isSilent() const
+{
+    return m_isSilent.load(std::memory_order_relaxed);
+}
+
 void StereoFieldMeter::addAnalysisViewer()
 {
     if (m_analysisViewers.fetch_add(1, std::memory_order_relaxed) == 0) {
@@ -179,6 +184,11 @@ void StereoFieldMeter::processSample(double & left, double & right)
         return;
     }
 
+    if (std::abs(left) > 1.0e-12 || std::abs(right) > 1.0e-12) {
+        m_quietFrames = 0;
+        m_isSilent.store(false, std::memory_order_relaxed);
+    }
+
     updateState();
     analyse(left, right);
 }
@@ -198,11 +208,51 @@ void StereoFieldMeter::processBlock(AudioContext & context)
         m_shouldSyncParameters = false;
     }
 
+    bool blockHasSignal { false };
+    const size_t sampleCount { static_cast<size_t>(context.frameCount) * 2 };
+    for (size_t i = 0; i < sampleCount; i++) {
+        if (std::abs(context.buffer[i]) > 1.0e-12) {
+            blockHasSignal = true;
+            break;
+        }
+    }
+
+    if (!blockHasSignal && m_isSilent.load(std::memory_order_relaxed)) {
+        return;
+    }
+
+    if (blockHasSignal) {
+        m_quietFrames = 0;
+        m_isSilent.store(false, std::memory_order_relaxed);
+    }
+
     for (uint32_t i = 0; i < context.frameCount; i++) {
         analyse(context.buffer[i * 2], context.buffer[i * 2 + 1]);
     }
 
     m_scope.write(context.buffer.data(), context.frameCount, context.sampleRate);
+
+    if (!blockHasSignal) {
+        m_quietFrames += context.frameCount;
+        const auto meterSettled = [](const PairMeter & meter) {
+            return meter.squareA < 1.0e-12 && meter.squareB < 1.0e-12;
+        };
+        if (m_quietFrames >= 4096 && meterSettled(m_broadband) && meterSettled(m_midSide) && std::ranges::all_of(m_bands, meterSettled)) {
+            m_broadband.reset();
+            m_midSide.reset();
+            for (auto && band : m_bands) {
+                band.reset();
+            }
+            m_splitterL.reset();
+            m_splitterR.reset();
+            {
+                const std::lock_guard<std::mutex> lock { m_readingMutex };
+                m_reading = Reading {};
+            }
+            m_isSilent.store(true, std::memory_order_relaxed);
+            return;
+        }
+    }
 
     // Published once per block rather than per sample: the dialog reads it thirty times a second,
     // and taking the lock for every frame would be the only expensive thing this effect does.
@@ -269,6 +319,8 @@ void StereoFieldMeter::reset()
     }
     m_splitterL.reset();
     m_splitterR.reset();
+    m_quietFrames = 0;
+    m_isSilent.store(true, std::memory_order_relaxed);
 
     const std::lock_guard<std::mutex> lock { m_readingMutex };
     m_reading = Reading {};

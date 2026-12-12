@@ -120,6 +120,13 @@ double LoudnessMeter::applyKWeightR(double x)
 
 void LoudnessMeter::advanceBlock(double meanPower)
 {
+    if (meanPower < 1.0e-12) {
+        m_silentBlocks = std::min(m_silentBlocks + 1, NumBlocks);
+    } else {
+        m_silentBlocks = 0;
+        m_biquadsClean = false;
+    }
+
     m_blocks[m_blockWriteIdx] = meanPower;
     m_blockWriteIdx = (m_blockWriteIdx + 1) % NumBlocks;
     if (m_blocksValid < NumBlocks) {
@@ -148,6 +155,16 @@ void LoudnessMeter::advanceBlock(double meanPower)
     if (mBlocks == 4) {
         accumulateGatingBlock(momentaryPower);
         updateIntegrated();
+    }
+
+    if (m_silentBlocks >= NumBlocks && !m_biquadsClean) {
+        const auto isZero = [](double v) { return std::abs(v) < 1.0e-12; };
+        if (isZero(m_z1s1L) && isZero(m_z2s1L) && isZero(m_z1s2L) && isZero(m_z2s2L)
+            && isZero(m_z1s1R) && isZero(m_z2s1R) && isZero(m_z1s2R) && isZero(m_z2s2R)) {
+            m_z1s1L = m_z2s1L = m_z1s2L = m_z2s2L = 0.0;
+            m_z1s1R = m_z2s1R = m_z1s2R = m_z2s2R = 0.0;
+            m_biquadsClean = true;
+        }
     }
 }
 
@@ -211,6 +228,11 @@ void LoudnessMeter::applyPendingState()
 
 void LoudnessMeter::accumulateSample(double left, double right)
 {
+    if (std::abs(left) > 1.0e-12 || std::abs(right) > 1.0e-12) {
+        m_silentBlocks = 0;
+        m_biquadsClean = false;
+    }
+
     const double wL = applyKWeightL(left);
     const double wR = applyKWeightR(right);
     m_blockPowerSum += wL * wL + wR * wR;
@@ -220,6 +242,33 @@ void LoudnessMeter::accumulateSample(double left, double right)
         advanceBlock(m_blockPowerSum / static_cast<double>(m_blockSamples));
         m_blockPowerSum = 0.0;
         m_blockSamples = 0;
+    }
+}
+
+void LoudnessMeter::processBlock(const double * interleavedStereo, uint32_t frameCount)
+{
+    if (m_sampleRate <= 0 || !frameCount) {
+        return;
+    }
+
+    applyPendingState();
+
+    if (isSettled()) {
+        const size_t sampleCount { static_cast<size_t>(frameCount) * 2 };
+        bool silent { true };
+        for (size_t i = 0; i < sampleCount; i++) {
+            if (std::abs(interleavedStereo[i]) > 1.0e-12) {
+                silent = false;
+                break;
+            }
+        }
+        if (silent) {
+            return;
+        }
+    }
+
+    for (uint32_t i = 0; i < frameCount; i++) {
+        accumulateSample(interleavedStereo[i * 2], interleavedStereo[i * 2 + 1]);
     }
 }
 
@@ -242,11 +291,17 @@ void LoudnessMeter::write(const double * interleavedStereo, uint32_t frameCount,
     // Once per buffer rather than per sample: the reset is an atomic read-modify-write, and a device
     // meter runs it over every frame of every device otherwise.
     setSampleRate(sampleRate);
-    applyPendingState();
+    processBlock(interleavedStereo, frameCount);
+}
 
-    for (uint32_t i = 0; i < frameCount; i++) {
-        accumulateSample(interleavedStereo[i * 2], interleavedStereo[i * 2 + 1]);
-    }
+bool LoudnessMeter::isSettled() const
+{
+    return !m_resetRequested.load(std::memory_order_relaxed)
+      && m_silentBlocks >= NumBlocks
+      && m_blockPowerSum < 1.0e-12
+      && m_momentaryLufs.load(std::memory_order_relaxed) <= MinimumLufs
+      && m_shortTermLufs.load(std::memory_order_relaxed) <= MinimumLufs
+      && m_biquadsClean;
 }
 
 void LoudnessMeter::reset()
@@ -258,6 +313,8 @@ void LoudnessMeter::reset()
     m_blocks.fill(0.0);
     m_blockWriteIdx = 0;
     m_blocksValid = 0;
+    m_silentBlocks = NumBlocks;
+    m_biquadsClean = true;
     m_gateCounts.fill(0);
     m_gatePowerSums.fill(0.0);
     m_absGatedPowerSum = 0.0;

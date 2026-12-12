@@ -15,6 +15,7 @@
 
 #include "rta_renderer_test.hpp"
 
+#include "../../view/qml/Dialogs/eq_curve_renderer.hpp"
 #include "../../view/qml/Dialogs/rta_renderer.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
@@ -111,6 +112,45 @@ void RtaRendererTest::test_setBandLevels_autoTopOn_shouldFitTheTop()
     const auto renderer = fitting(-60);
     renderer->setBandLevels({ -40.0f, -21.0f, -50.0f });
     QCOMPARE(renderer->topDb(), -18);
+}
+
+void RtaRendererTest::test_setBandLevels_identicalInput_shouldNotScheduleRepaint()
+{
+    RtaRenderer renderer;
+    const std::vector<float> idle { -100.0f, -100.0f, -100.0f };
+    QVERIFY(renderer.setBandLevels(idle));
+    QVERIFY(!renderer.setBandLevels(idle));
+
+    const std::vector<float> active { -100.0f, -24.0f, -100.0f };
+    QVERIFY(renderer.setBandLevels(active));
+    QVERIFY(!renderer.setBandLevels(active));
+}
+
+void RtaRendererTest::test_setBandLayout_identicalInput_shouldNotScheduleRepaint()
+{
+    RtaRenderer renderer;
+    const std::vector<std::pair<float, float>> positions { { 0.0f, 0.3f }, { 0.3f, 0.7f }, { 0.7f, 1.0f } };
+    QVERIFY(renderer.setBandLayout(positions, 1));
+    QVERIFY(!renderer.setBandLayout(positions, 1));
+
+    QVERIFY(renderer.setBandLayout(positions, 2));
+    QVERIFY(!renderer.setBandLayout(positions, 2));
+}
+
+void RtaRendererTest::test_eqCurveRenderer_identicalSpectrum_shouldNotScheduleRepaint()
+{
+    EqCurveRenderer renderer;
+    const std::vector<std::pair<float, float>> positions { { 0.0f, 0.5f }, { 0.5f, 1.0f } };
+    QVERIFY(renderer.setSpectrumLayout(positions, 1));
+    QVERIFY(!renderer.setSpectrumLayout(positions, 1));
+
+    const std::vector<float> idle { -100.0f, -100.0f };
+    QVERIFY(renderer.setSpectrumLevels(idle, idle));
+    QVERIFY(!renderer.setSpectrumLevels(idle, idle));
+
+    const std::vector<float> active { -30.0f, -24.0f };
+    QVERIFY(renderer.setSpectrumLevels(active, idle));
+    QVERIFY(!renderer.setSpectrumLevels(active, idle));
 }
 
 } // namespace noteahead

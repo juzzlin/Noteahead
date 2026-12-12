@@ -89,6 +89,9 @@ void DbTpMeter::processChannel(double sample, double & peak, double & peakHold,
         peak = instPeak;
     } else {
         peak *= m_decayPerSample;
+        if (peak < 1.0e-5) {
+            peak = 0.0;
+        }
     }
 
     // Peak hold: update when new maximum, hold for m_holdSamples, then decay
@@ -99,7 +102,7 @@ void DbTpMeter::processChannel(double sample, double & peak, double & peakHold,
         holdCounter--;
     } else {
         peakHold *= m_holdDecayPerSample;
-        if (peakHold < 1.0e-12) {
+        if (peakHold < 1.0e-5) {
             peakHold = 0.0;
         }
     }
@@ -175,6 +178,21 @@ void DbTpMeter::reset()
 
 void DbTpMeter::sync()
 {
+}
+
+bool DbTpMeter::isSettled() const
+{
+    const auto bufClean = [](const std::array<double, 4> & buf) {
+        return std::ranges::all_of(buf, [](double v) { return std::abs(v) <= 1.0e-12; });
+    };
+    return m_peakL < 1.0e-5
+      && m_peakR < 1.0e-5
+      && m_peakHoldL < 1.0e-5
+      && m_peakHoldR < 1.0e-5
+      && m_holdCounterL == 0
+      && m_holdCounterR == 0
+      && bufClean(m_bufL)
+      && bufClean(m_bufR);
 }
 
 float DbTpMeter::truePeakL() const

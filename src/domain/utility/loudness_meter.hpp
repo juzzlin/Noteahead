@@ -51,8 +51,13 @@ public:
     //! Audio-thread: fold one interleaved stereo buffer into the measurement. No-op when inactive.
     void write(const double * interleavedStereo, uint32_t frameCount, uint32_t sampleRate);
 
+    //! Audio-thread: fold one interleaved stereo buffer in. Ungated; set the sample rate separately.
+    void processBlock(const double * interleavedStereo, uint32_t frameCount);
+
     //! Audio-thread: fold one stereo frame in. Ungated; set the sample rate separately.
     void processSample(double left, double right);
+
+    bool isSettled() const;
 
     //! Rate the following samples were taken at. A change re-derives the filters and starts the
     //! measurement over, since neither the filter state nor the blocks mean anything across one.
@@ -107,6 +112,8 @@ private:
     std::array<double, NumBlocks> m_blocks {};
     size_t m_blockWriteIdx { 0 };
     size_t m_blocksValid { 0 };
+    size_t m_silentBlocks { NumBlocks };
+    bool m_biquadsClean { true };
 
     // Integrated loudness. The gated measurement needs every 400-ms gating block the song has ever
     // produced, which cannot be a growing list on the audio thread, so the blocks go into a fixed

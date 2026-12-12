@@ -121,6 +121,10 @@ QVariantList StereoFieldRenderer::points() const
 
 void StereoFieldRenderer::setPoints(const QVariantList & points)
 {
+    if (m_points == points) {
+        return;
+    }
+
     m_points = points;
     emit pointsChanged();
     update();
@@ -149,11 +153,18 @@ QVariantList StereoFieldRenderer::bandCorrelations() const
 
 void StereoFieldRenderer::setBandCorrelations(const QVariantList & correlations)
 {
-    m_bandCorrelations = correlations;
-    for (size_t i = 0; i < m_bandPhaseRisk.size(); i++) {
+    std::array<bool, 3> nextRisk = m_bandPhaseRisk;
+    for (size_t i = 0; i < nextRisk.size(); i++) {
         const double value = i < static_cast<size_t>(correlations.size()) ? correlations.at(static_cast<int>(i)).toDouble() : 1.0;
-        m_bandPhaseRisk[i] = nextPhaseRisk(m_bandPhaseRisk[i], value);
+        nextRisk[i] = nextPhaseRisk(nextRisk[i], value);
     }
+
+    if (m_bandCorrelations == correlations && m_bandPhaseRisk == nextRisk) {
+        return;
+    }
+
+    m_bandCorrelations = correlations;
+    m_bandPhaseRisk = nextRisk;
     emit bandCorrelationsChanged();
     update();
 }

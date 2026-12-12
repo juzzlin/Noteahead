@@ -40,6 +40,7 @@ public:
     void processBlock(AudioContext & context) override;
     void reset() override;
     void sync() override;
+    bool isSettled() const override;
 
     float momentaryLufs() const;
     float shortTermLufs() const;

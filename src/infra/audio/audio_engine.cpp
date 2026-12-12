@@ -1048,6 +1048,11 @@ void AudioEngine::process(AudioContext & context)
         m_sendEffectsSnapshot = m_sendEffectRack->effects();
         m_sendEffectsVersion = version;
     }
+    if (const auto version = m_insertEffectRack->version(); version != m_masterEffectsVersion) {
+        m_masterEffectsSnapshot = m_insertEffectRack->effects();
+        m_masterEffectsVersion = version;
+        m_masterEffectActiveFlags.assign(m_masterEffectsSnapshot.size(), 1);
+    }
     refreshSendChainSnapshots();
     auto & effects = m_sendEffectsSnapshot;
     const size_t sendCount = effects.size();
@@ -1324,10 +1329,31 @@ void AudioEngine::process(AudioContext & context)
     // context handed in by the backend carries none, so they are put in place here, after every
     // device and every send bus has been rendered into them.
     context.deviceOutputBuffers = std::span<const std::span<const double>>(m_deviceOutputBufferSpans);
-    if (m_masterRackProcessLimit) {
-        m_insertEffectRack->processInPlaceRange(context, 0, *m_masterRackProcessLimit);
+    if (m_insertEffectRack->enabled()) {
+        const size_t masterLimit { m_masterRackProcessLimit ? std::min(*m_masterRackProcessLimit, m_masterEffectsSnapshot.size()) : m_masterEffectsSnapshot.size() };
+        bool hasSignal { context.offline || bufferContainsSignal(context.buffer, bufferSize) };
+        for (size_t i = 0; i < masterLimit; i++) {
+            const auto & effect = m_masterEffectsSnapshot[i];
+            if (!effect || !effect->enabled()) {
+                m_masterEffectActiveFlags[i] = 0;
+                continue;
+            }
+
+            effect->ensureSampleRate(context.sampleRate);
+            const bool inputHadSignal { hasSignal };
+            if (!hasSignal && !m_masterEffectActiveFlags[i] && effect->isIdle() && !sideChainIsFeeding(effect, context.deviceOutputBuffers, bufferSize)) {
+                continue;
+            }
+
+            effect->setSendMode(false);
+            effect->process(context);
+            if (!context.offline) {
+                hasSignal = bufferContainsSignal(context.buffer, bufferSize);
+                m_masterEffectActiveFlags[i] = (inputHadSignal || hasSignal) ? 1 : 0;
+            }
+        }
     } else {
-        m_insertEffectRack->processInPlace(context);
+        std::fill(m_masterEffectActiveFlags.begin(), m_masterEffectActiveFlags.end(), 0);
     }
 
     // After the master rack, so nothing shapes the click and no device meters see it, and never
@@ -1484,6 +1510,7 @@ void AudioEngine::reset()
     std::fill(m_deviceRanFlags.begin(), m_deviceRanFlags.end(), 0);
     std::fill(m_deviceDirectSendActiveFlags.begin(), m_deviceDirectSendActiveFlags.end(), 0);
     std::fill(m_effectActiveFlags.begin(), m_effectActiveFlags.end(), 0);
+    std::fill(m_masterEffectActiveFlags.begin(), m_masterEffectActiveFlags.end(), 0);
 }
 
 void AudioEngine::clear()
@@ -1518,6 +1545,7 @@ void AudioEngine::clear()
     std::fill(m_deviceRanFlags.begin(), m_deviceRanFlags.end(), 0);
     std::fill(m_deviceDirectSendActiveFlags.begin(), m_deviceDirectSendActiveFlags.end(), 0);
     std::fill(m_effectActiveFlags.begin(), m_effectActiveFlags.end(), 0);
+    std::fill(m_masterEffectActiveFlags.begin(), m_masterEffectActiveFlags.end(), 0);
 }
 
 float AudioEngine::bpm() const

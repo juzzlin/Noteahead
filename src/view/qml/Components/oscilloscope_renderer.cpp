@@ -37,6 +37,10 @@ QVariantList OscilloscopeRenderer::samples() const
 
 void OscilloscopeRenderer::setSamples(const QVariantList & samples)
 {
+    if (m_samples == samples) {
+        return;
+    }
+
     m_samples = samples;
 
     m_peak = 0.0;

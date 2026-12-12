@@ -33,6 +33,9 @@ private slots:
     void test_fitTop_beyondTheLimits_shouldClamp();
     void test_setBandLevels_autoTopOff_shouldLeaveTheTop();
     void test_setBandLevels_autoTopOn_shouldFitTheTop();
+    void test_setBandLevels_identicalInput_shouldNotScheduleRepaint();
+    void test_setBandLayout_identicalInput_shouldNotScheduleRepaint();
+    void test_eqCurveRenderer_identicalSpectrum_shouldNotScheduleRepaint();
 };
 
 } // namespace noteahead

@@ -35,6 +35,7 @@ private slots:
     void test_lufsMeter_integrated_afterQuietPassage_shouldFollowTheRelativeGate();
     void test_lufsMeter_integrated_shortAudio_shouldStayAtFloor();
     void test_lufsMeter_requestReset_shouldClearReadingsAtNextSample();
+    void test_isSettled_shouldWaitForShortTermDecayAndRespectRequestReset();
 };
 
 } // namespace noteahead

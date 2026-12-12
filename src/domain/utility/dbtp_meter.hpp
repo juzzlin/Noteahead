@@ -39,6 +39,7 @@ public:
     void processBlock(AudioContext & context) override;
     void reset() override;
     void sync() override;
+    bool isSettled() const override;
 
     float truePeakL() const;
     float truePeakR() const;

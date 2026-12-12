@@ -36,6 +36,10 @@ QVariantList PhaseScopeRenderer::reference() const
 
 void PhaseScopeRenderer::setReference(const QVariantList & reference)
 {
+    if (m_reference == reference) {
+        return;
+    }
+
     m_reference = reference;
     emit referenceChanged();
     update();
@@ -48,6 +52,10 @@ QVariantList PhaseScopeRenderer::trace() const
 
 void PhaseScopeRenderer::setTrace(const QVariantList & trace)
 {
+    if (m_trace == trace) {
+        return;
+    }
+
     m_trace = trace;
     emit traceChanged();
     update();

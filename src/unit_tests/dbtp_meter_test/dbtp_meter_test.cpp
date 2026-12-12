@@ -176,6 +176,28 @@ void DbTpMeterTest::test_dbtpMeter_processBlock_matchesProcessSample()
     QVERIFY(std::abs(blockMeter.truePeakHoldR() - perSample.truePeakHoldR()) < 1.0e-6f);
 }
 
+void DbTpMeterTest::test_isSettled_shouldWaitForHoldAndDecay()
+{
+    DbTpMeter meter;
+    meter.setSampleRate(sampleRate);
+    QVERIFY(meter.isSettled());
+
+    feedSine(meter, 1000.0, 0.5, 0.2);
+    QVERIFY(!meter.isSettled());
+
+    // Inside the 2-second peak hold window: must stay unsettled so the peak hold does not freeze.
+    feedSilence(meter, 1.0);
+    QVERIFY(!meter.isSettled());
+
+    // Past 2s hold + -60 dB/s decay down below threshold: settles cleanly at floor.
+    feedSilence(meter, 6.0);
+    QVERIFY(meter.isSettled());
+    QCOMPARE(meter.truePeakL(), meterFloor);
+    QCOMPARE(meter.truePeakR(), meterFloor);
+    QCOMPARE(meter.truePeakHoldL(), meterFloor);
+    QCOMPARE(meter.truePeakHoldR(), meterFloor);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(dbtp_meter_test, noteahead::DbTpMeterTest)

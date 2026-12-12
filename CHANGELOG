@@ -135,6 +135,11 @@ New features:
 
 Bug fixes:
 
+* Performance: eliminate excessive idle CPU usage in UI renderers, meters, RTA, and master insert rack
+  - Skip redundant repaints and signal emissions on unchanged idle inputs in RTA, Oscilloscope, Stereo Field, EQ Curve, Phase Scope, and Spectrum Compare renderers
+  - Converge `RtaCore`, `StereoFieldMeter`, `DbTpMeter`, and `LoudnessMeter` cleanly to exact floor values on silence and skip redundant analysis once settled
+  - Track master insert rack idle state (including `MagicMaster` DSP & live meter settling) so settled master effects are skipped on silence and wake immediately on signal
+
 * Magic Master: fix sub calibration blind spot, sub boost resonance, and low-correlation stereo widening
   - Calibrate the 40 Hz Sub band using power-averaging above the SubClean HPF so cleanly high-passed mixes are not misread as sub-deficient
   - Cap upward Auto EQ sub boosts (`SubMaxBoostDb`) and taper them when 85 Hz bass is already hot, preventing resonant 50 Hz spikes

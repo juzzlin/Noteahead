@@ -342,6 +342,46 @@ void RtaTest::test_bands_whiteNoise_shouldNotStepWhereResolutionChanges()
     }
 }
 
+void RtaTest::test_rta_silenceAfterTone_shouldDecayToFloorSettleAndWake()
+{
+    const auto rta = makeRta(0.0f);
+    QVERIFY(rta->isSilent());
+
+    // 1. Feed a 1 kHz sine wave: analyzer wakes immediately and peak rises
+    std::vector<double> tone(48000 * 2);
+    for (size_t i = 0; i < 48000; i++) {
+        const double s = 0.5 * std::sin(2.0 * std::numbers::pi * 1000.0 * static_cast<double>(i) / DefaultSampleRate);
+        tone[i * 2] = s;
+        tone[i * 2 + 1] = s;
+    }
+    feedBuffer(*rta, tone);
+    QVERIFY(!rta->isSilent());
+    QVERIFY(std::ranges::max(rta->bandMagnitudesDb()) > -20.0f);
+
+    // 2. Feed silence until every tier settles cleanly to the exact -100 dB floor
+    std::vector<double> silence(512 * 2, 0.0);
+    for (int block = 0; block < 1200 && !rta->isSilent(); block++) {
+        feedBuffer(*rta, silence);
+    }
+    QVERIFY(rta->isSilent());
+
+    const auto settledLevels = rta->bandMagnitudesDb();
+    QVERIFY(!settledLevels.empty());
+    for (const float db : settledLevels) {
+        QCOMPARE(db, -100.0f);
+    }
+
+    // 3. Repeated idle silence leaves levels bit-identical
+    feedBuffer(*rta, silence);
+    QVERIFY(rta->isSilent());
+    QCOMPARE(rta->bandMagnitudesDb(), settledLevels);
+
+    // 4. Next tone wakes analysis promptly
+    feedBuffer(*rta, tone);
+    QVERIFY(!rta->isSilent());
+    QVERIFY(std::ranges::max(rta->bandMagnitudesDb()) > -20.0f);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(rta_test, noteahead::RtaTest)

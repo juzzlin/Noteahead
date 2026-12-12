@@ -56,10 +56,12 @@ public:
     //! Taken as a vector straight from the analyzer rather than through a QML list: this is called
     //! sixty times a second on up to 128 bars, and boxing every one of them into a QVariant on the
     //! way through the engine costs more than drawing them does.
-    void setBandLevels(const std::vector<float> & levels);
+    //! Returns true when the levels or fitted top changed and a repaint was scheduled.
+    bool setBandLevels(const std::vector<float> & levels);
 
     //! Where the bars sit, as normalised log-frequency spans, and which layout they came from.
-    void setBandLayout(const std::vector<std::pair<float, float>> & positions, uint32_t generation);
+    //! Returns true when the layout changed and a repaint was scheduled.
+    bool setBandLayout(const std::vector<std::pair<float, float>> & positions, uint32_t generation);
 
     //! The layout generation last handed to setBandLayout(), so the caller can skip sending one
     //! that has not moved.

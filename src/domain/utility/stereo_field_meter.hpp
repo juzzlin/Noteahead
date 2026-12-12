@@ -66,6 +66,7 @@ public:
     //! last thing it saw for as long as the silence lasts, and reading as a field that is still
     //! there. Silence is a reading like any other and has to be measured to be shown.
     bool isSettled() const override;
+    bool isSilent() const;
 
     //! Analysis costs nothing while nothing is showing it, so it is gated rather than always run.
     //! Counted, as its dialog and the performance panel can show the same meter at once.
@@ -146,6 +147,8 @@ private:
     Reading m_reading;
 
     double m_meterCoefficient { 0.0 };
+    size_t m_quietFrames { 0 };
+    std::atomic<bool> m_isSilent { true };
     bool m_shouldSyncParameters { false };
     uint32_t m_lastSampleRate { 0 };
 };

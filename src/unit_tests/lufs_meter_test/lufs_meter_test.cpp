@@ -15,6 +15,7 @@
 
 #include "lufs_meter_test.hpp"
 
+#include "../../domain/dsp/audio_context.hpp"
 #include "../../domain/utility/loudness_analyzer.hpp"
 #include "../../domain/utility/lufs_meter.hpp"
 #include "unit_tests/runner/test_runner.hpp"
@@ -253,6 +254,48 @@ void LufsMeterTest::test_lufsMeter_requestReset_shouldClearReadingsAtNextSample(
     feed(meter, makeSine(1000.0, 0.01, 5.0));
 
     QVERIFY(meter.integratedLufs() < -35.0f);
+}
+
+void LufsMeterTest::test_isSettled_shouldWaitForShortTermDecayAndRespectRequestReset()
+{
+    LufsMeter meter;
+    meter.setSampleRate(sampleRate);
+    QVERIFY(meter.isSettled());
+
+    std::vector<double> toneBuf(static_cast<size_t>(sampleRate) * 2, 0.0);
+    for (size_t i = 0; i < static_cast<size_t>(sampleRate); i++) {
+        const double s = 0.25 * std::sin(2.0 * std::numbers::pi * 1000.0 * static_cast<double>(i) / sampleRate);
+        toneBuf[i * 2] = s;
+        toneBuf[i * 2 + 1] = s;
+    }
+    AudioContext toneCtx { .buffer = toneBuf, .frameCount = static_cast<uint32_t>(sampleRate), .sampleRate = static_cast<uint32_t>(sampleRate) };
+    meter.process(toneCtx);
+    QVERIFY(!meter.isSettled());
+    const float integratedDuringTone { meter.integratedLufs() };
+    QVERIFY(integratedDuringTone > -20.0f);
+
+    // Must wait until the 3s short-term window empties to floor
+    std::vector<double> silenceBlock(4800 * 2, 0.0);
+    AudioContext silenceCtx { .buffer = silenceBlock, .frameCount = 4800, .sampleRate = static_cast<uint32_t>(sampleRate) };
+    for (int i = 0; i < 10; i++) {
+        meter.process(silenceCtx);
+    }
+    QVERIFY(!meter.isSettled());
+
+    for (int i = 0; i < 40 && !meter.isSettled(); i++) {
+        meter.process(silenceCtx);
+    }
+    QVERIFY(meter.isSettled());
+    QCOMPARE(meter.momentaryLufs(), lufsFloor);
+    QCOMPARE(meter.shortTermLufs(), lufsFloor);
+    QVERIFY(meter.integratedLufs() > -20.0f);
+
+    // requestReset() keeps isSettled() false until the audio thread applies the reset
+    meter.requestReset();
+    QVERIFY(!meter.isSettled());
+    meter.process(silenceCtx);
+    QVERIFY(meter.isSettled());
+    QCOMPARE(meter.integratedLufs(), lufsFloor);
 }
 
 } // namespace noteahead

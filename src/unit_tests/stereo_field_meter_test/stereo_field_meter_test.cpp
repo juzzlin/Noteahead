@@ -229,6 +229,50 @@ void StereoFieldMeterTest::test_analysis_disabled_shouldNotUpdateTheReading()
     QCOMPARE(reading.balance, 0.0f);
 }
 
+void StereoFieldMeterTest::test_processBlock_silenceAfterTone_shouldDecayToFloorSettleAndWake()
+{
+    const auto meter = makeMeter();
+    QVERIFY(meter->isSilent());
+
+    // Wide signal sets active reading and marks meter non-silent
+    run(*meter, [](int index, double & left, double & right) {
+        left = sine(index, 440.0) * 0.5;
+        right = -left; }, static_cast<int>(sampleRate));
+    QVERIFY(!meter->isSilent());
+    QVERIFY(meter->reading().sideDb > -20.0f);
+
+    // Silence decays readings to exact floor, zeros scope, and activates idle fast-path
+    std::vector<double> silence(512 * 2, 0.0);
+    for (int block = 0; block < 1200 && !meter->isSilent(); block++) {
+        AudioContext context {};
+        context.buffer = std::span<double> { silence.data(), silence.size() };
+        context.frameCount = 512;
+        context.sampleRate = sampleRate;
+        meter->process(context);
+    }
+    QVERIFY(meter->isSilent());
+
+    const auto settled = meter->reading();
+    QCOMPARE(settled.midDb, -100.0f);
+    QCOMPARE(settled.sideDb, -100.0f);
+    QCOMPARE(settled.correlation, 1.0f);
+    QCOMPARE(settled.balance, 0.0f);
+    const auto trace = meter->trace(64);
+    for (const float v : trace.left) {
+        QCOMPARE(v, 0.0f);
+    }
+    for (const float v : trace.right) {
+        QCOMPARE(v, 0.0f);
+    }
+
+    // Signal wakes meter immediately
+    run(*meter, [](int index, double & left, double & right) {
+        left = sine(index, 440.0) * 0.5;
+        right = -left; }, static_cast<int>(sampleRate / 2));
+    QVERIFY(!meter->isSilent());
+    QVERIFY(meter->reading().sideDb > -20.0f);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(stereo_field_meter_test, noteahead::StereoFieldMeterTest)

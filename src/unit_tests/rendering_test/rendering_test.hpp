@@ -44,6 +44,7 @@ private slots:
     void test_render_dither_shouldQuantizeDeterministicallyAndDifferFromOff();
     void test_render_ditherWithNormalize_shouldDitherOnlyFinalPass();
     void test_render_ditherRealDiskWavAndFlac_shouldRoundTripBitExactPcm16();
+    void test_masterInsertRack_idleSilence_shouldSkipSettledEffectsAndWakeOnSignal();
 };
 
 } // namespace noteahead

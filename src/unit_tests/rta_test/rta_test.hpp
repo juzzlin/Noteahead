@@ -40,6 +40,7 @@ private slots:
     void test_bandCount_mode96_shouldProduceNinetySixBars();
     void test_response_highBand_shouldSettleSoonerThanLowBand();
     void test_bands_whiteNoise_shouldNotStepWhereResolutionChanges();
+    void test_rta_silenceAfterTone_shouldDecayToFloorSettleAndWake();
 };
 
 } // namespace noteahead
