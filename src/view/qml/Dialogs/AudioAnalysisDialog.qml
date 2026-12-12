@@ -130,6 +130,15 @@ AnimatedDialog {
             dbRange: 18
             leftColor: root.leftColor
             rightColor: root.rightColor
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                cursorShape: compareRenderer.cursorActive ? Qt.CrossCursor : Qt.ArrowCursor
+                onPositionChanged: mouse => compareRenderer.setCursorPosition(mouse.x, mouse.y)
+                onExited: compareRenderer.clearCursor()
+            }
         }
     }
 

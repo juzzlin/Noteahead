@@ -5,6 +5,9 @@ Release date:
 
 New features:
 
+* Analyse audio dialog: add interactive hover cursor to the spectrum comparison graph
+  - Displays exact frequency, interpolated A and B levels, and B - A difference when both files are loaded
+
 * Performance Panel: allow horizontal stretching of RTA elements
   - Drag the right edge to resize (double-click to reset) or pick `Default Width` / `1.5×` / `2×` / `3×` from the right-click menu
   - Saved per element in the project file, with minimum width clamped to default and stretchability controlled by each element's C++ `maxWidth`
