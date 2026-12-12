@@ -48,6 +48,12 @@ class RenderSettingsModel : public QObject
     Q_PROPERTY(int trimSeconds READ trimSeconds WRITE setTrimSeconds NOTIFY changed)
     //! Whole seconds plus tenths of a second, the same split the trim spin boxes use for minutes and
     //! seconds. The project format holds no floating-point values; see RenderSettings.
+    Q_PROPERTY(bool leadInEnabled READ leadInEnabled WRITE setLeadInEnabled NOTIFY changed)
+    Q_PROPERTY(int leadInSeconds READ leadInSeconds WRITE setLeadInSeconds NOTIFY changed)
+    Q_PROPERTY(int leadInTenths READ leadInTenths WRITE setLeadInTenths NOTIFY changed)
+    Q_PROPERTY(bool fadeInEnabled READ fadeInEnabled WRITE setFadeInEnabled NOTIFY changed)
+    Q_PROPERTY(int fadeInSeconds READ fadeInSeconds WRITE setFadeInSeconds NOTIFY changed)
+    Q_PROPERTY(int fadeInTenths READ fadeInTenths WRITE setFadeInTenths NOTIFY changed)
     Q_PROPERTY(bool fadeOutEnabled READ fadeOutEnabled WRITE setFadeOutEnabled NOTIFY changed)
     Q_PROPERTY(int fadeOutSeconds READ fadeOutSeconds WRITE setFadeOutSeconds NOTIFY changed)
     Q_PROPERTY(int fadeOutTenths READ fadeOutTenths WRITE setFadeOutTenths NOTIFY changed)
@@ -92,6 +98,24 @@ public:
 
     int trimSeconds() const;
     void setTrimSeconds(int seconds);
+
+    bool leadInEnabled() const;
+    void setLeadInEnabled(bool enabled);
+
+    int leadInSeconds() const;
+    void setLeadInSeconds(int seconds);
+
+    int leadInTenths() const;
+    void setLeadInTenths(int tenths);
+
+    bool fadeInEnabled() const;
+    void setFadeInEnabled(bool enabled);
+
+    int fadeInSeconds() const;
+    void setFadeInSeconds(int seconds);
+
+    int fadeInTenths() const;
+    void setFadeInTenths(int tenths);
 
     bool fadeOutEnabled() const;
     void setFadeOutEnabled(bool enabled);

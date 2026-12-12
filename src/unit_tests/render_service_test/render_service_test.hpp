@@ -17,6 +17,7 @@ private slots:
     void test_renderMaster_parameterAutomation_shouldSweepTheEffect();
     void test_renderMaster_parameterAutomation_shouldSweepTheDevice();
     void test_renderMaster_masterLatency_shouldBeTakenOut();
+    void test_renderMaster_masterLatency_withLeadIn_shouldStartAtLeadIn();
     void test_renderMaster_disabledLatency_shouldNotBeTakenOut();
     void test_renderMaster_shouldTagTheBuild();
     void test_calibrateMasterEffects_shouldCalibrateWithoutEmittingRenderingFinished();

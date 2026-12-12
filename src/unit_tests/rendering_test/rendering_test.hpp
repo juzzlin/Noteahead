@@ -28,6 +28,10 @@ private slots:
     void test_render_shouldTrimAudio();
     void test_render_silence_shouldFitInsideTrim();
     void test_render_silence_withoutTrim_shouldExtendFile();
+    void test_render_leadIn_withoutTrim_shouldPrependSilence();
+    void test_render_leadIn_withTrim_shouldFitInsideTrim();
+    void test_render_leadIn_longerThanTrim_shouldRenderSilence();
+    void test_render_fadeIn_shouldRampUpFromZero();
     void test_render_fadeOut_shouldRampDownToZero();
     void test_render_shouldNormalizeAudio();
 

@@ -160,6 +160,66 @@ void RenderSettingsModel::setTrimSeconds(int seconds)
     apply([&](RenderSettings & settings) { settings.setTrimSeconds(seconds); });
 }
 
+bool RenderSettingsModel::leadInEnabled() const
+{
+    return read(m_editorService, [](const RenderSettings & s) { return s.leadInEnabled(); });
+}
+
+void RenderSettingsModel::setLeadInEnabled(bool enabled)
+{
+    apply([&](RenderSettings & settings) { settings.setLeadInEnabled(enabled); });
+}
+
+int RenderSettingsModel::leadInSeconds() const
+{
+    return read(m_editorService, [](const RenderSettings & s) { return s.leadInSeconds(); });
+}
+
+void RenderSettingsModel::setLeadInSeconds(int seconds)
+{
+    apply([&](RenderSettings & settings) { settings.setLeadInSeconds(seconds); });
+}
+
+int RenderSettingsModel::leadInTenths() const
+{
+    return read(m_editorService, [](const RenderSettings & s) { return s.leadInTenths(); });
+}
+
+void RenderSettingsModel::setLeadInTenths(int tenths)
+{
+    apply([&](RenderSettings & settings) { settings.setLeadInTenths(tenths); });
+}
+
+bool RenderSettingsModel::fadeInEnabled() const
+{
+    return read(m_editorService, [](const RenderSettings & s) { return s.fadeInEnabled(); });
+}
+
+void RenderSettingsModel::setFadeInEnabled(bool enabled)
+{
+    apply([&](RenderSettings & settings) { settings.setFadeInEnabled(enabled); });
+}
+
+int RenderSettingsModel::fadeInSeconds() const
+{
+    return read(m_editorService, [](const RenderSettings & s) { return s.fadeInSeconds(); });
+}
+
+void RenderSettingsModel::setFadeInSeconds(int seconds)
+{
+    apply([&](RenderSettings & settings) { settings.setFadeInSeconds(seconds); });
+}
+
+int RenderSettingsModel::fadeInTenths() const
+{
+    return read(m_editorService, [](const RenderSettings & s) { return s.fadeInTenths(); });
+}
+
+void RenderSettingsModel::setFadeInTenths(int tenths)
+{
+    apply([&](RenderSettings & settings) { settings.setFadeInTenths(tenths); });
+}
+
 bool RenderSettingsModel::fadeOutEnabled() const
 {
     return read(m_editorService, [](const RenderSettings & s) { return s.fadeOutEnabled(); });

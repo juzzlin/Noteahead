@@ -356,6 +356,107 @@ AnimatedDialog {
                         Layout.fillWidth: true
                         spacing: 12
 
+                        // Column 1: Lead-in
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 6
+
+                            CheckBox {
+                                id: leadInCheckBox
+                                text: qsTr("Lead-in")
+                                checked: renderSettingsModel.leadInEnabled
+                                onToggled: renderSettingsModel.leadInEnabled = checked
+                            }
+
+                            SpinBox {
+                                id: leadInSecSpinBox
+                                Layout.fillWidth: true
+                                enabled: leadInCheckBox.checked
+                                from: 0
+                                to: 59
+                                value: renderSettingsModel.leadInSeconds
+                                editable: true
+                                onValueModified: renderSettingsModel.leadInSeconds = value
+                                Keys.onReturnPressed: focus = false
+                            }
+
+                            Label {
+                                text: "s"
+                                enabled: leadInCheckBox.checked
+                            }
+
+                            SpinBox {
+                                id: leadInTenthsSpinBox
+                                Layout.fillWidth: true
+                                enabled: leadInCheckBox.checked
+                                from: 0
+                                to: 9
+                                value: renderSettingsModel.leadInTenths
+                                editable: true
+                                onValueModified: renderSettingsModel.leadInTenths = value
+                                Keys.onReturnPressed: focus = false
+                            }
+
+                            Label {
+                                text: qsTr("/10 s")
+                                enabled: leadInCheckBox.checked
+                            }
+                        }
+
+                        // Column 2: Fade in
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 6
+
+                            CheckBox {
+                                id: fadeInCheckBox
+                                text: qsTr("Fade in")
+                                checked: renderSettingsModel.fadeInEnabled
+                                onToggled: renderSettingsModel.fadeInEnabled = checked
+                            }
+
+                            SpinBox {
+                                id: fadeInSecSpinBox
+                                Layout.fillWidth: true
+                                enabled: fadeInCheckBox.checked
+                                from: 0
+                                to: 59
+                                value: renderSettingsModel.fadeInSeconds
+                                editable: true
+                                onValueModified: renderSettingsModel.fadeInSeconds = value
+                                Keys.onReturnPressed: focus = false
+                            }
+
+                            Label {
+                                text: "s"
+                                enabled: fadeInCheckBox.checked
+                            }
+
+                            SpinBox {
+                                id: fadeInTenthsSpinBox
+                                Layout.fillWidth: true
+                                enabled: fadeInCheckBox.checked
+                                from: 0
+                                to: 9
+                                value: renderSettingsModel.fadeInTenths
+                                editable: true
+                                onValueModified: renderSettingsModel.fadeInTenths = value
+                                Keys.onReturnPressed: focus = false
+                            }
+
+                            Label {
+                                text: qsTr("/10 s")
+                                enabled: fadeInCheckBox.checked
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+
                         // Column 1: Fade out
                         RowLayout {
                             Layout.fillWidth: true
@@ -412,7 +513,7 @@ AnimatedDialog {
 
                             CheckBox {
                                 id: silenceCheckBox
-                                text: qsTr("Silence")
+                                text: qsTr("Lead-out")
                                 checked: renderSettingsModel.silenceEnabled
                                 onToggled: renderSettingsModel.silenceEnabled = checked
                             }

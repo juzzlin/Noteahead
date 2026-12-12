@@ -44,6 +44,12 @@ void populate(RenderSettings & settings)
     settings.setTrimEnabled(true);
     settings.setTrimMinutes(3);
     settings.setTrimSeconds(30);
+    settings.setLeadInEnabled(true);
+    settings.setLeadInSeconds(1);
+    settings.setLeadInTenths(4);
+    settings.setFadeInEnabled(true);
+    settings.setFadeInSeconds(3);
+    settings.setFadeInTenths(6);
     settings.setFadeOutEnabled(true);
     settings.setFadeOutSeconds(5);
     settings.setFadeOutTenths(5);
@@ -66,6 +72,12 @@ void verify(const RenderSettings & settings)
     QCOMPARE(settings.trimEnabled(), true);
     QCOMPARE(settings.trimMinutes(), 3);
     QCOMPARE(settings.trimSeconds(), 30);
+    QCOMPARE(settings.leadInEnabled(), true);
+    QCOMPARE(settings.leadInSeconds(), 1);
+    QCOMPARE(settings.leadInTenths(), 4);
+    QCOMPARE(settings.fadeInEnabled(), true);
+    QCOMPARE(settings.fadeInSeconds(), 3);
+    QCOMPARE(settings.fadeInTenths(), 6);
     QCOMPARE(settings.fadeOutEnabled(), true);
     QCOMPARE(settings.fadeOutSeconds(), 5);
     QCOMPARE(settings.fadeOutTenths(), 5);
@@ -115,9 +127,20 @@ void RenderSettingsTest::test_defaults_shouldBeTheOnesANewSongStartsFrom()
     QCOMPARE(settings.analyzeEnabled(), true);
     QCOMPARE(settings.normalizeEnabled(), false);
     QCOMPARE(settings.trimEnabled(), false);
+    QCOMPARE(settings.leadInEnabled(), false);
+    QCOMPARE(settings.fadeInEnabled(), false);
     QCOMPARE(settings.fadeOutEnabled(), false);
     QCOMPARE(settings.silenceEnabled(), false);
     QCOMPARE(settings.fastRender(), false);
+}
+
+void RenderSettingsTest::test_leadInAndFadeIn_unused_shouldNotBeSerialized()
+{
+    // Saving a project that never used them must leave its file as it was.
+    Metadata metadata;
+    const auto data = serialize(metadata);
+    QVERIFY(!data.contains(Constants::NahdXml::xmlKeyLeadInEnabled().toUtf8()));
+    QVERIFY(!data.contains(Constants::NahdXml::xmlKeyFadeInEnabled().toUtf8()));
 }
 
 void RenderSettingsTest::test_serialization_shouldRoundTripThroughMetadata()

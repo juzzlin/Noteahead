@@ -53,6 +53,15 @@ struct RenderOptions
     bool trim = false;
     int trimMinutes = 0;
     int trimSeconds = 0;
+    //! Silence starting the file, before the first frame of the song. Carved out of the trimmed
+    //! length when trimming, like the tail silence, and prepended otherwise.
+    bool leadIn = false;
+    int leadInSeconds = 0;
+    int leadInTenths = 0;
+    //! Fades the audio in from where the lead-in ends.
+    bool fadeIn = false;
+    int fadeInSeconds = 0;
+    int fadeInTenths = 0;
     //! Fades the audio out so that it reaches silence where the tail silence begins.
     bool fadeOut = false;
     int fadeOutSeconds = 0;

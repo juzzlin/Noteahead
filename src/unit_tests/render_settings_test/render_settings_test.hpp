@@ -27,6 +27,7 @@ class RenderSettingsTest : public QObject
 private slots:
     void test_defaults_shouldBeTheOnesANewSongStartsFrom();
     void test_serialization_shouldRoundTripThroughMetadata();
+    void test_leadInAndFadeIn_unused_shouldNotBeSerialized();
     void test_serialization_commaDecimalLocale_shouldRoundTrip();
     void test_metadataWithoutRenderSettings_shouldKeepDefaults();
     void test_renderSettingsWithoutFastRender_shouldStayReproducible();

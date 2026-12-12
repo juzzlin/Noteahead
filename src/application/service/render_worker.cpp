@@ -310,34 +310,52 @@ void RenderWorker::render(const QString & fileName,
         std::vector<int32_t> finalPcmBuffer {};
 
         quint64 totalFramesWritten = 0;
+        const auto tenthsToFrames = [sampleRate](bool enabled, int seconds, int tenths) -> quint64 {
+            return enabled ? static_cast<quint64>(seconds * 10 + tenths) * sampleRate / 10 : 0;
+        };
         const quint64 targetTrimFrames = static_cast<quint64>(options.trimMinutes * 60 + options.trimSeconds) * sampleRate;
-        const quint64 silenceFrames = options.silence ? static_cast<quint64>(options.silenceSeconds * 10 + options.silenceTenths) * sampleRate / 10 : 0;
-        const quint64 requestedFadeFrames = options.fadeOut ? static_cast<quint64>(options.fadeOutSeconds * 10 + options.fadeOutTenths) * sampleRate / 10 : 0;
+        const quint64 silenceFrames = tenthsToFrames(options.silence, options.silenceSeconds, options.silenceTenths);
+        const quint64 requestedLeadInFrames = tenthsToFrames(options.leadIn, options.leadInSeconds, options.leadInTenths);
+        const quint64 requestedFadeInFrames = tenthsToFrames(options.fadeIn, options.fadeInSeconds, options.fadeInTenths);
+        const quint64 requestedFadeFrames = tenthsToFrames(options.fadeOut, options.fadeOutSeconds, options.fadeOutTenths);
 
-        // Trimming fixes the length of the whole file, so the tail silence is carved out of its end.
-        // Without it there is nothing to fit inside and the silence simply extends the file past the
-        // song end. The prediction matches what the loop below writes to within a single sample,
-        // which the fade's flat landing on zero absorbs.
-        const quint64 targetTotalFrames = options.trim ? targetTrimFrames : predictedFrames + silenceFrames;
-        const quint64 audioEndFrames = targetTotalFrames > silenceFrames ? targetTotalFrames - silenceFrames : 0;
-        const quint64 fadeStartFrames = audioEndFrames > requestedFadeFrames ? audioEndFrames - requestedFadeFrames : 0;
+        // Trimming fixes the length of the whole file, so the lead-in and the tail silence are both
+        // carved out of it. Without it there is nothing to fit inside and they simply extend the file
+        // past either end of the song. The prediction matches what the loop below writes to within a
+        // single sample, which the fade's flat landing on zero absorbs.
+        const quint64 targetTotalFrames = options.trim ? targetTrimFrames : requestedLeadInFrames + predictedFrames + silenceFrames;
+        // A trim too short for both leaves a file of silence, the lead-in taking precedence.
+        const quint64 leadInFrames = std::min(requestedLeadInFrames, targetTotalFrames);
+        const quint64 audioEndFrames = std::max(leadInFrames, targetTotalFrames > silenceFrames ? targetTotalFrames - silenceFrames : 0);
+        const quint64 fadeInEndFrames = std::min(leadInFrames + requestedFadeInFrames, audioEndFrames);
+        const quint64 fadeInFrames = fadeInEndFrames - leadInFrames;
+        const quint64 fadeStartFrames = audioEndFrames > requestedFadeFrames ? std::max(leadInFrames, audioEndFrames - requestedFadeFrames) : leadInFrames;
         // A fade longer than the music itself simply fades the whole of it.
         const quint64 fadeFrames = audioEndFrames - fadeStartFrames;
         // Only trimming and the tail silence fix the length of the file. A plain render still runs
         // for as long as it runs, so that a mispredicted end cannot truncate it.
         const bool hasFixedLength = options.trim || silenceFrames > 0;
+        const bool applyFade = options.fadeIn || options.fadeOut;
 
         // Equal-power cosine: it leaves the music at full level and lands on zero with zero slope, so
-        // being a sample off at either end cannot be heard.
-        const auto fadeGain = [fadeStartFrames, audioEndFrames, fadeFrames](quint64 frame) {
-            if (frame <= fadeStartFrames) {
-                return 1.0;
+        // being a sample off at either end cannot be heard. The fade in is the same curve mirrored,
+        // and where the two overlap in a short song their gains multiply.
+        const auto fadeGain = [&options, leadInFrames, fadeInEndFrames, fadeInFrames, fadeStartFrames, audioEndFrames, fadeFrames](quint64 frame) {
+            double gain = 1.0;
+            if (options.fadeIn && frame < fadeInEndFrames) {
+                const double position = static_cast<double>(frame - leadInFrames) / static_cast<double>(fadeInFrames);
+                gain *= 0.5 * (1.0 - std::cos(std::numbers::pi * position));
             }
-            if (frame >= audioEndFrames) {
-                return 0.0;
+            if (options.fadeOut) {
+                if (frame >= audioEndFrames) {
+                    return 0.0;
+                }
+                if (frame > fadeStartFrames) {
+                    const double position = static_cast<double>(frame - fadeStartFrames) / static_cast<double>(fadeFrames);
+                    gain *= 0.5 * (1.0 + std::cos(std::numbers::pi * position));
+                }
             }
-            const double position = static_cast<double>(frame - fadeStartFrames) / static_cast<double>(fadeFrames);
-            return 0.5 * (1.0 + std::cos(std::numbers::pi * position));
+            return gain;
         };
 
         // A linear-phase master is late by its latency. The frames it owes are dropped from the start
@@ -357,7 +375,7 @@ void RenderWorker::render(const QString & fileName,
                 }
                 for (size_t i = 0; i < totalSamples; i++) {
                     auto sample = audioBuffer[first + i];
-                    if (options.fadeOut) {
+                    if (applyFade) {
                         sample *= fadeGain(startFrame + i / 2);
                     }
                     finalPcmBuffer[i] = dither.quantizeToPcmInt32(std::clamp(sample, -1.0, 1.0), i % channelCount);
@@ -371,7 +389,7 @@ void RenderWorker::render(const QString & fileName,
             } else {
                 for (size_t i = 0; i < totalSamples; i++) {
                     auto sample = audioBuffer[first + i];
-                    if (options.fadeOut) {
+                    if (applyFade) {
                         sample *= fadeGain(startFrame + i / 2);
                     }
                     // Clamp to prevent overflow when writing to PCM, but leave Float_32 alone
@@ -387,10 +405,45 @@ void RenderWorker::render(const QString & fileName,
             return totalSamples / 2;
         };
 
+        // Silence goes to the file as it is, past the fades and the latency compensation: the
+        // master's latency is owed by the song, not by the silence around it.
+        const auto pushSilence = [&](quint64 frames) {
+            std::vector<float> silenceBuffer(useDither ? 0 : 16384 * 2, 0.0f);
+            std::vector<int32_t> silencePcmBuffer(useDither ? 16384 * 2 : 0, 0);
+            quint64 framesLeft = frames;
+            while (!isCanceled() && framesLeft > 0) {
+                const size_t chunkFrames = std::min(static_cast<size_t>(framesLeft), size_t { 16384 });
+                if (useDither) {
+                    for (size_t i = 0; i < chunkFrames * 2; i++) {
+                        silencePcmBuffer[i] = dither.quantizeToPcmInt32(0.0, i % channelCount);
+                    }
+                    while (!recorder.pushPcm(silencePcmBuffer.data(), chunkFrames * 2)) {
+                        if (isCanceled()) {
+                            break;
+                        }
+                        std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+                    }
+                } else {
+                    while (!recorder.push(silenceBuffer.data(), chunkFrames * 2)) {
+                        if (isCanceled()) {
+                            break;
+                        }
+                        std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
+                    }
+                }
+                framesLeft -= chunkFrames;
+            }
+        };
+
+        if (leadInFrames > 0) {
+            pushSilence(leadInFrames);
+            totalFramesWritten = leadInFrames;
+        }
+
         if (canReusePreMaster) {
             const size_t rackCount = masterEffects.size();
             const quint64 preMasterFrames = preMasterAudio.size() / 2;
-            const quint64 framesToReplay = hasFixedLength ? std::min(preMasterFrames, audioEndFrames + masterLatencyFrames) : preMasterFrames;
+            const quint64 framesToReplay = hasFixedLength ? std::min(preMasterFrames, audioEndFrames - leadInFrames + masterLatencyFrames) : preMasterFrames;
             const quint64 chunkFramesLimit = static_cast<quint64>(targetRenderBlockFrames);
             quint64 offsetFrames = 0;
             quint64 lastReportedReplayFrame = 0;
@@ -545,32 +598,7 @@ void RenderWorker::render(const QString & fileName,
         // Pads out to the target length: the tail silence, and the shortfall when the song is shorter
         // than the trim
         if (!isCanceled() && hasFixedLength && totalFramesWritten < targetTotalFrames) {
-            const quint64 remainingFrames = targetTotalFrames - totalFramesWritten;
-            std::vector<float> silenceBuffer(useDither ? 0 : 16384 * 2, 0.0f);
-            std::vector<int32_t> silencePcmBuffer(useDither ? 16384 * 2 : 0, 0);
-            quint64 framesLeft = remainingFrames;
-            while (!isCanceled() && framesLeft > 0) {
-                const size_t chunkFrames = std::min(static_cast<size_t>(framesLeft), size_t { 16384 });
-                if (useDither) {
-                    for (size_t i = 0; i < chunkFrames * 2; i++) {
-                        silencePcmBuffer[i] = dither.quantizeToPcmInt32(0.0, i % channelCount);
-                    }
-                    while (!recorder.pushPcm(silencePcmBuffer.data(), chunkFrames * 2)) {
-                        if (isCanceled()) {
-                            break;
-                        }
-                        std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
-                    }
-                } else {
-                    while (!recorder.push(silenceBuffer.data(), chunkFrames * 2)) {
-                        if (isCanceled()) {
-                            break;
-                        }
-                        std::this_thread::sleep_for(std::chrono::milliseconds { 1 });
-                    }
-                }
-                framesLeft -= chunkFrames;
-            }
+            pushSilence(targetTotalFrames - totalFramesWritten);
             totalFramesWritten = targetTotalFrames;
         }
 

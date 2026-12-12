@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Render audio: add Lead-in silence and Fade in, mirroring Fade out and Lead-out (was Silence)
+
 * Analyse audio dialog: add interactive hover cursor to the spectrum comparison graph
   - Displays exact frequency, interpolated A and B levels, and B - A difference when both files are loaded
 

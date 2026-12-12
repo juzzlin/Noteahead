@@ -127,6 +127,66 @@ void RenderSettings::setTrimSeconds(int seconds)
     m_trimSeconds = seconds;
 }
 
+bool RenderSettings::leadInEnabled() const
+{
+    return m_leadInEnabled;
+}
+
+void RenderSettings::setLeadInEnabled(bool enabled)
+{
+    m_leadInEnabled = enabled;
+}
+
+int RenderSettings::leadInSeconds() const
+{
+    return m_leadInSeconds;
+}
+
+void RenderSettings::setLeadInSeconds(int seconds)
+{
+    m_leadInSeconds = seconds;
+}
+
+int RenderSettings::leadInTenths() const
+{
+    return m_leadInTenths;
+}
+
+void RenderSettings::setLeadInTenths(int tenths)
+{
+    m_leadInTenths = tenths;
+}
+
+bool RenderSettings::fadeInEnabled() const
+{
+    return m_fadeInEnabled;
+}
+
+void RenderSettings::setFadeInEnabled(bool enabled)
+{
+    m_fadeInEnabled = enabled;
+}
+
+int RenderSettings::fadeInSeconds() const
+{
+    return m_fadeInSeconds;
+}
+
+void RenderSettings::setFadeInSeconds(int seconds)
+{
+    m_fadeInSeconds = seconds;
+}
+
+int RenderSettings::fadeInTenths() const
+{
+    return m_fadeInTenths;
+}
+
+void RenderSettings::setFadeInTenths(int tenths)
+{
+    m_fadeInTenths = tenths;
+}
+
 bool RenderSettings::fadeOutEnabled() const
 {
     return m_fadeOutEnabled;
@@ -222,6 +282,17 @@ void RenderSettings::serializeToXml(ProjectWriter & writer) const
     writer.writeAttribute(Constants::NahdXml::xmlKeyTrimEnabled(), m_trimEnabled ? Constants::NahdXml::xmlValueTrue() : Constants::NahdXml::xmlValueFalse());
     writer.writeAttribute(Constants::NahdXml::xmlKeyTrimMinutes(), QString::number(m_trimMinutes));
     writer.writeAttribute(Constants::NahdXml::xmlKeyTrimSeconds(), QString::number(m_trimSeconds));
+    // Absent until used, so that saving a project which never used them leaves its file as it was.
+    if (m_leadInEnabled || m_leadInSeconds || m_leadInTenths) {
+        writer.writeAttribute(Constants::NahdXml::xmlKeyLeadInEnabled(), m_leadInEnabled ? Constants::NahdXml::xmlValueTrue() : Constants::NahdXml::xmlValueFalse());
+        writer.writeAttribute(Constants::NahdXml::xmlKeyLeadInSeconds(), QString::number(m_leadInSeconds));
+        writer.writeAttribute(Constants::NahdXml::xmlKeyLeadInTenths(), QString::number(m_leadInTenths));
+    }
+    if (m_fadeInEnabled || m_fadeInSeconds || m_fadeInTenths) {
+        writer.writeAttribute(Constants::NahdXml::xmlKeyFadeInEnabled(), m_fadeInEnabled ? Constants::NahdXml::xmlValueTrue() : Constants::NahdXml::xmlValueFalse());
+        writer.writeAttribute(Constants::NahdXml::xmlKeyFadeInSeconds(), QString::number(m_fadeInSeconds));
+        writer.writeAttribute(Constants::NahdXml::xmlKeyFadeInTenths(), QString::number(m_fadeInTenths));
+    }
     writer.writeAttribute(Constants::NahdXml::xmlKeyFadeOutEnabled(), m_fadeOutEnabled ? Constants::NahdXml::xmlValueTrue() : Constants::NahdXml::xmlValueFalse());
     writer.writeAttribute(Constants::NahdXml::xmlKeyFadeOutSeconds(), QString::number(m_fadeOutSeconds));
     writer.writeAttribute(Constants::NahdXml::xmlKeyFadeOutTenths(), QString::number(m_fadeOutTenths));
@@ -260,6 +331,12 @@ void RenderSettings::deserializeFromXml(ProjectReader & reader)
     m_trimEnabled = boolean(Constants::NahdXml::xmlKeyTrimEnabled(), m_trimEnabled);
     m_trimMinutes = integer(Constants::NahdXml::xmlKeyTrimMinutes(), m_trimMinutes);
     m_trimSeconds = integer(Constants::NahdXml::xmlKeyTrimSeconds(), m_trimSeconds);
+    m_leadInEnabled = boolean(Constants::NahdXml::xmlKeyLeadInEnabled(), m_leadInEnabled);
+    m_leadInSeconds = integer(Constants::NahdXml::xmlKeyLeadInSeconds(), m_leadInSeconds);
+    m_leadInTenths = integer(Constants::NahdXml::xmlKeyLeadInTenths(), m_leadInTenths);
+    m_fadeInEnabled = boolean(Constants::NahdXml::xmlKeyFadeInEnabled(), m_fadeInEnabled);
+    m_fadeInSeconds = integer(Constants::NahdXml::xmlKeyFadeInSeconds(), m_fadeInSeconds);
+    m_fadeInTenths = integer(Constants::NahdXml::xmlKeyFadeInTenths(), m_fadeInTenths);
     m_fadeOutEnabled = boolean(Constants::NahdXml::xmlKeyFadeOutEnabled(), m_fadeOutEnabled);
     m_fadeOutSeconds = integer(Constants::NahdXml::xmlKeyFadeOutSeconds(), m_fadeOutSeconds);
     m_fadeOutTenths = integer(Constants::NahdXml::xmlKeyFadeOutTenths(), m_fadeOutTenths);

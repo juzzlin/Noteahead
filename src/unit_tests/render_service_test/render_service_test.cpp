@@ -36,6 +36,7 @@
 #include <chrono>
 #include <cmath>
 #include <condition_variable>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -714,7 +715,7 @@ void RenderServiceTest::test_renderMaster_shouldTagTheBuild()
 namespace {
 
 //! Renders an empty song through @p masterInserts and returns the left channel of the file.
-std::vector<float> renderThrough(const std::vector<std::shared_ptr<Effect>> & masterInserts)
+std::vector<float> renderThrough(const std::vector<std::shared_ptr<Effect>> & masterInserts, const std::function<void(RenderSettings &)> & configure = {})
 {
     auto audioEngine = std::make_shared<AudioEngine>();
     auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
@@ -723,6 +724,9 @@ std::vector<float> renderThrough(const std::vector<std::shared_ptr<Effect>> & ma
     song->setBeatsPerMinute(120);
     song->setLinesPerBeat(4);
     song->setInstrument(0, std::make_shared<Instrument>(Constants::internalDevicePortPrefix() + " 1"));
+    if (configure) {
+        configure(song->metadata().renderSettings());
+    }
     editorService->setSong(song);
     editorService->setTrackIndices({ 0 });
     editorService->setInstrumentPort(0, Constants::internalDevicePortPrefix() + " 1");
@@ -773,6 +777,21 @@ void RenderServiceTest::test_renderMaster_masterLatency_shouldBeTakenOut()
     QCOMPARE(loudestFrame(plain), size_t { ClickEffect::ClickFrame });
     QCOMPARE(loudestFrame(late), size_t { ClickEffect::ClickFrame });
     QVERIFY(std::abs(late.at(ClickEffect::ClickFrame) - 0.5f) < 1.0e-3f);
+}
+
+void RenderServiceTest::test_renderMaster_masterLatency_withLeadIn_shouldStartAtLeadIn()
+{
+    // The lead-in is silence written past the master, so it must not pay off the master's latency:
+    // the song still starts exactly where the lead-in ends.
+    const auto plain = renderThrough({ std::make_shared<ClickEffect>(), std::make_shared<LatencyEffect>() });
+    const auto leadIn = renderThrough({ std::make_shared<ClickEffect>(), std::make_shared<LatencyEffect>() }, [](RenderSettings & settings) {
+        settings.setLeadInEnabled(true);
+        settings.setLeadInTenths(1);
+    });
+    const size_t leadInFrames = static_cast<size_t>(RenderSettings {}.sampleRate()) / 10;
+    QVERIFY(!plain.empty());
+    QCOMPARE(leadIn.size(), plain.size() + leadInFrames);
+    QCOMPARE(loudestFrame(leadIn), size_t { ClickEffect::ClickFrame } + leadInFrames);
 }
 
 void RenderServiceTest::test_renderMaster_disabledLatency_shouldNotBeTakenOut()

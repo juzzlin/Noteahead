@@ -982,6 +982,102 @@ void RenderingTest::test_render_silence_withoutTrim_shouldExtendFile()
     QVERIFY(peakOverFrames(audioData, 0, songFrames) > 0.0f);
 }
 
+void RenderingTest::test_render_leadIn_withoutTrim_shouldPrependSilence()
+{
+    // Without a trim the lead-in simply comes before the song, which starts right after it.
+    const quint32 sampleRate = 44100;
+    const quint64 maxTick = 48;
+    RenderOptions options;
+    const auto withoutLeadIn = renderHeldNote(options, maxTick, sampleRate);
+
+    options.leadIn = true;
+    options.leadInTenths = 5; // 0.5 s
+    const auto withLeadIn = renderHeldNote(options, maxTick, sampleRate);
+
+    const size_t leadInFrames = sampleRate / 2;
+    QCOMPARE(withLeadIn.size(), withoutLeadIn.size() + leadInFrames * 2);
+    QCOMPARE(peakOverFrames(withLeadIn, 0, leadInFrames), 0.0f);
+    // The song itself is untouched, only later
+    QVERIFY(std::equal(withoutLeadIn.begin(), withoutLeadIn.end(), withLeadIn.begin() + static_cast<std::ptrdiff_t>(leadInFrames * 2)));
+}
+
+void RenderingTest::test_render_leadIn_withTrim_shouldFitInsideTrim()
+{
+    // Trimming fixes the length of the file, so the lead-in is carved out of it like the tail
+    // silence is.
+    const quint32 sampleRate = 44100;
+    RenderOptions options;
+    options.trim = true;
+    options.trimSeconds = 2;
+    options.leadIn = true;
+    options.leadInTenths = 5; // 0.5 s
+    options.silence = true;
+    options.silenceTenths = 5; // 0.5 s
+
+    const auto audioData = renderHeldNote(options, 1000, sampleRate);
+
+    QCOMPARE(audioData.size(), size_t { 2 * 44100 * 2 });
+
+    const size_t leadInFrames = sampleRate / 2;
+    const size_t silenceFrames = sampleRate / 2;
+    const size_t totalFrames = audioData.size() / 2;
+    QCOMPARE(peakOverFrames(audioData, 0, leadInFrames), 0.0f);
+    QVERIFY(peakOverFrames(audioData, leadInFrames, totalFrames - silenceFrames) > 0.0f);
+    QCOMPARE(peakOverFrames(audioData, totalFrames - silenceFrames, totalFrames), 0.0f);
+}
+
+void RenderingTest::test_render_leadIn_longerThanTrim_shouldRenderSilence()
+{
+    // A trim too short for the lead-in still gives a file of exactly the trimmed length.
+    const quint32 sampleRate = 44100;
+    RenderOptions options;
+    options.trim = true;
+    options.trimSeconds = 1;
+    options.leadIn = true;
+    options.leadInSeconds = 2;
+
+    const auto audioData = renderHeldNote(options, 1000, sampleRate);
+
+    QCOMPARE(audioData.size(), size_t { 44100 * 2 });
+    QCOMPARE(peakOverFrames(audioData, 0, sampleRate), 0.0f);
+}
+
+void RenderingTest::test_render_fadeIn_shouldRampUpFromZero()
+{
+    // Compared against the very same render without the fade, so that the synth's own attack
+    // cannot make this pass.
+    const quint32 sampleRate = 44100;
+    RenderOptions options;
+    options.trim = true;
+    options.trimSeconds = 2;
+    options.leadIn = true;
+    options.leadInTenths = 2;
+
+    const auto withoutFade = renderHeldNote(options, 1000, sampleRate);
+
+    options.fadeIn = true;
+    options.fadeInSeconds = 1;
+    const auto withFade = renderHeldNote(options, 1000, sampleRate);
+
+    QCOMPARE(withFade.size(), withoutFade.size());
+
+    const size_t leadInFrames = sampleRate / 5;
+    const size_t fadeEnd = leadInFrames + sampleRate;
+    const size_t totalFrames = withFade.size() / 2;
+
+    // Still silent through the lead-in, and the first frame of the song is the fade's zero
+    QCOMPARE(peakOverFrames(withFade, 0, leadInFrames + 1), 0.0f);
+
+    // The first tenth of the fade is where the cosine has barely left zero
+    const size_t headEnd = leadInFrames + sampleRate / 10;
+    const auto originalHeadPeak = peakOverFrames(withoutFade, leadInFrames, headEnd);
+    QVERIFY(originalHeadPeak > 0.0f);
+    QVERIFY(peakOverFrames(withFade, leadInFrames, headEnd) < originalHeadPeak * 0.1f);
+
+    // Untouched after the fade ends
+    QCOMPARE(peakOverFrames(withFade, fadeEnd, totalFrames), peakOverFrames(withoutFade, fadeEnd, totalFrames));
+}
+
 void RenderingTest::test_render_fadeOut_shouldRampDownToZero()
 {
     // Compared against the very same render without the fade, so that a synth decaying on its own

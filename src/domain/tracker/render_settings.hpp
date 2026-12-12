@@ -77,6 +77,27 @@ public:
     int trimSeconds() const;
     void setTrimSeconds(int seconds);
 
+    //! Silence starting the rendered file, before the first frame of the song. Like the tail
+    //! silence it is carved out of the trimmed length when trimming, and prepended otherwise.
+    bool leadInEnabled() const;
+    void setLeadInEnabled(bool enabled);
+
+    int leadInSeconds() const;
+    void setLeadInSeconds(int seconds);
+
+    int leadInTenths() const;
+    void setLeadInTenths(int tenths);
+
+    //! The fade in starts where the lead-in ends, i.e. on the first frame of the song.
+    bool fadeInEnabled() const;
+    void setFadeInEnabled(bool enabled);
+
+    int fadeInSeconds() const;
+    void setFadeInSeconds(int seconds);
+
+    int fadeInTenths() const;
+    void setFadeInTenths(int tenths);
+
     //! The fade out ends where the tail silence begins, i.e. on the trimmed end minus the silence
     //! when trimming, and on the song end otherwise. Its length is split into whole seconds and
     //! tenths of a second the same way trimming splits into minutes and seconds.
@@ -119,6 +140,12 @@ private:
     bool m_trimEnabled = false;
     int m_trimMinutes = 0;
     int m_trimSeconds = 0;
+    bool m_leadInEnabled = false;
+    int m_leadInSeconds = 0;
+    int m_leadInTenths = 0;
+    bool m_fadeInEnabled = false;
+    int m_fadeInSeconds = 0;
+    int m_fadeInTenths = 0;
     bool m_fadeOutEnabled = false;
     int m_fadeOutSeconds = 0;
     int m_fadeOutTenths = 0;

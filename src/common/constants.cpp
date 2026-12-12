@@ -1427,6 +1427,36 @@ QString xmlKeyTrimSeconds()
     return "trimSeconds";
 }
 
+QString xmlKeyLeadInEnabled()
+{
+    return "leadInEnabled";
+}
+
+QString xmlKeyLeadInSeconds()
+{
+    return "leadInSeconds";
+}
+
+QString xmlKeyLeadInTenths()
+{
+    return "leadInTenths";
+}
+
+QString xmlKeyFadeInEnabled()
+{
+    return "fadeInEnabled";
+}
+
+QString xmlKeyFadeInSeconds()
+{
+    return "fadeInSeconds";
+}
+
+QString xmlKeyFadeInTenths()
+{
+    return "fadeInTenths";
+}
+
 QString xmlKeyFadeOutEnabled()
 {
     return "fadeOutEnabled";

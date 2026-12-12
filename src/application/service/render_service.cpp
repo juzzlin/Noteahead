@@ -518,6 +518,12 @@ void RenderService::startNextRender()
         options.trim = renderSettings.trimEnabled();
         options.trimMinutes = renderSettings.trimMinutes();
         options.trimSeconds = renderSettings.trimSeconds();
+        options.leadIn = renderSettings.leadInEnabled();
+        options.leadInSeconds = renderSettings.leadInSeconds();
+        options.leadInTenths = renderSettings.leadInTenths();
+        options.fadeIn = renderSettings.fadeInEnabled();
+        options.fadeInSeconds = renderSettings.fadeInSeconds();
+        options.fadeInTenths = renderSettings.fadeInTenths();
         options.fadeOut = renderSettings.fadeOutEnabled();
         options.fadeOutSeconds = renderSettings.fadeOutSeconds();
         options.fadeOutTenths = renderSettings.fadeOutTenths();
