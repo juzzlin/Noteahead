@@ -76,7 +76,7 @@ void registerMagicMasterEffectView()
           const auto eqGentleParam { effect->parameter(C::xmlKeyEqGentle().toStdString()) };
           const bool eqGentle { eqEnabled && eqGentleParam && eqGentleParam->get().shownValue() > 0.5f };
           const auto resonanceParam { effect->parameter(C::xmlKeyResonanceEnabled().toStdString()) };
-          const bool noResonance { eqEnabled && resonanceParam && resonanceParam->get().shownValue() <= 0.5f };
+          const int tameMode { resonanceParam ? static_cast<int>(std::lround(resonanceParam->get().shownValue())) : 1 };
           const auto inParam { effect->parameter(C::xmlKeyInputGain().toStdString()) };
           const double inDb { inParam ? MagicMaster::inputGainDb(inParam->get().shownValue()) : 0.0 };
           const QString inPrefix { std::abs(inDb) >= 0.05
@@ -97,8 +97,10 @@ void registerMagicMasterEffectView()
           if (eqGentle) {
               base += " " + EffectSummary::tr("gentle EQ");
           }
-          if (noResonance) {
+          if (eqEnabled && tameMode == 0) {
               base += " " + EffectSummary::tr("no tame");
+          } else if (eqEnabled && tameMode == 2) {
+              base += " " + EffectSummary::tr("highs tame");
           }
           if (activeStages < 6) {
               return QString { "%1 [%2/6]" }.arg(base).arg(activeStages);

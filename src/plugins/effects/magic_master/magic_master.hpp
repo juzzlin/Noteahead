@@ -65,6 +65,12 @@ public:
         HipHopTrap,
         LoFiVintage
     };
+    enum class TameMode
+    {
+        Off = 0,
+        Full = 1,
+        Highs = 2
+    };
     static constexpr size_t EqBandCount { 7 };
     static constexpr size_t EqProfileCount { 12 };
     //! How much of the full correction the Auto EQ makes when Gentle is on: of the share of each
@@ -76,6 +82,8 @@ public:
     static constexpr double MaxToneGainDb { 6.0 };
     //! Upward boost cap on the 40 Hz Sub band (full strength); downward cuts keep full range
     static constexpr double SubMaxBoostDb { 3.0 };
+    //! Downward cut cap on the 200 Hz LowMid band (full strength); upward boosts keep full range
+    static constexpr double LowMidMaxCutDb = 3.0;
     //! Upward boost cap on the 13 kHz Air band (full strength); downward cuts keep full range
     static constexpr double AirMaxBoostDb { 2.5 };
     static constexpr double CalibratedEqSlope { 0.85 };
@@ -124,6 +132,7 @@ public:
     double lowGainDb() const;
     double midGainDb() const;
     double highGainDb() const;
+    TameMode tameMode() const;
     bool resonanceEnabled() const;
     bool truePeakEnabled() const;
     MasterCalibration calibrateFromStereo(std::span<const float> interleavedStereo, uint32_t sampleRate) const override;
@@ -192,6 +201,7 @@ private:
     //! strength that changed after the scan, and shown on the meters
     void recalculateCalibratedEq();
     void publishAutoEqMeters();
+    void publishResonanceMeter();
     void updateMultibandThresholds();
     void processSingleFrame(double & left, double & right);
     void processSubCleanStage(double & left, double & right);
@@ -218,7 +228,7 @@ private:
     bool m_subCleanEnabled { true };
     bool m_eqEnabled { true };
     bool m_eqGentle { false };
-    bool m_resonanceEnabled { true };
+    TameMode m_tameMode = TameMode::Full;
     bool m_multibandEnabled { true };
     bool m_stereoEnabled { true };
     bool m_clipperEnabled { true };
@@ -290,6 +300,10 @@ private:
     AutoGain m_eqAutoGain;
     SpectralPeakDetector m_peakDetector;
     TrackingBellBank m_resonanceBank;
+    std::array<SvfFilter, MasterCalibration::MaxPeakNotches> m_peakNotchL {};
+    std::array<SvfFilter, MasterCalibration::MaxPeakNotches> m_peakNotchR {};
+    size_t m_activePeakNotchCount = 0;
+    double m_calibratedNotchMaxCutDb = 0.0;
 
     // Stage 3b: Post-EQ 3-Band Tone EQ
     SvfFilter m_toneLowL;

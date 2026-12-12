@@ -488,11 +488,11 @@ void RtaRenderer::paint(QPainter * painter)
             painter->drawText(QPointF(plotX + 4, y - 3), label);
         }
 
-        // Sloped line: -3 dB/octave mixing reference anchored at m_pinkNoiseLevel @ 1 kHz
+        // Sloped line: -1.0 dB/octave mixing reference anchored at m_pinkNoiseLevel @ 1 kHz (matches MagicMaster & MixAdvisor on constant-Q octave bands)
         {
-            // level(f) = m_pinkNoiseLevel - 3 * log2(f / 1000)
-            const float dbLeft = m_pinkNoiseLevel - 3.0f * static_cast<float>(std::log2(m_minFrequency / 1000.0));
-            const float dbRight = m_pinkNoiseLevel - 3.0f * static_cast<float>(std::log2(m_maxFrequency / 1000.0));
+            // level(f) = m_pinkNoiseLevel - 1 * log2(f / 1000)
+            const float dbLeft = m_pinkNoiseLevel - 1.0f * static_cast<float>(std::log2(m_minFrequency / 1000.0));
+            const float dbRight = m_pinkNoiseLevel - 1.0f * static_cast<float>(std::log2(m_maxFrequency / 1000.0));
             painter->setClipRect(QRectF(plotX, plotY, plotW, plotH));
             QPen slopePen(QColor("#cc55cc"), 1, Qt::DotLine);
             painter->setPen(slopePen);
@@ -502,7 +502,7 @@ void RtaRenderer::paint(QPainter * painter)
             // Label near the 1 kHz anchor point, when it is in view
             if (const double t = frequencyPosition(1000.0); t >= 0.0 && t <= 1.0) {
                 painter->setPen(QColor("#cc55cc"));
-                painter->drawText(QPointF(plotX + t * plotW + 4, dbToY(m_pinkNoiseLevel) - 3), "-3 dB/oct");
+                painter->drawText(QPointF(plotX + t * plotW + 4, dbToY(m_pinkNoiseLevel) - 3), "-1.0 dB/oct");
             }
         }
     }

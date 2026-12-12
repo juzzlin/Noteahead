@@ -540,6 +540,7 @@ QString xmlKeyMasterCalibration();
 QString xmlKeyHasMeasuredSpectrum();
 QString xmlKeyMeasuredSpectrum();
 QString xmlKeyAutoEq();
+QString xmlKeyPeakNotches();
 QString xmlKeyMultibandRefRms();
 QString xmlKeyMeasuredInputLufs();
 QString xmlKeyInsertEffects();

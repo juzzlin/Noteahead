@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Magic Master: add calibrated full-spectrum peak notches (40 Hz - 8 kHz) and 3-state Tame switch (Full / Highs / Off)
+
 * Render audio: add Lead-in silence and Fade in, mirroring Fade out and Lead-out (was Silence)
 
 * Analyse audio dialog: add interactive hover cursor to the spectrum comparison graph
@@ -146,6 +148,10 @@ New features:
 * .nahd files open in Noteahead from the file manager when installed from the Debian package
 
 Bug fixes:
+
+* Magic Master: rebalance 200 Hz low-mid Auto EQ targets and cap low-mid cuts to preserve mix warmth
+
+* RTA: fix sloped mixing reference guide from -3 dB/oct to -1.0 dB/oct to match constant-Q octave bands, Magic Master, and Mix Advisor
 
 * Performance: eliminate excessive idle CPU usage in UI renderers, meters, RTA, and master insert rack
   - Skip redundant repaints and signal emissions on unchanged idle inputs in RTA, Oscilloscope, Stereo Field, EQ Curve, Phase Scope, and Spectrum Compare renderers

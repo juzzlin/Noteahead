@@ -17,7 +17,9 @@
 #define MAGIC_MASTER_CALIBRATOR_HPP
 
 #include "../../../domain/effects/master_calibration.hpp"
+#include "../../../domain/utility/spectrum_analyzer.hpp"
 
+#include <array>
 #include <cstdint>
 #include <span>
 
@@ -30,6 +32,11 @@ class MagicMasterCalibrator
 {
 public:
     static MasterCalibration calibrate(const MagicMaster & source, std::span<const float> interleavedStereo, uint32_t sampleRate);
+
+    //! Detects up to MasterCalibration::MaxPeakNotches persistent narrow spikes in 40 Hz - 8 kHz.
+    static size_t detectPeakNotches(
+      const SpectrumAnalyzer::Result & spectrum,
+      std::array<MasterCalibration::PeakNotch, MasterCalibration::MaxPeakNotches> & outNotches);
 };
 
 } // namespace noteahead

@@ -85,17 +85,17 @@ struct ProfileVoicing
 
 constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicings { {
   // Edm
-  { { 4.0, 3.5, 0.8, 0.2, -0.3, -1.7, -5.5 },
+  { { 4.0, 3.5, 1.6, 0.2, -0.3, -1.7, -5.5 },
     { 22.0, 1.0, 1.0, 0.0 },
     { 0.0, 0.0, 0.0 },
     { 2.0, 3.0 } },
   // ClubBass
-  { { 6.5, 5.0, -0.3, -0.8, -0.8, -2.5, -7.0 },
+  { { 6.5, 5.0, 1.2, -0.8, -0.8, -2.5, -7.0 },
     { 28.0, 1.0, 0.72, -0.8 },
     { -0.04, -0.04, -3.0 },
     { 1.5, 3.5 } },
   // Festival
-  { { 5.5, 4.5, -1.2, -1.2, 0.2, 0.0, -3.5 },
+  { { 5.5, 4.5, 0.6, -1.2, 0.2, 0.0, -3.5 },
     { 36.0, 0.85, 1.05, 0.6 },
     { 0.06, 0.14, 3.0 },
     { 0.8, 2.5 } },
@@ -105,12 +105,12 @@ constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicing
     { 0.03, -0.03, -4.0 },
     { 2.5, 4.0 } },
   // TechnoPunch
-  { { 4.5, 5.5, -1.0, 0.8, 1.2, -1.0, -6.5 },
+  { { 4.5, 5.5, 1.2, 0.8, 1.2, -1.0, -6.5 },
     { 42.0, 0.75, 1.15, 0.8 },
     { -0.06, -0.08, -4.0 },
     { 0.4, 2.0 } },
   // TranceAir
-  { { 3.0, 2.5, -0.5, -0.5, 0.5, 0.5, -2.5 },
+  { { 3.0, 2.5, 0.9, -0.5, 0.5, 0.5, -2.5 },
     { 18.0, 0.90, 1.10, 0.2 },
     { 0.08, 0.18, 4.5 },
     { 2.2, 3.2 } },
@@ -125,7 +125,7 @@ constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicing
     { -0.04, -0.06, -5.0 },
     { 2.8, 3.5 } },
   // PopVocal
-  { { 2.5, 3.0, 0.5, 0.2, 0.6, 0.2, -3.5 },
+  { { 2.5, 3.0, 1.2, 0.2, 0.6, 0.2, -3.5 },
     { 20.0, 1.0, 0.95, 0.2 },
     { 0.02, 0.06, 1.5 },
     { 1.8, 3.2 } },
@@ -135,7 +135,7 @@ constexpr std::array<ProfileVoicing, MagicMaster::EqProfileCount> ProfileVoicing
     { 0.05, 0.06, -14.0 },
     { 3.5, 4.5 } },
   // HipHopTrap
-  { { 6.5, 4.0, -1.0, -0.5, 0.5, 0.0, -4.0 },
+  { { 6.5, 4.0, -0.3, -0.5, 0.5, 0.0, -4.0 },
     { 34.0, 0.85, 0.78, 0.4 },
     { -0.02, 0.08, 1.5 },
     { 0.7, 2.4 } },
@@ -185,7 +185,7 @@ MagicMaster::MagicMaster()
     addParameter(Parameter { C::xmlKeyEqEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     // Off by default, so a project saved before it corrects as much as it did
     addParameter(Parameter { C::xmlKeyEqGentle().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
-    addParameter(Parameter { C::xmlKeyResonanceEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { C::xmlKeyResonanceEnabled().toStdString(), 1.0f, 0, 2, 1, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeyMultibandEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyLowGain().toStdString(), 0.5f, -600, 600, 0, 100 });
     addParameter(Parameter { C::xmlKeyMidGain().toStdString(), 0.5f, -600, 600, 0, 100 });
@@ -335,7 +335,7 @@ bool MagicMaster::isSettled() const
         return true;
     }
     const size_t currentLatency { latencyFrames(sampleRate()) };
-    return (!m_limiterEnabled || m_limiter.isSettled()) && (!m_eqEnabled || !m_resonanceEnabled || m_resonanceBank.isSettled()) && (m_quietFrames >= currentLatency);
+    return (!m_limiterEnabled || m_limiter.isSettled()) && (!m_eqEnabled || m_tameMode == TameMode::Off || m_resonanceBank.isSettled()) && (m_quietFrames >= currentLatency);
 }
 
 bool MagicMaster::isDspIdle() const
@@ -468,9 +468,14 @@ double MagicMaster::highGainDb() const
     return m_toneHighDb;
 }
 
+MagicMaster::TameMode MagicMaster::tameMode() const
+{
+    return m_tameMode;
+}
+
 bool MagicMaster::resonanceEnabled() const
 {
-    return m_resonanceEnabled;
+    return m_tameMode != TameMode::Off;
 }
 
 bool MagicMaster::truePeakEnabled() const
@@ -514,8 +519,10 @@ void MagicMaster::pullPendingSnapshots()
                 updateAutoEqCoefficients();
             } else {
                 m_eqGainDb.fill(0.0);
+                updateAutoEqCoefficients();
             }
             publishAutoEqMeters();
+            publishResonanceMeter();
             updateMultibandThresholds();
         }
     }
@@ -532,8 +539,9 @@ void MagicMaster::syncParameters()
     const double prevToneLowDb { m_toneLowDb };
     const double prevToneMidDb { m_toneMidDb };
     const double prevToneHighDb { m_toneHighDb };
+    const bool prevEqEnabled { m_eqEnabled };
     const bool prevEqGentle { m_eqGentle };
-    const bool prevResonanceEnabled { m_resonanceEnabled };
+    const TameMode prevTameMode { m_tameMode };
     const bool prevLimiterEnabled { m_limiterEnabled };
     if (const auto p { parameter(C::xmlKeyInputGain().toStdString()) }; p) {
         m_inputGainDb = inputGainDb(p->get().value());
@@ -558,7 +566,8 @@ void MagicMaster::syncParameters()
         m_eqGentle = p->get().value() > 0.5f;
     }
     if (const auto p { parameter(C::xmlKeyResonanceEnabled().toStdString()) }; p) {
-        m_resonanceEnabled = p->get().value() > 0.5f;
+        const int idx { std::clamp(static_cast<int>(std::lround(p->get().value())), 0, 2) };
+        m_tameMode = static_cast<TameMode>(idx);
     }
     if (const auto p { parameter(C::xmlKeyMultibandEnabled().toStdString()) }; p) {
         m_multibandEnabled = p->get().value() > 0.5f;
@@ -595,6 +604,8 @@ void MagicMaster::syncParameters()
     // applied to it at once, with no new scan
     if ((m_eqProfile != prevEqProfile || m_eqGentle != prevEqGentle) && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
         recalculateCalibratedEq();
+    } else if ((m_tameMode != prevTameMode || m_eqGentle != prevEqGentle) && m_activeCalibration.valid) {
+        updateAutoEqCoefficients();
     }
 
     if (std::abs(m_inputGainDb - prevInputGainDb) > 1.0e-9) {
@@ -614,10 +625,12 @@ void MagicMaster::syncParameters()
         updateClipperLevels();
     }
 
-    if (prevResonanceEnabled && !m_resonanceEnabled) {
+    if (prevTameMode != TameMode::Off && m_tameMode == TameMode::Off) {
         m_peakDetector.reset();
         m_resonanceBank.reset();
-        m_meterResonanceCutDb.store(0.0f, std::memory_order_relaxed);
+    }
+    if (m_tameMode != prevTameMode || m_eqGentle != prevEqGentle || m_eqEnabled != prevEqEnabled) {
+        publishResonanceMeter();
     }
 
     m_limiter.setThresholdDb(m_thresholdDb);
@@ -658,6 +671,7 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
     const double maxMove { (context.arrangementDensity <= 0.3 ? 4.5 : 6.0) * strength };
     const double bassExcessDb { std::max(0.0, measuredRelDb[1] - contour[1]) };
     const double maxSubBoost { std::max(0.0, SubMaxBoostDb - bassExcessDb) * strength };
+    const double maxLowMidCut { LowMidMaxCutDb * strength };
     const double maxAirBoost { AirMaxBoostDb * strength };
     for (size_t b = 0; b < EqBandCount; b++) {
         const double err { contour[b] - measuredRelDb[b] };
@@ -665,12 +679,15 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
             const double excess { std::abs(err) - 0.25 };
             const double raw { (err >= 0.0 ? excess : -excess) * slope * strength };
             double upLimit { maxMove };
+            double downLimit { maxMove };
             if (b == 0) {
                 upLimit = std::min(maxMove, maxSubBoost);
+            } else if (b == 2) {
+                downLimit = std::min(maxMove, maxLowMidCut);
             } else if (b == EqBandCount - 1) {
                 upLimit = std::min(maxMove, maxAirBoost);
             }
-            eqDb[b] = std::clamp(raw, -maxMove, upLimit);
+            eqDb[b] = std::clamp(raw, -downLimit, upLimit);
         }
     }
     return eqDb;
@@ -714,12 +731,29 @@ void MagicMaster::publishAutoEqMeters()
     m_meterAutoEqMaxMoveDb.store(static_cast<float>(maxEqMove), std::memory_order_relaxed);
 }
 
+void MagicMaster::publishResonanceMeter()
+{
+    double maxCut { 0.0 };
+    if (m_eqEnabled && m_tameMode != TameMode::Off) {
+        if (m_tameMode == TameMode::Full) {
+            maxCut = m_calibratedNotchMaxCutDb;
+        }
+        std::array<TrackingBellBank::Bell, TrackingBellBank::MaxBells> bells {};
+        const size_t activeCount { m_resonanceBank.activeBells(bells) };
+        for (size_t i = 0; i < activeCount; i++) {
+            maxCut = std::min(maxCut, bells[i].gainDb);
+        }
+    }
+    m_meterResonanceCutDb.store(static_cast<float>(maxCut), std::memory_order_relaxed);
+}
+
 void MagicMaster::recalculateCalibratedEq()
 {
     m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength());
     m_eqGainDb = m_activeCalibration.autoEqBandDb;
     updateAutoEqCoefficients();
     publishAutoEqMeters();
+    publishResonanceMeter();
 }
 
 void MagicMaster::updateClipperLevels()
@@ -763,6 +797,28 @@ void MagicMaster::updateAutoEqCoefficients()
         m_eqBands[EqBandCount - 1].filterR.calculateHighShelf(EqCenterHz[EqBandCount - 1], sr, EqQ[EqBandCount - 1], m_eqGainDb[EqBandCount - 1]);
     }
 
+    size_t activeNotches { 0 };
+    double notchMaxCutDb { 0.0 };
+    const size_t candidateCount { (m_activeCalibration.valid && m_tameMode == TameMode::Full)
+                                    ? std::min(m_activeCalibration.peakNotchCount, MasterCalibration::MaxPeakNotches)
+                                    : size_t { 0 } };
+    for (size_t i = 0; i < candidateCount; i++) {
+        const auto & notch { m_activeCalibration.peakNotches[i] };
+        const double gainDb { notch.gainDb * eqStrength() };
+        if (notch.frequencyHz > 0.0 && notch.q > 0.0 && gainDb < -1.0e-6) {
+            m_peakNotchL[activeNotches].calculateBell(notch.frequencyHz, sr, notch.q, gainDb);
+            m_peakNotchR[activeNotches].calculateBell(notch.frequencyHz, sr, notch.q, gainDb);
+            notchMaxCutDb = std::min(notchMaxCutDb, gainDb);
+            activeNotches++;
+        }
+    }
+    for (size_t i = activeNotches; i < MasterCalibration::MaxPeakNotches; i++) {
+        m_peakNotchL[i].setBypass();
+        m_peakNotchR[i].setBypass();
+    }
+    m_activePeakNotchCount = activeNotches;
+    m_calibratedNotchMaxCutDb = notchMaxCutDb;
+
     const auto gridFreqs { AutoGain::gridFrequencies(sr) };
     AutoGain::Grid magnitudesDb {};
     for (size_t gi = 0; gi < AutoGain::GridSize; gi++) {
@@ -770,6 +826,9 @@ void MagicMaster::updateAutoEqCoefficients()
         double mag { 1.0 };
         for (size_t b = 0; b < EqBandCount; b++) {
             mag *= m_eqBands[b].filterL.magnitudeAt(freq, sr);
+        }
+        for (size_t i = 0; i < m_activePeakNotchCount; i++) {
+            mag *= m_peakNotchL[i].magnitudeAt(freq, sr);
         }
         magnitudesDb[gi] = 20.0 * std::log10(std::max(1.0e-6, mag));
     }
@@ -1089,11 +1148,16 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
         right = m_eqBands[b].filterR.process(right);
     }
 
+    for (size_t i = 0; i < m_activePeakNotchCount; i++) {
+        left = m_peakNotchL[i].process(left);
+        right = m_peakNotchR[i].process(right);
+    }
+
     const double gainComp { m_eqAutoGain.next() };
     left *= gainComp;
     right *= gainComp;
 
-    if (m_resonanceEnabled) {
+    if (m_tameMode != TameMode::Off) {
         const std::array<double, 2> stereoFrame { left, right };
         if (m_peakDetector.push(stereoFrame.data())) {
             m_resonanceBank.track(m_peakDetector.peaks());
@@ -1433,15 +1497,7 @@ void MagicMaster::publishTelemetry()
     }
     m_meterAutoEqMaxMoveDb.store(static_cast<float>(maxEqMove), std::memory_order_relaxed);
 
-    double maxCut { 0.0 };
-    if (m_eqEnabled && m_resonanceEnabled) {
-        std::array<TrackingBellBank::Bell, TrackingBellBank::MaxBells> bells {};
-        const size_t activeCount { m_resonanceBank.activeBells(bells) };
-        for (size_t i = 0; i < activeCount; i++) {
-            maxCut = std::min(maxCut, bells[i].gainDb);
-        }
-    }
-    m_meterResonanceCutDb.store(static_cast<float>(maxCut), std::memory_order_relaxed);
+    publishResonanceMeter();
 
     for (size_t b = 0; b < MbBandCount; b++) {
         const double red { m_multibandEnabled ? m_mbComps[b].reductionDb() : 0.0 };
@@ -1611,6 +1667,10 @@ void MagicMaster::reset()
     m_eqUpdateCounter = 0;
     m_peakDetector.reset();
     m_resonanceBank.reset();
+    for (size_t i = 0; i < MasterCalibration::MaxPeakNotches; i++) {
+        m_peakNotchL[i].reset();
+        m_peakNotchR[i].reset();
+    }
 
     m_mbLowSplitL.reset();
     m_mbHighSplitL.reset();

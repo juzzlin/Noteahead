@@ -1165,6 +1165,11 @@ QString xmlKeyAutoEq()
     return "autoEq";
 }
 
+QString xmlKeyPeakNotches()
+{
+    return "peakNotches";
+}
+
 QString xmlKeyMultibandRefRms()
 {
     return "multibandRefRms";

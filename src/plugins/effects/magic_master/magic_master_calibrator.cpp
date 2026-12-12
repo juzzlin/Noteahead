@@ -194,10 +194,89 @@ MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, s
             static_cast<double>(specResult.airDb),
         };
         result.autoEqBandDb = MagicMaster::computeAutoEqGains(result.measuredBandRelDb, source.eqProfile(), ctx, MagicMaster::CalibratedEqSlope, source.eqStrength());
+        result.peakNotchCount = detectPeakNotches(specResult, result.peakNotches);
     }
     result.multibandRefRmsDb = mbRefDb;
     result.valid = true;
     return result;
+}
+
+size_t MagicMasterCalibrator::detectPeakNotches(
+  const SpectrumAnalyzer::Result & spectrum,
+  std::array<MasterCalibration::PeakNotch, MasterCalibration::MaxPeakNotches> & outNotches)
+{
+    constexpr double MinNotchHz = 40.0;
+    constexpr double MaxNotchHz = 8000.0;
+    constexpr double MinProtrusionDb = 4.0;
+    constexpr double NotchKneeDb = 2.5;
+    constexpr double NotchSlope = 0.6;
+    constexpr double MaxNotchCutDb = 3.5;
+    constexpr double DefaultNotchQ = 4.0;
+    constexpr size_t MinBandSeparation = 2;
+
+    outNotches.fill({});
+    if (!spectrum.isValid || spectrum.bands.size() < 3) {
+        return 0;
+    }
+
+    struct Candidate
+    {
+        size_t bandIndex = 0;
+        double centerHz = 0.0;
+        double protrusionDb = 0.0;
+    };
+
+    std::vector<Candidate> candidates;
+    for (size_t i = 1; i + 1 < spectrum.bands.size(); i++) {
+        const auto & cur { spectrum.bands[i] };
+        const auto & prev { spectrum.bands[i - 1] };
+        const auto & next { spectrum.bands[i + 1] };
+        if (cur.centerHz < MinNotchHz || cur.centerHz > MaxNotchHz) {
+            continue;
+        }
+        if (cur.levelDb < prev.levelDb || cur.levelDb < next.levelDb) {
+            continue;
+        }
+        const double protrusion { static_cast<double>(cur.levelDb) - 0.5 * (static_cast<double>(prev.levelDb) + static_cast<double>(next.levelDb)) };
+        if (protrusion >= MinProtrusionDb) {
+            candidates.push_back({ i, cur.centerHz, protrusion });
+        }
+    }
+
+    std::sort(candidates.begin(), candidates.end(), [](const Candidate & a, const Candidate & b) {
+        return a.protrusionDb > b.protrusionDb;
+    });
+
+    std::array<size_t, MasterCalibration::MaxPeakNotches> selectedIndices {};
+    size_t count { 0 };
+    for (const auto & cand : candidates) {
+        if (count >= MasterCalibration::MaxPeakNotches) {
+            break;
+        }
+        bool tooClose { false };
+        for (size_t j = 0; j < count; j++) {
+            const size_t dist { cand.bandIndex > selectedIndices[j] ? cand.bandIndex - selectedIndices[j] : selectedIndices[j] - cand.bandIndex };
+            if (dist < MinBandSeparation) {
+                tooClose = true;
+                break;
+            }
+        }
+        if (tooClose) {
+            continue;
+        }
+        selectedIndices[count] = cand.bandIndex;
+        outNotches[count] = MasterCalibration::PeakNotch {
+            cand.centerHz,
+            -std::clamp((cand.protrusionDb - NotchKneeDb) * NotchSlope, 0.0, MaxNotchCutDb),
+            DefaultNotchQ
+        };
+        count++;
+    }
+
+    std::sort(outNotches.begin(), outNotches.begin() + static_cast<std::ptrdiff_t>(count), [](const auto & a, const auto & b) {
+        return a.frequencyHz < b.frequencyHz;
+    });
+    return count;
 }
 
 } // namespace noteahead

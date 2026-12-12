@@ -668,22 +668,29 @@ void MagicMasterTest::test_calibration_shouldLockEqAndMultibandAndRespectCeiling
 
 void MagicMasterTest::test_computeAutoEqGains_fullStrength_shouldMatchTheFormula()
 {
-    // EDM's contour is { 4.0, 3.5, 0.8, 0.2, -0.3, -1.7, -5.5 }; each difference past the 0.25 dB
-    // dead zone is corrected by the slope, with Sub upward boost capped at SubMaxBoostDb (+3.0 dB)
-    // and Air upward boost capped at AirMaxBoostDb (+2.5 dB)
+    // EDM's contour is { 4.0, 3.5, 1.6, 0.2, -0.3, -1.7, -5.5 }; each difference past the 0.25 dB
+    // dead zone is corrected by the slope, with Sub upward boost capped at SubMaxBoostDb (+3.0 dB),
+    // LowMid downward cut capped at LowMidMaxCutDb (-3.0 dB), and Air upward boost capped at AirMaxBoostDb (+2.5 dB)
     SongContext context;
     context.arrangementDensity = 0.5;
     const std::array<double, MagicMaster::EqBandCount> measured { -6.0, 0.0, 0.0, 0.0, 0.0, 0.0, -12.0 };
     const auto gains { MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
-    const std::array<double, MagicMaster::EqBandCount> expected { MagicMaster::SubMaxBoostDb, 2.4375, 0.4125, 0.0, -0.0375, -1.0875, MagicMaster::AirMaxBoostDb };
+    const std::array<double, MagicMaster::EqBandCount> expected { MagicMaster::SubMaxBoostDb, 2.4375, 1.0125, 0.0, -0.0375, -1.0875, MagicMaster::AirMaxBoostDb };
     for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
         QVERIFY2(std::abs(gains[b] - expected[b]) < 1.0e-9, qPrintable(QString { "band %1 got=%2 exp=%3" }.arg(b).arg(gains[b]).arg(expected[b])));
     }
 
-    // Middle bands still reach the full +/-6.0 dB move cap
+    // Middle bands still reach the full +6.0 dB upward boost cap
     const std::array<double, MagicMaster::EqBandCount> scoopedMid { 0.0, 0.0, -12.0, 0.0, 0.0, 0.0, 0.0 };
     const auto midBoostGains { MagicMaster::computeAutoEqGains(scoopedMid, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
     QCOMPARE(midBoostGains[2], 6.0);
+
+    // 200 Hz LowMid downward cut is capped at -LowMidMaxCutDb (-3.0 dB full, -1.5 dB Gentle)
+    const std::array<double, MagicMaster::EqBandCount> muddyLowMid { 0.0, 0.0, 10.0, 0.0, 0.0, 0.0, 0.0 };
+    const auto lowMidCutFull { MagicMaster::computeAutoEqGains(muddyLowMid, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
+    const auto lowMidCutGentle { MagicMaster::computeAutoEqGains(muddyLowMid, MagicMaster::EqProfile::Edm, context, 0.75, MagicMaster::GentleEqStrength) };
+    QCOMPARE(lowMidCutFull[2], -MagicMaster::LowMidMaxCutDb);
+    QCOMPARE(lowMidCutGentle[2], -MagicMaster::LowMidMaxCutDb * MagicMaster::GentleEqStrength);
 
     // Excess Sub & Air energy still receive full downward cut headroom (-6.0 dB max)
     const std::array<double, MagicMaster::EqBandCount> hotSub { 12.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
@@ -872,16 +879,28 @@ void MagicMasterTest::test_eqGentle_calibrated_shouldRecalculateWithoutRescan()
 void MagicMasterTest::test_resonanceEnabled_defaultAndPresetExempt()
 {
     MagicMaster mm;
+    QCOMPARE(mm.tameMode(), MagicMaster::TameMode::Full);
     QVERIFY(mm.resonanceEnabled());
     const auto p { mm.parameter(C::xmlKeyResonanceEnabled().toStdString()) };
     QVERIFY(p);
     QCOMPARE(p->get().value(), 1.0f);
 
-    setParam(mm, C::xmlKeyResonanceEnabled(), 0.0f);
-    QVERIFY(!mm.resonanceEnabled());
+    setParam(mm, C::xmlKeyResonanceEnabled(), 2.0f);
+    QCOMPARE(mm.tameMode(), MagicMaster::TameMode::Highs);
+    QVERIFY(mm.resonanceEnabled());
 
     QVERIFY(mm.applyFactoryPreset(1));
     mm.sync();
+    QCOMPARE(mm.tameMode(), MagicMaster::TameMode::Highs);
+    QCOMPARE(p->get().value(), 2.0f);
+
+    setParam(mm, C::xmlKeyResonanceEnabled(), 0.0f);
+    QCOMPARE(mm.tameMode(), MagicMaster::TameMode::Off);
+    QVERIFY(!mm.resonanceEnabled());
+
+    QVERIFY(mm.applyFactoryPreset(0));
+    mm.sync();
+    QCOMPARE(mm.tameMode(), MagicMaster::TameMode::Off);
     QVERIFY(!mm.resonanceEnabled());
     QCOMPARE(p->get().value(), 0.0f);
 }
@@ -1844,6 +1863,92 @@ void MagicMasterTest::test_idleFastPath_silenceAfterAudio_shouldDecayMetersAndSe
     QVERIFY(!mm.isIdle());
     const double peak { std::ranges::max(tone) };
     QVERIFY(peak > 0.05);
+}
+
+void MagicMasterTest::test_calibratedPeakNotches_detectAndProcess_shouldRespectTameModeAndGentle()
+{
+    // 1. Smooth -1 dB/oct tilted third-octave spectrum produces zero peak notches
+    SpectrumAnalyzer::Result smoothSpec {};
+    smoothSpec.isValid = true;
+    const std::array<double, 29> thirdOctHz {
+        25.0, 31.5, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0, 160.0, 200.0,
+        250.0, 315.0, 400.0, 500.0, 630.0, 794.0, 1000.0, 1250.0, 1600.0, 2000.0,
+        2500.0, 3150.0, 4000.0, 5000.0, 6300.0, 8000.0, 10000.0, 12500.0, 16000.0
+    };
+    for (const double hz : thirdOctHz) {
+        smoothSpec.bands.push_back(SpectrumAnalyzer::Band { hz, static_cast<float>(-1.0 * std::log2(hz / 1000.0)) });
+    }
+    std::array<MasterCalibration::PeakNotch, MasterCalibration::MaxPeakNotches> notches {};
+    QCOMPARE(MagicMasterCalibrator::detectPeakNotches(smoothSpec, notches), size_t { 0 });
+
+    // 2. Spikes at 50 Hz (+10 dB -> capped at -3.5 dB), 794 Hz (+6 dB), 2500 Hz (+5 dB), 4000 Hz (+4.5 dB) -> picks top 3 sorted by Hz
+    auto spikySpec { smoothSpec };
+    spikySpec.bands[3].levelDb += 10.0f; // 50 Hz
+    spikySpec.bands[15].levelDb += 6.0f; // 794 Hz
+    spikySpec.bands[20].levelDb += 5.0f; // 2500 Hz
+    spikySpec.bands[22].levelDb += 4.5f; // 4000 Hz (4th largest, omitted by MaxPeakNotches=3)
+    const size_t foundCount { MagicMasterCalibrator::detectPeakNotches(spikySpec, notches) };
+    QCOMPARE(foundCount, size_t { 3 });
+    QCOMPARE(notches[0].frequencyHz, 50.0);
+    QVERIFY(std::abs(notches[0].gainDb - (-3.5)) < 1.0e-6);
+    QCOMPARE(notches[0].q, 4.0);
+    QCOMPARE(notches[1].frequencyHz, 794.0);
+    QVERIFY(notches[1].gainDb < -1.5 && notches[1].gainDb > -3.5);
+    QCOMPARE(notches[2].frequencyHz, 2500.0);
+
+    // 3. Process dual-tone (50 Hz + 400 Hz, both below the live 1.2 kHz tamer floor) with flat 7-band EQ and a 50 Hz calibrated notch (-3.5 dB)
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+    disableAllStages(mm);
+    setParam(mm, C::xmlKeyEqEnabled(), 1.0f);
+
+    MasterCalibration cal {};
+    cal.valid = true;
+    cal.hasMeasuredSpectrum = false;
+    cal.peakNotchCount = 1;
+    cal.peakNotches[0] = MasterCalibration::PeakNotch { 50.0, -3.5, 4.0 };
+    mm.setCalibration(cal);
+    mm.sync();
+
+    const auto measure50Vs400RatioDb = [&](MagicMaster::TameMode mode, bool gentle) {
+        setParam(mm, C::xmlKeyResonanceEnabled(), static_cast<float>(mode));
+        setParam(mm, C::xmlKeyEqGentle(), gentle ? 1.0f : 0.0f);
+        mm.reset();
+        const size_t totalFrames { static_cast<size_t>(Rate * 0.6) };
+        const size_t tailStart { static_cast<size_t>(Rate * 0.2) };
+        std::vector<double> buf(totalFrames * 2, 0.0);
+        for (size_t i = 0; i < totalFrames; i++) {
+            const double t { static_cast<double>(i) / Rate };
+            const double s { 0.25 * std::sin(2.0 * std::numbers::pi * 50.0 * t) + 0.25 * std::sin(2.0 * std::numbers::pi * 400.0 * t) };
+            buf[i * 2] = s;
+            buf[i * 2 + 1] = s;
+        }
+        for (size_t pos = 0; pos < totalFrames; pos += 512) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(512, totalFrames - pos)) };
+            AudioContext ctx { .buffer = std::span<double> { buf.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mm.process(ctx);
+        }
+        const double mag50 { toneMagnitudeAt(buf, tailStart, totalFrames - tailStart, 50.0) };
+        const double mag400 { toneMagnitudeAt(buf, tailStart, totalFrames - tailStart, 400.0) };
+        return 20.0 * std::log10(std::max(1.0e-12, mag50 / mag400));
+    };
+
+    const double offRatioDb { measure50Vs400RatioDb(MagicMaster::TameMode::Off, false) };
+    QCOMPARE(mm.resonanceCutDb(), 0.0f);
+    const double highsRatioDb { measure50Vs400RatioDb(MagicMaster::TameMode::Highs, false) };
+    QCOMPARE(mm.resonanceCutDb(), 0.0f);
+    const double gentleRatioDb { measure50Vs400RatioDb(MagicMaster::TameMode::Full, true) };
+    const double gentleMeterCut { mm.resonanceCutDb() };
+    const double fullRatioDb { measure50Vs400RatioDb(MagicMaster::TameMode::Full, false) };
+    const double fullMeterCut { mm.resonanceCutDb() };
+
+    // Highs ignores the calibrated 50 Hz notch cleanly (ratio matches Off)
+    QVERIFY2(std::abs(highsRatioDb - offRatioDb) < 0.05, qPrintable(QString { "highs=%1 off=%2" }.arg(highsRatioDb).arg(offRatioDb)));
+    // Full attenuates 50 Hz relative to 400 Hz by ~3.5 dB, and Gentle halves it
+    QVERIFY2(fullRatioDb - offRatioDb < -3.0, qPrintable(QString { "fullDiff=%1" }.arg(fullRatioDb - offRatioDb)));
+    QVERIFY2(gentleRatioDb - offRatioDb < -1.3 && gentleRatioDb - offRatioDb > -2.2, qPrintable(QString { "gentleDiff=%1" }.arg(gentleRatioDb - offRatioDb)));
+    QVERIFY(fullMeterCut <= -3.4f);
+    QVERIFY(std::abs(gentleMeterCut - (-1.75)) < 0.05);
 }
 
 } // namespace noteahead

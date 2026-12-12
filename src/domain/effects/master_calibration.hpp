@@ -24,16 +24,26 @@ namespace noteahead {
 
 struct MasterCalibration
 {
-    static constexpr size_t AutoEqBandCount { 7 };
+    static constexpr size_t AutoEqBandCount = 7;
+    static constexpr size_t MaxPeakNotches = 3;
 
-    bool valid { false };
-    bool hasMeasuredSpectrum { false };
+    struct PeakNotch
+    {
+        double frequencyHz = 0.0;
+        double gainDb = 0.0; // full-strength negative cut in dB (scaled by eqStrength() in MagicMaster)
+        double q = 4.0;
+    };
+
+    bool valid = false;
+    bool hasMeasuredSpectrum = false;
     std::array<double, AutoEqBandCount> measuredBandRelDb { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
     std::array<double, AutoEqBandCount> autoEqBandDb { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
     std::array<double, 3> multibandRefRmsDb { -18.0, -18.0, -20.0 };
-    double measuredInputLufs { -70.0 };
-    double measuredInputPeakDb { -70.0 };
-    double recommendedInputTrimDb { 0.0 };
+    size_t peakNotchCount = 0;
+    std::array<PeakNotch, MaxPeakNotches> peakNotches {};
+    double measuredInputLufs = -70.0;
+    double measuredInputPeakDb = -70.0;
+    double recommendedInputTrimDb = 0.0;
 };
 
 class MasterCalibrationConsumer

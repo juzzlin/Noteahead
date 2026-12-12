@@ -5545,7 +5545,7 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
         p->get().setValue(1.0f);
     }
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyResonanceEnabled().toStdString()); p) {
-        p->get().setValue(0.0f);
+        p->get().setValue(2.0f);
     }
     if (auto p = mm->parameter(Constants::NahdXml::xmlKeyStereoEnabled().toStdString()); p) {
         p->get().setValue(0.0f);
@@ -5568,6 +5568,9 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     cal.autoEqBandDb = MagicMaster::computeAutoEqGains(cal.measuredBandRelDb, MagicMaster::EqProfile::TranceAir, mm->songContext(), MagicMaster::CalibratedEqSlope, 0.5);
     cal.multibandRefRmsDb = { -16.5, -18.0, -21.25 };
     cal.measuredInputLufs = -13.4;
+    cal.peakNotchCount = 2;
+    cal.peakNotches[0] = MasterCalibration::PeakNotch { 50.0, -3.5, 4.0 };
+    cal.peakNotches[1] = MasterCalibration::PeakNotch { 794.0, -2.2, 4.0 };
     mm->setCalibration(cal);
 
     const auto xml = editorServiceOut.toXml();
@@ -5597,9 +5600,10 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     } else {
         QFAIL("eqGentle missing");
     }
-    QVERIFY(!restored->resonanceEnabled());
+    QCOMPARE(restored->tameMode(), MagicMaster::TameMode::Highs);
+    QVERIFY(restored->resonanceEnabled());
     if (auto p = restored->parameter(Constants::NahdXml::xmlKeyResonanceEnabled().toStdString()); p) {
-        QCOMPARE(p->get().value(), 0.0f);
+        QCOMPARE(p->get().value(), 2.0f);
     } else {
         QFAIL("resonanceEnabled missing");
     }
@@ -5628,6 +5632,46 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     for (size_t b = 0; b < 3; b++) {
         QVERIFY(std::abs(restoredCal.multibandRefRmsDb[b] - cal.multibandRefRmsDb[b]) < 1.0e-4);
     }
+    QCOMPARE(restoredCal.peakNotchCount, size_t { 2 });
+    QVERIFY(std::abs(restoredCal.peakNotches[0].frequencyHz - 50.0) < 1.0e-4);
+    QVERIFY(std::abs(restoredCal.peakNotches[0].gainDb - (-3.5)) < 1.0e-4);
+    QVERIFY(std::abs(restoredCal.peakNotches[0].q - 4.0) < 1.0e-4);
+    QVERIFY(std::abs(restoredCal.peakNotches[1].frequencyHz - 794.0) < 1.0e-4);
+    QVERIFY(std::abs(restoredCal.peakNotches[1].gainDb - (-2.2)) < 1.0e-4);
+    QVERIFY(std::abs(restoredCal.peakNotches[1].q - 4.0) < 1.0e-4);
+
+    // Backward compatibility: legacy boolean resonanceEnabled ("false"/"true") and omitted peakNotches
+    QString legacyXml { xml };
+    QVERIFY(legacyXml.contains("name=\"resonanceEnabled\" valueType=\"int\" value=\"2\""));
+    legacyXml.replace("name=\"resonanceEnabled\" valueType=\"int\" value=\"2\"", "name=\"resonanceEnabled\" valueType=\"bool\" value=\"false\"");
+    if (const auto attrStart { legacyXml.indexOf(" peakNotches=\"") }; attrStart >= 0) {
+        const auto attrEnd { legacyXml.indexOf('"', attrStart + 14) };
+        QVERIFY(attrEnd > attrStart);
+        legacyXml.remove(attrStart, attrEnd - attrStart + 1);
+    }
+    const auto engineLegacy = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceLegacy { engineLegacy, std::make_shared<DataService>() };
+    EditorService editorServiceLegacy { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceLegacy, &EditorService::devicesDeserializationRequested, &deviceServiceLegacy, &DeviceService::deserializeFromXml);
+    editorServiceLegacy.fromXml(legacyXml);
+    const auto legacyMm = std::dynamic_pointer_cast<MagicMaster>(deviceServiceLegacy.insertEffectRack().effect(0));
+    QVERIFY(legacyMm);
+    QCOMPARE(legacyMm->tameMode(), MagicMaster::TameMode::Off);
+    QVERIFY(!legacyMm->resonanceEnabled());
+    QCOMPARE(legacyMm->calibration().peakNotchCount, size_t { 0 });
+    QVERIFY(legacyMm->calibration().valid);
+
+    // Also verify legacy valueType="bool" value="true" maps to TameMode::Full (1)
+    legacyXml.replace("name=\"resonanceEnabled\" valueType=\"bool\" value=\"false\"", "name=\"resonanceEnabled\" valueType=\"bool\" value=\"true\"");
+    const auto engineLegacyTrue = std::make_shared<AudioEngine>();
+    DeviceService deviceServiceLegacyTrue { engineLegacyTrue, std::make_shared<DataService>() };
+    EditorService editorServiceLegacyTrue { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceLegacyTrue, &EditorService::devicesDeserializationRequested, &deviceServiceLegacyTrue, &DeviceService::deserializeFromXml);
+    editorServiceLegacyTrue.fromXml(legacyXml);
+    const auto legacyMmTrue = std::dynamic_pointer_cast<MagicMaster>(deviceServiceLegacyTrue.insertEffectRack().effect(0));
+    QVERIFY(legacyMmTrue);
+    QCOMPARE(legacyMmTrue->tameMode(), MagicMaster::TameMode::Full);
+    QVERIFY(legacyMmTrue->resonanceEnabled());
 }
 
 void XmlSerializationTest::test_toXmlFromXml_autoDuckerEffect_shouldLoadCorrectly()

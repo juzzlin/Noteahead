@@ -82,6 +82,19 @@ void serializeMasterCalibrationToXml(ProjectWriter & writer, const MasterCalibra
     }
     writer.writeAttribute(C::xmlKeyAutoEq(), joinDoubles(cal.autoEqBandDb));
     writer.writeAttribute(C::xmlKeyMultibandRefRms(), joinDoubles(cal.multibandRefRmsDb));
+    if (cal.peakNotchCount > 0) {
+        QStringList notchStrings;
+        const size_t count { std::min(cal.peakNotchCount, MasterCalibration::MaxPeakNotches) };
+        notchStrings.reserve(static_cast<qsizetype>(count));
+        for (size_t i = 0; i < count; i++) {
+            const auto & notch { cal.peakNotches[i] };
+            notchStrings.push_back(QString { "%1:%2:%3" }
+                                     .arg(QString::number(notch.frequencyHz, 'g', 9))
+                                     .arg(QString::number(notch.gainDb, 'g', 9))
+                                     .arg(QString::number(notch.q, 'g', 9)));
+        }
+        writer.writeAttribute(C::xmlKeyPeakNotches(), notchStrings.join(QChar { ';' }));
+    }
     writer.writeEndElement();
 }
 
@@ -102,6 +115,28 @@ MasterCalibration deserializeMasterCalibrationFromXml(ProjectReader & reader)
     const bool autoEqOk { parseDoubles(reader.attribute(C::xmlKeyAutoEq()).toString(), cal.autoEqBandDb) };
     const bool mbOk { parseDoubles(reader.attribute(C::xmlKeyMultibandRefRms()).toString(), cal.multibandRefRmsDb) };
     const bool spectrumOk { !cal.hasMeasuredSpectrum || parseDoubles(reader.attribute(C::xmlKeyMeasuredSpectrum()).toString(), cal.measuredBandRelDb) };
+
+    if (const auto notchesStr { reader.attribute(C::xmlKeyPeakNotches()).toString() }; !notchesStr.isEmpty()) {
+        const auto entries { notchesStr.split(QChar { ';' }, Qt::SkipEmptyParts) };
+        for (const auto & entry : entries) {
+            if (cal.peakNotchCount >= MasterCalibration::MaxPeakNotches) {
+                break;
+            }
+            const auto parts { entry.split(QChar { ':' }) };
+            if (parts.size() != 3) {
+                continue;
+            }
+            bool freqOk { false };
+            bool gainOk { false };
+            bool qOk { false };
+            const double freq { parts[0].toDouble(&freqOk) };
+            const double gain { parts[1].toDouble(&gainOk) };
+            const double q { parts[2].toDouble(&qOk) };
+            if (freqOk && gainOk && qOk && std::isfinite(freq) && std::isfinite(gain) && std::isfinite(q) && freq > 0.0 && gain <= 0.0 && q > 0.0) {
+                cal.peakNotches[cal.peakNotchCount++] = MasterCalibration::PeakNotch { freq, gain, q };
+            }
+        }
+    }
 
     reader.skipCurrentElement();
 

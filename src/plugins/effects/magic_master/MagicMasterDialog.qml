@@ -75,9 +75,9 @@ EffectDialog {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.eqGentle) > 0.5;
     }
-    readonly property bool resonanceEnabled: {
+    readonly property int tameMode: {
         effectRackController.revision;
-        return effectRackController.parameterValue(root.effectIndex, NahdXml.resonanceEnabled) > 0.5;
+        return Math.round(effectRackController.parameterValue(root.effectIndex, NahdXml.resonanceEnabled));
     }
     readonly property bool mbEnabled: {
         effectRackController.revision;
@@ -698,8 +698,8 @@ EffectDialog {
                             }
                         }
                         AppButton {
-                            text: root.resonanceEnabled ? qsTr("Tame: On") : qsTr("Tame: Off")
-                            highlighted: root.resonanceEnabled
+                            text: root.tameMode === 1 ? qsTr("Tame: Full") : (root.tameMode === 2 ? qsTr("Tame: Highs") : qsTr("Tame: Off"))
+                            highlighted: root.tameMode > 0
                             enabled: root.eqEnabled
                             implicitHeight: 20
                             Layout.preferredHeight: 20
@@ -710,8 +710,11 @@ EffectDialog {
                             leftPadding: 4
                             rightPadding: 4
                             font.pixelSize: 10
-                            toolTipText: qsTr("Toggle dynamic upper-mid/high resonance taming inside Auto EQ.")
-                            onClicked: effectRackController.setParameterValue(root.effectIndex, NahdXml.resonanceEnabled, root.resonanceEnabled ? 0 : 1)
+                            toolTipText: qsTr("Cycle resonance taming: Full (calibrated full-spectrum peak notches + live upper-mid/high taming), Highs (live upper-mid/high taming only), or Off.")
+                            onClicked: {
+                                effectRackController.setParameterValue(root.effectIndex, NahdXml.resonanceEnabled, (root.tameMode + 1) % 3);
+                                root.refreshTelemetry();
+                            }
                         }
                         Label {
                             text: "EQ " + (root.currentAutoEqMoveDb >= 0 ? "+" : "") + root.currentAutoEqMoveDb.toFixed(1) + "dB"
@@ -726,7 +729,7 @@ EffectDialog {
                             font.family: "Monospace"
                             font.pixelSize: 10
                             color: Theme.textSecondary
-                            opacity: root.resonanceEnabled ? 1.0 : 0.45
+                            opacity: root.tameMode > 0 ? 1.0 : 0.45
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             Layout.fillWidth: true
