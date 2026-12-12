@@ -753,6 +753,26 @@
         <translation>32-bit Float</translation>
     </message>
     <message>
+        <source>Dither:</source>
+        <translation>Dither :</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>TPDF</source>
+        <translation>TPDF</translation>
+    </message>
+    <message>
+        <source>Noise-Shaped</source>
+        <translation>Mise en forme du bruit</translation>
+    </message>
+    <message>
+        <source>Applies deterministic dithering before 16-bit or 24-bit PCM quantization. Off truncates directly; TPDF adds a flat noise floor (safest if further processing follows); Noise-Shaped shifts quantization noise away from the 1–5 kHz ear band (recommended for final 16-bit masters).</source>
+        <translation>Applique un dithering déterministe avant la quantification PCM 16 ou 24 bits. Désactivé tronque directement ; TPDF ajoute un bruit de fond plat (plus sûr si d&apos;autres traitements suivent) ; Mise en forme du bruit éloigne le bruit de quantification de la bande auditive 1–5 kHz (recommandé pour les masters 16 bits finaux).</translation>
+    </message>
+    <message>
         <source>Quality:</source>
         <translation>Qualité :</translation>
     </message>
@@ -793,16 +813,24 @@
         <translation>Analyser la sonie (LUFS, LRA, dBTP)</translation>
     </message>
     <message>
+        <source>Lead-in</source>
+        <translation>Marge d&apos;entrée</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Fondu d&apos;entrée</translation>
+    </message>
+    <message>
         <source>Fade out</source>
         <translation>Fondu de sortie</translation>
     </message>
     <message>
-        <source>/10 s</source>
-        <translation>/10 s</translation>
+        <source>Lead-out</source>
+        <translation>Marge de sortie</translation>
     </message>
     <message>
-        <source>Silence</source>
-        <translation>Silence</translation>
+        <source>/10 s</source>
+        <translation>/10 s</translation>
     </message>
     <message>
         <source>Metadata</source>
@@ -968,11 +996,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2 — %3</translation>
     </message>
     <message>
         <source>LPF</source>
@@ -1525,6 +1553,144 @@
     </message>
 </context>
 <context>
+    <name>BassSynthTdV2Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Distortion</name>
+    <message>
+        <source>Distortion</source>
+        <translation>Distorsion</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Tonalité</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Niveau</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>Filtre</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>Coupure du LPF</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Résonance</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>Coupure du HPF</translation>
+    </message>
+    <message>
+        <source>Env Mod</source>
+        <translation>Mod. d&apos;enveloppe</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Déclin</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Global</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panoramique</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>Accent</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Glissando</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>Plage de pitch bend</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Oscillator</name>
+    <message>
+        <source>Oscillator</source>
+        <translation>Oscillateur</translation>
+    </message>
+    <message>
+        <source>VCO Waveform</source>
+        <translation>Forme d&apos;onde du VCO</translation>
+    </message>
+    <message>
+        <source>Tuning</source>
+        <translation>Accordage</translation>
+    </message>
+    <message>
+        <source>Sub Octave</source>
+        <translation>Sous-octave</translation>
+    </message>
+    <message>
+        <source>Sub Level</source>
+        <translation>Niveau du sub</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Préréglage :</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Enregistrer les réglages actuels comme préréglage personnel</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Supprimer le préréglage personnel sélectionné</translation>
+    </message>
+    <message>
+        <source>Circuit-modeled TB-303 / TD-3-MO acid bass synthesizer</source>
+        <translation>Synthétiseur de basse acid TB-303 / TD-3-MO modélisé par circuit</translation>
+    </message>
+</context>
+<context>
     <name>BitCrusherDialog</name>
     <message>
         <source>Bit Crusher (Slot %1)</source>
@@ -1836,7 +2002,7 @@
     </message>
     <message>
         <source>Split</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Séparation</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -2101,11 +2267,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2 — %3</translation>
     </message>
     <message>
         <source>HPF</source>
@@ -2403,6 +2569,153 @@
     <message>
         <source>R</source>
         <translation>R</translation>
+    </message>
+</context>
+<context>
+    <name>DeEsserDialog</name>
+    <message>
+        <source>De-Esser (Slot %1)</source>
+        <translation>Dé-esseur (Emplacement %1)</translation>
+    </message>
+    <message>
+        <source>Spectrum</source>
+        <translation>Spectre</translation>
+    </message>
+    <message>
+        <source>The live spectrum behind the curve. Pre − Post shows what sibilance is being removed.</source>
+        <translation>Le spectre en temps réel derrière la courbe. Pré − Post montre les sibilances supprimées.</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Mode</translation>
+    </message>
+    <message>
+        <source>Split-Band</source>
+        <translation>Bande divisée</translation>
+    </message>
+    <message>
+        <source>Bell</source>
+        <translation>Cloche</translation>
+    </message>
+    <message>
+        <source>Wideband</source>
+        <translation>Large bande</translation>
+    </message>
+    <message>
+        <source>Split-Band attenuates only above Freq; Bell notches around Freq leaving air above; Wideband dips the whole signal</source>
+        <translation>Bande divisée atténue uniquement au-dessus de Fréq. ; Cloche creuse autour de Fréq. en préservant l&apos;air au-dessus ; Large bande baisse tout le signal</translation>
+    </message>
+    <message>
+        <source>Detector</source>
+        <translation>Détecteur</translation>
+    </message>
+    <message>
+        <source>Relative</source>
+        <translation>Relatif</translation>
+    </message>
+    <message>
+        <source>Absolute</source>
+        <translation>Absolu</translation>
+    </message>
+    <message>
+        <source>Relative compares sibilance to the overall voice level; Absolute triggers at fixed dBFS thresholds for hats or synths</source>
+        <translation>Relatif compare les sibilances au niveau global de la voix ; Absolu se déclenche à des seuils dBFS fixes pour les charleys ou synthés</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>Stéréo</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>Lié</translation>
+    </message>
+    <message>
+        <source>Dual Mono</source>
+        <translation>Double mono</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Mid</translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation>Side</translation>
+    </message>
+    <message>
+        <source>Linked applies equal reduction to both channels; Dual Mono acts independently; Mid targets center vocals; Side tames wide fizz</source>
+        <translation>Lié applique une réduction égale aux deux canaux ; Double mono agit indépendamment ; Mid cible les voix centrales ; Side atténue les sifflements sur les côtés</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Écoute</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>Normal processed output</source>
+        <translation>Sortie traitée normale</translation>
+    </message>
+    <message>
+        <source>Sidechain</source>
+        <translation>Sidechain</translation>
+    </message>
+    <message>
+        <source>Audition the isolated detector filter to sweep Freq and Q</source>
+        <translation>Écouter le filtre du détecteur isolé pour balayer Fréq. et Q</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>Delta</translation>
+    </message>
+    <message>
+        <source>Audition only the removed sibilance</source>
+        <translation>Écouter uniquement les sibilances supprimées</translation>
+    </message>
+    <message>
+        <source>Reduction</source>
+        <translation>Réduction</translation>
+    </message>
+    <message>
+        <source>What the detector hears against the threshold in white. Attenuation engages only above this line.</source>
+        <translation>Ce que le détecteur perçoit par rapport au seuil en blanc. L&apos;atténuation ne s&apos;enclenche qu&apos;au-dessus de cette ligne.</translation>
+    </message>
+    <message>
+        <source>Freq</source>
+        <translation>Fréq.</translation>
+    </message>
+    <message>
+        <source>Q</source>
+        <translation>Q</translation>
+    </message>
+    <message>
+        <source>Detector focus in Wideband, and notch width in Bell mode</source>
+        <translation>Focalisation du détecteur en mode Large bande, et largeur du creux en mode Cloche</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Seuil</translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation>Plage</translation>
+    </message>
+    <message>
+        <source>Maximum attenuation depth in decibels</source>
+        <translation>Profondeur d&apos;atténuation maximale en décibels</translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation>Ratio</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attaque</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Relâchement</translation>
     </message>
 </context>
 <context>
@@ -3263,6 +3576,18 @@
         <translation>HPF</translation>
     </message>
     <message>
+        <source>Authentic</source>
+        <translation>Authentique</translation>
+    </message>
+    <message>
+        <source>Enhanced</source>
+        <translation>Amélioré</translation>
+    </message>
+    <message>
+        <source>Authentic uses the vintage TR-909 decay (~0.10–0.44 s). Enhanced uses the RD-9&apos;s extended decay (~0.23–1.74 s).</source>
+        <translation>Authentique utilise le déclin vintage du TR-909 (~0,10–0,44 s). Amélioré utilise le déclin étendu du RD-9 (~0,23–1,74 s).</translation>
+    </message>
+    <message>
         <source>Global</source>
         <translation>Global</translation>
     </message>
@@ -3567,7 +3892,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plat</translation>
     </message>
     <message>
         <source>Flat moves the whole signal rather than a band of it, which makes a ducker driven by what the detector hears</source>
@@ -3591,7 +3916,7 @@
     </message>
     <message>
         <source>Listen</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Écoute</translation>
     </message>
     <message>
         <source>Play what the detector hears instead of the output, to find the frequency to react to</source>
@@ -3695,11 +4020,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2 — %3</translation>
     </message>
     <message>
         <source>LPF</source>
@@ -3967,11 +4292,11 @@
     </message>
     <message>
         <source>Absolute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Absolu</translation>
     </message>
     <message>
         <source>Relative</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Relatif</translation>
     </message>
     <message>
         <source>Start value</source>
@@ -4394,6 +4719,14 @@
         <translation type="unfinished">Cloche</translation>
     </message>
     <message>
+        <source>Split-Band</source>
+        <translation>Bande divisée</translation>
+    </message>
+    <message>
+        <source>Wideband</source>
+        <translation>Large bande</translation>
+    </message>
+    <message>
         <source>Low Shelf</source>
         <translation type="unfinished">Shelf grave</translation>
     </message>
@@ -4403,7 +4736,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plat</translation>
     </message>
     <message>
         <source>sidechain</source>
@@ -4494,12 +4827,20 @@
         <translation>sélectivité</translation>
     </message>
     <message>
+        <source>Custom</source>
+        <translation>Personnalisé</translation>
+    </message>
+    <message>
         <source>gentle EQ</source>
         <translation>EQ douce</translation>
     </message>
     <message>
         <source>no tame</source>
         <translation>sans atténuation</translation>
+    </message>
+    <message>
+        <source>highs tame</source>
+        <translation>atténuation des aigus</translation>
     </message>
     <message>
         <source>frozen</source>
@@ -4779,7 +5120,7 @@
     </message>
     <message>
         <source>Pass only the reverb, so the tail can be heard without the source</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ne laisser passer que la réverbération, pour entendre la queue sans la source</translation>
     </message>
 </context>
 <context>
@@ -4814,7 +5155,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plat</translation>
     </message>
     <message>
         <source>Every slider back to 0 dB</source>
@@ -5147,7 +5488,7 @@
     </message>
     <message>
         <source>FM Target</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cible FM</translation>
     </message>
     <message>
         <source>Level</source>
@@ -5159,7 +5500,7 @@
     </message>
     <message>
         <source>How much the noise modulates the target operator&apos;s phase.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Intensité avec laquelle le bruit module la phase de l&apos;opérateur cible.</translation>
     </message>
     <message>
         <source>Cutoff</source>
@@ -5186,19 +5527,19 @@
     <name>FmDrumsDialog_Operator</name>
     <message>
         <source>Carrier</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Porteur</translation>
     </message>
     <message>
         <source>Modulator</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modulateur</translation>
     </message>
     <message>
         <source>Modulated by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modulé par</translation>
     </message>
     <message>
         <source>Not modulated</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Non modulé</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -5284,15 +5625,15 @@
     </message>
     <message>
         <source>How much quieter a soft hit is than a hard one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">À quel point une frappe douce est moins forte qu&apos;une frappe appuyée.</translation>
     </message>
     <message>
         <source>Vel &gt; FM</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vél. &gt; FM</translation>
     </message>
     <message>
         <source>How much duller a soft hit is than a hard one: velocity scales how deep the operators modulate.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">À quel point une frappe douce est plus mate qu&apos;une frappe appuyée : la vélocité module la profondeur de modulation des opérateurs.</translation>
     </message>
 </context>
 <context>
@@ -5586,19 +5927,19 @@
     <name>FmSynthDialog_Operator</name>
     <message>
         <source>Carrier</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Porteur</translation>
     </message>
     <message>
         <source>Modulator</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modulateur</translation>
     </message>
     <message>
         <source>Modulated by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modulé par</translation>
     </message>
     <message>
         <source>Not modulated</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Non modulé</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -5730,7 +6071,7 @@
     </message>
     <message>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plage</translation>
     </message>
     <message>
         <source>How far down it is allowed to go at all, so a drum can be tightened rather than silenced</source>
@@ -6329,7 +6670,7 @@
     </message>
     <message>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Plage</translation>
     </message>
     <message>
         <source>Saw</source>
@@ -6617,6 +6958,10 @@
         <translation>Accordage</translation>
     </message>
     <message>
+        <source>Sets Tuning to a note, as heard at C-3. With Key Track on, the notes played move it from there.</source>
+        <translation>Règle l&apos;accordage sur une note, telle qu&apos;entendue en C-3. Avec le suivi de clavier activé, les notes jouées le décalent à partir de là.</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>Tonalité</translation>
     </message>
@@ -6648,8 +6993,8 @@
         <translation>Suivi de clavier</translation>
     </message>
     <message>
-        <source>On, the pitch follows the note column and Glide slurs between notes. Off, it stays at a fixed C2. Tuning offsets either by up to two octaves.</source>
-        <translation>Activé, la hauteur suit la colonne de notes et Glide lie les notes entre elles. Désactivé, elle reste sur un do2 fixe. Tuning décale l&apos;une ou l&apos;autre de deux octaves au maximum.</translation>
+        <source>On, the pitch follows the note column and Glide slurs between notes. Off, it stays at a fixed C-3. Tuning offsets either by up to two octaves.</source>
+        <translation>Activé, la hauteur suit la colonne de notes et Glide lie les notes entre elles. Désactivé, elle reste fixe sur C-3. L&apos;accordage décale dans les deux cas jusqu&apos;à deux octaves.</translation>
     </message>
     <message>
         <source>Glide</source>
@@ -6799,8 +7144,24 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>How long the drum sounds: about a quarter of a second at 0, 0.4 s at 5 and 1.7 s at 10. Use the amp envelope for longer.</source>
-        <translation type="unfinished"></translation>
+        <source>How long the drum sounds: ~0.10 to 0.44 s in Authentic mode, ~0.23 to 1.74 s in Enhanced mode. Use the amp envelope for longer.</source>
+        <translation>Durée du son de batterie : ~0,10 à 0,44 s en mode Authentique, ~0,23 à 1,74 s en mode Amélioré. Utilisez l&apos;enveloppe d&apos;amplitude pour une durée plus longue.</translation>
+    </message>
+    <message>
+        <source>Decay Mode</source>
+        <translation>Mode de déclin</translation>
+    </message>
+    <message>
+        <source>Authentic</source>
+        <translation>Authentique</translation>
+    </message>
+    <message>
+        <source>Enhanced</source>
+        <translation>Amélioré</translation>
+    </message>
+    <message>
+        <source>Authentic uses the vintage TR-909 decay (~0.10–0.44 s). Enhanced uses the RD-9&apos;s extended decay (~0.23–1.74 s).</source>
+        <translation>Authentique utilise le déclin vintage du TR-909 (~0,10–0,44 s). Amélioré utilise le déclin étendu du RD-9 (~0,23–1,74 s).</translation>
     </message>
     <message>
         <source>Decay</source>
@@ -6816,6 +7177,14 @@
     <message>
         <source>Moves the whole drum up or down, the sweep and where it ends alike: about a quarter as high at 0, two and a half times at 10.</source>
         <translation>Déplace toute la grosse caisse vers le haut ou le bas, le balayage et sa fin de même : environ un quart aussi haut à 0, deux fois et demie à 10.</translation>
+    </message>
+    <message>
+        <source>Sets Pitch to end the sweep at a note, as heard at C-3. With Chromatic on, the notes played move it from there.</source>
+        <translation>Règle la hauteur pour terminer le balayage sur une note, telle qu&apos;entendue en C-3. Avec Chromatique activé, les notes jouées la décalent à partir de là.</translation>
+    </message>
+    <message>
+        <source>At Pitch Depth 0 the sweep ends at 0 Hz, on no note.</source>
+        <translation>À une profondeur de hauteur de 0, le balayage se termine à 0 Hz, sans note.</translation>
     </message>
     <message>
         <source>Where the sweep ends, the sweep itself staying about the same: all the way down to 0 Hz at 0, twice as high as at 5 at 10.</source>
@@ -7322,8 +7691,32 @@
         <translation>Sortie</translation>
     </message>
     <message>
-        <source>On</source>
-        <translation>Activé</translation>
+        <source>Enables the pitched body oscillator and its amp envelope.</source>
+        <translation>Active l&apos;oscillateur de corps accordé et son enveloppe d&apos;amplitude.</translation>
+    </message>
+    <message>
+        <source>Enables the low-mid beater knock.</source>
+        <translation>Active l&apos;impact bas-médium de la batte.</translation>
+    </message>
+    <message>
+        <source>Enables the transient attack click.</source>
+        <translation>Active le clic d&apos;attaque des transitoires.</translation>
+    </message>
+    <message>
+        <source>Copy from B</source>
+        <translation>Copier depuis B</translation>
+    </message>
+    <message>
+        <source>Copy from A</source>
+        <translation>Copier depuis A</translation>
+    </message>
+    <message>
+        <source>Copy all parameters from Layer B into Layer A.</source>
+        <translation>Copier tous les paramètres de la couche B vers la couche A.</translation>
+    </message>
+    <message>
+        <source>Copy all parameters from Layer A into Layer B.</source>
+        <translation>Copier tous les paramètres de la couche A vers la couche B.</translation>
     </message>
     <message>
         <source>Plays this layer. A layer that is off costs nothing.</source>
@@ -7406,6 +7799,236 @@
     <message>
         <source>Two-layer electronic kick synthesizer</source>
         <translation>Synthétiseur de grosse caisse électronique à deux couches</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Voice &amp; Operators</source>
+        <translation>Voix et opérateurs</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Bruit</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Global</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panoramique</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Waveshaping output drive applied after the FM drum engine.</source>
+        <translation>Saturation de sortie par waveshaping appliquée après le moteur de batterie FM.</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Sensibilité à la vélocité</translation>
+    </message>
+    <message>
+        <source>How much quieter a soft hit is than a hard one.</source>
+        <translation>À quel point une frappe douce est moins forte qu&apos;une frappe appuyée.</translation>
+    </message>
+    <message>
+        <source>Vel &gt; FM</source>
+        <translation>Vél. &gt; FM</translation>
+    </message>
+    <message>
+        <source>How much duller a soft hit is than a hard one: velocity scales how deep the operators modulate.</source>
+        <translation>À quel point une frappe douce est plus mate qu&apos;une frappe appuyée : la vélocité module la profondeur de modulation des opérateurs.</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>Coupure du LPF</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>Coupure du HPF</translation>
+    </message>
+    <message>
+        <source>Chromatic</source>
+        <translation>Chromatique</translation>
+    </message>
+    <message>
+        <source>Plays the kick at the note&apos;s pitch, C-3 as set.</source>
+        <translation>Joue le kick à la hauteur de la note, avec C-3 comme référence.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Noise</name>
+    <message>
+        <source>Noise</source>
+        <translation>Bruit</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtre</translation>
+    </message>
+    <message>
+        <source>FM Target</source>
+        <translation>Cible FM</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Niveau</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>How much the noise modulates the target operator&apos;s phase.</source>
+        <translation>Intensité avec laquelle le bruit module la phase de l&apos;opérateur cible.</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>Coupure</translation>
+    </message>
+    <message>
+        <source>Reso</source>
+        <translation>Réso</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attaque</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Déclin</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Courbe</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Operator</name>
+    <message>
+        <source>Carrier</source>
+        <translation>Porteur</translation>
+    </message>
+    <message>
+        <source>Modulator</source>
+        <translation>Modulateur</translation>
+    </message>
+    <message>
+        <source>Modulated by</source>
+        <translation>Modulé par</translation>
+    </message>
+    <message>
+        <source>Not modulated</source>
+        <translation>Non modulé</translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation>Ratio</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Niveau</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attaque</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Déclin</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Courbe</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Préréglage :</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Enregistrer les réglages actuels comme préréglage personnel</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Supprimer le préréglage personnel sélectionné</translation>
+    </message>
+    <message>
+        <source>Four-operator FM kick synthesizer</source>
+        <translation>Synthétiseur de kick FM à quatre opérateurs</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Voice</name>
+    <message>
+        <source>Algorithm</source>
+        <translation>Algorithme</translation>
+    </message>
+    <message>
+        <source>Pitch &amp; Feedback</source>
+        <translation>Hauteur et réinjection</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>Accord</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Note</translation>
+    </message>
+    <message>
+        <source>Sets Tune in Hz to a musical note.</source>
+        <translation>Règle l&apos;accord en Hz sur une note musicale.</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>Réinjection</translation>
+    </message>
+    <message>
+        <source>P.Depth</source>
+        <translation>P.Profondeur</translation>
+    </message>
+    <message>
+        <source>P.Decay</source>
+        <translation>P.Déclin</translation>
     </message>
 </context>
 <context>
@@ -7638,6 +8261,14 @@
         <translation>Limiteur master et sortie</translation>
     </message>
     <message>
+        <source>Input Trim</source>
+        <translation>Trim d&apos;entrée</translation>
+    </message>
+    <message>
+        <source>Pre-stage input gain (+/-18 dB). Auto-set by Analyze Song to normalize mix input to -16 LUFS (peak-capped at -1 dBFS).</source>
+        <translation>Gain d&apos;entrée pré-étage (+/-18 dB). Réglé automatiquement par Analyser le morceau pour normaliser l&apos;entrée du mix à -16 LUFS (crête plafonnée à -1 dBFS).</translation>
+    </message>
+    <message>
         <source>Threshold</source>
         <translation>Seuil</translation>
     </message>
@@ -7650,6 +8281,42 @@
         <translation>Boost :</translation>
     </message>
     <message>
+        <source>Profile:</source>
+        <translation>Profil :</translation>
+    </message>
+    <message>
+        <source>Pop / Vocal</source>
+        <translation>Pop / Voix</translation>
+    </message>
+    <message>
+        <source>Acoustic / Ambient</source>
+        <translation>Acoustique / Ambient</translation>
+    </message>
+    <message>
+        <source>Hip-Hop / Trap</source>
+        <translation>Hip-Hop / Trap</translation>
+    </message>
+    <message>
+        <source>Lo-Fi / Vintage</source>
+        <translation>Lo-Fi / Vintage</translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation>Projet</translation>
+    </message>
+    <message>
+        <source>Overall mastering voicing profile across Auto EQ, Multiband Glue, Stereo &amp; Air, and Soft Clipper.</source>
+        <translation>Profil global de caractère de mastering pour l&apos;EQ auto, le Multiband Glue, la Stéréo et air et le Soft Clipper.</translation>
+    </message>
+    <message>
+        <source>Learn...</source>
+        <translation>Apprendre...</translation>
+    </message>
+    <message>
+        <source>Learn a custom mastering profile from local reference audio tracks (WAV, FLAC, MP3, OGG, AIFF).</source>
+        <translation>Apprendre un profil de mastering personnalisé à partir de pistes audio de référence locales (WAV, FLAC, MP3, OGG, AIFF).</translation>
+    </message>
+    <message>
         <source>Analyzing %1%</source>
         <translation>Analyse %1%</translation>
     </message>
@@ -7658,8 +8325,48 @@
         <translation>Analyser le morceau</translation>
     </message>
     <message>
+        <source>Scan the full song off-line to auto-set Input Trim (-16 LUFS, -1 dBFS peak cap) and lock in EDM Auto EQ balance and multiband thresholds.</source>
+        <translation>Analyser tout le morceau hors ligne pour régler automatiquement le Trim d&apos;entrée (-16 LUFS, crête max -1 dBFS) et verrouiller l&apos;équilibre EQ auto EDM ainsi que les seuils multibandes.</translation>
+    </message>
+    <message>
         <source>Reset Meters</source>
         <translation>Réinitialiser les mètres</translation>
+    </message>
+    <message>
+        <source>Tone EQ (Post-Multiband)</source>
+        <translation>EQ tonal (post-multibande)</translation>
+    </message>
+    <message>
+        <source>Low (75 Hz)</source>
+        <translation>Graves (75 Hz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor Pultec-style low shelf at 75 Hz with subtle 220 Hz mud dip on boost (+/-6 dB). Adds tight bass weight without boxiness.</source>
+        <translation>Plateau grave de type Pultec post-compresseur à 75 Hz avec léger creux de boue à 220 Hz en accentuation (+/-6 dB). Ajoute du poids dans les basses sans son caverneux.</translation>
+    </message>
+    <message>
+        <source>Mid (1.1 kHz)</source>
+        <translation>Médiums (1,1 kHz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor broad bell at 1.1 kHz (+/-6 dB). Shapes midrange presence or scoop.</source>
+        <translation>Cloche large post-compresseur à 1,1 kHz (+/-6 dB). Modèle la présence ou le creux dans les médiums.</translation>
+    </message>
+    <message>
+        <source>High (6.5 kHz)</source>
+        <translation>Aigus (6,5 kHz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor high shelf at 6.5 kHz (+/-6 dB). Controls treble air and brightness.</source>
+        <translation>Plateau aigu post-compresseur à 6,5 kHz (+/-6 dB). Contrôle l&apos;air et la brillance des aigus.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Réinitialiser</translation>
+    </message>
+    <message>
+        <source>Reset Low, Mid and High Tone EQ knobs to 0.0 dB.</source>
+        <translation>Réinitialiser les boutons Graves, Médiums et Aigus de l&apos;EQ tonal à 0,0 dB.</translation>
     </message>
     <message>
         <source>Short-Term:</source>
@@ -7688,10 +8395,6 @@
     <message>
         <source>EDM Default (128 BPM) · Play or click Analyze Song</source>
         <translation>EDM par défaut (128 BPM) · Lire ou cliquer sur Analyser le morceau</translation>
-    </message>
-    <message>
-        <source>EQ:</source>
-        <translation>EQ :</translation>
     </message>
     <message>
         <source>EDM</source>
@@ -7726,14 +8429,6 @@
         <translation>Flat (Pink)</translation>
     </message>
     <message>
-        <source>Target tonal profile for the 7-band Auto EQ.</source>
-        <translation>Profil tonal cible pour l’Auto EQ 7 bandes.</translation>
-    </message>
-    <message>
-        <source>Scan the full song off-line to lock in EDM Auto EQ balance and multiband thresholds.</source>
-        <translation>Analyse tout le morceau hors ligne pour verrouiller l’équilibre Auto EQ EDM et les seuils multibande.</translation>
-    </message>
-    <message>
         <source>Sub &amp; Phase</source>
         <translation>Sub et phase</translation>
     </message>
@@ -7762,6 +8457,18 @@
         <translation>Multibande</translation>
     </message>
     <message>
+        <source>Tame: Full</source>
+        <translation>Atténuation : Complet</translation>
+    </message>
+    <message>
+        <source>Tame: Highs</source>
+        <translation>Atténuation : Aigus</translation>
+    </message>
+    <message>
+        <source>Cycle resonance taming: Full (calibrated full-spectrum peak notches + live upper-mid/high taming), Highs (live upper-mid/high taming only), or Off.</source>
+        <translation>Basculer l&apos;atténuation des résonances : Complet (creux de crêtes calibrés sur tout le spectre + atténuation en direct hauts-médiums/aigus), Aigus (atténuation en direct hauts-médiums/aigus uniquement) ou Désactivé.</translation>
+    </message>
+    <message>
         <source>Stereo &amp; Air</source>
         <translation>Stéréo et air</translation>
     </message>
@@ -7786,16 +8493,139 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tame: On</source>
-        <translation>Tame : Oui</translation>
-    </message>
-    <message>
         <source>Tame: Off</source>
         <translation>Tame : Non</translation>
     </message>
+</context>
+<context>
+    <name>MagicMasterLearnDialog</name>
     <message>
-        <source>Toggle dynamic upper-mid/high resonance taming inside Auto EQ.</source>
-        <translation>Active ou désactive l’atténuation dynamique des résonances dans les hauts-médiums et aigus au sein de l’Auto EQ.</translation>
+        <source>Learn Mastering Profile</source>
+        <translation>Apprendre un profil de mastering</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Analyze 1 or more finished reference tracks (5–15 tracks works best to average out individual keys) to learn their tonal balance, punch/crest factor, and stereo width.</source>
+        <translation>Analysez 1 ou plusieurs pistes de référence finalisées (5 à 15 pistes donnent les meilleurs résultats pour moyenner les tonalités individuelles) afin d&apos;apprendre leur équilibre tonal, leur punch/facteur de crête et leur largeur stéréo.</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nom :</translation>
+    </message>
+    <message>
+        <source>e.g. 2000s Trance (Darude / ATB)</source>
+        <translation>ex. Trance des années 2000 (Darude / ATB)</translation>
+    </message>
+    <message>
+        <source>Add Files...</source>
+        <translation>Ajouter des fichiers...</translation>
+    </message>
+    <message>
+        <source>Add Folder...</source>
+        <translation>Ajouter un dossier...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Effacer</translation>
+    </message>
+    <message>
+        <source>No reference audio files added yet (WAV, FLAC, MP3, OGG, AIFF).</source>
+        <translation>Aucun fichier audio de référence ajouté pour l&apos;instant (WAV, FLAC, MP3, OGG, AIFF).</translation>
+    </message>
+    <message>
+        <source>%1 file(s) queued</source>
+        <translation>%1 fichier(s) en file d&apos;attente</translation>
+    </message>
+    <message>
+        <source>Learning...</source>
+        <translation>Apprentissage...</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Apprendre</translation>
+    </message>
+    <message>
+        <source>Saved Learned Profiles</source>
+        <translation>Profils appris enregistrés</translation>
+    </message>
+    <message>
+        <source>No learned profiles saved yet.</source>
+        <translation>Aucun profil appris enregistré pour l&apos;instant.</translation>
+    </message>
+    <message>
+        <source>%1 track(s) · Target %2 LUFS · LRA %3 LU</source>
+        <translation>%1 piste(s) · Cible %2 LUFS · LRA %3 LU</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>Actif</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>Match LUFS</source>
+        <translation>Aligner les LUFS</translation>
+    </message>
+    <message>
+        <source>Limiter Threshold is matched to this profile&apos;s reference LUFS. Click to restore the previous Threshold (%1 dB).</source>
+        <translation>Le seuil du limiteur est aligné sur le niveau LUFS de référence de ce profil. Cliquez pour restaurer le seuil précédent (%1 dB).</translation>
+    </message>
+    <message>
+        <source>Set Limiter Threshold so output loudness approximates this profile&apos;s reference LUFS (assumes Analyze Song calibration).</source>
+        <translation>Régler le seuil du limiteur pour que la sonie de sortie s&apos;approche du niveau LUFS de référence de ce profil (suppose un calibrage via Analyser le morceau).</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Renommer</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Select reference audio files</source>
+        <translation>Sélectionner les fichiers audio de référence</translation>
+    </message>
+    <message>
+        <source>Audio files</source>
+        <translation>Fichiers audio</translation>
+    </message>
+    <message>
+        <source>WAV / FLAC</source>
+        <translation>WAV / FLAC</translation>
+    </message>
+    <message>
+        <source>MP3 / OGG</source>
+        <translation>MP3 / OGG</translation>
+    </message>
+    <message>
+        <source>All files</source>
+        <translation>Tous les fichiers</translation>
+    </message>
+    <message>
+        <source>Select folder containing reference tracks</source>
+        <translation>Sélectionner le dossier contenant les pistes de référence</translation>
+    </message>
+    <message>
+        <source>Rename Profile</source>
+        <translation>Renommer le profil</translation>
+    </message>
+    <message>
+        <source>New profile name:</source>
+        <translation>Nouveau nom du profil :</translation>
+    </message>
+    <message>
+        <source>A profile with this name already exists.</source>
+        <translation>Un profil portant ce nom existe déjà.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
     </message>
 </context>
 <context>
@@ -8835,6 +9665,10 @@
         <translation>Vue d&apos;ensemble audio...</translation>
     </message>
     <message>
+        <source>Mixing Overview...</source>
+        <translation>Vue d&apos;ensemble du mixage...</translation>
+    </message>
+    <message>
         <source>Device rack...</source>
         <translation>Rack d&apos;appareils...</translation>
     </message>
@@ -8906,6 +9740,14 @@
     <message>
         <source>Copy Rack...</source>
         <translation>Copier le rack...</translation>
+    </message>
+    <message>
+        <source>Mixing Overview...</source>
+        <translation>Vue d&apos;ensemble du mixage...</translation>
+    </message>
+    <message>
+        <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
+        <translation>Inspecter le gain staging, l&apos;équilibre EQ, la dynamique et les vérifications de la chaîne master</translation>
     </message>
     <message>
         <source>Ok</source>
@@ -9321,6 +10163,22 @@
         <source>The %1 band stands %2 dB above both of its neighbours. Usually one sustained note or a resonance rather than the balance of the mix.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Left sits %1 dB louder than right across the mix. Check panning, stereo effects, and oscillator pan spread.</source>
+        <translation>Le canal gauche est %1 dB plus fort que le droit sur l&apos;ensemble du mix. Vérifiez le panoramique, les effets stéréo et l&apos;étalement panoramique des oscillateurs.</translation>
+    </message>
+    <message>
+        <source>Right sits %1 dB louder than left across the mix. Check panning, stereo effects, and oscillator pan spread.</source>
+        <translation>Le canal droit est %1 dB plus fort que le gauche sur l&apos;ensemble du mix. Vérifiez le panoramique, les effets stéréo et l&apos;étalement panoramique des oscillateurs.</translation>
+    </message>
+    <message>
+        <source>Around %1, left sits %2 dB louder than right. Check panning and pan spread on instruments playing in that section.</source>
+        <translation>Vers %1, le canal gauche est %2 dB plus fort que le droit. Vérifiez le panoramique et l&apos;étalement panoramique des instruments jouant dans cette section.</translation>
+    </message>
+    <message>
+        <source>Around %1, right sits %2 dB louder than left. Check panning and pan spread on instruments playing in that section.</source>
+        <translation>Vers %1, le canal droit est %2 dB plus fort que le gauche. Vérifiez le panoramique et l&apos;étalement panoramique des instruments jouant dans cette section.</translation>
+    </message>
 </context>
 <context>
     <name>MixerDialog</name>
@@ -9351,6 +10209,14 @@
     <message>
         <source>Unmute the device</source>
         <translation>Réactiver le son de l&apos;appareil</translation>
+    </message>
+    <message>
+        <source>Mixing Overview...</source>
+        <translation>Vue d&apos;ensemble du mixage...</translation>
+    </message>
+    <message>
+        <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
+        <translation>Inspecter le gain staging, l&apos;équilibre EQ, la dynamique et les vérifications de la chaîne master</translation>
     </message>
     <message>
         <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
@@ -9419,6 +10285,217 @@
     <message>
         <source>Send levels of this device to the master send effects</source>
         <translation>Niveaux de départ de cet appareil vers les effets de départ master</translation>
+    </message>
+</context>
+<context>
+    <name>MixingOverviewDialog</name>
+    <message>
+        <source>Mixing Overview</source>
+        <translation>Vue d&apos;ensemble du mixage</translation>
+    </message>
+    <message>
+        <source>Master Effects...</source>
+        <translation>Effets master...</translation>
+    </message>
+    <message>
+        <source>Mixer...</source>
+        <translation>Mixeur...</translation>
+    </message>
+    <message>
+        <source>Cancel Scan</source>
+        <translation>Annuler l&apos;analyse</translation>
+    </message>
+    <message>
+        <source>Scan Audio (1x)</source>
+        <translation>Analyser l&apos;audio (1x)</translation>
+    </message>
+    <message>
+        <source>Run a fast 1x offline audio pass to measure LUFS, true peak, stereo phase, and per-device peaks</source>
+        <translation>Lancer une passe audio hors ligne rapide à 1x pour mesurer les LUFS, le True Peak, la phase stéréo et les crêtes par périphérique</translation>
+    </message>
+    <message>
+        <source>Clear Scan</source>
+        <translation>Effacer l&apos;analyse</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Static audit merged with 1x offline audio measurements.</source>
+        <translation>Audit statique fusionné avec les mesures audio hors ligne à 1x.</translation>
+    </message>
+    <message>
+        <source>Static audit of gain staging, EQ balance, dynamics, routing, and the master chain.</source>
+        <translation>Audit statique du gain staging, de l&apos;équilibre EQ, de la dynamique, du routage et de la chaîne master.</translation>
+    </message>
+    <message>
+        <source>No mixing issues detected</source>
+        <translation>Aucun problème de mixage détecté</translation>
+    </message>
+    <message>
+        <source>%1 Issue(s)</source>
+        <translation>%1 problème(s)</translation>
+    </message>
+    <message>
+        <source>%1 Warning(s)</source>
+        <translation>%1 avertissement(s)</translation>
+    </message>
+    <message>
+        <source>%1 Note(s)</source>
+        <translation>%1 remarque(s)</translation>
+    </message>
+    <message>
+        <source>1x Audio Scan (%1):</source>
+        <translation>Analyse audio 1x (%1) :</translation>
+    </message>
+    <message>
+        <source>Loudness %1</source>
+        <translation>Sonie %1</translation>
+    </message>
+    <message>
+        <source>True Peak %1</source>
+        <translation>True Peak %1</translation>
+    </message>
+    <message>
+        <source>LRA %1</source>
+        <translation>LRA %1</translation>
+    </message>
+    <message>
+        <source>Tilt %1</source>
+        <translation>Pente %1</translation>
+    </message>
+    <message>
+        <source>Corr %1 (Bass %2)</source>
+        <translation>Corr %1 (Basses %2)</translation>
+    </message>
+    <message>
+        <source>Width S/M %1</source>
+        <translation>Largeur S/M %1</translation>
+    </message>
+    <message>
+        <source>L/R %1</source>
+        <translation>L/R %1</translation>
+    </message>
+    <message>
+        <source>Findings (%1)</source>
+        <translation>Observations (%1)</translation>
+    </message>
+    <message>
+        <source>Channels &amp; Chain (%1)</source>
+        <translation>Canaux et chaîne (%1)</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>Dynamique</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>Routing</source>
+        <translation>Routage</translation>
+    </message>
+    <message>
+        <source>No findings match the current filter.</source>
+        <translation>Aucune observation ne correspond au filtre actuel.</translation>
+    </message>
+    <message>
+        <source>[Measured]</source>
+        <translation>[Mesuré]</translation>
+    </message>
+    <message>
+        <source>Tip: %1</source>
+        <translation>Conseil : %1</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Ouvrir</translation>
+    </message>
+    <message>
+        <source>Master Chain: %1</source>
+        <translation>Chaîne master : %1</translation>
+    </message>
+    <message>
+        <source>RACK BYPASSED</source>
+        <translation>RACK BYPASSÉ</translation>
+    </message>
+    <message>
+        <source>Magic Master: %1 (%2)</source>
+        <translation>Magic Master : %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Calibrated</source>
+        <translation>Calibré</translation>
+    </message>
+    <message>
+        <source>Live / Uncalibrated</source>
+        <translation>Direct / Non calibré</translation>
+    </message>
+    <message>
+        <source>Limiter: Active</source>
+        <translation>Limiteur : Actif</translation>
+    </message>
+    <message>
+        <source>Limiter: None</source>
+        <translation>Limiteur : Aucun</translation>
+    </message>
+    <message>
+        <source>Export: %1</source>
+        <translation>Export : %1</translation>
+    </message>
+    <message>
+        <source>Master Latency: %1 ms</source>
+        <translation>Latence master : %1 ms</translation>
+    </message>
+    <message>
+        <source>Channel / Device</source>
+        <translation>Canal / Périphérique</translation>
+    </message>
+    <message>
+        <source>Bus</source>
+        <translation>Bus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>Crête</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Ducking</source>
+        <translation>Ducking</translation>
+    </message>
+    <message>
+        <source>Flags</source>
+        <translation>Indicateurs</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>Muet</translation>
     </message>
 </context>
 <context>
@@ -9618,11 +10695,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2 — %3</translation>
     </message>
     <message>
         <source>Low</source>
@@ -10100,6 +11177,17 @@
     </message>
 </context>
 <context>
+    <name>NoteTuneSelector</name>
+    <message>
+        <source>Sets the frequency in Hz to a musical note.</source>
+        <translation>Règle la fréquence en Hz sur une note musicale.</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Note</translation>
+    </message>
+</context>
+<context>
     <name>OctaveKnob</name>
     <message>
         <source>Octave</source>
@@ -10237,11 +11325,11 @@
     </message>
     <message>
         <source>Absolute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Absolu</translation>
     </message>
     <message>
         <source>Relative</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Relatif</translation>
     </message>
     <message>
         <source>Absolute sets the value itself. Relative goes from the control&apos;s rest at 0% to the knob&apos;s own setting at 100%, like Expression.</source>
@@ -10638,6 +11726,10 @@
         <translation type="unfinished">Q</translation>
     </message>
     <message>
+        <source>Range</source>
+        <translation>Plage</translation>
+    </message>
+    <message>
         <source>Threshold</source>
         <translation type="unfinished">Seuil</translation>
     </message>
@@ -10696,6 +11788,10 @@
     <message>
         <source>Pitch</source>
         <translation type="unfinished">Hauteur</translation>
+    </message>
+    <message>
+        <source>Decay Mode</source>
+        <translation>Mode de déclin</translation>
     </message>
     <message>
         <source>Feedback</source>
@@ -11122,6 +12218,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Osc 3 Position</source>
+        <translation>Position Osc 3</translation>
+    </message>
+    <message>
         <source>Osc 1 Level</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11130,12 +12230,20 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Osc 3 Level</source>
+        <translation>Niveau Osc 3</translation>
+    </message>
+    <message>
         <source>Osc 1 Pitch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Osc 2 Pitch</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc 3 Pitch</source>
+        <translation>Hauteur Osc 3</translation>
     </message>
     <message>
         <source>Noise Level</source>
@@ -11702,6 +12810,14 @@
         <translation>Plafond</translation>
     </message>
     <message>
+        <source>Input Trim</source>
+        <translation>Trim d&apos;entrée</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Mid</translation>
+    </message>
+    <message>
         <source>Lookahead</source>
         <translation>Anticipation</translation>
     </message>
@@ -11745,6 +12861,10 @@
         <source>Size</source>
         <translation>Taille</translation>
     </message>
+    <message>
+        <source>Vocoder Sibilance</source>
+        <translation>Sibilance du vocodeur</translation>
+    </message>
 </context>
 <context>
     <name>PerformancePanel</name>
@@ -11763,6 +12883,22 @@
     <message>
         <source>Move Right</source>
         <translation>Déplacer à droite</translation>
+    </message>
+    <message>
+        <source>Default Width</source>
+        <translation>Largeur par défaut</translation>
+    </message>
+    <message>
+        <source>1.5× Width</source>
+        <translation>Largeur 1,5×</translation>
+    </message>
+    <message>
+        <source>2× Width</source>
+        <translation>Largeur 2×</translation>
+    </message>
+    <message>
+        <source>3× Width</source>
+        <translation>Largeur 3×</translation>
     </message>
     <message>
         <source>Remove from the panel</source>
@@ -11825,11 +12961,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2 — %3</translation>
     </message>
     <message>
         <source>What the scope compares this signal with: usually the kick when this is the bass.</source>
@@ -12601,6 +13737,77 @@
     </message>
 </context>
 <context>
+    <name>QObject</name>
+    <message>
+        <source>Track %1</source>
+        <translation>Piste %1</translation>
+    </message>
+    <message>
+        <source>Target device no longer exists (removed or replaced).</source>
+        <translation>Le périphérique cible n&apos;existe plus (supprimé ou remplacé).</translation>
+    </message>
+    <message>
+        <source>Parameter &quot;%1&quot; does not exist on %2 (%3).</source>
+        <translation>Le paramètre « %1 » n&apos;existe pas sur %2 (%3).</translation>
+    </message>
+    <message>
+        <source>Target effect no longer exists (removed or its device was replaced).</source>
+        <translation>L&apos;effet cible n&apos;existe plus (supprimé ou son périphérique a été remplacé).</translation>
+    </message>
+    <message>
+        <source>Parameter &quot;%1&quot; does not exist on effect %2.</source>
+        <translation>Le paramètre « %1 » n&apos;existe pas sur l&apos;effet %2.</translation>
+    </message>
+    <message>
+        <source>Parameter automation has an invalid MIDI owner target.</source>
+        <translation>L&apos;automation de paramètre a une cible propriétaire MIDI invalide.</translation>
+    </message>
+    <message>
+        <source>MIDI modulation target &quot;%1&quot; is malformed.</source>
+        <translation>La cible de modulation MIDI « %1 » est mal formée.</translation>
+    </message>
+    <message>
+        <source>Target internal device &quot;%1&quot; is no longer loaded.</source>
+        <translation>Le périphérique interne cible « %1 » n&apos;est plus chargé.</translation>
+    </message>
+    <message>
+        <source>Device %1 (%2) does not handle MIDI CC %3.</source>
+        <translation>Le périphérique %1 (%2) ne gère pas le CC MIDI %3.</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>Dynamique</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>Routing</source>
+        <translation>Routage</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>Problème</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Avertissement</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Note</translation>
+    </message>
+</context>
+<context>
     <name>RecentFilesDialog</name>
     <message>
         <source>Open a recent project</source>
@@ -12963,7 +14170,7 @@
     </message>
     <message>
         <source>Pass only the reverb, so the tail can be heard without the source</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ne laisser passer que la réverbération, pour entendre la queue sans la source</translation>
     </message>
     <message>
         <source>Gate</source>
@@ -13803,6 +15010,14 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Afficher un aperçu atténué des motifs précédent et suivant dans les marges de l&apos;éditeur</translation>
     </message>
     <message>
+        <source>Spell notes by key:</source>
+        <translation>Écrire les notes selon la tonalité :</translation>
+    </message>
+    <message>
+        <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
+        <translation>Écrit les touches noires en dièses ou bémols selon la tonalité détectée du morceau, par ex. Db3 en Ab majeur. Lorsqu&apos;elle est désactivée, ce sont toujours des dièses.</translation>
+    </message>
+    <message>
         <source>Automation display:</source>
         <translation>Affichage de l&apos;automation :</translation>
     </message>
@@ -14352,6 +15567,14 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
     <message>
         <source>Reset the editor&apos;s zoom</source>
         <translation>Réinitialise le zoom de l&apos;éditeur</translation>
+    </message>
+    <message>
+        <source>Ctrl + Shift + M</source>
+        <translation>Ctrl + Shift + M</translation>
+    </message>
+    <message>
+        <source>Open or close the Mixing Overview</source>
+        <translation>Ouvrir ou fermer la vue d&apos;ensemble du mixage</translation>
     </message>
     <message>
         <source>Ctrl + Shift + R</source>
@@ -15006,14 +16229,6 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Faites un clic droit sur une piste pour rendre sa piste ou sa colonne muette à cette position seulement, ou sur une note pour la supprimer.</translation>
     </message>
     <message>
-        <source>Stop</source>
-        <translation>Arrêter</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>Lire</translation>
-    </message>
-    <message>
         <source>(muted at position %1)</source>
         <translation>(muet à la position %1)</translation>
     </message>
@@ -15044,6 +16259,14 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
     <message>
         <source>Draw the automations over the notes of their tracks, as the editor&apos;s curves</source>
         <translation>Dessiner les automations par-dessus les notes de leurs pistes, comme les courbes de l&apos;éditeur</translation>
+    </message>
+    <message>
+        <source>Stop playing</source>
+        <translation>Arrêter la lecture</translation>
+    </message>
+    <message>
+        <source>Start playing from the current position</source>
+        <translation>Démarrer la lecture à la position actuelle</translation>
     </message>
     <message>
         <source>Unmute %1 at position %2</source>
@@ -17036,11 +18259,11 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -17256,11 +18479,11 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -17484,11 +18707,11 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Appareil %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -20953,6 +22176,32 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>noteahead::KickSynthFmDialogModel</name>
+    <message>
+        <source>Soft</source>
+        <translation>Doux</translation>
+    </message>
+    <message>
+        <source>Hard</source>
+        <translation>Dur</translation>
+    </message>
+    <message>
+        <source>Fold</source>
+        <translation>Repliement</translation>
+    </message>
+    <message>
+        <source>Tube</source>
+        <translation>Lampe</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::KickSynthFmOperatorController</name>
+    <message>
+        <source>Op</source>
+        <translation>Op</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::KnobController</name>
     <message>
         <source>Center</source>
@@ -20973,6 +22222,33 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>0 ms</source>
         <translation>0 ms</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MagicMasterDialogModel</name>
+    <message>
+        <source>Scanning %1 file(s)...</source>
+        <translation>Analyse de %1 fichier(s)...</translation>
+    </message>
+    <message>
+        <source>Finalizing profile...</source>
+        <translation>Finalisation du profil...</translation>
+    </message>
+    <message>
+        <source>Analyzing %1 (%2/%3)</source>
+        <translation>Analyse de %1 (%2/%3)</translation>
+    </message>
+    <message>
+        <source>Could not extract a valid profile from the selected files.</source>
+        <translation>Impossible d&apos;extraire un profil valide des fichiers sélectionnés.</translation>
+    </message>
+    <message>
+        <source>Failed to save profile &apos;%1&apos;.</source>
+        <translation>Échec de l&apos;enregistrement du profil « %1 ».</translation>
+    </message>
+    <message>
+        <source>Learned &apos;%1&apos; from %2/%3 track(s) (target %4 LUFS)</source>
+        <translation>Profil « %1 » appris à partir de %2/%3 piste(s) (cible %4 LUFS)</translation>
     </message>
 </context>
 <context>
@@ -21010,6 +22286,724 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>noteahead::MixingOverviewController</name>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>-</source>
+        <translation>-</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>Another render or scan is already running.</source>
+        <translation>Un autre rendu ou une autre analyse est déjà en cours.</translation>
+    </message>
+    <message>
+        <source>Scanning mix at 1x...</source>
+        <translation>Analyse du mix à 1x...</translation>
+    </message>
+    <message>
+        <source>Canceling scan...</source>
+        <translation>Annulation de l&apos;analyse...</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MixingOverviewService</name>
+    <message>
+        <source>%1 fader pushed above 0 dB (%2 dB)</source>
+        <translation>Fader de %1 poussé au-dessus de 0 dB (%2 dB)</translation>
+    </message>
+    <message>
+        <source>Both this channel (+%1 dB) and its SubMixer %2 (+%3 dB) boost above unity.</source>
+        <translation>Ce canal (+%1 dB) et son SubMixer %2 (+%3 dB) amplifient tous deux au-dessus du gain unitaire.</translation>
+    </message>
+    <message>
+        <source>Fader sits +%1 dB above unity instead of leaving headroom for mix summing.</source>
+        <translation>Le fader est à +%1 dB au-dessus du gain unitaire au lieu de laisser de la marge pour la sommation du mix.</translation>
+    </message>
+    <message>
+        <source>Keep faders at or below 0 dB where possible, or pull downstream gain/master threshold to match.</source>
+        <translation>Maintenez les faders à 0 dB ou en dessous lorsque c&apos;est possible, ou baissez le gain en aval / le seuil master en conséquence.</translation>
+    </message>
+    <message>
+        <source>%1 stacks +%2 dB of downstream makeup/bus gain</source>
+        <translation>%1 accumule +%2 dB de gain de compensation / de bus en aval</translation>
+    </message>
+    <message>
+        <source>Insert makeup (%1 dB) and SubMixer gain/makeup (%2 dB) combine into +%3 dB downstream of input Gain.</source>
+        <translation>Le gain de compensation d&apos;insert (%1 dB) et le gain/compensation du SubMixer (%2 dB) se cumulent à +%3 dB en aval du Gain d&apos;entrée.</translation>
+    </message>
+    <message>
+        <source>Reduce insert makeup or SubMixer gain so nonlinear effects and buses keep headroom; use device Gain for -18 dB input staging.</source>
+        <translation>Réduisez le gain de compensation d&apos;insert ou le gain du SubMixer pour préserver la marge des effets non linéaires et des bus ; utilisez le Gain du périphérique pour un calibrage d&apos;entrée à -18 dB.</translation>
+    </message>
+    <message>
+        <source>%1 cuts gain then boosts it back in inserts</source>
+        <translation>%1 atténue le gain puis le remonte dans les inserts</translation>
+    </message>
+    <message>
+        <source>Input Gain is %1 dB while inserts add +%2 dB of makeup/trim.</source>
+        <translation>Le Gain d&apos;entrée est à %1 dB tandis que les inserts ajoutent +%2 dB de compensation/trim.</translation>
+    </message>
+    <message>
+        <source>Re-balance Gain vs. insert makeup or set Compressor Auto/Match once Gain Stage is set.</source>
+        <translation>Rééquilibrez le Gain par rapport à la compensation d&apos;insert ou réglez Auto/Match du compresseur une fois le Gain Stage défini.</translation>
+    </message>
+    <message>
+        <source>SubMixer %1 boosts +%2 dB across %3 summed channels</source>
+        <translation>Le SubMixer %1 amplifie de +%2 dB sur %3 canaux sommés</translation>
+    </message>
+    <message>
+        <source>Combined fader + gain exceeds unity with no clipper/limiter on the bus.</source>
+        <translation>Le cumul fader + gain dépasse le gain unitaire sans clipper ni limiteur sur le bus.</translation>
+    </message>
+    <message>
+        <source>Pull the SubMixer fader back to 0 dB (7500) or insert a gentle Clipper/Limiter if pushing bus saturation.</source>
+        <translation>Ramenez le fader du SubMixer à 0 dB (7500) ou insérez un léger Clipper/Limiteur si vous poussez la saturation du bus.</translation>
+    </message>
+    <message>
+        <source>Analog Bus Vintage roll-off active on drum bus %1</source>
+        <translation>Atténuation Vintage d&apos;Analog Bus active sur le bus de batterie %1</translation>
+    </message>
+    <message>
+        <source>Vintage engages a 6 dB/oct high-frequency roll-off across hats, cymbals, and snare transients.</source>
+        <translation>Le mode Vintage applique une pente d&apos;atténuation des hautes fréquences de 6 dB/oct sur les charleys, cymbales et transitoires de caisse claire.</translation>
+    </message>
+    <message>
+        <source>Turn Vintage off on %1 unless a deliberately dark/lo-fi drum kit is intended.</source>
+        <translation>Désactivez Vintage sur %1 sauf si un kit de batterie volontairement sombre/lo-fi est recherché.</translation>
+    </message>
+    <message>
+        <source>Auto Gain enabled alongside high-pass filter on %1</source>
+        <translation>Auto Gain activé avec un filtre passe-haut sur %1</translation>
+    </message>
+    <message>
+        <source>EQ Auto Gain measures 20 Hz-20 kHz pink-noise power, so a high-pass &gt;= 120 Hz can boost output level unexpectedly.</source>
+        <translation>L&apos;Auto Gain de l&apos;EQ mesure la puissance sur un bruit rose 20 Hz-20 kHz ; un passe-haut &gt;= 120 Hz peut donc augmenter le niveau de sortie de manière inattendue.</translation>
+    </message>
+    <message>
+        <source>Turn Auto Gain off for corrective high-pass cleanup; reserve Auto Gain for tonal balancing on full-range buses.</source>
+        <translation>Désactivez Auto Gain pour un nettoyage passe-haut correctif ; réservez Auto Gain à l&apos;équilibrage tonal sur les bus pleine bande.</translation>
+    </message>
+    <message>
+        <source>Sidechain input on %1 points to %2</source>
+        <translation>L&apos;entrée sidechain de %1 pointe vers %2</translation>
+    </message>
+    <message>
+        <source>an empty slot</source>
+        <translation>un emplacement vide</translation>
+    </message>
+    <message>
+        <source>a muted device</source>
+        <translation>un périphérique en sourdine</translation>
+    </message>
+    <message>
+        <source>%1 listens to device slot %2, which currently produces no trigger signal.</source>
+        <translation>%1 écoute l&apos;emplacement de périphérique %2, qui ne produit actuellement aucun signal de déclenchement.</translation>
+    </message>
+    <message>
+        <source>Point the sidechain source to an active kick/trigger slot or bypass %1.</source>
+        <translation>Dirigez la source sidechain vers un emplacement de kick/déclencheur actif ou contournez %1.</translation>
+    </message>
+    <message>
+        <source>Effect Solo left active on %1 (%2)</source>
+        <translation>Solo d&apos;effet laissé actif sur %1 (%2)</translation>
+    </message>
+    <message>
+        <source>A soloed insert effect silences everything outside that band/wet path in the mix and exports.</source>
+        <translation>Un effet d&apos;insert en solo coupe tout le reste en dehors de cette bande ou de ce trajet traité dans le mix et les exports.</translation>
+    </message>
+    <message>
+        <source>Disable Solo inside %1 unless actively auditioning.</source>
+        <translation>Désactivez Solo dans %1 sauf si vous êtes en train d&apos;écouter ce traitement.</translation>
+    </message>
+    <message>
+        <source>Deep ducking (%1 dB) on high-passed track %2</source>
+        <translation>Ducking prononcé (%1 dB) sur la piste filtrée en passe-haut %2</translation>
+    </message>
+    <message>
+        <source>%1 already cuts sub-bass (%2 Hz HPF), so %3 dB pumping pulls down mid/low-mid weight.</source>
+        <translation>%1 coupe déjà les sous-graves (HPF %2 Hz) ; un pompage de %3 dB réduit donc le poids dans les médiums/bas-médiums.</translation>
+    </message>
+    <message>
+        <source>Ease AutoDucker Amount toward -3 to -5 dB if the mid layer feels hollowed out on beats.</source>
+        <translation>Ramenez Amount de l&apos;AutoDucker vers -3 à -5 dB si la couche médium semble creusée sur les temps.</translation>
+    </message>
+    <message>
+        <source>%1 sends audio before SubMixer %2 processing</source>
+        <translation>%1 envoie l&apos;audio avant le traitement du SubMixer %2</translation>
+    </message>
+    <message>
+        <source>Member device sends always tap off before entering %1 (regardless of Pre/Post-Fader), so %2 currently sends without EQ or compression.</source>
+        <translation>Les départs des périphériques membres prélèvent toujours le signal avant l&apos;entrée dans %1 (quel que soit le mode Pré/Post-Fader) ; %2 envoie donc actuellement sans EQ ni compression.</translation>
+    </message>
+    <message>
+        <source>Either move the send to %1, or add corrective EQ on %2 (with Post-Fader send or Post-Inserts fader) if unwanted low-end or resonances leak into reverb.</source>
+        <translation>Déplacez le départ vers %1, ou ajoutez un EQ correctif sur %2 (avec départ Post-Fader ou fader Post-Inserts) si des graves ou résonances indésirables fuient dans la réverb.</translation>
+    </message>
+    <message>
+        <source>Insert rack bypassed on %1</source>
+        <translation>Rack d&apos;inserts bypassé sur %1</translation>
+    </message>
+    <message>
+        <source>The channel&apos;s insert rack is switched off while holding enabled effects.</source>
+        <translation>Le rack d&apos;inserts du canal est désactivé alors qu&apos;il contient des effets activés.</translation>
+    </message>
+    <message>
+        <source>Re-enable the insert rack or bypass individual effects if intentional.</source>
+        <translation>Réactivez le rack d&apos;inserts ou contournez les effets individuellement si c&apos;est intentionnel.</translation>
+    </message>
+    <message>
+        <source>Device slot %1 (%2) has no notes in the play order</source>
+        <translation>L&apos;emplacement de périphérique %1 (%2) n&apos;a aucune note dans l&apos;ordre de lecture</translation>
+    </message>
+    <message>
+        <source>Loaded instrument produces no triggered notes across active song patterns.</source>
+        <translation>L&apos;instrument chargé ne produit aucune note déclenchée dans les motifs actifs du morceau.</translation>
+    </message>
+    <message>
+        <source>Assign a track, remove unused devices to save CPU, or mute if kept for live sketching.</source>
+        <translation>Assignez une piste, supprimez les périphériques inutilisés pour économiser du CPU ou mettez en sourdine si vous le gardez pour l&apos;esquisse en direct.</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Gauche</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Droite</translation>
+    </message>
+    <message>
+        <source>%1 L/R imbalance from Pan Spread (~%2 dB %3)</source>
+        <translation>Déséquilibre L/R sur %1 dû à Pan Spread (~%2 dB %3)</translation>
+    </message>
+    <message>
+        <source>SynthD pans VCO 1 Left and VCO 2 Right at Pan Spread = %1%, while effective levels differ (VCO 1 %2%, VCO 2 %3%).</source>
+        <translation>SynthD place VCO 1 à gauche et VCO 2 à droite avec Pan Spread = %1%, alors que les niveaux effectifs diffèrent (VCO 1 %2%, VCO 2 %3%).</translation>
+    </message>
+    <message>
+        <source>Lower Pan Spread toward 0%, or match VCO 1 and VCO 2 levels if stereo oscillator split is desired.</source>
+        <translation>Baissez Pan Spread vers 0%, ou égalisez les niveaux de VCO 1 et VCO 2 si une séparation stéréo des oscillateurs est souhaitée.</translation>
+    </message>
+    <message>
+        <source>%1 key Pan Spread and channel pan pull %2</source>
+        <translation>Pan Spread de clavier et panoramique de canal de %1 tirent vers %2</translation>
+    </message>
+    <message>
+        <source>Pan Spread (%1%) maps notes asymmetrically across stereo and stacks with channel Pan (%2% %3).</source>
+        <translation>Pan Spread (%1%) répartit les notes de façon asymétrique dans le champ stéréo et s&apos;ajoute au panoramique du canal (%2% %3).</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>Center the channel Pan closer to 0% or reduce Pan Spread so keyboard pan and channel pan do not stack.</source>
+        <translation>Centrez davantage le panoramique du canal vers 0% ou réduisez Pan Spread afin que le panoramique clavier et celui du canal ne se cumulent pas.</translation>
+    </message>
+    <message>
+        <source>Master &amp; Mix</source>
+        <translation>Master et mix</translation>
+    </message>
+    <message>
+        <source>Cumulative low-mid scoop (150-450 Hz) across %1 sources</source>
+        <translation>Creux cumulé dans les bas-médiums (150-450 Hz) sur %1 sources</translation>
+    </message>
+    <message>
+        <source>Multiple channels cut low-mids together: %1.</source>
+        <translation>Plusieurs canaux atténuent ensemble les bas-médiums : %1.</translation>
+    </message>
+    <message>
+        <source>Soften or narrow cuts on pads/leads/bass, or zero Magic Master Tone Low if it is dipping ~220 Hz.</source>
+        <translation>Adoucissez ou resserrez les coupures sur les nappes/leads/basses, ou remettez à zéro Magic Master Tone Low s&apos;il creuse vers ~220 Hz.</translation>
+    </message>
+    <message>
+        <source>Low-End Path</source>
+        <translation>Chaîne des graves</translation>
+    </message>
+    <message>
+        <source>Stacked low-end boosts (~%1 Hz, +%2 dB) across %3 stages</source>
+        <translation>Accentuation cumulée dans les graves (~%1 Hz, +%2 dB) sur %3 étages</translation>
+    </message>
+    <message>
+        <source>Simultaneous overlapping boosts combine around %1 Hz: %2.</source>
+        <translation>Des accentuations simultanées se superposent autour de %1 Hz : %2.</translation>
+    </message>
+    <message>
+        <source>Narrow EQ bell Q, lower gain, duck Bass under Kick, or keep boost at one stage so ~%1 Hz doesn&apos;t choke the limiter.</source>
+        <translation>Resserrez le Q en cloche de l&apos;EQ, baissez le gain, appliquez du ducking à la basse sous le kick ou ne gardez l&apos;accentuation que sur un seul étage afin que ~%1 Hz n&apos;étouffe pas le limiteur.</translation>
+    </message>
+    <message>
+        <source>%1 non-bass tracks have no high-pass filter</source>
+        <translation>%1 piste(s) hors basse n&apos;ont pas de filtre passe-haut</translation>
+    </message>
+    <message>
+        <source>Unfiltered sub-bass leakage from: %1.</source>
+        <translation>Fuite de sous-graves non filtrés depuis : %1.</translation>
+    </message>
+    <message>
+        <source>Add a gentle 12 dB/oct HPF (70-120 Hz on keys/pads/leads, 150-300 Hz on percussion/hats) to keep sub headroom clean.</source>
+        <translation>Ajoutez un HPF doux à 12 dB/oct (70-120 Hz sur claviers/nappes/leads, 150-300 Hz sur percussions/charleys) pour garder la marge des graves propre.</translation>
+    </message>
+    <message>
+        <source>Arrangement</source>
+        <translation>Arrangement</translation>
+    </message>
+    <message>
+        <source>Note %1 (%2 Hz) repeats heavily across %3 tracks</source>
+        <translation>La note %1 (%2 Hz) se répète fortement sur %3 pistes</translation>
+    </message>
+    <message>
+        <source>%1 accounts for %2% of upper-register hits (%3 times) across %4.</source>
+        <translation>%1 représente %2% des frappes dans le registre aigu (%3 fois) sur %4.</translation>
+    </message>
+    <message>
+        <source>If that note sounds pokey in the spectrum, add a narrow dynamic or parametric cut near %1 Hz on the loudest lead.</source>
+        <translation>Si cette note ressort de façon agressive dans le spectre, ajoutez une coupure dynamique ou paramétrique étroite près de %1 Hz sur le lead le plus fort.</translation>
+    </message>
+    <message>
+        <source>Active Kick &amp; Bass (%1) have no sidechain ducking</source>
+        <translation>Kick et basse actifs (%1) n&apos;ont pas de ducking sidechain</translation>
+    </message>
+    <message>
+        <source>Kick and Bass overlap on %1 low-register hit(s) (down to %2) without AutoDucker, sidechain compression, or MIDI sidechain.</source>
+        <translation>Kick et basse se chevauchent sur %1 frappe(s) dans le registre grave (jusqu&apos;à %2) sans AutoDucker, compression sidechain ni sidechain MIDI.</translation>
+    </message>
+    <message>
+        <source>Consider a subtle -3 to -5 dB AutoDucker keyed to Kick for cleaner low-end punch.</source>
+        <translation>Envisagez un léger AutoDucker de -3 à -5 dB déclenché par le kick pour un impact plus propre dans les graves.</translation>
+    </message>
+    <message>
+        <source>%1 passes through %2 compressors in series</source>
+        <translation>%1 passe par %2 compresseurs en série</translation>
+    </message>
+    <message>
+        <source>Track (%1) + Group (%2) + Master (%3) stages compress the signal sequentially.</source>
+        <translation>Les étages Piste (%1) + Groupe (%2) + Master (%3) compressent le signal séquentiellement.</translation>
+    </message>
+    <message>
+        <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
+        <translation>Vérifiez que chaque étage est intentionnel et n&apos;écrase pas la vie/LRA des transitoires.</translation>
+    </message>
+    <message>
+        <source>Send Rack</source>
+        <translation>Rack de départs</translation>
+    </message>
+    <message>
+        <source>Send effect Solo left active (%1)</source>
+        <translation>Solo d&apos;effet de départ laissé actif (%1)</translation>
+    </message>
+    <message>
+        <source>Soloing a send bus mutes the dry mix in playback and exports.</source>
+        <translation>Mettre en solo un bus de départ coupe le mix direct lors de la lecture et des exports.</translation>
+    </message>
+    <message>
+        <source>Turn Solo off on the Send Effect.</source>
+        <translation>Désactivez Solo sur l&apos;effet de départ.</translation>
+    </message>
+    <message>
+        <source>Master Rack</source>
+        <translation>Rack master</translation>
+    </message>
+    <message>
+        <source>Master effect Solo left active (%1)</source>
+        <translation>Solo d&apos;effet master laissé actif (%1)</translation>
+    </message>
+    <message>
+        <source>Soloing %1 isolates only part of the master signal.</source>
+        <translation>Mettre %1 en solo n&apos;isole qu&apos;une partie du signal master.</translation>
+    </message>
+    <message>
+        <source>Disable Solo in Master Effects -&gt; %1.</source>
+        <translation>Désactivez Solo dans Effets master -&gt; %1.</translation>
+    </message>
+    <message>
+        <source>Magic Master</source>
+        <translation>Magic Master</translation>
+    </message>
+    <message>
+        <source>Magic Master is not calibrated for the current song</source>
+        <translation>Magic Master n&apos;est pas calibré pour le morceau actuel</translation>
+    </message>
+    <message>
+        <source>Auto EQ and Multiband reference targets fall back to live guessing without an Analyze pass.</source>
+        <translation>Les cibles de référence de l&apos;EQ auto et du Multiband se rabattent sur une estimation en direct sans passe d&apos;analyse.</translation>
+    </message>
+    <message>
+        <source>Open Magic Master and click Analyze (or re-Analyze after major mix edits).</source>
+        <translation>Ouvrez Magic Master et cliquez sur Analyser (ou ré-analysez après des modifications majeures du mix).</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(vide)</translation>
+    </message>
+    <message>
+        <source>Master Insert Effect Rack is bypassed</source>
+        <translation>Le rack d&apos;effets d&apos;insert master est bypassé</translation>
+    </message>
+    <message>
+        <source>%1 enabled master effect(s) (%2) are currently skipped.</source>
+        <translation>%1 effet(s) master activé(s) (%2) sont actuellement ignorés.</translation>
+    </message>
+    <message>
+        <source>Enable Insert Effects in Master Effect Rack.</source>
+        <translation>Activez les effets d&apos;insert dans le rack d&apos;effets master.</translation>
+    </message>
+    <message>
+        <source>Audio effect placed after %1 on Master Rack</source>
+        <translation>Effet audio placé après %1 sur le rack master</translation>
+    </message>
+    <message>
+        <source>%1 process audio after %2, which can push peaks past the true-peak ceiling.</source>
+        <translation>%1 traite l&apos;audio après %2, ce qui peut pousser les crêtes au-delà du plafond True Peak.</translation>
+    </message>
+    <message>
+        <source>Move limiting/Magic Master to the end of the Master audio chain (followed only by meters).</source>
+        <translation>Déplacez la limitation / Magic Master à la fin de la chaîne audio master (suivi uniquement par les indicateurs de niveau).</translation>
+    </message>
+    <message>
+        <source>Multiple master limiters enabled in series</source>
+        <translation>Plusieurs limiteurs master activés en série</translation>
+    </message>
+    <message>
+        <source>Running two limiters on the master bus can crush transients and distort peaks unnecessarily.</source>
+        <translation>Utiliser deux limiteurs sur le bus master peut écraser les transitoires et déformer inutilement les crêtes.</translation>
+    </message>
+    <message>
+        <source>Use either Magic Master&apos;s Limiter or one dedicated True Peak Limiter.</source>
+        <translation>Utilisez soit le limiteur de Magic Master, soit un seul True Peak Limiter dédié.</translation>
+    </message>
+    <message>
+        <source>16-bit</source>
+        <translation>16 bits</translation>
+    </message>
+    <message>
+        <source>24-bit</source>
+        <translation>24 bits</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32 bits</translation>
+    </message>
+    <message>
+        <source>32-bit float</source>
+        <translation>32 bits flottant</translation>
+    </message>
+    <message>
+        <source>Export Settings</source>
+        <translation>Paramètres d&apos;export</translation>
+    </message>
+    <message>
+        <source>Dithering is Off for 16-bit export</source>
+        <translation>Le dithering est désactivé pour un export 16 bits</translation>
+    </message>
+    <message>
+        <source>Truncating 32/64-bit audio to 16-bit without dithering introduces audible quantization distortion on quiet tails.</source>
+        <translation>Tronquer l&apos;audio 32/64 bits en 16 bits sans dithering introduit une distorsion de quantification audible sur les queues faibles.</translation>
+    </message>
+    <message>
+        <source>Enable Noise-Shaped or TPDF dither in Audio Render settings.</source>
+        <translation>Activez le dither Mise en forme du bruit ou TPDF dans les paramètres de rendu audio.</translation>
+    </message>
+    <message>
+        <source>No master limiter or export normalization active</source>
+        <translation>Aucun limiteur master ni normalisation d&apos;export actif</translation>
+    </message>
+    <message>
+        <source>Uncontrolled transient peaks could clip above 0 dBFS during playback or fixed-point export.</source>
+        <translation>Des crêtes transitoires non contrôlées peuvent saturer au-dessus de 0 dBFS lors de la lecture ou d&apos;un export en virgule fixe.</translation>
+    </message>
+    <message>
+        <source>Add Magic Master or True Peak Limiter (at -1.0 to -1.2 dBTP) before mastering export.</source>
+        <translation>Ajoutez Magic Master ou True Peak Limiter (entre -1,0 et -1,2 dBTP) avant l&apos;export de mastering.</translation>
+    </message>
+    <message>
+        <source>Note: only appears in unused pattern(s) outside the play order.</source>
+        <translation>Remarque : n&apos;apparaît que dans des motifs inutilisés hors de l&apos;ordre de lecture.</translation>
+    </message>
+    <message>
+        <source>(unnamed)</source>
+        <translation>(sans nom)</translation>
+    </message>
+    <message>
+        <source>%1 %2 targeting &quot;%3&quot; on %4 (pattern(s) %5). %6</source>
+        <translation>%1 %2 ciblant « %3 » sur %4 (motif(s) %5). %6</translation>
+    </message>
+    <message>
+        <source>enabled parameter automation is</source>
+        <translation>automation de paramètre activée</translation>
+    </message>
+    <message>
+        <source>enabled parameter automations are</source>
+        <translation>automations de paramètre activées</translation>
+    </message>
+    <message>
+        <source>Parameter Automations</source>
+        <translation>Automations de paramètres</translation>
+    </message>
+    <message>
+        <source>Parameter automation has no valid target (%1)</source>
+        <translation>L&apos;automation de paramètre n&apos;a aucune cible valide (%1)</translation>
+    </message>
+    <message>
+        <source>Open Edit Parameter Automations to re-target or delete obsolete entries.</source>
+        <translation>Ouvrez Éditer les automations de paramètres pour recibler ou supprimer les entrées obsolètes.</translation>
+    </message>
+    <message>
+        <source>Track has no instrument port assigned.</source>
+        <translation>Aucun port d&apos;instrument n&apos;est assigné à la piste.</translation>
+    </message>
+    <message>
+        <source>Target internal device &quot;%1&quot; is no longer loaded.</source>
+        <translation>Le périphérique interne cible « %1 » n&apos;est plus chargé.</translation>
+    </message>
+    <message>
+        <source>Device %1 (%2) does not handle MIDI CC %3.</source>
+        <translation>Le périphérique %1 (%2) ne gère pas le CC MIDI %3.</translation>
+    </message>
+    <message>
+        <source>%1 enabled CC %2 automation(s) on %3 (pattern(s) %4). %5</source>
+        <translation>%1 automation(s) CC %2 activée(s) sur %3 (motif(s) %4). %5</translation>
+    </message>
+    <message>
+        <source>MIDI CC Automations</source>
+        <translation>Automations MIDI CC</translation>
+    </message>
+    <message>
+        <source>MIDI CC %1 automation has no valid target on %2</source>
+        <translation>L&apos;automation MIDI CC %1 n&apos;a aucune cible valide sur %2</translation>
+    </message>
+    <message>
+        <source>Open Edit MIDI CC Automations to update or remove obsolete CC lanes, or map CC %1 on the device.</source>
+        <translation>Ouvrez Éditer les automations MIDI CC pour mettre à jour ou supprimer les pistes CC obsolètes, ou mappez le CC %1 sur le périphérique.</translation>
+    </message>
+    <message>
+        <source>%1 enabled Pitch Bend automation(s) on %2 (pattern(s) %3). %4</source>
+        <translation>%1 automation(s) Pitch Bend activée(s) sur %2 (motif(s) %3). %4</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Automations</source>
+        <translation>Automations Pitch Bend</translation>
+    </message>
+    <message>
+        <source>Pitch Bend automation has no target device on %1</source>
+        <translation>L&apos;automation Pitch Bend n&apos;a aucun périphérique cible sur %1</translation>
+    </message>
+    <message>
+        <source>Assign an instrument port to %1 or remove unused lanes in Edit Pitch Bend Automations.</source>
+        <translation>Assignez un port d&apos;instrument à %1 ou supprimez les pistes inutilisées dans Éditer les automations Pitch Bend.</translation>
+    </message>
+    <message>
+        <source>%1 has %2 modulation target(s) without a valid destination</source>
+        <translation>%1 possède %2 cible(s) de modulation sans destination valide</translation>
+    </message>
+    <message>
+        <source>Open %1 and re-assign or clear the missing modulation target(s).</source>
+        <translation>Ouvrez %1 et réassignez ou effacez la ou les cibles de modulation manquantes.</translation>
+    </message>
+    <message>
+        <source>Measured true peak is %1 dBTP</source>
+        <translation>La crête réelle (True Peak) mesurée est de %1 dBTP</translation>
+    </message>
+    <message>
+        <source>Lower Master Limiter ceiling or Magic Master output trim to -1.0..-1.2 dBTP.</source>
+        <translation>Abaissez le plafond du limiteur master ou le gain de sortie de Magic Master entre -1,0 et -1,2 dBTP.</translation>
+    </message>
+    <message>
+        <source>Likely contributors from static EQ audit: %1.</source>
+        <translation>Contributeurs probables d&apos;après l&apos;audit EQ statique : %1.</translation>
+    </message>
+    <message>
+        <source>Simultaneous static low boosts: %1.</source>
+        <translation>Accentuation statique simultanée des graves : %1.</translation>
+    </message>
+    <message>
+        <source>Active static low boosts: %1.</source>
+        <translation>Accentuation statique active des graves : %1.</translation>
+    </message>
+    <message>
+        <source>Inspect the track(s) carrying content near %1 Hz and tame with a narrow parametric cut or Resonance Tamer.</source>
+        <translation>Inspectez la ou les pistes contenant de l&apos;énergie autour de %1 Hz et atténuez-la avec une coupure paramétrique étroite ou Resonance Tamer.</translation>
+    </message>
+    <message>
+        <source>Dip 1.5-3 dB around 400-1000 Hz on the dominant synths, pads, or leads, or enable Magic Master Resonance Tamer / lower Mid tone slightly.</source>
+        <translation>Creusez de 1,5 à 3 dB autour de 400-1000 Hz sur les synthés, nappes ou leads dominants, ou activez Resonance Tamer dans Magic Master / baissez légèrement les médiums (Mid).</translation>
+    </message>
+    <message>
+        <source>High-pass non-bass layers above 120-200 Hz or add a light 150-350 Hz cut on crowded pads, chords, or bass harmonics.</source>
+        <translation>Appliquez un passe-haut au-dessus de 120-200 Hz sur les couches hors basse ou ajoutez une légère coupure vers 150-350 Hz sur les nappes, accords ou harmoniques de basse chargés.</translation>
+    </message>
+    <message>
+        <source>Ease overlapping 150-400 Hz EQ cuts on synths/pads or reduce Magic Master Tone Low if its 220 Hz dip is thinning the body.</source>
+        <translation>Allégez les coupures EQ qui se chevauchent entre 150 et 400 Hz sur les synthés/nappes ou réduisez Graves (Low) dans Magic Master si son creux à 220 Hz amincit le corps.</translation>
+    </message>
+    <message>
+        <source>Adjust channel EQ or Magic Master tonal balance and re-scan to confirm.</source>
+        <translation>Ajustez l&apos;EQ des canaux ou l&apos;équilibre tonal de Magic Master puis relancez l&apos;analyse pour confirmer.</translation>
+    </message>
+    <message>
+        <source>Measured Mix</source>
+        <translation>Mix mesuré</translation>
+    </message>
+    <message>
+        <source>Low End (&lt; 125 Hz)</source>
+        <translation>Bas du spectre (&lt; 125 Hz)</translation>
+    </message>
+    <message>
+        <source>Sub/Bass stereo correlation is low (%1)</source>
+        <translation>La corrélation stéréo des sous-graves/basses est faible (%1)</translation>
+    </message>
+    <message>
+        <source>Stereo width or phase difference below 125 Hz can weaken punch and cancel on mono playback systems.</source>
+        <translation>Une largeur stéréo ou un déphasage sous 125 Hz peut affaiblir l&apos;impact et provoquer des annulations sur les systèmes mono.</translation>
+    </message>
+    <message>
+        <source>Enable Magic Master Sub Clean or narrow stereo width below 100-120 Hz on bass/pad layers.</source>
+        <translation>Activez Sub Clean dans Magic Master ou réduisez la largeur stéréo sous 100-120 Hz sur les couches de basse/nappes.</translation>
+    </message>
+    <message>
+        <source>Overall stereo phase correlation is %1</source>
+        <translation>La corrélation de phase stéréo globale est de %1</translation>
+    </message>
+    <message>
+        <source>Excessive anti-phase side energy across the mix risks hollow mono fold-down.</source>
+        <translation>Une énergie latérale en opposition de phase excessive dans le mix risque de creuser la réduction en mono.</translation>
+    </message>
+    <message>
+        <source>Check wide choruses, delays, stereo wideners, or inverted L/R inserts across active tracks.</source>
+        <translation>Vérifiez les chorus larges, délais, élargisseurs stéréo ou inserts L/R inversés sur les pistes actives.</translation>
+    </message>
+    <message>
+        <source>Mix stereo image is very narrow (S/M %1)</source>
+        <translation>L&apos;image stéréo du mix est très étroite (S/M %1)</translation>
+    </message>
+    <message>
+        <source>Side energy is low relative to mid, making the mix read near-mono.</source>
+        <translation>L&apos;énergie latérale (Side) est faible par rapport au centre (Mid), rendant le mix presque mono.</translation>
+    </message>
+    <message>
+        <source>Spread complementary harmonies, hats, or sends in pan/width if more stereo depth is desired.</source>
+        <translation>Élargissez les harmonies complémentaires, charleys ou départs en panoramique/largeur si vous souhaitez plus de profondeur stéréo.</translation>
+    </message>
+    <message>
+        <source>Full-mix energy sits %1 dB heavier on the %2 channel.</source>
+        <translation>L&apos;énergie du mix complet est supérieure de %1 dB du côté %2.</translation>
+    </message>
+    <message>
+        <source>Likely contributors from static audit: %1.</source>
+        <translation>Contributeurs probables d&apos;après l&apos;audit statique : %1.</translation>
+    </message>
+    <message>
+        <source>Overall mix leans %1 dB to the %2</source>
+        <translation>Le mix global penche de %1 dB vers la %2</translation>
+    </message>
+    <message>
+        <source>Check channel pan positions, stereo effects, and oscillator Pan Spread on active tracks.</source>
+        <translation>Vérifiez les positions de panoramique des canaux, les effets stéréo et le Pan Spread des oscillateurs sur les pistes actives.</translation>
+    </message>
+    <message>
+        <source>A sustained 3-second passage around %1 leans %2 dB to the %3.</source>
+        <translation>Un passage soutenu de 3 secondes autour de %1 penche de %2 dB vers la %3.</translation>
+    </message>
+    <message>
+        <source>Total L/R balance swing across sections reaches %1 dB.</source>
+        <translation>L&apos;écart total d&apos;équilibre L/R entre les sections atteint %1 dB.</translation>
+    </message>
+    <message>
+        <source>Section around %1 leans %2 dB to the %3</source>
+        <translation>La section autour de %1 penche de %2 dB vers la %3</translation>
+    </message>
+    <message>
+        <source>Inspect the instruments active at %1 for off-center panning or asymmetric Pan Spread.</source>
+        <translation>Inspectez les instruments actifs à %1 pour repérer un panoramique décentré ou un Pan Spread asymétrique.</translation>
+    </message>
+    <message>
+        <source>Integrated loudness is very hot (%1 LUFS)</source>
+        <translation>La sonie intégrée est très élevée (%1 LUFS)</translation>
+    </message>
+    <message>
+        <source>Driving the master this hard leaves little headroom and increases limiter pumping/inter-sample distortion.</source>
+        <translation>Pousser le master aussi fort laisse peu de marge et augmente le pompage du limiteur ainsi que la distorsion inter-échantillons.</translation>
+    </message>
+    <message>
+        <source>Ease master input drive or pull back channel faders if transient crunch is unintended.</source>
+        <translation>Réduisez le gain d&apos;entrée du master ou baissez les faders de canaux si l&apos;écrasement des transitoires n&apos;est pas voulu.</translation>
+    </message>
+    <message>
+        <source>Overall mix level is quiet (%1 LUFS)</source>
+        <translation>Le niveau global du mix est faible (%1 LUFS)</translation>
+    </message>
+    <message>
+        <source>Rendered mix sits well below typical mastering/playback targets (-14 to -9 LUFS).</source>
+        <translation>Le mix rendu se situe bien en dessous des cibles habituelles de mastering/lecture (-14 à -9 LUFS).</translation>
+    </message>
+    <message>
+        <source>Raise master limiter threshold/makeup or use Gain Staging on quiet channels before export.</source>
+        <translation>Augmentez le seuil/gain de compensation du limiteur master ou ajustez le gain staging des canaux faibles avant l&apos;export.</translation>
+    </message>
+    <message>
+        <source>Narrow loudness range (%1 LU) indicates heavy compression</source>
+        <translation>Une plage dynamique restreinte (%1 LU) indique une compression importante</translation>
+    </message>
+    <message>
+        <source>Little dynamic contrast remains between transients/sections and sustained elements.</source>
+        <translation>Il reste peu de contraste dynamique entre les transitoires/sections et les éléments tenus.</translation>
+    </message>
+    <message>
+        <source>Back off limiter drive, multiband compression, or excessive channel compression to restore dynamics.</source>
+        <translation>Réduisez la poussée du limiteur, la compression multibande ou la compression excessive sur les canaux pour restaurer la dynamique.</translation>
+    </message>
+    <message>
+        <source>%1 clipped during audio scan (%2 dBFS)</source>
+        <translation>%1 a saturé pendant l&apos;analyse audio (%2 dBFS)</translation>
+    </message>
+    <message>
+        <source>Channel output reached full scale (0 dBFS) during the 1x offline mix pass.</source>
+        <translation>La sortie du canal a atteint la pleine échelle (0 dBFS) lors de la passe de mixage hors ligne 1x.</translation>
+    </message>
+    <message>
+        <source>Lower Gain/Fader or tame peaks with a channel Limiter/Clipper before summing.</source>
+        <translation>Baissez le Gain/Fader ou contrôlez les crêtes avec un Limiteur/Clipper de canal avant la sommation.</translation>
+    </message>
+    <message>
+        <source>%1 peaks near full scale (%2 dBFS)</source>
+        <translation>Les crêtes de %1 approchent la pleine échelle (%2 dBFS)</translation>
+    </message>
+    <message>
+        <source>Channel peaks sit within 1.5 dB of 0 dBFS during the 1x offline mix pass.</source>
+        <translation>Les crêtes du canal se situent à moins de 1,5 dB de 0 dBFS lors de la passe de mixage hors ligne 1x.</translation>
+    </message>
+    <message>
+        <source>Run Gain Stage or trim channel Gain slightly to preserve summing headroom.</source>
+        <translation>Exécutez Gain Stage ou réduisez légèrement le Gain du canal pour préserver la marge de sommation.</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Plat</translation>
+    </message>
+    <message>
+        <source>-</source>
+        <translation>-</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::ReleaseChecker</name>
     <message>
         <source>The answer named no release version</source>
@@ -21030,6 +23024,10 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
         <source>Internal error: Failed to start calibration worker.</source>
         <translation>Erreur interne : impossible de démarrer le thread de calibration.</translation>
     </message>
+    <message>
+        <source>Internal error: Failed to start audio scan worker.</source>
+        <translation>Erreur interne : échec du démarrage du processus d&apos;analyse audio.</translation>
+    </message>
 </context>
 <context>
     <name>noteahead::RenderWorker</name>
@@ -21038,8 +23036,24 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Measured %1 s at 1x (%2 LUFS, %3 dBTP)</source>
+        <translation>Mesuré %1 s à 1x (%2 LUFS, %3 dBTP)</translation>
+    </message>
+    <message>
+        <source>Mix audio scan canceled.</source>
+        <translation>Analyse audio du mix annulée.</translation>
+    </message>
+    <message>
+        <source>Mix audio scan found no frames to analyze.</source>
+        <translation>L&apos;analyse audio du mix n&apos;a trouvé aucune trame à analyser.</translation>
+    </message>
+    <message>
         <source>Enable Magic Master on Master Effects to calibrate.</source>
         <translation>Activez Magic Master dans les effets master pour calibrer.</translation>
+    </message>
+    <message>
+        <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
+        <translation>Trim d&apos;entrée calibré (%1%2 dB), EQ (max %3%4 dB) et Multibande</translation>
     </message>
     <message>
         <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
@@ -21048,6 +23062,45 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>
         <translation>Calibration ignorée : l’audio du morceau est silencieux ; mode direct conservé.</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::SongOverviewController</name>
+    <message>
+        <source>Position %1</source>
+        <translation>Position %1</translation>
+    </message>
+    <message>
+        <source>Pattern %1</source>
+        <translation>Motif %1</translation>
+    </message>
+    <message>
+        <source>Pattern %1: %2</source>
+        <translation>Motif %1 : %2</translation>
+    </message>
+    <message>
+        <source>Lines: %1</source>
+        <translation>Lignes : %1</translation>
+    </message>
+    <message>
+        <source>Skipped</source>
+        <translation>Ignoré</translation>
+    </message>
+    <message>
+        <source>Key: %1, from this position</source>
+        <translation>Tonalité : %1, à partir de cette position</translation>
+    </message>
+    <message>
+        <source>Key: %1</source>
+        <translation>Tonalité : %1</translation>
+    </message>
+    <message>
+        <source>columns: %1</source>
+        <translation>colonnes : %1</translation>
+    </message>
+    <message>
+        <source>Muted here: %1</source>
+        <translation>En sourdine ici : %1</translation>
     </message>
 </context>
 <context>
@@ -21397,6 +23450,14 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>Osc 2 Pos</source>
         <translation>Position osc. 2</translation>
+    </message>
+    <message>
+        <source>Pitch 3</source>
+        <translation>Hauteur 3</translation>
+    </message>
+    <message>
+        <source>Osc 3 Pos</source>
+        <translation>Pos. Osc 3</translation>
     </message>
     <message>
         <source>Normal</source>

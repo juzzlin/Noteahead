@@ -753,6 +753,26 @@
         <translation>32-bit Float</translation>
     </message>
     <message>
+        <source>Dither:</source>
+        <translation>抖动：</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>TPDF</source>
+        <translation>TPDF</translation>
+    </message>
+    <message>
+        <source>Noise-Shaped</source>
+        <translation>噪声整形</translation>
+    </message>
+    <message>
+        <source>Applies deterministic dithering before 16-bit or 24-bit PCM quantization. Off truncates directly; TPDF adds a flat noise floor (safest if further processing follows); Noise-Shaped shifts quantization noise away from the 1–5 kHz ear band (recommended for final 16-bit masters).</source>
+        <translation>在 16-bit 或 24-bit PCM 量化前应用确定性抖动。「关闭」将直接截断；「TPDF」会添加平坦的底噪（若后续还需进一步处理，此项最稳妥）；「噪声整形」会将量化噪声移离人耳最敏感的 1–5 kHz 频段（建议用于最终 16-bit 母带）。</translation>
+    </message>
+    <message>
         <source>Quality:</source>
         <translation>质量：</translation>
     </message>
@@ -793,16 +813,24 @@
         <translation>分析响度 (LUFS, LRA, dBTP)</translation>
     </message>
     <message>
+        <source>Lead-in</source>
+        <translation>前置静音</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>淡入</translation>
+    </message>
+    <message>
         <source>Fade out</source>
         <translation>淡出</translation>
     </message>
     <message>
-        <source>/10 s</source>
-        <translation>/10 s</translation>
+        <source>Lead-out</source>
+        <translation>后置静音</translation>
     </message>
     <message>
-        <source>Silence</source>
-        <translation>静音</translation>
+        <source>/10 s</source>
+        <translation>/10 s</translation>
     </message>
     <message>
         <source>Metadata</source>
@@ -968,11 +996,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2 — %3</translation>
     </message>
     <message>
         <source>LPF</source>
@@ -1525,6 +1553,144 @@
     </message>
 </context>
 <context>
+    <name>BassSynthTdV2Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Distortion</name>
+    <message>
+        <source>Distortion</source>
+        <translation>失真</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>驱动</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>音色</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>滤波器</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>低通截止频率</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>共振</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>高通截止频率</translation>
+    </message>
+    <message>
+        <source>Env Mod</source>
+        <translation>包络调制</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>全局</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>重音</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>滑音</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>弯音范围</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Oscillator</name>
+    <message>
+        <source>Oscillator</source>
+        <translation>振荡器</translation>
+    </message>
+    <message>
+        <source>VCO Waveform</source>
+        <translation>VCO 波形</translation>
+    </message>
+    <message>
+        <source>Tuning</source>
+        <translation>调音</translation>
+    </message>
+    <message>
+        <source>Sub Octave</source>
+        <translation>低八度</translation>
+    </message>
+    <message>
+        <source>Sub Level</source>
+        <translation>超低频电平</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>预设：</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>将当前设置保存为自定义预设</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>删除所选的自定义预设</translation>
+    </message>
+    <message>
+        <source>Circuit-modeled TB-303 / TD-3-MO acid bass synthesizer</source>
+        <translation>电路建模的 TB-303 / TD-3-MO 酸性贝斯合成器</translation>
+    </message>
+</context>
+<context>
     <name>BitCrusherDialog</name>
     <message>
         <source>Bit Crusher (Slot %1)</source>
@@ -1836,7 +2002,7 @@
     </message>
     <message>
         <source>Split</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">分频</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -2101,11 +2267,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2 — %3</translation>
     </message>
     <message>
         <source>HPF</source>
@@ -2402,6 +2568,153 @@
     <message>
         <source>R</source>
         <translation>R</translation>
+    </message>
+</context>
+<context>
+    <name>DeEsserDialog</name>
+    <message>
+        <source>De-Esser (Slot %1)</source>
+        <translation>De-Esser（插槽 %1）</translation>
+    </message>
+    <message>
+        <source>Spectrum</source>
+        <translation>频谱</translation>
+    </message>
+    <message>
+        <source>The live spectrum behind the curve. Pre − Post shows what sibilance is being removed.</source>
+        <translation>曲线背后的实时频谱。Pre − Post 显示正在消除的齿音成分。</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>模式</translation>
+    </message>
+    <message>
+        <source>Split-Band</source>
+        <translation>分频段</translation>
+    </message>
+    <message>
+        <source>Bell</source>
+        <translation>钟形</translation>
+    </message>
+    <message>
+        <source>Wideband</source>
+        <translation>宽带</translation>
+    </message>
+    <message>
+        <source>Split-Band attenuates only above Freq; Bell notches around Freq leaving air above; Wideband dips the whole signal</source>
+        <translation>「分频段」仅衰减「频率」以上的频段；「钟形」在「频率」附近做陷波衰减并保留高频空气感；「宽带」会整体衰减整个信号</translation>
+    </message>
+    <message>
+        <source>Detector</source>
+        <translation>检测方式</translation>
+    </message>
+    <message>
+        <source>Relative</source>
+        <translation>相对</translation>
+    </message>
+    <message>
+        <source>Absolute</source>
+        <translation>绝对</translation>
+    </message>
+    <message>
+        <source>Relative compares sibilance to the overall voice level; Absolute triggers at fixed dBFS thresholds for hats or synths</source>
+        <translation>「相对」将齿音与整体人声电平进行比较；「绝对」按固定的 dBFS 阈值触发，适用于踩镲或合成器</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>立体声</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>联动</translation>
+    </message>
+    <message>
+        <source>Dual Mono</source>
+        <translation>双单声道</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>中频</translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation>侧向</translation>
+    </message>
+    <message>
+        <source>Linked applies equal reduction to both channels; Dual Mono acts independently; Mid targets center vocals; Side tames wide fizz</source>
+        <translation>「联动」对左右声道施加相同衰减；「双单声道」独立处理；「中频」针对居中人声；「侧向」抑制宽广的高频毛刺</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>监听</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Normal processed output</source>
+        <translation>正常的处理后输出</translation>
+    </message>
+    <message>
+        <source>Sidechain</source>
+        <translation>侧链</translation>
+    </message>
+    <message>
+        <source>Audition the isolated detector filter to sweep Freq and Q</source>
+        <translation>试听隔离后的检测滤波器信号，以便扫频定位「频率」和「Q」</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>Delta</translation>
+    </message>
+    <message>
+        <source>Audition only the removed sibilance</source>
+        <translation>仅试听被消除的齿音</translation>
+    </message>
+    <message>
+        <source>Reduction</source>
+        <translation>衰减量</translation>
+    </message>
+    <message>
+        <source>What the detector hears against the threshold in white. Attenuation engages only above this line.</source>
+        <translation>检测器听到的信号与白色阈值线的对比。仅当信号超过此线时才会触发衰减。</translation>
+    </message>
+    <message>
+        <source>Freq</source>
+        <translation>频率</translation>
+    </message>
+    <message>
+        <source>Q</source>
+        <translation>Q</translation>
+    </message>
+    <message>
+        <source>Detector focus in Wideband, and notch width in Bell mode</source>
+        <translation>在「宽带」模式下控制检测器的聚焦范围，在「钟形」模式下控制陷波带宽</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>阈值</translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation>范围</translation>
+    </message>
+    <message>
+        <source>Maximum attenuation depth in decibels</source>
+        <translation>最大衰减深度（dB）</translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation>比率</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>起音</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>释音</translation>
     </message>
 </context>
 <context>
@@ -3262,6 +3575,18 @@
         <translation>HPF</translation>
     </message>
     <message>
+        <source>Authentic</source>
+        <translation>经典</translation>
+    </message>
+    <message>
+        <source>Enhanced</source>
+        <translation>增强</translation>
+    </message>
+    <message>
+        <source>Authentic uses the vintage TR-909 decay (~0.10–0.44 s). Enhanced uses the RD-9&apos;s extended decay (~0.23–1.74 s).</source>
+        <translation>「经典」使用复古 TR-909 的衰减范围（约 0.10–0.44 s）；「增强」使用 RD-9 的扩展衰减范围（约 0.23–1.74 s）。</translation>
+    </message>
+    <message>
         <source>Global</source>
         <translation>全局</translation>
     </message>
@@ -3566,7 +3891,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">平直</translation>
     </message>
     <message>
         <source>Flat moves the whole signal rather than a band of it, which makes a ducker driven by what the detector hears</source>
@@ -3590,7 +3915,7 @@
     </message>
     <message>
         <source>Listen</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">监听</translation>
     </message>
     <message>
         <source>Play what the detector hears instead of the output, to find the frequency to react to</source>
@@ -3694,11 +4019,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2 — %3</translation>
     </message>
     <message>
         <source>LPF</source>
@@ -3966,11 +4291,11 @@
     </message>
     <message>
         <source>Absolute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">绝对</translation>
     </message>
     <message>
         <source>Relative</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">相对</translation>
     </message>
     <message>
         <source>Start value</source>
@@ -4393,6 +4718,14 @@
         <translation type="unfinished">钟形</translation>
     </message>
     <message>
+        <source>Split-Band</source>
+        <translation>分频段</translation>
+    </message>
+    <message>
+        <source>Wideband</source>
+        <translation>宽带</translation>
+    </message>
+    <message>
         <source>Low Shelf</source>
         <translation type="unfinished">低架</translation>
     </message>
@@ -4402,7 +4735,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">平直</translation>
     </message>
     <message>
         <source>sidechain</source>
@@ -4493,12 +4826,20 @@
         <translation>选择性</translation>
     </message>
     <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
         <source>gentle EQ</source>
         <translation>柔和 EQ</translation>
     </message>
     <message>
         <source>no tame</source>
         <translation>无抑制</translation>
+    </message>
+    <message>
+        <source>highs tame</source>
+        <translation>高频抑制</translation>
     </message>
     <message>
         <source>frozen</source>
@@ -4778,7 +5119,7 @@
     </message>
     <message>
         <source>Pass only the reverb, so the tail can be heard without the source</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">只输出混响，以便单独聆听尾音</translation>
     </message>
 </context>
 <context>
@@ -4813,7 +5154,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">平直</translation>
     </message>
     <message>
         <source>Every slider back to 0 dB</source>
@@ -5146,7 +5487,7 @@
     </message>
     <message>
         <source>FM Target</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">FM 目标</translation>
     </message>
     <message>
         <source>Level</source>
@@ -5158,7 +5499,7 @@
     </message>
     <message>
         <source>How much the noise modulates the target operator&apos;s phase.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">噪声对目标算子相位的调制深度。</translation>
     </message>
     <message>
         <source>Cutoff</source>
@@ -5185,19 +5526,19 @@
     <name>FmDrumsDialog_Operator</name>
     <message>
         <source>Carrier</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">载波</translation>
     </message>
     <message>
         <source>Modulator</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">调制器</translation>
     </message>
     <message>
         <source>Modulated by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">受调制于</translation>
     </message>
     <message>
         <source>Not modulated</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">未被调制</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -5283,15 +5624,15 @@
     </message>
     <message>
         <source>How much quieter a soft hit is than a hard one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">轻击比强击安静多少。</translation>
     </message>
     <message>
         <source>Vel &gt; FM</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">力度 &gt; FM</translation>
     </message>
     <message>
         <source>How much duller a soft hit is than a hard one: velocity scales how deep the operators modulate.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">轻击比强击暗淡多少：力度会按比例缩放算子的调制深度。</translation>
     </message>
 </context>
 <context>
@@ -5585,19 +5926,19 @@
     <name>FmSynthDialog_Operator</name>
     <message>
         <source>Carrier</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">载波</translation>
     </message>
     <message>
         <source>Modulator</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">调制器</translation>
     </message>
     <message>
         <source>Modulated by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">受调制于</translation>
     </message>
     <message>
         <source>Not modulated</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">未被调制</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -5729,7 +6070,7 @@
     </message>
     <message>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">范围</translation>
     </message>
     <message>
         <source>How far down it is allowed to go at all, so a drum can be tightened rather than silenced</source>
@@ -6328,7 +6669,7 @@
     </message>
     <message>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">范围</translation>
     </message>
     <message>
         <source>Saw</source>
@@ -6616,6 +6957,10 @@
         <translation>调音</translation>
     </message>
     <message>
+        <source>Sets Tuning to a note, as heard at C-3. With Key Track on, the notes played move it from there.</source>
+        <translation>将调音设置为指定音符（以 C-3 听感为准）。开启键位跟踪后，演奏的音符会在此基础上移动音高。</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>音色</translation>
     </message>
@@ -6647,8 +6992,8 @@
         <translation>键位跟踪</translation>
     </message>
     <message>
-        <source>On, the pitch follows the note column and Glide slurs between notes. Off, it stays at a fixed C2. Tuning offsets either by up to two octaves.</source>
-        <translation>开启时音高跟随音符列，Glide 在音符之间滑音。关闭时固定为 C2。Tuning 可将两者上下移动最多两个八度。</translation>
+        <source>On, the pitch follows the note column and Glide slurs between notes. Off, it stays at a fixed C-3. Tuning offsets either by up to two octaves.</source>
+        <translation>开启时，音高跟随音符列变化，且滑音会在音符间平滑过渡。关闭时，固定在 C-3。调音可在上述基础上上下偏移最多两个八度。</translation>
     </message>
     <message>
         <source>Glide</source>
@@ -6798,8 +7143,24 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>How long the drum sounds: about a quarter of a second at 0, 0.4 s at 5 and 1.7 s at 10. Use the amp envelope for longer.</source>
-        <translation type="unfinished"></translation>
+        <source>How long the drum sounds: ~0.10 to 0.44 s in Authentic mode, ~0.23 to 1.74 s in Enhanced mode. Use the amp envelope for longer.</source>
+        <translation>鼓声持续时间：「经典」模式下约为 0.10 至 0.44 s，「增强」模式下约为 0.23 至 1.74 s。如需更长请使用放大器包络。</translation>
+    </message>
+    <message>
+        <source>Decay Mode</source>
+        <translation>衰减模式</translation>
+    </message>
+    <message>
+        <source>Authentic</source>
+        <translation>经典</translation>
+    </message>
+    <message>
+        <source>Enhanced</source>
+        <translation>增强</translation>
+    </message>
+    <message>
+        <source>Authentic uses the vintage TR-909 decay (~0.10–0.44 s). Enhanced uses the RD-9&apos;s extended decay (~0.23–1.74 s).</source>
+        <translation>「经典」使用复古 TR-909 的衰减范围（约 0.10–0.44 s）；「增强」使用 RD-9 的扩展衰减范围（约 0.23–1.74 s）。</translation>
     </message>
     <message>
         <source>Decay</source>
@@ -6815,6 +7176,14 @@
     <message>
         <source>Moves the whole drum up or down, the sweep and where it ends alike: about a quarter as high at 0, two and a half times at 10.</source>
         <translation>将整个底鼓上移或下移，扫频及其终点同样移动：0 时约为四分之一，10 时为两倍半。</translation>
+    </message>
+    <message>
+        <source>Sets Pitch to end the sweep at a note, as heard at C-3. With Chromatic on, the notes played move it from there.</source>
+        <translation>将音高扫频的终点设置为指定音符（以 C-3 听感为准）。开启半音模式后，演奏的音符会在此基础上移动音高。</translation>
+    </message>
+    <message>
+        <source>At Pitch Depth 0 the sweep ends at 0 Hz, on no note.</source>
+        <translation>当音高深度为 0 时，扫频终点为 0 Hz，不对应任何音符。</translation>
     </message>
     <message>
         <source>Where the sweep ends, the sweep itself staying about the same: all the way down to 0 Hz at 0, twice as high as at 5 at 10.</source>
@@ -7321,8 +7690,32 @@
         <translation>输出</translation>
     </message>
     <message>
-        <source>On</source>
-        <translation>开</translation>
+        <source>Enables the pitched body oscillator and its amp envelope.</source>
+        <translation>启用带音高的主体振荡器及其放大器包络。</translation>
+    </message>
+    <message>
+        <source>Enables the low-mid beater knock.</source>
+        <translation>启用中低频鼓槌敲击声。</translation>
+    </message>
+    <message>
+        <source>Enables the transient attack click.</source>
+        <translation>启用瞬态起音敲击声。</translation>
+    </message>
+    <message>
+        <source>Copy from B</source>
+        <translation>从 B 复制</translation>
+    </message>
+    <message>
+        <source>Copy from A</source>
+        <translation>从 A 复制</translation>
+    </message>
+    <message>
+        <source>Copy all parameters from Layer B into Layer A.</source>
+        <translation>将层 B 的所有参数复制到层 A。</translation>
+    </message>
+    <message>
+        <source>Copy all parameters from Layer A into Layer B.</source>
+        <translation>将层 A 的所有参数复制到层 B。</translation>
     </message>
     <message>
         <source>Plays this layer. A layer that is off costs nothing.</source>
@@ -7405,6 +7798,236 @@
     <message>
         <source>Two-layer electronic kick synthesizer</source>
         <translation>双层电子底鼓合成器</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Voice &amp; Operators</source>
+        <translation>声部与算子</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>噪声</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>全局</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>驱动</translation>
+    </message>
+    <message>
+        <source>Waveshaping output drive applied after the FM drum engine.</source>
+        <translation>在 FM 鼓引擎之后应用的波形整形输出驱动。</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>力度灵敏度</translation>
+    </message>
+    <message>
+        <source>How much quieter a soft hit is than a hard one.</source>
+        <translation>轻击比强击安静多少。</translation>
+    </message>
+    <message>
+        <source>Vel &gt; FM</source>
+        <translation>力度 &gt; FM</translation>
+    </message>
+    <message>
+        <source>How much duller a soft hit is than a hard one: velocity scales how deep the operators modulate.</source>
+        <translation>轻击比强击暗淡多少：力度会按比例缩放算子的调制深度。</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>低通截止频率</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>高通截止频率</translation>
+    </message>
+    <message>
+        <source>Chromatic</source>
+        <translation>半音模式</translation>
+    </message>
+    <message>
+        <source>Plays the kick at the note&apos;s pitch, C-3 as set.</source>
+        <translation>按音符的音高演奏底鼓，以当前设定的 C-3 为基准。</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Noise</name>
+    <message>
+        <source>Noise</source>
+        <translation>噪声</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>已启用</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>滤波器</translation>
+    </message>
+    <message>
+        <source>FM Target</source>
+        <translation>FM 目标</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>How much the noise modulates the target operator&apos;s phase.</source>
+        <translation>噪声对目标算子相位的调制深度。</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>截止频率</translation>
+    </message>
+    <message>
+        <source>Reso</source>
+        <translation>共振</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>起音</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>曲线</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Operator</name>
+    <message>
+        <source>Carrier</source>
+        <translation>载波</translation>
+    </message>
+    <message>
+        <source>Modulator</source>
+        <translation>调制器</translation>
+    </message>
+    <message>
+        <source>Modulated by</source>
+        <translation>受调制于</translation>
+    </message>
+    <message>
+        <source>Not modulated</source>
+        <translation>未被调制</translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation>比率</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>电平</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>起音</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>曲线</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>预设：</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>将当前设置保存为自定义预设</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>删除所选的自定义预设</translation>
+    </message>
+    <message>
+        <source>Four-operator FM kick synthesizer</source>
+        <translation>四算子 FM 底鼓合成器</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Voice</name>
+    <message>
+        <source>Algorithm</source>
+        <translation>算法</translation>
+    </message>
+    <message>
+        <source>Pitch &amp; Feedback</source>
+        <translation>音高与反馈</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>调音</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>音符</translation>
+    </message>
+    <message>
+        <source>Sets Tune in Hz to a musical note.</source>
+        <translation>将调音频率（Hz）设为指定音符。</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>反馈</translation>
+    </message>
+    <message>
+        <source>P.Depth</source>
+        <translation>音高深度</translation>
+    </message>
+    <message>
+        <source>P.Decay</source>
+        <translation>音高衰减</translation>
     </message>
 </context>
 <context>
@@ -7637,6 +8260,14 @@
         <translation>母带限制器与输出</translation>
     </message>
     <message>
+        <source>Input Trim</source>
+        <translation>输入微调</translation>
+    </message>
+    <message>
+        <source>Pre-stage input gain (+/-18 dB). Auto-set by Analyze Song to normalize mix input to -16 LUFS (peak-capped at -1 dBFS).</source>
+        <translation>前级输入增益（+/-18 dB）。由「分析乐曲」自动设定，将混音输入归一化到 -16 LUFS（峰值上限 -1 dBFS）。</translation>
+    </message>
+    <message>
         <source>Threshold</source>
         <translation>阈值</translation>
     </message>
@@ -7649,6 +8280,42 @@
         <translation>提升:</translation>
     </message>
     <message>
+        <source>Profile:</source>
+        <translation>配置文件：</translation>
+    </message>
+    <message>
+        <source>Pop / Vocal</source>
+        <translation>流行 / 人声</translation>
+    </message>
+    <message>
+        <source>Acoustic / Ambient</source>
+        <translation>原声 / 环境</translation>
+    </message>
+    <message>
+        <source>Hip-Hop / Trap</source>
+        <translation>嘻哈 / Trap</translation>
+    </message>
+    <message>
+        <source>Lo-Fi / Vintage</source>
+        <translation>Lo-Fi / 复古</translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation>当前工程</translation>
+    </message>
+    <message>
+        <source>Overall mastering voicing profile across Auto EQ, Multiband Glue, Stereo &amp; Air, and Soft Clipper.</source>
+        <translation>涵盖「自动 EQ」、「多段粘合压缩」、「立体声与空气感」和「软削波」的整体母带音色配置文件。</translation>
+    </message>
+    <message>
+        <source>Learn...</source>
+        <translation>学习...</translation>
+    </message>
+    <message>
+        <source>Learn a custom mastering profile from local reference audio tracks (WAV, FLAC, MP3, OGG, AIFF).</source>
+        <translation>从本地参考音频曲目（WAV、FLAC、MP3、OGG、AIFF）中学习自定义母带配置文件。</translation>
+    </message>
+    <message>
         <source>Analyzing %1%</source>
         <translation>正在分析 %1%</translation>
     </message>
@@ -7657,8 +8324,48 @@
         <translation>分析乐曲</translation>
     </message>
     <message>
+        <source>Scan the full song off-line to auto-set Input Trim (-16 LUFS, -1 dBFS peak cap) and lock in EDM Auto EQ balance and multiband thresholds.</source>
+        <translation>离线扫描整首乐曲，自动设置输入微调（-16 LUFS，峰值上限 -1 dBFS），并锁定 EDM 自动 EQ 平衡与多段阈值。</translation>
+    </message>
+    <message>
         <source>Reset Meters</source>
         <translation>重置仪表</translation>
+    </message>
+    <message>
+        <source>Tone EQ (Post-Multiband)</source>
+        <translation>音调 EQ（多段压缩后）</translation>
+    </message>
+    <message>
+        <source>Low (75 Hz)</source>
+        <translation>低频 (75 Hz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor Pultec-style low shelf at 75 Hz with subtle 220 Hz mud dip on boost (+/-6 dB). Adds tight bass weight without boxiness.</source>
+        <translation>压缩后位于 75 Hz 的 Pultec 风格低频搁架均衡，提升时在 220 Hz 处附带轻微浑浊感衰减（+/-6 dB）。可增加紧实的低频量感而不显闷糊。</translation>
+    </message>
+    <message>
+        <source>Mid (1.1 kHz)</source>
+        <translation>中频 (1.1 kHz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor broad bell at 1.1 kHz (+/-6 dB). Shapes midrange presence or scoop.</source>
+        <translation>压缩后位于 1.1 kHz 的宽钟形均衡（+/-6 dB）。用于塑造中频临场感或中频凹陷。</translation>
+    </message>
+    <message>
+        <source>High (6.5 kHz)</source>
+        <translation>高频 (6.5 kHz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor high shelf at 6.5 kHz (+/-6 dB). Controls treble air and brightness.</source>
+        <translation>压缩后位于 6.5 kHz 的高频搁架均衡（+/-6 dB）。控制高频空气感与明亮度。</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <source>Reset Low, Mid and High Tone EQ knobs to 0.0 dB.</source>
+        <translation>将低频、中频和高频音调 EQ 旋钮重置为 0.0 dB。</translation>
     </message>
     <message>
         <source>Short-Term:</source>
@@ -7687,10 +8394,6 @@
     <message>
         <source>EDM Default (128 BPM) · Play or click Analyze Song</source>
         <translation>EDM 默认 (128 BPM) · 播放或点击分析乐曲</translation>
-    </message>
-    <message>
-        <source>EQ:</source>
-        <translation>EQ:</translation>
     </message>
     <message>
         <source>EDM</source>
@@ -7725,14 +8428,6 @@
         <translation>Flat (Pink)</translation>
     </message>
     <message>
-        <source>Target tonal profile for the 7-band Auto EQ.</source>
-        <translation>7 段自动 EQ 的目标音色曲线。</translation>
-    </message>
-    <message>
-        <source>Scan the full song off-line to lock in EDM Auto EQ balance and multiband thresholds.</source>
-        <translation>离线扫描整首乐曲，以锁定 EDM 自动 EQ 平衡与多段阈值。</translation>
-    </message>
-    <message>
         <source>Sub &amp; Phase</source>
         <translation>超低频与相位</translation>
     </message>
@@ -7761,6 +8456,18 @@
         <translation>多段压缩</translation>
     </message>
     <message>
+        <source>Tame: Full</source>
+        <translation>抑制：全频</translation>
+    </message>
+    <message>
+        <source>Tame: Highs</source>
+        <translation>抑制：高频</translation>
+    </message>
+    <message>
+        <source>Cycle resonance taming: Full (calibrated full-spectrum peak notches + live upper-mid/high taming), Highs (live upper-mid/high taming only), or Off.</source>
+        <translation>循环切换共振抑制模式：全频（已校准的全频段峰值陷波 + 实时中高频/高频抑制）、高频（仅实时中高频/高频抑制）或关闭。</translation>
+    </message>
+    <message>
         <source>Stereo &amp; Air</source>
         <translation>立体声与空气感</translation>
     </message>
@@ -7785,16 +8492,139 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tame: On</source>
-        <translation>抑制：开</translation>
-    </message>
-    <message>
         <source>Tame: Off</source>
         <translation>抑制：关</translation>
     </message>
+</context>
+<context>
+    <name>MagicMasterLearnDialog</name>
     <message>
-        <source>Toggle dynamic upper-mid/high resonance taming inside Auto EQ.</source>
-        <translation>切换 Auto EQ 中针对中高频与高频的动态共振抑制。</translation>
+        <source>Learn Mastering Profile</source>
+        <translation>学习母带配置文件</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Analyze 1 or more finished reference tracks (5–15 tracks works best to average out individual keys) to learn their tonal balance, punch/crest factor, and stereo width.</source>
+        <translation>分析 1 首或多首成品参考曲目（5–15 首效果最佳，可平均消除单曲调性差异），以学习其音色平衡、冲击力/波峰因数与立体声宽度。</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>名称：</translation>
+    </message>
+    <message>
+        <source>e.g. 2000s Trance (Darude / ATB)</source>
+        <translation>例如：2000s Trance (Darude / ATB)</translation>
+    </message>
+    <message>
+        <source>Add Files...</source>
+        <translation>添加文件...</translation>
+    </message>
+    <message>
+        <source>Add Folder...</source>
+        <translation>添加文件夹...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>清除</translation>
+    </message>
+    <message>
+        <source>No reference audio files added yet (WAV, FLAC, MP3, OGG, AIFF).</source>
+        <translation>尚未添加参考音频文件（WAV、FLAC、MP3、OGG、AIFF）。</translation>
+    </message>
+    <message>
+        <source>%1 file(s) queued</source>
+        <translation>已排队 %1 个文件</translation>
+    </message>
+    <message>
+        <source>Learning...</source>
+        <translation>正在学习...</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>学习</translation>
+    </message>
+    <message>
+        <source>Saved Learned Profiles</source>
+        <translation>已保存的学习配置文件</translation>
+    </message>
+    <message>
+        <source>No learned profiles saved yet.</source>
+        <translation>尚未保存任何学习配置文件。</translation>
+    </message>
+    <message>
+        <source>%1 track(s) · Target %2 LUFS · LRA %3 LU</source>
+        <translation>%1 首曲目 · 目标 %2 LUFS · LRA %3 LU</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>当前启用</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <source>Match LUFS</source>
+        <translation>匹配 LUFS</translation>
+    </message>
+    <message>
+        <source>Limiter Threshold is matched to this profile&apos;s reference LUFS. Click to restore the previous Threshold (%1 dB).</source>
+        <translation>限制器阈值已匹配至此配置文件的参考 LUFS。点击可恢复之前的阈值（%1 dB）。</translation>
+    </message>
+    <message>
+        <source>Set Limiter Threshold so output loudness approximates this profile&apos;s reference LUFS (assumes Analyze Song calibration).</source>
+        <translation>设置限制器阈值，使输出响度接近此配置文件的参考 LUFS（需先完成「分析乐曲」校准）。</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>重命名</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Select reference audio files</source>
+        <translation>选择参考音频文件</translation>
+    </message>
+    <message>
+        <source>Audio files</source>
+        <translation>音频文件</translation>
+    </message>
+    <message>
+        <source>WAV / FLAC</source>
+        <translation>WAV / FLAC</translation>
+    </message>
+    <message>
+        <source>MP3 / OGG</source>
+        <translation>MP3 / OGG</translation>
+    </message>
+    <message>
+        <source>All files</source>
+        <translation>所有文件</translation>
+    </message>
+    <message>
+        <source>Select folder containing reference tracks</source>
+        <translation>选择包含参考曲目的文件夹</translation>
+    </message>
+    <message>
+        <source>Rename Profile</source>
+        <translation>重命名配置文件</translation>
+    </message>
+    <message>
+        <source>New profile name:</source>
+        <translation>新配置文件名称：</translation>
+    </message>
+    <message>
+        <source>A profile with this name already exists.</source>
+        <translation>已存在同名配置文件。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -8834,6 +9664,10 @@
         <translation>音频概览...</translation>
     </message>
     <message>
+        <source>Mixing Overview...</source>
+        <translation>混音概览...</translation>
+    </message>
+    <message>
         <source>Device rack...</source>
         <translation>设备架...</translation>
     </message>
@@ -8905,6 +9739,14 @@
     <message>
         <source>Copy Rack...</source>
         <translation>复制机架...</translation>
+    </message>
+    <message>
+        <source>Mixing Overview...</source>
+        <translation>混音概览...</translation>
+    </message>
+    <message>
+        <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
+        <translation>检查增益分级、EQ 平衡、动态及母带链路状态</translation>
     </message>
     <message>
         <source>Ok</source>
@@ -9320,6 +10162,22 @@
         <source>The %1 band stands %2 dB above both of its neighbours. Usually one sustained note or a resonance rather than the balance of the mix.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Left sits %1 dB louder than right across the mix. Check panning, stereo effects, and oscillator pan spread.</source>
+        <translation>整首混音中左声道比右声道响 %1 dB。请检查声像、立体声效果以及振荡器声像扩散。</translation>
+    </message>
+    <message>
+        <source>Right sits %1 dB louder than left across the mix. Check panning, stereo effects, and oscillator pan spread.</source>
+        <translation>整首混音中右声道比左声道响 %1 dB。请检查声像、立体声效果以及振荡器声像扩散。</translation>
+    </message>
+    <message>
+        <source>Around %1, left sits %2 dB louder than right. Check panning and pan spread on instruments playing in that section.</source>
+        <translation>在 %1 附近，左声道比右声道响 %2 dB。请检查该段落中演奏乐器的声像与声像扩散。</translation>
+    </message>
+    <message>
+        <source>Around %1, right sits %2 dB louder than left. Check panning and pan spread on instruments playing in that section.</source>
+        <translation>在 %1 附近，右声道比左声道响 %2 dB。请检查该段落中演奏乐器的声像与声像扩散。</translation>
+    </message>
 </context>
 <context>
     <name>MixerDialog</name>
@@ -9350,6 +10208,14 @@
     <message>
         <source>Unmute the device</source>
         <translation>取消设备静音</translation>
+    </message>
+    <message>
+        <source>Mixing Overview...</source>
+        <translation>混音概览...</translation>
+    </message>
+    <message>
+        <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
+        <translation>检查增益分级、EQ 平衡、动态及母带链路状态</translation>
     </message>
     <message>
         <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
@@ -9418,6 +10284,217 @@
     <message>
         <source>Send levels of this device to the master send effects</source>
         <translation>此设备发送到主发送效果的电平</translation>
+    </message>
+</context>
+<context>
+    <name>MixingOverviewDialog</name>
+    <message>
+        <source>Mixing Overview</source>
+        <translation>混音概览</translation>
+    </message>
+    <message>
+        <source>Master Effects...</source>
+        <translation>主效果架...</translation>
+    </message>
+    <message>
+        <source>Mixer...</source>
+        <translation>混音器...</translation>
+    </message>
+    <message>
+        <source>Cancel Scan</source>
+        <translation>取消扫描</translation>
+    </message>
+    <message>
+        <source>Scan Audio (1x)</source>
+        <translation>扫描音频 (1x)</translation>
+    </message>
+    <message>
+        <source>Run a fast 1x offline audio pass to measure LUFS, true peak, stereo phase, and per-device peaks</source>
+        <translation>执行快速 1x 离线音频扫描，测量 LUFS、真峰值、立体声相位以及各设备峰值</translation>
+    </message>
+    <message>
+        <source>Clear Scan</source>
+        <translation>清除扫描</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Static audit merged with 1x offline audio measurements.</source>
+        <translation>静态审计已与 1x 离线音频测量结果合并。</translation>
+    </message>
+    <message>
+        <source>Static audit of gain staging, EQ balance, dynamics, routing, and the master chain.</source>
+        <translation>对增益分级、EQ 平衡、动态、路由及母带链路的静态审计。</translation>
+    </message>
+    <message>
+        <source>No mixing issues detected</source>
+        <translation>未检测到混音问题</translation>
+    </message>
+    <message>
+        <source>%1 Issue(s)</source>
+        <translation>%1 个问题</translation>
+    </message>
+    <message>
+        <source>%1 Warning(s)</source>
+        <translation>%1 个警告</translation>
+    </message>
+    <message>
+        <source>%1 Note(s)</source>
+        <translation>%1 条提示</translation>
+    </message>
+    <message>
+        <source>1x Audio Scan (%1):</source>
+        <translation>1x 音频扫描 (%1)：</translation>
+    </message>
+    <message>
+        <source>Loudness %1</source>
+        <translation>响度 %1</translation>
+    </message>
+    <message>
+        <source>True Peak %1</source>
+        <translation>真峰值 %1</translation>
+    </message>
+    <message>
+        <source>LRA %1</source>
+        <translation>LRA %1</translation>
+    </message>
+    <message>
+        <source>Tilt %1</source>
+        <translation>频谱倾斜 %1</translation>
+    </message>
+    <message>
+        <source>Corr %1 (Bass %2)</source>
+        <translation>相关性 %1（低频 %2）</translation>
+    </message>
+    <message>
+        <source>Width S/M %1</source>
+        <translation>宽度 S/M %1</translation>
+    </message>
+    <message>
+        <source>L/R %1</source>
+        <translation>L/R %1</translation>
+    </message>
+    <message>
+        <source>Findings (%1)</source>
+        <translation>检查结果 (%1)</translation>
+    </message>
+    <message>
+        <source>Channels &amp; Chain (%1)</source>
+        <translation>通道与效果链 (%1)</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>动态</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>主输出</translation>
+    </message>
+    <message>
+        <source>Routing</source>
+        <translation>路由</translation>
+    </message>
+    <message>
+        <source>No findings match the current filter.</source>
+        <translation>没有符合当前筛选条件的检查结果。</translation>
+    </message>
+    <message>
+        <source>[Measured]</source>
+        <translation>[实测]</translation>
+    </message>
+    <message>
+        <source>Tip: %1</source>
+        <translation>建议：%1</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>打开</translation>
+    </message>
+    <message>
+        <source>Master Chain: %1</source>
+        <translation>母带链：%1</translation>
+    </message>
+    <message>
+        <source>RACK BYPASSED</source>
+        <translation>机架已旁通</translation>
+    </message>
+    <message>
+        <source>Magic Master: %1 (%2)</source>
+        <translation>Magic Master：%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Calibrated</source>
+        <translation>已校准</translation>
+    </message>
+    <message>
+        <source>Live / Uncalibrated</source>
+        <translation>实时 / 未校准</translation>
+    </message>
+    <message>
+        <source>Limiter: Active</source>
+        <translation>限制器：启用</translation>
+    </message>
+    <message>
+        <source>Limiter: None</source>
+        <translation>限制器：无</translation>
+    </message>
+    <message>
+        <source>Export: %1</source>
+        <translation>导出：%1</translation>
+    </message>
+    <message>
+        <source>Master Latency: %1 ms</source>
+        <translation>主输出延迟：%1 ms</translation>
+    </message>
+    <message>
+        <source>Channel / Device</source>
+        <translation>通道 / 设备</translation>
+    </message>
+    <message>
+        <source>Bus</source>
+        <translation>总线</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>峰值</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Ducking</source>
+        <translation>闪避</translation>
+    </message>
+    <message>
+        <source>Flags</source>
+        <translation>标记</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>已静音</translation>
     </message>
 </context>
 <context>
@@ -9617,11 +10694,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2 — %3</translation>
     </message>
     <message>
         <source>Low</source>
@@ -10099,6 +11176,17 @@
     </message>
 </context>
 <context>
+    <name>NoteTuneSelector</name>
+    <message>
+        <source>Sets the frequency in Hz to a musical note.</source>
+        <translation>将频率（Hz）设为指定音符。</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>音符</translation>
+    </message>
+</context>
+<context>
     <name>OctaveKnob</name>
     <message>
         <source>Octave</source>
@@ -10236,11 +11324,11 @@
     </message>
     <message>
         <source>Absolute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">绝对</translation>
     </message>
     <message>
         <source>Relative</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">相对</translation>
     </message>
     <message>
         <source>Absolute sets the value itself. Relative goes from the control&apos;s rest at 0% to the knob&apos;s own setting at 100%, like Expression.</source>
@@ -10637,6 +11725,10 @@
         <translation type="unfinished">Q</translation>
     </message>
     <message>
+        <source>Range</source>
+        <translation>范围</translation>
+    </message>
+    <message>
         <source>Threshold</source>
         <translation type="unfinished">阈值</translation>
     </message>
@@ -10695,6 +11787,10 @@
     <message>
         <source>Pitch</source>
         <translation type="unfinished">音高</translation>
+    </message>
+    <message>
+        <source>Decay Mode</source>
+        <translation>衰减模式</translation>
     </message>
     <message>
         <source>Feedback</source>
@@ -11121,6 +12217,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Osc 3 Position</source>
+        <translation>Osc 3 位置</translation>
+    </message>
+    <message>
         <source>Osc 1 Level</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11129,12 +12229,20 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Osc 3 Level</source>
+        <translation>Osc 3 电平</translation>
+    </message>
+    <message>
         <source>Osc 1 Pitch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Osc 2 Pitch</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc 3 Pitch</source>
+        <translation>Osc 3 音高</translation>
     </message>
     <message>
         <source>Noise Level</source>
@@ -11701,6 +12809,14 @@
         <translation>上限</translation>
     </message>
     <message>
+        <source>Input Trim</source>
+        <translation>输入微调</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>中频</translation>
+    </message>
+    <message>
         <source>Lookahead</source>
         <translation>前瞻</translation>
     </message>
@@ -11744,6 +12860,10 @@
         <source>Size</source>
         <translation>大小</translation>
     </message>
+    <message>
+        <source>Vocoder Sibilance</source>
+        <translation>声码器齿音</translation>
+    </message>
 </context>
 <context>
     <name>PerformancePanel</name>
@@ -11762,6 +12882,22 @@
     <message>
         <source>Move Right</source>
         <translation>右移</translation>
+    </message>
+    <message>
+        <source>Default Width</source>
+        <translation>默认宽度</translation>
+    </message>
+    <message>
+        <source>1.5× Width</source>
+        <translation>1.5× 宽度</translation>
+    </message>
+    <message>
+        <source>2× Width</source>
+        <translation>2× 宽度</translation>
+    </message>
+    <message>
+        <source>3× Width</source>
+        <translation>3× 宽度</translation>
     </message>
     <message>
         <source>Remove from the panel</source>
@@ -11824,11 +12960,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2 — %3</translation>
     </message>
     <message>
         <source>What the scope compares this signal with: usually the kick when this is the bass.</source>
@@ -12600,6 +13736,77 @@
     </message>
 </context>
 <context>
+    <name>QObject</name>
+    <message>
+        <source>Track %1</source>
+        <translation>轨道 %1</translation>
+    </message>
+    <message>
+        <source>Target device no longer exists (removed or replaced).</source>
+        <translation>目标设备已不存在（已被移除或替换）。</translation>
+    </message>
+    <message>
+        <source>Parameter &quot;%1&quot; does not exist on %2 (%3).</source>
+        <translation>%2 (%3) 上不存在参数 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <source>Target effect no longer exists (removed or its device was replaced).</source>
+        <translation>目标效果已不存在（已被移除或其所属设备已被替换）。</translation>
+    </message>
+    <message>
+        <source>Parameter &quot;%1&quot; does not exist on effect %2.</source>
+        <translation>效果 %2 上不存在参数 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <source>Parameter automation has an invalid MIDI owner target.</source>
+        <translation>参数自动化的 MIDI 所属目标无效。</translation>
+    </message>
+    <message>
+        <source>MIDI modulation target &quot;%1&quot; is malformed.</source>
+        <translation>MIDI 调制目标 &quot;%1&quot; 格式无效。</translation>
+    </message>
+    <message>
+        <source>Target internal device &quot;%1&quot; is no longer loaded.</source>
+        <translation>目标内部设备 &quot;%1&quot; 未加载。</translation>
+    </message>
+    <message>
+        <source>Device %1 (%2) does not handle MIDI CC %3.</source>
+        <translation>设备 %1 (%2) 不处理 MIDI CC %3。</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>动态</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>主输出</translation>
+    </message>
+    <message>
+        <source>Routing</source>
+        <translation>路由</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>问题</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>音符</translation>
+    </message>
+</context>
+<context>
     <name>RecentFilesDialog</name>
     <message>
         <source>Open a recent project</source>
@@ -12962,7 +14169,7 @@
     </message>
     <message>
         <source>Pass only the reverb, so the tail can be heard without the source</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">只输出混响，以便单独聆听尾音</translation>
     </message>
     <message>
         <source>Gate</source>
@@ -13801,6 +15008,14 @@ Audio files will appear next to the current project file.</source>
         <translation>在编辑器的边缘区域显示上一个／下一个模式的暗淡预览</translation>
     </message>
     <message>
+        <source>Spell notes by key:</source>
+        <translation>按调号拼写音符：</translation>
+    </message>
+    <message>
+        <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
+        <translation>根据检测到的乐曲调号将黑键记为升号或降号，例如在 Ab 大调中记为 Db3。关闭时始终记为升号。</translation>
+    </message>
+    <message>
         <source>Automation display:</source>
         <translation>自动化显示：</translation>
     </message>
@@ -14350,6 +15565,14 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Reset the editor&apos;s zoom</source>
         <translation>重置编辑器缩放</translation>
+    </message>
+    <message>
+        <source>Ctrl + Shift + M</source>
+        <translation>Ctrl + Shift + M</translation>
+    </message>
+    <message>
+        <source>Open or close the Mixing Overview</source>
+        <translation>打开或关闭混音概览</translation>
     </message>
     <message>
         <source>Ctrl + Shift + R</source>
@@ -15004,14 +16227,6 @@ Audio files will appear next to the current project file.</source>
         <translation>右键单击某条通道，可仅在该位置静音其音轨或列；右键单击音符可将其删除。</translation>
     </message>
     <message>
-        <source>Stop</source>
-        <translation>停止</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>播放</translation>
-    </message>
-    <message>
         <source>(muted at position %1)</source>
         <translation>（在位置 %1 静音）</translation>
     </message>
@@ -15042,6 +16257,14 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Draw the automations over the notes of their tracks, as the editor&apos;s curves</source>
         <translation>将自动化绘制在其音轨的音符之上，如同编辑器中的曲线</translation>
+    </message>
+    <message>
+        <source>Stop playing</source>
+        <translation>停止播放</translation>
+    </message>
+    <message>
+        <source>Start playing from the current position</source>
+        <translation>从当前位置开始播放</translation>
     </message>
     <message>
         <source>Unmute %1 at position %2</source>
@@ -17034,11 +18257,11 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -17254,11 +18477,11 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -17482,11 +18705,11 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">设备 %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -20951,6 +22174,32 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
 </context>
 <context>
+    <name>noteahead::KickSynthFmDialogModel</name>
+    <message>
+        <source>Soft</source>
+        <translation>软</translation>
+    </message>
+    <message>
+        <source>Hard</source>
+        <translation>硬</translation>
+    </message>
+    <message>
+        <source>Fold</source>
+        <translation>折叠</translation>
+    </message>
+    <message>
+        <source>Tube</source>
+        <translation>电子管</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::KickSynthFmOperatorController</name>
+    <message>
+        <source>Op</source>
+        <translation>算子</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::KnobController</name>
     <message>
         <source>Center</source>
@@ -20971,6 +22220,33 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>0 ms</source>
         <translation>0 ms</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MagicMasterDialogModel</name>
+    <message>
+        <source>Scanning %1 file(s)...</source>
+        <translation>正在扫描 %1 个文件...</translation>
+    </message>
+    <message>
+        <source>Finalizing profile...</source>
+        <translation>正在生成配置文件...</translation>
+    </message>
+    <message>
+        <source>Analyzing %1 (%2/%3)</source>
+        <translation>正在分析 %1 (%2/%3)</translation>
+    </message>
+    <message>
+        <source>Could not extract a valid profile from the selected files.</source>
+        <translation>无法从所选文件中提取有效的配置文件。</translation>
+    </message>
+    <message>
+        <source>Failed to save profile &apos;%1&apos;.</source>
+        <translation>无法保存配置文件 &apos;%1&apos;。</translation>
+    </message>
+    <message>
+        <source>Learned &apos;%1&apos; from %2/%3 track(s) (target %4 LUFS)</source>
+        <translation>已从 %2/%3 首曲目学习 &apos;%1&apos;（目标 %4 LUFS）</translation>
     </message>
 </context>
 <context>
@@ -21008,6 +22284,724 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
 </context>
 <context>
+    <name>noteahead::MixingOverviewController</name>
+    <message>
+        <source>Off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>-</source>
+        <translation>-</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>Another render or scan is already running.</source>
+        <translation>另一个渲染或扫描任务正在运行。</translation>
+    </message>
+    <message>
+        <source>Scanning mix at 1x...</source>
+        <translation>正在以 1x 扫描混音...</translation>
+    </message>
+    <message>
+        <source>Canceling scan...</source>
+        <translation>正在取消扫描...</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MixingOverviewService</name>
+    <message>
+        <source>%1 fader pushed above 0 dB (%2 dB)</source>
+        <translation>%1 推子推至 0 dB 以上 (%2 dB)</translation>
+    </message>
+    <message>
+        <source>Both this channel (+%1 dB) and its SubMixer %2 (+%3 dB) boost above unity.</source>
+        <translation>此通道 (+%1 dB) 与其 SubMixer %2 (+%3 dB) 均推高至单位增益以上。</translation>
+    </message>
+    <message>
+        <source>Fader sits +%1 dB above unity instead of leaving headroom for mix summing.</source>
+        <translation>推子高于单位增益 +%1 dB，未为混音汇总留出动态余量。</translation>
+    </message>
+    <message>
+        <source>Keep faders at or below 0 dB where possible, or pull downstream gain/master threshold to match.</source>
+        <translation>尽量将推子保持在 0 dB 或以下，或相应调低后续增益/母带阈值。</translation>
+    </message>
+    <message>
+        <source>%1 stacks +%2 dB of downstream makeup/bus gain</source>
+        <translation>%1 叠加了 +%2 dB 的后级补偿/总线增益</translation>
+    </message>
+    <message>
+        <source>Insert makeup (%1 dB) and SubMixer gain/makeup (%2 dB) combine into +%3 dB downstream of input Gain.</source>
+        <translation>插入效果补偿 (%1 dB) 与 SubMixer 增益/补偿 (%2 dB) 在输入增益之后合计增加了 +%3 dB。</translation>
+    </message>
+    <message>
+        <source>Reduce insert makeup or SubMixer gain so nonlinear effects and buses keep headroom; use device Gain for -18 dB input staging.</source>
+        <translation>降低插入补偿或 SubMixer 增益，为非线性效果和总线保留余量；请使用设备增益进行 -18 dB 输入增益分级。</translation>
+    </message>
+    <message>
+        <source>%1 cuts gain then boosts it back in inserts</source>
+        <translation>%1 先削减增益又在插入效果中推回</translation>
+    </message>
+    <message>
+        <source>Input Gain is %1 dB while inserts add +%2 dB of makeup/trim.</source>
+        <translation>输入增益为 %1 dB，而插入效果额外增加了 +%2 dB 的补偿/微调。</translation>
+    </message>
+    <message>
+        <source>Re-balance Gain vs. insert makeup or set Compressor Auto/Match once Gain Stage is set.</source>
+        <translation>请重新平衡输入增益与插入补偿，或在完成增益分级后启用压缩器的 Auto/Match。</translation>
+    </message>
+    <message>
+        <source>SubMixer %1 boosts +%2 dB across %3 summed channels</source>
+        <translation>SubMixer %1 在 %3 个汇总通道上提升了 +%2 dB</translation>
+    </message>
+    <message>
+        <source>Combined fader + gain exceeds unity with no clipper/limiter on the bus.</source>
+        <translation>推子与增益叠加超过了单位增益，且总线上没有削波器/限制器。</translation>
+    </message>
+    <message>
+        <source>Pull the SubMixer fader back to 0 dB (7500) or insert a gentle Clipper/Limiter if pushing bus saturation.</source>
+        <translation>将 SubMixer 推子拉回 0 dB (7500)，或若需推动总线饱和，请插入轻度的削波器/限制器。</translation>
+    </message>
+    <message>
+        <source>Analog Bus Vintage roll-off active on drum bus %1</source>
+        <translation>鼓总线 %1 上启用了 Analog Bus 复古高频滚降</translation>
+    </message>
+    <message>
+        <source>Vintage engages a 6 dB/oct high-frequency roll-off across hats, cymbals, and snare transients.</source>
+        <translation>Vintage 模式会对踩镲、吊镲和军鼓瞬态施加 6 dB/oct 的高频滚降。</translation>
+    </message>
+    <message>
+        <source>Turn Vintage off on %1 unless a deliberately dark/lo-fi drum kit is intended.</source>
+        <translation>除非刻意追求暗淡/Lo-Fi 的鼓组音色，否则请关闭 %1 上的 Vintage 模式。</translation>
+    </message>
+    <message>
+        <source>Auto Gain enabled alongside high-pass filter on %1</source>
+        <translation>%1 上同时启用了自动增益与高通滤波器</translation>
+    </message>
+    <message>
+        <source>EQ Auto Gain measures 20 Hz-20 kHz pink-noise power, so a high-pass &gt;= 120 Hz can boost output level unexpectedly.</source>
+        <translation>EQ 自动增益基于 20 Hz–20 kHz 粉红噪声功率进行测量，因此 &gt;= 120 Hz 的高通滤波可能会意外推高输出电平。</translation>
+    </message>
+    <message>
+        <source>Turn Auto Gain off for corrective high-pass cleanup; reserve Auto Gain for tonal balancing on full-range buses.</source>
+        <translation>进行高通清理时请关闭自动增益；仅在全频段总线上进行音色平衡时使用自动增益。</translation>
+    </message>
+    <message>
+        <source>Sidechain input on %1 points to %2</source>
+        <translation>%1 上的侧链输入指向%2</translation>
+    </message>
+    <message>
+        <source>an empty slot</source>
+        <translation>一个空插槽</translation>
+    </message>
+    <message>
+        <source>a muted device</source>
+        <translation>一个已静音的设备</translation>
+    </message>
+    <message>
+        <source>%1 listens to device slot %2, which currently produces no trigger signal.</source>
+        <translation>%1 监听设备插槽 %2，但该插槽当前不产生触发信号。</translation>
+    </message>
+    <message>
+        <source>Point the sidechain source to an active kick/trigger slot or bypass %1.</source>
+        <translation>将侧链源指向有效的底鼓/触发插槽，或旁通 %1。</translation>
+    </message>
+    <message>
+        <source>Effect Solo left active on %1 (%2)</source>
+        <translation>%1 (%2) 上遗留开启了效果独奏</translation>
+    </message>
+    <message>
+        <source>A soloed insert effect silences everything outside that band/wet path in the mix and exports.</source>
+        <translation>开启独奏的插入效果会在混音和导出时将除该频段/湿声路径外的所有声音静音。</translation>
+    </message>
+    <message>
+        <source>Disable Solo inside %1 unless actively auditioning.</source>
+        <translation>除非正在试听，否则请关闭 %1 内的独奏。</translation>
+    </message>
+    <message>
+        <source>Deep ducking (%1 dB) on high-passed track %2</source>
+        <translation>在高通轨道 %2 上进行了深度闪避 (%1 dB)</translation>
+    </message>
+    <message>
+        <source>%1 already cuts sub-bass (%2 Hz HPF), so %3 dB pumping pulls down mid/low-mid weight.</source>
+        <translation>%1 已切除超低频（%2 Hz 高通），因此 %3 dB 的抽吸会削弱中频/中低频厚度。</translation>
+    </message>
+    <message>
+        <source>Ease AutoDucker Amount toward -3 to -5 dB if the mid layer feels hollowed out on beats.</source>
+        <translation>如果中频层在节拍处听起来被抽空，请将 AutoDucker 的量减弱至 -3 到 -5 dB。</translation>
+    </message>
+    <message>
+        <source>%1 sends audio before SubMixer %2 processing</source>
+        <translation>%1 在 SubMixer %2 处理之前发送音频</translation>
+    </message>
+    <message>
+        <source>Member device sends always tap off before entering %1 (regardless of Pre/Post-Fader), so %2 currently sends without EQ or compression.</source>
+        <translation>成员设备的发送始终在进入 %1 之前取样（无论推子前/推子后），因此 %2 当前发送的信号未经过 EQ 或压缩。</translation>
+    </message>
+    <message>
+        <source>Either move the send to %1, or add corrective EQ on %2 (with Post-Fader send or Post-Inserts fader) if unwanted low-end or resonances leak into reverb.</source>
+        <translation>若不需要的低频或共振渗入混响，请将发送移至 %1，或在 %2 上添加修正性 EQ（配合推子后发送或插入后推子）。</translation>
+    </message>
+    <message>
+        <source>Insert rack bypassed on %1</source>
+        <translation>%1 上的插入效果架已旁通</translation>
+    </message>
+    <message>
+        <source>The channel&apos;s insert rack is switched off while holding enabled effects.</source>
+        <translation>该通道的插入效果架已关闭，但其中仍包含已启用的效果器。</translation>
+    </message>
+    <message>
+        <source>Re-enable the insert rack or bypass individual effects if intentional.</source>
+        <translation>请重新启用插入效果架，或若有意为之则单独旁通各个效果器。</translation>
+    </message>
+    <message>
+        <source>Device slot %1 (%2) has no notes in the play order</source>
+        <translation>设备插槽 %1 (%2) 在播放顺序中没有音符</translation>
+    </message>
+    <message>
+        <source>Loaded instrument produces no triggered notes across active song patterns.</source>
+        <translation>已加载的乐器在当前乐曲的活动模式中没有触发任何音符。</translation>
+    </message>
+    <message>
+        <source>Assign a track, remove unused devices to save CPU, or mute if kept for live sketching.</source>
+        <translation>请为其分配轨道，移除未使用的设备以节省 CPU，或若仅作实时草稿保留请将其静音。</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>左</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>右</translation>
+    </message>
+    <message>
+        <source>%1 L/R imbalance from Pan Spread (~%2 dB %3)</source>
+        <translation>%1 因声像扩散导致左右不平衡（偏%3约 %2 dB）</translation>
+    </message>
+    <message>
+        <source>SynthD pans VCO 1 Left and VCO 2 Right at Pan Spread = %1%, while effective levels differ (VCO 1 %2%, VCO 2 %3%).</source>
+        <translation>SynthD 在声像扩散 = %1% 时将 VCO 1 置于左声道、VCO 2 置于右声道，但两者的有效电平不同（VCO 1 为 %2%，VCO 2 为 %3%）。</translation>
+    </message>
+    <message>
+        <source>Lower Pan Spread toward 0%, or match VCO 1 and VCO 2 levels if stereo oscillator split is desired.</source>
+        <translation>将声像扩散降低至接近 0%，或若需要立体声振荡器分离，请使 VCO 1 与 VCO 2 的电平一致。</translation>
+    </message>
+    <message>
+        <source>%1 key Pan Spread and channel pan pull %2</source>
+        <translation>%1 的键位声像扩散与通道声像同时向%2偏移</translation>
+    </message>
+    <message>
+        <source>Pan Spread (%1%) maps notes asymmetrically across stereo and stacks with channel Pan (%2% %3).</source>
+        <translation>声像扩散 (%1%) 将音符不对称地映射到立体声场，并与通道声像 (%2% %3) 叠加。</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>Center the channel Pan closer to 0% or reduce Pan Spread so keyboard pan and channel pan do not stack.</source>
+        <translation>将通道声像移回接近 0% 的中心位置，或减小声像扩散，避免键盘声像与通道声像叠加。</translation>
+    </message>
+    <message>
+        <source>Master &amp; Mix</source>
+        <translation>母带与混音</translation>
+    </message>
+    <message>
+        <source>Cumulative low-mid scoop (150-450 Hz) across %1 sources</source>
+        <translation>%1 个声源在 150-450 Hz 累积产生了中低频凹陷</translation>
+    </message>
+    <message>
+        <source>Multiple channels cut low-mids together: %1.</source>
+        <translation>多个通道同时削减了中低频：%1。</translation>
+    </message>
+    <message>
+        <source>Soften or narrow cuts on pads/leads/bass, or zero Magic Master Tone Low if it is dipping ~220 Hz.</source>
+        <translation>请减弱或收窄铺底/主音/贝斯上的削减，或若 Magic Master 音调低频正在衰减 ~220 Hz 请将其归零。</translation>
+    </message>
+    <message>
+        <source>Low-End Path</source>
+        <translation>低频通路</translation>
+    </message>
+    <message>
+        <source>Stacked low-end boosts (~%1 Hz, +%2 dB) across %3 stages</source>
+        <translation>%3 个阶段在 ~%1 Hz 处叠加了 +%2 dB 的低频提升</translation>
+    </message>
+    <message>
+        <source>Simultaneous overlapping boosts combine around %1 Hz: %2.</source>
+        <translation>多个重叠的低频提升同时作用于 %1 Hz 附近：%2。</translation>
+    </message>
+    <message>
+        <source>Narrow EQ bell Q, lower gain, duck Bass under Kick, or keep boost at one stage so ~%1 Hz doesn&apos;t choke the limiter.</source>
+        <translation>收窄 EQ 钟形滤波的 Q 值、降低增益、在底鼓下闪避贝斯，或仅在一个阶段保留提升，避免 ~%1 Hz 能量过载触发限制器。</translation>
+    </message>
+    <message>
+        <source>%1 non-bass tracks have no high-pass filter</source>
+        <translation>%1 个非贝斯轨道没有高通滤波器</translation>
+    </message>
+    <message>
+        <source>Unfiltered sub-bass leakage from: %1.</source>
+        <translation>以下轨道存在未滤波的超低频泄漏：%1。</translation>
+    </message>
+    <message>
+        <source>Add a gentle 12 dB/oct HPF (70-120 Hz on keys/pads/leads, 150-300 Hz on percussion/hats) to keep sub headroom clean.</source>
+        <translation>添加轻柔的 12 dB/oct 高通滤波器（键盘/铺底/主音用 70–120 Hz，打击乐/踩镲用 150–300 Hz），以保持超低频动态余量干净。</translation>
+    </message>
+    <message>
+        <source>Arrangement</source>
+        <translation>编曲</translation>
+    </message>
+    <message>
+        <source>Note %1 (%2 Hz) repeats heavily across %3 tracks</source>
+        <translation>音符 %1 (%2 Hz) 在 %3 个轨道中大量重复</translation>
+    </message>
+    <message>
+        <source>%1 accounts for %2% of upper-register hits (%3 times) across %4.</source>
+        <translation>在 %4 中，%1 占高音区击发次数的 %2%（共 %3 次）。</translation>
+    </message>
+    <message>
+        <source>If that note sounds pokey in the spectrum, add a narrow dynamic or parametric cut near %1 Hz on the loudest lead.</source>
+        <translation>如果该音符在频谱中显得突兀，请在最响的主音轨道上 %1 Hz 附近添加窄带动态或参量削减。</translation>
+    </message>
+    <message>
+        <source>Active Kick &amp; Bass (%1) have no sidechain ducking</source>
+        <translation>活动的底鼓与贝斯 (%1) 没有侧链闪避</translation>
+    </message>
+    <message>
+        <source>Kick and Bass overlap on %1 low-register hit(s) (down to %2) without AutoDucker, sidechain compression, or MIDI sidechain.</source>
+        <translation>底鼓和贝斯在 %1 次低音区击发（最低至 %2）上存在重叠，且未使用 AutoDucker、侧链压缩或 MIDI 侧链。</translation>
+    </message>
+    <message>
+        <source>Consider a subtle -3 to -5 dB AutoDucker keyed to Kick for cleaner low-end punch.</source>
+        <translation>可考虑使用由底鼓触发的轻度 -3 至 -5 dB AutoDucker，以获得更干净的低频冲击力。</translation>
+    </message>
+    <message>
+        <source>%1 passes through %2 compressors in series</source>
+        <translation>%1 串联经过了 %2 个压缩器</translation>
+    </message>
+    <message>
+        <source>Track (%1) + Group (%2) + Master (%3) stages compress the signal sequentially.</source>
+        <translation>轨道 (%1) + 编组 (%2) + 母带 (%3) 阶段依次对信号进行了压缩。</translation>
+    </message>
+    <message>
+        <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
+        <translation>请确认每个阶段的压缩均是有意为之，避免过度压榨瞬态活力与 LRA。</translation>
+    </message>
+    <message>
+        <source>Send Rack</source>
+        <translation>发送效果架</translation>
+    </message>
+    <message>
+        <source>Send effect Solo left active (%1)</source>
+        <translation>发送效果独奏遗留开启 (%1)</translation>
+    </message>
+    <message>
+        <source>Soloing a send bus mutes the dry mix in playback and exports.</source>
+        <translation>独奏发送总线会在回放和导出时将干声混音静音。</translation>
+    </message>
+    <message>
+        <source>Turn Solo off on the Send Effect.</source>
+        <translation>请关闭发送效果上的独奏。</translation>
+    </message>
+    <message>
+        <source>Master Rack</source>
+        <translation>主效果架</translation>
+    </message>
+    <message>
+        <source>Master effect Solo left active (%1)</source>
+        <translation>主效果独奏遗留开启 (%1)</translation>
+    </message>
+    <message>
+        <source>Soloing %1 isolates only part of the master signal.</source>
+        <translation>独奏 %1 会仅保留部分母带信号。</translation>
+    </message>
+    <message>
+        <source>Disable Solo in Master Effects -&gt; %1.</source>
+        <translation>请在「主效果架 -&gt; %1」中关闭独奏。</translation>
+    </message>
+    <message>
+        <source>Magic Master</source>
+        <translation>Magic Master</translation>
+    </message>
+    <message>
+        <source>Magic Master is not calibrated for the current song</source>
+        <translation>Magic Master 尚未针对当前乐曲进行校准</translation>
+    </message>
+    <message>
+        <source>Auto EQ and Multiband reference targets fall back to live guessing without an Analyze pass.</source>
+        <translation>若未执行分析流程，自动 EQ 和多段压缩的参考目标将回退为实时估算。</translation>
+    </message>
+    <message>
+        <source>Open Magic Master and click Analyze (or re-Analyze after major mix edits).</source>
+        <translation>请打开 Magic Master 并点击「分析」（或在大幅调整混音后重新分析）。</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>（空）</translation>
+    </message>
+    <message>
+        <source>Master Insert Effect Rack is bypassed</source>
+        <translation>主插入效果架已旁通</translation>
+    </message>
+    <message>
+        <source>%1 enabled master effect(s) (%2) are currently skipped.</source>
+        <translation>当前跳过了 %1 个已启用的主效果器 (%2)。</translation>
+    </message>
+    <message>
+        <source>Enable Insert Effects in Master Effect Rack.</source>
+        <translation>请在主效果架中启用插入效果。</translation>
+    </message>
+    <message>
+        <source>Audio effect placed after %1 on Master Rack</source>
+        <translation>主效果架上在 %1 之后放置了音频效果器</translation>
+    </message>
+    <message>
+        <source>%1 process audio after %2, which can push peaks past the true-peak ceiling.</source>
+        <translation>%1 在 %2 之后处理音频，这可能导致峰值超过真峰值上限。</translation>
+    </message>
+    <message>
+        <source>Move limiting/Magic Master to the end of the Master audio chain (followed only by meters).</source>
+        <translation>请将限制器/Magic Master 移至母带音频链末端（其后仅保留电平表）。</translation>
+    </message>
+    <message>
+        <source>Multiple master limiters enabled in series</source>
+        <translation>串联启用了多个母带限制器</translation>
+    </message>
+    <message>
+        <source>Running two limiters on the master bus can crush transients and distort peaks unnecessarily.</source>
+        <translation>在母带总线上同时串联运行两个限制器会压碎瞬态并导致不必要的峰值失真。</translation>
+    </message>
+    <message>
+        <source>Use either Magic Master&apos;s Limiter or one dedicated True Peak Limiter.</source>
+        <translation>请仅使用 Magic Master 内置限制器或单个专用的 True Peak Limiter。</translation>
+    </message>
+    <message>
+        <source>16-bit</source>
+        <translation>16-bit</translation>
+    </message>
+    <message>
+        <source>24-bit</source>
+        <translation>24-bit</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>32-bit float</source>
+        <translation>32-bit 浮点</translation>
+    </message>
+    <message>
+        <source>Export Settings</source>
+        <translation>导出设置</translation>
+    </message>
+    <message>
+        <source>Dithering is Off for 16-bit export</source>
+        <translation>16-bit 导出未开启抖动处理</translation>
+    </message>
+    <message>
+        <source>Truncating 32/64-bit audio to 16-bit without dithering introduces audible quantization distortion on quiet tails.</source>
+        <translation>不经抖动直接将 32/64-bit 音频截断为 16-bit，会在安静的尾音处引入可闻的量化失真。</translation>
+    </message>
+    <message>
+        <source>Enable Noise-Shaped or TPDF dither in Audio Render settings.</source>
+        <translation>请在音频渲染设置中启用「噪声整形」或「TPDF」抖动。</translation>
+    </message>
+    <message>
+        <source>No master limiter or export normalization active</source>
+        <translation>未启用母带限制器或导出归一化</translation>
+    </message>
+    <message>
+        <source>Uncontrolled transient peaks could clip above 0 dBFS during playback or fixed-point export.</source>
+        <translation>未受控的瞬态峰值在回放或定点导出时可能超过 0 dBFS 而发生削波。</translation>
+    </message>
+    <message>
+        <source>Add Magic Master or True Peak Limiter (at -1.0 to -1.2 dBTP) before mastering export.</source>
+        <translation>请在母带导出前添加 Magic Master 或 True Peak Limiter（设为 -1.0 至 -1.2 dBTP）。</translation>
+    </message>
+    <message>
+        <source>Note: only appears in unused pattern(s) outside the play order.</source>
+        <translation>注意：仅出现在播放顺序之外的未使用模式中。</translation>
+    </message>
+    <message>
+        <source>(unnamed)</source>
+        <translation>（未命名）</translation>
+    </message>
+    <message>
+        <source>%1 %2 targeting &quot;%3&quot; on %4 (pattern(s) %5). %6</source>
+        <translation>%4 上的 %1 %2正指向 &quot;%3&quot;（模式 %5）。%6</translation>
+    </message>
+    <message>
+        <source>enabled parameter automation is</source>
+        <translation>个已启用的参数自动化</translation>
+    </message>
+    <message>
+        <source>enabled parameter automations are</source>
+        <translation>个已启用的参数自动化</translation>
+    </message>
+    <message>
+        <source>Parameter Automations</source>
+        <translation>参数自动化</translation>
+    </message>
+    <message>
+        <source>Parameter automation has no valid target (%1)</source>
+        <translation>参数自动化没有有效目标 (%1)</translation>
+    </message>
+    <message>
+        <source>Open Edit Parameter Automations to re-target or delete obsolete entries.</source>
+        <translation>请打开「编辑参数自动化」重新指定目标或删除过时条目。</translation>
+    </message>
+    <message>
+        <source>Track has no instrument port assigned.</source>
+        <translation>轨道未指定乐器端口。</translation>
+    </message>
+    <message>
+        <source>Target internal device &quot;%1&quot; is no longer loaded.</source>
+        <translation>目标内部设备 &quot;%1&quot; 未加载。</translation>
+    </message>
+    <message>
+        <source>Device %1 (%2) does not handle MIDI CC %3.</source>
+        <translation>设备 %1 (%2) 不处理 MIDI CC %3。</translation>
+    </message>
+    <message>
+        <source>%1 enabled CC %2 automation(s) on %3 (pattern(s) %4). %5</source>
+        <translation>%3 上有 %1 个已启用的 CC %2 自动化（模式 %4）。%5</translation>
+    </message>
+    <message>
+        <source>MIDI CC Automations</source>
+        <translation>MIDI CC 自动化</translation>
+    </message>
+    <message>
+        <source>MIDI CC %1 automation has no valid target on %2</source>
+        <translation>%2 上的 MIDI CC %1 自动化没有有效目标</translation>
+    </message>
+    <message>
+        <source>Open Edit MIDI CC Automations to update or remove obsolete CC lanes, or map CC %1 on the device.</source>
+        <translation>请打开「编辑 MIDI CC 自动化」更新或移除过时的 CC 通道，或在设备上映射 CC %1。</translation>
+    </message>
+    <message>
+        <source>%1 enabled Pitch Bend automation(s) on %2 (pattern(s) %3). %4</source>
+        <translation>%2 上有 %1 个已启用的弯音自动化（模式 %3）。%4</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Automations</source>
+        <translation>弯音自动化</translation>
+    </message>
+    <message>
+        <source>Pitch Bend automation has no target device on %1</source>
+        <translation>%1 上的弯音自动化没有目标设备</translation>
+    </message>
+    <message>
+        <source>Assign an instrument port to %1 or remove unused lanes in Edit Pitch Bend Automations.</source>
+        <translation>请为 %1 指定乐器端口，或在「编辑弯音自动化」中移除未使用的通道。</translation>
+    </message>
+    <message>
+        <source>%1 has %2 modulation target(s) without a valid destination</source>
+        <translation>%1 有 %2 个调制目标缺少有效的目的地</translation>
+    </message>
+    <message>
+        <source>Open %1 and re-assign or clear the missing modulation target(s).</source>
+        <translation>请打开 %1 并重新指定或清除缺失的调制目标。</translation>
+    </message>
+    <message>
+        <source>Measured true peak is %1 dBTP</source>
+        <translation>实测真峰值为 %1 dBTP</translation>
+    </message>
+    <message>
+        <source>Lower Master Limiter ceiling or Magic Master output trim to -1.0..-1.2 dBTP.</source>
+        <translation>将母带限制器上限或 Magic Master 输出微调降至 -1.0..-1.2 dBTP。</translation>
+    </message>
+    <message>
+        <source>Likely contributors from static EQ audit: %1.</source>
+        <translation>静态 EQ 审计中可能的主要来源：%1。</translation>
+    </message>
+    <message>
+        <source>Simultaneous static low boosts: %1.</source>
+        <translation>同时存在的静态低频提升：%1。</translation>
+    </message>
+    <message>
+        <source>Active static low boosts: %1.</source>
+        <translation>当前启用的静态低频提升：%1。</translation>
+    </message>
+    <message>
+        <source>Inspect the track(s) carrying content near %1 Hz and tame with a narrow parametric cut or Resonance Tamer.</source>
+        <translation>请检查在 %1 Hz 附近有信号内容的轨道，并使用窄带参量削减或 Resonance Tamer 加以抑制。</translation>
+    </message>
+    <message>
+        <source>Dip 1.5-3 dB around 400-1000 Hz on the dominant synths, pads, or leads, or enable Magic Master Resonance Tamer / lower Mid tone slightly.</source>
+        <translation>在主要的合成器、铺底或主音上于 400–1000 Hz 附近衰减 1.5–3 dB，或启用 Magic Master 共振抑制 / 略微降低中频音调。</translation>
+    </message>
+    <message>
+        <source>High-pass non-bass layers above 120-200 Hz or add a light 150-350 Hz cut on crowded pads, chords, or bass harmonics.</source>
+        <translation>将非贝斯层高通滤波至 120–200 Hz 以上，或在拥挤的铺底、和弦或贝斯泛音上于 150–350 Hz 处做轻度削减。</translation>
+    </message>
+    <message>
+        <source>Ease overlapping 150-400 Hz EQ cuts on synths/pads or reduce Magic Master Tone Low if its 220 Hz dip is thinning the body.</source>
+        <translation>减弱合成器/铺底上重叠的 150–400 Hz EQ 削减，或若 Magic Master 音调低频的 220 Hz 衰减使主体变薄，请将其回调。</translation>
+    </message>
+    <message>
+        <source>Adjust channel EQ or Magic Master tonal balance and re-scan to confirm.</source>
+        <translation>请调整通道 EQ 或 Magic Master 音色平衡，然后重新扫描确认。</translation>
+    </message>
+    <message>
+        <source>Measured Mix</source>
+        <translation>实测混音</translation>
+    </message>
+    <message>
+        <source>Low End (&lt; 125 Hz)</source>
+        <translation>低频段 (&lt; 125 Hz)</translation>
+    </message>
+    <message>
+        <source>Sub/Bass stereo correlation is low (%1)</source>
+        <translation>超低频/贝斯的立体声相关性偏低 (%1)</translation>
+    </message>
+    <message>
+        <source>Stereo width or phase difference below 125 Hz can weaken punch and cancel on mono playback systems.</source>
+        <translation>125 Hz 以下的立体声宽度或相位差会削弱冲击力，并在单声道回放系统中产生相位抵消。</translation>
+    </message>
+    <message>
+        <source>Enable Magic Master Sub Clean or narrow stereo width below 100-120 Hz on bass/pad layers.</source>
+        <translation>请启用 Magic Master 低频清理（Sub Clean），或收窄贝斯/铺底层在 100–120 Hz 以下的立体声宽度。</translation>
+    </message>
+    <message>
+        <source>Overall stereo phase correlation is %1</source>
+        <translation>整体立体声相位相关性为 %1</translation>
+    </message>
+    <message>
+        <source>Excessive anti-phase side energy across the mix risks hollow mono fold-down.</source>
+        <translation>混音中过多的反相侧声道能量可能导致单声道合并时声音空洞。</translation>
+    </message>
+    <message>
+        <source>Check wide choruses, delays, stereo wideners, or inverted L/R inserts across active tracks.</source>
+        <translation>请检查活动轨道上的宽合唱、延迟、立体声扩展器或反相 L/R 插入效果。</translation>
+    </message>
+    <message>
+        <source>Mix stereo image is very narrow (S/M %1)</source>
+        <translation>混音立体声像非常窄 (S/M %1)</translation>
+    </message>
+    <message>
+        <source>Side energy is low relative to mid, making the mix read near-mono.</source>
+        <translation>侧声道能量相对中置声道偏低，使混音听感接近单声道。</translation>
+    </message>
+    <message>
+        <source>Spread complementary harmonies, hats, or sends in pan/width if more stereo depth is desired.</source>
+        <translation>如需更丰富的立体声纵深感，请在声像或宽度上拉开互补和声、踩镲或发送效果。</translation>
+    </message>
+    <message>
+        <source>Full-mix energy sits %1 dB heavier on the %2 channel.</source>
+        <translation>全混音能量在%2声道高出 %1 dB。</translation>
+    </message>
+    <message>
+        <source>Likely contributors from static audit: %1.</source>
+        <translation>静态审计中可能的主要来源：%1。</translation>
+    </message>
+    <message>
+        <source>Overall mix leans %1 dB to the %2</source>
+        <translation>整体混音偏%2 %1 dB</translation>
+    </message>
+    <message>
+        <source>Check channel pan positions, stereo effects, and oscillator Pan Spread on active tracks.</source>
+        <translation>请检查活动轨道的通道声像位置、立体声效果以及振荡器声像扩散。</translation>
+    </message>
+    <message>
+        <source>A sustained 3-second passage around %1 leans %2 dB to the %3.</source>
+        <translation>%1 附近一段持续 3 秒的乐段偏%3 %2 dB。</translation>
+    </message>
+    <message>
+        <source>Total L/R balance swing across sections reaches %1 dB.</source>
+        <translation>各段落间的总左右平衡摆动达到 %1 dB。</translation>
+    </message>
+    <message>
+        <source>Section around %1 leans %2 dB to the %3</source>
+        <translation>%1 附近段落偏%3 %2 dB</translation>
+    </message>
+    <message>
+        <source>Inspect the instruments active at %1 for off-center panning or asymmetric Pan Spread.</source>
+        <translation>请检查在 %1 处演奏的乐器是否存在声像偏置或不对称的声像扩散。</translation>
+    </message>
+    <message>
+        <source>Integrated loudness is very hot (%1 LUFS)</source>
+        <translation>整体响度过高 (%1 LUFS)</translation>
+    </message>
+    <message>
+        <source>Driving the master this hard leaves little headroom and increases limiter pumping/inter-sample distortion.</source>
+        <translation>将母带推得过猛会几乎不留余量，并增加限制器抽吸感与样本间失真。</translation>
+    </message>
+    <message>
+        <source>Ease master input drive or pull back channel faders if transient crunch is unintended.</source>
+        <translation>如非刻意追求瞬态压碎感，请调低母带输入驱动或拉回通道推子。</translation>
+    </message>
+    <message>
+        <source>Overall mix level is quiet (%1 LUFS)</source>
+        <translation>整体混音电平偏低 (%1 LUFS)</translation>
+    </message>
+    <message>
+        <source>Rendered mix sits well below typical mastering/playback targets (-14 to -9 LUFS).</source>
+        <translation>渲染后的混音远低于常见的母带/回放目标（-14 至 -9 LUFS）。</translation>
+    </message>
+    <message>
+        <source>Raise master limiter threshold/makeup or use Gain Staging on quiet channels before export.</source>
+        <translation>请在导出前调高母带限制器阈值/补偿，或对较轻的通道执行增益分级。</translation>
+    </message>
+    <message>
+        <source>Narrow loudness range (%1 LU) indicates heavy compression</source>
+        <translation>较窄的响度范围 (%1 LU) 表明存在重度压缩</translation>
+    </message>
+    <message>
+        <source>Little dynamic contrast remains between transients/sections and sustained elements.</source>
+        <translation>瞬态/段落与持续音色之间几乎没有动态对比。</translation>
+    </message>
+    <message>
+        <source>Back off limiter drive, multiband compression, or excessive channel compression to restore dynamics.</source>
+        <translation>请回调限制器驱动、多段压缩或过度的通道压缩，以恢复动态范围。</translation>
+    </message>
+    <message>
+        <source>%1 clipped during audio scan (%2 dBFS)</source>
+        <translation>%1 在音频扫描期间发生削波 (%2 dBFS)</translation>
+    </message>
+    <message>
+        <source>Channel output reached full scale (0 dBFS) during the 1x offline mix pass.</source>
+        <translation>在 1x 离线混音扫描中，通道输出达到了满刻度 (0 dBFS)。</translation>
+    </message>
+    <message>
+        <source>Lower Gain/Fader or tame peaks with a channel Limiter/Clipper before summing.</source>
+        <translation>请在汇总前调低增益/推子，或使用通道限制器/削波器控制峰值。</translation>
+    </message>
+    <message>
+        <source>%1 peaks near full scale (%2 dBFS)</source>
+        <translation>%1 峰值接近满刻度 (%2 dBFS)</translation>
+    </message>
+    <message>
+        <source>Channel peaks sit within 1.5 dB of 0 dBFS during the 1x offline mix pass.</source>
+        <translation>在 1x 离线混音扫描中，通道峰值处于距离 0 dBFS 不足 1.5 dB 的范围内。</translation>
+    </message>
+    <message>
+        <source>Run Gain Stage or trim channel Gain slightly to preserve summing headroom.</source>
+        <translation>请执行增益分级或略微调低通道增益，以保留汇总余量。</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>主输出</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>平直</translation>
+    </message>
+    <message>
+        <source>-</source>
+        <translation>-</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::ReleaseChecker</name>
     <message>
         <source>The answer named no release version</source>
@@ -21028,6 +23022,10 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <source>Internal error: Failed to start calibration worker.</source>
         <translation>内部错误：无法启动校准工作线程。</translation>
     </message>
+    <message>
+        <source>Internal error: Failed to start audio scan worker.</source>
+        <translation>内部错误：无法启动音频扫描工作线程。</translation>
+    </message>
 </context>
 <context>
     <name>noteahead::RenderWorker</name>
@@ -21036,8 +23034,24 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Measured %1 s at 1x (%2 LUFS, %3 dBTP)</source>
+        <translation>已以 1x 测量 %1 s（%2 LUFS，%3 dBTP）</translation>
+    </message>
+    <message>
+        <source>Mix audio scan canceled.</source>
+        <translation>混音音频扫描已取消。</translation>
+    </message>
+    <message>
+        <source>Mix audio scan found no frames to analyze.</source>
+        <translation>混音音频扫描未找到可供分析的音频帧。</translation>
+    </message>
+    <message>
         <source>Enable Magic Master on Master Effects to calibrate.</source>
         <translation>请先在主效果架中启用 Magic Master 再进行校准。</translation>
+    </message>
+    <message>
+        <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
+        <translation>已校准输入微调 (%1%2 dB)、EQ（最大 %3%4 dB）与多段压缩</translation>
     </message>
     <message>
         <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
@@ -21046,6 +23060,45 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>
         <translation>已跳过校准：乐曲音频为静音；保持实时模式。</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::SongOverviewController</name>
+    <message>
+        <source>Position %1</source>
+        <translation>位置 %1</translation>
+    </message>
+    <message>
+        <source>Pattern %1</source>
+        <translation>模式 %1</translation>
+    </message>
+    <message>
+        <source>Pattern %1: %2</source>
+        <translation>模式 %1：%2</translation>
+    </message>
+    <message>
+        <source>Lines: %1</source>
+        <translation>行数：%1</translation>
+    </message>
+    <message>
+        <source>Skipped</source>
+        <translation>已跳过</translation>
+    </message>
+    <message>
+        <source>Key: %1, from this position</source>
+        <translation>调性：%1，从此位置起</translation>
+    </message>
+    <message>
+        <source>Key: %1</source>
+        <translation>调性：%1</translation>
+    </message>
+    <message>
+        <source>columns: %1</source>
+        <translation>列：%1</translation>
+    </message>
+    <message>
+        <source>Muted here: %1</source>
+        <translation>在此静音：%1</translation>
     </message>
 </context>
 <context>
@@ -21395,6 +23448,14 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Osc 2 Pos</source>
         <translation>振荡器 2 位置</translation>
+    </message>
+    <message>
+        <source>Pitch 3</source>
+        <translation>音高 3</translation>
+    </message>
+    <message>
+        <source>Osc 3 Pos</source>
+        <translation>Osc 3 位置</translation>
     </message>
     <message>
         <source>Normal</source>

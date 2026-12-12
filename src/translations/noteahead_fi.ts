@@ -753,6 +753,26 @@
         <translation>32-bit Float</translation>
     </message>
     <message>
+        <source>Dither:</source>
+        <translation>Ditheröinti:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>TPDF</source>
+        <translation>TPDF</translation>
+    </message>
+    <message>
+        <source>Noise-Shaped</source>
+        <translation>Noise-Shaped</translation>
+    </message>
+    <message>
+        <source>Applies deterministic dithering before 16-bit or 24-bit PCM quantization. Off truncates directly; TPDF adds a flat noise floor (safest if further processing follows); Noise-Shaped shifts quantization noise away from the 1–5 kHz ear band (recommended for final 16-bit masters).</source>
+        <translation>Käyttää determinististä ditheröintiä ennen 16- tai 24-bittistä PCM-kvantisointia. Pois katkaisee bitit suoraan; TPDF lisää tasaisen pohjakohinan (turvallisin, jos ääntä käsitellään vielä jatkossa); Noise-Shaped siirtää kvantisointikohinan pois 1–5 kHz:n kuuloalueelta (suositellaan lopullisiin 16-bittisiin mastereihin).</translation>
+    </message>
+    <message>
         <source>Quality:</source>
         <translation>Laatu:</translation>
     </message>
@@ -793,16 +813,24 @@
         <translation>Analysoi äänekkyys (LUFS, LRA, dBTP)</translation>
     </message>
     <message>
+        <source>Lead-in</source>
+        <translation>Alkutauko</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Sisäänhäivytys</translation>
+    </message>
+    <message>
         <source>Fade out</source>
         <translation>Häivytys</translation>
     </message>
     <message>
-        <source>/10 s</source>
-        <translation>/10 s</translation>
+        <source>Lead-out</source>
+        <translation>Lopputauko</translation>
     </message>
     <message>
-        <source>Silence</source>
-        <translation>Hiljaisuus</translation>
+        <source>/10 s</source>
+        <translation>/10 s</translation>
     </message>
     <message>
         <source>Metadata</source>
@@ -968,11 +996,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>LPF</source>
@@ -1525,6 +1553,144 @@
     </message>
 </context>
 <context>
+    <name>BassSynthTdV2Dialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Distortion</name>
+    <message>
+        <source>Distortion</source>
+        <translation>Särö</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Sävy</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Taso</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Filter</name>
+    <message>
+        <source>Filter</source>
+        <translation>Suodin</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF cutoff</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonanssi</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF cutoff</translation>
+    </message>
+    <message>
+        <source>Env Mod</source>
+        <translation>Verhokäyrämodulaatio</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Yleiset</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>Aksentti</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Slide</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>Pitch bend -alue</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Oscillator</name>
+    <message>
+        <source>Oscillator</source>
+        <translation>Oskillaattori</translation>
+    </message>
+    <message>
+        <source>VCO Waveform</source>
+        <translation>VCO-aaltomuoto</translation>
+    </message>
+    <message>
+        <source>Tuning</source>
+        <translation>Viritys</translation>
+    </message>
+    <message>
+        <source>Sub Octave</source>
+        <translation>Sub-oktaavi</translation>
+    </message>
+    <message>
+        <source>Sub Level</source>
+        <translation>Sub-taso</translation>
+    </message>
+</context>
+<context>
+    <name>BassSynthTdV2Dialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Esiasetus:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Poista valittu oma esiasetus</translation>
+    </message>
+    <message>
+        <source>Circuit-modeled TB-303 / TD-3-MO acid bass synthesizer</source>
+        <translation>Piirimallinnettu TB-303 / TD-3-MO acid-bassosyntetisaattori</translation>
+    </message>
+</context>
+<context>
     <name>BitCrusherDialog</name>
     <message>
         <source>Bit Crusher (Slot %1)</source>
@@ -1836,7 +2002,7 @@
     </message>
     <message>
         <source>Split</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Jako</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -2101,11 +2267,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>HPF</source>
@@ -2403,6 +2569,153 @@
     <message>
         <source>R</source>
         <translation>R</translation>
+    </message>
+</context>
+<context>
+    <name>DeEsserDialog</name>
+    <message>
+        <source>De-Esser (Slot %1)</source>
+        <translation>De-Esser (Paikka %1)</translation>
+    </message>
+    <message>
+        <source>Spectrum</source>
+        <translation>Spektri</translation>
+    </message>
+    <message>
+        <source>The live spectrum behind the curve. Pre − Post shows what sibilance is being removed.</source>
+        <translation>Reaaliaikainen spektri käyrän takana. Pre − Post näyttää, mitä suhahduksia poistetaan.</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Tila</translation>
+    </message>
+    <message>
+        <source>Split-Band</source>
+        <translation>Split-Band</translation>
+    </message>
+    <message>
+        <source>Bell</source>
+        <translation>Kello</translation>
+    </message>
+    <message>
+        <source>Wideband</source>
+        <translation>Laajakaista</translation>
+    </message>
+    <message>
+        <source>Split-Band attenuates only above Freq; Bell notches around Freq leaving air above; Wideband dips the whole signal</source>
+        <translation>Split-Band vaimentaa vain rajataajuuden yläpuolelta; Kello leikkaa kapeasti taajuuden ympäriltä jättäen yläilman ennalleen; Laajakaista vaimentaa koko signaalia</translation>
+    </message>
+    <message>
+        <source>Detector</source>
+        <translation>Ilmaisin</translation>
+    </message>
+    <message>
+        <source>Relative</source>
+        <translation>Suhteellinen</translation>
+    </message>
+    <message>
+        <source>Absolute</source>
+        <translation>Absoluuttinen</translation>
+    </message>
+    <message>
+        <source>Relative compares sibilance to the overall voice level; Absolute triggers at fixed dBFS thresholds for hats or synths</source>
+        <translation>Suhteellinen vertaa suhahduksia laulun kokonaistasoon; Absoluuttinen laukeaa kiinteillä dBFS-kynnysarvoilla esim. haitsuille tai syntikoille</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>Stereo</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>Linkitetty</translation>
+    </message>
+    <message>
+        <source>Dual Mono</source>
+        <translation>Kaksoismono</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Keskialue</translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation>Sivu</translation>
+    </message>
+    <message>
+        <source>Linked applies equal reduction to both channels; Dual Mono acts independently; Mid targets center vocals; Side tames wide fizz</source>
+        <translation>Linkitetty vaimentaa molempia kanavia yhtä paljon; Kaksoismono toimii itsenäisesti; Keskialue kohdistuu keskellä olevaan lauluun; Sivu hillitsee leveää sihisevää yläpäätä</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Kuuntele</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Normal processed output</source>
+        <translation>Normaali käsitelty lähtö</translation>
+    </message>
+    <message>
+        <source>Sidechain</source>
+        <translation>Sidechain</translation>
+    </message>
+    <message>
+        <source>Audition the isolated detector filter to sweep Freq and Q</source>
+        <translation>Esikuuntele eristetty ilmaisinsuodin Freq- ja Q-säätöä varten</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>Delta</translation>
+    </message>
+    <message>
+        <source>Audition only the removed sibilance</source>
+        <translation>Esikuuntele vain poistettu sibilanssi</translation>
+    </message>
+    <message>
+        <source>Reduction</source>
+        <translation>Vaimennus</translation>
+    </message>
+    <message>
+        <source>What the detector hears against the threshold in white. Attenuation engages only above this line.</source>
+        <translation>Ilmaisimen näkemä signaali verrattuna valkoiseen kynnysviivaan. Vaimennus aktivoituu vasta tämän viivan yläpuolella.</translation>
+    </message>
+    <message>
+        <source>Freq</source>
+        <translation>Taaj.</translation>
+    </message>
+    <message>
+        <source>Q</source>
+        <translation>Q</translation>
+    </message>
+    <message>
+        <source>Detector focus in Wideband, and notch width in Bell mode</source>
+        <translation>Ilmaisimen kohdistus Laajakaista-tilassa ja leikkauksen leveys Kello-tilassa</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Kynnys</translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation>Alue</translation>
+    </message>
+    <message>
+        <source>Maximum attenuation depth in decibels</source>
+        <translation>Enimmäisvaimennus desibeleinä</translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation>Suhde</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Release</translation>
     </message>
 </context>
 <context>
@@ -3263,6 +3576,18 @@
         <translation>HPF</translation>
     </message>
     <message>
+        <source>Authentic</source>
+        <translation>Autenttinen</translation>
+    </message>
+    <message>
+        <source>Enhanced</source>
+        <translation>Laajennettu</translation>
+    </message>
+    <message>
+        <source>Authentic uses the vintage TR-909 decay (~0.10–0.44 s). Enhanced uses the RD-9&apos;s extended decay (~0.23–1.74 s).</source>
+        <translation>Autenttinen käyttää perinteistä TR-909-decayta (~0.10–0.44 s). Laajennettu käyttää RD-9:n pidennettyä decayta (~0.23–1.74 s).</translation>
+    </message>
+    <message>
         <source>Global</source>
         <translation>Yleiset</translation>
     </message>
@@ -3567,7 +3892,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tasainen</translation>
     </message>
     <message>
         <source>Flat moves the whole signal rather than a band of it, which makes a ducker driven by what the detector hears</source>
@@ -3591,7 +3916,7 @@
     </message>
     <message>
         <source>Listen</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Kuuntele</translation>
     </message>
     <message>
         <source>Play what the detector hears instead of the output, to find the frequency to react to</source>
@@ -3695,11 +4020,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>LPF</source>
@@ -3967,11 +4292,11 @@
     </message>
     <message>
         <source>Absolute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Absoluuttinen</translation>
     </message>
     <message>
         <source>Relative</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Suhteellinen</translation>
     </message>
     <message>
         <source>Start value</source>
@@ -4394,6 +4719,14 @@
         <translation type="unfinished">Kello</translation>
     </message>
     <message>
+        <source>Split-Band</source>
+        <translation>Split-Band</translation>
+    </message>
+    <message>
+        <source>Wideband</source>
+        <translation>Laajakaista</translation>
+    </message>
+    <message>
         <source>Low Shelf</source>
         <translation type="unfinished">Alahylly</translation>
     </message>
@@ -4403,7 +4736,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tasainen</translation>
     </message>
     <message>
         <source>sidechain</source>
@@ -4494,12 +4827,20 @@
         <translation>selektiivisyys</translation>
     </message>
     <message>
+        <source>Custom</source>
+        <translation>Mukautettu</translation>
+    </message>
+    <message>
         <source>gentle EQ</source>
         <translation>kevyt EQ</translation>
     </message>
     <message>
         <source>no tame</source>
         <translation>ei hillintää</translation>
+    </message>
+    <message>
+        <source>highs tame</source>
+        <translation>ylätaajuuksien hillintä</translation>
     </message>
     <message>
         <source>frozen</source>
@@ -4779,7 +5120,7 @@
     </message>
     <message>
         <source>Pass only the reverb, so the tail can be heard without the source</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Päästä läpi vain kaiku, jotta hännän kuulee ilman lähdettä</translation>
     </message>
 </context>
 <context>
@@ -4814,7 +5155,7 @@
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tasainen</translation>
     </message>
     <message>
         <source>Every slider back to 0 dB</source>
@@ -5147,7 +5488,7 @@
     </message>
     <message>
         <source>FM Target</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">FM-kohde</translation>
     </message>
     <message>
         <source>Level</source>
@@ -5159,7 +5500,7 @@
     </message>
     <message>
         <source>How much the noise modulates the target operator&apos;s phase.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Kuinka paljon kohina moduloi kohdeoperaattorin vaihetta.</translation>
     </message>
     <message>
         <source>Cutoff</source>
@@ -5186,19 +5527,19 @@
     <name>FmDrumsDialog_Operator</name>
     <message>
         <source>Carrier</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Kantoaalto</translation>
     </message>
     <message>
         <source>Modulator</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modulaattori</translation>
     </message>
     <message>
         <source>Modulated by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Moduloija</translation>
     </message>
     <message>
         <source>Not modulated</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ei moduloitu</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -5284,15 +5625,15 @@
     </message>
     <message>
         <source>How much quieter a soft hit is than a hard one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Kuinka paljon hiljaisempi pehmeä isku on kovaan verrattuna.</translation>
     </message>
     <message>
         <source>Vel &gt; FM</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vel &gt; FM</translation>
     </message>
     <message>
         <source>How much duller a soft hit is than a hard one: velocity scales how deep the operators modulate.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Kuinka paljon tummempi pehmeä isku on kovaan verrattuna: velocity skaalaa operaattoreiden modulaatiosyvyyttä.</translation>
     </message>
 </context>
 <context>
@@ -5586,19 +5927,19 @@
     <name>FmSynthDialog_Operator</name>
     <message>
         <source>Carrier</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Kantoaalto</translation>
     </message>
     <message>
         <source>Modulator</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modulaattori</translation>
     </message>
     <message>
         <source>Modulated by</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Moduloija</translation>
     </message>
     <message>
         <source>Not modulated</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ei moduloitu</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -5730,7 +6071,7 @@
     </message>
     <message>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alue</translation>
     </message>
     <message>
         <source>How far down it is allowed to go at all, so a drum can be tightened rather than silenced</source>
@@ -6329,7 +6670,7 @@
     </message>
     <message>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alue</translation>
     </message>
     <message>
         <source>Saw</source>
@@ -6617,6 +6958,10 @@
         <translation>Viritys</translation>
     </message>
     <message>
+        <source>Sets Tuning to a note, as heard at C-3. With Key Track on, the notes played move it from there.</source>
+        <translation>Asettaa virityksen nuottiin, kuten se soi nuotilla C-3. Kun koskettimen seuranta on päällä, soitetut nuotit siirtävät sitä siitä eteenpäin.</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>Sävy</translation>
     </message>
@@ -6648,8 +6993,8 @@
         <translation>Koskettimen seuranta</translation>
     </message>
     <message>
-        <source>On, the pitch follows the note column and Glide slurs between notes. Off, it stays at a fixed C2. Tuning offsets either by up to two octaves.</source>
-        <translation>Päällä sävelkorkeus seuraa nuottisaraketta ja Glide liu&apos;uttaa nuottien välillä. Pois päältä se pysyy kiinteässä C2:ssa. Tuning siirtää kumpaakin enintään kaksi oktaavia.</translation>
+        <source>On, the pitch follows the note column and Glide slurs between notes. Off, it stays at a fixed C-3. Tuning offsets either by up to two octaves.</source>
+        <translation>Päällä sävelkorkeus seuraa nuottisaraketta ja Liuku liu&apos;uttaa nuottien välillä. Pois päältä se pysyy kiinteästi nuotissa C-3. Viritys siirtää kumpaakin enintään kaksi oktaavia.</translation>
     </message>
     <message>
         <source>Glide</source>
@@ -6799,8 +7144,24 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>How long the drum sounds: about a quarter of a second at 0, 0.4 s at 5 and 1.7 s at 10. Use the amp envelope for longer.</source>
-        <translation type="unfinished"></translation>
+        <source>How long the drum sounds: ~0.10 to 0.44 s in Authentic mode, ~0.23 to 1.74 s in Enhanced mode. Use the amp envelope for longer.</source>
+        <translation>Kuinka kauan rumpu soi: ~0.10–0.44 s Autenttisessa tilassa, ~0.23–1.74 s Laajennetussa tilassa. Käytä amplitudiverhokäyrää pidempään sointiin.</translation>
+    </message>
+    <message>
+        <source>Decay Mode</source>
+        <translation>Decay-tila</translation>
+    </message>
+    <message>
+        <source>Authentic</source>
+        <translation>Autenttinen</translation>
+    </message>
+    <message>
+        <source>Enhanced</source>
+        <translation>Laajennettu</translation>
+    </message>
+    <message>
+        <source>Authentic uses the vintage TR-909 decay (~0.10–0.44 s). Enhanced uses the RD-9&apos;s extended decay (~0.23–1.74 s).</source>
+        <translation>Autenttinen käyttää perinteistä TR-909-decayta (~0.10–0.44 s). Laajennettu käyttää RD-9:n pidennettyä decayta (~0.23–1.74 s).</translation>
     </message>
     <message>
         <source>Decay</source>
@@ -6816,6 +7177,14 @@
     <message>
         <source>Moves the whole drum up or down, the sweep and where it ends alike: about a quarter as high at 0, two and a half times at 10.</source>
         <translation>Siirtää koko rumpua ylös tai alas, pyyhkäisyä ja sen loppua yhtä lailla: noin neljännes asennossa 0, kaksi ja puoli kertaa asennossa 10.</translation>
+    </message>
+    <message>
+        <source>Sets Pitch to end the sweep at a note, as heard at C-3. With Chromatic on, the notes played move it from there.</source>
+        <translation>Asettaa sävelkorkeuden pyyhkäisyn päättymään tiettyyn nuottiin, kuten C-3:lla kuultuna. Kun Kromaattinen on päällä, soitetut nuotit siirtävät sitä siitä.</translation>
+    </message>
+    <message>
+        <source>At Pitch Depth 0 the sweep ends at 0 Hz, on no note.</source>
+        <translation>Kun sävelkorkeuden syvyys on 0, pyyhkäisy päättyy 0 Hz:iin, ei mihinkään nuottiin.</translation>
     </message>
     <message>
         <source>Where the sweep ends, the sweep itself staying about the same: all the way down to 0 Hz at 0, twice as high as at 5 at 10.</source>
@@ -7322,8 +7691,32 @@
         <translation>Ulostulo</translation>
     </message>
     <message>
-        <source>On</source>
-        <translation>Päällä</translation>
+        <source>Enables the pitched body oscillator and its amp envelope.</source>
+        <translation>Ottaa käyttöön viritetyn runko-oskillaattorin ja sen amplitudiverhokäyrän.</translation>
+    </message>
+    <message>
+        <source>Enables the low-mid beater knock.</source>
+        <translation>Ottaa käyttöön alakeskitaajuuksisen kapulan kopahduksen.</translation>
+    </message>
+    <message>
+        <source>Enables the transient attack click.</source>
+        <translation>Ottaa käyttöön transientin iskunapsahduksen.</translation>
+    </message>
+    <message>
+        <source>Copy from B</source>
+        <translation>Kopioi B:stä</translation>
+    </message>
+    <message>
+        <source>Copy from A</source>
+        <translation>Kopioi A:sta</translation>
+    </message>
+    <message>
+        <source>Copy all parameters from Layer B into Layer A.</source>
+        <translation>Kopioi kaikki parametrit kerroksesta B kerrokseen A.</translation>
+    </message>
+    <message>
+        <source>Copy all parameters from Layer A into Layer B.</source>
+        <translation>Kopioi kaikki parametrit kerroksesta A kerrokseen B.</translation>
     </message>
     <message>
         <source>Plays this layer. A layer that is off costs nothing.</source>
@@ -7406,6 +7799,236 @@
     <message>
         <source>Two-layer electronic kick synthesizer</source>
         <translation>Kaksikerroksinen elektroninen bassorumpusyntetisaattori</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>Voice &amp; Operators</source>
+        <translation>Ääni ja operaattorit</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Kohina</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Yleiset</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Waveshaping output drive applied after the FM drum engine.</source>
+        <translation>FM-rumpumoottorin jälkeen käytettävä aallonmuokkaus-drive.</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Voimakkuusherkkyys</translation>
+    </message>
+    <message>
+        <source>How much quieter a soft hit is than a hard one.</source>
+        <translation>Kuinka paljon hiljaisempi pehmeä isku on kovaan verrattuna.</translation>
+    </message>
+    <message>
+        <source>Vel &gt; FM</source>
+        <translation>Vel &gt; FM</translation>
+    </message>
+    <message>
+        <source>How much duller a soft hit is than a hard one: velocity scales how deep the operators modulate.</source>
+        <translation>Kuinka paljon tummempi pehmeä isku on kovaan verrattuna: velocity skaalaa operaattoreiden modulaatiosyvyyttä.</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF cutoff</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF cutoff</translation>
+    </message>
+    <message>
+        <source>Chromatic</source>
+        <translation>Kromaattinen</translation>
+    </message>
+    <message>
+        <source>Plays the kick at the note&apos;s pitch, C-3 as set.</source>
+        <translation>Soittaa bassorummun nuotin sävelkorkeudella, C-3 asetetun mukaisena.</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Noise</name>
+    <message>
+        <source>Noise</source>
+        <translation>Kohina</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Käytössä</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Suodin</translation>
+    </message>
+    <message>
+        <source>FM Target</source>
+        <translation>FM-kohde</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Taso</translation>
+    </message>
+    <message>
+        <source>FM</source>
+        <translation>FM</translation>
+    </message>
+    <message>
+        <source>How much the noise modulates the target operator&apos;s phase.</source>
+        <translation>Kuinka paljon kohina moduloi kohdeoperaattorin vaihetta.</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>Cutoff</translation>
+    </message>
+    <message>
+        <source>Reso</source>
+        <translation>Reso</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Käyrä</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Operator</name>
+    <message>
+        <source>Carrier</source>
+        <translation>Kantoaalto</translation>
+    </message>
+    <message>
+        <source>Modulator</source>
+        <translation>Modulaattori</translation>
+    </message>
+    <message>
+        <source>Modulated by</source>
+        <translation>Moduloija</translation>
+    </message>
+    <message>
+        <source>Not modulated</source>
+        <translation>Ei moduloitu</translation>
+    </message>
+    <message>
+        <source>Ratio</source>
+        <translation>Suhde</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Taso</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Käyrä</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Esiasetus:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Poista valittu oma esiasetus</translation>
+    </message>
+    <message>
+        <source>Four-operator FM kick synthesizer</source>
+        <translation>Nelioperaattorinen FM-bassorumpusyntetisaattori</translation>
+    </message>
+</context>
+<context>
+    <name>KickSynthFmDialog_Voice</name>
+    <message>
+        <source>Algorithm</source>
+        <translation>Algoritmi</translation>
+    </message>
+    <message>
+        <source>Pitch &amp; Feedback</source>
+        <translation>Sävelkorkeus ja takaisinkytkentä</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>Viritys</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Nuotti</translation>
+    </message>
+    <message>
+        <source>Sets Tune in Hz to a musical note.</source>
+        <translation>Asettaa virityksen (Hz) sävelaskeleen mukaiseen nuottiin.</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>Takaisinkytkentä</translation>
+    </message>
+    <message>
+        <source>P.Depth</source>
+        <translation>P.syvyys</translation>
+    </message>
+    <message>
+        <source>P.Decay</source>
+        <translation>P.decay</translation>
     </message>
 </context>
 <context>
@@ -7638,6 +8261,14 @@
         <translation>Master-rajoitin ja lähtö</translation>
     </message>
     <message>
+        <source>Input Trim</source>
+        <translation>Tulon tasonsäätö</translation>
+    </message>
+    <message>
+        <source>Pre-stage input gain (+/-18 dB). Auto-set by Analyze Song to normalize mix input to -16 LUFS (peak-capped at -1 dBFS).</source>
+        <translation>Esivaiheen tulovahvistus (+/-18 dB). Analysoi kappale asettaa tämän automaattisesti normalisoiden miksauksen tulotason arvoon -16 LUFS (huippuraja -1 dBFS).</translation>
+    </message>
+    <message>
         <source>Threshold</source>
         <translation>Kynnys</translation>
     </message>
@@ -7650,6 +8281,42 @@
         <translation>Korostus:</translation>
     </message>
     <message>
+        <source>Profile:</source>
+        <translation>Profiili:</translation>
+    </message>
+    <message>
+        <source>Pop / Vocal</source>
+        <translation>Pop / Laulu</translation>
+    </message>
+    <message>
+        <source>Acoustic / Ambient</source>
+        <translation>Akustinen / Ambient</translation>
+    </message>
+    <message>
+        <source>Hip-Hop / Trap</source>
+        <translation>Hip-Hop / Trap</translation>
+    </message>
+    <message>
+        <source>Lo-Fi / Vintage</source>
+        <translation>Lo-Fi / Vintage</translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation>Projekti</translation>
+    </message>
+    <message>
+        <source>Overall mastering voicing profile across Auto EQ, Multiband Glue, Stereo &amp; Air, and Soft Clipper.</source>
+        <translation>Yleinen masterointiprofiili, joka vaikuttaa Auto EQ-, Multiband Glue-, Stereo &amp; Air- ja Soft Clipper -vaiheisiin.</translation>
+    </message>
+    <message>
+        <source>Learn...</source>
+        <translation>Opi...</translation>
+    </message>
+    <message>
+        <source>Learn a custom mastering profile from local reference audio tracks (WAV, FLAC, MP3, OGG, AIFF).</source>
+        <translation>Opi mukautettu masterointiprofiili paikallisista referenssiääniraidoista (WAV, FLAC, MP3, OGG, AIFF).</translation>
+    </message>
+    <message>
         <source>Analyzing %1%</source>
         <translation>Analysoidaan %1%</translation>
     </message>
@@ -7658,8 +8325,48 @@
         <translation>Analysoi kappale</translation>
     </message>
     <message>
+        <source>Scan the full song off-line to auto-set Input Trim (-16 LUFS, -1 dBFS peak cap) and lock in EDM Auto EQ balance and multiband thresholds.</source>
+        <translation>Analysoi koko kappale offline-tilassa asettaaksesi tulon tasonsäädön automaattisesti (-16 LUFS, -1 dBFS huippuraja) sekä lukitaksesi EDM Auto EQ -tasapainon ja monikaistakynnykset.</translation>
+    </message>
+    <message>
         <source>Reset Meters</source>
         <translation>Nollaa mittarit</translation>
+    </message>
+    <message>
+        <source>Tone EQ (Post-Multiband)</source>
+        <translation>Tone EQ (monikaistan jälkeen)</translation>
+    </message>
+    <message>
+        <source>Low (75 Hz)</source>
+        <translation>Ala (75 Hz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor Pultec-style low shelf at 75 Hz with subtle 220 Hz mud dip on boost (+/-6 dB). Adds tight bass weight without boxiness.</source>
+        <translation>Kompressorin jälkeinen Pultec-tyylinen alahylly 75 Hz:ssä ja hienovarainen 220 Hz:n mudanpoistovaimennus korostettaessa (+/-6 dB). Lisää napakkaa bassopainoa ilman kuminaa.</translation>
+    </message>
+    <message>
+        <source>Mid (1.1 kHz)</source>
+        <translation>Keski (1.1 kHz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor broad bell at 1.1 kHz (+/-6 dB). Shapes midrange presence or scoop.</source>
+        <translation>Kompressorin jälkeinen leveä kello 1.1 kHz:ssä (+/-6 dB). Muokkaa keskialueen läsnäoloa tai kuoppaa.</translation>
+    </message>
+    <message>
+        <source>High (6.5 kHz)</source>
+        <translation>Ylä (6.5 kHz)</translation>
+    </message>
+    <message>
+        <source>Post-compressor high shelf at 6.5 kHz (+/-6 dB). Controls treble air and brightness.</source>
+        <translation>Kompressorin jälkeinen ylähylly 6.5 kHz:ssä (+/-6 dB). Säätää diskantin ilmavuutta ja kirkkautta.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Nollaa</translation>
+    </message>
+    <message>
+        <source>Reset Low, Mid and High Tone EQ knobs to 0.0 dB.</source>
+        <translation>Nollaa Tone EQ:n Ala-, Keski- ja Ylä-säätimet arvoon 0.0 dB.</translation>
     </message>
     <message>
         <source>Short-Term:</source>
@@ -7688,10 +8395,6 @@
     <message>
         <source>EDM Default (128 BPM) · Play or click Analyze Song</source>
         <translation>EDM-oletus (128 BPM) · Toista tai napsauta Analysoi kappale</translation>
-    </message>
-    <message>
-        <source>EQ:</source>
-        <translation>EQ:</translation>
     </message>
     <message>
         <source>EDM</source>
@@ -7726,14 +8429,6 @@
         <translation>Flat (Pink)</translation>
     </message>
     <message>
-        <source>Target tonal profile for the 7-band Auto EQ.</source>
-        <translation>7-kaistaisen Auto EQ:n tavoitesävyprofiili.</translation>
-    </message>
-    <message>
-        <source>Scan the full song off-line to lock in EDM Auto EQ balance and multiband thresholds.</source>
-        <translation>Skannaa koko kappale offline-tilassa EDM Auto EQ -tasapainon ja monikaistakynnysten lukitsemiseksi.</translation>
-    </message>
-    <message>
         <source>Sub &amp; Phase</source>
         <translation>Sub ja vaihe</translation>
     </message>
@@ -7762,6 +8457,18 @@
         <translation>Monikaista</translation>
     </message>
     <message>
+        <source>Tame: Full</source>
+        <translation>Tame: Täysi</translation>
+    </message>
+    <message>
+        <source>Tame: Highs</source>
+        <translation>Tame: Ylätaajuudet</translation>
+    </message>
+    <message>
+        <source>Cycle resonance taming: Full (calibrated full-spectrum peak notches + live upper-mid/high taming), Highs (live upper-mid/high taming only), or Off.</source>
+        <translation>Vaihda resonanssin hillinnän tilaa: Täysi (kalibroidut koko spektrin huippuleikkaukset + reaaliaikainen yläkeski-/ylätaajuuksien hillintä), Ylätaajuudet (vain reaaliaikainen yläkeski-/ylätaajuuksien hillintä) tai Pois.</translation>
+    </message>
+    <message>
         <source>Stereo &amp; Air</source>
         <translation>Stereo ja ilma</translation>
     </message>
@@ -7786,16 +8493,139 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tame: On</source>
-        <translation>Tame: Päällä</translation>
-    </message>
-    <message>
         <source>Tame: Off</source>
         <translation>Tame: Pois</translation>
     </message>
+</context>
+<context>
+    <name>MagicMasterLearnDialog</name>
     <message>
-        <source>Toggle dynamic upper-mid/high resonance taming inside Auto EQ.</source>
-        <translation>Kytkee Auto EQ:n dynaamisen yläkeski- ja diskanttiresonanssien hillinnän päälle tai pois.</translation>
+        <source>Learn Mastering Profile</source>
+        <translation>Opi masterointiprofiili</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sulje</translation>
+    </message>
+    <message>
+        <source>Analyze 1 or more finished reference tracks (5–15 tracks works best to average out individual keys) to learn their tonal balance, punch/crest factor, and stereo width.</source>
+        <translation>Analysoi vähintään 1 valmis referenssiraita (5–15 raitaa toimii parhaiten yksittäisten sävellajien tasaamiseen) oppiaksesi niiden sävybalanssin, iskevyyden/huippusuhteen ja stereoleveyden.</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nimi:</translation>
+    </message>
+    <message>
+        <source>e.g. 2000s Trance (Darude / ATB)</source>
+        <translation>esim. 2000-luvun Trance (Darude / ATB)</translation>
+    </message>
+    <message>
+        <source>Add Files...</source>
+        <translation>Lisää tiedostoja...</translation>
+    </message>
+    <message>
+        <source>Add Folder...</source>
+        <translation>Lisää kansio...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Tyhjennä</translation>
+    </message>
+    <message>
+        <source>No reference audio files added yet (WAV, FLAC, MP3, OGG, AIFF).</source>
+        <translation>Referenssiäänitiedostoja ei ole vielä lisätty (WAV, FLAC, MP3, OGG, AIFF).</translation>
+    </message>
+    <message>
+        <source>%1 file(s) queued</source>
+        <translation>%1 tiedosto(a) jonossa</translation>
+    </message>
+    <message>
+        <source>Learning...</source>
+        <translation>Opitaan...</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Opi</translation>
+    </message>
+    <message>
+        <source>Saved Learned Profiles</source>
+        <translation>Tallennetut opitut profiilit</translation>
+    </message>
+    <message>
+        <source>No learned profiles saved yet.</source>
+        <translation>Opittuja profiileja ei ole vielä tallennettu.</translation>
+    </message>
+    <message>
+        <source>%1 track(s) · Target %2 LUFS · LRA %3 LU</source>
+        <translation>%1 raita(a) · Tavoite %2 LUFS · LRA %3 LU</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>Aktiivinen</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Käytä</translation>
+    </message>
+    <message>
+        <source>Match LUFS</source>
+        <translation>Täsmää LUFS</translation>
+    </message>
+    <message>
+        <source>Limiter Threshold is matched to this profile&apos;s reference LUFS. Click to restore the previous Threshold (%1 dB).</source>
+        <translation>Rajoittimen kynnys on täsmätty tämän profiilin referenssi-LUFS-tasoon. Napsauta palauttaaksesi aiemman kynnyksen (%1 dB).</translation>
+    </message>
+    <message>
+        <source>Set Limiter Threshold so output loudness approximates this profile&apos;s reference LUFS (assumes Analyze Song calibration).</source>
+        <translation>Aseta rajoittimen kynnys siten, että lähdön äänekkyys vastaa likimain tämän profiilin referenssi-LUFS-tasoa (edellyttää Analysoi kappale -kalibrointia).</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Nimeä uudelleen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Select reference audio files</source>
+        <translation>Valitse referenssiäänitiedostot</translation>
+    </message>
+    <message>
+        <source>Audio files</source>
+        <translation>Äänitiedostot</translation>
+    </message>
+    <message>
+        <source>WAV / FLAC</source>
+        <translation>WAV / FLAC</translation>
+    </message>
+    <message>
+        <source>MP3 / OGG</source>
+        <translation>MP3 / OGG</translation>
+    </message>
+    <message>
+        <source>All files</source>
+        <translation>Kaikki tiedostot</translation>
+    </message>
+    <message>
+        <source>Select folder containing reference tracks</source>
+        <translation>Valitse referenssiraitoja sisältävä kansio</translation>
+    </message>
+    <message>
+        <source>Rename Profile</source>
+        <translation>Nimeä profiili uudelleen</translation>
+    </message>
+    <message>
+        <source>New profile name:</source>
+        <translation>Uusi profiilin nimi:</translation>
+    </message>
+    <message>
+        <source>A profile with this name already exists.</source>
+        <translation>Tämänniminen profiili on jo olemassa.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
     </message>
 </context>
 <context>
@@ -8835,6 +9665,10 @@
         <translation>Äänen yleiskatsaus...</translation>
     </message>
     <message>
+        <source>Mixing Overview...</source>
+        <translation>Miksauksen yleiskatsaus...</translation>
+    </message>
+    <message>
         <source>Device rack...</source>
         <translation>Laiteräkki...</translation>
     </message>
@@ -8906,6 +9740,14 @@
     <message>
         <source>Copy Rack...</source>
         <translation>Kopioi räkki...</translation>
+    </message>
+    <message>
+        <source>Mixing Overview...</source>
+        <translation>Miksauksen yleiskatsaus...</translation>
+    </message>
+    <message>
+        <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
+        <translation>Tarkastele vahvistustasoja, EQ-tasapainoa, dynamiikkaa ja master-ketjun tarkistuksia</translation>
     </message>
     <message>
         <source>Ok</source>
@@ -9321,6 +10163,22 @@
         <source>The %1 band stands %2 dB above both of its neighbours. Usually one sustained note or a resonance rather than the balance of the mix.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Left sits %1 dB louder than right across the mix. Check panning, stereo effects, and oscillator pan spread.</source>
+        <translation>Vasen kanava on %1 dB oikeaa kovemmalla koko miksauksessa. Tarkista panoroinnit, stereoefektit ja oskillaattoreiden panoroinnin levitys.</translation>
+    </message>
+    <message>
+        <source>Right sits %1 dB louder than left across the mix. Check panning, stereo effects, and oscillator pan spread.</source>
+        <translation>Oikea kanava on %1 dB vasenta kovemmalla koko miksauksessa. Tarkista panoroinnit, stereoefektit ja oskillaattoreiden panoroinnin levitys.</translation>
+    </message>
+    <message>
+        <source>Around %1, left sits %2 dB louder than right. Check panning and pan spread on instruments playing in that section.</source>
+        <translation>Kohdan %1 tienoilla vasen kanava on %2 dB oikeaa kovemmalla. Tarkista kyseisessä kohdassa soivien soitinten panorointi ja panoroinnin levitys.</translation>
+    </message>
+    <message>
+        <source>Around %1, right sits %2 dB louder than left. Check panning and pan spread on instruments playing in that section.</source>
+        <translation>Kohdan %1 tienoilla oikea kanava on %2 dB vasenta kovemmalla. Tarkista kyseisessä kohdassa soivien soitinten panorointi ja panoroinnin levitys.</translation>
+    </message>
 </context>
 <context>
     <name>MixerDialog</name>
@@ -9351,6 +10209,14 @@
     <message>
         <source>Unmute the device</source>
         <translation>Poista laitteen vaimennus</translation>
+    </message>
+    <message>
+        <source>Mixing Overview...</source>
+        <translation>Miksauksen yleiskatsaus...</translation>
+    </message>
+    <message>
+        <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
+        <translation>Tarkastele vahvistustasoja, EQ-tasapainoa, dynamiikkaa ja master-ketjun tarkistuksia</translation>
     </message>
     <message>
         <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
@@ -9419,6 +10285,217 @@
     <message>
         <source>Send levels of this device to the master send effects</source>
         <translation>Tämän laitteen lähtötasot masterin lähtöefekteihin</translation>
+    </message>
+</context>
+<context>
+    <name>MixingOverviewDialog</name>
+    <message>
+        <source>Mixing Overview</source>
+        <translation>Miksauksen yleiskatsaus</translation>
+    </message>
+    <message>
+        <source>Master Effects...</source>
+        <translation>Masterin efektit...</translation>
+    </message>
+    <message>
+        <source>Mixer...</source>
+        <translation>Mikseri...</translation>
+    </message>
+    <message>
+        <source>Cancel Scan</source>
+        <translation>Peruuta skannaus</translation>
+    </message>
+    <message>
+        <source>Scan Audio (1x)</source>
+        <translation>Skannaa ääni (1x)</translation>
+    </message>
+    <message>
+        <source>Run a fast 1x offline audio pass to measure LUFS, true peak, stereo phase, and per-device peaks</source>
+        <translation>Suorita nopea 1x offline-ääniskannaus LUFS-äänekkyyden, true peakin, stereovaiheen ja laitekohtaisten huippujen mittaamiseksi</translation>
+    </message>
+    <message>
+        <source>Clear Scan</source>
+        <translation>Tyhjennä skannaus</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Päivitä</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Static audit merged with 1x offline audio measurements.</source>
+        <translation>Staattinen tarkastus yhdistettynä 1x offline-äänimittauksiin.</translation>
+    </message>
+    <message>
+        <source>Static audit of gain staging, EQ balance, dynamics, routing, and the master chain.</source>
+        <translation>Staattinen tarkastus vahvistustasoista, EQ-tasapainosta, dynamiikasta, reitityksestä ja master-ketjusta.</translation>
+    </message>
+    <message>
+        <source>No mixing issues detected</source>
+        <translation>Miksausongelmia ei havaittu</translation>
+    </message>
+    <message>
+        <source>%1 Issue(s)</source>
+        <translation>%1 ongelma(a)</translation>
+    </message>
+    <message>
+        <source>%1 Warning(s)</source>
+        <translation>%1 varoitus(ta)</translation>
+    </message>
+    <message>
+        <source>%1 Note(s)</source>
+        <translation>%1 huomautus(ta)</translation>
+    </message>
+    <message>
+        <source>1x Audio Scan (%1):</source>
+        <translation>1x-ääniskannaus (%1):</translation>
+    </message>
+    <message>
+        <source>Loudness %1</source>
+        <translation>Äänekkyys %1</translation>
+    </message>
+    <message>
+        <source>True Peak %1</source>
+        <translation>True Peak %1</translation>
+    </message>
+    <message>
+        <source>LRA %1</source>
+        <translation>LRA %1</translation>
+    </message>
+    <message>
+        <source>Tilt %1</source>
+        <translation>Kallistus %1</translation>
+    </message>
+    <message>
+        <source>Corr %1 (Bass %2)</source>
+        <translation>Korr. %1 (Basso %2)</translation>
+    </message>
+    <message>
+        <source>Width S/M %1</source>
+        <translation>Leveys S/M %1</translation>
+    </message>
+    <message>
+        <source>L/R %1</source>
+        <translation>L/R %1</translation>
+    </message>
+    <message>
+        <source>Findings (%1)</source>
+        <translation>Havainnot (%1)</translation>
+    </message>
+    <message>
+        <source>Channels &amp; Chain (%1)</source>
+        <translation>Kanavat ja ketju (%1)</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Kaikki</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>Dynamiikka</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>Routing</source>
+        <translation>Reititys</translation>
+    </message>
+    <message>
+        <source>No findings match the current filter.</source>
+        <translation>Nykyistä suodatinta vastaavia havaintoja ei ole.</translation>
+    </message>
+    <message>
+        <source>[Measured]</source>
+        <translation>[Mitattu]</translation>
+    </message>
+    <message>
+        <source>Tip: %1</source>
+        <translation>Vinkki: %1</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Avaa</translation>
+    </message>
+    <message>
+        <source>Master Chain: %1</source>
+        <translation>Master-ketju: %1</translation>
+    </message>
+    <message>
+        <source>RACK BYPASSED</source>
+        <translation>RÄKKI OHITETTU</translation>
+    </message>
+    <message>
+        <source>Magic Master: %1 (%2)</source>
+        <translation>Magic Master: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Calibrated</source>
+        <translation>Kalibroitu</translation>
+    </message>
+    <message>
+        <source>Live / Uncalibrated</source>
+        <translation>Live / Kalibroimaton</translation>
+    </message>
+    <message>
+        <source>Limiter: Active</source>
+        <translation>Rajoitin: Aktiivinen</translation>
+    </message>
+    <message>
+        <source>Limiter: None</source>
+        <translation>Rajoitin: Ei mitään</translation>
+    </message>
+    <message>
+        <source>Export: %1</source>
+        <translation>Vienti: %1</translation>
+    </message>
+    <message>
+        <source>Master Latency: %1 ms</source>
+        <translation>Master-latenssi: %1 ms</translation>
+    </message>
+    <message>
+        <source>Channel / Device</source>
+        <translation>Kanava / Laite</translation>
+    </message>
+    <message>
+        <source>Bus</source>
+        <translation>Väylä</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Peak</source>
+        <translation>Peak</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Ducking</source>
+        <translation>Ducking</translation>
+    </message>
+    <message>
+        <source>Flags</source>
+        <translation>Tila</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>Vaimennettu</translation>
     </message>
 </context>
 <context>
@@ -9618,11 +10695,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>Low</source>
@@ -10100,6 +11177,17 @@
     </message>
 </context>
 <context>
+    <name>NoteTuneSelector</name>
+    <message>
+        <source>Sets the frequency in Hz to a musical note.</source>
+        <translation>Asettaa taajuuden (Hz) sävelaskeleen mukaiseen nuottiin.</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Nuotti</translation>
+    </message>
+</context>
+<context>
     <name>OctaveKnob</name>
     <message>
         <source>Octave</source>
@@ -10237,11 +11325,11 @@
     </message>
     <message>
         <source>Absolute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Absoluuttinen</translation>
     </message>
     <message>
         <source>Relative</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Suhteellinen</translation>
     </message>
     <message>
         <source>Absolute sets the value itself. Relative goes from the control&apos;s rest at 0% to the knob&apos;s own setting at 100%, like Expression.</source>
@@ -10638,6 +11726,10 @@
         <translation type="unfinished">Q</translation>
     </message>
     <message>
+        <source>Range</source>
+        <translation>Alue</translation>
+    </message>
+    <message>
         <source>Threshold</source>
         <translation type="unfinished">Kynnys</translation>
     </message>
@@ -10696,6 +11788,10 @@
     <message>
         <source>Pitch</source>
         <translation type="unfinished">Sävelkorkeus</translation>
+    </message>
+    <message>
+        <source>Decay Mode</source>
+        <translation>Decay-tila</translation>
     </message>
     <message>
         <source>Feedback</source>
@@ -11122,6 +12218,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Osc 3 Position</source>
+        <translation>Osc 3 -sijainti</translation>
+    </message>
+    <message>
         <source>Osc 1 Level</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11130,12 +12230,20 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Osc 3 Level</source>
+        <translation>Osc 3 -taso</translation>
+    </message>
+    <message>
         <source>Osc 1 Pitch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Osc 2 Pitch</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Osc 3 Pitch</source>
+        <translation>Osc 3 -sävelkorkeus</translation>
     </message>
     <message>
         <source>Noise Level</source>
@@ -11702,6 +12810,14 @@
         <translation>Katto</translation>
     </message>
     <message>
+        <source>Input Trim</source>
+        <translation>Tulon tasonsäätö</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Keskialue</translation>
+    </message>
+    <message>
         <source>Lookahead</source>
         <translation>Lookahead</translation>
     </message>
@@ -11745,6 +12861,10 @@
         <source>Size</source>
         <translation>Koko</translation>
     </message>
+    <message>
+        <source>Vocoder Sibilance</source>
+        <translation>Vocoder-sibilanssi</translation>
+    </message>
 </context>
 <context>
     <name>PerformancePanel</name>
@@ -11763,6 +12883,22 @@
     <message>
         <source>Move Right</source>
         <translation>Siirrä oikealle</translation>
+    </message>
+    <message>
+        <source>Default Width</source>
+        <translation>Oletusleveys</translation>
+    </message>
+    <message>
+        <source>1.5× Width</source>
+        <translation>1.5× leveys</translation>
+    </message>
+    <message>
+        <source>2× Width</source>
+        <translation>2× leveys</translation>
+    </message>
+    <message>
+        <source>3× Width</source>
+        <translation>3× leveys</translation>
     </message>
     <message>
         <source>Remove from the panel</source>
@@ -11825,11 +12961,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>What the scope compares this signal with: usually the kick when this is the bass.</source>
@@ -12601,6 +13737,77 @@
     </message>
 </context>
 <context>
+    <name>QObject</name>
+    <message>
+        <source>Track %1</source>
+        <translation>Raita %1</translation>
+    </message>
+    <message>
+        <source>Target device no longer exists (removed or replaced).</source>
+        <translation>Kohdelaitetta ei enää ole (poistettu tai korvattu).</translation>
+    </message>
+    <message>
+        <source>Parameter &quot;%1&quot; does not exist on %2 (%3).</source>
+        <translation>Parametria &quot;%1&quot; ei ole laitteessa %2 (%3).</translation>
+    </message>
+    <message>
+        <source>Target effect no longer exists (removed or its device was replaced).</source>
+        <translation>Kohde-efektiä ei enää ole (poistettu tai sen laite on korvattu).</translation>
+    </message>
+    <message>
+        <source>Parameter &quot;%1&quot; does not exist on effect %2.</source>
+        <translation>Parametria &quot;%1&quot; ei ole efektissä %2.</translation>
+    </message>
+    <message>
+        <source>Parameter automation has an invalid MIDI owner target.</source>
+        <translation>Parametriautomaatiolla on virheellinen MIDI-omistajakohde.</translation>
+    </message>
+    <message>
+        <source>MIDI modulation target &quot;%1&quot; is malformed.</source>
+        <translation>MIDI-modulaatiokohde &quot;%1&quot; on virheellisessä muodossa.</translation>
+    </message>
+    <message>
+        <source>Target internal device &quot;%1&quot; is no longer loaded.</source>
+        <translation>Sisäinen kohdelaite &quot;%1&quot; ei ole enää ladattuna.</translation>
+    </message>
+    <message>
+        <source>Device %1 (%2) does not handle MIDI CC %3.</source>
+        <translation>Laite %1 (%2) ei käsittele MIDI CC -ohjausta %3.</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>Dynamiikka</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>Routing</source>
+        <translation>Reititys</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>Ongelma</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Varoitus</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Nuotti</translation>
+    </message>
+</context>
+<context>
     <name>RecentFilesDialog</name>
     <message>
         <source>Open a recent project</source>
@@ -12963,7 +14170,7 @@
     </message>
     <message>
         <source>Pass only the reverb, so the tail can be heard without the source</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Päästä läpi vain kaiku, jotta hännän kuulee ilman lähdettä</translation>
     </message>
     <message>
         <source>Gate</source>
@@ -13803,6 +15010,14 @@ Audio files will appear next to the current project file.</source>
         <translation>Näytä himmennetty vilaus edellisestä ja seuraavasta kuviosta editorin reuna-alueilla</translation>
     </message>
     <message>
+        <source>Spell notes by key:</source>
+        <translation>Kirjoita nuotit sävellajin mukaan:</translation>
+    </message>
+    <message>
+        <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
+        <translation>Kirjoita mustat koskettimet ylennyksinä tai alennuksina kappaleelle tunnistetun sävellajin mukaan, esim. Db3 As-duurissa. Pois päältä ne ovat aina ylennyksiä.</translation>
+    </message>
+    <message>
         <source>Automation display:</source>
         <translation>Automaation esitys:</translation>
     </message>
@@ -14352,6 +15567,14 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Reset the editor&apos;s zoom</source>
         <translation>Palauta editorin zoomaus</translation>
+    </message>
+    <message>
+        <source>Ctrl + Shift + M</source>
+        <translation>Ctrl + Shift + M</translation>
+    </message>
+    <message>
+        <source>Open or close the Mixing Overview</source>
+        <translation>Avaa tai sulje miksauksen yleiskatsaus</translation>
     </message>
     <message>
         <source>Ctrl + Shift + R</source>
@@ -15006,14 +16229,6 @@ Audio files will appear next to the current project file.</source>
         <translation>Vaimenna kaistan raita tai sarake vain siinä sijainnissa napsauttamalla kaistaa hiiren oikealla, tai poista nuotti napsauttamalla sitä.</translation>
     </message>
     <message>
-        <source>Stop</source>
-        <translation>Pysäytä</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>Toista</translation>
-    </message>
-    <message>
         <source>(muted at position %1)</source>
         <translation>(vaimennettu sijainnissa %1)</translation>
     </message>
@@ -15044,6 +16259,14 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Draw the automations over the notes of their tracks, as the editor&apos;s curves</source>
         <translation>Piirrä automaatiot raitojensa nuottien päälle, kuten editorin käyrät</translation>
+    </message>
+    <message>
+        <source>Stop playing</source>
+        <translation>Lopeta toisto</translation>
+    </message>
+    <message>
+        <source>Start playing from the current position</source>
+        <translation>Aloita toisto nykyisestä kohdasta</translation>
     </message>
     <message>
         <source>Unmute %1 at position %2</source>
@@ -17036,11 +18259,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -17256,11 +18479,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -17484,11 +18707,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Laite %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -20953,6 +22176,32 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>noteahead::KickSynthFmDialogModel</name>
+    <message>
+        <source>Soft</source>
+        <translation>Pehmeä</translation>
+    </message>
+    <message>
+        <source>Hard</source>
+        <translation>Kova</translation>
+    </message>
+    <message>
+        <source>Fold</source>
+        <translation>Taitto</translation>
+    </message>
+    <message>
+        <source>Tube</source>
+        <translation>Putki</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::KickSynthFmOperatorController</name>
+    <message>
+        <source>Op</source>
+        <translation>Op</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::KnobController</name>
     <message>
         <source>Center</source>
@@ -20973,6 +22222,33 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>0 ms</source>
         <translation>0 ms</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MagicMasterDialogModel</name>
+    <message>
+        <source>Scanning %1 file(s)...</source>
+        <translation>Skannataan %1 tiedostoa...</translation>
+    </message>
+    <message>
+        <source>Finalizing profile...</source>
+        <translation>Viimeistellään profiilia...</translation>
+    </message>
+    <message>
+        <source>Analyzing %1 (%2/%3)</source>
+        <translation>Analysoidaan %1 (%2/%3)</translation>
+    </message>
+    <message>
+        <source>Could not extract a valid profile from the selected files.</source>
+        <translation>Valituista tiedostoista ei voitu muodostaa kelvollista profiilia.</translation>
+    </message>
+    <message>
+        <source>Failed to save profile &apos;%1&apos;.</source>
+        <translation>Profiilin &apos;%1&apos; tallennus epäonnistui.</translation>
+    </message>
+    <message>
+        <source>Learned &apos;%1&apos; from %2/%3 track(s) (target %4 LUFS)</source>
+        <translation>Opittu &apos;%1&apos; %2/%3 raidasta (tavoite %4 LUFS)</translation>
     </message>
 </context>
 <context>
@@ -21010,6 +22286,724 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>noteahead::MixingOverviewController</name>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>-</source>
+        <translation>-</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>Another render or scan is already running.</source>
+        <translation>Toinen renderöinti tai skannaus on jo käynnissä.</translation>
+    </message>
+    <message>
+        <source>Scanning mix at 1x...</source>
+        <translation>Skannataan miksausta 1x-nopeudella...</translation>
+    </message>
+    <message>
+        <source>Canceling scan...</source>
+        <translation>Peruutetaan skannausta...</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::MixingOverviewService</name>
+    <message>
+        <source>%1 fader pushed above 0 dB (%2 dB)</source>
+        <translation>Laitteen %1 liuku nostettu yli 0 dB (%2 dB)</translation>
+    </message>
+    <message>
+        <source>Both this channel (+%1 dB) and its SubMixer %2 (+%3 dB) boost above unity.</source>
+        <translation>Sekä tämä kanava (+%1 dB) että sen SubMixer %2 (+%3 dB) korostavat yli 0 dB:n.</translation>
+    </message>
+    <message>
+        <source>Fader sits +%1 dB above unity instead of leaving headroom for mix summing.</source>
+        <translation>Liuku on +%1 dB yli 0 dB:n sen sijaan, että jättäisi pelivaraa miksauksen summaukselle.</translation>
+    </message>
+    <message>
+        <source>Keep faders at or below 0 dB where possible, or pull downstream gain/master threshold to match.</source>
+        <translation>Pidä liu&apos;ut enintään 0 dB:ssä aina kun mahdollista, tai säädä ketjun jälkeistä vahvistusta / master-kynnystä vastaavasti.</translation>
+    </message>
+    <message>
+        <source>%1 stacks +%2 dB of downstream makeup/bus gain</source>
+        <translation>%1 kerryttää +%2 dB jälkivahvistusta/väylävahvistusta</translation>
+    </message>
+    <message>
+        <source>Insert makeup (%1 dB) and SubMixer gain/makeup (%2 dB) combine into +%3 dB downstream of input Gain.</source>
+        <translation>Insert-efektien jälkivahvistus (%1 dB) ja SubMixerin vahvistus/jälkivahvistus (%2 dB) summautuvat +%3 dB:ksi tulovahvistuksen jälkeen.</translation>
+    </message>
+    <message>
+        <source>Reduce insert makeup or SubMixer gain so nonlinear effects and buses keep headroom; use device Gain for -18 dB input staging.</source>
+        <translation>Pienennä insert-jälkivahvistusta tai SubMixerin vahvistusta, jotta epälineaarisilla efekteillä ja väylillä säilyy pelivara; käytä laitteen vahvistusta -18 dB:n tulotasoitukseen.</translation>
+    </message>
+    <message>
+        <source>%1 cuts gain then boosts it back in inserts</source>
+        <translation>%1 leikkaa vahvistusta ja korostaa sen takaisin insert-efekteissä</translation>
+    </message>
+    <message>
+        <source>Input Gain is %1 dB while inserts add +%2 dB of makeup/trim.</source>
+        <translation>Tulovahvistus on %1 dB, kun taas insertit lisäävät +%2 dB jälkivahvistusta/tasonsäätöä.</translation>
+    </message>
+    <message>
+        <source>Re-balance Gain vs. insert makeup or set Compressor Auto/Match once Gain Stage is set.</source>
+        <translation>Tasapainota tulovahvistus ja insert-jälkivahvistus uudelleen tai aseta kompressorin Auto/Match, kun vahvistustasot on säädetty.</translation>
+    </message>
+    <message>
+        <source>SubMixer %1 boosts +%2 dB across %3 summed channels</source>
+        <translation>SubMixer %1 korostaa +%2 dB %3 summatulla kanavalla</translation>
+    </message>
+    <message>
+        <source>Combined fader + gain exceeds unity with no clipper/limiter on the bus.</source>
+        <translation>Yhdistetty liuku + vahvistus ylittää 0 dB ilman clipperiä tai rajoitinta väylässä.</translation>
+    </message>
+    <message>
+        <source>Pull the SubMixer fader back to 0 dB (7500) or insert a gentle Clipper/Limiter if pushing bus saturation.</source>
+        <translation>Vedä SubMixerin liuku takaisin 0 dB:iin (7500) tai lisää kevyt Clipper/rajoitin, jos ajat väylää saturaatioon.</translation>
+    </message>
+    <message>
+        <source>Analog Bus Vintage roll-off active on drum bus %1</source>
+        <translation>Analog Bus Vintage -yläpäävaimennus käytössä rumpuväylässä %1</translation>
+    </message>
+    <message>
+        <source>Vintage engages a 6 dB/oct high-frequency roll-off across hats, cymbals, and snare transients.</source>
+        <translation>Vintage kytkee päälle 6 dB/okt ylätaajuusvaimennuksen haitsuihin, symbaaleihin ja virvelin transientteihin.</translation>
+    </message>
+    <message>
+        <source>Turn Vintage off on %1 unless a deliberately dark/lo-fi drum kit is intended.</source>
+        <translation>Kytke Vintage pois laitteesta %1, ellei tarkoituksena ole tietoisesti tumma tai lo-fi-rumpusetti.</translation>
+    </message>
+    <message>
+        <source>Auto Gain enabled alongside high-pass filter on %1</source>
+        <translation>Automaattinen vahvistus käytössä ylipäästösuotimen kanssa laitteessa %1</translation>
+    </message>
+    <message>
+        <source>EQ Auto Gain measures 20 Hz-20 kHz pink-noise power, so a high-pass &gt;= 120 Hz can boost output level unexpectedly.</source>
+        <translation>EQ:n automaattinen vahvistus mittaa 20 Hz–20 kHz vaaleanpunaisen kohinan tehoa, joten &gt;= 120 Hz ylipäästö voi nostaa lähtötasoa odottamattomasti.</translation>
+    </message>
+    <message>
+        <source>Turn Auto Gain off for corrective high-pass cleanup; reserve Auto Gain for tonal balancing on full-range buses.</source>
+        <translation>Kytke automaattinen vahvistus pois korjaavasta ylipäästösiivouksesta; säästä se koko kaistan väylien sävybalanssin säätöön.</translation>
+    </message>
+    <message>
+        <source>Sidechain input on %1 points to %2</source>
+        <translation>Laitteen %1 sidechain-tulo osoittaa %2</translation>
+    </message>
+    <message>
+        <source>an empty slot</source>
+        <translation>tyhjään paikkaan</translation>
+    </message>
+    <message>
+        <source>a muted device</source>
+        <translation>vaimennettuun laitteeseen</translation>
+    </message>
+    <message>
+        <source>%1 listens to device slot %2, which currently produces no trigger signal.</source>
+        <translation>%1 kuuntelee laitepaikkaa %2, joka ei tällä hetkellä tuota liipaisusignaalia.</translation>
+    </message>
+    <message>
+        <source>Point the sidechain source to an active kick/trigger slot or bypass %1.</source>
+        <translation>Ohjaa sidechain-lähde aktiiviseen bassorumpu-/liipaisupaikkaan tai ohita %1.</translation>
+    </message>
+    <message>
+        <source>Effect Solo left active on %1 (%2)</source>
+        <translation>Efektin Soolo jäänyt päälle laitteessa %1 (%2)</translation>
+    </message>
+    <message>
+        <source>A soloed insert effect silences everything outside that band/wet path in the mix and exports.</source>
+        <translation>Soolotettu insert-efekti mykistää kaiken muun kyseisen kaistan tai märän signaalipolun ulkopuolelta miksauksessa ja viennissä.</translation>
+    </message>
+    <message>
+        <source>Disable Solo inside %1 unless actively auditioning.</source>
+        <translation>Poista Soolo käytöstä efektissä %1, ellet ole juuri esikuuntelemassa.</translation>
+    </message>
+    <message>
+        <source>Deep ducking (%1 dB) on high-passed track %2</source>
+        <translation>Voimakas ducking (%1 dB) ylipäästetyllä raidalla %2</translation>
+    </message>
+    <message>
+        <source>%1 already cuts sub-bass (%2 Hz HPF), so %3 dB pumping pulls down mid/low-mid weight.</source>
+        <translation>%1 leikkaa jo sub-bassoja (%2 Hz HPF), joten %3 dB pumppaus vetää keski- ja alakeskialueen painoa alas.</translation>
+    </message>
+    <message>
+        <source>Ease AutoDucker Amount toward -3 to -5 dB if the mid layer feels hollowed out on beats.</source>
+        <translation>Loivenna AutoDuckerin määrää kohti -3 – -5 dB, jos keskialue tuntuu kovertuvan iskuilla.</translation>
+    </message>
+    <message>
+        <source>%1 sends audio before SubMixer %2 processing</source>
+        <translation>%1 lähettää äänen ennen SubMixer %2:n käsittelyä</translation>
+    </message>
+    <message>
+        <source>Member device sends always tap off before entering %1 (regardless of Pre/Post-Fader), so %2 currently sends without EQ or compression.</source>
+        <translation>Jäsenlaitteiden lähdöt otetaan aina ennen tuloa alimikseriin %1 (riippumatta Pre/Post-Fader-valinnasta), joten %2 lähettää tällä hetkellä ilman EQ:ta tai kompressiota.</translation>
+    </message>
+    <message>
+        <source>Either move the send to %1, or add corrective EQ on %2 (with Post-Fader send or Post-Inserts fader) if unwanted low-end or resonances leak into reverb.</source>
+        <translation>Siirrä joko lähtö alimikseriin %1 tai lisää korjaava EQ laitteeseen %2 (Post-Fader-lähdöllä tai Post-Inserts-liu&apos;ulla), jos kaikuun vuotaa ei-toivottua bassoa tai resonansseja.</translation>
+    </message>
+    <message>
+        <source>Insert rack bypassed on %1</source>
+        <translation>Insert-räkki ohitettu laitteessa %1</translation>
+    </message>
+    <message>
+        <source>The channel&apos;s insert rack is switched off while holding enabled effects.</source>
+        <translation>Kanavan insert-räkki on kytketty pois päältä, vaikka siinä on käytössä olevia efektejä.</translation>
+    </message>
+    <message>
+        <source>Re-enable the insert rack or bypass individual effects if intentional.</source>
+        <translation>Ota insert-räkki uudelleen käyttöön tai ohita yksittäiset efektit, jos tämä on tarkoituksellista.</translation>
+    </message>
+    <message>
+        <source>Device slot %1 (%2) has no notes in the play order</source>
+        <translation>Laitepaikalla %1 (%2) ei ole nuotteja soittojärjestyksessä</translation>
+    </message>
+    <message>
+        <source>Loaded instrument produces no triggered notes across active song patterns.</source>
+        <translation>Ladattu soitin ei saa lainkaan nuottiliipaisuja aktiivisissa kappaleen kuvioissa.</translation>
+    </message>
+    <message>
+        <source>Assign a track, remove unused devices to save CPU, or mute if kept for live sketching.</source>
+        <translation>Määritä raita, poista käyttämättömät laitteet suorittimen säästämiseksi tai vaimenna, jos pidät sen live-luonnostelua varten.</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Vasen</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Oikea</translation>
+    </message>
+    <message>
+        <source>%1 L/R imbalance from Pan Spread (~%2 dB %3)</source>
+        <translation>%1 L/R-epätasapaino Pan Spreadistä (~%2 dB, %3)</translation>
+    </message>
+    <message>
+        <source>SynthD pans VCO 1 Left and VCO 2 Right at Pan Spread = %1%, while effective levels differ (VCO 1 %2%, VCO 2 %3%).</source>
+        <translation>SynthD panoroi VCO 1:n vasemmalle ja VCO 2:n oikealle asetuksella Pan Spread = %1%, mutta niiden teholliset tasot eroavat (VCO 1 %2%, VCO 2 %3%).</translation>
+    </message>
+    <message>
+        <source>Lower Pan Spread toward 0%, or match VCO 1 and VCO 2 levels if stereo oscillator split is desired.</source>
+        <translation>Laske Pan Spreadia kohti 0 %:a tai tasaa VCO 1:n ja VCO 2:n tasot, jos haluat stereofonisen oskillaattorijaon.</translation>
+    </message>
+    <message>
+        <source>%1 key Pan Spread and channel pan pull %2</source>
+        <translation>Laitteen %1 koskettimen Pan Spread ja kanavan panorointi vetävät suuntaan %2</translation>
+    </message>
+    <message>
+        <source>Pan Spread (%1%) maps notes asymmetrically across stereo and stacks with channel Pan (%2% %3).</source>
+        <translation>Pan Spread (%1%) sijoittaa nuotit epäsymmetrisesti stereokuvaan ja kertautuu kanavan panoroinnin (%2% %3) kanssa.</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>Center the channel Pan closer to 0% or reduce Pan Spread so keyboard pan and channel pan do not stack.</source>
+        <translation>Keskitä kanavan panorointia lähemmäs 0 %:a tai vähennä Pan Spreadia, jotta koskettimiston ja kanavan panorointi eivät kasaudu.</translation>
+    </message>
+    <message>
+        <source>Master &amp; Mix</source>
+        <translation>Master ja miksaus</translation>
+    </message>
+    <message>
+        <source>Cumulative low-mid scoop (150-450 Hz) across %1 sources</source>
+        <translation>Kumulatiivinen alakeskialueen kuoppa (150–450 Hz) %1 lähteessä</translation>
+    </message>
+    <message>
+        <source>Multiple channels cut low-mids together: %1.</source>
+        <translation>Useat kanavat leikkaavat alakeskialuetta yhtä aikaa: %1.</translation>
+    </message>
+    <message>
+        <source>Soften or narrow cuts on pads/leads/bass, or zero Magic Master Tone Low if it is dipping ~220 Hz.</source>
+        <translation>Loivenna tai kavenna leikkauksia padeissa/leadeissa/bassossa, tai nollaa Magic Masterin Tone Low, jos se vaimentaa ~220 Hz:iä.</translation>
+    </message>
+    <message>
+        <source>Low-End Path</source>
+        <translation>Alapään polku</translation>
+    </message>
+    <message>
+        <source>Stacked low-end boosts (~%1 Hz, +%2 dB) across %3 stages</source>
+        <translation>Päällekkäiset alapään korostukset (~%1 Hz, +%2 dB) %3 vaiheessa</translation>
+    </message>
+    <message>
+        <source>Simultaneous overlapping boosts combine around %1 Hz: %2.</source>
+        <translation>Samanaikaiset päällekkäiset korostukset yhdistyvät taajuuden %1 Hz ympärillä: %2.</translation>
+    </message>
+    <message>
+        <source>Narrow EQ bell Q, lower gain, duck Bass under Kick, or keep boost at one stage so ~%1 Hz doesn&apos;t choke the limiter.</source>
+        <translation>Kavenna EQ-kellon Q-arvoa, vähennä korostusta, väistä bassoa bassorummun alta tai pidä korostus yhdessä vaiheessa, jottei ~%1 Hz tukahduta rajoitinta.</translation>
+    </message>
+    <message>
+        <source>%1 non-bass tracks have no high-pass filter</source>
+        <translation>%1 muulla kuin bassoraidalla ei ole ylipäästösuodinta</translation>
+    </message>
+    <message>
+        <source>Unfiltered sub-bass leakage from: %1.</source>
+        <translation>Suodattamaton sub-bassovuoto lähteistä: %1.</translation>
+    </message>
+    <message>
+        <source>Add a gentle 12 dB/oct HPF (70-120 Hz on keys/pads/leads, 150-300 Hz on percussion/hats) to keep sub headroom clean.</source>
+        <translation>Lisää loiva 12 dB/okt HPF (70–120 Hz koskettimiin/padeihin/leadeihin, 150–300 Hz perkussioihin/haitsuihin) pitääksesi sub-taajuuksien pelivaran puhtaana.</translation>
+    </message>
+    <message>
+        <source>Arrangement</source>
+        <translation>Sovitus</translation>
+    </message>
+    <message>
+        <source>Note %1 (%2 Hz) repeats heavily across %3 tracks</source>
+        <translation>Nuotti %1 (%2 Hz) toistuu runsaasti %3 raidalla</translation>
+    </message>
+    <message>
+        <source>%1 accounts for %2% of upper-register hits (%3 times) across %4.</source>
+        <translation>%1 muodostaa %2% ylärekisterin iskuista (%3 kertaa) raidoilla %4.</translation>
+    </message>
+    <message>
+        <source>If that note sounds pokey in the spectrum, add a narrow dynamic or parametric cut near %1 Hz on the loudest lead.</source>
+        <translation>Jos tuo nuotti pistää spektristä esiin, lisää kapea dynaaminen tai parametrinen leikkaus taajuuden %1 Hz lähelle äänekkäimpään leadiin.</translation>
+    </message>
+    <message>
+        <source>Active Kick &amp; Bass (%1) have no sidechain ducking</source>
+        <translation>Aktiivisella bassorummulla ja bassolla (%1) ei ole sidechain-vaimennusta</translation>
+    </message>
+    <message>
+        <source>Kick and Bass overlap on %1 low-register hit(s) (down to %2) without AutoDucker, sidechain compression, or MIDI sidechain.</source>
+        <translation>Bassorumpu ja basso osuvat päällekkäin %1 matalan rekisterin iskussa (aina nuottiin %2 asti) ilman AutoDuckeria, sidechain-kompressiota tai MIDI-sidechainia.</translation>
+    </message>
+    <message>
+        <source>Consider a subtle -3 to -5 dB AutoDucker keyed to Kick for cleaner low-end punch.</source>
+        <translation>Harkitse kevyttä -3 – -5 dB AutoDuckeria bassorummusta ohjattuna selkeämmän alapään iskun saamiseksi.</translation>
+    </message>
+    <message>
+        <source>%1 passes through %2 compressors in series</source>
+        <translation>%1 kulkee %2 sarjaan kytketyn kompressorin läpi</translation>
+    </message>
+    <message>
+        <source>Track (%1) + Group (%2) + Master (%3) stages compress the signal sequentially.</source>
+        <translation>Raita- (%1) + Ryhmä- (%2) + Master- (%3) vaiheet kompuroivat signaalia peräkkäin.</translation>
+    </message>
+    <message>
+        <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
+        <translation>Varmista, että jokainen vaihe on tarkoituksellinen eikä litistä eloa tai LRA-dynamiikkaa transienteista.</translation>
+    </message>
+    <message>
+        <source>Send Rack</source>
+        <translation>Lähtöräkki</translation>
+    </message>
+    <message>
+        <source>Send effect Solo left active (%1)</source>
+        <translation>Lähtöefektin Soolo jäänyt päälle (%1)</translation>
+    </message>
+    <message>
+        <source>Soloing a send bus mutes the dry mix in playback and exports.</source>
+        <translation>Lähtöväylän soolotus mykistää kuivan miksauksen toistossa ja viennissä.</translation>
+    </message>
+    <message>
+        <source>Turn Solo off on the Send Effect.</source>
+        <translation>Kytke Soolo pois lähtöefektistä.</translation>
+    </message>
+    <message>
+        <source>Master Rack</source>
+        <translation>Master-räkki</translation>
+    </message>
+    <message>
+        <source>Master effect Solo left active (%1)</source>
+        <translation>Master-efektin Soolo jäänyt päälle (%1)</translation>
+    </message>
+    <message>
+        <source>Soloing %1 isolates only part of the master signal.</source>
+        <translation>Efektin %1 soolotus eristää vain osan master-signaalista.</translation>
+    </message>
+    <message>
+        <source>Disable Solo in Master Effects -&gt; %1.</source>
+        <translation>Poista Soolo käytöstä kohdassa Masterin efektit -&gt; %1.</translation>
+    </message>
+    <message>
+        <source>Magic Master</source>
+        <translation>Magic Master</translation>
+    </message>
+    <message>
+        <source>Magic Master is not calibrated for the current song</source>
+        <translation>Magic Masteria ei ole kalibroitu nykyiselle kappaleelle</translation>
+    </message>
+    <message>
+        <source>Auto EQ and Multiband reference targets fall back to live guessing without an Analyze pass.</source>
+        <translation>Auto EQ- ja Monikaista-referenssitavoitteet turvautuvat reaaliaikaiseen arvioon ilman analysointia.</translation>
+    </message>
+    <message>
+        <source>Open Magic Master and click Analyze (or re-Analyze after major mix edits).</source>
+        <translation>Avaa Magic Master ja napsauta Analysoi kappale (tai analysoi uudelleen suurempien miksausmuutosten jälkeen).</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(tyhjä)</translation>
+    </message>
+    <message>
+        <source>Master Insert Effect Rack is bypassed</source>
+        <translation>Masterin insert-efektiräkki on ohitettu</translation>
+    </message>
+    <message>
+        <source>%1 enabled master effect(s) (%2) are currently skipped.</source>
+        <translation>%1 käytössä oleva(a) master-efektiä (%2) ohitetaan tällä hetkellä.</translation>
+    </message>
+    <message>
+        <source>Enable Insert Effects in Master Effect Rack.</source>
+        <translation>Ota insert-efektit käyttöön masterin efektiräkissä.</translation>
+    </message>
+    <message>
+        <source>Audio effect placed after %1 on Master Rack</source>
+        <translation>Ääniefekti sijoitettu laitteen %1 jälkeen master-räkissä</translation>
+    </message>
+    <message>
+        <source>%1 process audio after %2, which can push peaks past the true-peak ceiling.</source>
+        <translation>%1 käsittelee ääntä laitteen %2 jälkeen, mikä voi työntää huiput yli true peak -katon.</translation>
+    </message>
+    <message>
+        <source>Move limiting/Magic Master to the end of the Master audio chain (followed only by meters).</source>
+        <translation>Siirrä rajoitin / Magic Master masterin ääniketjun loppuun (jälkeen vain mittarit).</translation>
+    </message>
+    <message>
+        <source>Multiple master limiters enabled in series</source>
+        <translation>Useita master-rajoittimia käytössä sarjassa</translation>
+    </message>
+    <message>
+        <source>Running two limiters on the master bus can crush transients and distort peaks unnecessarily.</source>
+        <translation>Kahden rajoittimen ajaminen master-väylässä voi murskata transientteja ja säröyttää huippuja tarpeettomasti.</translation>
+    </message>
+    <message>
+        <source>Use either Magic Master&apos;s Limiter or one dedicated True Peak Limiter.</source>
+        <translation>Käytä joko Magic Masterin rajoitinta tai yhtä erillistä True Peak -rajoitinta.</translation>
+    </message>
+    <message>
+        <source>16-bit</source>
+        <translation>16-bit</translation>
+    </message>
+    <message>
+        <source>24-bit</source>
+        <translation>24-bit</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>32-bit float</source>
+        <translation>32-bit float</translation>
+    </message>
+    <message>
+        <source>Export Settings</source>
+        <translation>Vientiasetukset</translation>
+    </message>
+    <message>
+        <source>Dithering is Off for 16-bit export</source>
+        <translation>Ditheröinti on pois päältä 16-bittisessä viennissä</translation>
+    </message>
+    <message>
+        <source>Truncating 32/64-bit audio to 16-bit without dithering introduces audible quantization distortion on quiet tails.</source>
+        <translation>32/64-bittisen äänen katkaisu 16-bittiseksi ilman ditheröintiä aiheuttaa kuultavaa kvantisointisäröä hiljaisiin häntiin.</translation>
+    </message>
+    <message>
+        <source>Enable Noise-Shaped or TPDF dither in Audio Render settings.</source>
+        <translation>Ota Noise-Shaped- tai TPDF-ditheröinti käyttöön äänen renderöintiasetuksissa.</translation>
+    </message>
+    <message>
+        <source>No master limiter or export normalization active</source>
+        <translation>Master-rajoitinta tai viennin normalisointia ei ole käytössä</translation>
+    </message>
+    <message>
+        <source>Uncontrolled transient peaks could clip above 0 dBFS during playback or fixed-point export.</source>
+        <translation>Hallitsemattomat transienttihuiput voivat leikkautua yli 0 dBFS:n toiston tai kiinteän pisteen viennin aikana.</translation>
+    </message>
+    <message>
+        <source>Add Magic Master or True Peak Limiter (at -1.0 to -1.2 dBTP) before mastering export.</source>
+        <translation>Lisää Magic Master tai True Peak -rajoitin (tasolle -1.0 – -1.2 dBTP) ennen masterointivientiä.</translation>
+    </message>
+    <message>
+        <source>Note: only appears in unused pattern(s) outside the play order.</source>
+        <translation>Huomautus: esiintyy vain käyttämättömissä kuvioissa soittojärjestyksen ulkopuolella.</translation>
+    </message>
+    <message>
+        <source>(unnamed)</source>
+        <translation>(nimetön)</translation>
+    </message>
+    <message>
+        <source>%1 %2 targeting &quot;%3&quot; on %4 (pattern(s) %5). %6</source>
+        <translation>%1 %2 kohteelle &quot;%3&quot; laitteessa %4 (kuvio(t) %5). %6</translation>
+    </message>
+    <message>
+        <source>enabled parameter automation is</source>
+        <translation>käytössä oleva parametriautomaatio</translation>
+    </message>
+    <message>
+        <source>enabled parameter automations are</source>
+        <translation>käytössä olevaa parametriautomaatiota</translation>
+    </message>
+    <message>
+        <source>Parameter Automations</source>
+        <translation>Parametriautomaatiot</translation>
+    </message>
+    <message>
+        <source>Parameter automation has no valid target (%1)</source>
+        <translation>Parametriautomaatiolla ei ole kelvollista kohdetta (%1)</translation>
+    </message>
+    <message>
+        <source>Open Edit Parameter Automations to re-target or delete obsolete entries.</source>
+        <translation>Avaa Muokkaa parametriautomaatioita kohdentaaksesi uudelleen tai poistaaksesi vanhentuneet merkinnät.</translation>
+    </message>
+    <message>
+        <source>Track has no instrument port assigned.</source>
+        <translation>Raidalle ei ole määritetty soitinporttia.</translation>
+    </message>
+    <message>
+        <source>Target internal device &quot;%1&quot; is no longer loaded.</source>
+        <translation>Sisäinen kohdelaite &quot;%1&quot; ei ole enää ladattuna.</translation>
+    </message>
+    <message>
+        <source>Device %1 (%2) does not handle MIDI CC %3.</source>
+        <translation>Laite %1 (%2) ei käsittele MIDI CC -ohjausta %3.</translation>
+    </message>
+    <message>
+        <source>%1 enabled CC %2 automation(s) on %3 (pattern(s) %4). %5</source>
+        <translation>%1 käytössä oleva(a) CC %2 -automaatiota raidalla %3 (kuvio(t) %4). %5</translation>
+    </message>
+    <message>
+        <source>MIDI CC Automations</source>
+        <translation>MIDI CC -automaatiot</translation>
+    </message>
+    <message>
+        <source>MIDI CC %1 automation has no valid target on %2</source>
+        <translation>MIDI CC %1 -automaatiolla ei ole kelvollista kohdetta raidalla %2</translation>
+    </message>
+    <message>
+        <source>Open Edit MIDI CC Automations to update or remove obsolete CC lanes, or map CC %1 on the device.</source>
+        <translation>Avaa Muokkaa MIDI CC -automaatioita päivittääksesi tai poistaaksesi vanhentuneet CC-kaistat, tai liitä CC %1 laitteessa.</translation>
+    </message>
+    <message>
+        <source>%1 enabled Pitch Bend automation(s) on %2 (pattern(s) %3). %4</source>
+        <translation>%1 käytössä oleva(a) Pitch Bend -automaatiota raidalla %2 (kuvio(t) %3). %4</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Automations</source>
+        <translation>Pitch Bend -automaatiot</translation>
+    </message>
+    <message>
+        <source>Pitch Bend automation has no target device on %1</source>
+        <translation>Pitch Bend -automaatiolla ei ole kohdelaitetta raidalla %1</translation>
+    </message>
+    <message>
+        <source>Assign an instrument port to %1 or remove unused lanes in Edit Pitch Bend Automations.</source>
+        <translation>Määritä soitinportti raidalle %1 tai poista käyttämättömät kaistat kohdassa Muokkaa Pitch Bend -automaatioita.</translation>
+    </message>
+    <message>
+        <source>%1 has %2 modulation target(s) without a valid destination</source>
+        <translation>Laitteella %1 on %2 modulaatiokohdetta ilman kelvollista päämäärää</translation>
+    </message>
+    <message>
+        <source>Open %1 and re-assign or clear the missing modulation target(s).</source>
+        <translation>Avaa %1 ja määritä tai tyhjennä puuttuvat modulaatiokohteet.</translation>
+    </message>
+    <message>
+        <source>Measured true peak is %1 dBTP</source>
+        <translation>Mitattu true peak on %1 dBTP</translation>
+    </message>
+    <message>
+        <source>Lower Master Limiter ceiling or Magic Master output trim to -1.0..-1.2 dBTP.</source>
+        <translation>Laske Master-rajoittimen katto tai Magic Masterin lähdön tasonsäätö arvoon -1.0..-1.2 dBTP.</translation>
+    </message>
+    <message>
+        <source>Likely contributors from static EQ audit: %1.</source>
+        <translation>Todennäköiset aiheuttajat staattisesta EQ-tarkastuksesta: %1.</translation>
+    </message>
+    <message>
+        <source>Simultaneous static low boosts: %1.</source>
+        <translation>Samanaikaiset staattiset bassokorostukset: %1.</translation>
+    </message>
+    <message>
+        <source>Active static low boosts: %1.</source>
+        <translation>Aktiiviset staattiset bassokorostukset: %1.</translation>
+    </message>
+    <message>
+        <source>Inspect the track(s) carrying content near %1 Hz and tame with a narrow parametric cut or Resonance Tamer.</source>
+        <translation>Tarkista taajuuden %1 Hz lähellä sisältöä kantavat raidat ja hillitse kapealla parametrisella leikkauksella tai resonanssin hillinnällä.</translation>
+    </message>
+    <message>
+        <source>Dip 1.5-3 dB around 400-1000 Hz on the dominant synths, pads, or leads, or enable Magic Master Resonance Tamer / lower Mid tone slightly.</source>
+        <translation>Vaimenna 1.5–3 dB alueella 400–1000 Hz hallitsevista syntikoista, padeista tai leadeista, tai ota Magic Masterin resonanssin hillintä käyttöön / laske Keski-säätöä hieman.</translation>
+    </message>
+    <message>
+        <source>High-pass non-bass layers above 120-200 Hz or add a light 150-350 Hz cut on crowded pads, chords, or bass harmonics.</source>
+        <translation>Ylipäästä muut kuin bassokerrokset yli 120–200 Hz tai lisää kevyt 150–350 Hz leikkaus ruuhkaisiin padeihin, sointuihin tai basson yläsäveliin.</translation>
+    </message>
+    <message>
+        <source>Ease overlapping 150-400 Hz EQ cuts on synths/pads or reduce Magic Master Tone Low if its 220 Hz dip is thinning the body.</source>
+        <translation>Loivenna päällekkäisiä 150–400 Hz EQ-leikkauksia syntikoissa/padeissa tai pienennä Magic Masterin Tone Low -korostusta, jos sen 220 Hz kuoppa ohentaa runkoa.</translation>
+    </message>
+    <message>
+        <source>Adjust channel EQ or Magic Master tonal balance and re-scan to confirm.</source>
+        <translation>Säädä kanava-EQ:ta tai Magic Masterin sävybalanssia ja skannaa uudelleen varmistaaksesi tuloksen.</translation>
+    </message>
+    <message>
+        <source>Measured Mix</source>
+        <translation>Mitattu miksaus</translation>
+    </message>
+    <message>
+        <source>Low End (&lt; 125 Hz)</source>
+        <translation>Alapää (&lt; 125 Hz)</translation>
+    </message>
+    <message>
+        <source>Sub/Bass stereo correlation is low (%1)</source>
+        <translation>Sub/basso-stereokorrelaatio on matala (%1)</translation>
+    </message>
+    <message>
+        <source>Stereo width or phase difference below 125 Hz can weaken punch and cancel on mono playback systems.</source>
+        <translation>Stereoleveys tai vaihe-ero alle 125 Hz:n taajuuksilla voi heikentää iskua ja kumoutua monotoistojärjestelmissä.</translation>
+    </message>
+    <message>
+        <source>Enable Magic Master Sub Clean or narrow stereo width below 100-120 Hz on bass/pad layers.</source>
+        <translation>Ota käyttöön Magic Master Sub Clean tai kavenna stereoleveyttä alle 100–120 Hz:ssä basso- ja pad-kerroksissa.</translation>
+    </message>
+    <message>
+        <source>Overall stereo phase correlation is %1</source>
+        <translation>Yleinen stereovaihekorrelaatio on %1</translation>
+    </message>
+    <message>
+        <source>Excessive anti-phase side energy across the mix risks hollow mono fold-down.</source>
+        <translation>Liiallinen vastavaiheinen sivuenergia miksauksessa voi aiheuttaa onton monotoiston.</translation>
+    </message>
+    <message>
+        <source>Check wide choruses, delays, stereo wideners, or inverted L/R inserts across active tracks.</source>
+        <translation>Tarkista leveät chorukset, delayt, stereoleventimet tai käännetyt L/R-insertit aktiivisilla raidoilla.</translation>
+    </message>
+    <message>
+        <source>Mix stereo image is very narrow (S/M %1)</source>
+        <translation>Miksauksen stereokuva on hyvin kapea (S/M %1)</translation>
+    </message>
+    <message>
+        <source>Side energy is low relative to mid, making the mix read near-mono.</source>
+        <translation>Sivuenergia on matala keskikanavaan verrattuna, mikä saa miksauksen kuulostamaan lähes monolta.</translation>
+    </message>
+    <message>
+        <source>Spread complementary harmonies, hats, or sends in pan/width if more stereo depth is desired.</source>
+        <translation>Levitä täydentäviä harmonioita, haitsuja tai lähtöjä panoroinnilla/leveydellä, jos kaipaat lisää stereosyvyyttä.</translation>
+    </message>
+    <message>
+        <source>Full-mix energy sits %1 dB heavier on the %2 channel.</source>
+        <translation>Koko miksauksen energia painottuu %1 dB voimakkaammin kanavaan %2.</translation>
+    </message>
+    <message>
+        <source>Likely contributors from static audit: %1.</source>
+        <translation>Todennäköiset aiheuttajat staattisesta tarkastuksesta: %1.</translation>
+    </message>
+    <message>
+        <source>Overall mix leans %1 dB to the %2</source>
+        <translation>Kokonaismiksaus painottuu %1 dB (%2)</translation>
+    </message>
+    <message>
+        <source>Check channel pan positions, stereo effects, and oscillator Pan Spread on active tracks.</source>
+        <translation>Tarkista aktiivisten raitojen kanavapanoroinnit, stereoefektit ja oskillaattoreiden Pan Spread.</translation>
+    </message>
+    <message>
+        <source>A sustained 3-second passage around %1 leans %2 dB to the %3.</source>
+        <translation>Jatkuva 3 sekunnin jakso kohdan %1 tienoilla painottuu %2 dB (%3).</translation>
+    </message>
+    <message>
+        <source>Total L/R balance swing across sections reaches %1 dB.</source>
+        <translation>L/R-tasapainon kokonaisvaihtelu osioiden välillä yltää arvoon %1 dB.</translation>
+    </message>
+    <message>
+        <source>Section around %1 leans %2 dB to the %3</source>
+        <translation>Osio kohdan %1 tienoilla painottuu %2 dB (%3)</translation>
+    </message>
+    <message>
+        <source>Inspect the instruments active at %1 for off-center panning or asymmetric Pan Spread.</source>
+        <translation>Tarkista kohdassa %1 soivat soittimet epäkeskeisen panoroinnin tai epäsymmetrisen Pan Spreadin varalta.</translation>
+    </message>
+    <message>
+        <source>Integrated loudness is very hot (%1 LUFS)</source>
+        <translation>Integroitu äänekkyys on erittäin kuuma (%1 LUFS)</translation>
+    </message>
+    <message>
+        <source>Driving the master this hard leaves little headroom and increases limiter pumping/inter-sample distortion.</source>
+        <translation>Masterin ajaminen näin kovalle jättää vain vähän pelivaraa ja lisää rajoittimen pumppausta sekä näytteidenvälistä säröä.</translation>
+    </message>
+    <message>
+        <source>Ease master input drive or pull back channel faders if transient crunch is unintended.</source>
+        <translation>Pienennä masterin tuloajoa tai vedä kanavaliukuja alas, jos transienttien säröytyminen ei ole tarkoituksellista.</translation>
+    </message>
+    <message>
+        <source>Overall mix level is quiet (%1 LUFS)</source>
+        <translation>Miksauksen kokonaistaso on hiljainen (%1 LUFS)</translation>
+    </message>
+    <message>
+        <source>Rendered mix sits well below typical mastering/playback targets (-14 to -9 LUFS).</source>
+        <translation>Renderöity miksaus jää selvästi tyypillisten masterointi- ja toistotavoitteiden (-14 – -9 LUFS) alapuolelle.</translation>
+    </message>
+    <message>
+        <source>Raise master limiter threshold/makeup or use Gain Staging on quiet channels before export.</source>
+        <translation>Nosta master-rajoittimen kynnystä/jälkivahvistusta tai käytä vahvistustasojen säätöä hiljaisilla kanavilla ennen vientiä.</translation>
+    </message>
+    <message>
+        <source>Narrow loudness range (%1 LU) indicates heavy compression</source>
+        <translation>Kapea äänekkyysalue (%1 LU) viittaa voimakkaaseen kompressioon</translation>
+    </message>
+    <message>
+        <source>Little dynamic contrast remains between transients/sections and sustained elements.</source>
+        <translation>Transienttien/osioiden ja pitkien äänten välille jää vain vähän dynaamista kontrastia.</translation>
+    </message>
+    <message>
+        <source>Back off limiter drive, multiband compression, or excessive channel compression to restore dynamics.</source>
+        <translation>Vähennä rajoittimen ajoa, monikaistakompressiota tai liiallista kanavakompressiota dynamiikan palauttamiseksi.</translation>
+    </message>
+    <message>
+        <source>%1 clipped during audio scan (%2 dBFS)</source>
+        <translation>%1 leikkautui ääniskannauksen aikana (%2 dBFS)</translation>
+    </message>
+    <message>
+        <source>Channel output reached full scale (0 dBFS) during the 1x offline mix pass.</source>
+        <translation>Kanavan lähtö saavutti täyden asteikon (0 dBFS) 1x offline-miksauskierroksen aikana.</translation>
+    </message>
+    <message>
+        <source>Lower Gain/Fader or tame peaks with a channel Limiter/Clipper before summing.</source>
+        <translation>Laske vahvistusta/liukua tai hillitse huippuja kanavarajoittimella/-clipperillä ennen summausta.</translation>
+    </message>
+    <message>
+        <source>%1 peaks near full scale (%2 dBFS)</source>
+        <translation>%1 huiputtaa lähellä täyttä asteikkoa (%2 dBFS)</translation>
+    </message>
+    <message>
+        <source>Channel peaks sit within 1.5 dB of 0 dBFS during the 1x offline mix pass.</source>
+        <translation>Kanavan huiput ovat 1.5 dB:n sisällä 0 dBFS:stä 1x offline-miksauskierroksen aikana.</translation>
+    </message>
+    <message>
+        <source>Run Gain Stage or trim channel Gain slightly to preserve summing headroom.</source>
+        <translation>Suorita vahvistustasojen tasaus tai laske kanavan vahvistusta hieman summauksen pelivaran säilyttämiseksi.</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Tasainen</translation>
+    </message>
+    <message>
+        <source>-</source>
+        <translation>-</translation>
+    </message>
+</context>
+<context>
     <name>noteahead::ReleaseChecker</name>
     <message>
         <source>The answer named no release version</source>
@@ -21030,6 +23024,10 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <source>Internal error: Failed to start calibration worker.</source>
         <translation>Sisäinen virhe: Kalibrointityöntekijän käynnistys epäonnistui.</translation>
     </message>
+    <message>
+        <source>Internal error: Failed to start audio scan worker.</source>
+        <translation>Sisäinen virhe: Ääniskannauksen taustasäikeen käynnistys epäonnistui.</translation>
+    </message>
 </context>
 <context>
     <name>noteahead::RenderWorker</name>
@@ -21038,8 +23036,24 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Measured %1 s at 1x (%2 LUFS, %3 dBTP)</source>
+        <translation>Mitattu %1 s 1x-nopeudella (%2 LUFS, %3 dBTP)</translation>
+    </message>
+    <message>
+        <source>Mix audio scan canceled.</source>
+        <translation>Miksauksen ääniskannaus peruutettu.</translation>
+    </message>
+    <message>
+        <source>Mix audio scan found no frames to analyze.</source>
+        <translation>Miksauksen ääniskannaus ei löytänyt analysoitavia kehyksiä.</translation>
+    </message>
+    <message>
         <source>Enable Magic Master on Master Effects to calibrate.</source>
         <translation>Ota Magic Master käyttöön Master-efekteissä kalibroidaksesi.</translation>
+    </message>
+    <message>
+        <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
+        <translation>Kalibroitu tulon tasonsäätö (%1%2 dB), EQ (enint. %3%4 dB) ja monikaista</translation>
     </message>
     <message>
         <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
@@ -21048,6 +23062,45 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>
         <translation>Kalibrointi ohitettu: kappaleen ääni on hiljainen; live-tila pidettiin.</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::SongOverviewController</name>
+    <message>
+        <source>Position %1</source>
+        <translation>Sijainti %1</translation>
+    </message>
+    <message>
+        <source>Pattern %1</source>
+        <translation>Kuvio %1</translation>
+    </message>
+    <message>
+        <source>Pattern %1: %2</source>
+        <translation>Kuvio %1: %2</translation>
+    </message>
+    <message>
+        <source>Lines: %1</source>
+        <translation>Rivit: %1</translation>
+    </message>
+    <message>
+        <source>Skipped</source>
+        <translation>Ohitettu</translation>
+    </message>
+    <message>
+        <source>Key: %1, from this position</source>
+        <translation>Sävellaji: %1, tästä sijainnista alkaen</translation>
+    </message>
+    <message>
+        <source>Key: %1</source>
+        <translation>Sävellaji: %1</translation>
+    </message>
+    <message>
+        <source>columns: %1</source>
+        <translation>sarakkeet: %1</translation>
+    </message>
+    <message>
+        <source>Muted here: %1</source>
+        <translation>Vaimennettu tässä: %1</translation>
     </message>
 </context>
 <context>
@@ -21397,6 +23450,14 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Osc 2 Pos</source>
         <translation>Osc 2 -sijainti</translation>
+    </message>
+    <message>
+        <source>Pitch 3</source>
+        <translation>Sävelkorkeus 3</translation>
+    </message>
+    <message>
+        <source>Osc 3 Pos</source>
+        <translation>Osc 3 -sijainti</translation>
     </message>
     <message>
         <source>Normal</source>
