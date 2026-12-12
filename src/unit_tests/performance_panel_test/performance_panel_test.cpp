@@ -24,6 +24,8 @@
 #include "../../domain/utility/stereo_field_meter.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/data_service.hpp"
+#include "../../infra/xml/nahd_xml_reader.hpp"
+#include "../../infra/xml/nahd_xml_writer.hpp"
 #include "../../plugins/devices/lfo/lfo_device.hpp"
 #include "../../plugins/devices/xy_pad/xy_pad_device.hpp"
 #include "../../plugins/devices/xy_pad/xy_pad_dialog_model.hpp"
@@ -32,6 +34,7 @@
 #include "../../plugins/effects/panner/panner.hpp"
 #include "../../view/controllers/performance_panel_controller.hpp"
 #include "../../view/qml/Components/level_meter_renderer.hpp"
+#include "../../view/qml/Dialogs/rta_renderer.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
@@ -471,6 +474,121 @@ void PerformancePanelTest::test_setParameterValue_magicMaster_shouldSetItAndAnno
     controller.setParameterValue("gone", key, 0.1f);
     QCOMPARE(editedSpy.count(), 1);
     QCOMPARE(controller.parameterValue("gone", key), 0.0f);
+}
+
+void PerformancePanelTest::test_maxElementWidth_rtaStretchable_othersRefuse()
+{
+    const auto deviceService = createDeviceService();
+    PerformancePanelModel model;
+    PerformancePanelController controller { deviceService, model };
+
+    QCOMPARE(controller.maxElementWidth(controller.rtaType()), RtaRenderer::MaxPanelWidth);
+    QCOMPARE(controller.maxElementWidth(controller.xyPadType()), 0);
+    QCOMPARE(controller.maxElementWidth(controller.lufsMeterType()), 0);
+    QCOMPARE(controller.maxElementWidth(controller.dbtpMeterType()), 0);
+    QCOMPARE(controller.maxElementWidth(controller.stereoFieldMeterType()), 0);
+    QCOMPARE(controller.maxElementWidth(Constants::PanelElementType::magicMaster()), 0);
+    QCOMPARE(controller.maxElementWidth("unknown-type"), 0);
+}
+
+void PerformancePanelTest::test_setElementWidth_shouldUpdateRoleAndMarkModified()
+{
+    PerformancePanelModel model;
+    QVERIFY(model.addElement(rtaType, "rta-1"));
+    QCOMPARE(model.data(model.index(0), static_cast<int>(PerformancePanelModel::Roles::WidthRole)).toInt(), 0);
+
+    QSignalSpy dataChangedSpy { &model, &QAbstractItemModel::dataChanged };
+    QSignalSpy modifiedSpy { &model, &PerformancePanelModel::modified };
+    QSignalSpy resetSpy { &model, &QAbstractItemModel::modelReset };
+
+    QVERIFY(model.setElementWidth(0, 640));
+    QCOMPARE(model.data(model.index(0), static_cast<int>(PerformancePanelModel::Roles::WidthRole)).toInt(), 640);
+    QCOMPARE(dataChangedSpy.count(), 1);
+    QCOMPARE(modifiedSpy.count(), 1);
+    QCOMPARE(resetSpy.count(), 0);
+
+    // No-op when unchanged or out of range
+    QVERIFY(!model.setElementWidth(0, 640));
+    QVERIFY(!model.setElementWidth(-1, 640));
+    QVERIFY(!model.setElementWidth(1, 640));
+    QCOMPARE(modifiedSpy.count(), 1);
+
+    // Non-positive width normalizes to 0 (default)
+    QVERIFY(model.setElementWidth(0, -10));
+    QCOMPARE(model.data(model.index(0), static_cast<int>(PerformancePanelModel::Roles::WidthRole)).toInt(), 0);
+    QCOMPARE(modifiedSpy.count(), 2);
+}
+
+void PerformancePanelTest::test_containsAndAdd_afterResize_shouldStillRejectDuplicate()
+{
+    PerformancePanelModel model;
+    QVERIFY(model.addElement(rtaType, "rta-1"));
+    QVERIFY(model.setElementWidth(0, 640));
+    QVERIFY(model.contains(rtaType, "rta-1"));
+    QVERIFY(!model.addElement(rtaType, "rta-1"));
+    QCOMPARE(model.rowCount(), 1);
+}
+
+void PerformancePanelTest::test_moveElement_shouldPreserveElementWidths()
+{
+    PerformancePanelModel model;
+    QVERIFY(model.addElement(rtaType, "rta-1"));
+    QVERIFY(model.addElement(xyPad, "pad-1"));
+    QVERIFY(model.setElementWidth(0, 720));
+
+    QVERIFY(model.moveElement(0, 1));
+    QCOMPARE(model.elements().at(0).sourceId, QString { "pad-1" });
+    QCOMPARE(model.elements().at(0).width, 0);
+    QCOMPARE(model.elements().at(1).sourceId, QString { "rta-1" });
+    QCOMPARE(model.elements().at(1).width, 720);
+}
+
+void PerformancePanelTest::test_xmlSerialization_elementWidth_shouldRoundTripAndOmitDefault()
+{
+    PerformancePanelModel outModel;
+    QVERIFY(outModel.addElement(rtaType, "rta-1"));
+    QVERIFY(outModel.addElement(xyPad, "pad-1"));
+    QVERIFY(outModel.setElementWidth(0, 640));
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        writer.writeStartDocument();
+        outModel.serializeToXml(writer);
+        writer.writeEndDocument();
+    }
+
+    QVERIFY(xml.contains("width=\"640\""));
+    QCOMPARE(xml.count("width="), 1);
+
+    PerformancePanelModel inModel;
+    {
+        NahdXmlReader reader { xml };
+        QVERIFY(reader.readNextStartElement());
+        inModel.deserializeFromXml(reader);
+    }
+    QCOMPARE(inModel.elements(), outModel.elements());
+
+    // Legacy XML without width, invalid width, and duplicate (type, sourceId) entries
+    const QString legacyXml {
+        "<PerformancePanel>"
+        "<Element type=\""
+        + rtaType + "\" sourceId=\"rta-legacy\"/>"
+                    "<Element type=\""
+        + rtaType + "\" sourceId=\"rta-legacy\" width=\"640\"/>"
+                    "<Element type=\""
+        + xyPad + "\" sourceId=\"pad-bad\" width=\"-5\"/>"
+                  "</PerformancePanel>"
+    };
+    PerformancePanelModel legacyModel;
+    {
+        NahdXmlReader reader { legacyXml };
+        QVERIFY(reader.readNextStartElement());
+        legacyModel.deserializeFromXml(reader);
+    }
+    QCOMPARE(legacyModel.rowCount(), 2);
+    QCOMPARE(legacyModel.elements().at(0), (PerformancePanelModel::Element { rtaType, "rta-legacy", 0 }));
+    QCOMPARE(legacyModel.elements().at(1), (PerformancePanelModel::Element { xyPad, "pad-bad", 0 }));
 }
 
 } // namespace noteahead

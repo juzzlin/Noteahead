@@ -49,6 +49,9 @@ class RtaRenderer : public QQuickPaintedItem
     Q_PROPERTY(bool autoTop READ autoTop WRITE setAutoTop NOTIFY autoTopChanged)
 
 public:
+    //! Maximum body width in pixels when stretched in the Performance Panel.
+    static constexpr int MaxPanelWidth = 1600;
+
     explicit RtaRenderer(QQuickItem * parent = nullptr);
 
     //! The levels to draw, one per bar, in dB.

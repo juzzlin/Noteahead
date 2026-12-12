@@ -71,6 +71,8 @@ public:
     Q_INVOKABLE bool isEffectType(const QString & type) const;
     //! The body of an element of @p type that an effect plugin brings, or empty for the panel's own.
     Q_INVOKABLE QString elementFile(const QString & type) const;
+    //! Maximum body width in pixels for an element of @p type, or 0 when it refuses to stretch.
+    Q_INVOKABLE int maxElementWidth(const QString & type) const;
     //! The effect plugins the panel can show, one map each: name, typeId, as the + menu offers new
     //! ones of them.
     Q_INVOKABLE QVariantList pluginEffects() const;

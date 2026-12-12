@@ -38,13 +38,16 @@ public:
     enum class Roles
     {
         TypeRole = Qt::UserRole + 1,
-        SourceIdRole
+        SourceIdRole,
+        WidthRole
     };
 
     struct Element
     {
         QString type;
         QString sourceId;
+        //! Custom outer width in pixels, or 0 for the element's default width.
+        int width = 0;
         bool operator==(const Element & other) const = default;
     };
 
@@ -62,6 +65,8 @@ public:
     //! Moves the element at @p from so that it ends up at row @p to, the others closing up behind
     //! it. Returns whether anything moved.
     Q_INVOKABLE bool moveElement(int from, int to);
+    //! Sets the element's custom outer width in pixels (<= 0 resets to default). Returns whether it changed.
+    Q_INVOKABLE bool setElementWidth(int row, int width);
     Q_INVOKABLE bool contains(const QString & type, const QString & sourceId) const;
 
     const ElementList & elements() const;

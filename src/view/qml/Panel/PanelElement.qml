@@ -28,6 +28,7 @@ Rectangle {
 
     required property string type
     required property string sourceId
+    property int customWidth: 0
 
     signal removeRequested
     //! The title bar is the element's handle: dragged, it moves the element along the panel, and
@@ -36,6 +37,7 @@ Rectangle {
     signal dragStarted(string title)
     signal dragMoved(point scenePosition)
     signal dragFinished
+    signal widthCommitted(int newWidth)
     signal menuRequested
 
     readonly property bool isEffect: performancePanelController.isEffectType(root.type)
@@ -105,11 +107,69 @@ Rectangle {
         effectDialogLauncher.open(effectRackController.effectType(root.location.effectSlot), root.location.effectSlot);
     }
 
-    implicitWidth: Math.max(body.item ? body.item.implicitWidth : 0, 180) + 12
-    width: implicitWidth
+    readonly property real defaultWidth: Math.max(body.item ? body.item.implicitWidth : 0, 180) + 12
+    readonly property int bodyMaxWidth: performancePanelController.maxElementWidth(root.type)
+    readonly property real maxWidth: root.bodyMaxWidth > 0 ? Math.max(root.defaultWidth, root.bodyMaxWidth + 12) : root.defaultWidth
+    readonly property bool resizable: root.found && root.maxWidth > root.defaultWidth
+    property real _dragWidth: 0
+    property bool _resizing: false
+
+    implicitWidth: root.defaultWidth
+    width: root.resizable ? Math.max(root.defaultWidth, Math.min(root.maxWidth, root._resizing ? root._dragWidth : (root.customWidth > 0 ? root.customWidth : root.defaultWidth))) : root.defaultWidth
     color: Theme.surfaceInset
     border.color: Theme.borderSubtle
     radius: 2
+
+    // The right edge drags the element wider or narrower when its C++ type allows stretching
+    MouseArea {
+        id: horizontalResizeHandle
+        property real startWidth: 0
+        property real startX: 0
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: 6
+        z: 2
+        visible: root.resizable
+        enabled: root.resizable
+        hoverEnabled: true
+        cursorShape: Qt.SizeHorCursor
+        onPressed: mouse => {
+            startWidth = root.width;
+            startX = mapToItem(null, mouse.x, mouse.y).x;
+            root._dragWidth = startWidth;
+            root._resizing = true;
+        }
+        onPositionChanged: mouse => {
+            if (pressed && root._resizing) {
+                const rawWidth = startWidth + (mapToItem(null, mouse.x, mouse.y).x - startX);
+                root._dragWidth = Math.round(Math.max(root.defaultWidth, Math.min(rawWidth, root.maxWidth)));
+            }
+        }
+        onReleased: {
+            if (!root._resizing) {
+                return;
+            }
+            const finalWidth = Math.round(root._dragWidth);
+            root._resizing = false;
+            root.widthCommitted(finalWidth <= Math.round(root.defaultWidth) ? 0 : finalWidth);
+        }
+        onCanceled: root._resizing = false
+        onDoubleClicked: {
+            root._resizing = false;
+            root.widthCommitted(0);
+        }
+
+        Rectangle {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            width: 2
+            color: themeService.accentColor
+            visible: horizontalResizeHandle.containsMouse || horizontalResizeHandle.pressed
+            opacity: horizontalResizeHandle.pressed ? 0.9 : 0.5
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent

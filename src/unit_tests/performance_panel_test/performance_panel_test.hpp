@@ -53,6 +53,12 @@ private slots:
     void test_addEffect_magicMaster_shouldAddItByType();
     void test_updateRenderer_magicMaster_shouldShowItsReading();
     void test_setParameterValue_magicMaster_shouldSetItAndAnnounceTheEdit();
+
+    void test_maxElementWidth_rtaStretchable_othersRefuse();
+    void test_setElementWidth_shouldUpdateRoleAndMarkModified();
+    void test_containsAndAdd_afterResize_shouldStillRejectDuplicate();
+    void test_moveElement_shouldPreserveElementWidths();
+    void test_xmlSerialization_elementWidth_shouldRoundTripAndOmitDefault();
 };
 
 } // namespace noteahead

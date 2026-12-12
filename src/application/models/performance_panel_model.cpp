@@ -44,6 +44,8 @@ QVariant PerformancePanelModel::data(const QModelIndex & index, int role) const
         return element.type;
     case Roles::SourceIdRole:
         return element.sourceId;
+    case Roles::WidthRole:
+        return element.width;
     }
     return {};
 }
@@ -52,7 +54,8 @@ QHash<int, QByteArray> PerformancePanelModel::roleNames() const
 {
     return {
         { static_cast<int>(Roles::TypeRole), "type" },
-        { static_cast<int>(Roles::SourceIdRole), "sourceId" }
+        { static_cast<int>(Roles::SourceIdRole), "sourceId" },
+        { static_cast<int>(Roles::WidthRole), "elementWidth" }
     };
 }
 
@@ -98,9 +101,28 @@ bool PerformancePanelModel::moveElement(int from, int to)
     return true;
 }
 
+bool PerformancePanelModel::setElementWidth(int row, int width)
+{
+    if (row < 0 || row >= rowCount()) {
+        return false;
+    }
+    const int normalized = std::max(0, width);
+    auto & element = m_elements.at(static_cast<size_t>(row));
+    if (element.width == normalized) {
+        return false;
+    }
+    element.width = normalized;
+    const auto modelIndex = index(row);
+    emit dataChanged(modelIndex, modelIndex, { static_cast<int>(Roles::WidthRole) });
+    emit modified();
+    return true;
+}
+
 bool PerformancePanelModel::contains(const QString & type, const QString & sourceId) const
 {
-    return std::ranges::find(m_elements, Element { type, sourceId }) != m_elements.end();
+    return std::ranges::any_of(m_elements, [&](const Element & element) {
+        return element.type == type && element.sourceId == sourceId;
+    });
 }
 
 const PerformancePanelModel::ElementList & PerformancePanelModel::elements() const
@@ -129,6 +151,9 @@ void PerformancePanelModel::serializeToXml(ProjectWriter & writer) const
         writer.writeStartElement(Constants::NahdXml::xmlKeyPanelElement());
         writer.writeAttribute(Constants::NahdXml::xmlKeyType(), element.type);
         writer.writeAttribute(Constants::NahdXml::xmlKeySourceId(), element.sourceId);
+        if (element.width > 0) {
+            writer.writeAttribute(Constants::NahdXml::xmlKeyWidth(), QString::number(element.width));
+        }
         writer.writeEndElement();
     }
     writer.writeEndElement();
@@ -139,9 +164,18 @@ void PerformancePanelModel::deserializeFromXml(ProjectReader & reader)
     ElementList elements;
     while (!(reader.isEndElement() && !reader.name().compare(Constants::NahdXml::xmlKeyPerformancePanel())) && !reader.atEnd()) {
         if (reader.isStartElement() && !reader.name().compare(Constants::NahdXml::xmlKeyPanelElement())) {
-            Element element { reader.attribute(Constants::NahdXml::xmlKeyType()).toString(), reader.attribute(Constants::NahdXml::xmlKeySourceId()).toString() };
+            bool ok = false;
+            const int parsedWidth = reader.attribute(Constants::NahdXml::xmlKeyWidth()).toInt(&ok);
+            Element element {
+                reader.attribute(Constants::NahdXml::xmlKeyType()).toString(),
+                reader.attribute(Constants::NahdXml::xmlKeySourceId()).toString(),
+                ok && parsedWidth > 0 ? parsedWidth : 0
+            };
             // A type this version does not know is kept, so that saving here does not drop it
-            if (!element.type.isEmpty() && std::ranges::find(elements, element) == elements.end()) {
+            const bool duplicate = std::ranges::any_of(elements, [&](const Element & existing) {
+                return existing.type == element.type && existing.sourceId == element.sourceId;
+            });
+            if (!element.type.isEmpty() && !duplicate) {
                 elements.push_back(std::move(element));
             }
         }

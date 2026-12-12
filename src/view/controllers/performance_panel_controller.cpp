@@ -214,6 +214,17 @@ QString PerformancePanelController::elementFile(const QString & type) const
     return {};
 }
 
+int PerformancePanelController::maxElementWidth(const QString & type) const
+{
+    if (type == rtaType()) {
+        return RtaRenderer::MaxPanelWidth;
+    }
+    if (const auto plugin = PluginCatalog::effectByPanelType(type); plugin && plugin->panelElement) {
+        return std::max(0, plugin->panelElement->maxWidth);
+    }
+    return 0;
+}
+
 QVariantList PerformancePanelController::pluginEffects() const
 {
     QVariantList list;

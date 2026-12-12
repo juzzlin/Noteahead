@@ -85,17 +85,24 @@ Rectangle {
             }
             delegate: PanelElement {
                 required property int index
+                required property int elementWidth
                 // Room for the scroll bar is kept whether it shows or not. Taking it only while it
                 // shows froze the application: shorter elements have narrower square pads, which
                 // could hide the bar again, and so on forever.
                 height: elementList.height - elementList.scrollBarSpace
+                customWidth: elementWidth
                 opacity: root.dragFrom === index ? 0.5 : 1.0
                 onRemoveRequested: performancePanelModel.removeElement(index)
                 onDragStarted: title => root._beginDrag(index, title)
                 onDragMoved: scenePosition => root._moveDrag(scenePosition)
                 onDragFinished: root._endDrag()
+                onWidthCommitted: newWidth => performancePanelModel.setElementWidth(index, newWidth)
                 onMenuRequested: {
                     elementMenu.row = index;
+                    elementMenu.resizable = resizable;
+                    elementMenu.defaultWidth = defaultWidth;
+                    elementMenu.maxWidth = maxWidth;
+                    elementMenu.customWidth = customWidth;
                     elementMenu.popup();
                 }
             }
@@ -177,6 +184,10 @@ Rectangle {
     FittedMenu {
         id: elementMenu
         property int row: -1
+        property bool resizable: false
+        property real defaultWidth: 0
+        property real maxWidth: 0
+        property int customWidth: 0
         Universal.theme: Universal.Dark
         Universal.accent: themeService.accentColor
         delegate: MenuItemDelegate {}
@@ -189,6 +200,35 @@ Rectangle {
             text: qsTr("Move Right")
             enabled: elementMenu.row >= 0 && elementMenu.row < elementList.count - 1
             onTriggered: performancePanelModel.moveElement(elementMenu.row, elementMenu.row + 1)
+        }
+        MenuSeparator {
+            visible: elementMenu.resizable
+            height: visible ? implicitHeight : 0
+        }
+        MenuItem {
+            text: qsTr("Default Width")
+            visible: elementMenu.resizable
+            height: visible ? implicitHeight : 0
+            enabled: elementMenu.customWidth > 0
+            onTriggered: performancePanelModel.setElementWidth(elementMenu.row, 0)
+        }
+        MenuItem {
+            text: qsTr("1.5× Width")
+            visible: elementMenu.resizable && Math.round(elementMenu.defaultWidth * 1.5) <= elementMenu.maxWidth
+            height: visible ? implicitHeight : 0
+            onTriggered: performancePanelModel.setElementWidth(elementMenu.row, Math.round(elementMenu.defaultWidth * 1.5))
+        }
+        MenuItem {
+            text: qsTr("2× Width")
+            visible: elementMenu.resizable && Math.round(elementMenu.defaultWidth * 2) <= elementMenu.maxWidth
+            height: visible ? implicitHeight : 0
+            onTriggered: performancePanelModel.setElementWidth(elementMenu.row, Math.round(elementMenu.defaultWidth * 2))
+        }
+        MenuItem {
+            text: qsTr("3× Width")
+            visible: elementMenu.resizable && Math.round(elementMenu.defaultWidth * 3) <= elementMenu.maxWidth
+            height: visible ? implicitHeight : 0
+            onTriggered: performancePanelModel.setElementWidth(elementMenu.row, Math.round(elementMenu.defaultWidth * 3))
         }
         MenuSeparator {}
         MenuItem {

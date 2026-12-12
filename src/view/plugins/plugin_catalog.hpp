@@ -82,6 +82,8 @@ public:
         //! The element's body, beside the dialogs in the QML module. It is given the effect's id
         //! as sourceId.
         QString qmlFile;
+        //! Maximum body width in pixels when stretched in the Performance Panel, or 0 to refuse stretching.
+        int maxWidth = 0;
         //! Copies the effect's readings into @p renderer, the renderer the body's QML hands in.
         std::function<void(const std::shared_ptr<noteahead::Effect> & effect, QObject & renderer)> update {};
     };
