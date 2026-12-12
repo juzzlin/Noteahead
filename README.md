@@ -389,21 +389,14 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
   - Use Noteahead to control other software or external hardware.
 - Wide Hardware Support
   - Tested with a vast range of Arturia, Behringer, Korg, Roland, and Yamaha gear.
-- Standard Exports
-  - Export to MIDI File Format 1 (SMF Type 1) including automations.
+- Standard MIDI File Import & Export
+  - Export to MIDI File Format 1 (SMF Type 1) including automations, and import Standard MIDI Files (notes, velocity, tempo, CC, program/bank changes, and pitch bend with configurable pattern length and quantization).
 
-### Tools & Experimental
+### Tools
 - Audio Recorder
   - Direct-to-disk recording from the selected audio source.
 - Calculators
   - Built-in Delay time, Note frequency and dB-to-linear Gain converters.
-- Experimental MIDI Import
-  - Initial support for importing Standard MIDI Files.
-
-##
-## Future dreams (**NOT YET IMPLEMENTED**):
-
-* Horizontal visualization / Piano Roll
 
 ##
 ## Some important design choices
