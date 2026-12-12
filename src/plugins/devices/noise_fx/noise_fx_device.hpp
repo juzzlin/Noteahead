@@ -62,9 +62,10 @@ public:
         LowPass,
         BandPass,
         HighPass,
-        Notch
+        Notch,
+        Whistle
     };
-    static constexpr int FilterTypeCount { 4 };
+    static constexpr int FilterTypeCount = 5;
 
     //! Append only: persisted as the ordinal.
     enum class Destination
@@ -297,6 +298,15 @@ private:
         PolyBlepOscillator tone;
         SaturatingSvf filterL;
         SaturatingSvf filterR;
+        SaturatingSvf whistle1L;
+        SaturatingSvf whistle1R;
+        SaturatingSvf whistle2L;
+        SaturatingSvf whistle2R;
+        double whistlePreStateL = 0.0;
+        double whistlePreStateR = 0.0;
+        double whistleCutoff1 = 0.0;
+        double whistleCutoff2 = 0.0;
+        bool whistleCutoffInitialized = false;
         AdsrEnvelope amp;
         std::array<SweepEnvelope, SweepCount> sweeps;
         Lfo lfo;
@@ -342,6 +352,7 @@ private:
     double lfoFrequency(double rate, double bpm, double speedRatio) const;
     //! The voice's LFO, -1..1, with Smooth Random gliding between the values Random steps through.
     double nextLfoValue(Voice & voice) const;
+    void processWhistleFilter(Voice & voice, double inputL, double inputR, double cutoffHz, double rawResonance, double scaledResonance, double sampleRate, double & outL, double & outR) const;
     void renderVoice(Voice & voice, double sampleRate, double bpm, double & left, double & right);
 
     std::string m_name;
@@ -355,6 +366,9 @@ private:
     CascadedSvf m_hpfL {};
     CascadedSvf m_hpfR {};
     double m_gateSmoothingCoefficient { 0.0 };
+    double m_whistlePreCoeff = 0.0;
+    double m_whistleSlew1Coeff = 0.0;
+    double m_whistleSlew2Coeff = 0.0;
 
     float m_colour { 2.0f / 3.0f };
     float m_sampleHoldRate { 1.0f };

@@ -16,7 +16,9 @@
 #include "noise_fx_test.hpp"
 
 #include "../../../../../common/constants.hpp"
+#include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
+#include "../../../../../domain/dsp/fft.hpp"
 #include "../../../../../domain/dsp/lfo.hpp"
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"
 #include "../../noise_fx_device.hpp"
@@ -28,6 +30,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <numbers>
 #include <set>
 #include <vector>
 
@@ -675,7 +678,7 @@ void NoiseFxTest::test_noiseFx_lfoSmoothRandom_shouldMoveDuringFirstCycle()
 void NoiseFxTest::test_noiseFx_windPresets_shouldGustWithLowEndBodyAndHeadroom()
 {
     const auto & presets = NoiseFxPresets::presets();
-    const std::array windNames { "Wind", "Soft Breeze", "Howling Wind", "Storm Gale" };
+    const std::array windNames { "Wind", "Soft Breeze", "Howling Wind", "Storm Gale", "Arctic Blizzard" };
 
     std::map<std::string, double> brightnessByName;
     for (const auto * name : windNames) {
@@ -713,6 +716,118 @@ void NoiseFxTest::test_noiseFx_windPresets_shouldGustWithLowEndBodyAndHeadroom()
 
     QVERIFY2(brightnessByName.at("Soft Breeze") > brightnessByName.at("Storm Gale") * 1.15,
              qPrintable(QString { "breeze=%1 gale=%2" }.arg(brightnessByName.at("Soft Breeze")).arg(brightnessByName.at("Storm Gale"))));
+}
+
+void NoiseFxTest::test_noiseFx_whistleFilter_shouldProduceTonalPeaksAndRespectWidth()
+{
+    // 1. Zero width must stay strictly dual-mono in Whistle mode.
+    {
+        NoiseFxDevice monoWhistle { "Noise FX" };
+        makeNeutral(monoWhistle);
+        monoWhistle.setFilterType(NoiseFxDevice::FilterType::Whistle);
+        monoWhistle.setWidth(0.0f);
+        monoWhistle.setResonance(0.9f);
+        monoWhistle.setCutoff(static_cast<float>(ParameterMapper::unmapExponential(300.0, 20.0, 20000.0)));
+        monoWhistle.setColour(0.1f);
+        monoWhistle.processDeviceMidiNoteOn(60, 127);
+
+        const auto buffer { render(monoWhistle, 8192) };
+        for (size_t frame = 0; frame < buffer.size() / 2; frame++) {
+            QVERIFY(std::abs(buffer.at(frame * 2) - buffer.at(frame * 2 + 1)) < 1e-12);
+        }
+    }
+
+    // 2. Full width must decorrelate stereo channels and resetAudio() must stay deterministic.
+    {
+        NoiseFxDevice wideWhistle { "Noise FX" };
+        makeNeutral(wideWhistle);
+        wideWhistle.setFilterType(NoiseFxDevice::FilterType::Whistle);
+        wideWhistle.setWidth(1.0f);
+        wideWhistle.setResonance(0.9f);
+        wideWhistle.setCutoff(static_cast<float>(ParameterMapper::unmapExponential(300.0, 20.0, 20000.0)));
+        wideWhistle.setColour(0.1f);
+        wideWhistle.processDeviceMidiNoteOn(60, 127);
+        const auto first { render(wideWhistle, SampleRate) };
+        QVERIFY(std::abs(correlation(first)) < 0.6);
+
+        wideWhistle.resetAudio();
+        wideWhistle.processDeviceMidiNoteOn(60, 127);
+        const auto second { render(wideWhistle, SampleRate) };
+        QCOMPARE(first, second);
+    }
+
+    // 3. Narrowband local prominence around primary whistle f1L (~673 Hz) must strongly exceed LowPass.
+    const auto computeWhistleProminenceDb = [](NoiseFxDevice::FilterType filterType) {
+        NoiseFxDevice device { "Noise FX" };
+        makeNeutral(device);
+        device.setFilterType(filterType);
+        device.setWidth(1.0f);
+        device.setResonance(0.9f);
+        device.setCutoff(static_cast<float>(ParameterMapper::unmapExponential(300.0, 20.0, 20000.0)));
+        device.setColour(0.1f);
+        device.processDeviceMidiNoteOn(60, 127);
+
+        const auto buffer { render(device, SampleRate) };
+        constexpr int FftSize = 2048;
+        constexpr size_t Hop = 1024;
+        std::vector<double> avgPower(FftSize / 2, 0.0);
+        std::vector<double> re(FftSize, 0.0);
+        std::vector<double> im(FftSize, 0.0);
+        int windowCount { 0 };
+        for (size_t start = 4800; start + FftSize <= SampleRate; start += Hop) {
+            for (int n = 0; n < FftSize; n++) {
+                const double hann { 0.5 * (1.0 - std::cos(2.0 * std::numbers::pi * static_cast<double>(n) / static_cast<double>(FftSize - 1))) };
+                re[n] = buffer.at((start + static_cast<size_t>(n)) * 2) * hann;
+                im[n] = 0.0;
+            }
+            Fft::forward(re.data(), im.data(), FftSize);
+            for (int bin = 0; bin < FftSize / 2; bin++) {
+                avgPower[bin] += re[bin] * re[bin] + im[bin] * im[bin];
+            }
+            windowCount++;
+        }
+
+        const double binHz { static_cast<double>(SampleRate) / static_cast<double>(FftSize) };
+        const double invWindows { 1.0 / static_cast<double>(std::max(1, windowCount)) };
+        double lowSum { 0.0 };
+        int lowCount { 0 };
+        double highSum { 0.0 };
+        int highCount { 0 };
+        double peakPower { 0.0 };
+        double peakHz { 0.0 };
+        for (int bin = 0; bin < FftSize / 2; bin++) {
+            const double hz { static_cast<double>(bin) * binHz };
+            const double power { avgPower[bin] * invWindows };
+            if (hz >= 450.0 && hz <= 520.0) {
+                lowSum += power;
+                lowCount++;
+            } else if (hz >= 600.0 && hz <= 760.0) {
+                if (power > peakPower) {
+                    peakPower = power;
+                    peakHz = hz;
+                }
+            } else if (hz >= 880.0 && hz <= 960.0) {
+                highSum += power;
+                highCount++;
+            }
+        }
+        const double lowShoulder { lowSum / static_cast<double>(std::max(1, lowCount)) };
+        const double highShoulder { highSum / static_cast<double>(std::max(1, highCount)) };
+        const double baseline { std::sqrt(std::max(1.0e-20, lowShoulder * highShoulder)) };
+        const double prominenceDb { 10.0 * std::log10(std::max(1.0e-20, peakPower) / baseline) };
+        return std::pair { prominenceDb, peakHz };
+    };
+
+    const auto [whistleProminenceDb, whistlePeakHz] = computeWhistleProminenceDb(NoiseFxDevice::FilterType::Whistle);
+    const auto [lowPassProminenceDb, lowPassPeakHz] = computeWhistleProminenceDb(NoiseFxDevice::FilterType::LowPass);
+    QVERIFY2(whistlePeakHz > 620.0 && whistlePeakHz < 740.0,
+             qPrintable(QString { "whistlePeakHz=%1" }.arg(whistlePeakHz)));
+    QVERIFY2(whistleProminenceDb > lowPassProminenceDb + 8.0,
+             qPrintable(QString { "whistleProminence=%1 dB (@%2 Hz) lowPassProminence=%3 dB (@%4 Hz)" }
+                          .arg(whistleProminenceDb)
+                          .arg(whistlePeakHz)
+                          .arg(lowPassProminenceDb)
+                          .arg(lowPassPeakHz)));
 }
 
 } // namespace noteahead

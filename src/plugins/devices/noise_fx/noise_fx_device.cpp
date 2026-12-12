@@ -53,6 +53,16 @@ constexpr double MaxResonance = 0.98;
 constexpr double MinSaturation = 0.05;
 constexpr double MaxSaturation = 20.0;
 
+constexpr double WhistlePreEmphasisHz = 650.0;
+constexpr double WhistleSlew1Seconds = 0.11;
+constexpr double WhistleSlew2Seconds = 0.36;
+constexpr double WhistleSaturation = 0.65;
+constexpr double WhistleBodyMaxResonance = 0.32;
+constexpr double Whistle1Ratio = 2.4;
+constexpr double Whistle2Ratio = 3.7;
+constexpr double Whistle1Gain = 2.4;
+constexpr double Whistle2Gain = 1.35;
+
 constexpr double MinHoldRateHz = 50.0;
 constexpr double MaxHoldRateHz = 50000.0;
 constexpr double CrackleKnee = 1.0;
@@ -150,6 +160,15 @@ void NoiseFxDevice::Voice::reset()
     tone.reset();
     filterL.reset();
     filterR.reset();
+    whistle1L.reset();
+    whistle1R.reset();
+    whistle2L.reset();
+    whistle2R.reset();
+    whistlePreStateL = 0.0;
+    whistlePreStateR = 0.0;
+    whistleCutoff1 = 0.0;
+    whistleCutoff2 = 0.0;
+    whistleCutoffInitialized = false;
     amp.reset();
     for (auto && sweep : sweeps) {
         sweep = {};
@@ -342,6 +361,13 @@ void NoiseFxDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
     const double speed = speedRatio(note);
     voice.filterL.setSampleRate(sampleRate());
     voice.filterR.setSampleRate(sampleRate());
+    for (auto * whistle : { &voice.whistle1L, &voice.whistle1R, &voice.whistle2L, &voice.whistle2R }) {
+        whistle->setSampleRate(sampleRate());
+        whistle->reset();
+    }
+    voice.whistlePreStateL = 0.0;
+    voice.whistlePreStateR = 0.0;
+    voice.whistleCutoffInitialized = false;
     voice.amp.setSampleRate(sampleRate());
     configureAmp(voice.amp, speed);
     for (size_t sweep = 0; sweep < SweepCount; sweep++) {
@@ -635,13 +661,15 @@ void NoiseFxDevice::renderVoice(Voice & voice, double sampleRate, double bpm, do
     const double keyTrackOctaves = (static_cast<double>(voice.note) - CentreNote) / 12.0 * keyTrack;
     const double cutoffHz = ParameterMapper::mapExponential(static_cast<double>(m_cutoff) + modulation.cutoff, MinCutoffHz, MaxCutoffHz) * std::exp2(keyTrackOctaves);
     const double clampedCutoffHz = std::clamp(cutoffHz, MinCutoffHz, sampleRate * MaxFrequencyRatio);
-    const double resonance = std::clamp(static_cast<double>(m_resonance) + modulation.resonance, 0.0, 1.0) * MaxResonance;
+    const double rawResonance = std::clamp(static_cast<double>(m_resonance) + modulation.resonance, 0.0, 1.0);
+    const double resonance = rawResonance * MaxResonance;
     const auto filter = [this, clampedCutoffHz, resonance](SaturatingSvf & svf, double input) {
         svf.setCutoff(clampedCutoffHz);
         svf.setResonance(resonance);
         const double lowPass = svf.process(input);
         switch (m_filterType) {
         case FilterType::LowPass:
+        case FilterType::Whistle:
             return lowPass;
         case FilterType::BandPass:
             return svf.bandPass();
@@ -652,8 +680,14 @@ void NoiseFxDevice::renderVoice(Voice & voice, double sampleRate, double bpm, do
         }
         return lowPass;
     };
-    const double filteredL = filter(voice.filterL, inputL);
-    const double filteredR = filter(voice.filterR, inputR);
+    double filteredL { 0.0 };
+    double filteredR { 0.0 };
+    if (m_filterType == FilterType::Whistle) {
+        processWhistleFilter(voice, inputL, inputR, clampedCutoffHz, rawResonance, resonance, sampleRate, filteredL, filteredR);
+    } else {
+        filteredL = filter(voice.filterL, inputL);
+        filteredR = filter(voice.filterR, inputR);
+    }
 
     // Gate
     const auto & divisions = gateDivisionBeats();
@@ -682,6 +716,62 @@ void NoiseFxDevice::renderVoice(Voice & voice, double sampleRate, double bpm, do
     m_voicePanner.process(left, right);
 }
 
+void NoiseFxDevice::processWhistleFilter(Voice & voice, double inputL, double inputR, double cutoffHz, double rawResonance, double scaledResonance, double sampleRate, double & outL, double & outR) const
+{
+    const double bodyRes { std::min(scaledResonance, WhistleBodyMaxResonance) };
+    voice.filterL.setCutoff(cutoffHz);
+    voice.filterL.setResonance(bodyRes);
+    voice.filterR.setCutoff(cutoffHz);
+    voice.filterR.setResonance(bodyRes);
+    const double bodyL { voice.filterL.process(inputL) };
+    const double bodyR { voice.filterR.process(inputR) };
+
+    if (!voice.whistleCutoffInitialized) {
+        voice.whistleCutoff1 = cutoffHz;
+        voice.whistleCutoff2 = cutoffHz;
+        voice.whistleCutoffInitialized = true;
+    } else {
+        voice.whistleCutoff1 = m_whistleSlew1Coeff * voice.whistleCutoff1 + (1.0 - m_whistleSlew1Coeff) * cutoffHz;
+        voice.whistleCutoff2 = m_whistleSlew2Coeff * voice.whistleCutoff2 + (1.0 - m_whistleSlew2Coeff) * cutoffHz;
+    }
+
+    const double w { static_cast<double>(m_width) };
+    const double maxHz { sampleRate * MaxFrequencyRatio };
+    const double f1Base { voice.whistleCutoff1 * Whistle1Ratio };
+    const double f1L { std::clamp(f1Base * (1.0 - 0.065 * w), 180.0, std::min(5000.0, maxHz)) };
+    const double f1R { std::clamp(f1Base * (1.0 + 0.075 * w), 180.0, std::min(5000.0, maxHz)) };
+    const double f2Base { voice.whistleCutoff2 * Whistle2Ratio };
+    const double f2L { std::clamp(f2Base * (1.0 + 0.085 * w), 280.0, std::min(7500.0, maxHz)) };
+    const double f2R { std::clamp(f2Base * (1.0 - 0.070 * w), 280.0, std::min(7500.0, maxHz)) };
+
+    const double rShaped { std::pow(rawResonance, 0.70) };
+    const double res1 { std::clamp(0.87 + 0.126 * rShaped, 0.87, 0.996) };
+    const double res2 { std::clamp(0.89 + 0.106 * rShaped, 0.89, 0.996) };
+    const double norm1 { std::sqrt(2.0 - 1.95 * res1) };
+    const double norm2 { std::sqrt(2.0 - 1.95 * res2) };
+
+    voice.whistlePreStateL = m_whistlePreCoeff * voice.whistlePreStateL + (1.0 - m_whistlePreCoeff) * inputL;
+    voice.whistlePreStateR = m_whistlePreCoeff * voice.whistlePreStateR + (1.0 - m_whistlePreCoeff) * inputR;
+    const double exciteL { inputL - voice.whistlePreStateL };
+    const double exciteR { inputR - voice.whistlePreStateR };
+
+    const auto runWhistle = [](SaturatingSvf & svf, double f, double res, double norm, double input) {
+        svf.setCutoff(f);
+        svf.setResonance(res);
+        svf.process(input);
+        return svf.bandPass() * norm;
+    };
+    const double w1L { runWhistle(voice.whistle1L, f1L, res1, norm1, exciteL) };
+    const double w1R { runWhistle(voice.whistle1R, f1R, res1, norm1, exciteR) };
+    const double w2L { runWhistle(voice.whistle2L, f2L, res2, norm2, exciteL) };
+    const double w2R { runWhistle(voice.whistle2R, f2R, res2, norm2, exciteR) };
+
+    const double whistleMix { rawResonance * std::sqrt(rawResonance) };
+    const double bodyMix { 1.0 - 0.30 * whistleMix };
+    outL = bodyL * bodyMix + (w1L * Whistle1Gain + w2L * Whistle2Gain) * whistleMix;
+    outR = bodyR * bodyMix + (w1R * Whistle1Gain + w2R * Whistle2Gain) * whistleMix;
+}
+
 void NoiseFxDevice::processAudio(AudioContext & context)
 {
     setSampleRate(context.sampleRate);
@@ -692,6 +782,9 @@ void NoiseFxDevice::processAudio(AudioContext & context)
     const double crackleDensity = ParameterMapper::mapExponentialFromZero(static_cast<double>(m_crackle), CrackleKnee, MaxCrackleDensity);
     const double gateSmoothingSeconds = ParameterMapper::mapExponential(static_cast<double>(m_gate.smoothing), GateMinSmoothingSeconds, GateMaxSmoothingSeconds);
     m_gateSmoothingCoefficient = std::exp(-1.0 / (gateSmoothingSeconds * sampleRate));
+    m_whistlePreCoeff = std::exp(-2.0 * std::numbers::pi * WhistlePreEmphasisHz / sampleRate);
+    m_whistleSlew1Coeff = std::exp(-1.0 / (WhistleSlew1Seconds * sampleRate));
+    m_whistleSlew2Coeff = std::exp(-1.0 / (WhistleSlew2Seconds * sampleRate));
     for (auto && voice : m_voices) {
         voice.noise.setSampleRate(sampleRate);
         voice.sideNoise.setSampleRate(sampleRate);
@@ -702,6 +795,10 @@ void NoiseFxDevice::processAudio(AudioContext & context)
         for (auto * filter : { &voice.filterL, &voice.filterR }) {
             filter->setSampleRate(sampleRate);
             filter->setSaturation(saturation);
+        }
+        for (auto * whistle : { &voice.whistle1L, &voice.whistle1R, &voice.whistle2L, &voice.whistle2R }) {
+            whistle->setSampleRate(sampleRate);
+            whistle->setSaturation(WhistleSaturation);
         }
         voice.amp.setSampleRate(sampleRate);
         configureAmp(voice.amp, speedRatio(voice.note));

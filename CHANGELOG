@@ -5,6 +5,7 @@ Release date:
 
 New features:
 
+* Noise FX: add Whistle filter mode with parallel roaring body and dual stereo-crossed high-Q Aeolian whistle resonators, upgrade Wind / Howling Wind / Storm Gale presets, and add Arctic Blizzard preset
 * Magic Master: add Learned Reference Profiles to learn mastering targets from local audio files (WAV, FLAC, MP3, OGG, AIFF)
   - Analyzes single tracks or folders offline using median aggregation across tonal balance, crest/dynamics, and stereo width
   - Saves profiles locally and embeds active custom profiles in project files for portability, with opt-in loudness matching

@@ -39,7 +39,7 @@ ColumnLayout {
         }
         ComboBox {
             // In NoiseFxDevice::FilterType order
-            model: ["LP", "BP", "HP", "Notch"]
+            model: ["LP", "BP", "HP", "Notch", "Whistle"]
             currentIndex: noiseFxController.filterType
             onActivated: i => noiseFxController.filterType = i
             Layout.fillWidth: true

@@ -59,6 +59,7 @@ private slots:
     void test_noiseFx_outputFilter_shouldCutTheLevel_data();
     void test_noiseFx_outputFilter_shouldCutTheLevel();
     void test_noiseFx_windPresets_shouldGustWithLowEndBodyAndHeadroom();
+    void test_noiseFx_whistleFilter_shouldProduceTonalPeaksAndRespectWidth();
 };
 
 } // namespace noteahead

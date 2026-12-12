@@ -106,6 +106,10 @@ void NoiseFxDialogModelTest::test_properties_shouldReachTheDevice()
     QCOMPARE(device->gateParameterValue(NahdXml::xmlKeyRate()), 5.0f);
     QVERIFY(std::abs(device->gateParameterValue(NahdXml::xmlKeyDepth()) - 0.6f) < 0.001f);
     QCOMPARE(controller.filterType(), static_cast<int>(NoiseFxDevice::FilterType::HighPass));
+
+    controller.setFilterType(static_cast<int>(NoiseFxDevice::FilterType::Whistle));
+    QCOMPARE(device->filterType(), NoiseFxDevice::FilterType::Whistle);
+    QCOMPARE(controller.filterType(), static_cast<int>(NoiseFxDevice::FilterType::Whistle));
 }
 
 void NoiseFxDialogModelTest::test_sweeps_shouldReachTheirOwnSweep()
