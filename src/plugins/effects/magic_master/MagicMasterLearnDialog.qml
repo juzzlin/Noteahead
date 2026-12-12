@@ -168,7 +168,7 @@ AnimatedDialog {
                             width: ListView.view ? ListView.view.width - 8 : 200
                             text: modelData
                             elide: Text.ElideMiddle
-                            font.pixelSize: 10
+                            font: nameField.font
                             color: Theme.textBright
                         }
                     }
