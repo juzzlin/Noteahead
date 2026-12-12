@@ -83,6 +83,28 @@ public:
     //! varies: the position addresses the same column everywhere.
     NoteChangeList transposeColumnAllPatterns(const Position & position, int semitones) const;
 
+    //! How a column is split by note: which notes move, to which columns, and in which patterns.
+    struct ColumnSplit
+    {
+        size_t trackIndex = 0;
+        size_t sourceColumnIndex = 0;
+        //! The column each moved note goes to; a note not in the map stays in the source column.
+        //! The target columns must exist already, and are emptied of anything else in them.
+        std::map<uint8_t, size_t> targetColumnByNote;
+        //! The one pattern to split, or every pattern of the song when not given.
+        std::optional<size_t> patternIndex;
+        //! Moves a note-off with the note it ends and writes one wherever a note in another column
+        //! cut the note off, so that every note still ends where it did. Without it only the notes
+        //! move, and a note that another note used to cut off rings on in its new column.
+        bool keepNoteLengths = false;
+    };
+
+    //! The note changes that carry out a split, for an undoable edit. Everything but the note data
+    //! stays where it is: line events, automations and the column settings.
+    NoteChangeList splitColumn(const ColumnSplit & split) const;
+    //! How many times each note is struck in the column, in one pattern or in all of them.
+    std::map<uint8_t, size_t> columnNoteCounts(size_t trackIndex, size_t columnIndex, std::optional<size_t> patternIndex) const;
+
     ChangedPositions cutTrack(size_t patternIndex, size_t trackIndex, CopyManager & copyManager, const AutomationService & automationService) const;
     ChangedPositions copyTrack(size_t patternIndex, size_t trackIndex, CopyManager & copyManager, const AutomationService & automationService) const;
     ChangedPositions pasteTrack(size_t patternIndex, size_t trackIndex, CopyManager & copyManager) const;

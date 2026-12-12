@@ -663,6 +663,17 @@ bool SamplerDevice::supportsOctave() const
     return false;
 }
 
+std::optional<std::string> SamplerDevice::noteSoundName(uint8_t note) const
+{
+    std::lock_guard<std::recursive_mutex> lock { mutex() };
+    if (note < maxSamples) {
+        if (const auto & sample = m_samples.at(note); sample && !sample->filePath.empty()) {
+            return QFileInfo { QString::fromStdString(sample->filePath) }.completeBaseName().toStdString();
+        }
+    }
+    return {};
+}
+
 void SamplerDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
 {
     std::lock_guard<std::recursive_mutex> lock { mutex() };

@@ -118,6 +118,15 @@ private slots:
     void test_transposeColumn_drumTrackSet_shouldTransposeDrumTrack();
     void test_transposeColumnAllPatterns_shouldTransposeColumnInEveryPattern();
     void test_transposeColumnAllPatterns_shouldNotTransposeOtherColumns();
+
+    void test_splitColumn_keepNoteLengthsOff_shouldMoveOnlyNotes();
+    void test_splitColumn_keepNoteLengthsOn_shouldRenderSameNotes();
+    void test_splitColumn_keepNoteLengthsOn_shouldMoveNoteOffWithNote();
+    void test_splitColumn_patternSet_shouldLeaveOtherPatterns();
+    void test_splitColumn_allPatterns_shouldSplitEveryPattern();
+    void test_splitColumn_twoTargets_shouldMoveEachNoteToItsColumn();
+    void test_splitColumn_targetHasOldData_shouldClearIt();
+    void test_columnNoteCounts_shouldCountNotesInScope();
     void test_transposePattern_drumTrackSet_shouldNotTransposeDrumTrack();
     void test_transposeSong_drumTrackSet_shouldNotTransposeDrumTrack();
 

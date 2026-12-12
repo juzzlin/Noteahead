@@ -378,6 +378,11 @@ bool Device::supportsOctave() const
     return true;
 }
 
+std::optional<std::string> Device::noteSoundName(uint8_t /*note*/) const
+{
+    return {};
+}
+
 bool Device::producesAudio() const
 {
     return true;

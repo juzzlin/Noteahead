@@ -1361,6 +1361,14 @@ QString DeviceService::deviceUuidForPort(const QString & portName) const
     return {};
 }
 
+std::optional<std::string> DeviceService::noteSoundName(const QString & portName, uint8_t note) const
+{
+    if (const auto dev = deviceForPort(portName); dev) {
+        return dev->noteSoundName(note);
+    }
+    return {};
+}
+
 DeviceService::DeviceS DeviceService::findDevice(const std::string & uuid) const
 {
     if (uuid.empty()) {

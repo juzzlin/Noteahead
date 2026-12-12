@@ -221,6 +221,15 @@ constexpr uint32_t fullTailBlocks = 80; // ~7.4 s
 } // namespace
 
 // THROWAWAY probe: how loud each voice is, so the fitted cymbals can be checked against the kit.
+void DrumSynthV2Test::test_noteSoundName_shouldNameTheDrumOnEveryVoiceNote()
+{
+    const DrumSynthV2Device device { "Drum Synth V2" };
+    for (int voice = 0; voice < DrumSynthV2::NumVoices; voice++) {
+        QCOMPARE(device.noteSoundName(device.voiceNote(voice)), std::optional<std::string> { device.voiceName(voice) });
+    }
+    QVERIFY(!device.noteSoundName(100).has_value());
+}
+
 void DrumSynthV2Test::test_voiceSend_shouldReachTheBusOnItsOwn()
 {
     // A snare in the plate while the rest of the kit stays dry: the case a per-device send cannot

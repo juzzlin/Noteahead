@@ -2677,6 +2677,14 @@ void SamplerTest::test_automatableParameters_loadedPad_shouldBeListedUnderItsKey
     }));
 }
 
+void SamplerTest::test_noteSoundName_shouldNameTheLoadedFileOnly()
+{
+    // The file on the pad, without its extension; an empty pad has nothing to name
+    const auto sampler = makeMonoSampler();
+    QCOMPARE(sampler->noteSoundName(60), std::optional<std::string> { "test" });
+    QVERIFY(!sampler->noteSoundName(61).has_value());
+}
+
 void SamplerTest::test_applyParameterModulation_pad_shouldModulateThePadAndClearBack()
 {
     // A pad's key reaches the pad, as an automation's does, and its knob stays where it was set

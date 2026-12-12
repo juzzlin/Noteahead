@@ -2560,6 +2560,56 @@ void EditorService::requestColumnTransposeAllPatterns(int semitones)
     }
 }
 
+bool EditorService::requestColumnSplitByNote(const ColumnSplitRequest & request)
+{
+    juzzlin::L(TAG).info() << "Requesting column split by note into " << request.noteGroups.size() << " column(s)";
+    if (request.noteGroups.empty() || !m_song->hasPosition({ request.patternIndex.value_or(m_state.cursorPosition.pattern), request.trackIndex, request.columnIndex, 0, 0 })) {
+        return false;
+    }
+
+    m_selectionService->clear();
+    m_undoStack->clear();
+
+    Song::ColumnSplit split;
+    split.trackIndex = request.trackIndex;
+    split.sourceColumnIndex = request.columnIndex;
+    split.patternIndex = request.patternIndex;
+    split.keepNoteLengths = request.keepNoteLengths;
+    auto leftColumnIndex = static_cast<size_t>(request.columnIndex);
+    for (size_t group = 0; group < request.noteGroups.size(); group++) {
+        // A column brought back from a deletion keeps its old index, so the new one is told by
+        // the index it adds rather than by counting
+        const auto columnsBefore = m_song->columnIndices(request.trackIndex);
+        if (!m_song->addColumnToRightOf(request.trackIndex, leftColumnIndex)) {
+            break;
+        }
+        const auto columnsAfter = m_song->columnIndices(request.trackIndex);
+        const auto added = std::ranges::find_if(columnsAfter, [&columnsBefore](auto && index) { return std::ranges::find(columnsBefore, index) == columnsBefore.end(); });
+        if (added == columnsAfter.end()) {
+            break;
+        }
+        leftColumnIndex = *added;
+        m_song->setColumnName(request.trackIndex, leftColumnIndex, group < static_cast<size_t>(request.newColumnNames.size()) ? request.newColumnNames.at(static_cast<qsizetype>(group)).trimmed().toStdString() : std::string {});
+        for (auto && note : request.noteGroups.at(group)) {
+            split.targetColumnByNote[note] = leftColumnIndex;
+        }
+        emit columnAdded(request.trackIndex);
+    }
+    setColumnName(request.trackIndex, request.columnIndex, request.sourceColumnName.trimmed());
+    emit columnNameChanged();
+    updateScrollBar();
+    notifyPositionChange(m_state.cursorPosition);
+    setIsModified(true);
+
+    if (auto changes = m_song->splitColumn(split); !changes.empty()) {
+        m_undoStack->push(std::make_shared<NoteEditCommand>(m_song, std::move(changes), m_state.cursorPosition, m_state.cursorPosition, [this](const Position & pos) {
+            emit noteDataAtPositionChanged(pos);
+            setIsModified(true); }, [this](const Position & pos) { requestPosition(pos); }));
+    }
+    emit statusTextRequested(tr("Column split by note"));
+    return true;
+}
+
 EditorService::LineList EditorService::columnData(ColumnAddress columnAddress) const
 {
     const auto [patternIndex, trackIndex, columnIndex] = columnAddress;

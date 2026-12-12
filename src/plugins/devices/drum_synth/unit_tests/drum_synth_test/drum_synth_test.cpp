@@ -56,6 +56,14 @@ std::vector<double> renderKick(int slope, float hpfCutoff)
 
 } // namespace
 
+void DrumSynthTest::test_noteSoundName_shouldNameTheDrum()
+{
+    const DrumSynthDevice device { "Drum Synth" };
+    QCOMPARE(device.noteSoundName(static_cast<uint8_t>(DrumSynth::MidiNote::OpenHiHat)), std::optional<std::string> { "Open Hi-Hat" });
+    QCOMPARE(device.noteSoundName(static_cast<uint8_t>(DrumSynth::MidiNote::Kick)), std::optional<std::string> { "Kick" });
+    QVERIFY(!device.noteSoundName(100).has_value());
+}
+
 void DrumSynthTest::test_voiceSend_shouldReachTheBusOnItsOwn()
 {
     // A snare in the plate while the rest of the kit stays dry: the case a per-device send cannot

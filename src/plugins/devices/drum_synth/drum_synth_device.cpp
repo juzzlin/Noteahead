@@ -147,6 +147,16 @@ bool DrumSynthDevice::supportsOctave() const
     return false;
 }
 
+std::optional<std::string> DrumSynthDevice::noteSoundName(uint8_t note) const
+{
+    for (int voice = 0; voice < DrumSynth::NumVoices; voice++) {
+        if (m_voices.at(static_cast<size_t>(voice)).midiNote == note) {
+            return DrumSynth::voiceName(voice).toStdString();
+        }
+    }
+    return {};
+}
+
 void DrumSynthDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };

@@ -1952,6 +1952,58 @@ void EditorServiceTest::test_requestColumnTransposeAllPatterns_shouldTransposeCo
     QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "C-3");
 }
 
+namespace {
+
+//! Closed hats on lines 0 and 2 and an open hat on line 1, in the first column of the first track
+EditorService::ColumnSplitRequest writeHatsAndOpenHatSplit(EditorService & editorService)
+{
+    editorService.requestPosition(0, 0, 0, 0, 0);
+    editorService.requestNoteOnAtCurrentPosition(7, 3, 64); // F#3
+    editorService.requestPosition(0, 0, 0, 1, 0);
+    editorService.requestNoteOnAtCurrentPosition(11, 3, 64); // A#3
+    editorService.requestPosition(0, 0, 0, 2, 0);
+    editorService.requestNoteOnAtCurrentPosition(7, 3, 64);
+    EditorService::ColumnSplitRequest request;
+    request.noteGroups = { { 46 } };
+    request.sourceColumnName = "Closed Hat";
+    request.newColumnNames = { "Open Hat" };
+    return request;
+}
+
+} // namespace
+
+void EditorServiceTest::test_requestColumnSplitByNote_shouldAddNamedColumnAndMoveNotes()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    const auto request = writeHatsAndOpenHatSplit(editorService);
+    QSignalSpy columnAddedSpy { &editorService, &EditorService::columnAdded };
+
+    QVERIFY(editorService.requestColumnSplitByNote(request));
+
+    QCOMPARE(columnAddedSpy.count(), 1);
+    QCOMPARE(editorService.columnCount(0), 2);
+    QCOMPARE(editorService.columnName(0, 0), "Closed Hat");
+    QCOMPARE(editorService.columnName(0, 1), "Open Hat");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 1, 1), "A#3");
+    QVERIFY(editorService.displayNoteAtPosition(0, 0, 0, 1) != "A#3");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 0), "F#3");
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 2), "F#3");
+    QVERIFY(editorService.isModified());
+}
+
+void EditorServiceTest::test_requestColumnSplitByNote_undo_shouldMoveNotesBack()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    QVERIFY(editorService.requestColumnSplitByNote(writeHatsAndOpenHatSplit(editorService)));
+
+    editorService.undo();
+
+    // The column stays, as no change to the columns is undone, but the notes are back
+    QCOMPARE(editorService.columnCount(0), 2);
+    QCOMPARE(editorService.displayNoteAtPosition(0, 0, 0, 1), "A#3");
+    QVERIFY(editorService.displayNoteAtPosition(0, 0, 1, 1) != "A#3");
+}
+
 void EditorServiceTest::test_requestPatternTranspose_shouldTransposePattern()
 {
     EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };

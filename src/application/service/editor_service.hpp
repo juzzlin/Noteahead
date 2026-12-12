@@ -335,6 +335,25 @@ public:
     virtual Q_INVOKABLE void requestColumnTranspose(int semitones);
     //! Transposes this column in every pattern, not only in the one on screen.
     virtual Q_INVOKABLE void requestColumnTransposeAllPatterns(int semitones);
+
+    //! How a column is split by note: each group of notes goes to a new column of its own, added to
+    //! the right of the column in the order given.
+    struct ColumnSplitRequest
+    {
+        quint64 trackIndex = 0;
+        quint64 columnIndex = 0;
+        std::vector<std::vector<uint8_t>> noteGroups;
+        //! The one pattern to split, or all of them
+        std::optional<quint64> patternIndex;
+        bool keepNoteLengths = false;
+        QString sourceColumnName;
+        //! One for each group; an empty one leaves its column unnamed
+        QStringList newColumnNames;
+    };
+
+    //! Adds the columns and moves the notes into them. The columns cannot be taken back, as no
+    //! change to the columns can, but moving the notes can: undo leaves the new columns empty.
+    virtual bool requestColumnSplitByNote(const ColumnSplitRequest & request);
     virtual Q_INVOKABLE bool hasColumnToPaste() const;
     //! Cut, copy and paste of this column in every pattern, each pattern's part going back into the
     //! pattern of the same index.

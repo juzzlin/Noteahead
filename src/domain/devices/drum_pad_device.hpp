@@ -58,6 +58,8 @@ public:
 
     //! Its notes choose what plays, not at what pitch, so it has no octave
     bool supportsOctave() const override;
+    //! The drum the note strikes
+    std::optional<std::string> noteSoundName(uint8_t note) const override;
     void processDeviceMidiNoteOn(uint8_t note, uint8_t velocity) override;
     void processDeviceMidiNoteOff(uint8_t note) override;
     void processDeviceMidiCc(uint8_t controller, uint8_t value, uint8_t channel) override;

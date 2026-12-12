@@ -74,6 +74,11 @@ Menu {
         }
         delegate: MenuItemDelegate {}
     }
+    Action {
+        text: qsTr("Split by note...")
+        enabled: !UiService.isPlaying()
+        onTriggered: UiService.requestColumnSplitDialog(editorService.position.track, editorService.position.column)
+    }
     MenuSeparator {}
     // In a sub-menu of its own: eight steps each way, and the all-patterns ones under that, made the
     // menu taller than a small window. The shortcuts still work, as Qt finds the window of an action

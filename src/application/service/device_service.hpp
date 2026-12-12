@@ -115,6 +115,9 @@ public:
     //! Device::uuid() of the internal device behind a port, or empty for any other port. What lets
     //! the automation dialog open on the device the track plays.
     Q_INVOKABLE QString deviceUuidForPort(const QString & portName) const;
+    //! What a note plays on the device at the port, when its notes choose a sound rather than a
+    //! pitch. Nothing for a pitch, an empty pad or a port no internal device is at.
+    virtual std::optional<std::string> noteSoundName(const QString & portName, uint8_t note) const;
     void processMidiNoteOn(const QString & portName, uint8_t note, uint8_t velocity, std::optional<double> noteBeats = std::nullopt);
     void processMidiNoteOff(const QString & portName, uint8_t note);
 

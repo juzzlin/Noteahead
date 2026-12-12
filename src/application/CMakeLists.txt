@@ -41,6 +41,8 @@ set(HEADER_FILES
     service/drum_voice_preview.hpp
     service/audio_worker.hpp
     service/automation_service.hpp
+    service/column_split_naming.hpp
+    service/column_split_service.hpp
     service/command_line_render_service.hpp
     service/copy_manager.hpp
     service/device_service.hpp
@@ -120,6 +122,8 @@ set(SOURCE_FILES
     service/drum_voice_preview.cpp
     service/audio_worker.cpp
     service/automation_service.cpp
+    service/column_split_naming.cpp
+    service/column_split_service.cpp
     service/command_line_render_service.cpp
     service/copy_manager.cpp
     service/device_service.cpp

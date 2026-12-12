@@ -25,6 +25,7 @@ class DrumSynthTest : public QObject
     Q_OBJECT
 
 private slots:
+    void test_noteSoundName_shouldNameTheDrum();
     void test_lpfSlope_shouldDefaultToTheSlopeItAlwaysHad();
     void test_voiceSend_shouldReachTheBusOnItsOwn();
     void test_voiceSend_unrouted_shouldSendNothing();

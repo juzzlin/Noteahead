@@ -25,6 +25,7 @@ QtObject {
     signal columnAddParameterAutomationDialogRequested
     signal columnAddPitchBendAutomationDialogRequested
     signal columnSettingsDialogRequested(int trackIndex, int columnIndex)
+    signal columnSplitDialogRequested(int trackIndex, int columnIndex)
     signal columnVelocityInterpolationDialogRequested
     signal columnVelocityScaleDialogRequested(int trackIndex, int columnIndex)
     signal contextMenuRequested(int globalX, int globalY)
@@ -318,6 +319,9 @@ QtObject {
     }
     function requestColumnSettingsDialog(trackIndex, columnIndex): void {
         columnSettingsDialogRequested(trackIndex, columnIndex);
+    }
+    function requestColumnSplitDialog(trackIndex, columnIndex): void {
+        columnSplitDialogRequested(trackIndex, columnIndex);
     }
     function requestTrackSettingsDialog(trackIndex): void {
         trackSettingsDialogRequested(trackIndex);

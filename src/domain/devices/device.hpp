@@ -216,6 +216,10 @@ public:
     //! -- where an octave up would play something else entirely.
     virtual bool supportsOctave() const;
 
+    //! What a note plays where notes choose a sound rather than a pitch: a drum's name, or the file
+    //! loaded on a pad. Nothing for a note that is a pitch, or for a pad with nothing on it.
+    virtual std::optional<std::string> noteSoundName(uint8_t note) const;
+
     //! False for a device that makes no sound of its own -- a modulator -- whose fader, pan, sends
     //! and insert rack would only be controls that do nothing.
     virtual bool producesAudio() const;

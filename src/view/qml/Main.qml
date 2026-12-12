@@ -533,6 +533,12 @@ ApplicationWindow {
         onAccepted: uiLogger.info(_tag, "Column settings accepted")
         onRejected: uiLogger.info(_tag, "Column settings rejected")
     }
+    ColumnSplitDialog {
+        id: columnSplitDialog
+        anchors.centerIn: parent
+        onAccepted: uiLogger.info(_tag, "Column split accepted")
+        onRejected: uiLogger.info(_tag, "Column split rejected")
+    }
     TrackSettingsDialog {
         id: trackSettingsDialog
         anchors.centerIn: parent
@@ -1163,6 +1169,10 @@ ApplicationWindow {
             midiCcAutomationsModel.linesPerBeat = editorService.linesPerBeat;
             columnSettingsDialog.setColumn(trackIndex, columnIndex);
             columnSettingsDialog.open();
+        });
+        UiService.columnSplitDialogRequested.connect((trackIndex, columnIndex) => {
+            columnSplitDialog.setColumn(trackIndex, columnIndex);
+            columnSplitDialog.open();
         });
         UiService.trackSettingsDialogRequested.connect(trackIndex => {
             trackSettingsDialog.setTrackIndex(trackIndex);

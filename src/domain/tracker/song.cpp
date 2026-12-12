@@ -119,6 +119,107 @@ NoteChangeList Song::transposeColumnAllPatterns(const Position & position, int s
     return changes;
 }
 
+//! Whether two note data put the same thing on a line, whatever column they were made for.
+static bool isSameNoteData(const NoteData & a, const NoteData & b)
+{
+    return a.type() == b.type() && a.note() == b.note() && a.velocity() == b.velocity() && a.delay() == b.delay() && a.pan() == b.pan();
+}
+
+NoteChangeList Song::splitColumn(const ColumnSplit & split) const
+{
+    NoteChangeList changes;
+    std::set<size_t> targetColumns;
+    for (auto && [note, column] : split.targetColumnByNote) {
+        if (column != split.sourceColumnIndex) {
+            targetColumns.insert(column);
+        }
+    }
+    if (targetColumns.empty()) {
+        return changes;
+    }
+    const auto columnOf = [&split](uint8_t note) {
+        const auto target = split.targetColumnByNote.find(note);
+        return target != split.targetColumnByNote.end() ? target->second : split.sourceColumnIndex;
+    };
+
+    for (auto && patternIndex : patternIndices()) {
+        if (split.patternIndex && *split.patternIndex != patternIndex) {
+            continue;
+        }
+        const auto sourceLines = lines({ patternIndex, split.trackIndex, split.sourceColumnIndex, 0, 0 });
+        if (sourceLines.empty() || std::ranges::any_of(targetColumns, [&](size_t column) { return lines({ patternIndex, split.trackIndex, column, 0, 0 }).size() != sourceLines.size(); })) {
+            continue; // A hand-edited project without the columns; the editor never makes one
+        }
+
+        // What every column involved ends up with, line by line: the source column as it is, and
+        // the target columns empty, as anything a column brought back from a deletion had is not
+        // part of the split.
+        std::map<size_t, std::vector<NoteData>> result;
+        result[split.sourceColumnIndex].reserve(sourceLines.size());
+        for (auto && line : sourceLines) {
+            result[split.sourceColumnIndex].push_back(*line->noteData());
+        }
+        for (auto && column : targetColumns) {
+            result[column] = std::vector<NoteData>(sourceLines.size());
+        }
+
+        // The column whose note is sounding: a note sounds in its column until the next note or
+        // note-off of the source column, as all of them shared one column.
+        std::optional<size_t> soundingColumn;
+        for (size_t line = 0; line < sourceLines.size(); line++) {
+            const auto noteData = *sourceLines.at(line)->noteData();
+            if (noteData.type() == NoteData::Type::NoteOn && noteData.note()) {
+                const auto column = columnOf(*noteData.note());
+                if (column != split.sourceColumnIndex) {
+                    result[column].at(line) = noteData;
+                    result[split.sourceColumnIndex].at(line) = NoteData {};
+                }
+                if (split.keepNoteLengths && soundingColumn && *soundingColumn != column) {
+                    // This note used to cut the one before it off
+                    NoteData noteOff;
+                    noteOff.setAsNoteOff();
+                    noteOff.setDelay(noteData.delay());
+                    result[*soundingColumn].at(line) = noteOff;
+                }
+                soundingColumn = column;
+            } else if (noteData.type() == NoteData::Type::NoteOff) {
+                // A note-off ends the note before it, so it goes where that note went
+                if (split.keepNoteLengths && soundingColumn && *soundingColumn != split.sourceColumnIndex) {
+                    result[*soundingColumn].at(line) = noteData;
+                    result[split.sourceColumnIndex].at(line) = NoteData {};
+                }
+                soundingColumn.reset();
+            }
+        }
+
+        for (auto && [column, noteDataList] : result) {
+            const auto columnLines = column == split.sourceColumnIndex ? sourceLines : lines({ patternIndex, split.trackIndex, column, 0, 0 });
+            for (size_t line = 0; line < noteDataList.size(); line++) {
+                if (const auto oldNoteData = *columnLines.at(line)->noteData(); !isSameNoteData(oldNoteData, noteDataList.at(line))) {
+                    changes.push_back({ { patternIndex, split.trackIndex, column, line, 0 }, oldNoteData, noteDataList.at(line) });
+                }
+            }
+        }
+    }
+    return changes;
+}
+
+std::map<uint8_t, size_t> Song::columnNoteCounts(size_t trackIndex, size_t columnIndex, std::optional<size_t> patternIndex) const
+{
+    std::map<uint8_t, size_t> counts;
+    for (auto && index : patternIndices()) {
+        if (patternIndex && *patternIndex != index) {
+            continue;
+        }
+        for (auto && line : lines({ index, trackIndex, columnIndex, 0, 0 })) {
+            if (const auto noteData = line->noteData(); noteData->type() == NoteData::Type::NoteOn && noteData->note()) {
+                counts[*noteData->note()]++;
+            }
+        }
+    }
+    return counts;
+}
+
 Song::ChangedPositions Song::cutTrack(size_t patternIndex, size_t trackIndex, CopyManager & copyManager, const AutomationService & automationService) const
 {
     if (m_patterns.contains(patternIndex)) {

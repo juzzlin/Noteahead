@@ -24,6 +24,7 @@
 #include "../../domain/tracker/auto_note_off_offset.hpp"
 #include "../../domain/tracker/column_settings.hpp"
 #include "../../domain/tracker/event.hpp"
+#include "../../domain/tracker/line.hpp"
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/pattern.hpp"
 #include "../../domain/tracker/song.hpp"
@@ -1800,6 +1801,197 @@ void SongTest::test_transposeColumnAllPatterns_shouldNotTransposeOtherColumns()
 
     QCOMPARE(changes.size(), static_cast<size_t>(1));
     QCOMPARE(changes.at(0).position, transposed);
+}
+
+namespace {
+
+constexpr uint8_t ClosedHat = 42; // F#3
+constexpr uint8_t OpenHat = 46; // A#3
+
+void applyChanges(Song & song, const NoteChangeList & changes)
+{
+    for (auto && change : changes) {
+        song.setNoteDataAtPosition(change.newNoteData, change.position);
+    }
+}
+
+//! Every note-on and note-off the song plays, as tick, type and note, in a stable order. Which
+//! column played it is left out: that is the one thing a split is meant to change.
+std::vector<std::tuple<size_t, int, int>> playedNotes(const Song & song)
+{
+    std::vector<std::tuple<size_t, int, int>> notes;
+    for (auto && event : song.renderToEvents(std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<SideChainService>(), 0)) {
+        if (const auto noteData = event->noteData(); noteData && noteData->type() != NoteData::Type::None) {
+            notes.emplace_back(event->tick(), static_cast<int>(noteData->type()), noteData->note().value_or(0));
+        }
+    }
+    std::ranges::sort(notes);
+    return notes;
+}
+
+//! Closed and open hats in one column, the open ones cut off by the closed ones and by a note-off:
+//! CHH at 0, OHH at 2, CHH at 4 (delayed by 2 ticks), OHH at 6, note-off at 8 and CHH at 10.
+void writeHats(Song & song, size_t patternIndex)
+{
+    song.noteDataAtPosition({ patternIndex, 0, 0, 0, 0 })->setAsNoteOn(ClosedHat, 100);
+    song.noteDataAtPosition({ patternIndex, 0, 0, 2, 0 })->setAsNoteOn(OpenHat, 90);
+    song.noteDataAtPosition({ patternIndex, 0, 0, 4, 0 })->setAsNoteOn(ClosedHat, 80);
+    song.noteDataAtPosition({ patternIndex, 0, 0, 4, 0 })->setDelay(2);
+    song.noteDataAtPosition({ patternIndex, 0, 0, 6, 0 })->setAsNoteOn(OpenHat, 70);
+    song.noteDataAtPosition({ patternIndex, 0, 0, 8, 0 })->setAsNoteOff();
+    song.noteDataAtPosition({ patternIndex, 0, 0, 10, 0 })->setAsNoteOn(ClosedHat, 60);
+}
+
+Song::ColumnSplit openHatSplit(bool keepNoteLengths)
+{
+    Song::ColumnSplit split;
+    split.trackIndex = 0;
+    split.sourceColumnIndex = 0;
+    split.targetColumnByNote = { { OpenHat, 1 } };
+    split.keepNoteLengths = keepNoteLengths;
+    return split;
+}
+
+} // namespace
+
+void SongTest::test_splitColumn_keepNoteLengthsOff_shouldMoveOnlyNotes()
+{
+    Song song;
+    song.addColumn(0);
+    writeHats(song, 0);
+
+    applyChanges(song, song.splitColumn(openHatSplit(false)));
+
+    for (auto && line : { 0, 4, 10 }) {
+        QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, static_cast<quint64>(line), 0 })->note().value(), ClosedHat);
+    }
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, 4, 0 })->delay(), 2);
+    for (auto && line : { 2, 6 }) {
+        QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, static_cast<quint64>(line), 0 })->type(), NoteData::Type::None);
+        QCOMPARE(song.noteDataAtPosition({ 0, 0, 1, static_cast<quint64>(line), 0 })->note().value(), OpenHat);
+    }
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 1, 2, 0 })->velocity(), 90);
+    // The note-off stays where it was, and the new column gets none
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, 8, 0 })->type(), NoteData::Type::NoteOff);
+    for (auto && line : song.lines({ 0, 0, 1, 0, 0 })) {
+        QVERIFY(line->noteData()->type() != NoteData::Type::NoteOff);
+    }
+}
+
+void SongTest::test_splitColumn_keepNoteLengthsOn_shouldRenderSameNotes()
+{
+    Song song;
+    song.settings().setAutoNoteOffOffset(AutoNoteOffOffset { 0ms });
+    song.addColumn(0);
+    writeHats(song, 0);
+    const auto before = playedNotes(song);
+    QCOMPARE(before.size(), static_cast<size_t>(10)); // Five notes, each ended
+
+    Song unkept;
+    unkept.settings().setAutoNoteOffOffset(AutoNoteOffOffset { 0ms });
+    unkept.addColumn(0);
+    writeHats(unkept, 0);
+    applyChanges(unkept, unkept.splitColumn(openHatSplit(false)));
+    QVERIFY(playedNotes(unkept) != before);
+
+    applyChanges(song, song.splitColumn(openHatSplit(true)));
+
+    QCOMPARE(playedNotes(song), before);
+}
+
+void SongTest::test_splitColumn_keepNoteLengthsOn_shouldMoveNoteOffWithNote()
+{
+    Song song;
+    song.addColumn(0);
+    writeHats(song, 0);
+
+    applyChanges(song, song.splitColumn(openHatSplit(true)));
+
+    // The note-off ending the open hat goes with it
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 1, 8, 0 })->type(), NoteData::Type::NoteOff);
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, 8, 0 })->type(), NoteData::Type::None);
+    // Where a closed hat cut an open hat off, and the other way round, there is a note-off now,
+    // timed as the note that did the cutting
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 1, 4, 0 })->type(), NoteData::Type::NoteOff);
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 1, 4, 0 })->delay(), 2);
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, 2, 0 })->type(), NoteData::Type::NoteOff);
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, 6, 0 })->type(), NoteData::Type::NoteOff);
+}
+
+void SongTest::test_splitColumn_patternSet_shouldLeaveOtherPatterns()
+{
+    Song song;
+    song.addColumn(0);
+    song.createPattern(1);
+    writeHats(song, 0);
+    writeHats(song, 1);
+
+    auto split = openHatSplit(false);
+    split.patternIndex = 1;
+    const auto changes = song.splitColumn(split);
+
+    QVERIFY(!changes.empty());
+    QVERIFY(std::ranges::all_of(changes, [](auto && change) { return change.position.pattern == 1; }));
+}
+
+void SongTest::test_splitColumn_allPatterns_shouldSplitEveryPattern()
+{
+    Song song;
+    song.addColumn(0);
+    song.createPattern(1);
+    writeHats(song, 0);
+    writeHats(song, 1);
+
+    applyChanges(song, song.splitColumn(openHatSplit(false)));
+
+    for (auto && pattern : { 0, 1 }) {
+        QCOMPARE(song.noteDataAtPosition({ static_cast<quint64>(pattern), 0, 1, 2, 0 })->note().value(), OpenHat);
+        QCOMPARE(song.noteDataAtPosition({ static_cast<quint64>(pattern), 0, 0, 2, 0 })->type(), NoteData::Type::None);
+    }
+}
+
+void SongTest::test_splitColumn_twoTargets_shouldMoveEachNoteToItsColumn()
+{
+    Song song;
+    song.addColumn(0);
+    song.addColumn(0);
+    writeHats(song, 0);
+    song.noteDataAtPosition({ 0, 0, 0, 12, 0 })->setAsNoteOn(36, 100);
+
+    auto split = openHatSplit(false);
+    split.targetColumnByNote = { { OpenHat, 1 }, { 36, 2 } };
+    applyChanges(song, song.splitColumn(split));
+
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 1, 2, 0 })->note().value(), OpenHat);
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 2, 12, 0 })->note().value(), 36);
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, 0, 0 })->note().value(), ClosedHat);
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 0, 12, 0 })->type(), NoteData::Type::None);
+}
+
+void SongTest::test_splitColumn_targetHasOldData_shouldClearIt()
+{
+    Song song;
+    song.addColumn(0);
+    writeHats(song, 0);
+    song.noteDataAtPosition({ 0, 0, 1, 3, 0 })->setAsNoteOn(40, 100);
+
+    applyChanges(song, song.splitColumn(openHatSplit(false)));
+
+    QCOMPARE(song.noteDataAtPosition({ 0, 0, 1, 3, 0 })->type(), NoteData::Type::None);
+}
+
+void SongTest::test_columnNoteCounts_shouldCountNotesInScope()
+{
+    Song song;
+    song.createPattern(1);
+    writeHats(song, 0);
+    writeHats(song, 1);
+
+    const auto all = song.columnNoteCounts(0, 0, {});
+    QCOMPARE(all.size(), static_cast<size_t>(2));
+    QCOMPARE(all.at(ClosedHat), static_cast<size_t>(6));
+    QCOMPARE(all.at(OpenHat), static_cast<size_t>(4));
+    QCOMPARE(song.columnNoteCounts(0, 0, 1).at(ClosedHat), static_cast<size_t>(3));
 }
 
 void SongTest::test_transposePattern_drumTrackSet_shouldNotTransposeDrumTrack()

@@ -27,6 +27,7 @@ class SamplerTest : public QObject
 private slots:
     void test_modulationWheel_pads_shouldOpenTheFilterUnderTheKnob();
     void test_automatableParameters_loadedPad_shouldBeListedUnderItsKey();
+    void test_noteSoundName_shouldNameTheLoadedFileOnly();
     void test_applyParameterAutomation_pad_shouldDriveThePadAndClearBack();
     void test_applyParameterModulation_pad_shouldModulateThePadAndClearBack();
     void test_applyParameterAutomation_padRelative_shouldScaleTheKnob();

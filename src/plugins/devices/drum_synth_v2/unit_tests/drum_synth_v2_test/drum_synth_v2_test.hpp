@@ -25,6 +25,7 @@ class DrumSynthV2Test : public QObject
     Q_OBJECT
 
 private slots:
+    void test_noteSoundName_shouldNameTheDrumOnEveryVoiceNote();
     void test_drumSynthV2Device_typeId_shouldDifferFromV1();
     void test_voiceSend_shouldReachTheBusOnItsOwn();
     void test_voiceSend_unrouted_shouldSendNothing();

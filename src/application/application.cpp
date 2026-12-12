@@ -85,6 +85,7 @@
 #include "service/audio_overview_service.hpp"
 #include "service/audio_service.hpp"
 #include "service/automation_service.hpp"
+#include "service/column_split_service.hpp"
 #include "service/device_service.hpp"
 #include "service/dummy_audio_service.hpp"
 #include "service/dummy_midi_service.hpp"
@@ -257,6 +258,7 @@ Application::Application(int & argc, char ** argv)
   , m_midiService { m_smokeTest || m_headlessRender ? std::make_shared<DummyMidiService>(m_deviceService) : std::make_shared<MidiService>(m_deviceService) }
   , m_mixerService { std::make_shared<MixerService>() }
   , m_sideChainService { std::make_shared<SideChainService>() }
+  , m_columnSplitService { std::make_shared<ColumnSplitService>(m_editorService, m_deviceService) }
   , m_mixingOverviewService { std::make_shared<MixingOverviewService>(m_deviceService, m_editorService, m_mixerService, m_sideChainService, m_automationService) }
   , m_mixingOverviewController { std::make_shared<MixingOverviewController>(m_mixingOverviewService) }
   , m_playerService { std::make_shared<PlayerService>(m_midiService, m_mixerService, m_automationService, m_settingsService, m_sideChainService, m_jackService) }
@@ -412,6 +414,7 @@ void Application::setContextProperties()
     m_engine->rootContext()->setContextProperty("audioSettingsModel", m_audioSettingsModel.get());
     m_engine->rootContext()->setContextProperty("automationService", m_automationService.get());
     m_engine->rootContext()->setContextProperty("columnSettingsModel", m_columnSettingsModel.get());
+    m_engine->rootContext()->setContextProperty("columnSplitService", m_columnSplitService.get());
     m_engine->rootContext()->setContextProperty("deviceRackController", m_deviceRackController.get());
     m_engine->rootContext()->setContextProperty("deviceMixerController", m_deviceMixerController.get());
     m_engine->rootContext()->setContextProperty("deviceMetersController", m_deviceMetersController.get());

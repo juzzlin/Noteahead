@@ -1829,6 +1829,73 @@
     </message>
 </context>
 <context>
+    <name>ColumnSplitDialog</name>
+    <message>
+        <source>Split column by note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">取消</translation>
+    </message>
+    <message>
+        <source>Patterns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All patterns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes to move to a new column</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The column has no notes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation type="unfinished">选项</translation>
+    </message>
+    <message>
+        <source>A column for each note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each note picked gets a new column of its own instead of all of them sharing one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep note lengths</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves note-offs with their notes and adds one wherever another note used to cut a note off, so every note still ends where it did. Off, only the notes move, and a note that another one used to cut off rings on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Column names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This column</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New column %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Compressor2ADialog</name>
     <message>
         <source>Compressor 2A (Slot %1)</source>
@@ -8055,6 +8122,10 @@
     </message>
     <message>
         <source>In all patterns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split by note...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -20558,6 +20629,10 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
     <message>
         <source>Column transposed in all patterns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Column split by note</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

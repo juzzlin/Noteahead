@@ -5,6 +5,9 @@ Release date:
 
 New features:
 
+* Split a column by note, e.g. open hats out of a column of closed and open ones
+  - In all patterns or one, named after the drum, sample or note; note-offs stay put unless Keep note lengths is on
+
 * Bass Synth TD V2: circuit-modeled (ACB-style) TB-303 / TD-3-MO acid bass synthesizer kept beside Bass Synth TD
   - Nonlinear 4-pole diode ladder filter solved with trapezoidal Newton-Raphson (per-stage diode saturation, asymmetric input differential pair, feedback OTA clipping, and AC-coupled feedback HPF)
   - Component-level RC+diode control circuit with continuous capacitor recharge, C42 consecutive-accent stacking, EnvMod baseline shift, and CV-domain exponential pitch slide

@@ -762,6 +762,16 @@ void DrumPadDevice::setSelectedVoice(int index)
     m_selectedVoice = std::clamp(index, 0, NumVoices - 1);
 }
 
+std::optional<std::string> DrumPadDevice::noteSoundName(uint8_t note) const
+{
+    for (int voice = 0; voice < DrumSynthV2::NumVoices; voice++) {
+        if (m_voices.at(static_cast<size_t>(voice)).midiNote == note) {
+            return voiceName(voice);
+        }
+    }
+    return {};
+}
+
 uint8_t DrumPadDevice::voiceNote(int index) const
 {
     if (index >= 0 && index < NumVoices) {
