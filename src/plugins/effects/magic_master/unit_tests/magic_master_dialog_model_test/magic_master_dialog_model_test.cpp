@@ -26,11 +26,13 @@
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
 #include "../../magic_master.hpp"
 #include "../../magic_master_dialog_model.hpp"
+#include "../../magic_master_profile_learner.hpp"
 #include "../../magic_master_profile_library.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QDir>
 #include <QFileInfo>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -250,6 +252,122 @@ void MagicMasterDialogModelTest::test_learnedProfileLibrary_andModelActions_shou
     QVERIFY(model.learnedProfileNames().isEmpty());
     // Embedded active profile on the track stays valid until switched away
     QCOMPARE(model.activeCustomProfileName(), QStringLiteral("TranceRef"));
+}
+
+void MagicMasterDialogModelTest::test_matchLufsToggle_shouldRestoreThresholdAndDisengageOnEdits()
+{
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    const QString libDir { tempDir.filePath("profiles") };
+    MagicMasterProfileLibrary library { libDir };
+
+    MasterProfile profileA {};
+    profileA.name = "ProfileA";
+    profileA.sourceTrackCount = 3;
+    profileA.targetLufs = -8.0;
+    profileA.valid = true;
+    QVERIFY(library.saveProfile(profileA));
+
+    MasterProfile profileB {};
+    profileB.name = "ProfileB";
+    profileB.sourceTrackCount = 2;
+    profileB.targetLufs = -11.0;
+    profileB.valid = true;
+    QVERIFY(library.saveProfile(profileB));
+
+    EffectFactory::init();
+    const auto engine { std::make_shared<AudioEngine>() };
+    const auto deviceService { std::make_shared<DeviceService>(engine, std::make_shared<DataService>()) };
+    const auto editorService { std::make_shared<EditorService>() };
+    EffectRackController controller { deviceService, editorService };
+    controller.setIsInsertRack(true);
+    controller.setEffect(0, QString::fromStdString(MagicMaster::typeIdString()));
+
+    MagicMasterDialogModel model;
+    model.setProfileLibraryRoot(libDir);
+    model.setRack(&controller);
+    model.setEffectIndex(0);
+
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(deviceService->insertEffectRack().effect(0)) };
+    QVERIFY(mm);
+
+    namespace C = Constants::NahdXml;
+    controller.setParameterValue(0, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-7.5));
+    QVERIFY(std::abs(mm->thresholdDb() - (-7.5)) < 0.02);
+
+    QSignalSpy lufsMatchSpy { &model, &MagicMasterDialogModel::lufsMatchChanged };
+
+    // 1. Toggle Match LUFS on ProfileA -> applies ProfileA and stores -7.5 dB as pre-match threshold
+    model.toggleMatchLearnedProfileLoudness("ProfileA");
+    const double expectedThreshA { MagicMasterProfileLearner::computeThresholdForTargetLufs(profileA.targetLufs, mm->ceilingDb()) };
+    QCOMPARE(mm->eqProfile(), MagicMaster::EqProfile::Custom);
+    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("ProfileA"));
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileA"));
+    QVERIFY(std::abs(model.preMatchThresholdDb() - (-7.5)) < 0.02);
+    QVERIFY(std::abs(mm->thresholdDb() - expectedThreshA) < 0.02);
+    QVERIFY(lufsMatchSpy.count() >= 1);
+
+    // 2. Toggle Match LUFS on ProfileA again -> restores -7.5 dB while keeping ProfileA active
+    model.toggleMatchLearnedProfileLoudness("ProfileA");
+    QVERIFY(model.lufsMatchedProfileName().isEmpty());
+    QVERIFY(std::abs(mm->thresholdDb() - (-7.5)) < 0.02);
+    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("ProfileA"));
+
+    // 3. Switch directly from ProfileA to ProfileB, then toggle ProfileB off -> restores original -7.5 dB
+    model.toggleMatchLearnedProfileLoudness("ProfileA");
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileA"));
+    model.toggleMatchLearnedProfileLoudness("ProfileB");
+    const double expectedThreshB { MagicMasterProfileLearner::computeThresholdForTargetLufs(profileB.targetLufs, mm->ceilingDb()) };
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileB"));
+    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("ProfileB"));
+    QVERIFY(std::abs(mm->thresholdDb() - expectedThreshB) < 0.02);
+    QVERIFY(std::abs(model.preMatchThresholdDb() - (-7.5)) < 0.02);
+    model.toggleMatchLearnedProfileLoudness("ProfileB");
+    QVERIFY(model.lufsMatchedProfileName().isEmpty());
+    QVERIFY(std::abs(mm->thresholdDb() - (-7.5)) < 0.02);
+
+    // 4. Manual Threshold edit disengages lufsMatchedProfileName
+    model.toggleMatchLearnedProfileLoudness("ProfileA");
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileA"));
+    controller.setParameterValue(0, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-5.0));
+    QVERIFY(model.lufsMatchedProfileName().isEmpty());
+    QVERIFY(std::abs(mm->thresholdDb() - (-5.0)) < 0.02);
+
+    // 5. Manual Ceiling edit (shifting expected threshold) disengages lufsMatchedProfileName
+    model.toggleMatchLearnedProfileLoudness("ProfileA");
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileA"));
+    controller.setParameterValue(0, C::xmlKeyCeiling(), MagicMaster::ceilingPosition(-0.2));
+    QVERIFY(model.lufsMatchedProfileName().isEmpty());
+
+    // Restore default ceiling before subsequent checks
+    controller.setParameterValue(0, C::xmlKeyCeiling(), MagicMaster::ceilingPosition(-1.2));
+
+    // 6. Switching to a built-in profile disengages both lufsMatchedProfileName and activeCustomProfileName without changing Threshold
+    model.toggleMatchLearnedProfileLoudness("ProfileA");
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileA"));
+    const double matchedThreshA { mm->thresholdDb() };
+    controller.setParameterValue(0, C::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::Edm));
+    QVERIFY(model.lufsMatchedProfileName().isEmpty());
+    QVERIFY(model.activeCustomProfileName().isEmpty());
+    QVERIFY(std::abs(mm->thresholdDb() - matchedThreshA) < 0.02);
+
+    // 7. Switching via applyLearnedProfile disengages lufsMatchedProfileName without changing Threshold
+    model.toggleMatchLearnedProfileLoudness("ProfileA");
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileA"));
+    model.applyLearnedProfile("ProfileB");
+    QCOMPARE(model.activeCustomProfileName(), QStringLiteral("ProfileB"));
+    QVERIFY(model.lufsMatchedProfileName().isEmpty());
+    QVERIFY(std::abs(mm->thresholdDb() - matchedThreshA) < 0.02);
+
+    // 8. Renaming the matched profile preserves matched state and restoring threshold works under the new name
+    controller.setParameterValue(0, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-6.5));
+    model.toggleMatchLearnedProfileLoudness("ProfileA");
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileA"));
+    QVERIFY(model.renameLearnedProfile("ProfileA", "ProfileARenamed"));
+    QCOMPARE(model.lufsMatchedProfileName(), QStringLiteral("ProfileARenamed"));
+    model.toggleMatchLearnedProfileLoudness("ProfileARenamed");
+    QVERIFY(model.lufsMatchedProfileName().isEmpty());
+    QVERIFY(std::abs(mm->thresholdDb() - (-6.5)) < 0.02);
 }
 
 } // namespace noteahead

@@ -19,6 +19,7 @@
 #include "../../../view/controllers/effect_dialog_model.hpp"
 #include "magic_master_profile_library.hpp"
 
+#include <QMetaObject>
 #include <QString>
 #include <QStringList>
 #include <QUrl>
@@ -26,9 +27,13 @@
 #include <QVariantMap>
 
 #include <atomic>
+#include <memory>
+#include <optional>
 #include <thread>
 
 namespace noteahead {
+
+class MagicMaster;
 
 class MagicMasterDialogModel : public EffectDialogModel
 {
@@ -42,6 +47,8 @@ class MagicMasterDialogModel : public EffectDialogModel
     Q_PROPERTY(int activeCustomProfileTrackCount READ activeCustomProfileTrackCount NOTIFY customProfileChanged)
     Q_PROPERTY(double activeCustomProfileTargetLufs READ activeCustomProfileTargetLufs NOTIFY customProfileChanged)
     Q_PROPERTY(double activeCustomProfileTargetLra READ activeCustomProfileTargetLra NOTIFY customProfileChanged)
+    Q_PROPERTY(QString lufsMatchedProfileName READ lufsMatchedProfileName NOTIFY lufsMatchChanged)
+    Q_PROPERTY(double preMatchThresholdDb READ preMatchThresholdDb NOTIFY lufsMatchChanged)
 
 public:
     explicit MagicMasterDialogModel(QObject * parent = nullptr);
@@ -81,12 +88,16 @@ public:
     int activeCustomProfileTrackCount() const;
     double activeCustomProfileTargetLufs() const;
     double activeCustomProfileTargetLra() const;
+    QString lufsMatchedProfileName() const;
+    double preMatchThresholdDb() const;
 
     Q_INVOKABLE QVariantMap learnedProfileDetails(const QString & name) const;
     Q_INVOKABLE void applyLearnedProfile(const QString & name);
     Q_INVOKABLE bool renameLearnedProfile(const QString & oldName, const QString & newName);
     Q_INVOKABLE void deleteLearnedProfile(const QString & name);
     Q_INVOKABLE void matchLearnedProfileLoudness();
+    Q_INVOKABLE void unmatchLearnedProfileLoudness();
+    Q_INVOKABLE void toggleMatchLearnedProfileLoudness(const QString & name);
     Q_INVOKABLE QStringList scanAudioFolder(const QUrl & folderUrl) const;
     Q_INVOKABLE QString localPathFromUrl(const QUrl & url) const;
     Q_INVOKABLE void startLearning(const QString & profileName, const QStringList & filePaths);
@@ -98,9 +109,14 @@ signals:
     void learnProgressChanged();
     void learnStatusChanged();
     void customProfileChanged();
+    void lufsMatchChanged();
     void learningFinished(bool success, const QString & name, const QString & message);
 
 private:
+    void connectRackRevisionSignal();
+    void onRackRevisionChanged();
+    void reconcileLufsMatchState();
+    void clearLufsMatchState();
     void finishLearningOnMainThread(const MasterProfile & profile, int totalFiles);
 
     MagicMasterProfileLibrary m_profileLibrary;
@@ -108,6 +124,12 @@ private:
     std::atomic<bool> m_isLearning = false;
     double m_learnProgress = 0.0;
     QString m_learnStatus;
+    QMetaObject::Connection m_rackRevisionConnection;
+    std::weak_ptr<MagicMaster> m_lufsMatchEffect;
+    QString m_lufsMatchedProfileName;
+    std::optional<double> m_preMatchThresholdDb;
+    bool m_updatingLufsMatch = false;
+    QString m_lastActiveCustomProfileName;
 };
 
 } // namespace noteahead

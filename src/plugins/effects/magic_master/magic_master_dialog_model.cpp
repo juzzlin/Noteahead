@@ -16,12 +16,14 @@
 #include "magic_master_dialog_model.hpp"
 
 #include "../../../common/constants.hpp"
+#include "../../../view/controllers/effect_rack_controller.hpp"
 #include "magic_master.hpp"
 #include "magic_master_profile_learner.hpp"
 
 #include <QMetaObject>
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace noteahead {
@@ -29,8 +31,9 @@ namespace noteahead {
 MagicMasterDialogModel::MagicMasterDialogModel(QObject * parent)
   : EffectDialogModel { parent }
 {
-    connect(this, &EffectDialogModel::rackChanged, this, &MagicMasterDialogModel::customProfileChanged);
-    connect(this, &EffectDialogModel::effectIndexChanged, this, &MagicMasterDialogModel::customProfileChanged);
+    connect(this, &EffectDialogModel::rackChanged, this, &MagicMasterDialogModel::connectRackRevisionSignal);
+    connect(this, &EffectDialogModel::rackChanged, this, &MagicMasterDialogModel::onRackRevisionChanged);
+    connect(this, &EffectDialogModel::effectIndexChanged, this, &MagicMasterDialogModel::onRackRevisionChanged);
 }
 
 MagicMasterDialogModel::~MagicMasterDialogModel()
@@ -237,7 +240,7 @@ QString MagicMasterDialogModel::learnStatus() const
 
 QString MagicMasterDialogModel::activeCustomProfileName() const
 {
-    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
+    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm && mm->eqProfile() == MagicMaster::EqProfile::Custom) {
         const auto profile { mm->customProfile() };
         if (profile.valid) {
             return QString::fromStdString(profile.name);
@@ -248,7 +251,7 @@ QString MagicMasterDialogModel::activeCustomProfileName() const
 
 int MagicMasterDialogModel::activeCustomProfileTrackCount() const
 {
-    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
+    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm && mm->eqProfile() == MagicMaster::EqProfile::Custom) {
         const auto profile { mm->customProfile() };
         if (profile.valid) {
             return static_cast<int>(profile.sourceTrackCount);
@@ -259,7 +262,7 @@ int MagicMasterDialogModel::activeCustomProfileTrackCount() const
 
 double MagicMasterDialogModel::activeCustomProfileTargetLufs() const
 {
-    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
+    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm && mm->eqProfile() == MagicMaster::EqProfile::Custom) {
         const auto profile { mm->customProfile() };
         if (profile.valid) {
             return profile.targetLufs;
@@ -270,13 +273,30 @@ double MagicMasterDialogModel::activeCustomProfileTargetLufs() const
 
 double MagicMasterDialogModel::activeCustomProfileTargetLra() const
 {
-    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
+    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm && mm->eqProfile() == MagicMaster::EqProfile::Custom) {
         const auto profile { mm->customProfile() };
         if (profile.valid) {
             return profile.targetLra;
         }
     }
     return 4.0;
+}
+
+QString MagicMasterDialogModel::lufsMatchedProfileName() const
+{
+    if (m_lufsMatchedProfileName.isEmpty()) {
+        return {};
+    }
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) };
+    if (!mm || m_lufsMatchEffect.lock() != mm) {
+        return {};
+    }
+    return m_lufsMatchedProfileName;
+}
+
+double MagicMasterDialogModel::preMatchThresholdDb() const
+{
+    return m_preMatchThresholdDb.value_or(-6.0);
 }
 
 QVariantMap MagicMasterDialogModel::learnedProfileDetails(const QString & name) const
@@ -313,6 +333,7 @@ void MagicMasterDialogModel::applyLearnedProfile(const QString & name)
         setParameterValues({ { Constants::NahdXml::xmlKeyEqProfile(), static_cast<float>(MagicMaster::EqProfile::Custom) } });
         mm->sync();
         notifyRackChanged();
+        m_lastActiveCustomProfileName = activeCustomProfileName();
         emit customProfileChanged();
     }
 }
@@ -324,6 +345,12 @@ bool MagicMasterDialogModel::renameLearnedProfile(const QString & oldName, const
         return false;
     }
 
+    bool renamedMatchedProfile { false };
+    if (m_lufsMatchedProfileName == oldName) {
+        m_lufsMatchedProfileName = trimmedNew;
+        renamedMatchedProfile = true;
+    }
+
     if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
         auto activeProfile { mm->customProfile() };
         if (activeProfile.valid && activeProfile.name == oldName.toStdString()) {
@@ -331,8 +358,13 @@ bool MagicMasterDialogModel::renameLearnedProfile(const QString & oldName, const
             mm->setCustomProfile(activeProfile);
             mm->sync();
             notifyRackChanged();
+            m_lastActiveCustomProfileName = activeCustomProfileName();
             emit customProfileChanged();
         }
+    }
+
+    if (renamedMatchedProfile) {
+        emit lufsMatchChanged();
     }
 
     emit learnedProfilesChanged();
@@ -356,10 +388,72 @@ void MagicMasterDialogModel::matchLearnedProfileLoudness()
     if (!profile.valid) {
         return;
     }
+
+    const bool alreadyUpdating { m_updatingLufsMatch };
+    m_updatingLufsMatch = true;
+    if (m_lufsMatchEffect.lock() != mm || !m_preMatchThresholdDb.has_value()) {
+        m_preMatchThresholdDb = mm->thresholdDb();
+    }
+
     const double targetThresholdDb { MagicMasterProfileLearner::computeThresholdForTargetLufs(profile.targetLufs, mm->ceilingDb()) };
+    m_lufsMatchEffect = mm;
+    m_lufsMatchedProfileName = QString::fromStdString(profile.name);
     setParameterValues({ { Constants::NahdXml::xmlKeyThreshold(), MagicMaster::thresholdPosition(targetThresholdDb) } });
     mm->sync();
     notifyRackChanged();
+    m_updatingLufsMatch = alreadyUpdating;
+    emit lufsMatchChanged();
+}
+
+void MagicMasterDialogModel::unmatchLearnedProfileLoudness()
+{
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) };
+    if (!mm || m_lufsMatchEffect.lock() != mm || !m_preMatchThresholdDb.has_value()) {
+        clearLufsMatchState();
+        return;
+    }
+
+    const double restoreThresholdDb { *m_preMatchThresholdDb };
+    const bool alreadyUpdating { m_updatingLufsMatch };
+    m_updatingLufsMatch = true;
+    m_lufsMatchEffect.reset();
+    m_lufsMatchedProfileName.clear();
+    m_preMatchThresholdDb.reset();
+    setParameterValues({ { Constants::NahdXml::xmlKeyThreshold(), MagicMaster::thresholdPosition(restoreThresholdDb) } });
+    mm->sync();
+    notifyRackChanged();
+    m_updatingLufsMatch = alreadyUpdating;
+    emit lufsMatchChanged();
+}
+
+void MagicMasterDialogModel::toggleMatchLearnedProfileLoudness(const QString & name)
+{
+    reconcileLufsMatchState();
+    if (!m_lufsMatchedProfileName.isEmpty() && m_lufsMatchedProfileName == name) {
+        unmatchLearnedProfileLoudness();
+        return;
+    }
+
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) };
+    if (!mm) {
+        return;
+    }
+
+    const double preMatchDb { (m_lufsMatchEffect.lock() == mm && m_preMatchThresholdDb.has_value()) ? *m_preMatchThresholdDb : mm->thresholdDb() };
+    m_updatingLufsMatch = true;
+    applyLearnedProfile(name);
+
+    const auto profile { mm->customProfile() };
+    if (mm->eqProfile() != MagicMaster::EqProfile::Custom || !profile.valid || QString::fromStdString(profile.name) != name) {
+        m_updatingLufsMatch = false;
+        reconcileLufsMatchState();
+        return;
+    }
+
+    m_lufsMatchEffect = mm;
+    m_preMatchThresholdDb = preMatchDb;
+    matchLearnedProfileLoudness();
+    m_updatingLufsMatch = false;
 }
 
 QStringList MagicMasterDialogModel::scanAudioFolder(const QUrl & folderUrl) const
@@ -374,8 +468,64 @@ QString MagicMasterDialogModel::localPathFromUrl(const QUrl & url) const
 
 void MagicMasterDialogModel::refreshLearnedProfiles()
 {
+    reconcileLufsMatchState();
+    m_lastActiveCustomProfileName = activeCustomProfileName();
     emit learnedProfilesChanged();
     emit customProfileChanged();
+    emit lufsMatchChanged();
+}
+
+void MagicMasterDialogModel::connectRackRevisionSignal()
+{
+    disconnect(m_rackRevisionConnection);
+    if (const auto * controller { qobject_cast<EffectRackController *>(rack()) }; controller) {
+        m_rackRevisionConnection = connect(controller, &EffectRackController::revisionChanged, this, &MagicMasterDialogModel::onRackRevisionChanged);
+    }
+}
+
+void MagicMasterDialogModel::onRackRevisionChanged()
+{
+    if (!m_updatingLufsMatch) {
+        reconcileLufsMatchState();
+    }
+    const QString currentActive { activeCustomProfileName() };
+    if (currentActive != m_lastActiveCustomProfileName) {
+        m_lastActiveCustomProfileName = currentActive;
+        emit customProfileChanged();
+    }
+}
+
+void MagicMasterDialogModel::reconcileLufsMatchState()
+{
+    if (m_lufsMatchedProfileName.isEmpty()) {
+        return;
+    }
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) };
+    if (!mm || m_lufsMatchEffect.lock() != mm) {
+        clearLufsMatchState();
+        return;
+    }
+    const auto profile { mm->customProfile() };
+    if (mm->eqProfile() != MagicMaster::EqProfile::Custom || !profile.valid || QString::fromStdString(profile.name) != m_lufsMatchedProfileName) {
+        clearLufsMatchState();
+        return;
+    }
+    const double expectedThresholdDb { MagicMasterProfileLearner::computeThresholdForTargetLufs(profile.targetLufs, mm->ceilingDb()) };
+    if (std::abs(mm->thresholdDb() - expectedThresholdDb) > 0.05) {
+        clearLufsMatchState();
+        return;
+    }
+}
+
+void MagicMasterDialogModel::clearLufsMatchState()
+{
+    const bool hadMatch { !m_lufsMatchedProfileName.isEmpty() || m_preMatchThresholdDb.has_value() };
+    m_lufsMatchEffect.reset();
+    m_lufsMatchedProfileName.clear();
+    m_preMatchThresholdDb.reset();
+    if (hadMatch) {
+        emit lufsMatchChanged();
+    }
 }
 
 void MagicMasterDialogModel::startLearning(const QString & profileName, const QStringList & filePaths)

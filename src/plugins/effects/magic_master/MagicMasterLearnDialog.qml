@@ -235,6 +235,7 @@ AnimatedDialog {
                     required property string modelData
                     readonly property var details: root.model ? root.model.learnedProfileDetails(modelData) : ({})
                     readonly property bool isActive: root.model && root.model.activeCustomProfileName === modelData
+                    readonly property bool isLufsMatched: root.model && root.model.lufsMatchedProfileName === modelData
                     width: ListView.view ? ListView.view.width - 10 : 500
                     height: Math.max(58, delegateRow.implicitHeight + 12)
                     color: Theme.surfacePanel
@@ -321,15 +322,17 @@ AnimatedDialog {
 
                         AppButton {
                             text: qsTr("Match LUFS")
+                            highlighted: isLufsMatched
                             implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                             enabled: root.model
                             ToolTip.visible: hovered
                             ToolTip.delay: Constants.toolTipDelay
-                            ToolTip.text: qsTr("Set Limiter Threshold so output loudness approximates this profile's reference LUFS (assumes Analyze Song calibration).")
+                            ToolTip.text: isLufsMatched
+                                          ? qsTr("Limiter Threshold is matched to this profile's reference LUFS. Click to restore the previous Threshold (%1 dB).").arg(Number(root.model.preMatchThresholdDb).toFixed(1))
+                                          : qsTr("Set Limiter Threshold so output loudness approximates this profile's reference LUFS (assumes Analyze Song calibration).")
                             onClicked: {
                                 if (root.model) {
-                                    root.model.applyLearnedProfile(modelData);
-                                    root.model.matchLearnedProfileLoudness();
+                                    root.model.toggleMatchLearnedProfileLoudness(modelData);
                                     root.profileApplied();
                                 }
                             }
