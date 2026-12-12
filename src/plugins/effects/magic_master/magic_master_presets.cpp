@@ -68,9 +68,11 @@ const EffectPresetList & MagicMasterPresets::presets()
     // so switching mastering style preserves the project's gain staging.
     static const EffectPresetList presets {
         { "Init", {} },
+        preset("90s Eurodance", { Profile::Synthwave, true, true, true, true, true, true, 1.0, 1.5, -1.0 }),
         preset("Acoustic & Ambient", { Profile::AcousticAmbient, true, true, true, true, false, true, 0.0, 0.0, 0.0 }),
         preset("Bass Heavy", { Profile::ClubBass, true, true, true, true, true, true, 3.0, -1.0, 0.0 }),
         preset("Bright & Airy", { Profile::TranceAir, true, true, true, true, true, true, 0.0, -1.0, 2.0 }),
+        preset("Classic Trance", { Profile::HouseWarm, true, true, true, true, true, true, 1.5, 0.5, -0.5 }),
         preset("Clip & Limit Only", { Profile::FlatPink, false, false, false, false, true, true, 0.0, 0.0, 0.0 }),
         preset("Deep House", { Profile::HouseWarm, true, true, true, true, false, true, 2.0, -0.5, -2.0 }),
         preset("Drum & Bass", { Profile::ClubBass, true, true, true, true, true, true, 3.0, -1.5, 1.0 }),

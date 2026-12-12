@@ -16,6 +16,8 @@ New features:
   - Analyzes single tracks or folders offline using median aggregation across tonal balance, crest/dynamics, and stereo width
   - Saves profiles locally and embeds active custom profiles in project files for portability, with toggleable opt-in loudness matching
 
+* Magic Master: add 90s Eurodance and Classic Trance factory presets and tame Trance Air top-end brightness
+
 Bug fixes:
 
 * Song Overview: the tracks have the editor's colours, and the tooltips follow the mouse

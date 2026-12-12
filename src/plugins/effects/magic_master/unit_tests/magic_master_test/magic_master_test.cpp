@@ -702,7 +702,7 @@ void MagicMasterTest::test_computeAutoEqGains_fullStrength_shouldMatchTheFormula
     const auto cutGains { MagicMaster::computeAutoEqGains(hotAir, MagicMaster::EqProfile::Edm, context, 0.75, 1.0) };
     QVERIFY2(cutGains[MagicMaster::EqBandCount - 1] < -5.0, qPrintable(QString { "hotAir cut=%1" }.arg(cutGains[MagicMaster::EqBandCount - 1])));
 
-    // Bass-excess coupling: when 85 Hz Bass is already hot above TranceAir contour (2.5 dB), Sub upward boost tapers to zero
+    // Bass-excess coupling: when 85 Hz Bass is already hot above TranceAir contour (3.5 dB), Sub upward boost tapers to zero
     const std::array<double, MagicMaster::EqBandCount> hotBassLowSub { -8.35, 7.92, 0.0, 0.0, 0.0, 0.0, 0.0 };
     const auto hotBassGains { MagicMaster::computeAutoEqGains(hotBassLowSub, MagicMaster::EqProfile::TranceAir, context, MagicMaster::CalibratedEqSlope, 1.0) };
     QCOMPARE(hotBassGains[0], 0.0);
@@ -989,7 +989,7 @@ void MagicMasterTest::test_factoryPresets_shouldPreserveThresholdAndCeilingAndBe
     mm.setSampleRate(Rate);
 
     const auto & presets { mm.factoryPresets() };
-    QCOMPARE(presets.size(), size_t { 21 });
+    QCOMPARE(presets.size(), size_t { 23 });
     QCOMPARE(presets.front().name, std::string { "Init" });
 
     std::set<std::string> seen;
@@ -1389,10 +1389,12 @@ void MagicMasterTest::test_presets_shouldKeepLufsConsistentWhileShapingTone()
     }
 
     // Part 2: Full-chain mastering presets on a wideband mix should stay close in LUFS
-    const std::array<const char *, 14> presetNames {
+    const std::array<const char *, 16> presetNames {
+        "90s Eurodance",
         "Acoustic & Ambient",
         "Bass Heavy",
         "Bright & Airy",
+        "Classic Trance",
         "Deep House",
         "Drum & Bass",
         "Festival Drop",
@@ -1464,11 +1466,18 @@ void MagicMasterTest::test_newProfiles_shouldVoiceDistinctContoursAndDynamics()
     const auto edm { MagicMaster::eqProfileContour(MagicMaster::EqProfile::Edm, emptyContext) };
     const auto clubBass { MagicMaster::eqProfileContour(MagicMaster::EqProfile::ClubBass, emptyContext) };
     const auto houseWarm { MagicMaster::eqProfileContour(MagicMaster::EqProfile::HouseWarm, emptyContext) };
+    const auto tranceAir { MagicMaster::eqProfileContour(MagicMaster::EqProfile::TranceAir, emptyContext) };
     const auto flatPink { MagicMaster::eqProfileContour(MagicMaster::EqProfile::FlatPink, emptyContext) };
     const auto popVocal { MagicMaster::eqProfileContour(MagicMaster::EqProfile::PopVocal, emptyContext) };
     const auto acoustic { MagicMaster::eqProfileContour(MagicMaster::EqProfile::AcousticAmbient, emptyContext) };
     const auto hipHop { MagicMaster::eqProfileContour(MagicMaster::EqProfile::HipHopTrap, emptyContext) };
     const auto lofi { MagicMaster::eqProfileContour(MagicMaster::EqProfile::LoFiVintage, emptyContext) };
+
+    // Trance Air: brighter than EDM at 4.8 kHz & 13 kHz, while tamed below 0 dB at 4.8 kHz and <= -3.5 dB at 13 kHz
+    QVERIFY(tranceAir[5] > edm[5]);
+    QVERIFY(tranceAir[6] > edm[6]);
+    QVERIFY(tranceAir[5] < 0.0);
+    QVERIFY(tranceAir[6] <= -3.5);
 
     // Pop / Vocal: tighter 40 Hz sub than EDM, clearer 1.4 kHz & 4.8 kHz presence than Club Bass
     QVERIFY(popVocal[0] < edm[0]);
