@@ -435,7 +435,7 @@ EffectDialog {
 
                 AppButton {
                     text: qsTr("Learn...")
-                    implicitWidth: Math.max(64, implicitContentWidth + 14)
+                    implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 16)
                     enabled: !renderService.isRendering
                     onClicked: learnDialog.open()
                     ToolTip.visible: hovered

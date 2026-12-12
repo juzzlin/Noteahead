@@ -25,12 +25,21 @@ import "../Components"
 AnimatedDialog {
     id: root
     title: "<strong>" + qsTr("Learn Mastering Profile") + "</strong>"
+    parent: Overlay.overlay
+    anchors.centerIn: parent
     modal: true
-    width: 600
-    height: 520
+    focus: true
+    width: parent ? parent.width * Constants.defaultDialogScale : 880
+    height: parent ? parent.height * Constants.defaultDialogScale : 640
 
     Universal.theme: Universal.Dark
     Universal.accent: themeService.accentColor
+
+    background: Rectangle {
+        color: Theme.surfaceDialog
+        border.color: Theme.borderSubtle
+        radius: 2
+    }
 
     property var model: null
     property var selectedFiles: []
@@ -113,21 +122,21 @@ AnimatedDialog {
 
                     AppButton {
                         text: qsTr("Add Files...")
-                        implicitWidth: Math.max(88, implicitContentWidth + 14)
+                        implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                         enabled: !root.model || !root.model.isLearning
                         onClicked: addFilesDialog.open()
                     }
 
                     AppButton {
                         text: qsTr("Add Folder...")
-                        implicitWidth: Math.max(96, implicitContentWidth + 14)
+                        implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                         enabled: !root.model || !root.model.isLearning
                         onClicked: addFolderDialog.open()
                     }
 
                     AppButton {
                         text: qsTr("Clear")
-                        implicitWidth: Math.max(58, implicitContentWidth + 12)
+                        implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                         enabled: root.selectedFiles.length > 0 && (!root.model || !root.model.isLearning)
                         onClicked: root.selectedFiles = []
                     }
@@ -135,7 +144,7 @@ AnimatedDialog {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 84
+                    Layout.preferredHeight: 140
                     color: Theme.surfaceSunken
                     border.color: Theme.borderSubtle
                     radius: 2
@@ -188,7 +197,7 @@ AnimatedDialog {
                     AppButton {
                         text: root.model && root.model.isLearning ? qsTr("Learning...") : qsTr("Learn & Apply")
                         highlighted: true
-                        implicitWidth: Math.max(110, implicitContentWidth + 16)
+                        implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                         enabled: root.model && !root.model.isLearning && nameField.text.trim() !== "" && root.selectedFiles.length > 0
                         onClicked: root.model.startLearning(nameField.text.trim(), root.selectedFiles)
                     }
@@ -307,7 +316,7 @@ AnimatedDialog {
                         AppButton {
                             text: isActive ? qsTr("Active") : qsTr("Apply")
                             highlighted: isActive
-                            implicitWidth: Math.max(60, implicitContentWidth + 12)
+                            implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                             onClicked: {
                                 if (root.model) {
                                     root.model.applyLearnedProfile(modelData);
@@ -318,7 +327,7 @@ AnimatedDialog {
 
                         AppButton {
                             text: qsTr("Match LUFS")
-                            implicitWidth: Math.max(82, implicitContentWidth + 12)
+                            implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                             enabled: root.model
                             ToolTip.visible: hovered
                             ToolTip.delay: Constants.toolTipDelay
@@ -334,7 +343,7 @@ AnimatedDialog {
 
                         AppButton {
                             text: qsTr("Delete")
-                            implicitWidth: Math.max(60, implicitContentWidth + 12)
+                            implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + 24)
                             enabled: root.model && !root.model.isLearning
                             onClicked: root.model.deleteLearnedProfile(modelData)
                         }
