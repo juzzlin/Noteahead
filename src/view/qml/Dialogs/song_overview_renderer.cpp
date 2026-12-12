@@ -201,6 +201,28 @@ void SongOverviewRenderer::setAutomationCurveColors(const QVariantList & colors)
     }
 }
 
+QVariantList SongOverviewRenderer::trackColors() const
+{
+    QVariantList colors;
+    for (auto && color : m_trackColors) {
+        colors.append(color);
+    }
+    return colors;
+}
+
+void SongOverviewRenderer::setTrackColors(const QVariantList & colors)
+{
+    QList<QColor> list;
+    for (auto && color : colors) {
+        list.append(qvariant_cast<QColor>(color));
+    }
+    if (m_trackColors != list) {
+        m_trackColors = list;
+        emit trackColorsChanged();
+        update();
+    }
+}
+
 qreal SongOverviewRenderer::scrollX() const
 {
     return m_scrollX;
@@ -564,9 +586,12 @@ void SongOverviewRenderer::selectRect(qreal x1, qreal y1, qreal x2, qreal y2, bo
 
 QColor SongOverviewRenderer::trackColor(int trackPosition) const
 {
-    // Golden-ratio steps round the hue circle: neighbours never look alike, however many tracks
-    const double hue = std::fmod(0.08 + static_cast<double>(std::max(trackPosition, 0)) * 0.6180339887, 1.0);
-    return QColor::fromHsvF(static_cast<float>(hue), 0.55f, 0.95f);
+    const auto & tracks = m_controller ? m_controller->overview().tracks : std::vector<SongOverview::Track> {};
+    if (m_trackColors.isEmpty() || trackPosition < 0 || static_cast<size_t>(trackPosition) >= tracks.size()) {
+        return TextColor;
+    }
+    // By the track's index, as the editor picks it, so that a track keeps its colour where it is moved
+    return m_trackColors.at(static_cast<int>(tracks.at(static_cast<size_t>(trackPosition)).index % static_cast<size_t>(m_trackColors.size())));
 }
 
 void SongOverviewRenderer::setHoveredCurve(int kind, qint64 automationId)
@@ -929,6 +954,22 @@ void SongOverviewRenderer::paintStrip(QPainter * painter) const
 
     const double firstLine = m_scrollX / m_pixelsPerLine;
     const double lastLine = (m_scrollX + width() - TrackColumnWidth) / m_pixelsPerLine;
+
+    // Drawn after the blocks, so that a label too long for a short position's block can run on over
+    // the next ones instead of not showing at all
+    struct KeyLabel
+    {
+        double left = 0.0;
+        double top = 0.0;
+        //! Where its block ends: a label that runs past it gets a backdrop to stand out from the next
+        double blockRight = 0.0;
+        QString text;
+        bool known = true;
+    };
+
+    std::vector<KeyLabel> keyLabels;
+    //! Where the position numbers are, so that a label running over one hides all of it, not part
+    std::vector<QRectF> positionNumbers;
     // The active position's block takes on the accent
     QColor activeFill = m_accentColor;
     activeFill.setAlphaF(0.35f);
@@ -953,15 +994,7 @@ void SongOverviewRenderer::paintStrip(QPainter * painter) const
             painter->setFont(smallFont);
             painter->setPen(FaintText);
             painter->drawText(QRectF { inner.left(), inner.top() + 1.0, inner.width(), 11.0 }, Qt::AlignLeft | Qt::AlignVCenter, QString::number(row.position));
-            if (row.keyChange) {
-                // The key the song changes to here, after the position, or a question mark where
-                // the notes fit no key
-                const double keyLeft = inner.left() + smallMetrics.horizontalAdvance(QString::number(row.position)) + 6.0;
-                painter->setFont(smallBoldFont);
-                painter->setPen(row.keyChange->empty() ? FaintText : m_accentColor);
-                painter->drawText(QRectF { keyLeft, inner.top() + 1.0, std::max(inner.right() - keyLeft, 0.0), 11.0 }, Qt::AlignLeft | Qt::AlignVCenter,
-                                  row.keyChange->empty() ? QStringLiteral("?") : QString::fromStdString(*row.keyChange));
-            }
+            positionNumbers.emplace_back(inner.left(), inner.top() + 1.0, smallMetrics.horizontalAdvance(QString::number(row.position)), 11.0);
             const auto number = QString::number(row.pattern);
             const QRectF bottom { inner.left(), inner.top() + 12.0, inner.width(), inner.height() - 13.0 };
             painter->setFont(boldFont);
@@ -976,6 +1009,12 @@ void SongOverviewRenderer::paintStrip(QPainter * painter) const
                 painter->drawText(QRectF { nameLeft, bottom.top(), bottom.right() - nameLeft, bottom.height() }, Qt::AlignLeft | Qt::AlignVCenter,
                                   metrics.elidedText(name, Qt::ElideRight, bottom.right() - nameLeft));
             }
+        }
+        if (row.keyChange) {
+            // The key the song changes to here, after the position number where the block has room
+            // for one, or a question mark where the notes fit no key
+            const double keyLeft = block.width() >= 16.0 ? block.left() + 4.0 + smallMetrics.horizontalAdvance(QString::number(row.position)) + 6.0 : block.left() + KeyChangeMarkWidth + 2.0;
+            keyLabels.push_back({ .left = keyLeft, .top = block.top() + 1.0, .blockRight = block.right(), .text = row.keyChange->empty() ? QStringLiteral("?") : QString::fromStdString(*row.keyChange), .known = !row.keyChange->empty() });
         }
         if (row.keyChange && !row.keyChange->empty()) {
             // Where a key starts, so that it shows even where the block is too narrow for its name
@@ -994,6 +1033,22 @@ void SongOverviewRenderer::paintStrip(QPainter * painter) const
         if (row.skipped) {
             painter->fillRect(block, SkippedShade);
         }
+    }
+    painter->setFont(smallBoldFont);
+    const QFontMetricsF smallBoldMetrics { smallBoldFont };
+    for (auto && label : keyLabels) {
+        const QRectF textRect { label.left, label.top, smallBoldMetrics.horizontalAdvance(label.text) + 4.0, 11.0 };
+        if (textRect.right() > label.blockRight) {
+            QRectF backdrop = textRect;
+            for (auto && number : positionNumbers) {
+                if (number.left() >= label.blockRight && number.intersects(backdrop)) {
+                    backdrop.setRight(std::max(backdrop.right(), number.right() + 1.0));
+                }
+            }
+            painter->fillRect(backdrop, CellFill);
+        }
+        painter->setPen(label.known ? m_accentColor : FaintText);
+        painter->drawText(textRect.adjusted(2.0, 0.0, 0.0, 0.0), Qt::AlignLeft | Qt::AlignVCenter, label.text);
     }
     painter->restore();
 }

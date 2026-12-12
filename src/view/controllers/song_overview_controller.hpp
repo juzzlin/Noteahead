@@ -141,6 +141,9 @@ private:
     void updatePlayheadFromTick(quint64 tick);
     void setPlayhead(int row, double line);
     void addPositionMutes(QVariantMap & target, const SongOverview::Row & row, size_t track, size_t column) const;
+    //! What the tooltip of a position's block on the strip says: the position, its pattern, its length,
+    //! its key and what it leaves out.
+    QString stripToolTip(const SongOverview::Row & row) const;
     //! Drops what is no longer a note: undone, deleted or moved by an edit elsewhere.
     void pruneSelection();
     std::vector<Position> selection() const;

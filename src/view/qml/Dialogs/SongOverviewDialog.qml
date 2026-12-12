@@ -19,6 +19,7 @@ import QtQuick.Controls.Universal 2.15
 import QtQuick.Layouts 1.15
 import Noteahead 1.0
 import "../Components"
+import "../ToolBar"
 
 AnimatedDialog {
     id: root
@@ -448,10 +449,27 @@ AnimatedDialog {
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Draw the automations over the notes of their tracks, as the editor's curves")
                 }
-                AppButton {
-                    text: playerService.isPlaying ? qsTr("Stop") : qsTr("Play")
-                    implicitWidth: Constants.defaultButtonWidth
-                    onClicked: UiService.togglePlay()
+                // The main toolbar's Play and Stop, in one button
+                ToolBarButtonBase {
+                    id: playButton
+                    Layout.preferredWidth: Constants.mainToolBarButtonSize
+                    Layout.preferredHeight: Constants.mainToolBarButtonSize
+                    Layout.alignment: Qt.AlignVCenter
+                    toolTipText: playerService.isPlaying ? qsTr("Stop playing") : qsTr("Start playing from the current position")
+                    onLeftClicked: UiService.togglePlay()
+                    function updateImage(): void {
+                        setImageSource(playerService.isPlaying ? "../Graphics/stop.png" : "../Graphics/play.png");
+                    }
+                    Component.onCompleted: {
+                        setScale(1.0);
+                        updateImage();
+                    }
+                    Connections {
+                        target: playerService
+                        function onIsPlayingChanged() {
+                            playButton.updateImage();
+                        }
+                    }
                 }
             }
 
@@ -488,6 +506,7 @@ AnimatedDialog {
                         accentColor: themeService.accentColor
                         automationsVisible: settingsService.songOverviewAutomationsVisible
                         automationCurveColors: themeService.automationCurveColors
+                        trackColors: themeService.trackHeaderTextColors
                         activeRow: songOverviewController.playheadRow
                         // Lanes grow to fill the view when there are few tracks
                         laneHeight: (flickable.height - stripHeight) / Math.max(songOverviewController.trackCount, 1) - laneSpacing
@@ -688,6 +707,7 @@ AnimatedDialog {
                     }
 
                     MouseArea {
+                        id: overviewMouseArea
                         anchors.fill: parent
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -805,10 +825,16 @@ AnimatedDialog {
                             flickable.contentX = Math.min(Math.max(songLine * renderer.pixelsPerLine + renderer.trackColumnWidth - wheel.x, 0), root.maxContentX());
                             root.setHover({});
                         }
-                        ToolTip.visible: containsMouse && root.noteDrag === null && root.pan === null && root.bandSelect === null && (root.hover.isNote === true || root.hover.isTrack === true || root.hover.isCurve === true)
-                        ToolTip.text: root.hover.isFocusButton === true ? root.focusToolTip(root.hover.track) : root.hover.isTrack === true ? root.trackToolTip(root.hover.track) : root.hover.isCurve === true ? root.hover.trackName + "  " + root.curveName(root.hover) : root.hover.isNote === true ? root.hover.trackName + "  " + root.hover.noteName + "  " + qsTr("Line") + " " + root.hover.line + ((root.hover.trackMutedAtPosition === true || root.hover.columnMutedAtPosition === true) ? "  " + qsTr("(muted at position %1)").arg(root.hover.position) : "") : ""
-                        ToolTip.delay: Constants.toolTipDelay
-                        ToolTip.timeout: Constants.toolTipTimeout
+                        // Not the attached ToolTip, which sits by the item rather than the pointer, and
+                        // this item is the whole overview
+                        ToolTip {
+                            x: overviewMouseArea.mouseX + 16
+                            y: overviewMouseArea.mouseY + 20
+                            visible: overviewMouseArea.containsMouse && root.noteDrag === null && root.pan === null && root.bandSelect === null && (root.hover.isNote === true || root.hover.isTrack === true || root.hover.isCurve === true || root.hover.isStrip === true)
+                            text: root.hover.isStrip === true ? root.hover.stripToolTip : root.hover.isFocusButton === true ? root.focusToolTip(root.hover.track) : root.hover.isTrack === true ? root.trackToolTip(root.hover.track) : root.hover.isCurve === true ? root.hover.trackName + "  " + root.curveName(root.hover) : root.hover.isNote === true ? root.hover.trackName + "  " + root.hover.noteName + "  " + qsTr("Line") + " " + root.hover.line + ((root.hover.trackMutedAtPosition === true || root.hover.columnMutedAtPosition === true) ? "  " + qsTr("(muted at position %1)").arg(root.hover.position) : "") : ""
+                            delay: Constants.toolTipDelay
+                            timeout: Constants.toolTipTimeout
+                        }
                     }
                 }
             }

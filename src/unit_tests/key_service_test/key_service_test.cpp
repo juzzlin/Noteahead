@@ -27,6 +27,7 @@
 #include "../../application/service/song_overview_builder.hpp"
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/song.hpp"
+#include "../../view/controllers/song_overview_controller.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QSignalSpy>
@@ -252,6 +253,30 @@ void KeyServiceTest::test_noteColumnModelHandler_settingOn_shouldWriteFlats()
     settingsService->setSpellNotesByKey(true);
 
     QVERIFY(lineText().startsWith("Db4"));
+}
+
+void KeyServiceTest::test_songOverviewController_stripTarget_shouldDescribeThePosition()
+{
+    const auto editorService = std::make_shared<EditorService>();
+    const auto song = editorService->song();
+    writeModulatingSong(*song);
+    song->setPatternName(1, "Verse");
+    const auto keyService = std::make_shared<KeyService>(editorService, nullptr);
+    keyService->update();
+    SongOverviewController controller { editorService, nullptr, nullptr, nullptr, keyService };
+    controller.setActive(true);
+
+    const auto changeTarget = controller.targetAt(2, -1, 0.0, 0.0, 0.0);
+    QVERIFY(changeTarget["isStrip"].toBool());
+    const auto changeText = changeTarget["stripToolTip"].toString();
+    QVERIFY(changeText.contains("Position 2"));
+    QVERIFY(changeText.contains("Pattern 1: Verse"));
+    QVERIFY(changeText.contains(QString { "Lines: %1" }.arg(song->lineCount(1))));
+    QVERIFY(changeText.contains("Key: G, from this position"));
+
+    const auto laterText = controller.targetAt(3, -1, 0.0, 0.0, 0.0)["stripToolTip"].toString();
+    QVERIFY(laterText.contains("Key: G"));
+    QVERIFY(!laterText.contains("from this position"));
 }
 
 } // namespace noteahead

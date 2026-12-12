@@ -192,6 +192,8 @@ QVariantMap SongOverviewController::targetAt(int row, int lane, double line, dou
         // The play order strip: the cursor stays on its track
         target["track"] = cursor.track;
         target["column"] = cursor.column;
+        target["isStrip"] = true;
+        target["stripToolTip"] = stripToolTip(overviewRow);
         return target;
     }
 
@@ -226,6 +228,36 @@ QVariantMap SongOverviewController::targetAt(int row, int lane, double line, dou
     target["column"] = column;
     addPositionMutes(target, overviewRow, track.index, column);
     return target;
+}
+
+QString SongOverviewController::stripToolTip(const SongOverview::Row & row) const
+{
+    QStringList lines;
+    lines << tr("Position %1").arg(row.position);
+    const auto pattern = m_overview.patterns.find(row.pattern);
+    const auto name = pattern != m_overview.patterns.end() ? QString::fromStdString(pattern->second.name) : QString {};
+    lines << (name.isEmpty() ? tr("Pattern %1").arg(row.pattern) : tr("Pattern %1: %2").arg(row.pattern).arg(name));
+    lines << tr("Lines: %1").arg(row.lineCount);
+    if (row.skipped) {
+        // Not played, so not in any key either
+        lines << tr("Skipped");
+    } else if (const auto key = m_keyService ? m_keyService->keyAtPosition(row.position) : std::nullopt; key) {
+        const auto keyName = QString::fromStdString(key->name());
+        lines << (row.keyChange ? tr("Key: %1, from this position").arg(keyName) : tr("Key: %1").arg(keyName));
+    }
+    if (row.hasMutes()) {
+        QStringList muted;
+        for (auto && track : row.mutedTracks) {
+            if (const auto lane = m_overview.trackPosition(track); lane) {
+                muted << QString::fromStdString(m_overview.tracks.at(*lane).name);
+            }
+        }
+        if (!row.mutedColumns.empty()) {
+            muted << tr("columns: %1").arg(row.mutedColumns.size());
+        }
+        lines << tr("Muted here: %1").arg(muted.join(", "));
+    }
+    return lines.join("\n");
 }
 
 void SongOverviewController::addPositionMutes(QVariantMap & target, const SongOverview::Row & row, size_t track, size_t column) const

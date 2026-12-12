@@ -35,6 +35,7 @@ private slots:
     void test_spellingKey_settingOff_shouldBeNone();
     void test_spellingKey_settingToggled_shouldAnnounce();
     void test_noteColumnModelHandler_settingOn_shouldWriteFlats();
+    void test_songOverviewController_stripTarget_shouldDescribeThePosition();
 };
 
 } // namespace noteahead

@@ -52,6 +52,8 @@ class SongOverviewRenderer : public QQuickPaintedItem
     Q_PROPERTY(bool automationsVisible READ automationsVisible WRITE setAutomationsVisible NOTIFY automationsVisibleChanged)
     //! The palette the editor draws its automation curves in, picked from by a curve's colorIndex.
     Q_PROPERTY(QVariantList automationCurveColors READ automationCurveColors WRITE setAutomationCurveColors NOTIFY automationCurveColorsChanged)
+    //! The palette the editor colours its tracks with, picked from by track index as the editor does.
+    Q_PROPERTY(QVariantList trackColors READ trackColors WRITE setTrackColors NOTIFY trackColorsChanged)
     //! How far the view has scrolled: the content point at the item's top left.
     Q_PROPERTY(qreal scrollX READ scrollX WRITE setScrollX NOTIFY scrollChanged)
     Q_PROPERTY(qreal scrollY READ scrollY WRITE setScrollY NOTIFY scrollChanged)
@@ -100,6 +102,8 @@ public:
 
     QVariantList automationCurveColors() const;
     void setAutomationCurveColors(const QVariantList & colors);
+    QVariantList trackColors() const;
+    void setTrackColors(const QVariantList & colors);
 
     qreal scrollX() const;
     void setScrollX(qreal scrollX);
@@ -156,7 +160,7 @@ public:
     //! @p kind draws none so.
     Q_INVOKABLE void setHoveredCurve(int kind, qint64 automationId);
 
-    //! The colour of the track at @p trackPosition.
+    //! The colour of the track shown at @p trackPosition: the editor's colour for its track.
     Q_INVOKABLE QColor trackColor(int trackPosition) const;
 
     void paint(QPainter * painter) override;
@@ -166,6 +170,7 @@ signals:
     void accentColorChanged();
     void automationsVisibleChanged();
     void automationCurveColorsChanged();
+    void trackColorsChanged();
     void scrollChanged();
     void activeRowChanged();
     void layoutChanged();
@@ -227,6 +232,7 @@ private:
     QColor m_accentColor { "#ffaa00" };
     bool m_automationsVisible { true };
     QList<QColor> m_automationCurveColors;
+    QList<QColor> m_trackColors;
     std::optional<std::pair<int, uint64_t>> m_hoveredCurve;
     qreal m_scrollX { 0.0 };
     qreal m_scrollY { 0.0 };

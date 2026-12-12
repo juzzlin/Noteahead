@@ -7,6 +7,8 @@ New features:
 
 * Song Overview: the detected key of the song, and where it changes, on the play order strip
 
+* Song Overview: a tooltip on each position's block, and the toolbar's Play/Stop icons
+
 * Settings => General: Spell notes by key writes black keys as sharps or flats by the detected key, e.g. Db3 in Ab major
 
 * Noise FX: add Whistle filter mode with parallel roaring body and dual stereo-crossed high-Q Aeolian whistle resonators, upgrade Wind / Howling Wind / Storm Gale presets, and add Arctic Blizzard preset
@@ -15,6 +17,8 @@ New features:
   - Saves profiles locally and embeds active custom profiles in project files for portability, with opt-in loudness matching
 
 Bug fixes:
+
+* Song Overview: the tracks have the editor's colours, and the tooltips follow the mouse
 
 Other:
 
