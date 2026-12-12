@@ -31,8 +31,6 @@
 #include <QStandardPaths>
 
 #include <algorithm>
-#include <array>
-#include <cmath>
 #include <vector>
 
 namespace noteahead {
@@ -50,38 +48,6 @@ QString sanitizedFileName(const QString & profileName)
         sanitized = QString::fromLatin1(QCryptographicHash::hash(profileName.toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
     }
     return sanitized;
-}
-
-template<size_t N>
-QString joinDoubles(const std::array<double, N> & values)
-{
-    QStringList parts;
-    parts.reserve(static_cast<qsizetype>(N));
-    for (const double value : values) {
-        parts.append(QString::number(value, 'g', 9));
-    }
-    return parts.join(',');
-}
-
-template<size_t N>
-bool parseDoubles(const QString & text, std::array<double, N> & out)
-{
-    if (text.isEmpty()) {
-        return false;
-    }
-    const auto parts { text.split(u',') };
-    if (parts.size() != static_cast<qsizetype>(N)) {
-        return false;
-    }
-    for (size_t i = 0; i < N; i++) {
-        bool ok { false };
-        const double value { parts.at(static_cast<qsizetype>(i)).toDouble(&ok) };
-        if (!ok || !std::isfinite(value)) {
-            return false;
-        }
-        out[i] = value;
-    }
-    return true;
 }
 
 MagicMasterProfileLearner::TrackMeasurements analyzeFile(const QString & filePath)
@@ -195,58 +161,10 @@ std::optional<MasterProfile> MagicMasterProfileLibrary::loadProfile(const QStrin
             return std::nullopt;
         }
         NahdXmlReader reader { file };
-        namespace C = Constants::NahdXml;
-        if (!reader.readNextStartElement() || reader.name() != C::xmlKeyMasterProfile()) {
+        if (!reader.readNextStartElement() || reader.name() != Constants::NahdXml::xmlKeyMasterProfile()) {
             return std::nullopt;
         }
-
-        MasterProfile profile {};
-        profile.name = reader.attribute(C::xmlKeyName()).toString().toStdString();
-        bool countOk { false };
-        if (const auto countVal { reader.attribute(C::xmlKeySourceTrackCount()).toString().toULongLong(&countOk) }; countOk) {
-            profile.sourceTrackCount = static_cast<size_t>(countVal);
-        }
-
-        const bool contourOk { parseDoubles(reader.attribute(C::xmlKeyContour()).toString(), profile.contour) };
-        std::array<double, 4> mb {};
-        const bool mbOk { parseDoubles(reader.attribute(C::xmlKeyMbVoicing()).toString(), mb) };
-        if (mbOk) {
-            profile.mbLowAttackMs = std::clamp(mb[0], 5.0, 100.0);
-            profile.mbLowRatioScale = std::clamp(mb[1], 0.5, 2.0);
-            profile.mbLowPushScale = std::clamp(mb[2], 0.5, 2.0);
-            profile.mbThresholdTrimDb = std::clamp(mb[3], -6.0, 6.0);
-        }
-
-        std::array<double, 3> stereo {};
-        const bool stereoOk { parseDoubles(reader.attribute(C::xmlKeyStereoVoicing()).toString(), stereo) };
-        if (stereoOk) {
-            profile.stereoMidWidthTrim = std::clamp(stereo[0], -0.25, 0.25);
-            profile.stereoHighWidthTrim = std::clamp(stereo[1], -0.25, 0.30);
-            profile.stereoSheenOffsetDb = std::clamp(stereo[2], -18.0, 6.0);
-        }
-
-        std::array<double, 2> clipper {};
-        const bool clipperOk { parseDoubles(reader.attribute(C::xmlKeyClipperVoicing()).toString(), clipper) };
-        if (clipperOk) {
-            profile.clipCeilingOffsetDb = std::clamp(clipper[0], 0.0, 6.0);
-            profile.clipKneeDb = std::clamp(clipper[1], 0.5, 6.0);
-        }
-
-        bool lufsOk { false };
-        if (const auto s { reader.attribute(C::xmlKeyTargetLufs()).toString() }; !s.isEmpty()) {
-            if (const double v { s.toDouble(&lufsOk) }; lufsOk && std::isfinite(v)) {
-                profile.targetLufs = std::clamp(v, -60.0, 0.0);
-            }
-        }
-
-        bool lraOk { false };
-        if (const auto s { reader.attribute(C::xmlKeyTargetLra()).toString() }; !s.isEmpty()) {
-            if (const double v { s.toDouble(&lraOk) }; lraOk && std::isfinite(v)) {
-                profile.targetLra = std::clamp(v, 0.0, 30.0);
-            }
-        }
-
-        profile.valid = contourOk && mbOk && stereoOk && clipperOk;
+        const auto profile { deserializeMasterProfileFromXml(reader) };
         return profile.valid ? std::optional<MasterProfile> { profile } : std::nullopt;
     };
 
@@ -283,20 +201,10 @@ bool MagicMasterProfileLibrary::saveProfile(const MasterProfile & profile) const
         return false;
     }
 
-    namespace C = Constants::NahdXml;
     NahdXmlWriter writer { file };
     writer.setAutoFormatting(true);
     writer.writeStartDocument();
-    writer.writeStartElement(C::xmlKeyMasterProfile());
-    writer.writeAttribute(C::xmlKeyName(), QString::fromStdString(profile.name));
-    writer.writeAttribute(C::xmlKeySourceTrackCount(), QString::number(profile.sourceTrackCount));
-    writer.writeAttribute(C::xmlKeyContour(), joinDoubles(profile.contour));
-    writer.writeAttribute(C::xmlKeyMbVoicing(), joinDoubles(std::array<double, 4> { profile.mbLowAttackMs, profile.mbLowRatioScale, profile.mbLowPushScale, profile.mbThresholdTrimDb }));
-    writer.writeAttribute(C::xmlKeyStereoVoicing(), joinDoubles(std::array<double, 3> { profile.stereoMidWidthTrim, profile.stereoHighWidthTrim, profile.stereoSheenOffsetDb }));
-    writer.writeAttribute(C::xmlKeyClipperVoicing(), joinDoubles(std::array<double, 2> { profile.clipCeilingOffsetDb, profile.clipKneeDb }));
-    writer.writeAttribute(C::xmlKeyTargetLufs(), QString::number(profile.targetLufs, 'g', 9));
-    writer.writeAttribute(C::xmlKeyTargetLra(), QString::number(profile.targetLra, 'g', 9));
-    writer.writeEndElement();
+    serializeMasterProfileToXml(writer, profile);
     writer.writeEndDocument();
     return true;
 }

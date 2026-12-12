@@ -22,6 +22,9 @@
 
 namespace noteahead {
 
+class ProjectReader;
+class ProjectWriter;
+
 //! Learned mastering reference voicing extracted from 1..N finished audio tracks.
 struct MasterProfile
 {
@@ -63,6 +66,9 @@ public:
     virtual void clearCustomProfile() = 0;
     virtual MasterProfile customProfile() const = 0;
 };
+
+void serializeMasterProfileToXml(ProjectWriter & writer, const MasterProfile & profile);
+MasterProfile deserializeMasterProfileFromXml(ProjectReader & reader);
 
 } // namespace noteahead
 

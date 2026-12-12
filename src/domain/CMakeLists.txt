@@ -297,6 +297,7 @@ set(SOURCE_FILES
     effects/effect.cpp
     effects/effect_factory.cpp
     effects/effect_rack.cpp
+    effects/master_profile.cpp
     midi/midi_address.cpp
     midi/midi_cc_automation.cpp
     midi/midi_cc_data.cpp
