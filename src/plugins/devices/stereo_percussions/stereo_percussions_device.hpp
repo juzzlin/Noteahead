@@ -139,9 +139,6 @@ public:
     void reset() override;
     void resetDeviceAudio() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     //! A parameter by its key, 0..1 as stored
     float knob(const QString & key) const;
     void setKnob(const QString & key, float value);

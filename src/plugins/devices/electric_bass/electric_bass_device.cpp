@@ -21,8 +21,6 @@
 
 #include "../../../common/constants.hpp"
 #include "../../../common/parameter_mapper.hpp"
-#include "../../../common/xml/project_reader.hpp"
-#include "../../../common/xml/project_writer.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
 
 #include <algorithm>
@@ -484,55 +482,6 @@ void ElectricBassDevice::updateVibrato(double coefficient, double phaseStep)
     m_vibratoPhase = std::fmod(m_vibratoPhase + phaseStep, 2.0 * std::numbers::pi);
     const double cents = m_vibratoDepth * MaxVibratoCents * 0.5 * (1.0 - std::cos(m_vibratoPhase));
     m_vibratoRatio = std::exp2(cents / 1200.0);
-}
-
-void ElectricBassDevice::serializeToXml(ProjectWriter & writer) const
-{
-    const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    writer.writeStartElement(Xml::xmlKeyDevice());
-    serializeAttributesToXml(writer);
-    serializeMidiMappingsToXml(writer);
-
-    writer.writeStartElement(Xml::xmlKeyInsertEffects());
-    insertEffectRack().serializeEffectsToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeStartElement(Xml::xmlKeyParameters());
-    serializeParametersToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeEndElement();
-}
-
-void ElectricBassDevice::deserializeFromXml(ProjectReader & reader)
-{
-    {
-        const std::lock_guard<std::recursive_mutex> lock { mutex() };
-        deserializeAttributesFromXml(reader);
-
-        while (!reader.atEnd() && !reader.hasError()) {
-            const auto token = reader.readNext();
-            if (token == ProjectReader::TokenType::EndElement && reader.name() == Xml::xmlKeyDevice()) {
-                break;
-            }
-            if (token == ProjectReader::TokenType::StartElement) {
-                if (reader.name() == Xml::xmlKeyParameters()) {
-                    deserializeParametersFromXml(reader);
-                } else if (reader.name() == Xml::xmlKeyMidiMappings()) {
-                    deserializeMidiMappingsFromXml(reader);
-                } else if (reader.name() == Xml::xmlKeyInsertEffects()) {
-                    insertEffectRack().deserializeEffectsFromXml(reader);
-                } else if (reader.name() == Xml::xmlKeyParameter()) {
-                    deserializeParameter(reader);
-                } else {
-                    reader.skipCurrentElement();
-                }
-            }
-        }
-
-        syncParameters();
-    }
-    emit dataChanged();
 }
 
 void ElectricBassDevice::loadPreset(int index)

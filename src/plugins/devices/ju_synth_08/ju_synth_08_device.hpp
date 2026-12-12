@@ -143,9 +143,6 @@ public:
     void resetDeviceAudio() override;
     void syncParameters() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     void loadPreset(int index);
 
     // Getters and Setters

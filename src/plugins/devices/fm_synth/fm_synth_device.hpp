@@ -140,9 +140,6 @@ public:
     int hpfSlope() const;
     void setHpfSlope(int slope);
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     //! Loads factory preset @p index. A preset is the whole panel: everything it does not name
     //! goes back to its default first, so nothing carries over from the patch that was there.
     void loadPreset(int index);

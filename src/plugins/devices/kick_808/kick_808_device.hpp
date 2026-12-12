@@ -68,9 +68,6 @@ public:
     void reset() override;
     void resetDeviceAudio() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     float tune() const;
     void setTune(float tune);
     float tone() const;

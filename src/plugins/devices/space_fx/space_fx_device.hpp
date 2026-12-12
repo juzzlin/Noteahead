@@ -138,9 +138,6 @@ public:
     void reset() override;
     void resetDeviceAudio() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     // Source
     Engine engine() const;
     void setEngine(Engine engine);

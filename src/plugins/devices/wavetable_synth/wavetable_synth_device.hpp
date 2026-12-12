@@ -126,9 +126,6 @@ public:
     int hpfSlope() const;
     void setHpfSlope(int slope);
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     //! Frequency voice @p index is currently gliding towards, or 0 if it has never been triggered.
     //! Exposed so tests can read the detune a voice mode hands out without rendering audio.
     double voiceGlideFrequency(size_t index) const;

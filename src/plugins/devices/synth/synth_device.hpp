@@ -41,9 +41,6 @@
 
 namespace noteahead {
 
-class ProjectReader;
-class ProjectWriter;
-
 class SynthDevice : public Device
 {
 public:
@@ -212,9 +209,6 @@ public:
     void setLpfSlope(int slope);
     int hpfSlope() const;
     void setHpfSlope(int slope);
-
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
 
     // Parameter accessors (VCO1)
     PolyBlepOscillator::Waveform vco1Waveform() const;

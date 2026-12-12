@@ -75,9 +75,6 @@ public:
     void reset() override;
     void resetDeviceAudio() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     bool contrabassEnabled() const;
     void setContrabassEnabled(bool enabled);
 

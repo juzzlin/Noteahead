@@ -125,9 +125,6 @@ public:
     void reset() override;
     void resetDeviceAudio() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     // Noise
     float colour() const;
     void setColour(float colour);

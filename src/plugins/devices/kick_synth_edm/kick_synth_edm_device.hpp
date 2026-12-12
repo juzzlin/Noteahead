@@ -133,9 +133,6 @@ public:
     void reset() override;
     void resetDeviceAudio() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     void loadPreset(int index);
     void applyPreset(int index, bool authored);
     void copyLayer(size_t sourceLayer, size_t targetLayer);

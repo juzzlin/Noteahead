@@ -20,8 +20,6 @@
 
 #include "../../../common/constants.hpp"
 #include "../../../common/parameter_mapper.hpp"
-#include "../../../common/xml/project_reader.hpp"
-#include "../../../common/xml/project_writer.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
 
 #include <algorithm>
@@ -869,55 +867,6 @@ void NoiseFxDevice::resetDeviceAudio()
         filter->reset();
     }
     m_nextVoiceToSteal = 0;
-}
-
-void NoiseFxDevice::serializeToXml(ProjectWriter & writer) const
-{
-    const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    writer.writeStartElement(NahdXml::xmlKeyDevice());
-    serializeAttributesToXml(writer);
-    serializeMidiMappingsToXml(writer);
-
-    writer.writeStartElement(NahdXml::xmlKeyInsertEffects());
-    insertEffectRack().serializeEffectsToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeStartElement(NahdXml::xmlKeyParameters());
-    serializeParametersToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeEndElement();
-}
-
-void NoiseFxDevice::deserializeFromXml(ProjectReader & reader)
-{
-    {
-        const std::lock_guard<std::recursive_mutex> lock { mutex() };
-        deserializeAttributesFromXml(reader);
-
-        while (!reader.atEnd() && !reader.hasError()) {
-            const auto token = reader.readNext();
-            if (token == ProjectReader::TokenType::EndElement && reader.name() == NahdXml::xmlKeyDevice()) {
-                break;
-            }
-            if (token == ProjectReader::TokenType::StartElement) {
-                if (reader.name() == NahdXml::xmlKeyParameters()) {
-                    deserializeParametersFromXml(reader);
-                } else if (reader.name() == NahdXml::xmlKeyMidiMappings()) {
-                    deserializeMidiMappingsFromXml(reader);
-                } else if (reader.name() == NahdXml::xmlKeyInsertEffects()) {
-                    insertEffectRack().deserializeEffectsFromXml(reader);
-                } else if (reader.name() == NahdXml::xmlKeyParameter()) {
-                    deserializeParameter(reader);
-                } else {
-                    reader.skipCurrentElement();
-                }
-            }
-        }
-
-        syncParameters();
-    }
-    emit dataChanged();
 }
 
 namespace {

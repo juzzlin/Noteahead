@@ -16,8 +16,6 @@
 #include "stereo_percussions_device.hpp"
 
 #include "../../../common/constants.hpp"
-#include "../../../common/xml/project_reader.hpp"
-#include "../../../common/xml/project_writer.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
 #include "stereo_percussions_presets.hpp"
@@ -506,55 +504,6 @@ void StereoPercussionsDevice::resetDeviceAudio()
     for (auto && filter : { &m_lpfLeft, &m_lpfRight, &m_hpfLeft, &m_hpfRight }) {
         filter->reset();
     }
-}
-
-void StereoPercussionsDevice::serializeToXml(ProjectWriter & writer) const
-{
-    const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    writer.writeStartElement(Xml::xmlKeyDevice());
-    serializeAttributesToXml(writer);
-    serializeMidiMappingsToXml(writer);
-
-    writer.writeStartElement(Xml::xmlKeyInsertEffects());
-    insertEffectRack().serializeEffectsToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeStartElement(Xml::xmlKeyParameters());
-    serializeParametersToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeEndElement();
-}
-
-void StereoPercussionsDevice::deserializeFromXml(ProjectReader & reader)
-{
-    {
-        const std::lock_guard<std::recursive_mutex> lock { mutex() };
-        deserializeAttributesFromXml(reader);
-
-        while (!reader.atEnd() && !reader.hasError()) {
-            const auto token = reader.readNext();
-            if (token == ProjectReader::TokenType::EndElement && reader.name() == Xml::xmlKeyDevice()) {
-                break;
-            }
-            if (token == ProjectReader::TokenType::StartElement) {
-                if (reader.name() == Xml::xmlKeyParameters()) {
-                    deserializeParametersFromXml(reader);
-                } else if (reader.name() == Xml::xmlKeyMidiMappings()) {
-                    deserializeMidiMappingsFromXml(reader);
-                } else if (reader.name() == Xml::xmlKeyInsertEffects()) {
-                    insertEffectRack().deserializeEffectsFromXml(reader);
-                } else if (reader.name() == Xml::xmlKeyParameter()) {
-                    deserializeParameter(reader);
-                } else {
-                    reader.skipCurrentElement();
-                }
-            }
-        }
-
-        syncParameters();
-    }
-    emit dataChanged();
 }
 
 float StereoPercussionsDevice::value(const std::string & key) const

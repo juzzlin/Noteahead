@@ -64,9 +64,6 @@ public:
     void reset() override;
     void resetDeviceAudio() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     // Parameter accessors
     PolyBlepOscillator::Waveform waveform() const;
     void setWaveform(PolyBlepOscillator::Waveform wave);

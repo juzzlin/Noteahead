@@ -56,9 +56,6 @@ public:
     void reset() override;
     void resetDeviceAudio() override;
 
-    void serializeToXml(ProjectWriter & writer) const override;
-    void deserializeFromXml(ProjectReader & reader) override;
-
     float brightness() const;
     void setBrightness(float brightness);
     float decay() const;

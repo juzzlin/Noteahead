@@ -532,6 +532,7 @@ float Device::modulationWheelValue(float base, uint8_t value)
 
 void Device::serializeToXml(ProjectWriter & writer) const
 {
+    std::lock_guard<std::recursive_mutex> lock { m_mutex };
     writer.writeStartElement(Constants::NahdXml::xmlKeyDevice());
     serializeAttributesToXml(writer);
     serializeMidiMappingsToXml(writer);

@@ -23,8 +23,6 @@
 #include "../../../common/constants.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
-#include "../../../common/xml/project_reader.hpp"
-#include "../../../common/xml/project_writer.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
 
 #include <algorithm>
@@ -1240,56 +1238,6 @@ void WavetableSynthDevice::syncParameters()
         voice.modEg.setReleaseTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
         voice.modEg.setCurve(m_modCurve);
     }
-}
-
-void WavetableSynthDevice::serializeToXml(ProjectWriter & writer) const
-{
-    const std::lock_guard<std::recursive_mutex> lock { mutex() };
-
-    writer.writeStartElement(Constants::NahdXml::xmlKeyDevice());
-    serializeAttributesToXml(writer);
-    serializeMidiMappingsToXml(writer);
-
-    writer.writeStartElement(Constants::NahdXml::xmlKeyInsertEffects());
-    insertEffectRack().serializeEffectsToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeStartElement(Constants::NahdXml::xmlKeyParameters());
-    serializeParametersToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeEndElement();
-}
-
-void WavetableSynthDevice::deserializeFromXml(ProjectReader & reader)
-{
-    {
-        const std::lock_guard<std::recursive_mutex> lock { mutex() };
-
-        deserializeAttributesFromXml(reader);
-
-        while (!reader.atEnd() && !reader.hasError()) {
-            const auto token = reader.readNext();
-            if (token == ProjectReader::TokenType::EndElement && reader.name() == Constants::NahdXml::xmlKeyDevice()) {
-                break;
-            }
-
-            if (token == ProjectReader::TokenType::StartElement) {
-                if (reader.name() == Constants::NahdXml::xmlKeyParameters()) {
-                    deserializeParametersFromXml(reader);
-                } else if (reader.name() == Constants::NahdXml::xmlKeyMidiMappings()) {
-                    deserializeMidiMappingsFromXml(reader);
-                } else if (reader.name() == Constants::NahdXml::xmlKeyInsertEffects()) {
-                    insertEffectRack().deserializeEffectsFromXml(reader);
-                } else {
-                    reader.skipCurrentElement();
-                }
-            }
-        }
-
-        syncParameters();
-    }
-    emit dataChanged();
 }
 
 // Accessors (Osc 1)

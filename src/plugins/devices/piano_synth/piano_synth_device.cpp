@@ -19,8 +19,6 @@
 #include <QtGlobal>
 
 #include "../../../common/constants.hpp"
-#include "../../../common/xml/project_reader.hpp"
-#include "../../../common/xml/project_writer.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
 
 #include <algorithm>
@@ -274,55 +272,6 @@ void PianoSynthDevice::resetDeviceAudio()
     m_lpfR.reset();
     m_hpfL.reset();
     m_hpfR.reset();
-}
-
-void PianoSynthDevice::serializeToXml(ProjectWriter & writer) const
-{
-    const std::lock_guard<std::recursive_mutex> lock { mutex() };
-    writer.writeStartElement(Constants::NahdXml::xmlKeyDevice());
-    serializeAttributesToXml(writer);
-    serializeMidiMappingsToXml(writer);
-
-    writer.writeStartElement(Constants::NahdXml::xmlKeyInsertEffects());
-    insertEffectRack().serializeEffectsToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeStartElement(Constants::NahdXml::xmlKeyParameters());
-    serializeParametersToXml(writer);
-    writer.writeEndElement();
-
-    writer.writeEndElement();
-}
-
-void PianoSynthDevice::deserializeFromXml(ProjectReader & reader)
-{
-    {
-        const std::lock_guard<std::recursive_mutex> lock { mutex() };
-        deserializeAttributesFromXml(reader);
-
-        while (!reader.atEnd() && !reader.hasError()) {
-            const auto token = reader.readNext();
-            if (token == ProjectReader::TokenType::EndElement && reader.name() == Constants::NahdXml::xmlKeyDevice()) {
-                break;
-            }
-            if (token == ProjectReader::TokenType::StartElement) {
-                if (reader.name() == Constants::NahdXml::xmlKeyParameters()) {
-                    deserializeParametersFromXml(reader);
-                } else if (reader.name() == Constants::NahdXml::xmlKeyMidiMappings()) {
-                    deserializeMidiMappingsFromXml(reader);
-                } else if (reader.name() == Constants::NahdXml::xmlKeyInsertEffects()) {
-                    insertEffectRack().deserializeEffectsFromXml(reader);
-                } else if (reader.name() == Constants::NahdXml::xmlKeyParameter()) {
-                    deserializeParameter(reader);
-                } else {
-                    reader.skipCurrentElement();
-                }
-            }
-        }
-
-        syncParameters();
-    }
-    emit dataChanged();
 }
 
 void PianoSynthDevice::handleNoteOn(uint8_t note, uint8_t velocity)
