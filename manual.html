@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noteahead 13.0.0 User Manual</title>
+<title>Noteahead 14.0.0 User Manual</title>
 <style>
   body { font-size: 1.1em; line-height: 1.4; color: #ffffff; }  h1 { color: #8ff0a4; border-bottom: 2px solid #8ff0a4; }  h2 { color: #8ff0a4; border-bottom: 1px solid #444444; margin-top: 20px; }  h3 { color: #ffffff; }  a { color: #8ff0a4; }  li { margin-bottom: 8px; }  th { color: #ffffff; }  td { border-bottom: 1px solid #444444; }  code { font-family: monospace; }  .example { font-family: monospace; background-color: #333333; padding: 10px; }  .footer { margin-top: 30px; font-size: 0.8em; color: #888888; }
   html { background-color: #1e1e1e; }  body { font-family: sans-serif; margin: 0; }  .page { display: grid; grid-template-columns: 18em minmax(0, 1fr); gap: 2em; max-width: 80em; margin: 0 auto; padding: 0 2em; }  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1em 0; font-size: 0.9em; border-right: 1px solid #444444; }  nav a { text-decoration: none; }  nav ul { list-style: none; padding-left: 0; margin: 0; }  nav li { margin-bottom: 2px; }  nav .level-2 { margin-top: 0.6em; font-weight: bold; }  nav .level-3 { padding-left: 1em; }  main { padding: 1em 0 3em; }  code { background-color: #333333; padding: 0 0.2em; }  @media (max-width: 50em) {    .page { display: block; padding: 0 1em; }    nav { position: static; height: auto; border-right: none; border-bottom: 1px solid #444444; }  }
@@ -12,7 +12,7 @@
 <body>
 <div class="page">
 <nav>
-<p class="footer">Noteahead 13.0.0</p>
+<p class="footer">Noteahead 14.0.0</p>
 <ul>
 <li class="level-2"><a href="#the-toolbar">The Toolbar</a></li>
 <li class="level-3"><a href="#song-section">Song Section</a></li>
@@ -30,6 +30,7 @@
 <li class="level-3"><a href="#effect-rack">Effect Rack</a></li>
 <li class="level-3"><a href="#available-effects">Available Effects</a></li>
 <li class="level-3"><a href="#air-band-eq-parameters">Air Band EQ Parameters</a></li>
+<li class="level-3"><a href="#analog-bus-parameters">Analog Bus Parameters</a></li>
 <li class="level-3"><a href="#analog-fuzz-parameters">Analog Fuzz Parameters</a></li>
 <li class="level-3"><a href="#auto-ducker-parameters">Auto Ducker Parameters</a></li>
 <li class="level-3"><a href="#auto-filter-parameters">Auto Filter Parameters</a></li>
@@ -37,6 +38,8 @@
 <li class="level-3"><a href="#bit-crusher-parameters">Bit Crusher Parameters</a></li>
 <li class="level-3"><a href="#compressor-parameters">Compressor Parameters</a></li>
 <li class="level-3"><a href="#compressor-2a-parameters">Compressor 2A Parameters</a></li>
+<li class="level-3"><a href="#compressor-76-parameters">Compressor 76 Parameters</a></li>
+<li class="level-3"><a href="#compressor-vca-parameters">Compressor VCA Parameters</a></li>
 <li class="level-3"><a href="#dimension-parameters">Dimension Parameters</a></li>
 <li class="level-3"><a href="#doubler-parameters">Doubler Parameters</a></li>
 <li class="level-3"><a href="#ambience">Ambience</a></li>
@@ -48,12 +51,15 @@
 <li class="level-3"><a href="#flanger-parameters">Flanger Parameters</a></li>
 <li class="level-3"><a href="#gain-parameters">Gain Parameters</a></li>
 <li class="level-3"><a href="#gate-parameters">Gate Parameters</a></li>
+<li class="level-3"><a href="#de-esser">De-Esser</a></li>
 <li class="level-3"><a href="#dynamic-eq">Dynamic EQ</a></li>
+<li class="level-3"><a href="#resonance-tamer">Resonance Tamer</a></li>
 <li class="level-3"><a href="#phase-scope">Phase Scope</a></li>
 <li class="level-3"><a href="#monitor">Monitor</a></li>
 <li class="level-3"><a href="#reference">Reference</a></li>
 <li class="level-3"><a href="#crossfeed">Crossfeed</a></li>
 <li class="level-3"><a href="#multiband-compressor-parameters">Multiband Compressor Parameters</a></li>
+<li class="level-3"><a href="#magic-master-parameters">Magic Master Parameters</a></li>
 <li class="level-3"><a href="#phaser-parameters">Phaser Parameters</a></li>
 <li class="level-3"><a href="#reverb-parameters">Reverb Parameters</a></li>
 <li class="level-3"><a href="#stereo-enhancer-parameters">Stereo Enhancer Parameters</a></li>
@@ -62,9 +68,11 @@
 <li class="level-3"><a href="#stereo-widener-parameters">Stereo Widener Parameters</a></li>
 <li class="level-3"><a href="#tremolo-parameters">Tremolo Parameters</a></li>
 <li class="level-3"><a href="#tube-stage-parameters">Tube Stage Parameters</a></li>
+<li class="level-3"><a href="#true-peak-limiter-parameters">True Peak Limiter Parameters</a></li>
 <li class="level-3"><a href="#wave-designer-parameters">Wave Designer Parameters</a></li>
 <li class="level-3"><a href="#song-overview">Song Overview</a></li>
 <li class="level-3"><a href="#audio-overview">Audio Overview</a></li>
+<li class="level-3"><a href="#mixing-overview">Mixing Overview</a></li>
 <li class="level-3"><a href="#oscillator-roundness">Oscillator Roundness</a></li>
 <li class="level-3"><a href="#send-routing">Send Routing</a></li>
 <li class="level-2"><a href="#keyboard-shortcuts">Keyboard Shortcuts</a></li>
@@ -75,6 +83,7 @@
 <li class="level-3"><a href="#pattern-peek">Pattern Peek</a></li>
 <li class="level-3"><a href="#new-version-check">New Version Check</a></li>
 <li class="level-3"><a href="#session-timer">Session Timer</a></li>
+<li class="level-3"><a href="#build-version">Build Version</a></li>
 <li class="level-3"><a href="#column-settings">Column Settings</a></li>
 <li class="level-3"><a href="#chord-automation-arpeggiator">Chord Automation &amp; Arpeggiator</a></li>
 <li class="level-3"><a href="#midi-delay">MIDI Delay</a></li>
@@ -86,10 +95,13 @@
 <li class="level-3"><a href="#reading-the-level-meters">Reading the Level Meters</a></li>
 <li class="level-3"><a href="#octave">Octave</a></li>
 <li class="level-3"><a href="#gain-staging">Gain Staging</a></li>
+<li class="level-3"><a href="#gain-stage">Gain Stage</a></li>
 <li class="level-3"><a href="#playing-from-a-midi-controller">Playing from a MIDI Controller</a></li>
 <li class="level-3"><a href="#sampler">Sampler</a></li>
 <li class="level-3"><a href="#synth">Synth</a></li>
 <li class="level-3"><a href="#bass-synth">Bass Synth</a></li>
+<li class="level-3"><a href="#bass-synth-td">Bass Synth TD</a></li>
+<li class="level-3"><a href="#bass-synth-td-v2">Bass Synth TD V2</a></li>
 <li class="level-3"><a href="#electric-bass">Electric Bass</a></li>
 <li class="level-3"><a href="#drum-synth">Drum Synth</a></li>
 <li class="level-3"><a href="#drum-synth-v2">Drum Synth V2</a></li>
@@ -100,6 +112,7 @@
 <li class="level-3"><a href="#fm-synth">FM Synth</a></li>
 <li class="level-3"><a href="#ju-synth">JU Synth</a></li>
 <li class="level-3"><a href="#ju-synth-08">JU Synth 08</a></li>
+<li class="level-3"><a href="#synth-5">Synth 5</a></li>
 <li class="level-3"><a href="#synth-d">Synth D</a></li>
 <li class="level-3"><a href="#piano-synth">Piano Synth</a></li>
 <li class="level-3"><a href="#piano-synth-v2">Piano Synth V2</a></li>
@@ -108,13 +121,19 @@
 <li class="level-3"><a href="#kick-808">Kick 808</a></li>
 <li class="level-3"><a href="#kick-909">Kick 909</a></li>
 <li class="level-3"><a href="#kick-synth">Kick Synth</a></li>
+<li class="level-3"><a href="#kick-synth-edm">Kick Synth EDM</a></li>
+<li class="level-3"><a href="#kick-synth-fm">Kick Synth FM</a></li>
 <li class="level-3"><a href="#snare-synth">Snare Synth</a></li>
+<li class="level-3"><a href="#stereo-percussions">Stereo Percussions</a></li>
 <li class="level-3"><a href="#string-voice">String &amp; Voice</a></li>
 <li class="level-3"><a href="#string-voice-v2">String &amp; Voice V2</a></li>
 <li class="level-3"><a href="#string-voice-v3">String &amp; Voice V3</a></li>
+<li class="level-3"><a href="#string-voice-v4">String &amp; Voice V4</a></li>
 <li class="level-3"><a href="#string-ensemble">String Ensemble</a></li>
 <li class="level-3"><a href="#speech">Speech</a></li>
+<li class="level-3"><a href="#speech-v2">Speech V2</a></li>
 <li class="level-3"><a href="#noise-fx">Noise FX</a></li>
+<li class="level-3"><a href="#space-fx">Space FX</a></li>
 <li class="level-3"><a href="#sub-mixer">Sub Mixer</a></li>
 <li class="level-3"><a href="#lfo">LFO</a></li>
 <li class="level-3"><a href="#xy-pad">XY Pad</a></li>
@@ -205,7 +224,7 @@
 <p>The main context menu can be accessed by <strong>right-clicking</strong> anywhere in the editor view. It provides a comprehensive set of tools for manipulating your sequence at different scopes.</p>
 <ul>
     <li><strong>Line</strong>: Insert or remove specific events (like Patch Changes), set sub-line delays, and manage line-specific automations.</li>
-    <li><strong>Column</strong>: Perform Cut/Copy/Paste and transposition on the current note column. The transpositions sit in the <strong>Transpose</strong> sub-menu and the automations in the <strong>Automation</strong> sub-menu, in every menu that has them, to keep the menus short. <strong>Transpose in all patterns</strong> applies the same transposition to this column in every pattern of the song at once, in a single undo step, which saves walking through the patterns one by one — the other columns are left alone, unlike a song-wide transposition. <strong>In all patterns</strong> holds the same <strong>Cut</strong>, <strong>Copy</strong> and <strong>Paste</strong> for the column in every pattern of the song: each pattern's part, automations included, goes back into the pattern of the same number, so copying the column and pasting it into another one makes that column a copy throughout the song. A pattern made after the copy is left alone, and each of the three is a single undo step. You can also <strong>Add Note OFF</strong> to quickly insert a note-off event on the first line of the column, <strong>Interpolate velocity</strong> or <strong>Interpolate pan</strong> across the entire column (pan interpolation fills every line in the range with a pan value), or manage column-wide automations. <strong>Move column to the left</strong> and <strong>Move column to the right</strong> reorder the columns of the track, wrapping around when moved past either end, and <strong>Delete current column</strong> removes the column the cursor is on. Deleting is a soft delete: the column is only hidden, so adding a column back with the <strong>+</strong> button on the track header restores the most recently deleted one along with its notes, its automations and its mixer settings. The other columns are unaffected — they keep their own automations and mixer settings no matter which column is deleted or where it is moved.</li>
+    <li><strong>Column</strong>: Perform Cut/Copy/Paste and transposition on the current note column. The transpositions sit in the <strong>Transpose</strong> sub-menu and the automations in the <strong>Automation</strong> sub-menu, in every menu that has them, to keep the menus short. <strong>Transpose in all patterns</strong> applies the same transposition to this column in every pattern of the song at once, in a single undo step, which saves walking through the patterns one by one — the other columns are left alone, unlike a song-wide transposition. <strong>In all patterns</strong> holds the same <strong>Cut</strong>, <strong>Copy</strong> and <strong>Paste</strong> for the column in every pattern of the song: each pattern's part, automations included, goes back into the pattern of the same number, so copying the column and pasting it into another one makes that column a copy throughout the song. A pattern made after the copy is left alone, and each of the three is a single undo step. <strong>Split by note...</strong> moves the notes you tick into a new column of their own, say the open hats out of a column of closed and open ones, in every pattern or only in the one on screen; <strong>A column for each note</strong> gives each ticked note a column of its own. Only the notes move, with their velocity, delay and pan, so a note that another one used to cut off rings on in its new column; turn on <strong>Keep note lengths</strong> to move the note-offs with their notes and add one wherever another note cut a note off, which keeps every note as long as it was. The new columns are named after what they play: the drum on a drum machine, the file on a Sampler pad, and otherwise the note, after the column's own name if it has one. A column left unnamed and playing a single note gets that note's name too, and every name can be changed in the dialog first. The columns cannot be removed with undo, but undo moves the notes back. You can also <strong>Add Note OFF</strong> to quickly insert a note-off event on the first line of the column, <strong>Interpolate velocity</strong> or <strong>Interpolate pan</strong> across the entire column (pan interpolation fills every line in the range with a pan value), or manage column-wide automations. <strong>Move column to the left</strong> and <strong>Move column to the right</strong> reorder the columns of the track, wrapping around when moved past either end, and <strong>Delete current column</strong> removes the column the cursor is on. Deleting is a soft delete: the column is only hidden, so adding a column back with the <strong>+</strong> button on the track header restores the most recently deleted one along with its notes, its automations and its mixer settings. The other columns are unaffected — they keep their own automations and mixer settings no matter which column is deleted or where it is moved.</li>
     <li><strong>Track</strong>: Manage the current track (Insert/Delete), <strong>Add Note OFF</strong> to all columns in the track (first line), transpose all columns within the track, and edit track-specific automations. <strong>Transpose in all patterns</strong> transposes the track in every pattern of the song at once, in a single undo step, leaving the other tracks alone. <strong>In all patterns</strong> cuts, copies and pastes the track in every pattern at once, as for a column; columns the target track does not have are left out. <strong>Move track to the left</strong> and <strong>Move track to the right</strong> reorder the tracks, wrapping around when moved past either end. Reordering only changes the layout: a track keeps its instrument, its automations and its mixer settings wherever it sits, and the order is the same in every pattern.</li>
     <li><strong>Pattern</strong>: <strong>Add Note OFF</strong> to all columns in the entire pattern (first line), transpose, or perform clipboard operations for the entire active pattern.</li>
     <li><strong>Song</strong>: Access the <strong>Device Rack...</strong> to manage internal instruments or perform song-wide transposition.</li>
@@ -226,6 +245,7 @@
 <ul>
     <li><strong>Managing Effects</strong>: The rack displays a list of active effect slots. Click an active slot to open its dedicated parameter dialog. Each slot has its own <strong>enable switch</strong>, and the whole rack can be bypassed with the <strong>Enabled</strong> switch in the header — handy for switching effects off when rendering individual tracks.</li>
     <li><strong>Dynamic Addition</strong>: Effects can be added to any empty slot by clicking the <strong>(+) icon</strong>. This opens the <strong>Effects Gallery</strong>, where you can pick an effect type, each listed with its category, <strong>Import Effect...</strong> from an exported settings file, or <strong>Copy Effect...</strong> to duplicate another effect in the same rack.</li>
+    <li><strong>Filtering the Galleries</strong>: Type into the field at the bottom of the <strong>Effects Gallery</strong> or the <strong>Device Gallery</strong> to narrow the list. Words are looked for in the names, the categories and in search keywords: what an effect or device does, how it sounds and the hardware it is modelled on, so <em>glue</em> finds <strong>Analog Bus</strong> and <em>la2a</em> finds <strong>Compressor 2A</strong>. When only a keyword matched, it is shown after the category. Every word has to be found, in any order; <em>foo+bar</em> is the same as <em>foo bar</em>, <em>-word</em> leaves out what contains it, <em>"two words"</em> has to be found together, and <em>a OR b</em> (or <em>a | b</em>) finds either. Press <strong>Enter</strong> to take the first match.</li>
     <li><strong>Manage Menu</strong>: Reorder a slot with <strong>Move Up</strong>, <strong>Move Down</strong>, <strong>Move to Top</strong> and <strong>Move to Bottom</strong>, or <strong>Export Settings...</strong> / <strong>Import Settings...</strong> to reuse an effect elsewhere.</li>
     <li><strong>Multiple Instances</strong>: You can add multiple independent effect instances. For example, you can have several <strong>FDN Reverbs</strong> with different acoustic settings.</li>
     <li><strong>Removal</strong>: Click the <strong>trash can icon</strong> on an active slot to remove the effect from the rack.</li>
@@ -235,9 +255,9 @@
 <h3 id="available-effects">Available Effects</h3>
 <ul>
     <li><strong>Equalizers</strong>: <strong>EQ 8-Band Parametric</strong> (Bell, Shelf, Cut and Notch types per band, plus Mid/Side modes), <strong>EQ 32-Band Graphical</strong> (a third-octave graphic equalizer for mastering), <strong>Vintage Passive EQ</strong> (EQP-1A style, with interacting low Boost/Atten shelves and a high bell), <strong>Air Band EQ</strong> (fixed parallel-summed bands added back to the dry signal) and <strong>Simple EQ</strong> (a single "Sounds Good" knob sweeping a loudness-smile curve).</li>
-    <li><strong>Reverbs</strong>: <strong>Ambience</strong> (a short, dense space to glue a mix, described below), <strong>Reverb</strong> (the FDN reverb described below), <strong>Reverb 224</strong> (a late-seventies digital reverb after the Lexicon 224, described below), <strong>Endless Reverb</strong> (a large modulated ambient reverb with a Freeze switch for an infinite tail), <strong>Early Reflections</strong> (the room a sound is in, without a tail, described below) and <strong>Room Mics</strong> (re-records the signal in a room with Close, Room and Far mic pairs placed by dragging, described below).</li>
-    <li><strong>Dynamics</strong>: <strong>Compressor</strong> (with side-chain support), <strong>Compressor 2A</strong> (an optical leveler after the LA-2A, described below), <strong>Multiband Compressor</strong> (three bands split by Linkwitz-Riley crossovers, described below), <strong>Gate</strong> (a noise gate that is also a downward expander, described below), <strong>Auto Ducker</strong> (side-chain driven ducking or boosting), <strong>Dynamic EQ</strong> (one band that moves only while it is loud, described below), <strong>Limiter</strong> (lookahead brickwall with gain reduction metering), <strong>Gain</strong> (a plain +/-24 dB trim with a clip indicator, described below), <strong>Clipper</strong> and <strong>Wave Designer</strong> (transient shaper, described below).</li>
-    <li><strong>Saturation &amp; Lo-fi</strong>: <strong>Drive</strong> (Soft, Hard, Fold and Dist algorithms), <strong>Saturator</strong>, <strong>Tube Stage</strong> (valve preamp, described below), <strong>Analog Fuzz</strong> (a synth's drive knob: a fuzz stage played through the filter it overdrives, described below), <strong>Bass Grinder</strong> (split-band bass preamp distortion, described below), <strong>Bit Crusher</strong> (word length and sample rate thrown away separately, described below) and <strong>Stereo Exciter</strong> (harmonic generator, described below).</li>
+    <li><strong>Reverbs</strong>: <strong>Ambience</strong> (a short, dense space to glue a mix, described below), <strong>Reverb</strong> (the FDN reverb described below), <strong>Reverb 224</strong> (a late-seventies digital reverb after the Lexicon 224, described below), <strong>Endless Reverb</strong> (a large modulated ambient reverb with a Freeze switch for an infinite tail), <strong>Shimmer Reverb</strong> (a long reverb whose tail is shifted up an octave and fed back into itself, so that it blooms into a choir above the source; with Freeze), <strong>Early Reflections</strong> (the room a sound is in, without a tail, described below) and <strong>Room Mics</strong> (re-records the signal in a room with Close, Room and Far mic pairs placed by dragging, described below).</li>
+    <li><strong>Dynamics</strong>: <strong>Compressor</strong> (with side-chain support), <strong>Compressor 2A</strong> (an optical leveler after the LA-2A, described below), <strong>Compressor 76</strong> (a feedback FET limiting amplifier after the 1176, described below), <strong>Compressor VCA</strong> (a VCA bus compressor after the SSL G-Bus, described below), <strong>Multiband Compressor</strong> (three bands split by Linkwitz-Riley crossovers, described below), <strong>De-Esser</strong> (zero-latency sibilance tamer with Split-Band, Bell, and Wideband modes, described below), <strong>Magic Master</strong> (six-stage EDM mastering chain with boosting true-peak limiter, described below), <strong>Gate</strong> (a noise gate that is also a downward expander, described below), <strong>Auto Ducker</strong> (side-chain driven ducking or boosting), <strong>Dynamic EQ</strong> (one band that moves only while it is loud, described below), <strong>Resonance Tamer</strong> (cuts narrow peaks only while they stick out, described below), <strong>Limiter</strong> (lookahead brickwall with gain reduction metering), <strong>True Peak Limiter</strong> (4x inter-sample lookahead brickwall limiter with Auto Release, described below), <strong>Gain</strong> (a plain +/-24 dB trim with a clip indicator, described below), <strong>Clipper</strong> and <strong>Wave Designer</strong> (transient shaper, described below).</li>
+    <li><strong>Saturation &amp; Lo-fi</strong>: <strong>Analog Bus</strong> (stereo console coloration, Color module slot, Baxandall + Air Tone EQ and Aspect width, described below), <strong>Drive</strong> (Soft, Hard, Fold and Dist algorithms), <strong>Saturator</strong>, <strong>Tube Stage</strong> (valve preamp, described below), <strong>Analog Fuzz</strong> (a synth's drive knob: a fuzz stage played through the filter it overdrives, described below), <strong>Bass Grinder</strong> (split-band bass preamp distortion, described below), <strong>Bit Crusher</strong> (word length and sample rate thrown away separately, described below) and <strong>Stereo Exciter</strong> (harmonic generator, described below).</li>
     <li><strong>Filters & Modulation</strong>: <strong>Auto Filter</strong> (swept filter with two LFOs and an envelope follower, described below), <strong>Phaser</strong> (swept all-pass cascade, described below), <strong>Flanger</strong> (swept short delay, described below), <strong>Chorus</strong>, <strong>Tremolo</strong> (level modulated by an LFO, described below), <strong>Delay</strong> (Mono, Ping Pong and Tape modes, with BPM sync) and <strong>All-Pass Filter</strong>.</li>
     <li><strong>Stereo</strong>: <strong>Panner</strong>, <strong>Auto Panner</strong>, <strong>Stereo Enhancer</strong> (psychoacoustic EQ, described below), <strong>Stereo Widener</strong> (width per band, described below) <strong>Dimension</strong> (builds width out of a mono source, described below) and <strong>Doubler</strong> (widens a part with a short delayed copy, described below).</li>
     <li><strong>Metering & Analysis</strong>: <strong>LUFS Meter</strong> (momentary, short-term and a gated integrated reading that runs as the song plays), <strong>dBTP Meter</strong> (true peak), <strong>RTA</strong> (real-time analyzer), <strong>Stereo Field Meter</strong> (goniometer and correlation, described below) <strong>Monitor</strong> (mono and single-channel fold-downs for checking a mix by ear, described below) and <strong>Phase Scope</strong> (a signal against a reference, with polarity, delay and width to line the two up, described below). Use these as inserts to watch the signal at any point in the chain.</li>
@@ -254,6 +274,19 @@
     <li><strong>Output</strong>: output trim, <strong>-12 to +12 dB</strong>. This one has no counterpart on the hardware, which expects the five band knobs to be pulled down by hand to offset what the air band added. That is still possible here, but tedious as the only option.</li>
 </ul>
 <p>Both channels are processed identically, as dual mono, matching the single-channel original.</p>
+
+<h3 id="analog-bus-parameters">Analog Bus Parameters</h3>
+<p>A stereo console coloration, tone-shaping, and spatial width processor inspired by two classic analog mixing desk architectures. Each section mirrors hardware bus processing flow from subsonic filtering through discrete class-A gain stages, a swappable saturation module, a broad musical Baxandall equalizer, and output transformers.</p>
+<ul>
+    <li><strong>Tight HPF</strong>: subsonic high-pass filter ahead of the console stages — <strong>Off</strong>, <strong>25 Hz (Mix)</strong> with a gentle sub-bass contour bump, or <strong>50 Hz (Track)</strong> as a flat Butterworth cut.</li>
+    <li><strong>Routing</strong>: selects and orders the two discrete console stages — <strong>Off</strong>, <strong>A</strong> (discrete American op-amp and steel transformer for punch and odd-harmonic snap), <strong>N</strong> (British Class-A circuit and iron-core transformer for even harmonics and low-frequency weight), <strong>A -&gt; N</strong>, or <strong>N -&gt; A</strong>.</li>
+    <li><strong>A Drive &amp; N Drive</strong>: individual 0 to +36 dB drive stages with compensated output scaling, calibrated for both quiet synth tracks and hot submix buses.</li>
+    <li><strong>Color Module</strong>: series coloration slot after the console stages — <strong>Off</strong>, <strong>Bus 4000</strong> (punchy VCA/console glue), <strong>Tape</strong> (head bump, hysteresis saturation, and self-erasure softening), <strong>Vinyl</strong> (lathe warmth and elliptical mono sub-bass), or <strong>Lo-Fi 12</strong> (12-bit sampler companding and sample-and-hold grit) — with dedicated <strong>Color Drive</strong> and parallel <strong>Color Mix</strong>.</li>
+    <li><strong>Tone EQ</strong>: three-band musical EQ with selectable <strong>Low Band</strong> (Sub 1 30 Hz, Sub 2 45 Hz, Bass 65 Hz, Body 110 Hz) and <strong>High Band</strong> (Mids 2.5 kHz, Presence 4.5 kHz, Brite 8 kHz, Sheen 14 kHz) Baxandall shelves (+/-12 dB) plus an <strong>Air</strong> shelf (+/-9 dB). Switchable with <strong>EQ In</strong> and routable either <strong>Pre Saturation</strong> (to drive Tone EQ into the console) or post-saturation.</li>
+    <li><strong>Vintage &amp; Analog</strong>: <strong>Vintage</strong> engages a smooth 6 dB/oct transformer top-end roll-off; <strong>Analog</strong> introduces subtle deterministic L/R channel component tolerance and slow drift.</li>
+    <li><strong>Auto Gain</strong>: takes back out the level the console and Color stages add, so that Drive changes the sound and not the loudness, and an A/B against the bypassed effect is fair. Whenever their settings change, the effect plays pink noise at -20 dBFS RMS through a copy of them and measures the difference, shown as <strong>Auto</strong> under the Saturation meter. The Tight HPF, Tone EQ, Vintage, Aspect and Output still change the level as set. Material much hotter or quieter than -20 dBFS still moves somewhat with Drive.</li>
+    <li><strong>Aspect, Output &amp; Mix</strong>: <strong>Aspect</strong> widens stereo content above 130 Hz with high-side air while keeping sub-bass focused and mono signals strictly mono; <strong>Output</strong> trims +/-12 dB; <strong>Mix</strong> blends against a latency-matched dry path across 1x/2x/4x oversampling.</li>
+</ul>
 
 <h3 id="analog-fuzz-parameters">Analog Fuzz Parameters</h3>
 <p>An analog synth's drive knob, rather than a pedal in front of one. On a monosynth the distortion is not a box ahead of the filter: it is a stage pushing the VCF itself past what it can take, and the filter that rounds the result off is the same one whose resonance is being fed by it. Analog Fuzz is built that way round, so it does two things the other saturation effects cannot.</p>
@@ -330,6 +363,7 @@
     <li><strong>Detector</strong>: <strong>Peak</strong> follows the waveform itself and catches every transient; <strong>RMS</strong> averages over a short window and follows perceived loudness instead, which is gentler on material with sharp attacks.</li>
     <li><strong>Reduction Meter</strong>: Provides real-time visual feedback of the current gain reduction in dB.</li>
 </ul>
+<p><strong>Avg</strong> and <strong>Match</strong>, on all the compressors: <strong>Avg</strong> is the average gain reduction over the last second that was heard, also marked by a white line on the meter. Silence does not count, so the gaps between phrases do not pull it down and it holds when the music stops. <strong>Match</strong> sets the makeup gain to put that much back (<strong>Gain</strong> on the 2A, <strong>Output</strong> on the 76, where it takes back what <strong>Input</strong> adds as well, and each band's own <strong>Makeup</strong> on the Multiband), so the compressed signal comes out about as loud as it went in. Mix below 100% is not taken into account.</p>
 
 <h3 id="compressor-2a-parameters">Compressor 2A Parameters</h3>
 <p>An optical leveler after the LA-2A, built from the unit's published behaviour. The signal lights a lamp, and a light-dependent cell facing it sets the gain. The cell is what gives it its character: it pulls down in about 10 ms and lets go in two stages, about half of the reduction within some 60 ms and the rest over seconds. The longer and harder it has been held down, the more is left for the slow stage, so a single peak is released almost at once while a long loud passage is let go of slowly. It evens a part out rather than catching its transients.</p>
@@ -342,6 +376,36 @@
 </ul>
 <p>A valve output stage behind the Gain adds a little second harmonic, more the hotter it is driven. As on the unit, it is always in.</p>
 <p>The factory presets are <strong>Bass Leveler</strong>, <strong>Drum Crush</strong>, <strong>Gentle Glue</strong>, <strong>Pad Rider</strong> and <strong>Vocal Leveler</strong>.</p>
+
+<h3 id="compressor-76-parameters">Compressor 76 Parameters</h3>
+<p>A feedback FET limiting amplifier after the 1176. Unlike feed-forward compressors, the sidechain taps the signal after the gain-reduction FET, so higher ratios naturally tighten the effective attack and the threshold scales slightly across ratios. Its nonlinear FET and Class-A output stages run oversampled when the engine or renderer is set to 2x or 4x.</p>
+<ul>
+    <li><strong>Character</strong>: <strong>Blackface</strong> models the balanced later revision; <strong>Blue Stripe</strong> switches to the earlier revision with a slightly faster attack, hotter even and odd harmonics, and a subtle mid-forward presence lift around 2 kHz.</li>
+    <li><strong>Ratio</strong>: <strong>4:1</strong>, <strong>8:1</strong>, <strong>12:1</strong>, <strong>20:1</strong>, and <strong>All</strong> (All-Buttons-In). <strong>All</strong> drops the threshold for heavier limiting, introduces a short pre-clamp lag so the initial transient edge snaps through, and drives the FET harder into asymmetric saturation.</li>
+    <li><strong>Input</strong>: -30 to +30 dB into the fixed FET threshold, so turning Input up both pushes more level over the threshold and deepens compression.</li>
+    <li><strong>Output</strong>: -30 to +30 dB make-up gain into the Class-A output transformer stage.</li>
+    <li><strong>Mix</strong>: 0 to 100%, phase-aligned dry/wet blend for parallel compression.</li>
+    <li><strong>Attack</strong>: 20 &mu;s to 0.8 ms (fastest on the left, matching the other compressors in the rack).</li>
+    <li><strong>Release</strong>: 50 ms to 1.1 s, with a two-stage program-dependent recovery that releases brief peaks quickly while holding sustained passages more smoothly.</li>
+    <li><strong>Low Cut</strong>: a 12 dB/oct sidechain high-pass from 20 to 400 Hz (off at the bottom) that keeps sub-bass out of the detector without filtering the audio path.</li>
+    <li><strong>Gain Reduction</strong>: real-time gain reduction meter up to 20 dB.</li>
+</ul>
+<p>The factory presets are <strong>All Buttons Crush</strong>, <strong>Bass Lock</strong>, <strong>Drum Punch</strong>, <strong>Mix Bus Glue</strong>, <strong>Peak Limiter</strong>, <strong>Snare Snap</strong> and <strong>Vocal Presence</strong>.</p>
+
+<h3 id="compressor-vca-parameters">Compressor VCA Parameters</h3>
+<p>A feed-forward VCA bus compressor after the SSL G-Bus, for gluing a drum bus or a whole mix together. Its controls are stepped as on the console, and its VCA and output stages run oversampled when the engine or renderer is set to 2x or 4x, with the dry path delayed to match so that Mix stays in phase.</p>
+<ul>
+    <li><strong>Threshold</strong>: -40 to 0 dB. <strong>Makeup</strong>: -6 to +20 dB after the compression.</li>
+    <li><strong>Ratio</strong>: <strong>2:1</strong>, <strong>4:1</strong> or <strong>10:1</strong>.</li>
+    <li><strong>Attack</strong>: 0.1, 0.3, 1, 3, 10 or 30 ms.</li>
+    <li><strong>Release Mode</strong>: <strong>Classic Auto</strong> is the console's two-stage auto release, quick on brief peaks and slow on sustained compression; <strong>BPM-synced Auto</strong> does the same with its times following the song's tempo; <strong>Manual</strong> uses the <strong>Release</strong> steps of 0.1, 0.3, 0.6 or 1.2 s.</li>
+    <li><strong>Low Cut</strong>: a high-pass from 20 to 250 Hz in the detector only, so that the low end does not pump the whole bus. Fully down it is off.</li>
+    <li><strong>Stereo Link</strong>: on, both channels are compressed alike and the stereo image stays put; off, each is compressed on its own.</li>
+    <li><strong>Drive</strong>: saturation of the VCA and the output transformer.</li>
+    <li><strong>Mix</strong>: blends the compressed signal with the dry one, for parallel compression.</li>
+    <li><strong>Gain Reduction</strong>: the meter, with the average of the last second and <strong>Match</strong> as on the other compressors.</li>
+</ul>
+<p>The factory presets are <strong>Drum Bus Parallel</strong>, <strong>Drum Bus Punch</strong>, <strong>EDM Bus Glue</strong>, <strong>Master Clean</strong>, <strong>Mix Bus Classic</strong>, <strong>Overhead Wide</strong> and <strong>Synth Bus Cohesion</strong>.</p>
 
 <h3 id="dimension-parameters">Dimension Parameters</h3>
 <p>Makes width where there is none. A width control can only spread what is already off-centre, so given a mono synth or a close-miked part it does nothing. This takes the centre of the mix itself, detunes one copy a few cents up and another the same few cents down, and adds the difference between them as side.</p>
@@ -479,6 +543,16 @@
 </ul>
 <p>The detector is a peak follower that rises instantly and falls over about fifteen milliseconds. Instantly on the way up because a gate that opened on an average would let the front of every transient through while still closed; fifteen milliseconds on the way down because a faster one falls into the gaps between the cycles of a low note and gates a bass on every period.</p>
 
+<h3 id="de-esser">De-Esser</h3>
+<p>Zero-latency sibilance and high-frequency harshness tamer for vocals, speech synths, drums, and harsh synth layers. Runs sample-by-sample so it can sit on any insert or master slot without adding lookahead latency.</p>
+<ul>
+    <li><strong>Mode</strong>: <strong>Split-Band</strong> splits at <strong>Freq</strong> with a fourth-order Linkwitz-Riley crossover and attenuates only the high band; <strong>Bell</strong> cuts a dynamic peaking notch around <strong>Freq</strong> with width <strong>Q</strong> while leaving ultra-high air intact; <strong>Wideband</strong> dips the full signal when sibilance crosses the threshold.</li>
+    <li><strong>Detector</strong>: <strong>Relative</strong> compares energy in the sibilance band against the high-passed body of the voice so quiet and loud &ldquo;s&rdquo; sounds trigger evenly while vowels stay untouched; <strong>Absolute</strong> triggers against fixed dBFS levels for hi-hats, cymbals, or synths.</li>
+    <li><strong>Stereo</strong>: <strong>Linked</strong> applies equal reduction to both channels, <strong>Dual Mono</strong> reacts independently per channel, and <strong>Mid</strong> / <strong>Side</strong> isolate center vocals or wide stereo fizz.</li>
+    <li><strong>Listen</strong>: switch between normal output (<strong>Off</strong>), the isolated sidechain filter (<strong>Sidechain</strong>) for sweeping <strong>Freq</strong> and <strong>Q</strong>, or only the removed sibilance (<strong>Delta</strong>).</li>
+    <li><strong>Freq</strong>, <strong>Q</strong>, <strong>Threshold</strong>, <strong>Range</strong>, <strong>Ratio</strong>, <strong>Attack</strong> and <strong>Release</strong>: control the target band, how much sibilance is needed to engage, the maximum attenuation ceiling in dB, and how fast it reacts.</li>
+</ul>
+
 <h3 id="dynamic-eq">Dynamic EQ</h3>
 <p>One equalizer band whose gain is not set but earned. It stays flat until its detector goes over the threshold, and then moves by as much as a compressor at the same settings would pull the level down, but never further than its <strong>Gain</strong>. Use it for what is only a problem some of the time: a sibilant, a resonance that rings on certain notes, the bass under every kick.</p>
 <ul>
@@ -493,6 +567,23 @@
 </ul>
 <p>The <strong>Detector</strong> readout and the meter beside the gain trace show what the detector hears, after its filters, against the threshold marked in white. Both light up when over the threshold; a band that never moves is a detector that never gets there.</p>
 <p>The curve shows the band where it is now, and dashed, where the whole of its Gain would take it. The trace beside it is the band's gain over the last couple of seconds, so the attack and the release can be watched as they happen.</p>
+
+<h3 id="resonance-tamer">Resonance Tamer</h3>
+<p>Finds the narrow peaks that stick out of the spectrum as the music plays, such as the ring of a room, the harsh band of a vocal or the fizz of a guitar, and pulls just those down, only while they stick out. The broad balance is left alone. That is the difference from the Dynamic EQ, whose band is placed by hand.</p>
+<p>An analyzer compares each frequency with the spectrum's outline, its level averaged over an octave around it. Whatever stands above the outline by more than the <strong>Selectivity</strong> is cut by a bell that follows the peak as it moves. The bells add no latency, so it can go on any insert. The analyzer hears a window of about 40 ms behind the signal, which does not matter for a resonance, but a short spike gets through.</p>
+<ul>
+    <li><strong>Depth</strong>: the most taken out of any one peak, 0 to 24 dB.</li>
+    <li><strong>Selectivity</strong>: how far a peak must stand above the outline before anything is taken out, 1 to 18 dB. Lower catches more.</li>
+    <li><strong>Sharpness</strong>: the Q of the bells, 1 to 20.</li>
+    <li><strong>Focus</strong>: positive makes it more eager towards the top and less towards the bottom; negative the other way round.</li>
+    <li><strong>Attack</strong> and <strong>Release</strong>: how fast a bell cuts in and lets go.</li>
+    <li><strong>Low</strong> and <strong>High</strong>: peaks outside these are left alone.</li>
+    <li><strong>Stereo Mode</strong>: <strong>Linked</strong> hears both sides and cuts both alike. <strong>Stereo</strong> and <strong>Mid/Side</strong> find and cut the peaks of each side on its own.</li>
+    <li><strong>Quality</strong>: 6, 12 or 24 bells, how many peaks it may cut at once.</li>
+    <li><strong>Mix</strong>, and <strong>Delta</strong>, which plays only what is being taken out.</li>
+</ul>
+<p>The curve shows what the bells are cutting now; in Stereo or Mid/Side the right or side one is dashed. The <strong>Pre &minus; Post</strong> spectrum shows the same as it is heard.</p>
+<p>A resonance is best tamed on the track that rings, where the settings can be bolder. On the master bus, keep it gentle and put it before the <strong>Limiter</strong>: start from the <strong>Mix Bus Gentle</strong> preset, keep the Depth at 2&ndash;3 dB and the Selectivity at 8&ndash;10 dB, and raise <strong>Low</strong> to about 200 Hz so that held bass notes and tuned kicks are not taken for peaks. Turn on <strong>Delta</strong> to check: it should sound thin and whistly. If the vocal or the snare can be heard in it, it is taking too much. Compare with the effect bypassed at the same loudness, since the cuts lower the level slightly.</p>
 
 <h3 id="phase-scope">Phase Scope</h3>
 <p>The plain tools for putting a signal right against another one, and the <strong>Scope</strong> that shows whether it is right yet. It is made for the low end: a kick and a bass that hit together either add up or take each other away, depending on how their waves line up, and which of the two it is cannot be heard from either on its own.</p>
@@ -551,6 +642,18 @@
     <li><strong>Detector</strong> and <strong>Output</strong>: Peak or RMS detection for all three bands, and an output trim.</li>
 </ul>
 <p>There is deliberately no Mix control. The split path is phase-rotated against its own input by the crossovers, so blending it with an untouched dry signal would comb filter rather than soften the compression. Per-band makeup and the output gain cover what Mix would have been reached for.</p>
+
+<h3 id="magic-master-parameters">Magic Master Parameters</h3>
+<p>Zero-fiddling, EDM-focused six-stage automatic mastering processor built for the master insert bus. It adapts automatically to song BPM, lowest bass/sub pitch, 4-on-the-floor kick cadence, bright/FM synths, side-chain ducking, and arrangement density.</p>
+<ul>
+    <li><strong>Threshold</strong> (-24 to 0 dB, default -6.0 dB) and <strong>Ceiling</strong> (-6 to 0 dBTP, default -1.2 dBTP): set the drive and output ceiling for the boosting True-Peak Limiter. The resulting fixed <strong>Boost</strong> (dB) and <strong>GR</strong> (dB) are shown alongside live display-only <strong>Short-Term</strong> and <strong>Integrated LUFS</strong> and <strong>True Peak</strong> hold readouts; <strong>Reset Meters</strong> clears peak hold and loudness meters. Loading factory or user presets intentionally preserves your <strong>Threshold</strong>, <strong>Ceiling</strong>, <strong>Input Trim</strong>, <strong>True-Peak</strong>, <strong>Gentle</strong> and <strong>Tame</strong> settings.</li>
+    <li><strong>Input Trim</strong> (-18 to +18 dB): the level of the mix going into the chain. <strong>Analyze Song</strong> sets it so that the mix comes in at -16 LUFS without its peaks going over -1 dBFS, and the stages behave the same however loud the devices are. You can set it by hand afterwards; a Master Mix export's own re-analysis leaves it where it is.</li>
+    <li><strong>Profile</strong> (<strong>EDM</strong>, <strong>Club Bass</strong>, <strong>Festival</strong>, <strong>House Warm</strong>, <strong>Techno Punch</strong>, <strong>Trance Air</strong>, <strong>Synthwave</strong>, <strong>Flat (Pink)</strong>, <strong>Pop / Vocal</strong>, <strong>Acoustic / Ambient</strong>, <strong>Hip-Hop / Trap</strong> and <strong>Lo-Fi / Vintage</strong>): voices the mastering chain as a whole &mdash; setting Multiband attack/ratio/push timing, the 7-band Auto EQ musical target contour (40 Hz, 85 Hz, 200 Hz, 500 Hz, 1.4 kHz, 4.8 kHz and 13 kHz, up to &plusmn;6 dB with +2.5 dB upward Air cap), Stereo &amp; Air width/sheen level, and Soft Clipper ceiling offset/knee.</li>
+    <li><strong>Analyze Song</strong>: runs an offline pre-pass of the song to capture the 7-band song spectrum and Multiband reference RMS thresholds, switching the status badge from <strong>Live</strong> to <strong>Calibrated</strong> and marking the song modified so the calibration is saved with the <code>.nahd</code> project (not exported with individual effect presets). Switching the <strong>Profile</strong> after calibrating updates the locked 7-band EQ curve and Multiband thresholds immediately without re-scanning; Master Mix exports also re-analyze automatically before rendering so later song edits never use stale measurements.</li>
+    <li><strong>Six Toggleable Stages</strong>: each stage has its own bypass switch and real-time card meter in signal order &mdash; <strong>Sub &amp; Phase</strong> (24 dB/oct subsonic HPF + mono low end), <strong>Multiband</strong> (3-band BPM-synced Linkwitz-Riley glue), <strong>Auto EQ</strong> (7-band tonal match with a 7-band bipolar EQ bar meter, a <strong>Gentle</strong> switch that halves how far the 7-band EQ moves and halves the tamer's max cut depth, and a surgical upper-mid/high dynamic resonance tamer with its own <strong>Tame: On / Off</strong> switch tuned to spare lead fundamentals and low-mid body), <strong>Stereo &amp; Air</strong> (correlation-guarded mid/high widening + 2x oversampled HF sheen), <strong>Soft Clipper</strong> (4x oversampled peak shaving tracking the limiter threshold), and <strong>Limiter</strong> (4x boosting brickwall limiting with a <strong>TP: On / Off</strong> toggle between 4x True-Peak and Sample-Peak limiting).</li>
+    <li><strong>Tone EQ (Post-Multiband)</strong> (<strong>Low</strong> Pultec-style 75 Hz shelf with subtle 220 Hz mud dip on boost, <strong>Mid</strong> at 1.1 kHz, <strong>High</strong> at 6.5 kHz; &plusmn;6 dB): three direct post-compressor tone controls set by each factory preset and freely tweakable by hand (bypassed at 0.0 dB) so tight bass weight and tonal shifts hit after dynamic compression without boxiness. Automatic K-weighted (LUFS-aligned) level compensation keeps perceived loudness steady as you switch presets or turn knobs while preserving full bass-to-mid punch contrast.</li>
+</ul>
+<p>The factory presets are <strong>Acoustic &amp; Ambient</strong>, <strong>Bass Heavy</strong>, <strong>Bright &amp; Airy</strong>, <strong>Clip &amp; Limit Only</strong>, <strong>Deep House</strong>, <strong>Drum &amp; Bass</strong>, <strong>Festival Drop</strong>, <strong>Hip-Hop &amp; Trap</strong>, <strong>Keep Mix Tone</strong>, <strong>Lo-Fi Vintage</strong>, <strong>Mix Bus Polish</strong>, <strong>Modern EDM</strong>, <strong>Peak Safety Only</strong>, <strong>Pop &amp; Vocal</strong>, <strong>Punchy</strong>, <strong>Punchy Open</strong>, <strong>Synthwave</strong>, <strong>Techno Raw</strong>, <strong>Transparent</strong> and <strong>Vinyl &amp; Dynamic</strong>.</p>
 
 <h3 id="phaser-parameters">Phaser Parameters</h3>
 <p>An all-pass section passes every frequency at full level and only shifts its phase, by an amount that depends on the frequency. Summed back with the dry signal, the frequencies that come out half a cycle late cancel and the rest do not, so a cascade of them writes a comb of notches into the spectrum. Sweeping the cascade moves the notches, and that movement is the effect: nothing is being filtered out so much as repeatedly cancelled and released.</p>
@@ -646,6 +749,17 @@
 </ul>
 <p>The shaping runs oversampled, so the harmonics it generates fold above Nyquist and are filtered out rather than aliasing back down into the audible band, and the DC offset an asymmetric curve leaves behind is blocked before it reaches the rest of the rack.</p>
 
+<h3 id="true-peak-limiter-parameters">True Peak Limiter Parameters</h3>
+<p>A 4x true-peak lookahead brickwall limiter designed to eliminate inter-sample overshoots across lossy encoders and DAC reconstruction filters.</p>
+<ul>
+    <li><strong>Threshold</strong>: -24 to 0 dB level where peak limiting begins.</li>
+    <li><strong>Ceiling</strong>: -6 to 0 dBTP maximum permitted inter-sample true peak output.</li>
+    <li><strong>Release</strong> and <strong>Auto Release</strong>: manual recovery (1 to 1000 ms) or BPM-synced dual-stage program-dependent recovery (25 ms fast transient / beat-locked slow sustained).</li>
+    <li><strong>Lookahead</strong>: 0 to 10 ms S-curve smoothed lookahead window paired with 4x ITU-R BS.1770 polyphase FIR and Catmull-Rom detection.</li>
+    <li><strong>Boost</strong>: pulls Threshold down to meet Ceiling for transparent loudness maximization, with gain reduction metering and a resettable true-peak hold indicator.</li>
+</ul>
+<p>The factory presets are <strong>Brickwall Safety</strong>, <strong>EDM Master Loud</strong>, <strong>Master Gentle</strong>, <strong>Master Moderate</strong>, <strong>Streaming Safe</strong> and <strong>Transparent Peak Catch</strong>.</p>
+
 <h3 id="wave-designer-parameters">Wave Designer Parameters</h3>
 <p>A transient shaper: <strong>Attack</strong> for the leading edge of a hit, <strong>Sustain</strong> for the tail behind it. Use it to make a snare crack, to tame an over-eager kick, or to shorten a room tail without a gate.</p>
 <p>It is not a compressor. Each control runs two envelope followers over the signal and acts on the difference between them, and that difference only departs from zero while the signal is <em>changing</em>. A hit is therefore shaped by how sharply it rises and how long it takes to fall, never by how loud it is: the same setting works at any level, and a held note comes out untouched.</p>
@@ -658,22 +772,55 @@
 <p>The meter shows the gain being applied at any moment, growing upwards when the shaper lifts and downwards when it tames.</p>
 
 <h3 id="song-overview">Song Overview</h3>
-<p>The whole song at a glance, from <strong>View &gt; Song Overview</strong>. Each track has a lane, and the song runs across them in play order, each lane's notes drawn as a piano roll in the track's colour. A strip along the top shows the play order, a block per position as wide as its pattern. A note lasts until the next note or note-off in its column, or to the end of its pattern. Muted tracks are dimmed and skipped positions shaded.</p>
+<p>The whole song at a glance, from <strong>View &gt; Song Overview</strong> or <strong>Ctrl + Shift + O</strong>. Each track has a lane, and the song runs across them in play order, each lane's notes drawn as a piano roll in the track's colour. A strip along the top shows the play order, a block per position as wide as its pattern. A note lasts until the next note or note-off in its column, or to the end of its pattern. Muted tracks are dimmed and skipped positions shaded.</p>
 <ul>
     <li><strong>Playhead:</strong> the active position is marked, and a line shows where the song is, moving while it plays and scrolling the view along. Each note it reaches lights up with a circle, bigger and brighter the higher its velocity; muted notes stay dark. <strong>Space</strong> or the <strong>Play</strong> button plays and stops from here.</li>
     <li><strong>Jumping:</strong> click a note to put the editor on it, empty space in a lane to go to that line on its track, or a block in the strip to go to the start of that position. Double-click to also close the overview.</li>
     <li><strong>Tracks:</strong> click a track's name to open its device if it is an internal one, or its <strong>Track Settings</strong> otherwise.</li>
-    <li><strong>Zoom:</strong> the song fits the width to begin with; <strong>Ctrl + wheel</strong> zooms in about the pointer.</li>
+    <li><strong>Zoom:</strong> the song fits the width to begin with; <strong>Ctrl + wheel</strong> zooms in about the pointer. Drag anywhere off the notes to move the view, or anywhere at all while the song plays.</li>
+    <li><strong>Focus:</strong> the button by a track's name focuses on that track: only the tracks in focus are shown, each tall enough to read its notes, and the wheel scrolls through them. <strong>Ctrl</strong>-click the buttons of several tracks to pick them, then click one more to focus on them all. Click a focused track's button to take it out of focus; with none left, every track is shown again.</li>
+    <li><strong>Automations:</strong> each enabled automation is drawn over its track's lane as the editor's curve mode draws it, bottom to top for its range. The <strong>Automations</strong> checkbox hides them; it is on by default and remembered.</li>
+    <li><strong>Editing an automation:</strong> a curve under the pointer is drawn thicker and named in a tooltip; click it to open that automation. As in the editor, not during playback.</li>
 </ul>
-<p>It shows the song but does not edit it.</p>
+<p>Notes can be edited here too, while the song is stopped, each edit one undo step:</p>
+<ul>
+    <li><strong>Move:</strong> drag a note sideways to move it by lines, up or down to move it by semitones. It keeps its length unless the next note cuts it short, and a note it ended keeps its own.</li>
+    <li><strong>Length:</strong> drag a note's end to make it longer or shorter, with a note-off; it cannot reach past the next note.</li>
+    <li><strong>Delete:</strong> right-click a note and choose <strong>Delete note</strong>; its note-off goes with it, and a note it ended keeps its length.</li>
+    <li>An edit changes the pattern, so every position that plays it changes; while dragging, the note is outlined at each of them.</li>
+</ul>
+<p>Several notes can be selected and then deleted or transposed together, as one undo step:</p>
+<ul>
+    <li><strong>Selecting:</strong> <strong>Shift</strong>-drag a rectangle over notes to select them, <strong>Ctrl + Shift</strong>-drag to add to the selection, and <strong>Ctrl</strong>-click a note to add or remove it. <strong>Ctrl + A</strong> selects every note in the lanes shown. A plain click clears the selection, and so does closing the overview. Selected notes are outlined in white wherever their pattern plays.</li>
+    <li><strong>Deleting:</strong> <strong>Delete</strong> or <strong>Backspace</strong>, or right-click a selected note and choose <strong>Delete <em>N</em> notes</strong>. Where deleted notes ended a note before them, that note keeps its length.</li>
+    <li><strong>Transposing:</strong> drag any selected note up or down, with the new place outlined while dragging; <strong>Ctrl + Up</strong> and <strong>Ctrl + Down</strong> move the selection a semitone, and with <strong>Shift</strong> an octave. The right-click menu of a selected note has the same four steps. A transpose that would take any note out of the MIDI range changes none of them.</li>
+</ul>
+<h4>Muting at one position</h4>
+<p>A track or a column can be muted at one position of the play order only, so that a pattern played twice can leave its drums out the second time, a build can bring the parts in one by one, and none of it needs a copy of the pattern. These mutes are part of the song and saved with it. They are apart from the <strong>M</strong> and <strong>S</strong> buttons, which stay the mixer's own mute and solo for the whole song, there to audition with.</p>
+<ul>
+    <li><strong>Setting one:</strong> right-click a lane in the overview and choose <strong>Mute <em>track</em> at position <em>N</em></strong>, or <strong>Mute column <em>N</em> at position <em>N</em></strong> on a track of several columns. In the editor, the <strong>Track</strong> and <strong>Column</strong> menus of the right-click menu mute the track or column under the cursor at the position shown. The same item unmutes. Each is one undo step, and none can be set during playback.</li>
+    <li><strong>Seeing them:</strong> a track muted at a position is hatched red and labelled <strong>MUTED</strong> there, its notes drawn as outlines; a muted column is marked with a red line along the top of the lane and named, its notes drawn as outlines. Every position that mutes something has a red line and an <strong>M</strong> in the play order strip, so it shows even when the lane is scrolled out of view or not in focus. Muted notes do not light up as the playhead passes. In the editor a column muted at the position shown is tinted red and says <strong>Muted at position <em>N</em></strong>.</li>
+    <li><strong>Each position on its own:</strong> muting position 5 mutes position 5 only; nothing carries over to the next. Inserting or removing positions takes their mutes along, a new position starts with nothing muted, and deleting a track or a column forgets its mutes.</li>
+    <li><strong>What is left out:</strong> the notes, as with the mixer's mute. Automations, MIDI CC and Pitch Bend still play, so the part comes back where it should. A note held into a muted position stops where the position starts. The mutes apply to playback, audio export, stems and MIDI export alike, and a muted note does not trigger a MIDI side-chain.</li>
+</ul>
 <h3 id="audio-overview">Audio Overview</h3>
 <p>A map of the project's signal flow, from <strong>View &gt; Audio Overview</strong>. Every populated device slot is drawn with its insert chain, its sends, and where it goes: straight to the master, or through the Sub Mixer that claimed it.</p>
 <p>The point of it is that the chain is drawn <em>as the engine runs it</em>, and that order is not fixed. A device's <strong>Fader Position</strong> decides whether the fader comes before or after its insert rack, so a map that drew one order for everything would misreport half the setting it exists to show. Two things worth knowing, both visible here and hard to see anywhere else:</p>
 <ul>
-    <li><strong>"Pre-fader" means different things depending on where the fader is.</strong> The send is captured immediately before the fader either way — but with the fader ahead of the inserts, a pre-fader send has not been through them, and with the fader behind them, it has. Same setting, different signal.</li>
+    <li><strong>A pre-fader send always carries the inserts.</strong> The send is captured immediately before the fader, so a pre-fader send puts the fader after the insert effects whatever <strong>Fader Position</strong> says; otherwise it would skip the inserts and the reverb would hear the device without them. The map draws such a device with its fader after the inserts.</li>
     <li><strong>A Sub Mixer member keeps its sends.</strong> Its own path to the master is switched off, because it is heard through the group instead, but a send bus is a parallel tap: nothing is counted twice, and the device keeps whatever amount it was given.</li>
 </ul>
 <p>The level meter's tap is drawn where it really is, post-gain and pre-insert, which is why it does not move when the fader does. Clicking a box opens that device's own editor.</p>
+
+<h3 id="mixing-overview">Mixing Overview</h3>
+<p>A mix and mastering diagnostic view, opened from <strong>View &gt; Mixing Overview</strong>, <strong>Ctrl + Shift + M</strong>, or the <strong>Mixing Overview...</strong> buttons in <strong>Mixer</strong> and <strong>Master Effects</strong>.</p>
+<ul>
+    <li><strong>Findings:</strong> inspects gain staging (stacked hot faders, excessive trim/makeup), EQ &amp; balance (cumulative low-mid scoops, stacked low-end boosts, unfiltered non-bass tracks, Analog Bus Vintage roll-off on drums, Auto Gain on high-passed tracks, repeated pitch pileups), dynamics (broken sidechains, missing kick/bass ducking, double limiting, compressor stacking), and master/export setup (effects placed after the limiter, uncalibrated Magic Master, bypassed racks, 16-bit dither off). Clicking <strong>Open</strong> jumps straight to the relevant device, Master Rack, or export dialog.</li>
+    <li><strong>Scan Audio (1x):</strong> runs an optional, non-blocking 1x offline audio pass to add measured LUFS, True Peak, LRA, spectral balance &amp; resonance findings, full-band &amp; bass stereo phase correlation, L/R balance for the whole song and per section, and per-device clipping/peak readings (tagged <strong>[Measured]</strong> in Findings and shown in the <strong>Peak</strong> column).</li>
+    <li><strong>Stereo checks:</strong> without scanning, warns where settings alone pull the mix to one side, such as Synth D's oscillator Pan Spread or Piano Synth Acoustic's key pan stacked on its channel pan.</li>
+    <li><strong>Routing warnings:</strong> a Parameter, MIDI CC or Pitch Bend automation, or an LFO or XY Pad target, whose device or effect has been swapped or removed is listed, with a button that opens it to retarget or delete.</li>
+    <li><strong>Channels &amp; Chain:</strong> summarizes every populated device and Sub Mixer in one table (routing target, fader, gain, measured peak, HPF, EQ moves, ducking, and finding flags), plus the master chain and latency at the top. Clicking any row opens its editor.</li>
+</ul>
 
 <h3 id="oscillator-roundness">Oscillator Roundness</h3>
 <p>A pulse leaves an analog oscillator through a stage of finite bandwidth, so its edges take a fixed time to cross from one rail to the other however high the note is. That is why a low square looks square on a scope and a high one looks trapezoidal, and it is a large part of why an analog square sounds warmer than a drawn one. <strong>Roundness</strong>, next to Shape in each VCO, sets that time.</p>
@@ -707,6 +854,7 @@
     <tr><td><strong>A</strong></td><td>Insert Note Off event</td></tr>
     <tr><td><strong>F3 / F4</strong></td><td>Decrease / Increase current octave</td></tr>
     <tr><td><strong>Ctrl + Shift + R</strong></td><td>Start / stop audio recording (also <code>Edit => Audio recording</code>)</td></tr>
+    <tr><td><strong>Ctrl + + / Ctrl + - / Ctrl + 0</strong></td><td>Zoom the editor in / out / back to 32 lines (also <code>View</code>, and <strong>Ctrl + wheel</strong> over the editor, even while playing): fewer and taller lines, or more and smaller ones, from 16 to 64. It sets the number of lines visible in <code>Settings => General</code>; zoomed out, the lines scroll past more slowly while the song plays.</td></tr>
 </table>
 
 <h3 id="clipboard-operations">Clipboard Operations</h3>
@@ -745,6 +893,14 @@
     <li><strong>Idle timeout</strong>: 5 minutes by default, set in <code>Settings => General => Session Timer</code>.</li>
     <li><strong>Saving</strong>: time passing is not an edit. It never asks about unsaved changes, and the total is stored with the next save made for some other reason.</li>
     <li><strong>Reset</strong>: click the clock to open <code>Song => Metadata...</code>, where <strong>Time Spent</strong> shows both figures and <strong>Reset</strong> starts the total over, as for a template.</li>
+</ul>
+
+<h3 id="build-version">Build Version</h3>
+<p>Noteahead knows the Git commit it was built from, and writes it next to the version, e.g. <code>13.0.0-e39e56a2</code>, so that a song can be played back later with exactly the same code. <code>-dirty</code> after it means the build had uncommitted changes, which the commit alone cannot bring back.</p>
+<ul>
+    <li><strong>Projects</strong>: <code>Song => Metadata...</code> shows under <strong>Saved With</strong> the build that last saved the project.</li>
+    <li><strong>Renders and recordings</strong>: the version comes last in the file name, after the date, and a rendered WAV or FLAC also carries it in its Software tag. This is the build that made the audio, which need not be the one that saved the project.</li>
+    <li><strong>The build itself</strong>: <code>Help => About</code> and <code>noteahead --version</code>. A build made without Git, or from sources that are not a Git checkout or a <code>git archive</code> tarball, shows the version alone; packagers can pass the commit with <code>-DNOTEAHEAD_GIT_COMMIT=</code>.</li>
 </ul>
 
 <h3 id="column-settings">Column Settings</h3>
@@ -803,7 +959,7 @@
 <p>Accessed via <code>View => Device rack...</code>, <code>Right-click => Song => Device Rack...</code>, or the <strong>Device Rack...</strong> button in <strong>Track Settings</strong>, the rack is the central hub for all internal instruments in Noteahead. Opening it from Track Settings is the quickest route when you are setting up a track: add the device, then pick its internal port for the track. For a track that has no device yet there is a quicker one still: click the faded device icon in the track header, or right-click the track and choose <strong>Assign a device...</strong>, add the device in the rack, and close it to be offered the new device for that track straight away. A device already in the rack is assigned through Track Settings.</p>
 <ul>
     <li><strong>Managing Devices</strong>: The rack displays all active internal devices. Each entry shows the device name and a list of all tracks currently assigned to it. Click an active device entry to open its dedicated control dialog.</li>
-    <li><strong>Dynamic Addition</strong>: Internal devices can be added to any empty slot by clicking the <strong>(+) icon</strong>. This opens the <strong>Device Gallery</strong>, where you can select from the available devices — <strong>Sampler</strong>, <strong>Synth</strong>, <strong>Wavetable Synth</strong>, <strong>FM Synth</strong>, <strong>JU Synth</strong>, <strong>JU Synth 08</strong>, <strong>Synth D</strong>, <strong>Bass Synth</strong>, <strong>Electric Bass</strong>, <strong>Drum Synth</strong>, <strong>Drum Synth V2</strong>, <strong>Drum Synth 909</strong>, <strong>FM Drums</strong>, <strong>Piano Synth</strong>, <strong>Piano Synth V2</strong>, <strong>Piano Synth V3</strong>, <strong>Piano Synth Acoustic</strong>, <strong>Kick 808</strong>, <strong>Kick 909</strong>, <strong>Kick Synth</strong>, <strong>Snare Synth</strong>, <strong>String &amp; Voice</strong>, <strong>String &amp; Voice V2</strong>, <strong>String &amp; Voice V3</strong>, <strong>String Ensemble</strong>, <strong>Speech</strong>, <strong>Noise FX</strong>, <strong>Sub Mixer</strong>, <strong>LFO</strong> and <strong>XY Pad</strong>, each listed with its category — or use <strong>Import Device...</strong> to create a device straight from an exported settings file, or <strong>Copy Device...</strong> to duplicate an existing one.</li>
+    <li><strong>Dynamic Addition</strong>: Internal devices can be added to any empty slot by clicking the <strong>(+) icon</strong>. This opens the <strong>Device Gallery</strong>, where you can select from the available devices — <strong>Sampler</strong>, <strong>Synth</strong>, <strong>Synth 5</strong>, <strong>Wavetable Synth</strong>, <strong>FM Synth</strong>, <strong>JU Synth</strong>, <strong>JU Synth 08</strong>, <strong>Synth D</strong>, <strong>Bass Synth</strong>, <strong>Bass Synth TD</strong>, <strong>Bass Synth TD V2</strong>, <strong>Electric Bass</strong>, <strong>Drum Synth</strong>, <strong>Drum Synth V2</strong>, <strong>Drum Synth 808</strong>, <strong>Drum Synth 909</strong>, <strong>FM Drums</strong>, <strong>Piano Synth</strong>, <strong>Piano Synth V2</strong>, <strong>Piano Synth V3</strong>, <strong>Piano Synth Acoustic</strong>, <strong>Kick 808</strong>, <strong>Kick 909</strong>, <strong>Kick Synth</strong>, <strong>Kick Synth EDM</strong>, <strong>Snare Synth</strong>, <strong>Stereo Percussions</strong>, <strong>String &amp; Voice</strong>, <strong>String &amp; Voice V2</strong>, <strong>String &amp; Voice V3</strong>, <strong>String &amp; Voice V4</strong>, <strong>String Ensemble</strong>, <strong>Speech</strong>, <strong>Speech V2</strong>, <strong>Noise FX</strong>, <strong>Space FX</strong>, <strong>Sub Mixer</strong>, <strong>LFO</strong> and <strong>XY Pad</strong>, each listed with its category — or use <strong>Import Device...</strong> to create a device straight from an exported settings file, or <strong>Copy Device...</strong> to duplicate an existing one.</li>
     <li><strong>Per-Slot Buttons</strong>: <strong>Insert FX</strong> opens the device's own effect rack, <strong>Sends</strong> its send levels to the master send effects, <strong>Settings</strong> the Device Settings dialog (see <em>Gain Staging</em> below), and <strong>Manage</strong> exports or imports the device's settings.</li>
     <li><strong>Level Meters</strong>: Each slot has a peak/RMS meter with a <strong>-18 dBFS marker</strong> to gain stage against. It is tapped after Gain and before the insert effects, so it shows the level your inserts actually see. See <a href="#reading-the-level-meters">Reading the Level Meters</a> below.</li>
     <li><strong>DSP Load</strong>: While the dialog is open, each slot shows the share of the audio callback its device consumes, and the footer shows the total, a peak hold and a <strong>dropout</strong> counter. The measurement only runs while the Device Rack is visible, so it costs nothing otherwise.</li>
@@ -816,26 +972,27 @@
 <ul>
     <li><strong>The filled bar is RMS</strong> — the average level, smoothed over 0.3 seconds. This is the reading that tracks how loud something sounds.</li>
     <li><strong>The thin white line is peak</strong> — the highest single sample. It falls back at 20 dB per second, so a transient stays readable instead of flashing past.</li>
-    <li><strong>The marker</strong> is the gain staging target: <strong>-18 dBFS</strong> by default, and settable under <code>Edit => Settings</code> (-20 for SMPTE, or -14 and -12, are the other common choices).</li>
+    <li><strong>The marker</strong> is the gain staging target: <strong>-18 dBFS</strong> by default, and settable under <code>Settings => Mixing => Gain Staging</code> (-20 for SMPTE, or -14 and -12, are the other common choices).</li>
 </ul>
 <p>The bar always sits below the line, and that is normal rather than a sign of anything being wrong. The distance between them is the <strong>crest factor</strong> of the material itself: a square wave has none, a sine sits 3 dB below its peak, white noise about 5 dB, and a sparse kick or snare 15 dB or more — partly because the RMS window averages in the quiet between the hits while the peak line is still holding the last one. Gain cannot close that gap, because it scales both readings by the same amount.</p>
 <p>The <strong>Fader does not move this meter at all</strong>. The tap sits after Gain but before both the fader and the insert effects, so the meter always tells you how hard the inserts are being driven, no matter how you ride the fader afterwards. The <strong>clip LED</strong> beside it works the other way round: it watches what the device finally hands over, after the fader and the inserts.</p>
 <p><strong>Which reading do you aim at the marker?</strong> -18 dBFS is an average-level reference, so line the <strong>bar</strong> up with it for sustained material — pads, basses, held chords, a full mix. For transient material such as a kick, a snare or percussion, gain stage by the <strong>peak line</strong> instead and keep it somewhere around -12 to -6 dBFS; the bar will then sit far below the marker, which is exactly what a 15 dB crest factor looks like. Aiming a kick's RMS at -18 would put its peaks within a couple of dB of full scale.</p>
 
 <h3 id="octave">Octave</h3>
-<p>Every internal instrument but the Sampler and the drum machines (Drum Synth, Drum Synth V2, Drum Synth 909 and FM Drums) has an <strong>Octave</strong> knob, last in its Global section: <strong>-2</strong> to <strong>+2</strong>, <strong>0</strong> by default. It moves every note the instrument plays, from the song, from a MIDI keyboard or from the dialog's own keyboard, by that many octaves. A note that would land outside the MIDI range is not played. Changing it while a key is held releases the note where it started, so nothing is left hanging.</p>
-<p>Octave is how the instrument is being played rather than how it sounds, so it is saved with the project but is not part of a preset, and loading a preset leaves it where it is. The Sampler and the drum machines leave it out because their notes choose which pad or drum plays rather than at what pitch: an octave up would play a different drum. On the Kick 808 it moves the pitch only while Key Track is on.</p>
+<p>Every internal instrument but the Sampler, the drum machines (Drum Synth, Drum Synth V2, Drum Synth 808, Drum Synth 909 and FM Drums) and the Kick 909, Kick Synth, Kick Synth EDM and Kick Synth FM has an <strong>Octave</strong> knob, last in its Global section: <strong>-2</strong> to <strong>+2</strong>, <strong>0</strong> by default. It moves every note the instrument plays, from the song, from a MIDI keyboard or from the dialog's own keyboard, by that many octaves. A note that would land outside the MIDI range is not played. Changing it while a key is held releases the note where it started, so nothing is left hanging.</p>
+<p>Octave is how the instrument is being played rather than how it sounds, so it is saved with the project but is not part of a preset, and loading a preset leaves it where it is. The Sampler and the drum machines leave it out because their notes choose which pad or drum plays rather than at what pitch: an octave up would play a different drum. The kicks other than the Kick 808 leave it out too, as their <strong>Chromatic</strong> switch plays the notes around C-3 instead. On the Kick 808 it moves the pitch only while Key Track is on, and on the Snare Synth only while Chromatic is.</p>
 
 <h3 id="gain-staging">Gain Staging</h3>
 <p>Every device has a <strong>Gain</strong> knob above a <strong>Fader</strong> knob, in signal-flow order: Gain trims the device into its insert effects, and the Fader balances it in the mix. Set the level with Gain so the slot meter reads the target — see <a href="#reading-the-level-meters">Reading the Level Meters</a> above for which of the two readings to aim — then use the Fader for balance.</p>
 <p>The Fader runs from <strong>-inf</strong> to <strong>+10 dB</strong>, with unity gain three quarters of the way up its throw, so a device can be pushed past unity without reaching for Gain. Sampler pads and the voices of Drum Synth V2, Drum Synth 909 and FM Drums have the same fader. Each rack row carries a <strong>clip LED</strong> next to its meter: it lights red as soon as that device's output touches full scale and stays lit until you click it, so a single overshoot cannot slip past while you are looking elsewhere.</p>
 <p>The <strong>Settings</strong> button on a rack slot opens the <strong>Device Settings</strong> dialog, which decides where those two stages sit:</p>
 <ul>
-    <li><strong>Fader position - Before insert effects</strong>: the fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before the setting existed and stays the default, so existing projects sound unchanged.</li>
+    <li><strong>Fader position - Before insert effects</strong>: the fader feeds the insert effects, so moving it changes how hard a compressor or saturator is driven. This is how devices behaved before the setting existed, so projects made back then load this way.</li>
     <li><strong>Fader position - After insert effects</strong>: the insert effects run at the level Gain sets, and the fader only balances what comes out of them. This is the setting to choose if you want to gain stage first and balance afterwards without disturbing the dynamics.</li>
     <li><strong>Send tap - Post-fader</strong> (default): sends follow the fader, so pulling a device down takes its reverb with it and the wet/dry ratio stays put.</li>
-    <li><strong>Send tap - Pre-fader</strong>: sends keep their level whatever the fader does, so the device gets wetter as you pull it down.</li>
+    <li><strong>Send tap - Pre-fader</strong>: sends keep their level whatever the fader does, so the device gets wetter as you pull it down. A send taps the signal just before the fader, so a pre-fader send puts the fader after the insert effects and the Fader position is locked there: the sends always get the device as its inserts made it.</li>
 </ul>
+<p>A device you add to an empty slot starts with the <strong>Fader position</strong> and <strong>Send tap</strong> set under <code>Settings => Mixing => New Device Defaults</code>, After insert effects and Post-fader unless you change them. Devices already in a project keep their own, so changing these never changes a song, and replacing a device keeps the slot's settings.</p>
 
 <h4>Automating a device's volume: Expression</h4>
 <p>Every internal device has a third volume stage, <strong>Expression</strong> on <strong>MIDI CC 11</strong>. It has no knob: it is there to be automated. It scales whatever the device finally hands over, from silence at CC 0 up to the full level the Fader lets through at CC 127, and it starts at CC 127 — so a project that never touches it sounds exactly as it always did.</p>
@@ -844,10 +1001,20 @@
 <p>Expression is a plain multiplier on the amplitude, with no curve of its own: CC 64 is half the level, or about -6 dB, whatever the fader happens to sit at. That is also what the lower part of the fader's throw does, so Expression at CC 64 and the fader at half throw come to the same thing. The shape of a fade is not the parameter's business but the automation's — pick it with the <strong>interpolation curve</strong>, where <strong>Exponential</strong> gives a fade that hangs on much longer than <strong>Linear</strong> does.</p>
 <p>One thing to know about fading all the way to silence: a MIDI CC value is a whole number from 0 to 127, so the steps near the bottom are large ones. CC 127 down to 126 is less than a tenth of a decibel, but CC 2 down to 1 is a full 6 dB, and everything below about -32 dB is covered by the four values 3, 2, 1 and 0. A long fade that ends on CC 0 can therefore step audibly in its last moments. Which curve you pick decides how much of the fade is spent down there: <strong>Logarithmic</strong> and <strong>Ease Out</strong> drop away early and then crawl through the quiet end, which is where the stepping is heard, while <strong>Exponential</strong> holds the level up and passes through it quickly. If you hear it, end the fade on a low value instead of on zero and let a Note OFF finish the job. The fader has always behaved this way under CC 7; Expression is no different.</p>
 
+<h3 id="gain-stage">Gain Stage</h3>
+<p>Each Mixer strip has a <strong>Stage</strong> button under its level meter. Hold it while the device plays, and its Gain knob moves until the loudest part played since the press reads at the gain staging target; let go when it has settled. Remembering the loudest part means the gain settles on the biggest hit rather than creeping up through the gaps between hits, and nothing moves until the device has made a sound. Gain stays within its ±30 dB range.</p>
+<p>Each step, ten a second, covers a share of the remaining distance: <strong>Gain staging speed</strong> under <code>Settings => Mixing => Gain Staging</code>, 20 % by default. Much above 30 % it can overshoot.</p>
+<p>The <strong>Gain Staging</strong> section of the Device Settings dialog sets how each device is staged:</p>
+<ul>
+    <li><strong>Measure - Peak</strong> (default): stages by the peak line, the right choice for drums and anything with sharp transients.</li>
+    <li><strong>Measure - RMS</strong>: stages by the bar, for sustained material such as pads, basses and held chords.</li>
+    <li><strong>Trim</strong>: puts this device up to 6 dB above or below the common target. The meter's marker moves with it.</li>
+</ul>
+
 <h3 id="playing-from-a-midi-controller">Playing from a MIDI Controller</h3>
 <p>Set the controller keyboard's port in <code>Settings => MIDI => Controller</code>. The controller plays the device of the track the cursor is on, and its knobs, wheels and pedals reach that device too.</p>
 <ul>
-    <li><strong>Mod wheel (CC 1)</strong>: every instrument answers it. At rest the patch plays as set; pushing the wheel takes one control from where its knob is set towards the top of its travel. The knob itself stays put, and nothing of it is saved. The Synth, Wavetable Synth and FM Synth open LFO 1 Intensity, the JU Synths their pitch LFO, String &amp; Voice and Speech their vibrato, String Ensemble and Bass Synth the LPF cutoff, Noise FX its cutoff, the pianos their brightness, Kick 808 and Snare Synth their tone, Kick 909 and Kick Synth their decay, and the drum machines and the Sampler every pad's filter. Synth D keeps its Mod Depth, and Electric Bass gets a finger vibrato that only the wheel brings in.</li>
+    <li><strong>Mod wheel (CC 1)</strong>: every instrument answers it. At rest the patch plays as set; pushing the wheel takes one control from where its knob is set towards the top of its travel. The knob itself stays put, and nothing of it is saved. The Synth, Wavetable Synth and FM Synth open LFO 1 Intensity, the JU Synths their pitch LFO, String &amp; Voice and Speech their vibrato, String Ensemble, Bass Synth, Bass Synth TD and Bass Synth TD V2 the LPF cutoff, Noise FX its cutoff, Space FX its cutoff, the pianos their brightness, Kick 808 and Snare Synth their tone, Kick 909, Kick Synth and Kick Synth EDM their decay, Stereo Percussions its Color, and the drum machines and the Sampler every pad's filter. Synth 5 and Synth D keep their Mod Depth, and Electric Bass gets a finger vibrato that only the wheel brings in.</li>
     <li><strong>Recording controllers</strong>: while the song plays in edit mode, the controller's CCs and pitch bend are recorded on the column under the cursor, as notes are. Each move becomes a drawn MIDI CC or pitch bend automation, one per pattern played through, which is edited as any drawn curve is. A move ends once the control has been still for a second, and replaces whatever automated the same controller of the column over the lines it covers. Only those lines: an older automation of the controller that goes on past the move keeps playing from the line after it, at its own value, so delete it if the control should stay where the move left it. Pedals and footswitches (CC 64 to 69) step on the line nearest to where they were pressed or let go. Pitch bend is recorded as finely as it was played; a CC once a line. With MIDI transport sync on, the controller's transport buttons are taken as transport only, neither played nor recorded. Undo takes a move back in one step.</li>
     <li><strong>Recording velocity</strong>: notes from the controller are written with the <strong>VEL</strong> value of the toolbar, unless <strong>Override velocity when step recording</strong> or <strong>Override velocity when live recording</strong> is checked in <code>Settings => MIDI => Controller</code>; then they are written with the velocity they were played with. Step recording is with the song stopped, live recording while it plays.</li>
 </ul>
@@ -1004,6 +1171,24 @@
     <li><strong>Automation</strong>: Supports real-time MIDI CC automation for Volume (CC 7), Pan (CC 10), LPF Cutoff (CC 74), and HPF Cutoff (CC 81).</li>
 </ul>
 
+<h3 id="bass-synth-td">Bass Synth TD</h3>
+<p>A second monophonic acid bass synthesizer inspired by the TB-303 and TD-3-MO hardware recordings, kept separate beside Bass Synth so existing projects keep their original sound.</p>
+<ul>
+    <li><strong>Oscillator &amp; Sub</strong>: Asymmetric pitch-dependent 303 saw-to-square shaper beside Saw, Triangle and Sine, plus a pure symmetric 50% sub-oscillator (-1 or -2 octaves).</li>
+    <li><strong>Coupled 18 dB/oct Diode Ladder</strong>: Passive inter-stage diode coupling with C1 = C/2, AC-coupled resonance feedback and analog exponential envelopes with decoupled VCA decay.</li>
+    <li><strong>Accent, Slide &amp; Distortion</strong>: True legato slide without restarting envelopes, resonance-coupled accent sweep capacitor that snaps filter decay shorter, and post-VCA asymmetric diode overdrive with a sample-rate-invariant Tone filter.</li>
+    <li><strong>Presets</strong>: Fifteen factory presets including <strong>Acid Sub Saw</strong>, <strong>Acid Sub Square</strong>, <strong>Hollow 303</strong> and <strong>Screaming 303</strong>, plus user presets.</li>
+</ul>
+
+<h3 id="bass-synth-td-v2">Bass Synth TD V2</h3>
+<p>A circuit-modeled (ACB-style) TB-303 and TD-3-MO acid bass synthesizer, kept separate beside Bass Synth TD so existing projects keep their original sound.</p>
+<ul>
+    <li><strong>Nonlinear Diode Ladder</strong>: Coupled 4-pole diode ladder with per-stage diode saturation, asymmetric input differential pair, feedback OTA limiting, and AC-coupled feedback HPF solved via trapezoidal Newton-Raphson with at least 2x internal oversampling.</li>
+    <li><strong>RC+Diode Control Circuit</strong>: Continuous capacitor envelopes without hard reset clicks, C42 consecutive-accent stacking, classic 303 EnvMod baseline shift, CV-domain exponential pitch slide, and BA662-style VCA soft saturation.</li>
+    <li><strong>Oscillator, Sub &amp; Distortion</strong>: Asymmetric pitch-dependent 303 saw-to-square shaper beside Saw, Triangle and Sine, symmetric -1/-2 octave sub-oscillator, and post-VCA asymmetric diode overdrive with a sample-rate-invariant Tone filter.</li>
+    <li><strong>Presets</strong>: Sixteen factory presets including <strong>Acid Sub Saw</strong>, <strong>Acid Sub Square</strong>, <strong>Hollow 303</strong>, <strong>Screaming 303</strong> and <strong>Wow Accent</strong>, plus user presets.</li>
+</ul>
+
 <h3 id="electric-bass">Electric Bass</h3>
 <p>A physically modelled 5-string electric bass (B E A D G), played with the fingers. Each string is a set of partials, so what the finger and the pickups do to the sound is worked out partial by partial and moves with every fret, as on a real bass. The model is fitted to recordings of a 5-string and a Jazz Bass.</p>
 <ul>
@@ -1071,7 +1256,7 @@
 <h3 id="drum-synth-909">Drum Synth 909</h3>
 <p>A drum machine after the TR-909, every drum modelled on recordings of an RD-9 with its knobs swept one at a time, and given the knobs the RD-9 has for it and no others. Its twelve pads sit on Drum Synth V2's notes, with the same per-pad Level, Pan, filters, amp envelope, <strong>FX</strong> button and sends, so a beat moves between the two unchanged.</p>
 <ul>
-    <li><strong>Kick</strong>: the Kick 909's engine, with <strong>Tune</strong>, <strong>Attack</strong>, <strong>Decay</strong>, <strong>Pitch</strong> and <strong>Pitch Depth</strong>.</li>
+    <li><strong>Kick</strong>: the Kick 909's engine, with <strong>Tune</strong>, <strong>Attack</strong>, <strong>Decay</strong>, <strong>Pitch</strong>, <strong>Pitch Depth</strong> and <strong>Decay Mode</strong> (<strong>Authentic</strong> for the vintage TR-909 decay, <strong>Enhanced</strong> for the RD-9's extended decay).</li>
     <li><strong>Snare</strong>: two struck resonators a fourth apart and a burst of noise. <strong>Tune</strong> moves the resonators, <strong>Tone</strong> is how long the noise is held before it is shut off, and <strong>Snappy</strong> brings the noise in.</li>
     <li><strong>Toms</strong>: two oscillators each, swept down at the strike, through a resonance that stays put as <strong>Tune</strong> moves them, so a tom tuned down gets more of its overtones. <strong>Decay</strong> sets their length.</li>
     <li><strong>Hi-hats and cymbals</strong>: on a 909 these are samples, and they are played as such: <strong>Tune</strong> plays them faster, the cymbals ending sooner with it. The hats have <strong>Decay</strong> as well, and the closed hat chokes the open one.</li>
@@ -1107,12 +1292,13 @@
 <h3 id="wavetable-synth">Wavetable Synth</h3>
 <p>An 8-voice wavetable synthesizer for digital and evolving timbres.</p>
 <ul>
-    <li><strong>Oscillators</strong>: Two independent wavetable oscillators sharing one of six tables, swept by <strong>Position</strong>: <strong>Classic Morph</strong> (sine, triangle, saw, square), <strong>Spectral Additive</strong> (more harmonics further along), <strong>Pulse Width</strong> (square down to a narrow pulse), <strong>Vocal Formant</strong> (the vowels A, E, I, O and U), <strong>Resonant Sweep</strong> (a resonant peak climbing a saw) and <strong>Organ Drawbar</strong> (registrations from Flute to Full). Plus a noise generator.</li>
+    <li><strong>Oscillators</strong>: Three wavetable oscillators sharing one of six tables, swept by <strong>Position</strong>: <strong>Classic Morph</strong> (sine, triangle, saw, square), <strong>Spectral Additive</strong> (more harmonics further along), <strong>Pulse Width</strong> (square down to a narrow pulse), <strong>Vocal Formant</strong> (the vowels A, E, I, O and U), <strong>Resonant Sweep</strong> (a resonant peak climbing a saw) and <strong>Organ Drawbar</strong> (registrations from Flute to Full). Plus a noise generator. Oscillator 3 starts at Level 0, so a patch made before it existed sounds as it did. Each oscillator's heading has a preview of two cycles of its wave, as the voice plays it.</li>
+    <li><strong>Sync</strong> and <strong>Ring</strong>, on Oscillators 2 and 3: <strong>Sync</strong> restarts the oscillator's cycle every time the one before it starts a new one, the hard sync sound of a swept lead; <strong>Ring</strong> plays it as its product with the one before it, at its own level, for bells and metallic tones. The previews show the coupling.</li>
     <li><strong>Filters</strong>: Cascaded LPF and HPF with resonance.</li>
-    <li><strong>Modulation</strong>: Amp and Mod envelopes and two LFOs, with the same target list as the Synth and the same <strong>Delay</strong>, <strong>Fade</strong>, <strong>Rate Divider</strong>, <strong>Free Run</strong> switch and phase LED.</li>
+    <li><strong>Modulation</strong>: Amp and Mod envelopes and two LFOs, with the same target list as the Synth plus Oscillator 3's pitch and position and the same <strong>Delay</strong>, <strong>Fade</strong>, <strong>Rate Divider</strong>, <strong>Free Run</strong> switch and phase LED.</li>
     <li><strong>Velocity Sensitivity</strong>, last in the Amp Envelope column: how far a note's level follows its velocity, as on the Synth. At <strong>100%</strong>, the default and how the synth always played, the level is the velocity; at <strong>0%</strong> every note is as loud as the hardest.</li>
     <li><strong>Voices</strong>: the Synth's voice modes — Poly, Unison, Dual, Supersaw, Drift and Mono — with stereo pan spread and portamento.</li>
-    <li><strong>Presets</strong>: factory patches above the tabs, one or two for each wavetable: Digital Bell, Drawbar Organ, Morph Pad, Pulse Bass, PWM Strings, Resonant Sweep, Supersaw Lead, Vocal Choir and Wavetable Pluck. <strong>Save</strong> stores the panel as a preset of your own, which then appears after the factory ones, and <strong>Delete</strong> removes the selected one of yours. A preset writes the whole panel, so anything it does not name goes back to its default.</li>
+    <li><strong>Presets</strong>: eighteen factory patches above the tabs: Cathedral Organ, Digital Bell, Drawbar Organ, Fifth Chord Pad, Glass Shimmer, Morph Pad, Pulse Bass, PWM Strings, Reese Bass, Resonant Sweep, Ring Bell, Sub Lead, Supersaw Lead, Sync Lead, Triple Saw Brass, Vocal Choir, Vocal Ensemble and Wavetable Pluck. <strong>Save</strong> stores the panel as a preset of your own, which then appears after the factory ones, and <strong>Delete</strong> removes the selected one of yours. A preset writes the whole panel, so anything it does not name goes back to its default.</li>
     <li><strong>Phase Randomness</strong>, under Voice / Global: works as on the Synth. At <strong>100%</strong>, the default, every voice of a stack starts at a new random phase on every note, so the notes differ in loudness by a few decibels. At <strong>0%</strong> every note starts from the same fixed spread, so each is as loud as the next.</li>
 </ul>
 
@@ -1165,20 +1351,33 @@
     <li><strong>Presets</strong>: eleven factory patches above the panel, Init, Jupiter Strings, Jupiter Brass, Sync Lead, Cross Mod Bell, Unison Bass, Solo Bass, Poly Pluck, Hollow Organ, Reso Sweep Pad and Unison Lead, and presets of your own with <strong>Save</strong> and <strong>Delete</strong>. Strings and Brass are fitted to recordings of the Jupiter-8's own factory patches.</li>
 </ul>
 
+<h3 id="synth-5">Synth 5</h3>
+<p>A five-voice polyphonic analog synthesizer inspired by the Sequential Circuits Prophet-5. It is laid out as a dry instrument (use the device rack's insert effects and sends for chorus, delay or reverb) across the <strong>Synth</strong> and <strong>Voice &amp; Modulation</strong> tabs.</p>
+<ul>
+    <li><strong>Oscillator A &amp; Oscillator B</strong>: additive waveforms per oscillator (Saw and Pulse on A; Saw, Triangle and Pulse on B) with coarse tuning (±24 st), Osc B fine tuning (±50 cents), independent pulse widths, and <strong>Sync</strong> (hard-syncs Oscillator A to Oscillator B). <strong>Low Freq</strong> drops Oscillator B to sub-audio rates, and <strong>Keyboard</strong> toggles keyboard pitch tracking on Oscillator B.</li>
+    <li><strong>Mixer</strong>: independent levels for Oscillator A, Oscillator B, and white Noise feeding the per-voice filter with gentle analog soft clipping.</li>
+    <li><strong>Poly-Mod</strong>: per-voice audio-rate modulation with bipolar <strong>Filter Env</strong> and <strong>Osc B</strong> source amounts routed to <strong>Freq A</strong> (exponential FM), <strong>PW A</strong>, and <strong>Filter</strong> cutoff.</li>
+    <li><strong>Filter</strong>: switchable <strong>Rev 3 (CEM3320)</strong> and <strong>Rev 2 (SSM2040)</strong> 4-pole resonant low-pass filters with <strong>Cutoff</strong> (20 Hz–20 kHz), <strong>Resonance</strong> (to self-oscillation), positive <strong>Env Amount</strong>, and <strong>Keyboard</strong> tracking.</li>
+    <li><strong>Filter Envelope &amp; Amplifier Envelope</strong>: two exponential ADSR envelopes shaping filter cutoff and voice amplitude.</li>
+    <li><strong>LFO &amp; Wheel-Mod</strong>: a global multi-shape LFO (Saw, Triangle, Square, 0.05–30 Hz with phase LED) blended against noise via <strong>Source Mix</strong> and scaled by <strong>Mod Depth</strong> (also driven by MIDI CC 1), assignable to <strong>Freq A</strong>, <strong>Freq B</strong>, <strong>PW A</strong>, <strong>PW B</strong>, and <strong>Filter</strong>.</li>
+    <li><strong>Voice &amp; Global</strong>: 5-voice polyphony with oldest-voice stealing, <strong>Unison</strong> (stacks all five voices on a single note with <strong>Unison Detune</strong> and <strong>Low</strong>/<strong>High</strong>/<strong>Last</strong> note priority), <strong>Glide</strong>, a <strong>Vintage</strong> macro knob adding deterministic per-voice tolerance and slow oscillator drift, stereo <strong>Pan Spread</strong>, <strong>Velocity Sensitivity</strong>, <strong>Pitch Bend Range</strong>, output LPF/HPF, Gain, Fader, Pan and Octave.</li>
+    <li><strong>Presets</strong>: 22 factory patches above the panel (Init plus 21 brass, strings, pads, leads, bells, keys, basses and sync patches, with <strong>Brass</strong>, <strong>Warm Rev 2 Brass</strong>, <strong>Soft Poly Keys</strong>, <strong>Clavinet Pluck</strong>, <strong>Analog Strings</strong>, <strong>PWM Hollow Pad</strong>, <strong>Sync Sweep Lead</strong> and <strong>Metallic FM Bell</strong> fitted to recordings of the Prophet-5 Rev 2 and Rev 3 factory patches) and user presets with <strong>Save</strong> and <strong>Delete</strong>.</li>
+</ul>
+
 <h3 id="synth-d">Synth D</h3>
-<p>A monophonic synthesizer after the Behringer Model D, itself a copy of the Minimoog Model D. Its controls are the panel's, read out in the panel's own numbers: knobs from 0 to 10, the filter cutoff from -4 to 4, and the time knobs marked as the panel marks them, 10 ms at a half, 200 ms at 2, 600 ms at 4, 1 s at 6, 5 s at 8. A patch written down from the hardware can be dialled in as it is. The panel is laid out over four tabs: <strong>Oscillators</strong>, <strong>Mixer</strong>, <strong>Modifiers</strong> and <strong>Analog</strong>.</p>
+<p>A monophonic synthesizer after the Behringer Model D, itself a copy of the Minimoog Model D. Its controls are the panel's, read out in the panel's own numbers: knobs from 0 to 10, and the time knobs marked as the panel marks them, 10 ms at a half, 200 ms at 2, 600 ms at 4, 1 s at 6, 5 s at 8. The cutoff and the LFO rate read out in hertz instead, and the cutoff's tooltip gives the panel's -4 to +4 against them, so a patch written down from the hardware can still be dialled in. The panel is laid out over four tabs: <strong>Oscillators</strong>, <strong>Mixer</strong>, <strong>Modifiers</strong> and <strong>Analog</strong>.</p>
 <ul>
     <li><strong>Controllers</strong>: <strong>Tune</strong>, two semitones either way, and <strong>Glide</strong>.</li>
     <li><strong>Modulation</strong>: <strong>Mod Mix</strong> blends <strong>OSC 3</strong> or the <strong>Filter EG</strong> at 0 with <strong>Noise</strong> or the <strong>LFO</strong> at 10. <strong>Mod Depth</strong> sets how much of it is used, and the modulation wheel turns it. <strong>Oscillator Modulation</strong> sends it to the pitch of the oscillators, <strong>Filter Modulation</strong> to the cutoff.</li>
-    <li><strong>LFO</strong>: the Behringer's own, <strong>Triangle</strong> or <strong>Square</strong>, from 0.05 Hz to 200 Hz.</li>
+    <li><strong>LFO</strong>: the Behringer's own, <strong>Triangle</strong> or <strong>Square</strong>, from 0.05 Hz to 200 Hz. <strong>Delay</strong>, up to 3 s, is a mod rather than the instrument's: after a key goes down with none held, the LFO stays out for the first half of the delay and then fades in, while legato notes leave it running.</li>
     <li><strong>OSC 1</strong>, <strong>OSC 2</strong> and <strong>OSC 3</strong>: each a range, <strong>LO</strong> and 32' to 2', and a waveform: Triangle, Triangle-Saw, Saw, Square, Wide Pulse or Narrow Pulse; OSC 3 has a Reverse Saw in place of the Triangle-Saw. OSC 2 and OSC 3 have a <strong>Frequency</strong> of seven semitones either way. With <strong>Keyboard Control</strong> off, OSC 3 ignores the keys and the wheels and can be used as a modulation source.</li>
     <li><strong>Mixer</strong>: a volume and an on switch for each oscillator, the <strong>Noise</strong> (white or pink) and <strong>Ext In</strong>. Turned up together the sources drive the filter into distortion, as on the instrument, and the <strong>Overload</strong> LED lights. Ext In is the output fed back into the mixer, which is what it is on the hardware with nothing plugged in: it thickens the bass and, turned up, makes the sound growl.</li>
-    <li><strong>Filter</strong>: a transistor ladder, <strong>Low-Pass</strong> or <strong>High-Pass</strong>, with <strong>Cutoff Frequency</strong>, <strong>Emphasis</strong>, which sings on its own from about 8, and <strong>Amount of Contour</strong>, up to four octaves. <strong>Keyboard Control 1</strong> makes the cutoff follow a third of the keyboard, <strong>2</strong> two thirds, both the whole of it. The bass thins out as the emphasis comes up, as on a Minimoog.</li>
+    <li><strong>Filter</strong>: a transistor ladder, <strong>Low-Pass</strong> or <strong>High-Pass</strong>, with <strong>Cutoff Frequency</strong>, read out in hertz (the panel's -4 to +4 is 10 Hz to 20 kHz, with 0 at 447 Hz), <strong>Emphasis</strong>, which sings on its own from about 8, and <strong>Amount of Contour</strong>, up to four octaves. <strong>Keyboard Control 1</strong> makes the cutoff follow a third of the keyboard, <strong>2</strong> two thirds, both the whole of it. The bass thins out as the emphasis comes up, as on a Minimoog.</li>
     <li><strong>Filter Contour</strong> and <strong>Loudness Contour</strong>: <strong>Attack Time</strong>, <strong>Decay Time</strong> and <strong>Sustain Level</strong>. With <strong>Decay</strong> on, a released note dies away over the decay time; off, it stops at once.</li>
     <li><strong>Keyboard</strong>: one note at a time. <strong>Priority</strong> picks the <strong>Low</strong>est, the <strong>High</strong>est or the <strong>Last</strong> key held. Without <strong>Multi-Trigger</strong>, notes played legato only change the pitch and share the contours of the first; with it, every new note, and every return to a key still held, restarts them. Also <strong>Pitch Bend Range</strong> and <strong>Velocity Sensitivity</strong>, which the hardware does not have and which starts at none.</li>
     <li><strong>Pan Spread</strong>: OSC 1 to the left and OSC 2 to the right, each side through a filter of its own; OSC 3 and the noise stay in the middle. At none the Synth D is the mono instrument.</li>
     <li><strong>Analog</strong>: <strong>Drift</strong>, the three VCOs slowly wandering together, <strong>Instability</strong>, each wandering on its own, and <strong>Tolerance</strong>, how far they and the filter are off for good.</li>
-    <li><strong>Presets</strong>: Init and thirteen patches read off the Minimoog's patch sheets, and presets of your own with <strong>Save</strong> and <strong>Delete</strong>.</li>
+    <li><strong>Presets</strong>: Init and twenty patches read off the Minimoog's patch sheets, and presets of your own with <strong>Save</strong> and <strong>Delete</strong>.</li>
 </ul>
 
 <h3 id="piano-synth">Piano Synth</h3>
@@ -1230,12 +1429,12 @@
 <p>A TR-808-style bass drum. Where the Drum Synth's kick follows the 909 lineage — a pitch-swept oscillator under an amplitude envelope — this one models the 808's bridged-T network as a high-Q resonator that the trigger pulse rings. That is what gives it the very long, near-pure sub tail, and it means overlapping hits sum into the ringing tail instead of cutting it off.</p>
 <p>It is deliberately a <em>pitched, monophonic</em> instrument rather than a drum machine voice, because the 808 kick is played as a bass line at least as often as it is played as a drum. Notes are one-shot: <strong>Decay</strong> owns the tail and a note off does not cut it, exactly like the hardware. Only <em>Stop all notes</em> chokes a ringing hit.</p>
 <ul>
-    <li><strong>Tuning</strong>: Pitch offset, up to two octaves either way. On the RD-8 this knob sits in the Accent column, which is only panel layout — it is a bass drum parameter and has nothing to do with accent. Accent itself is just velocity, which the note column already gives you.</li>
+    <li><strong>Tuning</strong>: Pitch offset, up to two octaves either way. The note selector beside it sets Tuning to a note, as heard at C-3; with Key Track on, the notes played move it from there. On the RD-8 this knob sits in the Accent column, which is only panel layout — it is a bass drum parameter and has nothing to do with accent. Accent itself is just velocity, which the note column already gives you.</li>
     <li><strong>Tone</strong>: Shortens and brightens the excitation pulse and raises the amount of it that leaks straight to the output, so it controls how much click sits on the front of the hit.</li>
     <li><strong>Decay</strong>: The resonator's own damping, sweeping from a bare click through to a boom of a few seconds.</li>
     <li><strong>Drive</strong>: Saturation for the modern, distorted 808 sound. Fully bypassed at zero.</li>
     <li><strong>Pitch Depth</strong> and <strong>Pitch Decay</strong>: The downward sweep at the start of the hit — the "pop" of the attack.</li>
-    <li><strong>Key Track</strong>: On, the voice follows the note column and <strong>Glide</strong> slurs between notes, which is how 808 bass lines are written. Off, it stays at a fixed C2 and behaves like the hardware's single tuned voice.</li>
+    <li><strong>Key Track</strong>: On, the voice follows the note column and <strong>Glide</strong> slurs between notes, which is how 808 bass lines are written. Off, it stays at a fixed C-3 and behaves like the hardware's single tuned voice.</li>
     <li><strong>LPF/HPF Cutoff</strong>: The same output filters the other internal devices have, in the Global section.</li>
     <li><strong>Amp Envelope</strong>: Attack, Hold, Decay, Sustain, Release and Curve on top of the drum, as on the Kick Synth. At its defaults it leaves the drum as it is.</li>
     <li><strong>Waveform</strong>: one hit is drawn under the presets, with the envelope over it and a playhead running while the drum sounds.</li>
@@ -1250,8 +1449,8 @@
 <ul>
     <li><strong>Tune</strong>: How long the pitch takes to fall: a snap at 0, a slow sweep at 10. As on the 909, the drum settles at the same pitch whatever the setting; Tune is the length of the sweep, not the pitch.</li>
     <li><strong>Attack</strong>: The click at the start of the drum, from 0.6 dB over the body at 0 to 6.7 dB at 10, with most of its work between 5 and 8.</li>
-    <li><strong>Decay</strong>: How long the drum sounds, about a quarter of a second at 0, 0.4 s at 5 and 1.7 s at 10. Short settings fall away faster towards their end, as the RD-9's do. Use the amp envelope for longer.</li>
-    <li><strong>Pitch</strong> and <strong>Pitch Depth</strong>: The two knobs the RD-9 adds. Pitch moves the whole drum up or down, the sweep and where it ends alike, from about a quarter as high at 0 to two and a half times at 10. Pitch Depth is where the sweep ends, the sweep itself staying about the same: at 0 the drum falls all the way to 0 Hz, at 10 it ends twice as high as at 5.</li>
+    <li><strong>Decay</strong>: How long the drum sounds, with <strong>Decay Mode</strong> choosing between <strong>Authentic</strong> (~0.10 s at 0 to ~0.44 s at 10, as on the vintage TR-909) and <strong>Enhanced</strong> (~0.23 s at 0, 0.4 s at 5 and 1.7 s at 10, as on the RD-9; the default). Short settings fall away faster towards their end. <strong>Pitch</strong> and <strong>Pitch Depth</strong> stay active in both modes. Use the amp envelope for longer.</li>
+    <li><strong>Pitch</strong> and <strong>Pitch Depth</strong>: The two knobs the RD-9 adds. Pitch moves the whole drum up or down, the sweep and where it ends alike, from about a quarter as high at 0 to two and a half times at 10. Pitch Depth is where the sweep ends, the sweep itself staying about the same: at 0 the drum falls all the way to 0 Hz, at 10 it ends twice as high as at 5. The note selector beside Pitch sets it so that the sweep ends on a note, as heard at C-3; at Pitch Depth 0 the sweep ends on no note, and the selector is empty.</li>
     <li><strong>Drive</strong>: Overdrives the drum towards a square wave, for hard techno and gabber kicks, with the level held about the same.</li>
     <li><strong>Amp Envelope</strong>: Attack, Hold, Decay, Sustain, Release and Curve on top of the drum, as on the Kick Synth. At its defaults it leaves the drum as it is.</li>
     <li><strong>Chromatic</strong>: The note moves the drum as Pitch does, C-3 playing it as set, so it plays bass lines as a tuned 909. The decays stay as they are.</li>
@@ -1293,6 +1492,30 @@
     <li><strong>Toms</strong>: The same drum tuned up is a tom. Load a <strong>Tom</strong> preset and turn on <strong>Chromatic</strong> to play a whole set of toms from one device, a note apart or an interval.</li>
 </ul>
 
+<h3 id="kick-synth-edm">Kick Synth EDM</h3>
+<p>A synthesized electronic kick of two layers, <strong>A</strong> and <strong>B</strong>, each with the same controls on a tab of its own, summed into one drive and a pair of filters. <strong>Copy from A</strong> on layer B's tab, and <strong>Copy from B</strong> on layer A's, copy every control of the other layer into this one. One voice, as a drum machine's kick has: a new hit takes over at once, and the old one fades out under it so that a roll neither clicks nor piles up.</p>
+<ul>
+    <li><strong>On/Off</strong>: the <strong>Body</strong>, <strong>Beater</strong>, <strong>Click</strong> and <strong>Output</strong> sections of a layer each have a switch, to hear a part on its own or leave it out.</li>
+    <li><strong>Body</strong>: an oscillator from a sine to almost a square (<strong>Shape</strong>) that starts <strong>Pitch Depth</strong> semitones above <strong>Tune</strong> and falls onto it over <strong>Pitch Time</strong>; <strong>Pitch Curve</strong> bends the fall from a straight glide to a punchy drop. <strong>Phase</strong> sets where the wave starts: at 90° it starts at its peak, which is a click of its own. A note selector beside <strong>Tune</strong> sets it to a note, and the Beater's tune has one too.</li>
+    <li><strong>Amp</strong>: Attack, Hold, Decay and Curve of the body.</li>
+    <li><strong>Beater</strong>: the knock of a beater on a head, two damped modes in the low mids with a decay of their own, so a short knock can ride on a long tail. <strong>Spread</strong> adds a second mode up to two octaves above, and <strong>Drop</strong> starts the knock above its pitch.</li>
+    <li><strong>Click</strong>: the attack transient, a tick and a noise burst at the same <strong>Tone</strong>; <strong>Noise</strong> goes from one to the other, <strong>Length</strong> sets how long it lasts.</li>
+    <li><strong>Output</strong>: each layer's own Drive, LPF, HPF and Level, and an <strong>Offset</strong> that delays the layer behind the hit, to line the layers up or to flam them.</li>
+    <li><strong>Global</strong>: Gain, Fader, Pan, a <strong>Drive</strong> over both layers with <strong>Soft</strong>, <strong>Hard</strong>, <strong>Fold</strong> and <strong>Tube</strong> curves, Velocity Sensitivity, LPF and HPF Cutoff, and <strong>Chromatic</strong>, which plays the body at the note's pitch with C-3 as set while the beater and the click stay as they are.</li>
+    <li><strong>LFO</strong>: moves the tune of both layers or one of them, or a layer's Pitch Depth, Shape, Decay, Beater Tune or Level, the Drive or the LPF Cutoff. <strong>Normal</strong>, <strong>BPM</strong> or <strong>1-Shot</strong>, with a Rate Divider; <strong>Free Run</strong> keeps it running through the hits, and off, every hit restarts it.</li>
+    <li><strong>Presets</strong>: thirty factory presets, 808 and 909 ones among them, plus presets of your own.</li>
+</ul>
+
+<h3 id="kick-synth-fm">Kick Synth FM</h3>
+<p>A four-operator FM bass drum, the FM Drums' kick voice made into an instrument of its own, with a range and controls for kicks.</p>
+<ul>
+    <li><strong>Voice</strong>: <strong>Algorithm</strong>, one of the FM Synth's eight, drawn as a live diagram of which operator modulates which and which are heard. <strong>Tune</strong> from 20 to 300 Hz, with a note selector that sets it to a note, <strong>P.Depth</strong> and <strong>P.Decay</strong> for the downward pitch sweep of the hit, and <strong>Feedback</strong> on the operator at the top of the chain.</li>
+    <li><strong>Operators</strong>: each has <strong>Ratio</strong>, <strong>Level</strong>, <strong>Attack</strong>, <strong>Decay</strong> and <strong>Curve</strong>, and an <strong>Enabled</strong> switch to hear the kick without it. Its panel says whether it is a carrier or a modulator and what modulates it.</li>
+    <li><strong>Noise</strong>: a filtered noise burst with <strong>Cutoff</strong>, <strong>Reso</strong>, <strong>Level</strong>, <strong>Attack</strong>, <strong>Decay</strong> and <strong>Curve</strong>, that can also modulate the phase of the operator chosen as its <strong>FM Target</strong> by <strong>FM</strong>. It has an <strong>Enabled</strong> switch of its own.</li>
+    <li><strong>Global</strong>: Gain, Fader, Pan, an oversampled <strong>Drive</strong> with <strong>Soft</strong>, <strong>Hard</strong>, <strong>Fold</strong> and <strong>Tube</strong> curves, LPF and HPF Cutoff, <strong>Velocity Sensitivity</strong> for the level, <strong>Vel &gt; FM</strong> for how much duller a soft hit is, and <strong>Chromatic</strong>, which plays the kick at the note's pitch with C-3 as set.</li>
+    <li><strong>Presets</strong>: twenty factory presets, from <strong>808 Sub</strong>, <strong>909 Punch</strong> and <strong>Classic FM</strong> to <strong>Gabber Distort</strong>, <strong>Psytrance Zap</strong> and <strong>Chromatic FM Bass</strong>, plus presets of your own.</li>
+</ul>
+
 <h3 id="snare-synth">Snare Synth</h3>
 <p>A physically modelled acoustic snare drum synthesizer. Rather than relying on simple filtered noise or static samples, Snare Synth models the acoustic interaction between the struck batter head, the bottom resonant head, the shell body, and the flexible snare wires chattering against the resonant membrane.</p>
 <ul>
@@ -1330,12 +1553,47 @@
         <ul>
             <li><strong>Pan Spread</strong>: Mid/Side spatial acoustic width. Spreads wire rattle and higher membrane modes across the stereo image while maintaining a solid mono center punch.</li>
             <li><strong>Chromatic</strong>: Plays the drum like a sampler: an octave up is an octave higher and twice as short. Off, every note plays the drum as set.</li>
+            <li><strong>Octave</strong>: Moves the notes played by up to two octaves either way, which with Chromatic on moves the drum's pitch; see <a href="#octave">Octave</a>.</li>
             <li><strong>LPF / HPF Cutoff</strong>: 2-pole cascaded state-variable output filters.</li>
             <li><strong>Presets</strong>: Factory and User preset support, from <strong>Piccolo</strong> and <strong>Tight Funk</strong> to <strong>Deep Rock</strong>, <strong>Gated 80s</strong>, <strong>Trap Snare</strong> and <strong>Snares Off</strong>. The four <strong>Rock</strong> presets (Aluminium, Maple, Rimshot, Sapele) are fitted to recordings of real snares hit hard. For the gated sound of the 80s, follow one with a compressor, a short room and a <strong>Gate</strong> in the device's insert effects.</li>
         </ul>
     </li>
 </ul>
 <p>Every parameter is automatable. All but Crack, Punch and Wire Width are also controllable via MIDI CC (CC 14&ndash;28, with standard CC 74 for LPF and CC 75 for HPF).</p>
+
+<h3 id="stereo-percussions">Stereo Percussions</h3>
+<p>The small percussion that fills out the sides of a mix: ticks, shakers, rims, claps, wood, metal and rustle. Programming that layer hit by hit is tedious, so the device supplies the variation: every hit gets a pan, pitch, decay, color, level and timing of its own within the <strong>Random</strong> amounts, so no two are alike. A single hit is narrow; width comes from many hits landing in different places, which keeps the sum mono-compatible.</p>
+<ul>
+    <li><strong>Engine</strong>: one per patch, played chromatically, with C-4 playing it at <strong>Tune</strong>. <strong>Color</strong> shapes each engine's character:
+        <ul>
+            <li><strong>Tick</strong>: a click, ringing into a resonance.</li>
+            <li><strong>Shaker</strong>: fine sand to maraca beads.</li>
+            <li><strong>Wood</strong>: claves to a hollow wood block.</li>
+            <li><strong>Metal</strong>: a harmonic ring to an inharmonic bell.</li>
+            <li><strong>Blip</strong>: a sine falling onto its pitch, from further above as Color goes up.</li>
+            <li><strong>Foley</strong>: smooth rustle to sparse crackle.</li>
+            <li><strong>Rim</strong>: a dry sidestick to a snappy rim crack.</li>
+            <li><strong>Clap</strong>: a finger snap to a loose micro-clap.</li>
+            <li><strong>Tambourine</strong>: a dry cabasa tap to shimmering jingles.</li>
+            <li><strong>Membrane</strong>: a warm open hand tone to a tight pitched slap.</li>
+            <li><strong>FM</strong>: a rubbery knock to a glassy clang.</li>
+            <li><strong>Scrape</strong>: slow guiro ribs to a fast brush scrape.</li>
+        </ul>
+    </li>
+    <li><strong>Mode</strong>:
+        <ul>
+            <li><strong>Manual</strong>: every note is one hit, still randomized.</li>
+            <li><strong>Euclidean</strong>: a note plays a rhythm for as long as it is held, in time with the song and starting at the note. <strong>Pulses</strong> hits are spread as evenly as they go over <strong>Steps</strong>, moved later by <strong>Rotate</strong>, a step being one <strong>Rate</strong> from 1/4 to 1/32, triplets included. A new note restarts the pattern.</li>
+            <li><strong>Manual Pattern</strong>: as Euclidean, but the steps are your own. Click or drag the step strip to switch steps on and off; editing a Euclidean pattern turns it into a Manual Pattern, and <strong>Clear</strong> empties it.</li>
+        </ul>
+        The step strip shows a playhead while a pattern plays.</li>
+    <li><strong>Sound</strong>: Tune, Color, Attack and Decay.</li>
+    <li><strong>Random</strong>: how far a hit may stray in <strong>Pan</strong>, <strong>Pitch</strong>, <strong>Decay</strong>, <strong>Color</strong>, <strong>Level</strong> and <strong>Timing</strong>.</li>
+    <li><strong>Pattern</strong>: <strong>Probability</strong> that a step plays, <strong>Ratchet</strong>, the chance it plays twice, the second time halfway through the step, and <strong>Accent</strong>, up to 12 dB less on the steps between the beats.</li>
+    <li><strong>Output</strong>: <strong>Width</strong> scales the pan scatter and how much a hit's two sides differ; at zero every hit is in the centre. HPF, LPF, Level and Velocity Sensitivity.</li>
+    <li><strong>Global</strong>: Gain, Fader, Pan and Octave.</li>
+    <li><strong>Presets</strong>: thirty-four factory presets, from single hits such as <strong>Tick Scatter</strong>, <strong>Sidestick</strong> and <strong>Bongo Hit</strong> to patterns such as <strong>Shaker 16ths</strong>, <strong>Tresillo Wood</strong>, <strong>Living Room</strong> and <strong>Guiro 8ths</strong>.</li>
+</ul>
 
 <h3 id="string-voice">String &amp; Voice</h3>
 <p>A vintage string and choir ensemble inspired by the Roland VP-330 and Behringer VC340.</p>
@@ -1360,6 +1618,14 @@
     <li><strong>Registers</strong>: <strong>Lower Male</strong> at 8' and 4', and <strong>Upper Male</strong> at 8' with <strong>Female</strong> at 4'. There is no Female 8' at all, because a VC340 does not have one &mdash; the earlier versions offered a register the instrument never had.</li>
     <li><strong>Strings</strong>: as in V2, Upper and Lower with Balance and a Tone control fitted to the recording.</li>
     <li><strong>Ensemble and Vocoder</strong>: as in the original.</li>
+</ul>
+
+<h3 id="string-voice-v4">String &amp; Voice V4</h3>
+<p>Fourth-generation VC340/VP-330 string, choir and vocoder synthesizer, kept separate so existing V3 projects stay unchanged.</p>
+<ul>
+    <li><strong>Divide-down Master Clock &amp; RC Envelopes</strong>: Free-running 12-oscillator top-octave divider with global vibrato, configurable <strong>Pitch Bend Range</strong>, RC exponential envelopes, and click-free retriggering.</li>
+    <li><strong>3-Phase BBD Ensembles</strong>: Dedicated short-delay stereo BBD choruses for Strings (always on) and Human Voice (switchable on/off), preserving stereo <strong>Pan Spread</strong>.</li>
+    <li><strong>Pre-Formant Vocoder</strong>: 10-band vocoder fed by the raw broadband carrier with sample-rate-invariant envelope followers, <strong>Direct Mic / Sibilance</strong> control, and ten factory presets.</li>
 </ul>
 
 <h3 id="string-ensemble">String Ensemble</h3>
@@ -1389,6 +1655,16 @@
     <li><strong>Global</strong>: Gain, Fader, Pan, Velocity Sensitivity and LPF/HPF cutoff. MIDI CC for Fader (CC 7), Pan (CC 10), LPF (CC 74), HPF (CC 81) and Formant Shift (CC 71).</li>
 </ul>
 
+<h3 id="speech-v2">Speech V2</h3>
+<p>A second-generation formant speech synthesizer kept separate from Speech so existing projects keep sounding untouched. It replaces the parallel vowel filter bank with a Klatt-style hybrid cascade/parallel vocal tract: voiced excitation and breath run through six series formants (F1&ndash;F6) with 48&nbsp;kHz higher-pole correction, all-pass phase dispersion, Hawks&ndash;Miller formant bandwidths and a nasal pole&ndash;zero antiresonator for warm, open vowels and nasal murmurs, while turbulent frication and plosive bursts remain on parallel broadband filters.</p>
+<ul>
+    <li><strong>Coarticulation</strong>: Consonants guide the vocal tract toward place-of-articulation loci (labial, alveolar, velar and dental), shaping natural formant transitions into and out of adjacent vowels without boundary resets or chirps, while unstressed vowels centralize naturally toward schwa.</li>
+    <li><strong>Prosody &amp; Diphthongs</strong>: Punctuation and clause structure drive pauses and continuous melody contours (unpunctuated statements fall naturally too, questions rise, commas continue), stressed syllables carry smooth downstepped pitch arches with obstruent microprosody, and diphthongs follow an S-curve glide (holding their nucleus in <strong>Step</strong> mode until note-off).</li>
+    <li><strong>Pronunciation &amp; Allophones</strong>: Expands numbers and contractions, covers common irregular English words in an exception lexicon, shortens vowels before voiceless codas (pre-fortis clipping), uses an alveolar flap before unstressed vowels, darkens syllable-coda /L/, tightens affricates, releases final stops softly, and adapts &ldquo;the&rdquo; before vowels vs. consonants.</li>
+    <li><strong>15 Voice Types</strong>: Seven human voices (<strong>Male</strong>, <strong>Female</strong>, <strong>Child</strong>, <strong>Deep</strong>, <strong>Breathy</strong>, <strong>Giant</strong>, <strong>Elder</strong>) plus eight synthetic and creature voices &mdash; warped-formant <strong>Alien</strong>, growling sub-octave <strong>Monster</strong>, metallic comb-resonated <strong>Robot</strong>, ring-modulated <strong>Cyborg</strong>, turbulent unvoiced <strong>Whisper</strong>, cavernous sub-octave <strong>Demon</strong>, sample-and-hold stepped <strong>8-Bit</strong>, and wobbling <strong>Mutant</strong>.</li>
+    <li><strong>Controls &amp; Modes</strong>: Carries the same phrase parser, literal phoneme escapes, stress marks, trigger and sync modes and MIDI CC bindings as <strong>Speech</strong>, adding stereo <strong>Pan Spread</strong> (dual-voice doubling with subtle pitch, formant and breath decorrelation) and MIDI Pitch Bend with adjustable <strong>Pitch Bend Range</strong>, powered by a Liljencrants&ndash;Fant (LF) glottal source with return-phase spectral tilt, high-frequency glottal breath turbulence, soft voicing onset, phrase-final relaxation and smooth vibrato onset.</li>
+</ul>
+
 <h3 id="noise-fx">Noise FX</h3>
 <p>A noise and sound-effect generator for risers, downlifters, sweeps, impacts, wind, crackle, zaps and sirens. Each of its four voices blends stereo coloured noise with a tone, runs them through a resonant, saturating filter, a tempo-synced gate and an amp envelope, and two sweeps and an LFO move the controls while the note plays. Synced to beats, one note fires a riser that ends on the downbeat it was aimed at.</p>
 <ul>
@@ -1402,6 +1678,21 @@
     <li><strong>Routing</strong>: each sweep and the LFO drives two <strong>Targets</strong>, each with its own <strong>Depth</strong>: <strong>Cutoff</strong>, <strong>Resonance</strong>, <strong>Colour</strong>, <strong>S&amp;H Rate</strong>, <strong>Level</strong>, <strong>Pan</strong>, <strong>Pitch</strong>, <strong>Blend</strong>, <strong>LFO Rate</strong>, <strong>LFO Depth</strong> or <strong>Gate Rate</strong>. The LFO cannot move its own rate or depth.</li>
     <li><strong>Chromatic</strong>: off, every note plays the patch as it is set, with the tone at its middle C pitch. On, a note plays the patch the way a sampler plays a sample: an octave up, the tone, the filter, the S&amp;H rate and the crackle sit an octave higher, and the envelopes, the unsynced sweeps and the free LFO run twice as fast. Synced sweeps keep their length, because they must land on the beat.</li>
     <li><strong>Presets</strong>: factory presets from <strong>Riser 8 Bars</strong>, <strong>Downlifter</strong> and <strong>Impact Sweep</strong> to <strong>Wind</strong>, <strong>Rain</strong>, <strong>Vinyl Crackle</strong>, <strong>Laser Zap</strong>, <strong>Siren</strong> and <strong>Explosion</strong>, plus your own.</li>
+</ul>
+
+<h3 id="space-fx">Space FX</h3>
+<p>A four-voice trance space-effects, riser, downlifter, reverse crash cymbal and cosmic texture generator designed to produce wide, mix-ready transitions and atmospheres out of the box.</p>
+<ul>
+    <li><strong>Source</strong>: five stereo engines — <strong>Cluster</strong> (three detuned oscillators with saturation), <strong>FM Space</strong> (2-operator phase modulation), <strong>Ring Warp</strong> (cross-tuned stereo ring modulation), <strong>Harmonic</strong> (five-partial chord/bell cluster morphing from unison to fifths, Sus2, minor 9th and crystalline bells), and <strong>Metal Crash</strong> (twelve inharmonic stereo beating cymbal partials built for long reverse crash builds). <strong>Waveform</strong> chooses <strong>Triangle</strong>, <strong>Saw</strong>, <strong>Square</strong> or <strong>Sine</strong> for Cluster and Ring Warp; <strong>Pitch</strong> tunes &plusmn;24 semitones; <strong>Detune / Ratio</strong> sets cluster spread, FM/Ring Warp ratio, Harmonic chord morph or Metal Crash shimmer spread; <strong>Mod Depth</strong> controls cluster saturation, FM index/feedback, Ring Warp mix, Harmonic 2nd-harmonic shimmer or Metal Crash square-wave edge.</li>
+    <li><strong>Air</strong>: <strong>Air Blend</strong> mixes from pure sound engine (0 %) to pure stereo coloured air noise (100 %), shaped by <strong>Air Colour</strong> from dark to bright.</li>
+    <li><strong>Filter</strong>: seven stereo filter modes — <strong>LP</strong>, <strong>BP</strong>, <strong>HP</strong>, <strong>Notch</strong>, continuous 5-vowel <strong>Formant</strong> (<strong>U &rarr; O &rarr; A &rarr; E &rarr; I</strong>, where <strong>Cutoff</strong> becomes <strong>Vowel</strong>), plus 24 dB/oct resonant <strong>LP 24</strong> and <strong>BP 24</strong> — with <strong>Cutoff</strong> / <strong>Vowel</strong>, <strong>Resonance</strong>, bipolar <strong>Stereo Offset</strong> (L/R cutoff or formant split) and <strong>Drive</strong>.</li>
+    <li><strong>Amp</strong>: <strong>Attack</strong> (1 ms&ndash;15 s), <strong>Decay</strong> (5 ms&ndash;25 s), <strong>Sustain</strong>, <strong>Release</strong> (5 ms&ndash;25 s) and <strong>Velocity Sensitivity</strong>. With <strong>Play to End</strong> on in Hold mode, a note ignores early note-offs and releases automatically when Sweep A ends, so a single tracker note triggers a complete synced riser or reverse crash; Loop and Ping-Pong sweeps release on note-off as usual.</li>
+    <li><strong>Space FX Bus</strong>: built-in stereo <strong>Mod FX</strong> (<strong>Off</strong>, <strong>Phaser</strong>, <strong>Flanger</strong>, <strong>Comb</strong>, <strong>Freq Shift</strong>, with <strong>Rate / Freq</strong>, <strong>Depth</strong>, bipolar <strong>Feedback</strong> and <strong>Mix</strong>), tempo-synced <strong>Ping-Pong Delay</strong> (<strong>Division</strong> from <strong>1/16</strong> to <strong>1/2</strong>, default <strong>1/8D</strong>, with <strong>Feedback</strong> and <strong>Mix</strong>), and <strong>Shimmer Reverb</strong> (<strong>Size</strong>, <strong>Decay</strong>, <strong>Damping</strong>, +12 semitone <strong>Shimmer</strong> and <strong>Mix</strong>, powered by the shareable <code>ShimmerReverbCore</code> engine).</li>
+    <li><strong>Sweep A</strong> and <strong>Sweep B</strong>: each ramps from <strong>Start</strong> to <strong>End</strong> along a bipolar <strong>Curve</strong> in <strong>Hold</strong>, <strong>Loop</strong> or <strong>Ping-Pong</strong> mode over a <strong>Length</strong> (10 ms&ndash;60 s free, or <strong>Sync</strong> from <strong>1/16</strong> to <strong>32/1</strong> bars), driving two bipolar <strong>Target</strong> / <strong>Depth</strong> routes.</li>
+    <li><strong>LFO</strong>: <strong>Saw</strong>, <strong>Triangle</strong>, <strong>Square</strong>, <strong>Sine</strong>, <strong>Random</strong> or <strong>Smooth Random</strong>; <strong>Rate</strong> runs free (0.05&ndash;50 Hz) or in <strong>Sync</strong> (<strong>4/1</strong> down to <strong>1/32</strong>), driving two bipolar <strong>Target</strong> / <strong>Depth</strong> routes.</li>
+    <li><strong>Routing</strong>: 14 active targets — <strong>Cutoff</strong>, <strong>Resonance</strong>, <strong>Pitch</strong>, <strong>Detune / Ratio</strong>, <strong>Mod Depth</strong>, <strong>Air Blend</strong>, <strong>Stereo Offset</strong>, 3 ms-smoothed <strong>Level</strong> (for click-free synced pumping), <strong>Pan</strong>, <strong>LFO Rate</strong>, <strong>LFO Depth</strong>, <strong>Mod FX Rate</strong>, <strong>Mod FX Depth</strong> and <strong>Shimmer</strong>. The LFO cannot modulate <strong>LFO Rate</strong> or <strong>LFO Depth</strong>, and shared-bus targets (<strong>Mod FX Rate</strong>, <strong>Mod FX Depth</strong>, <strong>Shimmer</strong>) follow the newest active voice smoothly.</li>
+    <li><strong>Global &amp; MIDI CC</strong>: <strong>Gain</strong>, <strong>Fader</strong>, <strong>Pan</strong>, output <strong>LPF Cutoff</strong> and <strong>HPF Cutoff</strong>, <strong>Octave</strong>, and <strong>Key Track</strong> (on by default so tonal sweeps play in key; off locks pitch to middle C). Built-in MIDI CC bindings cover Fader (CC 7), Pan (CC 10), Mod Depth (CC 16), Resonance (CC 71), Cutoff (CC 74), LPF (CC 80), HPF (CC 81), Space Mix (CC 91), Shimmer (CC 92), Delay Mix (CC 94) and Mod FX Mix (CC 95), plus Mod Wheel (CC 1 &rarr; Cutoff) and Program Change for factory presets.</li>
+    <li><strong>Presets</strong>: <code>Init</code> plus 29 factory presets (30 total) including resonant trance chorus sweeps (<strong>Trance Chorus Sweep 4B</strong>, <strong>Chorus Resonance Breath</strong>, <strong>Pumping Reso Wash</strong>, <strong>Liquid Chorus Whistle</strong>, <strong>Classic White Reso Up 4B</strong>, <strong>Classic White Reso Up 8B</strong>, <strong>Classic Reso Down 4B</strong>), <strong>Reverse Crash 8 Bars</strong>, <strong>Reverse Crash 16 Bars</strong>, <strong>Vocal Formant Riser</strong>, <strong>Vocal Space Choir</strong>, <strong>Alien Vowel Sweep</strong>, <strong>Uplifting Shimmer Riser</strong>, <strong>Jet Flanger Sweep 4B</strong>, <strong>Cosmic Downlifter</strong>, <strong>Hyperdrive Uplifter</strong>, <strong>Deep Space Drone</strong>, <strong>Frequency Spiral</strong>, <strong>Orbital Portal</strong>, <strong>UFO Flyby</strong> and <strong>Sonar Ping</strong>, plus user presets.</li>
 </ul>
 
 <h3 id="sub-mixer">Sub Mixer</h3>
@@ -1455,7 +1746,9 @@
 <ul>
     <li><strong>Strips</strong>: each carries the same <strong>Gain</strong>, <strong>Fader</strong> and <strong>Pan</strong> controls as the device's own dialog — Gain trims the device into its insert effects, the Fader balances it, Pan places it — plus <strong>Width</strong>, its level meter and clip LED.</li>
     <li><strong>Width</strong>: narrows the device's stereo image towards mono where it is panned, from 100 %, the device as it is, to 0 %, mono at its pan position. A hard-panned device stays where it is. It acts before the insert effects, so widening is left to them: <strong>Stereo Widener</strong>, <strong>Dimension</strong> or <strong>Doubler</strong>. Width is saved with the device and can be automated. A strip is labelled with the device name and the tracks that play it.</li>
-    <li><strong>Buttons</strong>: <strong>Device</strong> opens the instrument's editor, <strong>Insert FX</strong> its own effect rack, and <strong>Sends</strong> its levels to the master send effects.</li>
+    <li><strong>M</strong>: mutes the device. Everything it hands over goes silent: the master, its sends, the Sub Mixer that claims it and any side chain keyed from it. The device keeps playing underneath, so unmuting brings it back mid-phrase, and its meters keep reading what it would contribute. The mute is saved with the song and applies to audio export and <strong>Analyze Song</strong> as well, but not to stems, which play every track's device. It is the device's own mute, apart from the <strong>M</strong> on a track header, which leaves out the track's notes instead.</li>
+    <li><strong>Buttons</strong>: clicking the device name opens the instrument's editor and right-clicking it the Device Settings dialog; <strong>Insert FX</strong> opens its own effect rack, and <strong>Sends</strong> its levels to the master send effects.</li>
+    <li><strong>Stage</strong>: held while the device plays, it moves Gain to the gain staging target; see <a href="#gain-stage">Gain Stage</a>.</li>
     <li><strong>Clear clips</strong>: resets every latched clip LED at once, so a pass can be checked from a clean slate.</li>
 </ul>
 
@@ -1491,10 +1784,11 @@
         <ul>
             <li><strong>Accuracy</strong>: Offline rendering ensures sample-accurate timing and full reproduction of all internal instrument behaviors, including complex automations.</li>
             <li><strong>Render Mode</strong>: <strong>Master Mix</strong> writes the whole mix; <strong>Individual Tracks</strong> writes one file per track that uses an internal device, which is how you get stems for an external DAW.</li>
-            <li><strong>Audio Settings</strong>: Format (WAV or FLAC), sample rate, bit depth (16/24/32-bit PCM or 32-bit float, depending on format) and <strong>Quality</strong> (1x, 2x or 4x oversampling).</li>
-            <li><strong>Export Options</strong>: <strong>Normalize audio</strong> to a target level, <strong>Trim duration</strong> to a given length, <strong>Fade out</strong> over the last seconds of the render, <strong>Silence</strong> to leave a stretch of digital black after the tail, and <strong>Analyze loudness</strong> to get a LUFS, LRA and dBTP report after the render.</li>
+            <li><strong>Audio Settings</strong>: Format (WAV or FLAC), sample rate, bit depth (16/24/32-bit PCM or 32-bit float, depending on format), <strong>Dither</strong> (<strong>Off</strong>, <strong>TPDF</strong>, or <strong>Noise-Shaped</strong>, applied deterministically on 16- and 24-bit PCM exports) and <strong>Quality</strong> (1x, 2x or 4x oversampling).</li>
+            <li><strong>Export Options</strong>: <strong>Normalize audio</strong> to a target level, <strong>Trim duration</strong> to a given length, <strong>Fade out</strong> over the last seconds of the render, <strong>Silence</strong> to leave a stretch of digital black after the tail, and <strong>Analyze loudness</strong> to get a report after the render: LUFS, LRA and dBTP, the tonal balance, and the stereo picture (L/R balance, the loudest section's skew, phase correlation overall and in the bass, and side-to-mid width).</li>
             <li><strong>Metadata</strong>: Title, artist, album, date, genre, track number and comment are stored with the song and written into the exported file.</li>
             <li><strong>Song-Specific</strong>: All of these options are saved with the song, like the tags, so one song can never inherit another's trim length. A new song starts from FLAC, 48 kHz, 24-bit, 4x quality with loudness analysis on.</li>
+            <li><strong>From the command line</strong>: <code>noteahead --render song.nahd</code> renders the master without opening a window or any audio or MIDI device, with the options saved in the song, next to the project under the name the dialog would suggest. <code>--output file.flac</code> names the file, whose suffix has to match the song's format, and <code>--stems directory</code> renders the individual tracks there instead. Progress and the loudness report are printed, the exit code is 0 on success, and <strong>Ctrl + C</strong> cancels without leaving a partial file. Tracks on external MIDI ports are left out, as in the dialog.</li>
         </ul>
     </li>
     <li><strong>Delay Calculator</strong>: Quickly find millisecond values for various beat divisions based on the current BPM.</li>
@@ -1516,9 +1810,11 @@
     <li><strong>Accent</strong>: the highlight color used across the interface, from dialog headings to the labels above every knob.</li>
     <li><strong>Cursor</strong>: the color of the editor cursor.</li>
     <li><strong>Accent blend</strong>: how far the track and automation colors are pulled towards the accent color. 0 % keeps the original palette, 100 % puts every color on the accent hue.</li>
+    <li><strong>Note Animation</strong>: how the bottom bar draws the notes played. <strong>Gradient</strong> colors them by pitch, red through yellow to green; <strong>Accent</strong>, the default, draws them all in the accent color. Each theme preset sets it.</li>
     <li><strong>Column Flash</strong>: flashes a column's background in its track color when it plays a note. On by default.</li>
 </ul>
-<p>Under <code>Settings => General</code>: the number of lines visible in the editor, the track header font size, <strong>Pattern Peek</strong>, how automations are drawn (<strong>Tint</strong> or <strong>Curve</strong>, and the curve's line thickness), and the gain staging target the Device Rack meters mark.</p>
+<p>Under <code>Settings => General</code>: the number of lines visible in the editor, the track header font size, <strong>Pattern Peek</strong>, and how automations are drawn (<strong>Tint</strong> or <strong>Curve</strong>, and the curve's line thickness).</p>
+<p>Under <code>Settings => Mixing</code>: the <strong>Fader position</strong> and <strong>Send tap</strong> new devices start with, the gain staging target the Device Rack meters mark, and the speed of <a href="#gain-stage">Gain Stage</a>.</p>
 
 <p class="footer">Noteahead is licensed under the GNU GPLv3.</p>
 <p class="footer">Noteahead contains no samples or recordings of any instrument: every sound is synthesized, its models fitted to measurements. Roland, Behringer, Moog, Yamaha, Korg, Lexicon, Universal Audio and the other company and product names mentioned are trademarks of their respective owners, used only to identify products. Noteahead is not affiliated with or endorsed by any of them.</p>
