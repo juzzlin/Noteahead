@@ -608,6 +608,29 @@ The main context menu is accessed by right-clicking on the editor view. Its acti
 | **F3** / **F4** | Decrease / increase the current octave |
 | **Z**..**M** | Play/insert notes of the lower octave |
 | **Q**..**U** | Play/insert notes of the higher octave |
+| **Ctrl + Z** / **Ctrl + Y** | Undo / redo |
+
+Song and files:
+
+| Key | Action |
+| --- | --- |
+| **F5** / **F6** / **F8** | Play / stop / rewind the song |
+| **Ctrl + Shift + R** | Toggle audio recording |
+| **Ctrl + S** / **Ctrl + A** | Save / save as |
+| **Ctrl + R** | Render audio |
+| **Ctrl + E** / **Ctrl + I** | Export / import a MIDI file |
+
+Windows and views (each key also closes its own window, and the three rack windows switch to each other):
+
+| Key | Action |
+| --- | --- |
+| **Ctrl + D** | Device Rack |
+| **Ctrl + M** | Mixer |
+| **Ctrl + B** | Master effect rack |
+| **Ctrl + P** | Toggle the Performance Panel |
+| **Ctrl + Shift + O** | Song Overview |
+| **Ctrl + Shift + M** | Mixing Overview |
+| **Ctrl + +** / **Ctrl + -** / **Ctrl + 0** | Zoom the editor in / out / reset |
 
 Cut/Copy/Paste (also available via right-clicking on the editor):
 
@@ -653,10 +676,14 @@ I have tested Noteahead with at least these devices (USB MIDI):
 ##
 ## Why am I doing this?
 
-First of all, I'm a tracker musician and also a professional software engineer.
+I'm a tracker musician and also a professional software engineer. I don't want to depend on closed source software with closed file formats for my music work, and I can build the tool I want instead. Besides, I like living in the past.
 
-1) I don't want to depend on closed source software with closed file formats for my music work.
+Noteahead is a one-person project that I develop in my free time and give away for free, source code included. I have used it for all of my own music since 2024, and I test every release by making music with it.
 
-2) Because I can.
+It is not a weekend project either. It has been in development since 2020: thousands of commits, roughly half a million lines of C++ and QML, and 270 test suites. Many of the instruments and effects have been fitted by measurement, sweep by sweep, against the real hardware they model. That kind of work takes years, not an afternoon.
 
-3) Because I want to live in the past.
+### Priorities and feedback
+
+Lately most of the work has gone into the audio engine, the internal instruments and the effects, because that is how I make music now. The MIDI side is stable and in daily use, but it gets new features mostly when someone asks for them. If something you need is missing, please [open an issue](https://github.com/juzzlin/Noteahead/issues) and describe what you are trying to do: a concrete request is the fastest way to get it on the list.
+
+Like any software that is still alive, Noteahead will never be finished. Every release fixes some things and adds others, and constructive feedback is always welcome.
