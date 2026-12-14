@@ -12,6 +12,8 @@ New features:
 * Device Rack: prompt to migrate matching parameter automations and LFO / XY Pad modulation targets when replacing, importing, or copying over a device
   - Automatically map matching parameter keys and common filter aliases (`lpfCutoff`/`cutoff`, `lpfResonance`/`resonance`) onto the replacement device in an undoable edit, leaving unsupported parameters untouched
 
+* Shimmer Reverb: add LPF and HPF for the tail
+
 Bug fixes:
 
 Other:

@@ -131,6 +131,45 @@ EffectDialog {
             }
 
             SectionLabel {
+                text: qsTr("Filter")
+            }
+            RowLayout {
+                spacing: 24
+                Layout.fillWidth: true
+                // Two columns of the Space row above, not the whole row
+                FilterKnob {
+                    label: qsTr("LPF")
+                    value: {
+                        effectRackController.revision;
+                        return effectRackController.parameterValue(root.effectIndex, NahdXml.lpfCutoff) * Constants.uiInternalScaling;
+                    }
+                    onMoved: v => effectRackController.setParameterValue(root.effectIndex, NahdXml.lpfCutoff, v / Constants.uiInternalScaling)
+                    Layout.preferredWidth: (scrollView.availableWidth - 3 * 24) / 4
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Cut the top of the tail")
+                }
+                FilterKnob {
+                    label: qsTr("HPF")
+                    isHpf: true
+                    value: {
+                        effectRackController.revision;
+                        return effectRackController.parameterValue(root.effectIndex, NahdXml.hpfCutoff) * Constants.uiInternalScaling;
+                    }
+                    onMoved: v => effectRackController.setParameterValue(root.effectIndex, NahdXml.hpfCutoff, v / Constants.uiInternalScaling)
+                    Layout.preferredWidth: (scrollView.availableWidth - 3 * 24) / 4
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Cut the low end of the tail, to keep it out of the bass")
+                }
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionLabel {
                 text: qsTr("Motion & Output")
             }
             RowLayout {

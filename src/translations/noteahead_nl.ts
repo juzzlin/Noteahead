@@ -15474,6 +15474,26 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>De staart vasthouden zoals hij is en niets nieuws binnenlaten</translation>
     </message>
     <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Cut the top of the tail</source>
+        <translation>De hoogte van de staart afsnijden</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Cut the low end of the tail, to keep it out of the bass</source>
+        <translation>Het laag van de staart afsnijden, zodat de bas vrij blijft</translation>
+    </message>
+    <message>
         <source>Motion &amp; Output</source>
         <translation>Beweging en uitgang</translation>
     </message>

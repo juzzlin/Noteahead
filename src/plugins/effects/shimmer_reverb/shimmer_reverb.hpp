@@ -16,6 +16,7 @@
 #ifndef SHIMMER_REVERB_HPP
 #define SHIMMER_REVERB_HPP
 
+#include "../../../domain/dsp/cascaded_svf.hpp"
 #include "../../../domain/dsp/shimmer_reverb_core.hpp"
 #include "../../../domain/effects/effect.hpp"
 
@@ -54,6 +55,12 @@ private:
     void syncParameters();
 
     ShimmerReverbCore m_core;
+    //! On the tail only, after the core: the dry never passes them. Each is an exact pass-through at
+    //! the open end of its range, and stays smooth when swept there, so they always run.
+    CascadedSvf m_lpfL;
+    CascadedSvf m_lpfR;
+    CascadedSvf m_hpfL;
+    CascadedSvf m_hpfR;
     //! Set by sync() on the UI thread, taken by the audio thread, which alone touches the core.
     std::atomic<bool> m_shouldSyncParameters { true };
 };

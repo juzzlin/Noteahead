@@ -15474,6 +15474,26 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
         <translation>Mantener la cola tal como está sin dejar entrar nada nuevo</translation>
     </message>
     <message>
+        <source>Filter</source>
+        <translation>Filtro</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Cut the top of the tail</source>
+        <translation>Recortar los agudos de la cola</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Cut the low end of the tail, to keep it out of the bass</source>
+        <translation>Recortar los graves de la cola para dejar libre el bajo</translation>
+    </message>
+    <message>
         <source>Motion &amp; Output</source>
         <translation>Movimiento y salida</translation>
     </message>

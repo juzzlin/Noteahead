@@ -30,6 +30,10 @@ private slots:
     void test_process_shimmerUp_shouldAddEnergyAnOctaveAbove();
     void test_process_freezeOn_shouldHoldTheTailBounded();
     void test_process_beforeThePreDelay_shouldPassOnlyTheDry();
+    void test_process_filtersOpen_shouldMatchTheCore();
+    void test_process_hpfUp_shouldCutTheLowEndOfTheTail();
+    void test_process_lpfDown_shouldCutTheTopOfTheTail();
+    void test_parameters_filters_shouldDefaultOpen();
     void test_isSettled_shouldWaitForTheTailAndFollowReset();
     void test_factoryPresets_values_shouldBeKnobPositions();
     void test_modRateHz_position_shouldRoundTrip();

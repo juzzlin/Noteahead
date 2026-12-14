@@ -31,6 +31,9 @@ constexpr double MaxPreDelayMs = 250.0;
 constexpr double MinModRateHz = 0.05;
 constexpr double MaxModRateHz = 5.0;
 constexpr double MaxWidth = 2.0;
+//! CascadedSvf's 0..1 cutoff spans these, three decades on a log scale.
+constexpr double MinCutoffHz = 20.0;
+constexpr double MaxCutoffHz = 20000.0;
 
 std::string key(const QString & name)
 {
@@ -60,6 +63,9 @@ ShimmerReverb::ShimmerReverb()
     addParameter(Parameter { key(C::xmlKeyRate()), rate, 0, 10000, toXml(rate), 100 });
     addParameter(Parameter { key(C::xmlKeyWidth()), 0.625f, 0, 200, 125, 1 });
     addParameter(Parameter { key(C::xmlKeyFreeze()), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+    // Open by default, so that a project saved before the filters sounds as it did
+    addParameter(Parameter { key(C::xmlKeyLpfCutoff()), 1.0f, 0, 10000, 10000, 100 });
+    addParameter(Parameter { key(C::xmlKeyHpfCutoff()), 0.0f, 0, 10000, 0, 100 });
 
     // The dry stays whole and the tail is added on top, as on the other reverbs
     addMixParameter(0.3f, MixLaw::Additive);
@@ -76,6 +82,13 @@ ShimmerReverb::ShimmerReverb()
     describe(C::xmlKeyDepth(), { .unit = "%", .min = 0.0, .max = 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod Depth") });
     describe(C::xmlKeyRate(), { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = MinModRateHz, .max = MaxModRateHz, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod Rate") });
     describe(C::xmlKeyWidth(), { .mapping = Display::Mapping::Value, .unit = "%", .min = 0.0, .max = MaxWidth * 100.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Width") });
+    describe(C::xmlKeyLpfCutoff(), { .mapping = Display::Mapping::LogFrequency, .unit = "Hz", .min = MinCutoffHz, .max = MaxCutoffHz, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "LPF Cutoff") });
+    describe(C::xmlKeyHpfCutoff(), { .mapping = Display::Mapping::LogFrequencyHighPass, .unit = "Hz", .min = MinCutoffHz, .max = MaxCutoffHz, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "HPF Cutoff") });
+
+    m_lpfL.setMode(CascadedSvf::Mode::LowPass);
+    m_lpfR.setMode(CascadedSvf::Mode::LowPass);
+    m_hpfL.setMode(CascadedSvf::Mode::HighPass);
+    m_hpfR.setMode(CascadedSvf::Mode::HighPass);
 
     // Wet only: the base class blends the dry back in by Mix, and returns the wet alone on a send
     m_core.setMix(1.0);
@@ -106,6 +119,7 @@ std::vector<std::string> ShimmerReverb::modulationPriority() const
         key(C::xmlKeyDecay()),
         key(C::xmlKeySize()),
         key(C::xmlKeyDamping()),
+        key(C::xmlKeyLpfCutoff()),
         key(C::xmlKeyRate()),
     };
 }
@@ -127,6 +141,10 @@ void ShimmerReverb::setSampleRate(double sampleRate)
     if (changed) {
         // Allocates the core's delay memory, so only when the rate really changes
         m_core.setSampleRate(sampleRate);
+        for (auto && filter : { &m_lpfL, &m_lpfR, &m_hpfL, &m_hpfR }) {
+            filter->setSampleRate(sampleRate);
+            filter->reset();
+        }
         m_shouldSyncParameters = true;
     }
 }
@@ -147,6 +165,13 @@ void ShimmerReverb::syncParameters()
     m_core.setModRateHz(modRateHz(static_cast<float>(valueOf(C::xmlKeyRate()))));
     m_core.setWidth(valueOf(C::xmlKeyWidth()) * MaxWidth);
     m_core.setFreeze(valueOf(C::xmlKeyFreeze()) > 0.5);
+
+    const auto lpf = valueOf(C::xmlKeyLpfCutoff());
+    const auto hpf = valueOf(C::xmlKeyHpfCutoff());
+    m_lpfL.setCutoff(lpf);
+    m_lpfR.setCutoff(lpf);
+    m_hpfL.setCutoff(hpf);
+    m_hpfR.setCutoff(hpf);
 }
 
 void ShimmerReverb::processSample(double & left, double & right)
@@ -155,12 +180,17 @@ void ShimmerReverb::processSample(double & left, double & right)
         syncParameters();
     }
     m_core.processSample(left, right);
+    left = m_lpfL.process(m_hpfL.process(left));
+    right = m_lpfR.process(m_hpfR.process(right));
 }
 
 void ShimmerReverb::reset()
 {
     Effect::reset();
     m_core.reset();
+    for (auto && filter : { &m_lpfL, &m_lpfR, &m_hpfL, &m_hpfR }) {
+        filter->reset();
+    }
 }
 
 void ShimmerReverb::sync()

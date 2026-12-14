@@ -15474,6 +15474,26 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Figer la queue telle quelle sans rien laisser entrer de nouveau</translation>
     </message>
     <message>
+        <source>Filter</source>
+        <translation>Filtre</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Cut the top of the tail</source>
+        <translation>Couper les aigus de la queue</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Cut the low end of the tail, to keep it out of the bass</source>
+        <translation>Couper le bas de la queue pour laisser la place à la basse</translation>
+    </message>
+    <message>
         <source>Motion &amp; Output</source>
         <translation>Mouvement et sortie</translation>
     </message>

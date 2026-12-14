@@ -15474,6 +15474,26 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
         <translation>Die Fahne so halten, wie sie ist, und nichts Neues hereinlassen</translation>
     </message>
     <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Cut the top of the tail</source>
+        <translation>Die Höhen der Fahne beschneiden</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Cut the low end of the tail, to keep it out of the bass</source>
+        <translation>Die Tiefen der Fahne beschneiden, damit sie den Bass frei lässt</translation>
+    </message>
+    <message>
         <source>Motion &amp; Output</source>
         <translation>Bewegung &amp; Ausgang</translation>
     </message>

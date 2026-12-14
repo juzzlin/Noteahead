@@ -15476,6 +15476,26 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Zatrzymaj ogon w obecnym stanie i nie wpuszczaj nic nowego</translation>
     </message>
     <message>
+        <source>Filter</source>
+        <translation>Filtr</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Cut the top of the tail</source>
+        <translation>Obetnij górę ogona</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Cut the low end of the tail, to keep it out of the bass</source>
+        <translation>Obetnij dół ogona, by nie zasłaniał basu</translation>
+    </message>
+    <message>
         <source>Motion &amp; Output</source>
         <translation>Ruch i wyjście</translation>
     </message>

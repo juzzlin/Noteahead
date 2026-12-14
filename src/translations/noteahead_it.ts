@@ -15474,6 +15474,26 @@ I file audio compariranno accanto al file di progetto corrente.</translation>
         <translation>Mantieni la coda così com&apos;è senza lasciar entrare nulla di nuovo</translation>
     </message>
     <message>
+        <source>Filter</source>
+        <translation>Filtro</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Cut the top of the tail</source>
+        <translation>Taglia gli acuti della coda</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Cut the low end of the tail, to keep it out of the bass</source>
+        <translation>Taglia i bassi della coda per lasciare spazio al basso</translation>
+    </message>
+    <message>
         <source>Motion &amp; Output</source>
         <translation>Movimento e uscita</translation>
     </message>

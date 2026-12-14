@@ -15474,6 +15474,26 @@ Os arquivos de áudio aparecerão ao lado do arquivo do projeto atual.</translat
         <translation>Manter a cauda como está, sem deixar entrar nada novo</translation>
     </message>
     <message>
+        <source>Filter</source>
+        <translation>Filtro</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Cut the top of the tail</source>
+        <translation>Cortar os agudos da cauda</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Cut the low end of the tail, to keep it out of the bass</source>
+        <translation>Cortar os graves da cauda para deixar espaço para o baixo</translation>
+    </message>
+    <message>
         <source>Motion &amp; Output</source>
         <translation>Movimento e saída</translation>
     </message>

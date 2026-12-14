@@ -17,11 +17,13 @@
 
 #include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
+#include "../../../../../domain/dsp/shimmer_reverb_core.hpp"
 #include "../../shimmer_reverb.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <vector>
@@ -92,12 +94,40 @@ double powerAt(const std::vector<double> & stereo, double hz, size_t fromFrame)
     return s1 * s1 + s2 * s2 - coefficient * s1 * s2;
 }
 
+//! The 0..1 position CascadedSvf's cutoff puts at @p hz.
+float cutoffPosition(double hz)
+{
+    return static_cast<float>(std::log2(hz / 20.0) / std::log2(1000.0));
+}
+
 std::unique_ptr<ShimmerReverb> makeReverb(float mix)
 {
     auto effect = std::make_unique<ShimmerReverb>();
     effect->setSampleRate(Rate);
     setParameter(*effect, C::xmlKeyMix(), mix);
     return effect;
+}
+
+//! The tail alone in send mode: a send's output is the dry plus the wet, so the dry is taken back out.
+std::vector<double> renderTail(ShimmerReverb & effect, const std::vector<double> & input)
+{
+    effect.setSendMode(true);
+    auto output = render(effect, input);
+    for (size_t i = 0; i < output.size(); i++) {
+        output[i] -= input[i];
+    }
+    return output;
+}
+
+//! The tail's power at @p hz after a burst at @p hz, with the filters at the given positions.
+double tailPowerAt(double hz, float lpf, float hpf)
+{
+    const auto effect = makeReverb(1.0f);
+    setParameter(*effect, C::xmlKeyShimmer(), 0.0f);
+    setParameter(*effect, C::xmlKeyLpfCutoff(), lpf);
+    setParameter(*effect, C::xmlKeyHpfCutoff(), hpf);
+    const auto tail = renderTail(*effect, burst(hz, 9600, static_cast<size_t>(Rate * 1.5)));
+    return powerAt(tail, hz, static_cast<size_t>(Rate * 0.4));
 }
 
 } // namespace
@@ -213,6 +243,70 @@ void ShimmerReverbTest::test_modRateHz_position_shouldRoundTrip()
     QVERIFY(std::abs(ShimmerReverb::modRateHz(ShimmerReverb::modRatePosition(0.4)) - 0.4) < 1.0e-6);
 }
 
+void ShimmerReverbTest::test_process_filtersOpen_shouldMatchTheCore()
+{
+    // At their defaults the filters pass the tail through, so a project saved before them sounds as it did
+    const auto effect = makeReverb(1.0f);
+    const auto input = burst(440.0, 4800, static_cast<size_t>(Rate * 0.5));
+    const auto tail = renderTail(*effect, input);
+
+    ShimmerReverbCore core;
+    core.setSampleRate(Rate);
+    core.setMix(1.0);
+    // The effect's defaults, which it keeps as floats
+    const auto value = [](float position) { return static_cast<double>(position); };
+    core.setSize(value(0.72f));
+    core.setDecay(value(0.78f));
+    core.setDamping(value(0.35f));
+    core.setShimmer(value(0.45f));
+    core.setPreDelayMs(value(static_cast<float>(20.0 / 250.0)) * 250.0);
+    core.setModDepth(value(0.35f));
+    core.setModRateHz(ShimmerReverb::modRateHz(ShimmerReverb::modRatePosition(0.4)));
+    core.setWidth(value(0.625f) * 2.0);
+    double maxDifference = 0.0;
+    for (size_t i = 0; i < input.size() / 2; i++) {
+        double left = input[i * 2];
+        double right = input[i * 2 + 1];
+        core.processSample(left, right);
+        maxDifference = std::max({ maxDifference, std::abs(tail[i * 2] - left), std::abs(tail[i * 2 + 1] - right) });
+    }
+    QVERIFY2(maxDifference < 1.0e-12, qPrintable(QString::number(maxDifference)));
+}
+
+void ShimmerReverbTest::test_process_hpfUp_shouldCutTheLowEndOfTheTail()
+{
+    const auto open = tailPowerAt(110.0, 1.0f, 0.0f);
+    const auto filtered = tailPowerAt(110.0, 1.0f, cutoffPosition(1000.0));
+    QVERIFY2(open > 0.0, qPrintable(QString::number(open)));
+    QVERIFY2(filtered < open * 1.0e-3, qPrintable(QString::number(filtered / open)));
+
+    // The tail above the cutoff stays
+    const auto high = tailPowerAt(5000.0, 1.0f, cutoffPosition(1000.0)) / tailPowerAt(5000.0, 1.0f, 0.0f);
+    QVERIFY2(high > 0.5, qPrintable(QString::number(high)));
+}
+
+void ShimmerReverbTest::test_process_lpfDown_shouldCutTheTopOfTheTail()
+{
+    const auto open = tailPowerAt(5000.0, 1.0f, 0.0f);
+    const auto filtered = tailPowerAt(5000.0, cutoffPosition(500.0), 0.0f);
+    QVERIFY2(open > 0.0, qPrintable(QString::number(open)));
+    QVERIFY2(filtered < open * 1.0e-3, qPrintable(QString::number(filtered / open)));
+
+    // The tail below the cutoff stays
+    const auto low = tailPowerAt(110.0, cutoffPosition(500.0), 0.0f) / tailPowerAt(110.0, 1.0f, 0.0f);
+    QVERIFY2(low > 0.5, qPrintable(QString::number(low)));
+}
+
+void ShimmerReverbTest::test_parameters_filters_shouldDefaultOpen()
+{
+    // A project saved before the filters has no values for them, and keeps these
+    const ShimmerReverb effect;
+    const auto lpf = effect.parameter(C::xmlKeyLpfCutoff().toStdString());
+    const auto hpf = effect.parameter(C::xmlKeyHpfCutoff().toStdString());
+    QVERIFY(lpf && hpf);
+    QCOMPARE(lpf->get().value(), 1.0f);
+    QCOMPARE(hpf->get().value(), 0.0f);
+}
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(shimmer_reverb_test, noteahead::ShimmerReverbTest)

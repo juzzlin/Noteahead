@@ -15474,6 +15474,26 @@ Audio files will appear next to the current project file.</source>
         <translation>Pidä häntä sellaisenaan äläkä päästä mitään uutta sisään</translation>
     </message>
     <message>
+        <source>Filter</source>
+        <translation>Suodin</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Cut the top of the tail</source>
+        <translation>Leikkaa hännän ylätaajuuksia</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>Cut the low end of the tail, to keep it out of the bass</source>
+        <translation>Leikkaa hännän alataajuuksia, ettei se peitä bassoa</translation>
+    </message>
+    <message>
         <source>Motion &amp; Output</source>
         <translation>Liike ja ulostulo</translation>
     </message>

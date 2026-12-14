@@ -3329,6 +3329,8 @@ void XmlSerializationTest::test_toXmlFromXml_shimmerReverbEffect_shouldLoadCorre
         { C::xmlKeyRate(), 0.55f },
         { C::xmlKeyWidth(), 0.7f },
         { C::xmlKeyFreeze(), 1.0f },
+        { C::xmlKeyLpfCutoff(), 0.73f },
+        { C::xmlKeyHpfCutoff(), 0.31f },
         { C::xmlKeyMix(), 0.44f },
         { C::xmlKeySolo(), 1.0f },
     };
