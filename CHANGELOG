@@ -5,27 +5,39 @@ Release date:
 
 New features:
 
-* Song Overview: the detected key of the song, and where it changes, on the play order strip
+Bug fixes:
 
-* Song Overview: a tooltip on each position's block, and the toolbar's Play/Stop icons
+Other:
 
-* Settings => General: Spell notes by key writes black keys as sharps or flats by the detected key, e.g. Db3 in Ab major
+14.1.0
+======
 
-* Noise FX: add Whistle filter mode with parallel roaring body and dual stereo-crossed high-Q Aeolian whistle resonators, upgrade Wind / Howling Wind / Storm Gale presets, and add Arctic Blizzard preset
+Release date:
+
+Mon, 14 Dec 2026 13:19:14 +0200
+
+New features:
+
+* Song Overview: display the detected song key and key changes on the play order strip, and add tooltips to each position block and toolbar Play/Stop button
+
+* Settings => General: add "Spell notes by key" to display black keys as sharps or flats matching the detected key (e.g. Db3 in Ab major)
+
+* Noise FX: add Whistle filter mode with a parallel roaring body and dual stereo-crossed high-Q Aeolian whistle resonators, upgrade the Wind / Howling Wind / Storm Gale presets, and add an Arctic Blizzard preset
+
 * Magic Master: add Learned Reference Profiles to learn mastering targets from local audio files (WAV, FLAC, MP3, OGG, AIFF)
-  - Analyzes single tracks or folders offline using median aggregation across tonal balance, crest/dynamics, and stereo width
-  - Saves profiles locally and embeds active custom profiles in project files for portability, with toggleable opt-in loudness matching
+  - Analyze single tracks or folders offline using median aggregation across tonal balance, crest/dynamics, and stereo width
+  - Save profiles locally and embed active custom profiles in project files for portability, with toggleable opt-in loudness matching
 
-* Magic Master: add 90s Eurodance and Classic Trance factory presets and tame Trance Air top-end brightness
+* Magic Master: add 90s Eurodance and Classic Trance factory presets, and tame top-end brightness in Trance Air
 
 Bug fixes:
 
-* Song Overview: the tracks have the editor's colours, and the tooltips follow the mouse
+* Song Overview: match track colors to the editor and make tooltips follow the mouse cursor
 
 Other:
 
 14.0.0
-=====
+======
 
 Release date:
 
@@ -33,199 +45,162 @@ Thu, 10 Dec 2026 17:42:54 +0200
 
 New features:
 
-* Magic Master: add calibrated full-spectrum peak notches (40 Hz - 8 kHz) and 3-state Tame switch (Full / Highs / Off)
+* Render audio: add Lead-in silence and Fade-in options (renaming Silence to Lead-out silence), show elapsed render time, allow canceling with Cancel or Escape, and add TPDF and noise-shaped dither for 16- and 24-bit WAV and FLAC
 
-* Render audio: add Lead-in silence and Fade in, mirroring Fade out and Lead-out (was Silence)
-
-* Analyse audio dialog: add interactive hover cursor to the spectrum comparison graph
-  - Displays exact frequency, interpolated A and B levels, and B - A difference when both files are loaded
+* Analyse audio dialog: add an interactive hover cursor to the spectrum comparison graph showing exact frequency, interpolated A and B levels, and B - A difference when both files are loaded
 
 * Performance Panel: allow horizontal stretching of RTA elements
-  - Drag the right edge to resize (double-click to reset) or pick `Default Width` / `1.5×` / `2×` / `3×` from the right-click menu
-  - Saved per element in the project file, with minimum width clamped to default and stretchability controlled by each element's C++ `maxWidth`
+  - Drag the right edge to resize (double-click to reset) or select `Default Width` / `1.5×` / `2×` / `3×` from the right-click menu
+  - Save each element's width in the project file, clamped to its default minimum width
 
-* Split a column by note, e.g. open hats out of a column of closed and open ones
-  - In all patterns or one, named after the drum, sample or note; note-offs stay put unless Keep note lengths is on
+* Editor: split a column by note (e.g. separate open hi-hats from closed hi-hats)
+  - Apply to the current pattern or all patterns, name new columns after the drum, sample, or note, and keep note-offs in place unless Keep note lengths is enabled
 
-* Bass Synth TD V2: circuit-modeled (ACB-style) TB-303 / TD-3-MO acid bass synthesizer kept beside Bass Synth TD
-  - Nonlinear 4-pole diode ladder filter solved with trapezoidal Newton-Raphson (per-stage diode saturation, asymmetric input differential pair, feedback OTA clipping, and AC-coupled feedback HPF)
-  - Component-level RC+diode control circuit with continuous capacitor recharge, C42 consecutive-accent stacking, EnvMod baseline shift, and CV-domain exponential pitch slide
-  - BA662-style VCA soft saturation, 2x minimum internal oversampling floor, 16 factory presets including `Wow Accent`, and tuning fitted against TD-3-MO hardware recordings
+* Bass Synth TD V2: add a circuit-modeled TB-303 / TD-3-MO acid bass synthesizer alongside Bass Synth TD
+  - Model a nonlinear 4-pole diode ladder filter with per-stage saturation, differential input asymmetry, feedback limiting, and AC-coupled feedback high-pass filtering
+  - Include authentic accent stacking, EnvMod baseline shift, exponential pitch slide, VCA soft saturation, 2x minimum internal oversampling, and 16 factory presets (including `Wow Accent`) tuned against TD-3-MO hardware recordings
 
-* Render a project from the command line: `--render song.nahd`, with `--output` for the master or `--stems` for one file per track
+* Command line: render projects headlessly with `--render song.nahd`, using `--output` for the master or `--stems` to export one file per track
 
-* Song Overview: edit notes and automations
-  - Drag a note to move it or its end to resize it; right-click deletes
-  - Shift+drag or Ctrl+click selects notes to delete or transpose together
-  - Automations drawn over the lanes; click one to edit it
-  - Focus on tracks to show only them, and Ctrl+Shift+O to open and close it
+* Song Overview: add note and automation editing
+  - Drag notes to move or resize them, right-click to delete, and use Shift+drag or Ctrl+click to select multiple notes to delete or transpose together
+  - Draw automations directly over track lanes and click any automation to edit it
+  - Add Focus mode to show only selected tracks, and toggle Song Overview with Ctrl+Shift+O
 
-* String & Voice V4: a VC340 / VP-330 string, choir and vocoder instrument, kept beside V3
-  - Divide-down oscillators, separate Strings and Voice ensembles, a four-formant choir and a ten-band vocoder; 10 presets
+* String & Voice V4: add a VC340 / VP-330 string, choir, and vocoder instrument alongside V3
+  - Include divide-down oscillators, separate Strings and Voice ensembles, a four-formant choir, a ten-band vocoder, and 10 factory presets
 
-* Wavetable Synth: Oscillator 3, hard sync and ring modulation
-  - Oscillator 3 starts silent, so existing songs sound as before; waveform previews beside every oscillator; 9 new presets
+* Wavetable Synth: add Oscillator 3, hard sync, and ring modulation
+  - Keep Oscillator 3 silent by default so existing songs sound unchanged; add waveform previews beside each oscillator and 9 new presets
 
-* Kick Synth FM: a four-operator FM kick, taken from Drum Synth FM
-  - Tune by note, a live routing diagram, Drive, LPF, HPF and Chromatic mode; 20 presets
+* Kick Synth FM: add a standalone four-operator FM kick instrument based on Drum Synth FM
+  - Include note-based tuning, a live operator routing diagram, Drive, LPF, HPF, Chromatic mode, and 20 presets
 
-* Kick Synth EDM: a two-layer electronic kick
-  - Body, knock and click, drive and an LFO; Copy from A / B and an on/off switch per section
-  - Tune by note for Body and Beater; 30 presets, 808 and 909 ones among them
+* Kick Synth EDM: add a two-layer electronic kick synthesizer
+  - Combine independent Body, Knock, and Click layers (A/B) with Copy from A/B, per-section bypass switches, Drive, an LFO, note-based tuning for Body and Beater, and 30 presets (including 808 and 909 styles)
 
-* Kick 808 and Kick 909: a note selector beside Tuning and Pitch tunes the kick to a note
+* Kick 808 and Kick 909: add a note selector beside Tuning and Pitch to tune the kick to a musical note
 
-* Kick 909 and Drum Synth 909: a Decay Mode switch on the kick
-  - Authentic for the TR-909's short decay; Enhanced, the default, keeps the RD-9's longer one
+* Kick 909 and Drum Synth 909: add a Decay Mode switch on the kick (`Authentic` for TR-909 short decay, `Enhanced` by default for the longer RD-9 decay)
 
-* Snare Synth: an Octave knob in Global moves Chromatic mode two octaves either way
+* Snare Synth: add a Global Octave knob to shift Chromatic mode up or down by two octaves
 
-* De-Esser: tames sibilance on vocals and mixes, with no latency
-  - Split-Band, Bell and Wideband modes, Mid/Side routing, Sidechain and Delta listening; 12 presets
+* De-Esser: add a zero-latency de-esser effect for vocals and mixes
+  - Support Split-Band, Bell, and Wideband modes, Mid/Side routing, Sidechain input, Delta listening, and 12 presets
 
-* Magic Master: automatic mastering for EDM in six stages
-  - Multiband glue, Auto EQ with resonance taming, 3-band Tone EQ, Stereo & Air, Soft Clipper and True-Peak Limiter
-  - Analyze Song calibrates it and sets Input Trim for -16 LUFS, saved with the song; 21 presets across 12 profiles
-  - Gentle halves the Auto EQ's moves, and Tame switches the resonance tamer off
-  - On the Performance Panel: loudness, true peak, gain reduction and stage lights, with Threshold and Ceiling to hand
+* Magic Master: add an automatic mastering processor for EDM in six stages
+  - Combine multiband glue, Auto EQ with calibrated full-spectrum peak notches (40 Hz - 8 kHz), 3-band Tone EQ, Stereo & Air, Soft Clipper, and True-Peak Limiter
+  - Analyze Song calibrates the processor and sets Input Trim for -16 LUFS, saved with the song; includes 21 presets across 12 profiles
+  - Add Gentle (halves Auto EQ moves) and a 3-state Tame switch (Full / Highs / Off)
+  - Integrate a Performance Panel strip showing loudness, true peak, gain reduction, and stage indicators alongside quick Threshold and Ceiling controls
 
-* Mixing Overview: audits gain staging, EQ balance, dynamics, routing, stereo and the master chain
-  - Findings with jump buttons, and an optional audio scan for LUFS, true peak, tilt, phase and per-device clipping
-  - Warns of automations and modulations left without a target; View => Mixing Overview... (Ctrl+Shift+M)
+* Mixing Overview: add an audit tool checking gain staging, EQ balance, dynamics, routing, stereo image, and the master chain (`View => Mixing Overview...`, Ctrl+Shift+M)
+  - Provide jump buttons to offending devices/effects, warn about orphaned automations/modulations, and offer an optional offline audio scan for LUFS, true peak, tilt, phase, and per-device clipping
 
-* Loudness report: L/R balance, the most lopsided section, phase correlation and stereo width
+* Loudness analysis: add L/R balance, peak section imbalance (skew) with timestamp, phase correlation, and stereo width to the loudness report
 
-* Rendering: Cancel or Escape stops a render, and the elapsed time shows
-  - TPDF and noise-shaped dither for 16- and 24-bit WAV and FLAC
+* Compressor VCA: add a bus compressor modeled after the SSL G-Bus
+  - Provide stepped Ratio and Attack, Classic / tempo-synced / Manual Release, side-chain Low Cut, Stereo Link, Drive, Mix, and 7 presets
 
-* Compressor VCA: a bus compressor after the SSL G-Bus
-  - Stepped Ratio and Attack, Classic, tempo-synced or Manual Release, side-chain Low Cut, Stereo Link, Drive and Mix; 7 presets
+* Shimmer Reverb: add a long reverb whose tail pitches up an octave on each feedback pass
+  - Include Size, Decay, Damping, Shimmer, Pre-Delay, Mod Depth/Rate, Width, Freeze, and 8 presets
 
-* Shimmer Reverb: a long reverb whose tail climbs an octave on every pass
-  - Size, Decay, Damping, Shimmer, Pre-Delay, Mod Depth/Rate, Width and Freeze; 8 presets
+* Piano Synth Acoustic: add half-pedaling, Sostenuto pedal, and sympathetic string resonance
+  - Include hammer and pedal noise, soundboard reflections, and MIDI Program Change, Fader, Pan, and Sostenuto support
 
-* Piano Synth Acoustic: half-pedaling, Sostenuto and sympathetic strings
-  - Hammer and pedal noise, soundboard reflections, and Program Change, Fader, Pan and Sostenuto over MIDI
+* Settings => Mixing: add settings for default fader position and send tap on newly added devices (while preserving per-project settings), and move gain-staging settings here from General
 
-* Settings => Mixing: the fader position and send tap a newly added device starts with
-  - Songs keep their own settings; gain staging settings moved here from General
+* Device and Effects Gallery: add keyword search supporting `genre`, `glue`, `sidechain`, `LA-2A`, or `303`, boolean queries (`+`, `-`, `"exact phrases"`, `OR`), and pressing Enter to pick the first match
 
-* Device and Effects Gallery: a search field that also finds by keyword, e.g. glue, sidechain, LA-2A or 303
-  - foo+bar, -word, "two words" and OR work as in a search engine; Enter picks the first match
+* Metadata: embed the build Git commit in projects, renders, and recordings, and show it in `Song => Metadata...`, About, and `--version` (e.g. `14.0.0-e39e56a2`)
 
-* Projects, renders and recordings record the Git commit of the build that made them
-  - Shown in Song => Metadata..., in About and by --version, e.g. 13.0.0-e39e56a2
+* Compressors: display 1-second average gain reduction (holding the reading during silence) and add a Match button to set makeup gain automatically
 
-* Compressors: the average gain reduction of the last second, and a Match button that sets the makeup gain to it
-  - Silence does not count, so the average holds when the music stops
+* Mixer: add a Mute switch on every device row that silences Master, Send, and Sidechain outputs during playback and master exports (individual stem exports still include muted tracks)
 
-* Mixer: a Mute switch on every device row
-  - Silences the device on the master, the sends and its side chains, in playback and in exports; stems still play it
+* Song Overview & Editor: allow muting a track or column for a single play order position (saved with the song and highlighted in red)
 
-* Mute a track or a column at one play order position only
-  - Set from the Song Overview or the editor's menus, saved with the song and marked in red where it applies
+* Stereo Percussions: add a chromatic twelve-engine stereo percussion synthesizer with per-hit pan, pitch, decay, and level
+  - Support Manual, Euclidean, and editable Pattern modes with a live playhead, probability, ratchets, accents, and 34 presets
 
-* Stereo Percussions: subtle percussion that spreads across the stereo field
-  - Twelve synthesized engines, played chromatically; every hit gets its own pan, pitch, decay and level
-  - Manual, Euclidean, and editable Manual Pattern modes with live playhead, probability, ratchets and accents; 34 presets
+* Bass Synth TD: add a TB-303 / TD-3-MO style acid bass synthesizer alongside Bass Synth with an 18 dB/oct diode ladder filter, accent sweep, true legato slide, overdrive, and 15 presets
 
-* Bass Synth TD: a TB-303 / TD-3-MO style acid bass, kept beside Bass Synth
-  - 18 dB/oct diode ladder, accent sweep, true legato slide and overdrive; 15 presets
+* Synth 5: add a five-voice analog polysynth modeled after the Prophet-5
+  - Include Rev 2 and Rev 3 filters, Poly-Mod, Wheel-Mod, Unison, oscillator waveform previews, Vintage knob, and 22 presets (eight fitted to hardware recordings)
 
-* Synth 5: a five-voice analog polysynth inspired by the Prophet-5
-  - Rev 2 and Rev 3 filters, Poly-Mod, Wheel-Mod, Unison, oscillator waveform previews and a Vintage knob
-  - 22 presets, eight of them fitted to hardware recordings
+* Space FX: add an effects synthesizer for trance risers, downlifters, reverse crashes, and cosmic textures
+  - Include five sound engines, seven filter modes with Formant morphing, BPM-synced sweeps, built-in phaser/flanger/delay/shimmer reverb, and 30 presets
 
-* Space FX: trance risers, downlifters, reverse crashes and cosmic textures
-  - Five sound engines, seven filter modes with Formant morphing, and BPM-synced sweeps
-  - Phaser, flanger, delay and shimmer reverb built in; 30 presets
+* True Peak Limiter: add a 4x oversampled lookahead true-peak limiter with Boost, BPM-synced Auto Release, and presets
 
-* True Peak Limiter: a 4x oversampled lookahead true-peak limiter
-  - Boost, BPM-synced Auto Release and presets
+* Analog Bus: add a console-style bus processor with A and N console saturation stages, tone EQ, Color modules (Bus 4000, Tape, Vinyl, Lo-Fi 12), stereo width, and Auto Gain
 
-* Analog Bus: console saturation, tone EQ and width for the bus
-  - A and N console stages, Color modules (Bus 4000, Tape, Vinyl, Lo-Fi 12) and Auto Gain
+* Speech V2: add a Klatt-style formant speech synthesizer alongside Speech with natural prosody, English pronunciation, and 15 voice types ranging from human to Robot, Whisper, Demon, and 8-Bit
 
-* Speech V2: a formant speech synthesizer, kept beside Speech
-  - Klatt-style vocal tract, natural prosody and English pronunciation
-  - 15 voice types, from human to Robot, Whisper, Demon and 8-Bit
+* Compressor 76: add a FET limiting amplifier modeled after Blackface and Blue Stripe revisions, with All-Buttons-In mode and a side-chain Low Cut
 
-* Compressor 76: a FET limiting amplifier
-  - Blackface and Blue Stripe revisions, All-Buttons-In and a sidechain Low Cut
+* Resonance Tamer: add a zero-latency dynamic processor that attenuates narrow resonant peaks in the spectrum
 
-* Resonance Tamer: cuts narrow peaks that stick out of the spectrum, with no latency
+* Limiter: add factory presets, an Init preset, and user presets
 
-* Limiter: factory presets, Init and user presets
+* Mixer: add hold-to-stage gain staging (`Stage` button) on each channel strip, plus per-device Trim and Peak/RMS selection in Device Settings
 
-* Mixer: hold Stage on a strip while the device plays to gain-stage it
-  - Per-device Trim and Peak or RMS in Device Settings
+* Synth D: add LFO Delay to fade modulation in after note-on, and add seven new presets from the original patch sheets
 
-* Synth D: LFO Delay fades the LFO in after the first key
-  - Seven new presets from the patch sheets
+* Device Rack: allow reordering slots with Move Up and Move Down
 
-* Device Rack: reorder slots with Move Up and Move Down
+* Effects: add an enable/bypass checkbox to every effect dialog title bar for quick A/B comparison
 
-* Effects: an on/off checkbox in every effect dialog's title bar, for A/B
+* Editor: add zoom shortcuts with Ctrl+wheel, Ctrl++, and Ctrl+-
 
-* Editor: zoom with Ctrl+wheel, Ctrl++ and Ctrl+-
+* RTA: add a Graph display style along with 1/12- and 1/24-octave resolutions
 
-* RTA: a Graph style, and 1/12 and 1/24 octave resolutions
+* Theme: allow choosing between accent color or pitch gradient for the bottom bar note animation
 
-* Theme: the bottom bar's note animation in the accent color or the pitch gradient
-
-* .nahd files open in Noteahead from the file manager when installed from the Debian package
+* Linux packaging: associate `.nahd` files with Noteahead in the Debian package so they open from the file manager
 
 Bug fixes:
 
 * Magic Master: rebalance 200 Hz low-mid Auto EQ targets and cap low-mid cuts to preserve mix warmth
 
-* RTA: fix sloped mixing reference guide from -3 dB/oct to -1.0 dB/oct to match constant-Q octave bands, Magic Master, and Mix Advisor
+* RTA: change the sloped mixing reference guide from -3 dB/oct to -1.0 dB/oct to match constant-Q octave bands, Magic Master, and Mix Advisor
 
-* Performance: eliminate excessive idle CPU usage in UI renderers, meters, RTA, and master insert rack
-  - Skip redundant repaints and signal emissions on unchanged idle inputs in RTA, Oscilloscope, Stereo Field, EQ Curve, Phase Scope, and Spectrum Compare renderers
-  - Converge `RtaCore`, `StereoFieldMeter`, `DbTpMeter`, and `LoudnessMeter` cleanly to exact floor values on silence and skip redundant analysis once settled
-  - Track master insert rack idle state (including `MagicMaster` DSP & live meter settling) so settled master effects are skipped on silence and wake immediately on signal
+* Performance: eliminate excessive idle CPU usage across UI visualizers, meters, and the master insert rack
+  - Skip redundant repaints on idle inputs in RTA, Oscilloscope, Stereo Field, EQ Curve, Phase Scope, and Spectrum Compare displays
+  - Converge RTA, Stereo Field, True Peak, and LUFS meters cleanly to floor values on silence and suspend redundant analysis while idle
+  - Track master insert rack settling state so master effects (including Magic Master) sleep on silence and wake immediately on signal
 
-* Magic Master: fix sub calibration blind spot, sub boost resonance, and low-correlation stereo widening
-  - Calibrate the 40 Hz Sub band using power-averaging above the SubClean HPF so cleanly high-passed mixes are not misread as sub-deficient
-  - Cap upward Auto EQ sub boosts (`SubMaxBoostDb`) and taper them when 85 Hz bass is already hot, preventing resonant 50 Hz spikes
-  - Tighten Stereo & Air correlation guard so already-wide/low-correlation bands (`r <= 0.25`) are gently stabilized rather than widened further
+* Magic Master: fix 40 Hz sub calibration blind spot on high-passed mixes, cap/taper sub boosts when 85 Hz bass is already hot to prevent 50 Hz resonance spikes, and stabilize already-wide low-correlation bands instead of widening them further
 
-* Opening a truncated or broken project shows an error instead of hanging
+* Project loading: show an error dialog instead of hanging when opening a truncated or corrupted project file
 
-* Mixer: pre-fader sends no longer skip the device's insert effects when its fader sits before them
+* Mixer: ensure pre-fader sends pass through insert effects even when the device fader is set to Pre-Inserts mode
 
-* String & Voice V3: Pan Spread no longer leans left or jumps 3 dB, and Pitch Bend works
-  - Voice stealing while notes release fixed, and All Notes Off uses the live release time
+* String & Voice V3: fix Pan Spread leaning left and jumping by 3 dB, fix Pitch Bend, fix voice stealing during release tails, and make All Notes Off follow the current Release setting
 
-* Snare Synth: no more pop at the start of a hit
+* Snare Synth: remove initial transient pop at the start of a hit
 
-* Drum machines and Sampler: per-voice and per-pad insert effects get side-chain audio and live spectra
+* Drum machines & Sampler: deliver side-chain audio and live spectrum updates to per-voice and per-pad insert effects
 
-* Piano Synth Acoustic: chords no longer steal voices (now 64), Release reaches held notes, and velocity 0 ends a note
-  - Stereo, bichord detuning, stretch tuning and sample rate changes fixed too
+* Piano Synth Acoustic: increase polyphony to 64 voices so chords no longer steal voices, apply live Release changes to held notes, treat velocity 0 as note-off, and fix stereo imaging, double-string (bichord) detuning, stretch tuning, and sample-rate changes
 
-* Wavetable Synth: high notes no longer alias down into the audible band
+* Wavetable Synth: prevent high notes from aliasing back down into the audible band
 
-* Limiter: its lookahead is compensated, so a render on the master is no longer 5 ms late with its end cut
-  - The gain ramps down over the lookahead instead of in one sample, which gritted up the sound
-  - Its meter shows its tick marks, and the rack summary the threshold
+* Limiter: compensate lookahead latency so master renders are no longer delayed by 5 ms or truncated at the end, ramp gain reduction smoothly across the lookahead window to eliminate distortion, restore meter tick marks, and show the threshold in the rack summary
 
-* Synth D: Tune and the OSC 2 and OSC 3 Frequency knobs set and show hundredths of a semitone, for a slow beat between the oscillators
+* Synth D: display and adjust Tune, OSC 2 Frequency, and OSC 3 Frequency in hundredths of a semitone (cents) for fine detuning between oscillators
 
-* Synth D: the first thirteen factory presets are read off the patch sheets again; several had the wrong modulation mix, LFO rate, contour times or waveform
+* Synth D: re-verify and fix the first 13 factory presets against the original patch sheets (correcting modulation mix, LFO rate, contour times, and waveforms)
 
-* Track Settings: adding a device in the rack no longer clears the track's port; picking a device already in the rack offers it too
+* Track Settings: keep the track's current port when adding a device in the Device Rack, and offer immediate assignment when selecting a device that already exists in the rack
 
 Other:
 
-* Mixing Overview & Mix Advisor: tighten low-mid and boxiness detection
-  - Tighten low-mid (`125-400 Hz`) and boxy mid (`400 Hz - 1.25 kHz`) thresholds (`2.0 dB` note, `2.5 dB` warning, plus warning on `>= 4.0 dB` mid-over-low-mid boxy contrast) and align the `400 Hz` band into the boxy mid region
-  - Promote strong single-band resonances (`>= 6.0 dB`) to warnings and add targeted EQ suggestions for low-mid mud, low-mid scoop, and mid boxiness
+* Mixing Overview & Mix Advisor: refine low-mid (`125-400 Hz`) and boxy-mid (`400 Hz - 1.25 kHz`) detection thresholds, promote strong single-band resonances (`>= 6.0 dB`) to warnings, and add targeted EQ advice for low-mid mud, low-mid scoop, and boxiness
 
-* Synth D: Cutoff and LFO Rate read out in Hz, and its own knobs have tooltips
+* Synth D: display Cutoff and LFO Rate in Hz and add tooltips to knobs
 
-* Settings: new devices place the fader after the insert effects by default
+* Settings: default newly added devices to Post-Inserts fader position
 
 13.0.0
 ======
@@ -236,86 +211,69 @@ Fri, 20 Nov 2026 21:24:04 +0200
 
 New features:
 
-* Drum Synth 808 and Drum Synth 909: TR-808 and TR-909 kits modelled on an RD-8 and an RD-9
+* Drum Synth 808 and Drum Synth 909: add TR-808 and TR-909 drum kits modeled on an RD-8 and RD-9
 
-* Room Mics: records a device again in a room, with three mic pairs placed by dragging
+* Room Mics: add a room-recording simulation effect with three draggable microphone pairs
 
-* Song Overview: the song's tracks as lanes in play order, with a playhead; click to jump
+* Song Overview: add a play-order overview showing track lanes with a live playhead and click-to-jump navigation
 
-* Mixer: a Width knob next to Pan narrows a device towards mono where it is panned
+* Mixer: add a Width knob next to Pan to narrow a device toward mono around its pan position
 
-* Drum waveforms
-  - Kick 808: a waveform, an amp envelope and factory presets
-  - Kick 808, Kick 909, Kick Synth and Snare Synth: the waveform shows a playhead
+* Drum waveforms: add a waveform view, amp envelope, and factory presets to Kick 808, and show a live playhead on Kick 808, Kick 909, Kick Synth, and Snare Synth waveforms
 
-* New version check in the menu bar
-  - Help > Check for New Version, and a setting to turn it off
+* Version check: add `Help > Check for New Version` along with a setting to disable automatic checks
 
-* Recent projects can be filtered
+* Recent projects: add search filtering to the recent projects list
 
-* Edit > Audio recording (Ctrl+Shift+R) toggles recording
+* Recording: toggle audio recording from `Edit > Audio recording` (`Ctrl+Shift+R`)
 
 Bug fixes:
 
-* Fix GitHub Issue #78: Crash when lines per beat is below 4
+* Fix GitHub Issue #78: prevent a crash when lines per beat is set below 4
 
-* File dialogs open on desktops without native ones, such as KDE
+* File dialogs: ensure file dialogs open on desktops without native portal dialogs (such as KDE)
 
-* Drums
-  - No click when a drum is struck again while still ringing
-  - The pedal hi-hat key no longer lights, and a closed hat's note-off no longer chokes a later open hat
+* Drums: eliminate clicks when retriggering a ringing drum, stop lighting the pedal hi-hat key, and prevent a closed hi-hat's note-off from choking a subsequent open hi-hat
 
-* Synths
-  - Wavetable and FM Synth no longer stack voices or race the audio thread
-  - FM Synth's delay spans ten seconds
-  - Synth: hard sync works with the master muted
-  - JU Synth 08 applies its octave once and goes idle after its delay
-  - Pianos and String & Voice handle the sustain pedal correctly
-  - Sampler pad tweaks reach chromatic notes
+* Synths:
+  - Stop Wavetable Synth and FM Synth from stacking voices or racing the audio thread
+  - Fix FM Synth delay range so it spans the full 10 seconds
+  - Fix Synth hard sync when the master is muted
+  - Ensure JU Synth 08 applies its octave offset only once and goes idle after its delay tail finishes
+  - Fix sustain pedal handling in Pianos and String & Voice
+  - Apply Sampler pad tweaks to chromatic notes as well
 
-* Effects
-  - Flanger no longer drops out on knob moves
-  - Auto Panner keeps its waveform
-  - Drive's Fold no longer hangs
+* Effects:
+  - Stop Flanger from dropping audio when moving knobs
+  - Preserve Auto Panner waveform selection across resets/saves
+  - Fix Drive's Fold mode hanging on signal
 
-* Parameters
-  - Knobs and sends no longer stick during playback
-  - Defaults match the values they start at
-  - Devices render the same after a reset
+* Parameters:
+  - Stop knobs and sends from sticking during playback
+  - Align parameter defaults with their initial values
+  - Ensure devices render identically after a reset
 
-* Automation
-  - Adding an automation can be undone
-  - Targets use the gallery's device names
+* Automation: allow undoing automation additions, and display gallery device names as automation targets
 
-* UI
-  - Mixer meters, device scopes and the Phase Scope update smoothly
-  - Settings sections line up
-  - The performance panel no longer shrinks the editor's text
-  - Sub Mixer keeps its scroll
+* UI: smooth out Mixer meters, device scopes, and Phase Scope updates; align Settings sections; keep the Performance Panel from shrinking editor text; preserve Sub Mixer scroll position
 
 Other:
 
-* Drums closer to the machines
-  - Kick 909: Decay, click and Attack match an RD-9
-  - Kick 808 and Kick 909: the sound knobs read 0–10, as on the machines
-  - Drum Synth V2: hi-hats, crash and clap refitted closer to the 909 and 808, without the hats' high-end ramp
-  - Drum Synth V2 and FM Drums start mixed
+* Improve drum hardware realism: align Kick 909 Decay, Click, and Attack to an RD-9, scale Kick 808 and Kick 909 knobs 0-10 like the hardware, retune Drum Synth V2 hi-hats/crash/clap closer to 808/909 references without high-end hat ramp buildup, and ship balanced default mixes on Drum Synth V2 and FM Drums
 
-* Bass Synth: presets and Resonance behave like a classic acid bass machine
+* Bass Synth: refine presets and Resonance behavior to match a classic acid bass machine
 
-* Multiband Compressor: an Init preset in the preset list
+* Multiband Compressor: add an Init preset to the preset list
 
-* View menu
-  - Device rack, Master effect rack and Mixer, which replace the Devices and Effects menus
-  - Song Overview and Audio Overview
+* View menu: reorganize into Device Rack, Master Effect Rack, Mixer (replacing the old Devices and Effects menus), Song Overview, and Audio Overview
 
-* Column Flash is on by default, and the device gallery is alphabetical
+* Editor & Gallery: enable Column Flash by default and sort the device gallery alphabetically
 
-* Less work per sample in several devices and effects
+* Performance: reduce per-sample CPU cost across several devices and effects
 
-* Two AppImages, built on Ubuntu 24.04 and on 26.04 for a newer Qt
+* Packaging: provide separate AppImage builds on Ubuntu 24.04 and Ubuntu 26.04 (for a newer Qt version)
 
-* `--export-manual <file>` writes the user manual as a web page
+* CLI: export the user manual as a web page with `--export-manual <file>`
 
 12.1.1
 ======
@@ -326,7 +284,7 @@ Tue, 17 Nov 2026 08:18:51 +0200
 
 Bug fixes:
 
-* File dialogs no longer fail to open on desktops without native ones, such as KDE, in the AppImage and the Ubuntu 24.04 package
+* File dialogs: fix dialogs failing to open on desktops without native dialogs (such as KDE) in the AppImage and Ubuntu 24.04 packages
 
 12.1.0
 ======
@@ -337,48 +295,38 @@ Wed, 11 Nov 2026 01:42:19 +0200
 
 New features:
 
-* Kick 909: the TR-909 bass drum, modelled on recordings of one
-  - The RD-9's Pitch and Pitch Depth, Drive, an amp envelope and presets
+* Kick 909: add a TR-909 bass drum synthesizer modeled on hardware recordings, featuring RD-9 Pitch and Pitch Depth, Drive, an amp envelope, and presets
 
-* Electric Bass: a physically modelled, finger-played 5-string bass
-  - Overlapping notes become hammer-ons and pull-offs
+* Electric Bass: add a physically modeled finger-played 5-string bass where overlapping notes trigger hammer-ons and pull-offs
 
-* Synth D: a monophonic three-VCO synthesizer after the Behringer Model D
-  - Transistor ladder with overdrive, feedback through Ext In, Pan Spread and an analog section
+* Synth D: add a monophonic three-VCO synthesizer modeled after the Behringer Model D, with an overdriven transistor ladder filter, Ext In feedback, Pan Spread, and an analog section
 
-* Piano Synth Acoustic: a physically modelled concert grand
-  - Sustain pedal with sympathetic resonance, soft pedal, and a Stretch knob for equal temperament
+* Piano Synth Acoustic: add a physically modeled concert grand with sympathetic sustain-pedal resonance, soft pedal, and a Stretch knob for equal-temperament tuning
 
-* Kick Synth: a physically modelled acoustic bass drum
-  - Presets fitted to real kicks: damped and open 24", a 20" from inside and outside, and more
-  - Techno kicks and toms among its presets
+* Kick Synth: add a physically modeled acoustic bass drum with presets fitted to real drums (damped and open 24" kicks, inside- and outside-miked 20" kicks, techno kicks, and toms)
 
-* MIDI Mappings in Device Settings: map controller CCs to device parameters, with Learn
-  - Saved with the project and in exported device settings
+* Device Settings: add MIDI Mappings with MIDI Learn, saved with the project and exported device settings
 
-* Live recording of the controller keyboard's CCs and pitch bend as drawn automations
-  - Sustain pedal steps on the nearest line
+* Live recording: record controller CCs and pitch bend directly as drawn automations, quantizing Sustain pedal events to the nearest line
 
-* XY Pad and LFO can move MIDI CCs and pitch bend of external gear and internal devices
-  - Min/Max per target, and a rate cap in Settings => MIDI
+* XY Pad and LFO: allow targeting MIDI CCs and pitch bend on both external gear and internal devices, with per-target Min/Max bounds and a rate cap in `Settings => MIDI`
 
-* XY Pad leaves a fading tail where it moves
+* XY Pad: add a fading motion trail behind the cursor
 
 Bug fixes:
 
-* Side-chain on CC 7 ducks an internal device under its Fader instead of overwriting it
+* Side-chain: duck internal devices cleanly beneath their Fader when targeting CC 7 instead of overwriting the fader level
 
 Other:
 
-* Octave labels on the C keys of the virtual keyboards
-* Device rack holds 32 devices instead of 16
-* LPF and HPF on the Noise FX Synth output
-* Settings => MIDI: choose whether recorded notes take VEL or the played velocity
-* XY Pad Return defaults to 70 ms
-* Long MIDI CC and parameter lists open in four columns
-* XY Pad dialog: a tab per pad, with MIDI Min/Max beside the target
-* Mod wheel (CC 1) on every instrument, adding to the patch without moving its knob
-  - Electric Bass: finger vibrato
+* Show octave labels on C keys of the virtual keyboards
+* Expand Device Rack capacity from 16 to 32 devices
+* Add LPF and HPF controls to the Noise FX Synth output
+* Settings => MIDI: choose whether recorded notes use the track `VEL` value or played velocity
+* Set default XY Pad Return time to 70 ms
+* Lay out long MIDI CC and parameter menus in four columns
+* XY Pad dialog: organize pads into tabs with MIDI Min/Max controls beside each target
+* Add Mod Wheel (CC 1) response across all instruments without altering stored knob values (adds finger vibrato on Electric Bass)
 
 12.0.0
 ======
@@ -389,50 +337,45 @@ Sat, 07 Nov 2026 20:36:30 +0200
 
 New features:
 
-* Synth: VPM Multi engine after the Minilogue XD's
-  - 16 phase modulation types, with Ratio, Octave and the XD's six VPM parameters
+* Synth: add a VPM Multi engine modeled after the Minilogue XD with 16 phase-modulation types, Ratio, Octave, and the six XD VPM parameters
 
-* XY Pad: four hand-played pads, each axis moving any device or effect parameter
-  - Moves recorded as automations while playing in edit mode
+* XY Pad: add four assignable touch pads whose X/Y axes control any device or effect parameter and record moves as automations in edit mode
 
-* Performance Panel: XY pads, RTAs and LUFS, dBTP and Stereo Field meters under the editor, shown with Ctrl+P
-  - Elements reordered by dragging their title bars
+* Performance Panel: add a collapsible bottom panel (`Ctrl+P`) hosting XY Pads, RTAs, and LUFS, dBTP, and Stereo Field meters, with drag-and-drop title-bar reordering
 
-* LFOs and XY pads on the same parameter add up
+* Modulation: sum outputs when multiple LFOs or XY pads modulate the same parameter
 
-* Choosing a device or effect for an LFO or an XY pad picks the next free parameter
-  - An XY pad's empty Y axis takes the next one: cutoff, then resonance on a synth
+* LFO & XY Pad: automatically assign the next unused parameter when selecting a target device or effect (e.g. an XY pad's empty Y axis picks Cutoff, then Resonance)
 
-* Delete an automation by right-clicking its curve
+* Automation: delete an automation curve by right-clicking it in the editor
 
-* Device and effect galleries show each entry's category
+* Device & Effect Galleries: display each entry's category
 
-* Doubler effect: widens a part with a short delayed copy, mono-safe or Haas
+* Doubler: add a stereo widener effect using a short delayed copy in Mono-Safe or Haas mode
 
-* Reverb 224: Low Cut keeps the lows out of the reverb
+* Reverb 224: add a Low Cut control to keep low frequencies out of the reverb tail
 
-* Compressor 2A effect: an optical leveler after the LA-2A
+* Compressor 2A: add an optical leveling amplifier modeled after the LA-2A
 
-* Session timer: time spent on the song, this session and in all, in the menu bar
+* Session timer: display time spent on the current song, current session, and total time in the menu bar
 
-* Snare Synth: Crack, Punch and Wire Width for big rock snares
-  - Four Rock presets fitted to recordings of real snares
+* Snare Synth: add Crack, Punch, and Wire Width controls for big rock snares, plus four Rock presets fitted to real snare recordings
 
-* Snare Synth: waveform preview with an amp envelope over it
+* Snare Synth: add a waveform preview overlaid with its amp envelope
 
 Bug fixes:
 
-* Undo after cutting a selection puts its automations back where they were
+* Editor: restore automations when undoing a selection cut
 
-* Snare Synth: Gain, Fader and Pan knobs no longer spring back after a drag
+* Snare Synth: prevent Gain, Fader, and Pan knobs from snapping back after dragging
 
-* Sampler: the envelope over the waveform is drawn with the curve the pad plays
+* Sampler: draw the amp envelope overlay using the pad's actual playback curve
 
-* Sampler: the waveform shows the pad's LPF and HPF, at the level the pad plays at
+* Sampler: preview pad LPF and HPF shaping in the waveform at the pad's playback level
 
 Other:
 
-* Track settings: internal ports are listed with the device behind them
+* Track Settings: display the assigned device name alongside internal MIDI ports
 
 11.1.0
 ======
