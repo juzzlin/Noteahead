@@ -606,6 +606,18 @@ AutomationService::ParameterAutomationList AutomationService::parameterAutomatio
     return automations;
 }
 
+AutomationService::ParameterAutomationList AutomationService::parameterAutomationsForDevice(const std::string & deviceUuid) const
+{
+    ParameterAutomationList automations;
+    std::ranges::copy(m_automations.parameter
+                        | std::views::filter([&](auto && automation) {
+                              const auto & target { automation.target() };
+                              return target.owner == ParameterAutomation::Target::Owner::Device && target.ownerId == deviceUuid;
+                          }),
+                      std::back_inserter(automations));
+    return automations;
+}
+
 AutomationService::ParameterAutomationList AutomationService::parameterAutomations() const
 {
     return m_automations.parameter;

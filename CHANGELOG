@@ -9,6 +9,9 @@ New features:
   - Support additive multi-device soloing, right-click invert on both `M` and `S` (matching track headers), and `Clear solo` in the footer
   - Preserve SubMixer routing and Master Send returns for soloed devices, keep explicit `M` mute precedence, warn in Mixing Overview when Solo is active, save with the project, and bypass both mute and solo during stem exports
 
+* Device Rack: prompt to migrate matching parameter automations and LFO / XY Pad modulation targets when replacing, importing, or copying over a device
+  - Automatically map matching parameter keys and common filter aliases (`lpfCutoff`/`cutoff`, `lpfResonance`/`resonance`) onto the replacement device in an undoable edit, leaving unsupported parameters untouched
+
 Bug fixes:
 
 Other:

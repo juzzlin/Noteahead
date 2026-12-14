@@ -161,6 +161,9 @@ public:
     virtual AutomatableParameterList automatableParameters() const;
     //! Returns true when @p key resolves to an automatable continuous parameter (including renamed legacy keys or dynamic pad keys).
     virtual bool hasAutomatableParameter(const std::string & key) const;
+    //! Resolves @p key to a valid automatable parameter key on this device (exact/renamed key first,
+    //! then semantic alias fallback such as lpfCutoff <-> cutoff), or empty when none matches.
+    virtual std::optional<std::string> resolveAutomatableParameter(const std::string & key) const;
 
     //! Under the device's lock, and followed by a resync, the way a MIDI controller is taken.
     bool applyParameterAutomation(const std::string & key, ParameterAutomation::Mode mode, double value) override;

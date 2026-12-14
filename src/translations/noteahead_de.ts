@@ -8670,6 +8670,14 @@
         <translation>Ersetzen</translation>
     </message>
     <message>
+        <source>Migrate automation targets</source>
+        <translation>Automationsziele übertragen</translation>
+    </message>
+    <message>
+        <source>Migrate</source>
+        <translation>Übertragen</translation>
+    </message>
+    <message>
         <source>Export Effect Settings</source>
         <translation>Effekteinstellungen exportieren</translation>
     </message>
@@ -8760,6 +8768,22 @@
     <message>
         <source>The file contains settings for &apos;%1&apos; but the current device is &apos;%2&apos;. Replace it anyway?</source>
         <translation>Die Datei enthält Einstellungen für &apos;%1&apos;, das aktuelle Gerät ist aber &apos;%2&apos;. Trotzdem ersetzen?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) and %2 modulation target(s) from &apos;%3&apos; to &apos;%4&apos;?</source>
+        <translation>%1 Parameterautomation(en) und %2 Modulationsziel(e) von „%3“ auf „%4“ übertragen?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>%1 Parameterautomation(en) von „%2“ auf „%3“ übertragen?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 modulation target(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>%1 Modulationsziel(e) von „%2“ auf „%3“ übertragen?</translation>
+    </message>
+    <message>
+        <source>%1 incompatible target(s) will be left unchanged.</source>
+        <translation>%1 inkompatible(s) Ziel(e) bleiben unverändert.</translation>
     </message>
     <message>
         <source>Set velocity scale for column </source>

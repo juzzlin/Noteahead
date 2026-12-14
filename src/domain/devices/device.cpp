@@ -139,6 +139,37 @@ bool Device::hasAutomatableParameter(const std::string & key) const
     });
 }
 
+std::optional<std::string> Device::resolveAutomatableParameter(const std::string & key) const
+{
+    if (hasAutomatableParameter(key)) {
+        std::lock_guard<std::recursive_mutex> lock { m_mutex };
+        if (!parameter(key)) {
+            if (const auto renamed { renamedParameterName(key) }; renamed) {
+                if (const auto p { parameter(*renamed) }; p && p->get().type() == Parameter::Type::Continuous) {
+                    return *renamed;
+                }
+            }
+        }
+        return key;
+    }
+
+    namespace C = Constants::NahdXml;
+    const std::array<std::pair<std::string, std::string>, 2> aliases {
+        std::pair<std::string, std::string> { C::xmlKeyLpfCutoff().toStdString(), C::xmlKeyCutoff().toStdString() },
+        std::pair<std::string, std::string> { C::xmlKeyLpfResonance().toStdString(), C::xmlKeyResonance().toStdString() }
+    };
+    for (const auto & [a, b] : aliases) {
+        if (key == a && hasAutomatableParameter(b)) {
+            return b;
+        }
+        if (key == b && hasAutomatableParameter(a)) {
+            return a;
+        }
+    }
+
+    return std::nullopt;
+}
+
 bool Device::applyParameterAutomation(const std::string & key, ParameterAutomation::Mode mode, double value)
 {
     {

@@ -400,6 +400,45 @@ size_t DeviceService::modulationSourceCount(const ParameterAutomation::Target & 
     return count;
 }
 
+DeviceService::ModulationMigrationSummary DeviceService::inspectDeviceModulationMigration(const std::string & oldDeviceUuid, const Device & newDevice) const
+{
+    ModulationMigrationSummary summary {};
+    if (oldDeviceUuid.empty()) {
+        return summary;
+    }
+    for (size_t slotIndex = 0; slotIndex < Constants::deviceRackSize(); slotIndex++) {
+        if (const auto source { std::dynamic_pointer_cast<ModulationSource>(device(slotIndex)) }; source) {
+            for (const auto & target : source->modulationTargets()) {
+                if (target.owner == ParameterAutomation::Target::Owner::Device && target.ownerId == oldDeviceUuid) {
+                    if (newDevice.resolveAutomatableParameter(target.parameter).has_value()) {
+                        summary.matched++;
+                    } else {
+                        summary.unmatched++;
+                    }
+                }
+            }
+        }
+    }
+    return summary;
+}
+
+size_t DeviceService::retargetDeviceModulations(const std::string & oldDeviceUuid, const Device & newDevice)
+{
+    if (oldDeviceUuid.empty()) {
+        return 0;
+    }
+    size_t updatedCount { 0 };
+    const auto resolver { [&newDevice](const std::string & key) {
+        return newDevice.resolveAutomatableParameter(key);
+    } };
+    for (size_t slotIndex = 0; slotIndex < Constants::deviceRackSize(); slotIndex++) {
+        if (const auto source { std::dynamic_pointer_cast<ModulationSource>(device(slotIndex)) }; source) {
+            updatedCount += source->retargetDeviceModulations(oldDeviceUuid, newDevice.uuid(), resolver);
+        }
+    }
+    return updatedCount;
+}
+
 std::vector<std::string> DeviceService::rankModulationParameters(const std::vector<std::string> & priority, const std::vector<std::string> & candidates, size_t count, const std::function<bool(const std::string &)> & isTaken)
 {
     // An entry names a parameter by its key, or a pad's or a voice's by what follows the group's

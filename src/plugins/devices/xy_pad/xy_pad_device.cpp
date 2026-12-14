@@ -480,6 +480,25 @@ std::vector<ParameterAutomation::Target> XyPadDevice::modulationTargets() const
     return targets;
 }
 
+size_t XyPadDevice::retargetDeviceModulations(const std::string & oldDeviceUuid, const std::string & newDeviceUuid, const ParameterResolver & resolveParameter)
+{
+    size_t updatedCount { 0 };
+    for (size_t pad = 0; pad < PadCount; pad++) {
+        for (const auto axis : { Axis::X, Axis::Y }) {
+            auto current { target(pad, axis) };
+            if (current.owner == ParameterAutomation::Target::Owner::Device && current.ownerId == oldDeviceUuid) {
+                if (const auto resolved { resolveParameter(current.parameter) }; resolved) {
+                    current.ownerId = newDeviceUuid;
+                    current.parameter = *resolved;
+                    setTarget(pad, axis, std::move(current));
+                    updatedCount++;
+                }
+            }
+        }
+    }
+    return updatedCount;
+}
+
 void XyPadDevice::serializeToXml(ProjectWriter & writer) const
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };

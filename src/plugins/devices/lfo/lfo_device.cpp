@@ -353,6 +353,23 @@ std::vector<ParameterAutomation::Target> LfoDevice::modulationTargets() const
     return targets;
 }
 
+size_t LfoDevice::retargetDeviceModulations(const std::string & oldDeviceUuid, const std::string & newDeviceUuid, const ParameterResolver & resolveParameter)
+{
+    size_t updatedCount { 0 };
+    for (size_t lfo = 0; lfo < LfoCount; lfo++) {
+        auto current { target(lfo) };
+        if (current.owner == ParameterAutomation::Target::Owner::Device && current.ownerId == oldDeviceUuid) {
+            if (const auto resolved { resolveParameter(current.parameter) }; resolved) {
+                current.ownerId = newDeviceUuid;
+                current.parameter = *resolved;
+                setTarget(lfo, std::move(current));
+                updatedCount++;
+            }
+        }
+    }
+    return updatedCount;
+}
+
 Device::AutomatableParameterList LfoDevice::automatableParameters() const
 {
     const auto lfoOf = [](const std::string & key) -> std::optional<size_t> {

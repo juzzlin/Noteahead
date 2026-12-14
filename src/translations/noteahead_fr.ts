@@ -8670,6 +8670,14 @@
         <translation>Remplacer</translation>
     </message>
     <message>
+        <source>Migrate automation targets</source>
+        <translation>Migrer les cibles d&apos;automatisation</translation>
+    </message>
+    <message>
+        <source>Migrate</source>
+        <translation>Migrer</translation>
+    </message>
+    <message>
         <source>Export Effect Settings</source>
         <translation>Exporter les paramètres d&apos;effet</translation>
     </message>
@@ -8760,6 +8768,22 @@
     <message>
         <source>The file contains settings for &apos;%1&apos; but the current device is &apos;%2&apos;. Replace it anyway?</source>
         <translation>Le fichier contient des réglages pour &apos;%1&apos; alors que l&apos;appareil actuel est &apos;%2&apos;. Le remplacer quand même ?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) and %2 modulation target(s) from &apos;%3&apos; to &apos;%4&apos;?</source>
+        <translation>Migrer %1 automatisation(s) de paramètre et %2 cible(s) de modulation de « %3 » vers « %4 » ?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>Migrer %1 automatisation(s) de paramètre de « %2 » vers « %3 » ?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 modulation target(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>Migrer %1 cible(s) de modulation de « %2 » vers « %3 » ?</translation>
+    </message>
+    <message>
+        <source>%1 incompatible target(s) will be left unchanged.</source>
+        <translation>%1 cible(s) incompatible(s) resteront inchangées.</translation>
     </message>
     <message>
         <source>Set velocity scale for column </source>

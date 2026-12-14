@@ -142,6 +142,7 @@ public:
     //! change anything to @p steps. For the engine, on the audio thread, before any device renders.
     void evaluate(uint64_t startFrame, uint32_t frameCount, double sampleRate, double bpm, std::vector<Step> & steps) override;
     std::vector<ParameterAutomation::Target> modulationTargets() const override;
+    size_t retargetDeviceModulations(const std::string & oldDeviceUuid, const std::string & newDeviceUuid, const ParameterResolver & resolveParameter) override;
 
 signals:
     //! A hand went on @p pad. On the UI thread, so that every view of the pad, not only the one

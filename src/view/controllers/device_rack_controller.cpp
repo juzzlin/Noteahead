@@ -17,6 +17,7 @@
 
 #include "../plugins/plugin_catalog.hpp"
 
+#include "../../application/service/automation_service.hpp"
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
 #include "../../application/service/gallery_search.hpp"
@@ -67,11 +68,12 @@
 
 namespace noteahead {
 
-DeviceRackController::DeviceRackController(DeviceServiceS deviceService, DialogModelList controllers, EditorServiceS editorService, QObject * parent)
+DeviceRackController::DeviceRackController(DeviceServiceS deviceService, DialogModelList controllers, EditorServiceS editorService, AutomationServiceS automationService, QObject * parent)
   : QAbstractListModel { parent }
   , m_deviceService { std::move(deviceService) }
   , m_dialogModels { std::move(controllers) }
   , m_editorService { std::move(editorService) }
+  , m_automationService { std::move(automationService) }
 {
     if (m_deviceService) {
         connect(m_deviceService.get(), &DeviceService::dataChanged, this, [this]() { m_dataChangedRefresh.schedule(0); });
@@ -231,10 +233,104 @@ void DeviceRackController::setDevice(int slotIndex, const QString & typeId)
 
 void DeviceRackController::replaceDevice(int slotIndex, const QString & typeId)
 {
+    if (slotIndex < 0) {
+        return;
+    }
+    const auto previous { m_deviceService->device(static_cast<size_t>(slotIndex)) };
+    const auto oldUuid { previous ? previous->uuid() : std::string {} };
+    const auto oldDisplayName { previous ? deviceDisplayName(slotIndex) : QString {} };
     const auto name = Constants::internalDevicePortPrefix().toStdString() + " " + std::to_string(slotIndex + 1);
     if (const auto device = DeviceFactory::createDevice(typeId.toStdString(), name); device) {
         m_deviceService->replaceDevice(static_cast<size_t>(slotIndex), std::move(device));
         m_editorService->setIsModified(true);
+        m_revision++;
+        emit revisionChanged();
+        checkAutomationMigration(slotIndex, oldUuid, oldDisplayName);
+    }
+}
+
+void DeviceRackController::checkAutomationMigration(int slotIndex, const std::string & oldDeviceUuid, const QString & oldDeviceName)
+{
+    if (slotIndex < 0 || oldDeviceUuid.empty() || !m_deviceService) {
+        return;
+    }
+    const auto newDevice { m_deviceService->device(static_cast<size_t>(slotIndex)) };
+    if (!newDevice || newDevice->uuid() == oldDeviceUuid) {
+        return;
+    }
+
+    size_t matchedAutomations { 0 };
+    size_t unmatchedAutomations { 0 };
+    if (m_automationService) {
+        for (const auto & automation : m_automationService->parameterAutomationsForDevice(oldDeviceUuid)) {
+            if (newDevice->resolveAutomatableParameter(automation.target().parameter).has_value()) {
+                matchedAutomations++;
+            } else {
+                unmatchedAutomations++;
+            }
+        }
+    }
+
+    const auto modSummary { m_deviceService->inspectDeviceModulationMigration(oldDeviceUuid, *newDevice) };
+    if (matchedAutomations + modSummary.matched > 0) {
+        emit automationMigrationRequested(slotIndex,
+                                          QString::fromStdString(oldDeviceUuid),
+                                          oldDeviceName,
+                                          deviceDisplayName(slotIndex),
+                                          static_cast<int>(matchedAutomations),
+                                          static_cast<int>(unmatchedAutomations),
+                                          static_cast<int>(modSummary.matched),
+                                          static_cast<int>(modSummary.unmatched));
+    }
+}
+
+void DeviceRackController::migrateDeviceAutomations(int slotIndex, const QString & oldDeviceUuid)
+{
+    if (slotIndex < 0 || oldDeviceUuid.isEmpty() || !m_deviceService) {
+        return;
+    }
+    const auto newDevice { m_deviceService->device(static_cast<size_t>(slotIndex)) };
+    if (!newDevice) {
+        return;
+    }
+
+    const auto oldUuid { oldDeviceUuid.toStdString() };
+    bool changed { false };
+
+    if (m_automationService) {
+        AutomationSet additions {};
+        AutomationSet deletions {};
+        for (const auto & automation : m_automationService->parameterAutomationsForDevice(oldUuid)) {
+            if (const auto resolved { newDevice->resolveAutomatableParameter(automation.target().parameter) }; resolved) {
+                deletions.parameter.push_back(automation);
+                auto updated { automation };
+                auto updatedTarget { updated.target() };
+                updatedTarget.ownerId = newDevice->uuid();
+                updatedTarget.parameter = *resolved;
+                updated.setTarget(updatedTarget);
+                additions.parameter.push_back(std::move(updated));
+            }
+        }
+        if (!additions.empty()) {
+            if (m_editorService) {
+                m_editorService->requestAutomationEdit(std::move(additions), std::move(deletions));
+            } else {
+                for (const auto & updated : additions.parameter) {
+                    m_automationService->updateParameterAutomation(updated);
+                }
+            }
+            changed = true;
+        }
+    }
+
+    if (m_deviceService->retargetDeviceModulations(oldUuid, *newDevice) > 0) {
+        if (m_editorService) {
+            m_editorService->setIsModified(true);
+        }
+        changed = true;
+    }
+
+    if (changed) {
         m_revision++;
         emit revisionChanged();
     }
@@ -269,20 +365,28 @@ void DeviceRackController::importSettings(int index, const QUrl & fileUrl)
 
 void DeviceRackController::confirmImportSettings(int index, const QUrl & fileUrl)
 {
+    const auto previous { index >= 0 ? m_deviceService->device(static_cast<size_t>(index)) : nullptr };
+    const auto oldUuid { previous ? previous->uuid() : std::string {} };
+    const auto oldDisplayName { previous ? deviceDisplayName(index) : QString {} };
     if (m_deviceService->importDeviceSettings(index, fileUrl.toLocalFile())) {
         m_editorService->setIsModified(true);
         m_revision++;
         emit revisionChanged();
         emit deviceSettingsImported(index);
+        checkAutomationMigration(index, oldUuid, oldDisplayName);
     }
 }
 
 void DeviceRackController::copyDevice(int sourceSlot, int targetSlot)
 {
+    const auto previous { targetSlot >= 0 ? m_deviceService->device(static_cast<size_t>(targetSlot)) : nullptr };
+    const auto oldUuid { previous ? previous->uuid() : std::string {} };
+    const auto oldDisplayName { previous ? deviceDisplayName(targetSlot) : QString {} };
     if (m_deviceService->copyDevice(sourceSlot, targetSlot)) {
         m_editorService->setIsModified(true);
         m_revision++;
         emit revisionChanged();
+        checkAutomationMigration(targetSlot, oldUuid, oldDisplayName);
     }
 }
 

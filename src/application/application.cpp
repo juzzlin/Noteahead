@@ -242,7 +242,7 @@ Application::Application(int & argc, char ** argv)
   , m_effectRackController { std::make_shared<EffectRackController>(m_deviceService, m_editorService) }
   , m_audioOverviewService { std::make_shared<AudioOverviewService>(m_deviceService, m_editorService) }
   , m_audioOverviewController { std::make_shared<AudioOverviewController>(m_audioOverviewService, m_effectRackController) }
-  , m_deviceRackController { std::make_shared<DeviceRackController>(m_deviceService, withPluginDialogModels(std::vector<DeviceDialogModel::DeviceDialogModelS> {}, m_pluginDeviceDialogModels), m_editorService) }
+  , m_deviceRackController { std::make_shared<DeviceRackController>(m_deviceService, withPluginDialogModels(std::vector<DeviceDialogModel::DeviceDialogModelS> {}, m_pluginDeviceDialogModels), m_editorService, m_automationService) }
   , m_gainStagingService { std::make_shared<GainStagingService>(m_deviceService, m_settingsService) }
   , m_deviceMixerController { std::make_shared<DeviceMixerController>(m_deviceService, m_editorService, m_gainStagingService) }
   , m_deviceMetersController { std::make_shared<DeviceMetersController>(m_deviceService, m_editorService) }

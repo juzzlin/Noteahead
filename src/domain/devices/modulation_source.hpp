@@ -20,7 +20,9 @@
 #include "../tracker/parameter_modulation.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace noteahead {
@@ -57,6 +59,11 @@ public:
     //! Every target a slot is aimed at, one entry per slot that has one. For the UI thread, to
     //! tell the user where two sources meet on the same parameter.
     virtual std::vector<ParameterAutomation::Target> modulationTargets() const = 0;
+
+    using ParameterResolver = std::function<std::optional<std::string>(const std::string &)>;
+    //! Retargets every modulation slot aimed at @p oldDeviceUuid onto @p newDeviceUuid when @p resolveParameter
+    //! maps its parameter key to one on the new device. Returns how many slots changed.
+    virtual size_t retargetDeviceModulations(const std::string & oldDeviceUuid, const std::string & newDeviceUuid, const ParameterResolver & resolveParameter);
 };
 
 } // namespace noteahead

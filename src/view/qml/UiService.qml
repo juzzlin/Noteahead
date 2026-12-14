@@ -56,6 +56,7 @@ QtObject {
     signal importEffectRackRequested
     signal importEffectSettingsConfirmationRequested(int slotIndex, url fileUrl, string currentType, string importedType, bool typeMismatch)
     signal importDeviceSettingsConfirmationRequested(int slotIndex, url fileUrl, string currentTypeName, string importedTypeName, bool typeMismatch)
+    signal automationMigrationRequested(int slotIndex, string oldDeviceUuid, string oldDeviceName, string newDeviceName, int matchedAutomations, int unmatchedAutomations, int matchedModulators, int unmatchedModulators)
     signal editMidiCcAutomationsDialogByColumnRequested
     signal editMidiCcAutomationsDialogByLineRequested
     signal editAutomationDialogByIdRequested(int kind, int automationId)
@@ -277,6 +278,9 @@ QtObject {
     }
     function requestImportDeviceSettingsConfirmation(slotIndex: int, fileUrl: url, currentTypeName: string, importedTypeName: string, typeMismatch: bool): void {
         importDeviceSettingsConfirmationRequested(slotIndex, fileUrl, currentTypeName, importedTypeName, typeMismatch);
+    }
+    function requestAutomationMigration(slotIndex: int, oldDeviceUuid: string, oldDeviceName: string, newDeviceName: string, matchedAutomations: int, unmatchedAutomations: int, matchedModulators: int, unmatchedModulators: int): void {
+        automationMigrationRequested(slotIndex, oldDeviceUuid, oldDeviceName, newDeviceName, matchedAutomations, unmatchedAutomations, matchedModulators, unmatchedModulators);
     }
     function requestEffectSendsDialog(deviceName: string): void {
         effectSendsDialogRequested(deviceName);

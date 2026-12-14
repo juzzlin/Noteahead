@@ -30,6 +30,7 @@
 
 namespace noteahead {
 
+class AutomationService;
 class DeviceService;
 class EditorService;
 
@@ -52,8 +53,9 @@ public:
     using DeviceServiceS = std::shared_ptr<DeviceService>;
     using DeviceDialogModelS = DeviceDialogModel::DeviceDialogModelS;
     using EditorServiceS = std::shared_ptr<EditorService>;
+    using AutomationServiceS = std::shared_ptr<AutomationService>;
     using DialogModelList = std::vector<DeviceDialogModelS>;
-    explicit DeviceRackController(DeviceServiceS deviceService, DialogModelList controllers, EditorServiceS editorService, QObject * parent = nullptr);
+    explicit DeviceRackController(DeviceServiceS deviceService, DialogModelList controllers, EditorServiceS editorService, AutomationServiceS automationService = nullptr, QObject * parent = nullptr);
     ~DeviceRackController() override;
 
     //! Hands the user's preset store to every device controller. Done here rather than one line per
@@ -82,6 +84,9 @@ public:
     //! Puts a new device in the slot but keeps the channel strip the old one had. What the Device
     //! Gallery calls, so that changing the instrument does not take the mix around it along.
     Q_INVOKABLE void replaceDevice(int slotIndex, const QString & typeId);
+    //! Migrates matching parameter automations and modulation targets from @p oldDeviceUuid onto
+    //! the current device in @p slotIndex.
+    Q_INVOKABLE void migrateDeviceAutomations(int slotIndex, const QString & oldDeviceUuid);
     Q_INVOKABLE void clearDevice(int slotIndex);
 
     Q_INVOKABLE void exportSettings(int index, const QUrl & fileUrl);
@@ -137,8 +142,12 @@ signals:
     //! A device that registers itself asks for its dialog by file name. See PluginCatalog.
     void pluginDeviceDialogRequested(QString dialogFile);
     void subMixerDialogRequested(int slotIndex);
+    //! Emitted after replacing a slot's device when at least one automation or modulation target
+    //! aimed at @p oldDeviceUuid matches a parameter on the replacement device.
+    void automationMigrationRequested(int slotIndex, QString oldDeviceUuid, QString oldDeviceName, QString newDeviceName, int matchedAutomations, int unmatchedAutomations, int matchedModulators, int unmatchedModulators);
 
 private:
+    void checkAutomationMigration(int slotIndex, const std::string & oldDeviceUuid, const QString & oldDeviceName);
     QString trackNames(const QString & deviceName) const;
     QStringList trackNameList(int slotIndex) const;
     QStringList usageTrackNames(int slotIndex) const;
@@ -146,6 +155,7 @@ private:
     DeviceServiceS m_deviceService;
     DialogModelList m_dialogModels;
     EditorServiceS m_editorService;
+    AutomationServiceS m_automationService;
 
     QStringList m_devices;
     int m_revision { 0 };

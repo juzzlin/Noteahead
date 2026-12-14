@@ -19,4 +19,9 @@ namespace noteahead {
 
 ModulationSource::~ModulationSource() = default;
 
+size_t ModulationSource::retargetDeviceModulations(const std::string &, const std::string &, const ParameterResolver &)
+{
+    return 0;
+}
+
 } // namespace noteahead

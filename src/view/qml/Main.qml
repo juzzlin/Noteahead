@@ -256,6 +256,15 @@ ApplicationWindow {
         property url fileUrl
         onAccepted: deviceRackController.confirmImportSettings(slotIndex, fileUrl)
     }
+    ConfirmationDialog {
+        id: automationMigrationConfirmationDialog
+        anchors.centerIn: parent
+        title: "<strong>" + qsTr("Migrate automation targets") + "</strong>"
+        acceptButtonText: qsTr("Migrate")
+        property int slotIndex: -1
+        property string oldDeviceUuid: ""
+        onAccepted: deviceRackController.migrateDeviceAutomations(slotIndex, oldDeviceUuid)
+    }
     FileDialog {
         id: exportEffectSettingsDialog
         title: qsTr("Export Effect Settings")
@@ -964,6 +973,7 @@ ApplicationWindow {
             subMixerDialog.open();
         });
         deviceRackController.importSettingsConfirmationRequested.connect(UiService.requestImportDeviceSettingsConfirmation);
+        deviceRackController.automationMigrationRequested.connect(UiService.requestAutomationMigration);
         effectRackController.importEffectSettingsConfirmationRequested.connect(UiService.requestImportEffectSettingsConfirmation);
     }
     function _connectEditorService(): void {
@@ -1097,6 +1107,24 @@ ApplicationWindow {
             } else {
                 deviceRackController.confirmImportSettings(slotIndex, fileUrl);
             }
+        });
+        UiService.automationMigrationRequested.connect((slotIndex, oldDeviceUuid, oldDeviceName, newDeviceName, matchedAutomations, unmatchedAutomations, matchedModulators, unmatchedModulators) => {
+            let summary = "";
+            if (matchedAutomations > 0 && matchedModulators > 0) {
+                summary = qsTr("Migrate %1 parameter automation(s) and %2 modulation target(s) from '%3' to '%4'?").arg(matchedAutomations).arg(matchedModulators).arg(oldDeviceName).arg(newDeviceName);
+            } else if (matchedAutomations > 0) {
+                summary = qsTr("Migrate %1 parameter automation(s) from '%2' to '%3'?").arg(matchedAutomations).arg(oldDeviceName).arg(newDeviceName);
+            } else {
+                summary = qsTr("Migrate %1 modulation target(s) from '%2' to '%3'?").arg(matchedModulators).arg(oldDeviceName).arg(newDeviceName);
+            }
+            const unmatchedTotal = unmatchedAutomations + unmatchedModulators;
+            if (unmatchedTotal > 0) {
+                summary += "\n\n" + qsTr("%1 incompatible target(s) will be left unchanged.").arg(unmatchedTotal);
+            }
+            automationMigrationConfirmationDialog.slotIndex = slotIndex;
+            automationMigrationConfirmationDialog.oldDeviceUuid = oldDeviceUuid;
+            automationMigrationConfirmationDialog.message = summary;
+            Qt.callLater(() => automationMigrationConfirmationDialog.open());
         });
 
         UiService.recentFilesDialogRequested.connect(recentFilesDialog.open);

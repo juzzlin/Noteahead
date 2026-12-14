@@ -102,6 +102,17 @@ public:
     //! their offsets add up, which the dialogs warn about.
     size_t modulationSourceCount(const ParameterAutomation::Target & target) const;
 
+    struct ModulationMigrationSummary
+    {
+        size_t matched { 0 };
+        size_t unmatched { 0 };
+    };
+    //! Counts how many modulation slots across rack ModulationSources targeting @p oldDeviceUuid
+    //! can be mapped onto @p newDevice versus how many cannot.
+    ModulationMigrationSummary inspectDeviceModulationMigration(const std::string & oldDeviceUuid, const Device & newDevice) const;
+    //! Retargets all matching modulation slots aimed at @p oldDeviceUuid onto @p newDevice.
+    size_t retargetDeviceModulations(const std::string & oldDeviceUuid, const Device & newDevice);
+
     //! Up to @p count of @p candidates, the parameters of @p owner a source can be aimed at, for a
     //! source to take next: the owner's modulationPriority() first and the rest in the order given,
     //! leaving out what a modulation source already moves. Short of free ones, what is left is filled

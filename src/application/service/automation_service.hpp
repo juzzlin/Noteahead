@@ -168,6 +168,7 @@ public:
     Q_INVOKABLE void addParameterModulation(quint64 automationId, int type, quint64 cycles, float amplitude, float offset, bool inverted);
     void addParameterAutomationWithId(const ParameterAutomation & automation);
     ParameterAutomationList parameterAutomationsByColumn(quint64 pattern, quint64 track, quint64 column) const;
+    ParameterAutomationList parameterAutomationsForDevice(const std::string & deviceUuid) const;
     ParameterAutomationList parameterAutomations() const;
 
     //! Every kind at once, where an automation is anywhere on the given line, column, track or

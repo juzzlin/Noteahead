@@ -8670,6 +8670,14 @@
         <translation>Korvaa</translation>
     </message>
     <message>
+        <source>Migrate automation targets</source>
+        <translation>Siirrä automaatiokohteet</translation>
+    </message>
+    <message>
+        <source>Migrate</source>
+        <translation>Siirrä</translation>
+    </message>
+    <message>
         <source>Export Effect Settings</source>
         <translation>Vie efektiasetukset</translation>
     </message>
@@ -8760,6 +8768,22 @@
     <message>
         <source>The file contains settings for &apos;%1&apos; but the current device is &apos;%2&apos;. Replace it anyway?</source>
         <translation>Tiedosto sisältää asetukset laitteelle &apos;%1&apos;, mutta nykyinen laite on &apos;%2&apos;. Korvataanko silti?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) and %2 modulation target(s) from &apos;%3&apos; to &apos;%4&apos;?</source>
+        <translation>Siirretäänkö %1 parametriautomaatio(ta) ja %2 modulaatiokohde(tta) laitteelta &apos;%3&apos; laitteelle &apos;%4&apos;?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>Siirretäänkö %1 parametriautomaatio(ta) laitteelta &apos;%2&apos; laitteelle &apos;%3&apos;?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 modulation target(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>Siirretäänkö %1 modulaatiokohde(tta) laitteelta &apos;%2&apos; laitteelle &apos;%3&apos;?</translation>
+    </message>
+    <message>
+        <source>%1 incompatible target(s) will be left unchanged.</source>
+        <translation>%1 yhteensopimaton(ta) kohde(tta) jätetään ennalleen.</translation>
     </message>
     <message>
         <source>Set velocity scale for column </source>

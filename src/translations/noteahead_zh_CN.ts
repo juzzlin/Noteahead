@@ -8669,6 +8669,14 @@
         <translation>替换</translation>
     </message>
     <message>
+        <source>Migrate automation targets</source>
+        <translation>迁移自动化目标</translation>
+    </message>
+    <message>
+        <source>Migrate</source>
+        <translation>迁移</translation>
+    </message>
+    <message>
         <source>Export Effect Settings</source>
         <translation>导出效果设置</translation>
     </message>
@@ -8759,6 +8767,22 @@
     <message>
         <source>The file contains settings for &apos;%1&apos; but the current device is &apos;%2&apos;. Replace it anyway?</source>
         <translation>该文件包含 &apos;%1&apos; 的设置，但当前设备为 &apos;%2&apos;。仍要替换吗？</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) and %2 modulation target(s) from &apos;%3&apos; to &apos;%4&apos;?</source>
+        <translation>是否将 %1 个参数自动化和 %2 个调制目标从“%3”迁移到“%4”？</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>是否将 %1 个参数自动化从“%2”迁移到“%3”？</translation>
+    </message>
+    <message>
+        <source>Migrate %1 modulation target(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>是否将 %1 个调制目标从“%2”迁移到“%3”？</translation>
+    </message>
+    <message>
+        <source>%1 incompatible target(s) will be left unchanged.</source>
+        <translation>%1 个不兼容的目标将保持不变。</translation>
     </message>
     <message>
         <source>Set velocity scale for column </source>

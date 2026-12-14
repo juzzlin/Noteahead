@@ -8670,6 +8670,14 @@
         <translation>Vervangen</translation>
     </message>
     <message>
+        <source>Migrate automation targets</source>
+        <translation>Automatiseringsdoelen migreren</translation>
+    </message>
+    <message>
+        <source>Migrate</source>
+        <translation>Migreren</translation>
+    </message>
+    <message>
         <source>Export Effect Settings</source>
         <translation>Effectinstellingen exporteren</translation>
     </message>
@@ -8760,6 +8768,22 @@
     <message>
         <source>The file contains settings for &apos;%1&apos; but the current device is &apos;%2&apos;. Replace it anyway?</source>
         <translation>Het bestand bevat instellingen voor &apos;%1&apos;, maar het huidige apparaat is &apos;%2&apos;. Toch vervangen?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) and %2 modulation target(s) from &apos;%3&apos; to &apos;%4&apos;?</source>
+        <translation>%1 parameterautomatisering(en) en %2 modulatiedoel(en) migreren van &apos;%3&apos; naar &apos;%4&apos;?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 parameter automation(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>%1 parameterautomatisering(en) migreren van &apos;%2&apos; naar &apos;%3&apos;?</translation>
+    </message>
+    <message>
+        <source>Migrate %1 modulation target(s) from &apos;%2&apos; to &apos;%3&apos;?</source>
+        <translation>%1 modulatiedoel(en) migreren van &apos;%2&apos; naar &apos;%3&apos;?</translation>
+    </message>
+    <message>
+        <source>%1 incompatible target(s) will be left unchanged.</source>
+        <translation>%1 incompatibel(e) doel(en) blijven ongewijzigd.</translation>
     </message>
     <message>
         <source>Set velocity scale for column </source>
