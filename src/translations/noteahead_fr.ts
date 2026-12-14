@@ -10187,6 +10187,14 @@
         <translation>Mixeur</translation>
     </message>
     <message>
+        <source>Clear solo</source>
+        <translation>Effacer les solos</translation>
+    </message>
+    <message>
+        <source>Turn off Solo on every device in the mixer</source>
+        <translation>Désactiver le Solo sur chaque appareil du mixeur</translation>
+    </message>
+    <message>
         <source>Reset loudness</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10203,12 +10211,24 @@
         <translation>Aucun appareil pour l&apos;instant. Ajoutez-les dans le rack d&apos;appareils.</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
+        <source>Unmute the device (right-click to invert mute)</source>
+        <translation>Réactiver le son de l&apos;appareil (clic droit pour inverser Muet)</translation>
     </message>
     <message>
-        <source>Unmute the device</source>
-        <translation>Réactiver le son de l&apos;appareil</translation>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export (right-click to invert mute)</source>
+        <translation>Rendre l&apos;appareil muet : il se tait sur le master, les départs et toute side chain, en lecture comme à l&apos;export (clic droit pour inverser Muet)</translation>
+    </message>
+    <message>
+        <source>Unsolo the device (right-click to invert solo)</source>
+        <translation>Retirer le solo de l&apos;appareil (clic droit pour inverser Solo)</translation>
+    </message>
+    <message>
+        <source>Solo the device: silences non-soloed devices on the master, sends, and side chains while keeping its own sends and SubMixer routing active (right-click to invert solo)</source>
+        <translation>Mettre l&apos;appareil en solo : coupe les appareils non en solo sur le master, les départs et les side chains tout en gardant ses propres départs et le routage SubMixer actifs (clic droit pour inverser Solo)</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Mixing Overview...</source>
@@ -10217,10 +10237,6 @@
     <message>
         <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
         <translation>Inspecter le gain staging, l&apos;équilibre EQ, la dynamique et les vérifications de la chaîne master</translation>
-    </message>
-    <message>
-        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
-        <translation>Rendre l&apos;appareil muet : il se tait sur le master, les départs et toute side chain, en lecture comme à l&apos;export</translation>
     </message>
     <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
@@ -22597,6 +22613,18 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
         <translation>Vérifiez que chaque étage est intentionnel et n&apos;écrase pas la vie/LRA des transitoires.</translation>
+    </message>
+    <message>
+        <source>Mixer Solo left active on %1</source>
+        <translation>Solo du mixeur laissé actif sur %1</translation>
+    </message>
+    <message>
+        <source>Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports.</source>
+        <translation>Mettre un appareil en solo dans le mixeur coupe les canaux non en solo sur le master, les départs et les sidechains lors de la lecture et de l&apos;export master.</translation>
+    </message>
+    <message>
+        <source>Clear Solo in the Mixer unless actively auditioning.</source>
+        <translation>Désactivez le Solo dans le mixeur sauf si vous écoutez activement.</translation>
     </message>
     <message>
         <source>Send Rack</source>

@@ -61,6 +61,13 @@ public:
     Q_INVOKABLE void setDeviceWidth(int slotIndex, int value);
     Q_INVOKABLE bool deviceMuted(int slotIndex) const;
     Q_INVOKABLE void setDeviceMuted(int slotIndex, bool muted);
+    Q_INVOKABLE bool deviceSoloed(int slotIndex) const;
+    Q_INVOKABLE void setDeviceSoloed(int slotIndex, bool soloed);
+    Q_INVOKABLE bool deviceSoloSilenced(int slotIndex) const;
+    Q_INVOKABLE bool hasSoloedDevices() const;
+    Q_INVOKABLE void invertDeviceMute(int slotIndex);
+    Q_INVOKABLE void invertDeviceSolo(int slotIndex);
+    Q_INVOKABLE void clearAllDeviceSolos();
     //! Device::FaderPosition and Device::SendTap as ints, for the Device Settings dialog.
     Q_INVOKABLE int deviceFaderPosition(int slotIndex) const;
     Q_INVOKABLE void setDeviceFaderPosition(int slotIndex, int value);

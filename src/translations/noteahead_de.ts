@@ -10187,6 +10187,14 @@
         <translation>Mixer</translation>
     </message>
     <message>
+        <source>Clear solo</source>
+        <translation>Solo aufheben</translation>
+    </message>
+    <message>
+        <source>Turn off Solo on every device in the mixer</source>
+        <translation>Solo bei jedem Gerät im Mixer ausschalten</translation>
+    </message>
+    <message>
         <source>Reset loudness</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10203,12 +10211,24 @@
         <translation>Noch keine Geräte. Füge sie im Geräte-Rack hinzu.</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
+        <source>Unmute the device (right-click to invert mute)</source>
+        <translation>Stummschaltung des Geräts aufheben (Rechtsklick kehrt Stummschaltung um)</translation>
     </message>
     <message>
-        <source>Unmute the device</source>
-        <translation>Stummschaltung des Geräts aufheben</translation>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export (right-click to invert mute)</source>
+        <translation>Gerät stummschalten: auf dem Master, den Sends und jeder Sidechain still, bei der Wiedergabe und im Export (Rechtsklick kehrt Stummschaltung um)</translation>
+    </message>
+    <message>
+        <source>Unsolo the device (right-click to invert solo)</source>
+        <translation>Solo des Geräts aufheben (Rechtsklick kehrt Solo um)</translation>
+    </message>
+    <message>
+        <source>Solo the device: silences non-soloed devices on the master, sends, and side chains while keeping its own sends and SubMixer routing active (right-click to invert solo)</source>
+        <translation>Gerät solo schalten: schaltet nicht solo geschaltete Geräte auf Master, Sends und Sidechains stumm, während eigene Sends und SubMixer-Routing aktiv bleiben (Rechtsklick kehrt Solo um)</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Mixing Overview...</source>
@@ -10217,10 +10237,6 @@
     <message>
         <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
         <translation>Gain-Staging, EQ-Balance, Dynamik und Master-Ketten-Prüfungen untersuchen</translation>
-    </message>
-    <message>
-        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
-        <translation>Gerät stummschalten: auf dem Master, den Sends und jeder Sidechain still, bei der Wiedergabe und im Export</translation>
     </message>
     <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
@@ -22597,6 +22613,18 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     <message>
         <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
         <translation>Prüfen, ob jede Stufe beabsichtigt ist und den Transienten nicht Lebendigkeit bzw. LRA entzieht.</translation>
+    </message>
+    <message>
+        <source>Mixer Solo left active on %1</source>
+        <translation>Mixer-Solo noch aktiv auf %1</translation>
+    </message>
+    <message>
+        <source>Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports.</source>
+        <translation>Ein im Mixer solo geschaltetes Gerät schaltet alle nicht solo geschalteten Kanäle auf Master, Sends und Sidechains bei Wiedergabe und Master-Export stumm.</translation>
+    </message>
+    <message>
+        <source>Clear Solo in the Mixer unless actively auditioning.</source>
+        <translation>Solo im Mixer aufheben, sofern nicht gezielt abgehört wird.</translation>
     </message>
     <message>
         <source>Send Rack</source>

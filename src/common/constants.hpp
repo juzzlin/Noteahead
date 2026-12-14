@@ -731,6 +731,8 @@ QString xmlKeySync();
 QString xmlKeyOctave();
 //! A device muted from its Mixer row, as an attribute of its Device
 QString xmlKeyMuted();
+//! A device soloed from its Mixer row, as an attribute of its Device
+QString xmlKeySoloed();
 QString xmlKeyMultiType();
 QString xmlKeyMultiKeyTrack();
 QString xmlKeyMultiLpfCutoff();

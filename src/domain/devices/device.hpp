@@ -40,6 +40,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace noteahead {
@@ -185,9 +186,30 @@ public:
     //! the song up where it is. Like the octave, kept with the project but never in a preset.
     bool muted() const;
     void setMuted(bool muted);
-    //! Lets the device be heard whatever muted() says, for a render that has to: a stem export
+    //! Additive solo state from the Mixer row: kept with the project (never in a preset). While any
+    //! audio device is soloed, non-soloed audio devices outside its SubMixer path are silenced.
+    bool soloed() const;
+    void setSoloed(bool soloed);
+    //! Runtime-only state driven by AudioEngine: true when another device is soloed and this one is
+    //! not allowed to sound. Never serialized and announces nothing.
+    bool soloSilenced() const;
+    void setSoloSilenced(bool silenced);
+    //! True when this device should ramp to silence: muted or solo-silenced, unless bypassed.
+    bool effectivelyMuted() const;
+    //! Lets the device be heard whatever muted() or soloed() says, for a render that has to: a stem export
     //! plays every track's device. Not part of the project and announces nothing.
     void setMuteBypassed(bool bypassed);
+
+    //! Evaluates which devices are silenced by active device solo across SubMixer boundaries.
+    //! Returns true when at least one audio-producing device is soloed. Allocation-free when scratch
+    //! vectors already have capacity >= @p count.
+    static bool computeSoloSilenced(size_t count,
+                                    std::span<const uint8_t> producesAudio,
+                                    std::span<const uint8_t> soloed,
+                                    std::span<const std::pair<size_t, size_t>> claimedEdges,
+                                    std::vector<uint8_t> & upward,
+                                    std::vector<uint8_t> & downward,
+                                    std::vector<uint8_t> & outSilenced);
 
     //! The mute's gain over one block: a short linear ramp from where the last block left it
     //! towards 0 or 1, so that switching never clicks.
@@ -732,6 +754,8 @@ private:
 
     std::atomic<int> m_octave { 0 };
     std::atomic<bool> m_muted { false };
+    std::atomic<bool> m_soloed { false };
+    std::atomic<bool> m_soloSilenced { false };
     std::atomic<bool> m_muteBypassed { false };
     //! Audio thread only: where the mute ramp has got to.
     double m_muteGain { 1.0 };

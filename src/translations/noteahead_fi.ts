@@ -10187,6 +10187,14 @@
         <translation>Mikseri</translation>
     </message>
     <message>
+        <source>Clear solo</source>
+        <translation>Poista soolot</translation>
+    </message>
+    <message>
+        <source>Turn off Solo on every device in the mixer</source>
+        <translation>Poista Soolo käytöstä kaikilta mikserin laitteilta</translation>
+    </message>
+    <message>
         <source>Reset loudness</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10203,12 +10211,24 @@
         <translation>Ei vielä laitteita. Lisää ne laiteräkissä.</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
+        <source>Unmute the device (right-click to invert mute)</source>
+        <translation>Poista laitteen vaimennus (käännä vaimennus oikealla napilla)</translation>
     </message>
     <message>
-        <source>Unmute the device</source>
-        <translation>Poista laitteen vaimennus</translation>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export (right-click to invert mute)</source>
+        <translation>Vaimenna laite: hiljentää sen masterissa, lähdöissä ja jokaisessa side chainissa, toistossa ja viennissä (käännä vaimennus oikealla napilla)</translation>
+    </message>
+    <message>
+        <source>Unsolo the device (right-click to invert solo)</source>
+        <translation>Poista laitteen soolo (käännä soolo oikealla napilla)</translation>
+    </message>
+    <message>
+        <source>Solo the device: silences non-soloed devices on the master, sends, and side chains while keeping its own sends and SubMixer routing active (right-click to invert solo)</source>
+        <translation>Sooloa laite: hiljentää sooloamattomat laitteet masterissa, lähdöissä ja side chaineissa pitäen omat lähdöt ja SubMixer-reitityksen aktiivisena (käännä soolo oikealla napilla)</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Mixing Overview...</source>
@@ -10217,10 +10237,6 @@
     <message>
         <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
         <translation>Tarkastele vahvistustasoja, EQ-tasapainoa, dynamiikkaa ja master-ketjun tarkistuksia</translation>
-    </message>
-    <message>
-        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
-        <translation>Vaimenna laite: hiljentää sen masterissa, lähdöissä ja jokaisessa side chainissa, toistossa ja viennissä</translation>
     </message>
     <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
@@ -22597,6 +22613,18 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
         <translation>Varmista, että jokainen vaihe on tarkoituksellinen eikä litistä eloa tai LRA-dynamiikkaa transienteista.</translation>
+    </message>
+    <message>
+        <source>Mixer Solo left active on %1</source>
+        <translation>Mikserin Soolo jäänyt päälle laitteella %1</translation>
+    </message>
+    <message>
+        <source>Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports.</source>
+        <translation>Laitteen sooloaminen mikserissä hiljentää sooloamattomat kanavat masterissa, lähdöissä ja side chaineissa toistossa ja master-viennissä.</translation>
+    </message>
+    <message>
+        <source>Clear Solo in the Mixer unless actively auditioning.</source>
+        <translation>Poista Soolo mikseristä, ellet kuuntele kanavaa erikseen.</translation>
     </message>
     <message>
         <source>Send Rack</source>

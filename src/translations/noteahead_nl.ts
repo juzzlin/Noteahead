@@ -10187,6 +10187,14 @@
         <translation>Mixer</translation>
     </message>
     <message>
+        <source>Clear solo</source>
+        <translation>Solo wissen</translation>
+    </message>
+    <message>
+        <source>Turn off Solo on every device in the mixer</source>
+        <translation>Solo uitschakelen op elk apparaat in de mixer</translation>
+    </message>
+    <message>
         <source>Reset loudness</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10203,12 +10211,24 @@
         <translation>Nog geen apparaten. Voeg ze toe in het apparatenrek.</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
+        <source>Unmute the device (right-click to invert mute)</source>
+        <translation>Demping van het apparaat opheffen (rechtsklik om dempen om te keren)</translation>
     </message>
     <message>
-        <source>Unmute the device</source>
-        <translation>Demping van het apparaat opheffen</translation>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export (right-click to invert mute)</source>
+        <translation>Het apparaat dempen: stil op de master, de sends en elke sidechain, bij afspelen en bij export (rechtsklik om dempen om te keren)</translation>
+    </message>
+    <message>
+        <source>Unsolo the device (right-click to invert solo)</source>
+        <translation>Solo van het apparaat uitschakelen (rechtsklik om solo om te keren)</translation>
+    </message>
+    <message>
+        <source>Solo the device: silences non-soloed devices on the master, sends, and side chains while keeping its own sends and SubMixer routing active (right-click to invert solo)</source>
+        <translation>Het apparaat solo zetten: dempt niet-gesoleerde apparaten op de master, sends en sidechains terwijl eigen sends en SubMixer-routing actief blijven (rechtsklik om solo om te keren)</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Mixing Overview...</source>
@@ -10217,10 +10237,6 @@
     <message>
         <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
         <translation>Gain staging, EQ-balans, dynamiek en controles van de masterketen inspecteren</translation>
-    </message>
-    <message>
-        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
-        <translation>Het apparaat dempen: stil op de master, de sends en elke sidechain, bij afspelen en bij export</translation>
     </message>
     <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
@@ -22597,6 +22613,18 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
         <translation>Controleer of elke trap bedoeld is en niet de levendigheid/LRA uit transiënten knijpt.</translation>
+    </message>
+    <message>
+        <source>Mixer Solo left active on %1</source>
+        <translation>Mixer-solo nog actief op %1</translation>
+    </message>
+    <message>
+        <source>Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports.</source>
+        <translation>Een apparaat solo zetten in de mixer dempt niet-gesoleerde kanalen op de master, sends en sidechains bij afspelen en masterexports.</translation>
+    </message>
+    <message>
+        <source>Clear Solo in the Mixer unless actively auditioning.</source>
+        <translation>Schakel Solo uit in de mixer tenzij je gericht afluistert.</translation>
     </message>
     <message>
         <source>Send Rack</source>

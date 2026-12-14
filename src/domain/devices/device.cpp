@@ -332,6 +332,92 @@ void Device::setMuted(bool muted)
     }
 }
 
+bool Device::soloed() const
+{
+    return m_soloed.load(std::memory_order_relaxed);
+}
+
+void Device::setSoloed(bool soloed)
+{
+    if (m_soloed.exchange(soloed) != soloed) {
+        emit dataChanged();
+    }
+}
+
+bool Device::soloSilenced() const
+{
+    return m_soloSilenced.load(std::memory_order_relaxed);
+}
+
+void Device::setSoloSilenced(bool silenced)
+{
+    m_soloSilenced.store(silenced, std::memory_order_relaxed);
+}
+
+bool Device::effectivelyMuted() const
+{
+    const bool silenced { m_muted.load(std::memory_order_relaxed) || m_soloSilenced.load(std::memory_order_relaxed) };
+    return silenced && !m_muteBypassed.load(std::memory_order_relaxed);
+}
+
+bool Device::computeSoloSilenced(size_t count,
+                                 std::span<const uint8_t> producesAudio,
+                                 std::span<const uint8_t> soloed,
+                                 std::span<const std::pair<size_t, size_t>> claimedEdges,
+                                 std::vector<uint8_t> & upward,
+                                 std::vector<uint8_t> & downward,
+                                 std::vector<uint8_t> & outSilenced)
+{
+    outSilenced.assign(count, 0);
+    bool anySoloed { false };
+    for (size_t i { 0 }; i < count; i++) {
+        if (producesAudio[i] != 0 && soloed[i] != 0) {
+            anySoloed = true;
+            break;
+        }
+    }
+    if (!anySoloed) {
+        return false;
+    }
+
+    upward.resize(count);
+    downward.resize(count);
+    for (size_t i { 0 }; i < count; i++) {
+        const uint8_t active { static_cast<uint8_t>((producesAudio[i] != 0 && soloed[i] != 0) ? 1 : 0) };
+        upward[i] = active;
+        downward[i] = active;
+    }
+
+    // Separate upward (child -> owning SubMixer) and downward (SubMixer -> member) passes keep a
+    // soloed member's signal passing through its SubMixer without un-silencing sibling members.
+    bool changed { true };
+    while (changed) {
+        changed = false;
+        for (const auto & [parentIdx, childIdx] : claimedEdges) {
+            if (parentIdx < count && childIdx < count && upward[childIdx] != 0 && upward[parentIdx] == 0) {
+                upward[parentIdx] = 1;
+                changed = true;
+            }
+        }
+    }
+
+    changed = true;
+    while (changed) {
+        changed = false;
+        for (const auto & [parentIdx, childIdx] : claimedEdges) {
+            if (parentIdx < count && childIdx < count && downward[parentIdx] != 0 && downward[childIdx] == 0) {
+                downward[childIdx] = 1;
+                changed = true;
+            }
+        }
+    }
+
+    for (size_t i { 0 }; i < count; i++) {
+        outSilenced[i] = (producesAudio[i] != 0 && upward[i] == 0 && downward[i] == 0) ? 1 : 0;
+    }
+    return true;
+}
+
 void Device::setMuteBypassed(bool bypassed)
 {
     m_muteBypassed.store(bypassed, std::memory_order_relaxed);
@@ -362,7 +448,7 @@ void Device::MuteRamp::apply(std::span<double> buffer, uint32_t frameCount) cons
 
 Device::MuteRamp Device::advanceMute(uint32_t frameCount, uint32_t sampleRate)
 {
-    const double target = m_muted.load(std::memory_order_relaxed) && !m_muteBypassed.load(std::memory_order_relaxed) ? 0.0 : 1.0;
+    const double target = effectivelyMuted() ? 0.0 : 1.0;
     MuteRamp ramp { m_muteGain, target, 0.0 };
     if (m_muteGain != target) {
         const double rampFrames = std::max(1.0, MuteRampSeconds * static_cast<double>(sampleRate));
@@ -1012,7 +1098,7 @@ void Device::resetAudio()
     m_insertEffectRack.reset();
     m_widthStage.reset();
     // A render starts where the switch is rather than ramping into it from the last playback
-    m_muteGain = m_muted.load(std::memory_order_relaxed) && !m_muteBypassed.load(std::memory_order_relaxed) ? 0.0 : 1.0;
+    m_muteGain = effectivelyMuted() ? 0.0 : 1.0;
     resetDeviceAudio();
 }
 
@@ -1443,6 +1529,7 @@ void Device::adoptChannelStripFrom(const Device & other)
     setGainStagingTrimDb(other.gainStagingTrimDb());
     setGainStagingMode(other.gainStagingMode());
     setMuted(other.muted());
+    setSoloed(other.soloed());
 
     // The send count is fixed by the constructor and identical for every device, but take the
     // smaller of the two anyway so this can never write past either end.
@@ -1577,6 +1664,10 @@ void Device::serializeAttributesToXml(ProjectWriter & writer) const
     if (muted()) {
         writer.writeAttribute(Constants::NahdXml::xmlKeyMuted(), Constants::NahdXml::xmlValueTrue());
     }
+    // Only when soloed, for the same reason
+    if (soloed()) {
+        writer.writeAttribute(Constants::NahdXml::xmlKeySoloed(), Constants::NahdXml::xmlValueTrue());
+    }
 }
 
 void Device::deserializeAttributesFromXml(ProjectReader & reader)
@@ -1596,6 +1687,7 @@ void Device::deserializeAttributesFromXml(ProjectReader & reader)
     const auto octave = Utils::Xml::readIntAttribute(reader, Constants::NahdXml::xmlKeyOctave(), false);
     m_octave.store(supportsOctave() && octave ? std::clamp(*octave, MinOctave, MaxOctave) : 0, std::memory_order_relaxed);
     m_muted.store(Utils::Xml::readBoolAttribute(reader, Constants::NahdXml::xmlKeyMuted(), false).value_or(false), std::memory_order_relaxed);
+    m_soloed.store(Utils::Xml::readBoolAttribute(reader, Constants::NahdXml::xmlKeySoloed(), false).value_or(false), std::memory_order_relaxed);
 }
 
 } // namespace noteahead

@@ -5,6 +5,10 @@ Release date:
 
 New features:
 
+* Mixer: add a Solo switch (`S`) on every device row alongside `M`
+  - Support additive multi-device soloing, right-click invert on both `M` and `S` (matching track headers), and `Clear solo` in the footer
+  - Preserve SubMixer routing and Master Send returns for soloed devices, keep explicit `M` mute precedence, warn in Mixing Overview when Solo is active, save with the project, and bypass both mute and solo during stem exports
+
 Bug fixes:
 
 Other:
@@ -2373,6 +2377,10 @@ Release date:
 Sat, 18 Oct 2025 21:14:00 +0300
 
 New features:
+
+* Mixer: add a Solo switch (`S`) on every device row alongside `M`
+  - Support additive multi-device soloing, right-click invert on both `M` and `S` (matching track headers), and `Clear solo` in the footer
+  - Preserve SubMixer routing and Master Send returns for soloed devices, keep explicit `M` mute precedence, warn in Mixing Overview when Solo is active, save with the project, and bypass both mute and solo during stem exports
 
 Bug fixes:
 

@@ -809,10 +809,21 @@ namespace {
 class ToneDevice : public Device
 {
 public:
+    explicit ToneDevice(std::string devName = Constants::internalDevicePortPrefix().toStdString() + " 1")
+      : m_name { std::move(devName) }
+    {
+    }
+
     std::string name() const override
     {
-        return Constants::internalDevicePortPrefix().toStdString() + " 1";
+        return m_name;
     }
+
+private:
+    std::string m_name;
+    bool m_active_pad_dummy { false };
+
+public:
 
     std::string category() const override
     {
@@ -1161,6 +1172,55 @@ void RenderServiceTest::test_render_mutedDevice_shouldBeSilentExceptInStems()
     QVERIFY(device->muted());
     QVERIFY(!editorService->isModified());
     renderService.renderMaster(tempDir.filePath("muted_again.wav"));
+    waitForRenders(spy, 3);
+    QCOMPARE(probe->takePeak(), 0.0);
+}
+
+void RenderServiceTest::test_render_soloedDevice_shouldSilenceOthersExceptInStems()
+{
+    auto audioEngine = std::make_shared<AudioEngine>();
+    auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto unsoloed = std::make_shared<ToneDevice>(Constants::internalDevicePortPrefix().toStdString() + " 1");
+    const auto soloedMuted = std::make_shared<ToneDevice>(Constants::internalDevicePortPrefix().toStdString() + " 2");
+    soloedMuted->setSoloed(true);
+    soloedMuted->setMuted(true);
+    deviceService->setDevice(0, unsoloed);
+    deviceService->setDevice(1, soloedMuted);
+    const auto probe = std::make_shared<PeakProbeEffect>();
+    deviceService->insertEffectRack().setEffect(0, probe);
+
+    auto editorService = std::make_shared<MockEditorService>();
+    auto song = std::make_shared<Song>();
+    song->setInstrument(0, std::make_shared<Instrument>(Constants::internalDevicePortPrefix() + " 1"));
+    editorService->setSong(song);
+    editorService->setTrackIndices({ 0 });
+    editorService->setInstrumentPort(0, Constants::internalDevicePortPrefix() + " 1");
+    editorService->setIsModified(false);
+
+    RenderService renderService { audioEngine, deviceService, std::make_shared<MixerService>(), editorService, std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<SideChainService>() };
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    QSignalSpy spy { &renderService, &RenderService::renderingFinished };
+
+    // Master export honours Mixer solo: slot 0 is silenced, slot 1 is muted -> 0.0 peak
+    renderService.renderMaster(tempDir.filePath("solo_master.wav"));
+    waitForRenders(spy, 1);
+    QVERIFY2(spy.at(0).at(0).toBool(), qPrintable(spy.at(0).at(1).toString()));
+    QCOMPARE(probe->takePeak(), 0.0);
+
+    // Stem export bypasses both Mixer mute and solo so Track 0 renders its sound
+    renderService.renderIndividualTracks(tempDir.path());
+    waitForRenders(spy, 2);
+    QVERIFY2(spy.at(1).at(0).toBool(), qPrintable(spy.at(1).at(1).toString()));
+    QVERIFY(probe->takePeak() > 0.1);
+
+    // Solo/mute states and modified flag remain intact
+    QVERIFY(!unsoloed->soloed());
+    QVERIFY(soloedMuted->soloed());
+    QVERIFY(soloedMuted->muted());
+    QVERIFY(!editorService->isModified());
+
+    renderService.renderMaster(tempDir.filePath("solo_master_again.wav"));
     waitForRenders(spy, 3);
     QCOMPARE(probe->takePeak(), 0.0);
 }

@@ -40,6 +40,7 @@ private slots:
     void test_autoGainOnHighPassedEq_shouldFlagInfo();
     void test_brokenSidechain_shouldFlagIssue();
     void test_soloLeftOn_shouldFlagWarning();
+    void test_deviceSoloLeftOn_shouldFlagWarningAndMuteNonSoloed();
     void test_sendBeforeSubMixerEq_shouldFlagInfo();
     void test_repeatedPitchPileup_shouldFlagInfo();
     void test_ditherOff16Bit_shouldFlagInfo();

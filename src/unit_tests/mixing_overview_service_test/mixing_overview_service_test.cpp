@@ -531,6 +531,34 @@ void MixingOverviewServiceTest::test_soloLeftOn_shouldFlagWarning()
     QCOMPARE(findRule(report, "solo_left_on").severity, MixingOverviewService::Severity::Warning);
 }
 
+void MixingOverviewServiceTest::test_deviceSoloLeftOn_shouldFlagWarningAndMuteNonSoloed()
+{
+    Fixture fx;
+    const auto soloedDev { fx.addStub(0, "Lead 1", Constants::synthDeviceName()) };
+    const auto otherDev { fx.addStub(1, "Pad 1", Constants::synthDeviceName()) };
+    soloedDev->setSoloed(true);
+    fx.bindTrack(0, soloedDev->name(), 60);
+    fx.bindTrack(1, otherDev->name(), 64);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "device_solo_active"));
+    QCOMPARE(findRule(report, "device_solo_active").severity, MixingOverviewService::Severity::Warning);
+    QCOMPARE(findRule(report, "device_solo_active").category, MixingOverviewService::Category::Routing);
+    QCOMPARE(findRule(report, "device_solo_active").target.deviceSlot, 0);
+
+    bool soloedMarkedMuted { false };
+    bool otherMarkedMuted { false };
+    for (const auto & ch : report.tracks) {
+        if (ch.slot == 0) {
+            soloedMarkedMuted = ch.muted;
+        } else if (ch.slot == 1) {
+            otherMarkedMuted = ch.muted;
+        }
+    }
+    QVERIFY(!soloedMarkedMuted);
+    QVERIFY(otherMarkedMuted);
+}
+
 void MixingOverviewServiceTest::test_sendBeforeSubMixerEq_shouldFlagInfo()
 {
     Fixture fx;

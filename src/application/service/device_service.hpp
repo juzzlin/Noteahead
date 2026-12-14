@@ -145,9 +145,19 @@ public:
     void processMidiProgramChange(const QString & portName, uint8_t program, uint8_t channel);
     void processMidiAllNotesOff(const QString & portName);
     void processMidiAllNotesOff();
-    //! Lets every device be heard whatever its Mixer mute says, for a stem export: see
+    //! Lets every device be heard whatever its Mixer mute or solo says, for a stem export: see
     //! Device::setMuteBypassed().
     void setDeviceMutesBypassed(bool bypassed);
+
+    //! True if any populated audio-producing device currently has Mixer solo enabled.
+    bool hasSoloedDevices() const;
+    //! Evaluates whether @p slotIndex is currently silenced by active Mixer solo rules.
+    bool isDeviceSoloSilenced(size_t slotIndex) const;
+    //! Clears Mixer solo on all devices. Returns true if any device changed state.
+    bool clearAllDeviceSolos();
+    //! Right-click toggle on M / S matching MixerService::invertMutedTracks / invertSoloedTracks.
+    bool invertDeviceMute(size_t slotIndex);
+    bool invertDeviceSolo(size_t slotIndex);
 
     //! Whether any internal device counts the notes it is given, and so needs placing when playback
     //! starts from somewhere other than the beginning. Asked first so that a song with nothing of

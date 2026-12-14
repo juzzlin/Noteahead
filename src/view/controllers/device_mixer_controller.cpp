@@ -108,6 +108,51 @@ void DeviceMixerController::setDeviceMuted(int slotIndex, bool muted)
     }
 }
 
+bool DeviceMixerController::deviceSoloed(int slotIndex) const
+{
+    const auto device = m_deviceService->device(static_cast<size_t>(slotIndex));
+    return device && device->soloed();
+}
+
+void DeviceMixerController::setDeviceSoloed(int slotIndex, bool soloed)
+{
+    if (const auto device = m_deviceService->device(static_cast<size_t>(slotIndex)); device && device->soloed() != soloed) {
+        device->setSoloed(soloed);
+        m_editorService->setIsModified(true);
+    }
+}
+
+bool DeviceMixerController::deviceSoloSilenced(int slotIndex) const
+{
+    return slotIndex >= 0 && m_deviceService->isDeviceSoloSilenced(static_cast<size_t>(slotIndex));
+}
+
+bool DeviceMixerController::hasSoloedDevices() const
+{
+    return m_deviceService->hasSoloedDevices();
+}
+
+void DeviceMixerController::invertDeviceMute(int slotIndex)
+{
+    if (slotIndex >= 0 && m_deviceService->invertDeviceMute(static_cast<size_t>(slotIndex))) {
+        m_editorService->setIsModified(true);
+    }
+}
+
+void DeviceMixerController::invertDeviceSolo(int slotIndex)
+{
+    if (slotIndex >= 0 && m_deviceService->invertDeviceSolo(static_cast<size_t>(slotIndex))) {
+        m_editorService->setIsModified(true);
+    }
+}
+
+void DeviceMixerController::clearAllDeviceSolos()
+{
+    if (m_deviceService->clearAllDeviceSolos()) {
+        m_editorService->setIsModified(true);
+    }
+}
+
 int DeviceMixerController::deviceFaderPosition(int slotIndex) const
 {
     const auto device = m_deviceService->device(static_cast<size_t>(slotIndex));

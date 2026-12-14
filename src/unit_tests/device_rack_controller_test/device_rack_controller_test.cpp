@@ -422,6 +422,65 @@ void DeviceRackControllerTest::test_deviceMuted_shouldReachTheDeviceAndRefresh()
     QVERIFY(!mixer.deviceMuted(9));
 }
 
+void DeviceRackControllerTest::test_deviceSolo_shouldReachDeviceInvertClearAndRefresh()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto sub0 = std::make_shared<SubMixerDevice>("Sub0");
+    const auto sub1 = std::make_shared<SubMixerDevice>("Sub1");
+    deviceService->setDevice(0, sub0);
+    deviceService->setDevice(1, sub1);
+
+    const auto editorService = std::make_shared<MockEditorService>();
+    DeviceRackController controller { deviceService, {}, editorService };
+    DeviceMixerController mixer { deviceService, editorService, std::make_shared<GainStagingService>(deviceService, std::make_shared<SettingsService>()) };
+
+    QVERIFY(!mixer.deviceSoloed(0));
+    QVERIFY(!mixer.deviceSoloSilenced(0));
+    QVERIFY(!mixer.hasSoloedDevices());
+    QSignalSpy revisionSpy { &controller, &DeviceRackController::revisionChanged };
+
+    mixer.setDeviceSoloed(0, true);
+    QVERIFY(sub0->soloed());
+    QVERIFY(mixer.deviceSoloed(0));
+    QVERIFY(mixer.hasSoloedDevices());
+    QVERIFY(!mixer.deviceSoloSilenced(0));
+    QVERIFY(mixer.deviceSoloSilenced(1));
+    QVERIFY(editorService->isModified());
+    QTRY_VERIFY(revisionSpy.count() > 0);
+
+    // No-op when setting same value
+    editorService->setIsModified(false);
+    mixer.setDeviceSoloed(0, true);
+    QVERIFY(!editorService->isModified());
+
+    // Invert solo switches solo from slot 0 to slot 1
+    mixer.invertDeviceSolo(0);
+    QVERIFY(!mixer.deviceSoloed(0));
+    QVERIFY(mixer.deviceSoloed(1));
+    QVERIFY(editorService->isModified());
+
+    // Clear all solos
+    editorService->setIsModified(false);
+    mixer.clearAllDeviceSolos();
+    QVERIFY(!mixer.hasSoloedDevices());
+    QVERIFY(!mixer.deviceSoloSilenced(0));
+    QVERIFY(editorService->isModified());
+
+    // Invert mute via controller
+    editorService->setIsModified(false);
+    mixer.invertDeviceMute(0);
+    QVERIFY(!sub0->muted());
+    QVERIFY(sub1->muted());
+    QVERIFY(editorService->isModified());
+
+    // Empty slot checks
+    QVERIFY(!mixer.deviceSoloed(9));
+    QVERIFY(!mixer.deviceSoloSilenced(9));
+    mixer.setDeviceSoloed(9, true);
+    QVERIFY(!mixer.deviceSoloed(9));
+}
+
 void DeviceRackControllerTest::test_revision_burstOfChanges_shouldRefreshOncePerFrame()
 {
     const auto audioEngine = std::make_shared<AudioEngine>();

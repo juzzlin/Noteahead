@@ -2002,6 +2002,11 @@ QString xmlKeyMuted()
     return "muted";
 }
 
+QString xmlKeySoloed()
+{
+    return "soloed";
+}
+
 QString xmlKeyMultiType()
 {
     return "multiType";

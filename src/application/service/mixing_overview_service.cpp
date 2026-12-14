@@ -1029,7 +1029,7 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             audit.trackNames = names.join(", ");
         }
         audit.label = audit.trackNames.isEmpty() ? devName : QString { "%1 (%2)" }.arg(audit.trackNames, audit.typeName);
-        audit.muted = device->muted() || (!audit.isSubMixer && !audit.usage.trackIndices.empty() && !audit.usage.anyUnmutedTrack);
+        audit.muted = device->muted() || m_deviceService->isDeviceSoloSilenced(static_cast<size_t>(slot)) || (!audit.isSubMixer && !audit.usage.trackIndices.empty() && !audit.usage.anyUnmutedTrack);
         audit.faderDb = linearToDbClamped(device->faderGain());
         audit.gainDb = linearToDbClamped(static_cast<double>(device->linearGain()));
         audit.chain = inspectEffectRackChain(device->insertEffectRack());
@@ -1672,6 +1672,29 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                            .arg(masterChain.compressorCount),
                          tr("Verify each stage is intentional and not squeezing life/LRA out of transients.") });
         }
+    }
+
+    // Mixer device solo check
+    QStringList soloedDeviceLabels;
+    Target firstSoloTarget {};
+    for (const int slot : orderedSlots) {
+        const auto & a { auditsBySlot.at(slot) };
+        if (a.device && a.device->producesAudio() && a.device->soloed()) {
+            if (soloedDeviceLabels.isEmpty()) {
+                const TargetKind tk { a.isSubMixer ? TargetKind::SubMixer : TargetKind::Device };
+                firstSoloTarget = Target { tk, slot, -1, a.label };
+            }
+            soloedDeviceLabels << a.label;
+        }
+    }
+    if (!soloedDeviceLabels.isEmpty()) {
+        addFinding({ "device_solo_active",
+                     Category::Routing,
+                     Severity::Warning,
+                     firstSoloTarget,
+                     tr("Mixer Solo left active on %1").arg(soloedDeviceLabels.join(", ")),
+                     tr("Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports."),
+                     tr("Clear Solo in the Mixer unless actively auditioning.") });
     }
 
     // Send rack solo check

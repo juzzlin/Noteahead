@@ -24,6 +24,7 @@ private slots:
     void test_calibrateMasterEffects_silentSong_shouldNotMarkModified();
     void test_calibrateMasterEffects_shouldStopBeforeConsumerSlotAndUse1xOversampling();
     void test_render_mutedDevice_shouldBeSilentExceptInStems();
+    void test_render_soloedDevice_shouldSilenceOthersExceptInStems();
     void test_renderMaster_vsIndividualTracks_shouldCalibrateOnlyOnMaster();
     void test_cancelRender_whenIdle_shouldBeNoOp();
     void test_cancelRender_duringRenderMaster_shouldCancelCleanlyAndAllowRetry();

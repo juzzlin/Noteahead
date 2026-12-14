@@ -49,6 +49,36 @@ namespace noteahead {
 
 static const auto TAG = "DeviceService";
 
+template <typename Getter, typename Setter>
+bool invertDeviceFlag(const DeviceService & service, size_t slotIndex, Getter get, Setter set)
+{
+    const auto target = service.device(slotIndex);
+    if (!target || !target->producesAudio()) {
+        return false;
+    }
+
+    bool anySet { false };
+    for (size_t s { 0 }; s < Constants::deviceRackSize(); s++) {
+        if (const auto dev = service.device(s); dev && dev->producesAudio() && get(*dev)) {
+            anySet = true;
+            break;
+        }
+    }
+
+    const bool soloOtherMode { get(*target) || !anySet };
+    bool changed { false };
+    for (size_t s { 0 }; s < Constants::deviceRackSize(); s++) {
+        if (const auto dev = service.device(s); dev && dev->producesAudio()) {
+            const bool desired { soloOtherMode ? (s != slotIndex) : false };
+            if (get(*dev) != desired) {
+                set(*dev, desired);
+                changed = true;
+            }
+        }
+    }
+    return changed;
+}
+
 static std::vector<size_t> defaultSlotOrder()
 {
     std::vector<size_t> order(Constants::deviceRackSize());
@@ -618,11 +648,87 @@ void DeviceService::processMidiAllNotesOff()
 
 void DeviceService::setDeviceMutesBypassed(bool bypassed)
 {
-    for (const auto & name : internalDeviceNames()) {
-        if (const auto dev = device(name)) {
+    for (size_t slotIndex { 0 }; slotIndex < Constants::deviceRackSize(); slotIndex++) {
+        if (const auto dev = device(slotIndex)) {
             dev->setMuteBypassed(bypassed);
         }
     }
+}
+
+bool DeviceService::hasSoloedDevices() const
+{
+    for (size_t slotIndex { 0 }; slotIndex < Constants::deviceRackSize(); slotIndex++) {
+        if (const auto dev = device(slotIndex); dev && dev->producesAudio() && dev->soloed()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool DeviceService::isDeviceSoloSilenced(size_t slotIndex) const
+{
+    std::vector<size_t> populatedSlots;
+    std::vector<DeviceS> devs;
+    std::vector<uint8_t> producesAudio;
+    std::vector<uint8_t> soloed;
+    populatedSlots.reserve(Constants::deviceRackSize());
+    devs.reserve(Constants::deviceRackSize());
+
+    std::optional<size_t> queryIdx;
+    for (size_t s { 0 }; s < Constants::deviceRackSize(); s++) {
+        if (const auto dev = device(s); dev) {
+            if (s == slotIndex) {
+                queryIdx = populatedSlots.size();
+            }
+            populatedSlots.push_back(s);
+            devs.push_back(dev);
+            producesAudio.push_back(dev->producesAudio() ? 1 : 0);
+            soloed.push_back(dev->soloed() ? 1 : 0);
+        }
+    }
+    if (!queryIdx) {
+        return false;
+    }
+
+    std::vector<std::pair<size_t, size_t>> edges;
+    for (size_t p { 0 }; p < devs.size(); p++) {
+        for (const size_t claimedSlot : devs[p]->claimedOutputSlots()) {
+            for (size_t c { 0 }; c < populatedSlots.size(); c++) {
+                if (populatedSlots[c] == claimedSlot) {
+                    edges.emplace_back(p, c);
+                    break;
+                }
+            }
+        }
+    }
+
+    std::vector<uint8_t> upward;
+    std::vector<uint8_t> downward;
+    std::vector<uint8_t> silenced;
+    Device::computeSoloSilenced(populatedSlots.size(), producesAudio, soloed, edges, upward, downward, silenced);
+    return silenced[*queryIdx] != 0;
+}
+
+bool DeviceService::clearAllDeviceSolos()
+{
+    bool changed { false };
+    for (size_t slotIndex { 0 }; slotIndex < Constants::deviceRackSize(); slotIndex++) {
+        if (const auto dev = device(slotIndex); dev && dev->soloed()) {
+            dev->setSoloed(false);
+            changed = true;
+        }
+    }
+    return changed;
+}
+
+bool DeviceService::invertDeviceMute(size_t slotIndex)
+{
+    return invertDeviceFlag(*this, slotIndex, [](const Device & d) { return d.muted(); }, [](Device & d, bool v) { d.setMuted(v); });
+}
+
+bool DeviceService::invertDeviceSolo(size_t slotIndex)
+{
+    return invertDeviceFlag(*this, slotIndex, [](const Device & d) { return d.soloed(); }, [](Device & d, bool v) { d.setSoloed(v); });
 }
 
 bool DeviceService::anyWantsNoteIndexSeek() const

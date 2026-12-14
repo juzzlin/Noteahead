@@ -10186,6 +10186,14 @@
         <translation>混音器</translation>
     </message>
     <message>
+        <source>Clear solo</source>
+        <translation>清除独奏</translation>
+    </message>
+    <message>
+        <source>Turn off Solo on every device in the mixer</source>
+        <translation>关闭混音器中所有设备的独奏</translation>
+    </message>
+    <message>
         <source>Reset loudness</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10202,12 +10210,24 @@
         <translation>尚无设备。请在设备架中添加。</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
+        <source>Unmute the device (right-click to invert mute)</source>
+        <translation>取消设备静音（右键点击反选静音）</translation>
     </message>
     <message>
-        <source>Unmute the device</source>
-        <translation>取消设备静音</translation>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export (right-click to invert mute)</source>
+        <translation>将设备静音：在主输出、发送和任何侧链上都不再发声，回放和导出时均如此（右键点击反选静音）</translation>
+    </message>
+    <message>
+        <source>Unsolo the device (right-click to invert solo)</source>
+        <translation>取消设备独奏（右键点击反选独奏）</translation>
+    </message>
+    <message>
+        <source>Solo the device: silences non-soloed devices on the master, sends, and side chains while keeping its own sends and SubMixer routing active (right-click to invert solo)</source>
+        <translation>独奏设备：在主输出、发送和侧链上静音未独奏的设备，同时保持其自身的发送和 SubMixer 路由生效（右键点击反选独奏）</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Mixing Overview...</source>
@@ -10216,10 +10236,6 @@
     <message>
         <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
         <translation>检查增益分级、EQ 平衡、动态及母带链路状态</translation>
-    </message>
-    <message>
-        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
-        <translation>将设备静音：在主输出、发送和任何侧链上都不再发声，回放和导出时均如此</translation>
     </message>
     <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
@@ -22595,6 +22611,18 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
         <translation>请确认每个阶段的压缩均是有意为之，避免过度压榨瞬态活力与 LRA。</translation>
+    </message>
+    <message>
+        <source>Mixer Solo left active on %1</source>
+        <translation>混音器独奏在 %1 上保持开启</translation>
+    </message>
+    <message>
+        <source>Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports.</source>
+        <translation>在混音器中独奏设备会在回放和主输出导出时使主输出、发送和侧链上的未独奏通道静音。</translation>
+    </message>
+    <message>
+        <source>Clear Solo in the Mixer unless actively auditioning.</source>
+        <translation>除非正在试听，否则请在混音器中关闭独奏。</translation>
     </message>
     <message>
         <source>Send Rack</source>

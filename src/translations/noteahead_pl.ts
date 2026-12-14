@@ -10188,6 +10188,14 @@
         <translation>Mikser</translation>
     </message>
     <message>
+        <source>Clear solo</source>
+        <translation>Wyczyść solo</translation>
+    </message>
+    <message>
+        <source>Turn off Solo on every device in the mixer</source>
+        <translation>Wyłącz Solo na każdym urządzeniu w mikserze</translation>
+    </message>
+    <message>
         <source>Reset loudness</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10204,12 +10212,24 @@
         <translation>Brak urządzeń. Dodaj je w racku urządzeń.</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
+        <source>Unmute the device (right-click to invert mute)</source>
+        <translation>Wyłącz wyciszenie urządzenia (prawy klik odwraca wyciszenie)</translation>
     </message>
     <message>
-        <source>Unmute the device</source>
-        <translation>Wyłącz wyciszenie urządzenia</translation>
+        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export (right-click to invert mute)</source>
+        <translation>Wycisz urządzenie: milknie na masterze, wysyłkach i w każdym side chainie, podczas odtwarzania i eksportu (prawy klik odwraca wyciszenie)</translation>
+    </message>
+    <message>
+        <source>Unsolo the device (right-click to invert solo)</source>
+        <translation>Wyłącz solo urządzenia (prawy klik odwraca solo)</translation>
+    </message>
+    <message>
+        <source>Solo the device: silences non-soloed devices on the master, sends, and side chains while keeping its own sends and SubMixer routing active (right-click to invert solo)</source>
+        <translation>Włącz solo urządzenia: ucisza niesolowane urządzenia na masterze, wysyłkach i side chainach, zachowując jego własne wysyłki i routing SubMixera (prawy klik odwraca solo)</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Mixing Overview...</source>
@@ -10218,10 +10238,6 @@
     <message>
         <source>Inspect gain staging, EQ balance, dynamics, and master chain checks</source>
         <translation>Sprawdź poziomy wzmocnienia, balans EQ, dynamikę i łańcuch master</translation>
-    </message>
-    <message>
-        <source>Mute the device: silences it on the master, the sends and any side chain, in playback and in an export</source>
-        <translation>Wycisz urządzenie: milknie na masterze, wysyłkach i w każdym side chainie, podczas odtwarzania i eksportu</translation>
     </message>
     <message>
         <source>Open the device dialog. Right-click for Device Settings.</source>
@@ -22599,6 +22615,18 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Verify each stage is intentional and not squeezing life/LRA out of transients.</source>
         <translation>Sprawdź, czy każdy stopień jest zamierzony i nie odbiera transjentom dynamiki (LRA).</translation>
+    </message>
+    <message>
+        <source>Mixer Solo left active on %1</source>
+        <translation>Solo w mikserze pozostało włączone na %1</translation>
+    </message>
+    <message>
+        <source>Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports.</source>
+        <translation>Włączenie Solo urządzenia w mikserze ucisza niesolowane kanały na masterze, wysyłkach i sidechainach podczas odtwarzania i eksportu master.</translation>
+    </message>
+    <message>
+        <source>Clear Solo in the Mixer unless actively auditioning.</source>
+        <translation>Wyłącz Solo w mikserze, jeśli nie prowadzisz aktywnego odsłuchu.</translation>
     </message>
     <message>
         <source>Send Rack</source>

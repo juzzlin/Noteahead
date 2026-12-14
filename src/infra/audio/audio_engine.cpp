@@ -580,15 +580,43 @@ void AudioEngine::rebuildProcessingGraph()
 void AudioEngine::updateDirectOutSnapshot()
 {
     m_deviceDirectOutSnapshot.assign(m_deviceSnapshot.size(), 1);
+    m_claimedEdges.clear();
 
-    for (const auto & device : m_deviceSnapshot) {
-        for (const auto claimedSlot : device->claimedOutputSlots()) {
+    for (size_t parentIdx = 0; parentIdx < m_deviceSnapshot.size(); parentIdx++) {
+        for (const auto claimedSlot : m_deviceSnapshot[parentIdx]->claimedOutputSlots()) {
             for (size_t i = 0; i < m_deviceSlotSnapshot.size(); i++) {
                 if (m_deviceSlotSnapshot[i] == claimedSlot) {
                     m_deviceDirectOutSnapshot[i] = 0;
+                    m_claimedEdges.emplace_back(parentIdx, i);
                     break;
                 }
             }
+        }
+    }
+}
+
+void AudioEngine::updateSoloSilencedState()
+{
+    const size_t count = m_deviceSnapshot.size();
+    m_soloProducesAudio.resize(count);
+    m_soloFlags.resize(count);
+    for (size_t i = 0; i < count; i++) {
+        const auto & device = m_deviceSnapshot[i];
+        m_soloProducesAudio[i] = (device && device->producesAudio()) ? 1 : 0;
+        m_soloFlags[i] = (device && device->soloed()) ? 1 : 0;
+    }
+
+    Device::computeSoloSilenced(count,
+                                m_soloProducesAudio,
+                                m_soloFlags,
+                                m_claimedEdges,
+                                m_soloUpward,
+                                m_soloDownward,
+                                m_soloSilenced);
+
+    for (size_t i = 0; i < count; i++) {
+        if (m_deviceSnapshot[i]) {
+            m_deviceSnapshot[i]->setSoloSilenced(m_soloSilenced[i] != 0);
         }
     }
 }
@@ -1097,6 +1125,7 @@ void AudioEngine::process(AudioContext & context)
         ensureDeviceActiveFlags(m_deviceSnapshot.size());
         ensureDeviceSendBuffers(m_deviceSnapshot.size(), sendCount, bufferSize);
         rebuildProcessingGraph();
+        updateSoloSilencedState();
 
         const size_t requiredSends = m_deviceSnapshot.size() * sendCount;
         if (m_deviceSendSnapshot.size() != requiredSends) {
@@ -1495,6 +1524,9 @@ void AudioEngine::prime(uint32_t sampleRate, uint8_t oversampleFactor)
 void AudioEngine::reset()
 {
     std::lock_guard<std::mutex> lock { m_mutex };
+    // Compute active solo states first so resetAudio() snaps m_muteGain cleanly before block 0
+    rebuildProcessingGraph();
+    updateSoloSilencedState();
     for (auto const & [index, device] : m_devices) {
         if (device) {
             device->resetAudio();

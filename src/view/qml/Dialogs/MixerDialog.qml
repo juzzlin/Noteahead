@@ -46,6 +46,11 @@ AnimatedDialog {
         return deviceRackController.populatedDevices().length;
     }
 
+    readonly property bool hasSoloed: {
+        deviceRackController.revision;
+        return deviceMixerController.hasSoloedDevices();
+    }
+
     Universal.theme: Universal.Dark
     Universal.accent: themeService.accentColor
 
@@ -56,6 +61,14 @@ AnimatedDialog {
     }
 
     footer: DialogButtonBox {
+        AppButton {
+            text: qsTr("Clear solo")
+            implicitWidth: Math.max(Constants.defaultButtonWidth, implicitContentWidth + leftPadding + rightPadding)
+            DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
+            enabled: root.hasSoloed
+            toolTipText: qsTr("Turn off Solo on every device in the mixer")
+            onClicked: deviceMixerController.clearAllDeviceSolos()
+        }
         AppButton {
             text: qsTr("Clear clips")
             // The one button in the dialog whose label runs past the standard width in most
@@ -200,9 +213,17 @@ AnimatedDialog {
                             deviceRackController.revision;
                             return deviceMixerController.deviceMuted(slotIndex);
                         }
-                        // What a muted strip still shows is what the device would contribute, so
-                        // it stays readable, only set back
-                        readonly property real mutedOpacity: muted ? 0.4 : 1.0
+                        readonly property bool soloed: {
+                            deviceRackController.revision;
+                            return deviceMixerController.deviceSoloed(slotIndex);
+                        }
+                        readonly property bool soloSilenced: {
+                            deviceRackController.revision;
+                            return deviceMixerController.deviceSoloSilenced(slotIndex);
+                        }
+                        // What a muted or solo-silenced strip still shows is what the device
+                        // would contribute, so it stays readable, only set back
+                        readonly property real mutedOpacity: (muted || soloSilenced) ? 0.4 : 1.0
                         readonly property bool deviceClipped: {
                             mainLayout.meterTick;
                             deviceRackController.revision;
@@ -214,19 +235,38 @@ AnimatedDialog {
                             anchors.margins: 12
                             spacing: 12
 
-                            // The same M the track headers have, so a mute reads the same everywhere.
-                            // Not a round LED: the clip LED at the end of the strip already is one.
-                            ToolBarButtonBase {
-                                Layout.preferredWidth: 26
-                                Layout.preferredHeight: 26
+                            // The same M and S the track headers have, so mute and solo read the
+                            // same everywhere. Stacked vertically to cost the strip zero width.
+                            ColumnLayout {
                                 Layout.alignment: Qt.AlignVCenter
-                                _toggled: strip.muted
-                                toolTipText: strip.muted ? qsTr("Unmute the device") : qsTr("Mute the device: silences it on the master, the sends and any side chain, in playback and in an export")
-                                onLeftClicked: deviceMixerController.setDeviceMuted(slotIndex, !strip.muted)
-                                Component.onCompleted: {
-                                    setScale(0.9);
-                                    setImageSource("../Graphics/mute.png");
-                                    setToggleColor("#ff0000");
+                                spacing: 4
+
+                                ToolBarButtonBase {
+                                    Layout.preferredWidth: 24
+                                    Layout.preferredHeight: 24
+                                    _toggled: strip.muted
+                                    toolTipText: strip.muted ? qsTr("Unmute the device (right-click to invert mute)") : qsTr("Mute the device: silences it on the master, the sends and any side chain, in playback and in an export (right-click to invert mute)")
+                                    onLeftClicked: deviceMixerController.setDeviceMuted(slotIndex, !strip.muted)
+                                    onRightClicked: deviceMixerController.invertDeviceMute(slotIndex)
+                                    Component.onCompleted: {
+                                        setScale(0.9);
+                                        setImageSource("../Graphics/mute.png");
+                                        setToggleColor("#ff0000");
+                                    }
+                                }
+
+                                ToolBarButtonBase {
+                                    Layout.preferredWidth: 24
+                                    Layout.preferredHeight: 24
+                                    _toggled: strip.soloed
+                                    toolTipText: strip.soloed ? qsTr("Unsolo the device (right-click to invert solo)") : qsTr("Solo the device: silences non-soloed devices on the master, sends, and side chains while keeping its own sends and SubMixer routing active (right-click to invert solo)")
+                                    onLeftClicked: deviceMixerController.setDeviceSoloed(slotIndex, !strip.soloed)
+                                    onRightClicked: deviceMixerController.invertDeviceSolo(slotIndex)
+                                    Component.onCompleted: {
+                                        setScale(0.9);
+                                        setImageSource("../Graphics/solo.png");
+                                        setToggleColor("#00ff00");
+                                    }
                                 }
                             }
 
