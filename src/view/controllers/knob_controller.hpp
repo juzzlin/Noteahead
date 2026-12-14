@@ -65,6 +65,13 @@ public:
     Q_INVOKABLE double syncValue(int index) const;
     Q_INVOKABLE QString syncLabel(int index) const;
     Q_INVOKABLE int syncCount() const;
+
+    //! Accumulates a pointer delta (in pixels) onto @p currentValue over @p travelPx,
+    //! scaled by @p factor and clamped to [min(from, to), max(from, to)].
+    Q_INVOKABLE double stepDragValue(double currentValue, double deltaPx, double travelPx, double from, double to, double factor = 1.0) const;
+
+    //! Maps a pointer coordinate along the slider axis to a value in [min(from, to), max(from, to)].
+    Q_INVOKABLE double positionToValue(double posPx, double paddingPx, double handleExtentPx, double availableExtentPx, double from, double to, bool inverted = false) const;
 };
 
 } // namespace noteahead

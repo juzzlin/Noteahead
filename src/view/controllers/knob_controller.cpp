@@ -503,4 +503,28 @@ int KnobController::syncCount() const
     return static_cast<int>(syncDivisions.size());
 }
 
+double KnobController::stepDragValue(double currentValue, double deltaPx, double travelPx, double from, double to, double factor) const
+{
+    const double lo { std::min(from, to) };
+    const double hi { std::max(from, to) };
+    if (travelPx <= 0.0) {
+        return std::clamp(currentValue, lo, hi);
+    }
+    const double delta { (deltaPx / travelPx) * (to - from) * factor };
+    return std::clamp(currentValue + delta, lo, hi);
+}
+
+double KnobController::positionToValue(double posPx, double paddingPx, double handleExtentPx, double availableExtentPx, double from, double to, bool inverted) const
+{
+    const double travel { availableExtentPx - handleExtentPx };
+    const double lo { std::min(from, to) };
+    const double hi { std::max(from, to) };
+    if (travel <= 0.0) {
+        return from;
+    }
+    const double rawPos { (posPx - paddingPx - handleExtentPx * 0.5) / travel };
+    const double normalized { std::clamp(inverted ? 1.0 - rawPos : rawPos, 0.0, 1.0) };
+    return std::clamp(from + normalized * (to - from), lo, hi);
+}
+
 } // namespace noteahead

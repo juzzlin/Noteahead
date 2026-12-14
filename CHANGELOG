@@ -5,6 +5,19 @@ Release date:
 
 New features:
 
+Bug fixes:
+
+Other:
+
+14.1.0
+======
+
+Release date:
+
+Mon, 14 Dec 2026 13:19:14 +0200
+
+New features:
+
 * Mixer: add a Solo switch (`S`) on every device row alongside `M`
   - Support additive multi-device soloing, right-click invert on both `M` and `S` (matching track headers), and `Clear solo` in the footer
   - Preserve SubMixer routing and Master Send returns for soloed devices, keep explicit `M` mute precedence, warn in Mixing Overview when Solo is active, save with the project, and bypass both mute and solo during stem exports
@@ -18,18 +31,7 @@ New features:
 
 * Recording: automatically add columns (configurable max, 4 by default) when simultaneous or overlapping notes are recorded from a MIDI controller or PC keyboard in either step or live mode, with independent toggles under `Settings => General => Editor`
 
-Bug fixes:
-
-Other:
-
-14.1.0
-======
-
-Release date:
-
-Mon, 14 Dec 2026 13:19:14 +0200
-
-New features:
+* Knobs and 32-band Graphical EQ sliders: hold Ctrl while dragging (or using arrow keys) for 1/10 precision fine adjustment
 
 * Song Overview: display the detected song key and key changes on the play order strip, and add tooltips to each position block and toolbar Play/Stop button
 

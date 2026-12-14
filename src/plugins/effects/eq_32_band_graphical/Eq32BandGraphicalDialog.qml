@@ -181,7 +181,7 @@ EffectDialog {
             // leaves the right end of the dialog empty
             Layout.fillWidth: true
         }
-        Slider {
+        PrecisionSlider {
             id: slider
             orientation: Qt.Vertical
             from: -12
@@ -210,12 +210,7 @@ EffectDialog {
                 acceptedButtons: Qt.RightButton
                 onPressed: band.setGainDb(0)
             }
-            // A handler rather than the MouseArea: it watches the presses without taking them from
-            // the slider, which a MouseArea would have to do to see a double-click at all
-            TapHandler {
-                acceptedButtons: Qt.LeftButton
-                onDoubleTapped: band.setGainDb(0)
-            }
+            onLeftDoubleClicked: band.setGainDb(0)
             ToolTip.delay: Constants.toolTipDelay
             ToolTip.timeout: Constants.toolTipTimeout
             ToolTip.visible: hovered

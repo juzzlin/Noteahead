@@ -53,6 +53,8 @@ private slots:
     void test_syncLogic_shouldHandleSyncValuesAndLabels();
     void test_map_parameterDisplay_shouldAgreeWithTheDomain();
     void test_integerMapping_shouldFormatAndParseUnits();
+    void test_stepDragValue_shouldScaleAndClamp();
+    void test_positionToValue_shouldMapTrackClicks();
 };
 
 } // namespace noteahead

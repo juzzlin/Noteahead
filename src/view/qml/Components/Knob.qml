@@ -43,6 +43,7 @@ ColumnLayout {
     //! Whether the pointer is over the knob, so a caller can hang a ToolTip on it. The root is a
     //! layout rather than a Control, so there is no hovered property to inherit.
     property alias hovered: knobHoverHandler.hovered
+    property real fineDragFactor: 0.1
     property real fineWheelFactor: 0.1
     property real coarseWheelFactor: 5
     readonly property string displayValue: knobController.format((knobRoot.value - knobRoot.from) / (knobRoot.to - knobRoot.from), knobRoot.mapping, knobRoot.suffix, knobRoot.mapMin, knobRoot.mapMax)
@@ -117,10 +118,11 @@ ColumnLayout {
             }
         }
     }
-    Slider {
+    PrecisionSlider {
         id: slider
         from: knobRoot.sliderFrom
         to: knobRoot.sliderTo
+        fineDragFactor: knobRoot.fineDragFactor
         // Arrow keys step by stepSize, and Qt's fallback of 0.1 is a tenth of a decibel on a knob
         // that reads out in decibels but a ten-thousandth of the travel on one that runs 0..1000.
         // A share of the range steps the same everywhere. Dragging is unaffected: snapMode is

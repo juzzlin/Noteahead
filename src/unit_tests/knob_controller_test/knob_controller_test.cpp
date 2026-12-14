@@ -502,6 +502,67 @@ void KnobControllerTest::test_integerMapping_shouldFormatAndParseUnits()
     QVERIFY(std::abs(controller.parse("8 bits", "integer", " bits", 1.0, 16.0).toDouble() - 7.0 / 15.0) < 1.0e-9);
 }
 
+void KnobControllerTest::test_stepDragValue_shouldScaleAndClamp()
+{
+    const KnobController controller;
+
+    // Normal 1x drag: +50 px over 200 px travel on 0..1000 adds 250
+    QCOMPARE(controller.stepDragValue(100.0, 50.0, 200.0, 0.0, 1000.0, 1.0), 350.0);
+
+    // Precision 0.1x drag: +50 px over 200 px travel on 0..1000 adds 25
+    QCOMPARE(controller.stepDragValue(100.0, 50.0, 200.0, 0.0, 1000.0, 0.1), 125.0);
+
+    // Mid-drag transitions between 1x and 0.1x accumulate seamlessly without jumping
+    double value { 500.0 };
+    value = controller.stepDragValue(value, 20.0, 200.0, 0.0, 1000.0, 1.0); // -> 600
+    QCOMPARE(value, 600.0);
+    value = controller.stepDragValue(value, 20.0, 200.0, 0.0, 1000.0, 0.1); // -> 610
+    QCOMPARE(value, 610.0);
+    value = controller.stepDragValue(value, -20.0, 200.0, 0.0, 1000.0, 1.0); // -> 510
+    QCOMPARE(value, 510.0);
+
+    // Clamping on positive and bipolar ranges
+    QCOMPARE(controller.stepDragValue(950.0, 100.0, 200.0, 0.0, 1000.0, 1.0), 1000.0);
+    QCOMPARE(controller.stepDragValue(10.0, -100.0, 200.0, 0.0, 1000.0, 1.0), 0.0);
+    QCOMPARE(controller.stepDragValue(-11.5, -10.0, 100.0, -12.0, 12.0, 1.0), -12.0);
+    QCOMPARE(controller.stepDragValue(11.8, 10.0, 100.0, -12.0, 12.0, 0.1), 12.0);
+
+    // Reversed range (from > to)
+    QCOMPARE(controller.stepDragValue(50.0, 20.0, 100.0, 100.0, 0.0, 1.0), 30.0);
+    QCOMPARE(controller.stepDragValue(50.0, 20.0, 100.0, 100.0, 0.0, 0.1), 48.0);
+    QCOMPARE(controller.stepDragValue(5.0, 50.0, 100.0, 100.0, 0.0, 1.0), 0.0);
+    QCOMPARE(controller.stepDragValue(95.0, -50.0, 100.0, 100.0, 0.0, 1.0), 100.0);
+
+    // Guard against non-positive travel still clamps currentValue
+    QCOMPARE(controller.stepDragValue(500.0, 25.0, 0.0, 0.0, 1000.0, 1.0), 500.0);
+    QCOMPARE(controller.stepDragValue(1500.0, 25.0, -10.0, 0.0, 1000.0, 0.1), 1000.0);
+}
+
+void KnobControllerTest::test_positionToValue_shouldMapTrackClicks()
+{
+    const KnobController controller;
+
+    // padding = 6, handle = 8, availableWidth = 208 -> travel = 200, handle centers at 10..210
+    QCOMPARE(controller.positionToValue(10.0, 6.0, 8.0, 208.0, 0.0, 100.0, false), 0.0);
+    QCOMPARE(controller.positionToValue(110.0, 6.0, 8.0, 208.0, 0.0, 100.0, false), 50.0);
+    QCOMPARE(controller.positionToValue(210.0, 6.0, 8.0, 208.0, 0.0, 100.0, false), 100.0);
+
+    // Vertical (inverted = true): top corresponds to to (+12), bottom to from (-12)
+    QCOMPARE(controller.positionToValue(10.0, 6.0, 8.0, 208.0, -12.0, 12.0, true), 12.0);
+    QCOMPARE(controller.positionToValue(110.0, 6.0, 8.0, 208.0, -12.0, 12.0, true), 0.0);
+    QCOMPARE(controller.positionToValue(210.0, 6.0, 8.0, 208.0, -12.0, 12.0, true), -12.0);
+
+    // Out-of-bounds clicks clamp cleanly
+    QCOMPARE(controller.positionToValue(-50.0, 6.0, 8.0, 208.0, -12.0, 12.0, false), -12.0);
+    QCOMPARE(controller.positionToValue(500.0, 6.0, 8.0, 208.0, -12.0, 12.0, false), 12.0);
+    QCOMPARE(controller.positionToValue(-50.0, 6.0, 8.0, 208.0, -12.0, 12.0, true), 12.0);
+    QCOMPARE(controller.positionToValue(500.0, 6.0, 8.0, 208.0, -12.0, 12.0, true), -12.0);
+
+    // Guard when availableExtent <= handleExtent
+    QCOMPARE(controller.positionToValue(50.0, 6.0, 8.0, 8.0, -12.0, 12.0, false), -12.0);
+    QCOMPARE(controller.positionToValue(50.0, 6.0, 8.0, 4.0, -12.0, 12.0, true), -12.0);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(knob_controller_test, noteahead::KnobControllerTest)
