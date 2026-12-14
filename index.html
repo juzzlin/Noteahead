@@ -4,11 +4,11 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Noteahead - A MIDI tracker, sequencer and music production environment written in C++/Qt/QML</title>
-        <meta name="description" content="Noteahead is a free, open source tracker and music studio for Linux: keyboard-driven editing, 37 internal instruments, 57 effects, a mixer, automation and precise MIDI sequencing.">
+        <meta name="description" content="Noteahead is a free, open source tracker and music studio for Linux: fast native C++20 engine, minimal latency, 37 internal instruments, 57 effects, effortless mixing and precise MIDI sequencing.">
         <meta name="theme-color" content="#0e0f10">
         <meta property="og:type" content="website">
         <meta property="og:title" content="Noteahead - a MIDI tracker and complete music studio for Linux">
-        <meta property="og:description" content="Fast, keyboard-driven tracker editing with a complete studio behind it. Free and open source.">
+        <meta property="og:description" content="Fast, low-latency native C++20 tracker editing with a complete studio behind it. Free and open source.">
         <meta property="og:image" content="https://juzzlin.github.io/Noteahead/img/og.png">
         <meta name="twitter:card" content="summary_large_image">
         <link rel="icon" href="favicon.ico">
@@ -35,7 +35,7 @@
                     <div class="hero-text">
                         <p class="eyebrow">Free &amp; open source &middot; GPLv3 &middot; Linux</p>
                         <h1>A MIDI tracker and a complete music studio.</h1>
-                        <p class="lead">Fast, keyboard-driven tracker editing with the whole song in front of you &mdash; and a complete studio behind it. Point it outwards instead and it drives a room full of MIDI hardware with the same precision.</p>
+                        <p class="lead">Fast, keyboard-driven tracker editing with a complete, low-latency native C++20 studio behind it &mdash; all in a ~6&ndash;10 MB package that starts in an instant. Point it outwards instead and it drives a room full of MIDI hardware with the same precision.</p>
                         <div class="actions">
                             <a class="button primary" href="https://github.com/juzzlin/Noteahead/releases/latest">Download</a>
                             <a class="button" href="https://github.com/juzzlin/Noteahead">View on GitHub</a>
@@ -117,7 +117,7 @@
                         <div>
                             <h3>Instruments</h3>
                             <ul>
-                                <li>37 internal instruments in a Virtual Device Rack</li>
+                                <li>37 zero-latency internal instruments in a Virtual Device Rack, each with built-in LPF/HPF</li>
                                 <li>Virtual analog with a VPM engine, wavetable, four-operator FM and three acid bass synths, two after the TB&#8209;303</li>
                                 <li>Synth 5, JU Synth, JU Synth 08 and Synth D, after the Prophet-5, the Juno-60, the Jupiter-8 and the Model D</li>
                                 <li>Five drum machines, Drum Synth 808 and 909 among them, modelled on an RD-8 and an RD-9</li>
@@ -138,7 +138,8 @@
                         <div>
                             <h3>Mixing &amp; effects</h3>
                             <ul>
-                                <li>57 rack effects and analyzers, on the master, inserts and sends</li>
+                                <li>57 rack effects and analyzers on the master, inserts and sends &mdash; zero-latency DSP across almost the entire rack</li>
+                                <li>Built-in LPF/HPF on every reverb and delay, and one-dropdown side-chaining for compressors, Auto Ducker, Dynamic EQ and send-bus effect tails</li>
                                 <li>Mixer view with channel strips, pan and stereo width, IN/OUT meters, clip LEDs, mutes and gain staging</li>
                                 <li>Mixing Overview: audits the gain staging, EQ balance, dynamics, routing and stereo of the whole mix</li>
                                 <li>Parametric, 32-band graphical, dynamic and vintage EQs, and a resonance tamer</li>
@@ -172,13 +173,15 @@
                         <ul class="columns">
                             <li>Sample-accurate, drift-free internal timing</li>
                             <li>Keyboard-driven tracker editing in decimal values (0-127)</li>
-                            <li>Automate any device or effect parameter, or draw the curve node by node</li>
+                            <li>Automate any device or effect parameter in real units (Hz, ms, dB), or draw the curve node by node</li>
                             <li>Arpeggiator, chords, step recording and live play</li>
                             <li>Song Overview: the song's tracks as lanes in play order, with notes and automations edited in place</li>
                             <li>Mute a track or a column at one play order position only</li>
                             <li>Split a column by note, e.g. the open hats out of the closed ones</li>
                             <li>MIDI hot-plug, per-track port and channel, SMF Type 1 export</li>
-                            <li>ALSA, PulseAudio and JACK with optional transport sync</li>
+                            <li>Minimal-latency native JACK (with optional transport sync), ALSA and PulseAudio audio</li>
+                            <li>Native C++20 (~6&ndash;10 MB package): starts instantly with no plugin scanning or bridging</li>
+                            <li>Multi-core realtime audio with idle-device CPU settling, per-device DSP load metering and all-core offline rendering</li>
                             <li>Search the instruments and effects by keyword, e.g. glue, sidechain or 303</li>
                             <li>Translated into ten languages; saves to an open XML-based .nahd format</li>
                             <li>Will always be 100% FREE</li>
