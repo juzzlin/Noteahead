@@ -14,7 +14,7 @@ New features:
 
 * Shimmer Reverb: add LPF and HPF for the tail
 
-* LFO and XY Pad: the target list shows the active track's targets in the accent colour
+* Parameter automations, LFO and XY Pad: the target list shows the track's own targets in the accent colour
 
 Bug fixes:
 

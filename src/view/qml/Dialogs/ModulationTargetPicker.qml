@@ -133,17 +133,10 @@ ColumnLayout {
             //! See PropertyService::targetsOfPort().
             property var activeTrackFlags: []
             popup.onAboutToShow: activeTrackFlags = propertyService.targetsOfPort(root.targets, editorService.instrumentPortName(editorService.position.track))
-            // The default delegate, with the active track's targets in the accent colour
-            delegate: ItemDelegate {
-                required property string modelData
-                required property int index
-                readonly property bool onActiveTrack: index > 0 && targetComboBox.activeTrackFlags[index - 1] === true
-                width: ListView.view ? ListView.view.width : targetComboBox.width
-                text: modelData
-                font: targetComboBox.font
-                highlighted: targetComboBox.highlightedIndex === index
-                hoverEnabled: targetComboBox.hoverEnabled
-                Universal.foreground: onActiveTrack ? themeService.accentColor : targetComboBox.Universal.foreground
+            delegate: AutomationTargetDelegate {
+                comboBox: targetComboBox
+                // The first entry is None
+                activeTrackTarget: index > 0 && targetComboBox.activeTrackFlags[index - 1] === true
             }
             ToolTip.visible: hovered && currentIndex > 0 && contentItem.truncated === true
             ToolTip.text: displayText

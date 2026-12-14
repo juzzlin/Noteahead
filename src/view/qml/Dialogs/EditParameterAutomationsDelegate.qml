@@ -114,6 +114,14 @@ SectionBox {
             id: targetComboBox
             model: delegateRoot.targets.map(target => Targets.targetLabel(target))
             currentIndex: delegateRoot.targetIndex
+            //! One bool per target: whether the automation's own track plays it, as of the list
+            //! opening, so that after a device change the track's new device stands out
+            property var activeTrackFlags: []
+            popup.onAboutToShow: activeTrackFlags = propertyService.targetsOfPort(delegateRoot.targets, editorService.instrumentPortName(delegateRoot.rowModel.track))
+            delegate: AutomationTargetDelegate {
+                comboBox: targetComboBox
+                activeTrackTarget: targetComboBox.activeTrackFlags[index] === true
+            }
             // A target that is gone renders nothing, and says so here rather than silently
             displayText: currentIndex >= 0 ? currentText : qsTr("Missing target: this automation does nothing")
             // The same parameter where the new target has one, as on another of the same device;

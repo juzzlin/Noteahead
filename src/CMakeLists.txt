@@ -115,6 +115,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/AnimatedDialog.qml
     ${QML_BASE_DIR}/Dialogs/AudioOverviewDialog.qml
     ${QML_BASE_DIR}/Dialogs/AutomationCurveDialog.qml
+    ${QML_BASE_DIR}/Dialogs/AutomationTargetDelegate.qml
     ${QML_BASE_DIR}/Dialogs/DbtpMeterDialog.qml
     ${QML_BASE_DIR}/Dialogs/LufsMeterDialog.qml
     ${QML_BASE_DIR}/Dialogs/LoudnessReportDialog.qml
