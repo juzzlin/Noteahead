@@ -237,23 +237,31 @@ QVariantList PropertyService::modulationTargets() const
     return targets;
 }
 
-QVariantList PropertyService::automationTargetsForPort(const QString & portName) const
+std::function<bool(const QVariantMap &)> PropertyService::portMatcher(const QString & portName) const
 {
-    QVariantList targets;
-    const auto deviceService = m_deviceService.lock();
-    if (!deviceService) {
-        return targets;
+    if (portName.isEmpty()) {
+        return [](const QVariantMap &) { return false; };
     }
-    const auto device = deviceService->findDevice(deviceService->deviceUuidForPort(portName).toStdString());
+    const auto midiOwner = ParameterAutomation::Target::ownerToString(ParameterAutomation::Target::Owner::Midi);
+    const auto isMidiOnPort = [midiOwner, portName](const QVariantMap & map) {
+        return map["owner"].toString() == midiOwner && map["ownerId"].toString() == portName;
+    };
+    const auto deviceService = m_deviceService.lock();
+    const auto device = deviceService ? deviceService->findDevice(deviceService->deviceUuidForPort(portName).toStdString()) : nullptr;
     if (!device) {
-        return targets;
+        return isMidiOnPort;
     }
 
     const auto deviceOwner = ParameterAutomation::Target::ownerToString(ParameterAutomation::Target::Owner::Device);
     const auto deviceUuid = QString::fromStdString(device->uuid());
     const auto deviceSlot = static_cast<int>(device->id());
-    std::ranges::copy_if(automationTargets(), std::back_inserter(targets), [&](auto && target) {
-        const auto map = target.toMap();
+    return [=](const QVariantMap & map) {
+        if (isMidiOnPort(map)) {
+            return true;
+        }
+        if (map["owner"].toString() == midiOwner) {
+            return false;
+        }
         if (map["owner"].toString() == deviceOwner) {
             return map["ownerId"].toString() == deviceUuid;
         }
@@ -261,8 +269,32 @@ QVariantList PropertyService::automationTargetsForPort(const QString & portName)
         const auto rack = static_cast<DeviceService::EffectLocation::Rack>(map["rack"].toInt());
         const bool isDeviceRack = rack == DeviceService::EffectLocation::Rack::DeviceInsert || rack == DeviceService::EffectLocation::Rack::DeviceVoice;
         return isDeviceRack && map["deviceSlot"].toInt() == deviceSlot;
+    };
+}
+
+QVariantList PropertyService::automationTargetsForPort(const QString & portName) const
+{
+    QVariantList targets;
+    const auto deviceService = m_deviceService.lock();
+    if (!deviceService || !deviceService->findDevice(deviceService->deviceUuidForPort(portName).toStdString())) {
+        return targets;
+    }
+    const auto isOfPort = portMatcher(portName);
+    std::ranges::copy_if(automationTargets(), std::back_inserter(targets), [&isOfPort](auto && target) {
+        return isOfPort(target.toMap());
     });
     return targets;
+}
+
+QVariantList PropertyService::targetsOfPort(const QVariantList & targets, const QString & portName) const
+{
+    const auto isOfPort = portMatcher(portName);
+    QVariantList flags;
+    flags.reserve(targets.size());
+    for (auto && target : targets) {
+        flags.append(isOfPort(target.toMap()));
+    }
+    return flags;
 }
 
 QVariantMap PropertyService::automationParameter(const QString & owner, const QString & ownerId, const QString & key) const

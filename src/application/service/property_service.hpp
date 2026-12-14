@@ -71,6 +71,10 @@ public:
     //! behind the port, when it offers anything, and the effects in that device's own racks. Empty
     //! for a port with no internal device behind it, where nothing narrows the list down.
     Q_INVOKABLE QVariantList automationTargetsForPort(const QString & portName) const;
+    //! Which of @p targets a track playing @p portName is about, as one bool per target: those
+    //! automationTargetsForPort() keeps, and the MIDI destinations of modulationTargets() on that
+    //! port. What the target lists mark as the active track's.
+    Q_INVOKABLE QVariantList targetsOfPort(const QVariantList & targets, const QString & portName) const;
     //! One parameter of automationTargets(), or an empty map when the target or the parameter is gone.
     Q_INVOKABLE QVariantMap automationParameter(const QString & owner, const QString & ownerId, const QString & key) const;
     //! What a controller mapping on the device in @p slot can move, as { key, label }: the device's
@@ -98,6 +102,10 @@ public:
     Q_INVOKABLE QVariantList modulationTargets() const;
 
 private:
+    //! Whether a target of automationTargets() or modulationTargets() belongs to a track playing
+    //! @p portName. Always false for an empty port.
+    std::function<bool(const QVariantMap &)> portMatcher(const QString & portName) const;
+
     //! The controller as the port's device declares it, or nothing when the port is not an
     //! internal device or does not offer that controller.
     std::optional<MidiCcController> deviceController(int controller, const QString & portName) const;

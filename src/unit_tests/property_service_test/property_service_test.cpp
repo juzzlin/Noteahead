@@ -51,6 +51,8 @@
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>
+
+#include <algorithm>
 #include <memory>
 
 namespace noteahead {
@@ -423,6 +425,70 @@ void PropertyServiceTest::test_automationTargetsForPort_externalPort_shouldBeEmp
     // Nothing behind the port to narrow the list down to
     QVERIFY(propertyService.automationTargetsForPort("Some MIDI Port").isEmpty());
     QVERIFY(propertyService.automationTargetsForPort({}).isEmpty());
+}
+
+void PropertyServiceTest::test_targetsOfPort_internalPort_shouldFlagTheDeviceAndItsEffects()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    PropertyService propertyService;
+    propertyService.setDeviceService(deviceService);
+
+    const auto ownSynth = std::make_shared<SynthDevice>("Own");
+    ownSynth->insertEffectRack().setEffect(0, std::make_shared<AutoFilter>());
+    deviceService->setDevice(0, ownSynth);
+    const auto otherSynth = std::make_shared<SynthDevice>("Other");
+    otherSynth->insertEffectRack().setEffect(0, std::make_shared<AutoFilter>());
+    deviceService->setDevice(1, otherSynth);
+    deviceService->insertEffectRack().setEffect(0, std::make_shared<AutoFilter>());
+
+    const auto targets = propertyService.automationTargets();
+    const auto port = QString::fromStdString(deviceService->internalDeviceNames().at(0));
+    const auto flags = propertyService.targetsOfPort(targets, port);
+
+    // One per target, and exactly those the narrowed list keeps
+    QCOMPARE(flags.size(), targets.size());
+    const auto own = propertyService.automationTargetsForPort(port);
+    qsizetype flagged = 0;
+    for (qsizetype i = 0; i < targets.size(); i++) {
+        if (flags.at(i).toBool()) {
+            flagged++;
+            QVERIFY(own.contains(targets.at(i)));
+        }
+    }
+    QCOMPARE(flagged, own.size());
+    QCOMPARE(flagged, qsizetype { 2 });
+}
+
+void PropertyServiceTest::test_targetsOfPort_midiTarget_shouldFlagItsPortOnly()
+{
+    PropertyService propertyService;
+    const auto midi = [](const QString & port) {
+        return QVariantMap { { "owner", "midi" }, { "ownerId", port }, { "channel", 0 } };
+    };
+    const QVariantList targets { midi("Port A"), midi("Port B") };
+
+    const auto flags = propertyService.targetsOfPort(targets, "Port B");
+
+    QCOMPARE(flags.size(), qsizetype { 2 });
+    QVERIFY(!flags.at(0).toBool());
+    QVERIFY(flags.at(1).toBool());
+}
+
+void PropertyServiceTest::test_targetsOfPort_emptyPort_shouldFlagNothing()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    PropertyService propertyService;
+    propertyService.setDeviceService(deviceService);
+    deviceService->setDevice(0, std::make_shared<SynthDevice>("Synth"));
+    QVariantList targets = propertyService.automationTargets();
+    targets.append(QVariantMap { { "owner", "midi" }, { "ownerId", "" } });
+
+    const auto flags = propertyService.targetsOfPort(targets, {});
+
+    QCOMPARE(flags.size(), targets.size());
+    QVERIFY(std::ranges::none_of(flags, [](auto && flag) { return flag.toBool(); }));
 }
 
 namespace {
