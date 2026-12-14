@@ -16,7 +16,9 @@
 #include "keyboard_service.hpp"
 
 #include "application_service.hpp"
+#include "../note_converter.hpp"
 #include "editor_service.hpp"
+#include "note_recording_service.hpp"
 #include "player_service.hpp"
 #include "selection_service.hpp"
 #include "settings_service.hpp"
@@ -32,6 +34,7 @@ KeyboardService::KeyboardService(std::shared_ptr<ApplicationService> application
                                  std::shared_ptr<PlayerService> playerService,
                                  std::shared_ptr<SelectionService> selectionService,
                                  std::shared_ptr<SettingsService> settingsService,
+                                 std::shared_ptr<NoteRecordingService> noteRecordingService,
                                  QObject * parent)
   : QObject { parent }
   , m_applicationService { applicationService }
@@ -39,6 +42,7 @@ KeyboardService::KeyboardService(std::shared_ptr<ApplicationService> application
   , m_playerService { playerService }
   , m_selectionService { selectionService }
   , m_settingsService { settingsService }
+  , m_noteRecordingService { std::move(noteRecordingService) }
 {
 }
 
@@ -287,7 +291,13 @@ void KeyboardService::handleNoteTriggered(int key, int modifiers, bool isAutoRep
         if (m_editorService->isAtNoteColumn()) {
             if (const auto note = effectiveNote(key)) {
                 const auto octave = effectiveOctave(key);
-                if (m_editorService->requestNoteOnAtCurrentPosition(*note, *octave, static_cast<uint8_t>(m_settingsService->velocity()))) {
+                if (m_noteRecordingService) {
+                    const bool isLive { m_playerService->isPlaying() };
+                    const bool ignoreRepeat { isAutoRepeat && !isLive && m_settingsService->autoAddColumnsOnStepRecording() };
+                    if (!ignoreRepeat) {
+                        m_noteRecordingService->recordNoteOn(*note, *octave, static_cast<uint8_t>(m_settingsService->velocity()), isLive);
+                    }
+                } else if (m_editorService->requestNoteOnAtCurrentPosition(*note, *octave, static_cast<uint8_t>(m_settingsService->velocity()))) {
                     m_editorService->requestScroll(m_settingsService->step());
                 }
             }
@@ -327,6 +337,11 @@ void KeyboardService::handleLiveNoteReleased(int key)
     } else if (const auto note = effectiveNote(key)) {
         const auto octave = effectiveOctave(key);
         m_applicationService->requestLiveNoteOff(*note, *octave);
+        if (m_noteRecordingService) {
+            if (const auto midiNote = NoteConverter::keyAndOctaveToMidiNote(*note, *octave); midiNote.has_value()) {
+                m_noteRecordingService->recordNoteOff(midiNote->second, m_playerService->isPlaying());
+            }
+        }
     }
 }
 

@@ -15098,6 +15098,30 @@ Os arquivos de áudio aparecerão ao lado do arquivo do projeto atual.</translat
         <translation>Mostrar as dicas de teclado na metade esquerda da barra inferior. Quando desativado, as notificações usam a barra inteira</translation>
     </message>
     <message>
+        <source>Auto-add columns (step recording):</source>
+        <translation>Auto-adicionar colunas (gravação por passo):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous held notes in step mode across columns, auto-adding columns when needed, and advance by Step once all keys are released</source>
+        <translation>Distribui notas mantidas simultaneamente no modo passo entre colunas, adicionando colunas se necessário, e avança por Step ao soltar todas as teclas</translation>
+    </message>
+    <message>
+        <source>Auto-add columns (live recording):</source>
+        <translation>Auto-adicionar colunas (gravação ao vivo):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous or overlapping notes while playing across free columns, auto-adding columns when needed</source>
+        <translation>Distribui notas simultâneas ou sobrepostas durante a reprodução entre colunas livres, adicionando colunas se necessário</translation>
+    </message>
+    <message>
+        <source>Max auto-added columns:</source>
+        <translation>Máx. de colunas adicionadas autom.:</translation>
+    </message>
+    <message>
+        <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
+        <translation>Número máximo de colunas para as quais uma faixa se expande automaticamente ao gravar notas simultâneas</translation>
+    </message>
+    <message>
         <source>Session Timer</source>
         <translation>Temporizador de sessão</translation>
     </message>

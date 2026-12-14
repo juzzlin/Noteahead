@@ -44,6 +44,12 @@ class SettingsService : public QObject
     Q_PROPERTY(bool midiSyncEnabled READ midiSyncEnabled WRITE setMidiSyncEnabled NOTIFY midiSyncEnabledChanged)
     Q_PROPERTY(bool stepRecordingPlayedVelocity READ stepRecordingPlayedVelocity WRITE setStepRecordingPlayedVelocity NOTIFY stepRecordingPlayedVelocityChanged)
     Q_PROPERTY(bool liveRecordingPlayedVelocity READ liveRecordingPlayedVelocity WRITE setLiveRecordingPlayedVelocity NOTIFY liveRecordingPlayedVelocityChanged)
+    //! Automatically add columns when simultaneous notes arrive during step/live recording.
+    Q_PROPERTY(bool autoAddColumnsOnStepRecording READ autoAddColumnsOnStepRecording WRITE setAutoAddColumnsOnStepRecording NOTIFY autoAddColumnsOnStepRecordingChanged)
+    Q_PROPERTY(bool autoAddColumnsOnLiveRecording READ autoAddColumnsOnLiveRecording WRITE setAutoAddColumnsOnLiveRecording NOTIFY autoAddColumnsOnLiveRecordingChanged)
+    Q_PROPERTY(int maxAutoAddColumns READ maxAutoAddColumns WRITE setMaxAutoAddColumns NOTIFY maxAutoAddColumnsChanged)
+    Q_PROPERTY(int minMaxAutoAddColumns READ minMaxAutoAddColumns CONSTANT)
+    Q_PROPERTY(int maxMaxAutoAddColumns READ maxMaxAutoAddColumns CONSTANT)
     //! Messages per second per controller the XY Pad and the LFO may send to external gear.
     Q_PROPERTY(int modulatorMidiRate READ modulatorMidiRate WRITE setModulatorMidiRate NOTIFY modulatorMidiRateChanged)
     Q_PROPERTY(bool waveViewEnabled READ waveViewEnabled WRITE setWaveViewEnabled NOTIFY waveViewEnabledChanged)
@@ -144,6 +150,14 @@ public:
     void setStepRecordingPlayedVelocity(bool enabled);
     bool liveRecordingPlayedVelocity() const;
     void setLiveRecordingPlayedVelocity(bool enabled);
+    virtual bool autoAddColumnsOnStepRecording() const;
+    void setAutoAddColumnsOnStepRecording(bool enabled);
+    virtual bool autoAddColumnsOnLiveRecording() const;
+    void setAutoAddColumnsOnLiveRecording(bool enabled);
+    virtual int maxAutoAddColumns() const;
+    void setMaxAutoAddColumns(int count);
+    int minMaxAutoAddColumns() const;
+    int maxMaxAutoAddColumns() const;
     int modulatorMidiRate() const;
     void setModulatorMidiRate(int rate);
     static constexpr int MinModulatorMidiRate { 10 };
@@ -246,6 +260,9 @@ signals:
     void midiSyncEnabledChanged();
     void stepRecordingPlayedVelocityChanged();
     void liveRecordingPlayedVelocityChanged();
+    void autoAddColumnsOnStepRecordingChanged();
+    void autoAddColumnsOnLiveRecordingChanged();
+    void maxAutoAddColumnsChanged();
     void modulatorMidiRateChanged();
     void waveViewEnabledChanged();
     void performancePanelEnabledChanged();
@@ -295,6 +312,9 @@ private:
     bool m_midiSyncEnabled;
     bool m_stepRecordingPlayedVelocity;
     bool m_liveRecordingPlayedVelocity;
+    bool m_autoAddColumnsOnStepRecording;
+    bool m_autoAddColumnsOnLiveRecording;
+    int m_maxAutoAddColumns;
     int m_modulatorMidiRate;
     bool m_waveViewEnabled;
     bool m_performancePanelEnabled;

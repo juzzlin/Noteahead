@@ -55,6 +55,8 @@ private slots:
 
     void test_newDeviceChannelStrip_unset_shouldDefaultToPostInsertsAndPostFader();
     void test_newDeviceEffectiveFaderPosition_preFader_shouldBePostInserts();
+    void test_autoAddColumns_unset_shouldDefaultToEnabledAndMaxFour();
+    void test_autoAddColumns_setters_shouldClampEmitAndPersist();
     void test_setters_shouldPersistAcrossInstances();
 };
 

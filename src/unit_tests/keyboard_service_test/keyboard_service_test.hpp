@@ -42,6 +42,7 @@ private slots:
     void test_handleKeyPressed_Note_shouldIgnoreRepeatDuringPlayback();
     void test_handleKeyPressed_NoteOff_shouldIgnoreRepeatDuringPlayback();
     void test_handleKeyPressed_Digit_shouldIgnoreRepeatDuringPlayback();
+    void test_handleKeyPressed_ChordWithNoteRecordingService_shouldSpreadColumnsAndScrollOnRelease();
 };
 
 } // namespace noteahead

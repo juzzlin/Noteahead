@@ -16,12 +16,18 @@
 #include "keyboard_service_test.hpp"
 
 #include "../../application/service/application_service.hpp"
+#include "../../application/service/automation_service.hpp"
 #include "../../application/service/editor_service.hpp"
 #include "../../application/service/keyboard_service.hpp"
+#include "../../application/service/note_recording_service.hpp"
 #include "../../application/service/player_service.hpp"
+#include "../../application/service/property_service.hpp"
 #include "../../application/service/selection_service.hpp"
 #include "../../application/service/settings_service.hpp"
 #include "../../domain/midi/midi_note_data.hpp"
+#include "../../domain/tracker/note_data.hpp"
+#include "../../domain/tracker/song.hpp"
+#include "../../infra/data_service.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QSettings>
@@ -590,6 +596,46 @@ void KeyboardServiceTest::test_handleKeyPressed_Digit_shouldIgnoreRepeatDuringPl
     // Actually I'll just check if it's NOT changed
     QVERIFY(keyboardService.handleKeyPressed(Qt::Key_6, Qt::NoModifier, true));
     QCOMPARE(*editorService->digitSet(), quint8 { 5 }); // Still 5
+}
+
+void KeyboardServiceTest::test_handleKeyPressed_ChordWithNoteRecordingService_shouldSpreadColumnsAndScrollOnRelease()
+{
+    QSettings settings {};
+    settings.clear();
+
+    const auto applicationService = std::make_shared<MockApplicationService>();
+    const auto selectionService = std::make_shared<SelectionService>();
+    const auto settingsService = std::make_shared<SettingsService>();
+    settingsService->setStep(2);
+    settingsService->setAutoAddColumnsOnStepRecording(true);
+    const auto propertyService = std::make_shared<PropertyService>();
+    const auto automationService = std::make_shared<AutomationService>(propertyService);
+    const auto dataService = std::make_shared<DataService>();
+    const auto editorService = std::make_shared<EditorService>(selectionService, settingsService, automationService, dataService);
+    const auto playerService = std::make_shared<MockPlayerService>();
+    const auto noteRecordingService = std::make_shared<NoteRecordingService>(editorService, settingsService);
+
+    KeyboardService keyboardService { applicationService, editorService, playerService, selectionService, settingsService, noteRecordingService };
+    applicationService->setEditMode(true);
+
+    // Hold Z (C) + E-note key C (E), plus an auto-repeat of Z which must be ignored
+    QVERIFY(keyboardService.handleKeyPressed(Qt::Key_Z, Qt::NoModifier, false));
+    QVERIFY(keyboardService.handleKeyPressed(Qt::Key_Z, Qt::NoModifier, true));
+    QVERIFY(keyboardService.handleKeyPressed(Qt::Key_C, Qt::NoModifier, false));
+
+    QCOMPARE(editorService->columnCount(0), quint64 { 2 });
+    QCOMPARE(editorService->position().line, quint64 { 0 });
+    QVERIFY(editorService->song()->noteDataAtPosition(Position { 0, 0, 0, 0, 0 })->type() == NoteData::Type::NoteOn);
+    QVERIFY(editorService->song()->noteDataAtPosition(Position { 0, 0, 1, 0, 0 })->type() == NoteData::Type::NoteOn);
+
+    // Releasing first key does not scroll yet
+    keyboardService.handleKeyReleased(Qt::Key_Z, Qt::NoModifier, false);
+    QCOMPARE(editorService->position().line, quint64 { 0 });
+
+    // Releasing second key finishes the chord and scrolls by step
+    keyboardService.handleKeyReleased(Qt::Key_C, Qt::NoModifier, false);
+    QCOMPARE(editorService->position().line, quint64 { 2 });
+    QCOMPARE(editorService->position().column, quint64 { 0 });
 }
 
 } // namespace noteahead

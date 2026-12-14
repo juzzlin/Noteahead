@@ -264,6 +264,43 @@ void SettingsServiceTest::test_newDeviceEffectiveFaderPosition_preFader_shouldBe
     QCOMPARE(spy.count(), 2);
 }
 
+void SettingsServiceTest::test_autoAddColumns_unset_shouldDefaultToEnabledAndMaxFour()
+{
+    SettingsService settingsService;
+    QCOMPARE(settingsService.autoAddColumnsOnStepRecording(), true);
+    QCOMPARE(settingsService.autoAddColumnsOnLiveRecording(), true);
+    QCOMPARE(settingsService.maxAutoAddColumns(), 4);
+    QCOMPARE(settingsService.minMaxAutoAddColumns(), 2);
+    QCOMPARE(settingsService.maxMaxAutoAddColumns(), 16);
+}
+
+void SettingsServiceTest::test_autoAddColumns_setters_shouldClampEmitAndPersist()
+{
+    {
+        SettingsService settingsService;
+        QSignalSpy stepSpy { &settingsService, &SettingsService::autoAddColumnsOnStepRecordingChanged };
+        QSignalSpy liveSpy { &settingsService, &SettingsService::autoAddColumnsOnLiveRecordingChanged };
+        QSignalSpy maxSpy { &settingsService, &SettingsService::maxAutoAddColumnsChanged };
+
+        settingsService.setAutoAddColumnsOnStepRecording(false);
+        settingsService.setAutoAddColumnsOnLiveRecording(false);
+        settingsService.setMaxAutoAddColumns(1);
+        QCOMPARE(settingsService.maxAutoAddColumns(), 2);
+        settingsService.setMaxAutoAddColumns(99);
+        QCOMPARE(settingsService.maxAutoAddColumns(), 16);
+        settingsService.setMaxAutoAddColumns(6);
+
+        QCOMPARE(stepSpy.count(), 1);
+        QCOMPARE(liveSpy.count(), 1);
+        QCOMPARE(maxSpy.count(), 3);
+    }
+
+    SettingsService reloaded {};
+    QCOMPARE(reloaded.autoAddColumnsOnStepRecording(), false);
+    QCOMPARE(reloaded.autoAddColumnsOnLiveRecording(), false);
+    QCOMPARE(reloaded.maxAutoAddColumns(), 6);
+}
+
 void SettingsServiceTest::test_setters_shouldPersistAcrossInstances()
 {
     {

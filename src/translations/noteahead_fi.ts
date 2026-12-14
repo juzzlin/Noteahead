@@ -15098,6 +15098,30 @@ Audio files will appear next to the current project file.</source>
         <translation>Näytä näppäinvinkit alapalkin vasemmassa puoliskossa. Pois päältä ilmoitukset käyttävät koko palkin</translation>
     </message>
     <message>
+        <source>Auto-add columns (step recording):</source>
+        <translation>Lisää sarakkeet autom. (askeläänitys):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous held notes in step mode across columns, auto-adding columns when needed, and advance by Step once all keys are released</source>
+        <translation>Jaa askeläänityksessä yhtä aikaa pohjassa pidetyt nuotit sarakkeisiin, lisää sarakkeita tarvittaessa ja siirry Step-arvon verran eteenpäin, kun kaikki näppäimet on vapautettu</translation>
+    </message>
+    <message>
+        <source>Auto-add columns (live recording):</source>
+        <translation>Lisää sarakkeet autom. (live-äänitys):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous or overlapping notes while playing across free columns, auto-adding columns when needed</source>
+        <translation>Jaa toiston aikana yhtäaikaiset tai päällekkäiset nuotit vapaisiin sarakkeisiin ja lisää sarakkeita tarvittaessa</translation>
+    </message>
+    <message>
+        <source>Max auto-added columns:</source>
+        <translation>Automaattisten sarakkeiden enimmäismäärä:</translation>
+    </message>
+    <message>
+        <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
+        <translation>Enimmäismäärä sarakkeita, joihin raita laajenee automaattisesti yhtäaikaisia nuotteja äänitettäessä</translation>
+    </message>
+    <message>
         <source>Session Timer</source>
         <translation>Istuntoajastin</translation>
     </message>

@@ -15098,6 +15098,30 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
         <translation>Tastaturtipps in der linken Hälfte der Statusleiste anzeigen. Ausgeschaltet nutzen Benachrichtigungen die ganze Leiste</translation>
     </message>
     <message>
+        <source>Auto-add columns (step recording):</source>
+        <translation>Spalten automatisch hinzufügen (Step-Aufnahme):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous held notes in step mode across columns, auto-adding columns when needed, and advance by Step once all keys are released</source>
+        <translation>Gleichzeitig gehaltene Noten im Step-Modus auf Spalten verteilen, bei Bedarf Spalten hinzufügen und um Step weiterrücken, sobald alle Tasten losgelassen sind</translation>
+    </message>
+    <message>
+        <source>Auto-add columns (live recording):</source>
+        <translation>Spalten automatisch hinzufügen (Live-Aufnahme):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous or overlapping notes while playing across free columns, auto-adding columns when needed</source>
+        <translation>Gleichzeitige oder überlappende Noten beim Spielen auf freie Spalten verteilen und bei Bedarf Spalten hinzufügen</translation>
+    </message>
+    <message>
+        <source>Max auto-added columns:</source>
+        <translation>Max. automatisch hinzugefügte Spalten:</translation>
+    </message>
+    <message>
+        <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
+        <translation>Maximale Anzahl an Spalten, auf die eine Spur bei gleichzeitigen Noten automatisch erweitert wird</translation>
+    </message>
+    <message>
         <source>Session Timer</source>
         <translation>Sitzungstimer</translation>
     </message>

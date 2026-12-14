@@ -26,6 +26,7 @@ namespace noteahead {
 
 class ApplicationService;
 class EditorService;
+class NoteRecordingService;
 class PlayerService;
 class SelectionService;
 class SettingsService;
@@ -41,6 +42,7 @@ public:
                              std::shared_ptr<PlayerService> playerService,
                              std::shared_ptr<SelectionService> selectionService,
                              std::shared_ptr<SettingsService> settingsService,
+                             std::shared_ptr<NoteRecordingService> noteRecordingService = nullptr,
                              QObject * parent = nullptr);
 
     Q_INVOKABLE bool handleKeyPressed(int key, int modifiers, bool isAutoRepeat);
@@ -87,6 +89,7 @@ private:
     std::shared_ptr<PlayerService> m_playerService;
     std::shared_ptr<SelectionService> m_selectionService;
     std::shared_ptr<SettingsService> m_settingsService;
+    std::shared_ptr<NoteRecordingService> m_noteRecordingService;
 
     int m_activeOctave = 3;
     //! Keys that started the note under the cursor rather than their own: a digit can be a note key

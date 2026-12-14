@@ -59,6 +59,7 @@ set(HEADER_FILES
     service/midi_worker_out.hpp
     service/mix_advice_formatter.hpp
     service/mixer_service.hpp
+    service/note_recording_service.hpp
     service/playback_line_clock.hpp
     service/player_service.hpp
     service/player_worker.hpp
@@ -141,6 +142,7 @@ set(SOURCE_FILES
     service/midi_worker_out.cpp
     service/mix_advice_formatter.cpp
     service/mixer_service.cpp
+    service/note_recording_service.cpp
     service/playback_line_clock.cpp
     service/player_service.cpp
     service/player_worker.cpp

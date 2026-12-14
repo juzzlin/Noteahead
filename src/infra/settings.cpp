@@ -50,6 +50,9 @@ const auto midiSyncEnabledKey = "midiSyncEnabled";
 const auto stepRecordingPlayedVelocityKey = "stepRecordingPlayedVelocity";
 const auto modulatorMidiRateKey = "modulatorMidiRate";
 const auto liveRecordingPlayedVelocityKey = "liveRecordingPlayedVelocity";
+const auto autoAddColumnsOnStepRecordingKey = "autoAddColumnsOnStepRecording";
+const auto autoAddColumnsOnLiveRecordingKey = "autoAddColumnsOnLiveRecording";
+const auto maxAutoAddColumnsKey = "maxAutoAddColumns";
 const auto waveViewEnabledKey = "waveViewEnabled";
 const auto performancePanelEnabledKey = "performancePanelEnabled";
 const auto performancePanelHeightKey = "performancePanelHeight";
@@ -538,6 +541,57 @@ void setLiveRecordingPlayedVelocity(bool enabled)
     QSettings settings;
     settings.beginGroup(settingsGroupMidi);
     settings.setValue(liveRecordingPlayedVelocityKey, enabled);
+    settings.endGroup();
+}
+
+bool autoAddColumnsOnStepRecording()
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupEditor);
+    const auto enabled = settings.value(autoAddColumnsOnStepRecordingKey, true).toBool();
+    settings.endGroup();
+    return enabled;
+}
+
+void setAutoAddColumnsOnStepRecording(bool enabled)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupEditor);
+    settings.setValue(autoAddColumnsOnStepRecordingKey, enabled);
+    settings.endGroup();
+}
+
+bool autoAddColumnsOnLiveRecording()
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupEditor);
+    const auto enabled = settings.value(autoAddColumnsOnLiveRecordingKey, true).toBool();
+    settings.endGroup();
+    return enabled;
+}
+
+void setAutoAddColumnsOnLiveRecording(bool enabled)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupEditor);
+    settings.setValue(autoAddColumnsOnLiveRecordingKey, enabled);
+    settings.endGroup();
+}
+
+int maxAutoAddColumns(int defaultCount)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupEditor);
+    const auto count = settings.value(maxAutoAddColumnsKey, defaultCount).toInt();
+    settings.endGroup();
+    return count;
+}
+
+void setMaxAutoAddColumns(int count)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupEditor);
+    settings.setValue(maxAutoAddColumnsKey, count);
     settings.endGroup();
 }
 

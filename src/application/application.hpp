@@ -83,6 +83,7 @@ class MidiSettingsModel;
 class MixerService;
 class NoteColumnLineContainerHelper;
 class NoteColumnModelHandler;
+class NoteRecordingService;
 class ParameterAutomationsModel;
 class PitchBendAutomationsModel;
 class PlayerService;
@@ -239,6 +240,7 @@ private:
     std::shared_ptr<PlayerService> m_playerService;
     std::shared_ptr<KeyService> m_keyService;
     std::shared_ptr<SongOverviewController> m_songOverviewController;
+    std::shared_ptr<NoteRecordingService> m_noteRecordingService;
     std::shared_ptr<KeyboardService> m_keyboardService;
     std::shared_ptr<XyPadRecordingService> m_xyPadRecordingService;
     std::shared_ptr<MidiRecordingService> m_midiRecordingService;

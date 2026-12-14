@@ -15096,6 +15096,30 @@ Audio files will appear next to the current project file.</source>
         <translation>在底栏左半部分显示键盘提示。关闭时通知将占用整条栏</translation>
     </message>
     <message>
+        <source>Auto-add columns (step recording):</source>
+        <translation>步进录音时自动添加音轨列：</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous held notes in step mode across columns, auto-adding columns when needed, and advance by Step once all keys are released</source>
+        <translation>在步进模式下将同时按住的音符分配到各列，需要时自动添加新列，并在松开所有按键后按步长前移</translation>
+    </message>
+    <message>
+        <source>Auto-add columns (live recording):</source>
+        <translation>实时录音时自动添加音轨列：</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous or overlapping notes while playing across free columns, auto-adding columns when needed</source>
+        <translation>在播放录音时将同时或重叠的音符分配到空闲列，需要时自动添加新列</translation>
+    </message>
+    <message>
+        <source>Max auto-added columns:</source>
+        <translation>自动添加的最大列数：</translation>
+    </message>
+    <message>
+        <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
+        <translation>录制同时音符时音轨自动扩展的最大列数</translation>
+    </message>
+    <message>
         <source>Session Timer</source>
         <translation>会话计时器</translation>
     </message>

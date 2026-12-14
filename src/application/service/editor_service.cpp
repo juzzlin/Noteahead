@@ -1865,22 +1865,27 @@ void EditorService::deleteNoteDataAtPosition(const Position & position, bool shi
 
 bool EditorService::requestNoteOnAtCurrentPosition(quint8 key, quint8 octave, quint8 velocity)
 {
-    if (m_state.cursorPosition.lineColumn) {
+    return requestNoteOnAtPosition(m_state.cursorPosition, key, octave, velocity);
+}
+
+bool EditorService::requestNoteOnAtPosition(const Position & position, quint8 key, quint8 octave, quint8 velocity)
+{
+    if (position.lineColumn) {
         juzzlin::L(TAG).debug() << "Not on note column";
         return false;
     }
 
     if (const auto midiNote = NoteConverter::keyAndOctaveToMidiNote(key, octave); midiNote.has_value()) {
-        juzzlin::L(TAG).debug() << "Note ON requested at position " << m_state.cursorPosition.toString() << ": " << midiNote->first
+        juzzlin::L(TAG).debug() << "Note ON requested at position " << position.toString() << ": " << midiNote->first
                                 << ", MIDI Note = " << static_cast<int>(midiNote->second) << ", Velocity = " << static_cast<int>(velocity);
-        NoteData noteData { m_state.cursorPosition.track, m_state.cursorPosition.column };
+        NoteData noteData { position.track, position.column };
         noteData.setAsNoteOn(midiNote->second, velocity);
 
         NoteEditCommand::ChangeList changes;
-        if (const auto oldNoteData = m_song->noteDataAtPosition(m_state.cursorPosition); oldNoteData) {
-            changes.emplace_back(m_state.cursorPosition, *oldNoteData, noteData);
+        if (const auto oldNoteData = m_song->noteDataAtPosition(position); oldNoteData) {
+            changes.emplace_back(position, *oldNoteData, noteData);
         } else {
-            changes.emplace_back(m_state.cursorPosition, NoteData { m_state.cursorPosition.track, m_state.cursorPosition.column }, noteData);
+            changes.emplace_back(position, NoteData { position.track, position.column }, noteData);
         }
 
         m_undoStack->push(std::make_shared<NoteEditCommand>(m_song, std::move(changes), m_state.cursorPosition, m_state.cursorPosition, [this](const Position & pos) {

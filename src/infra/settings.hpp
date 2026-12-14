@@ -102,6 +102,15 @@ void setStepRecordingPlayedVelocity(bool enabled);
 bool liveRecordingPlayedVelocity();
 void setLiveRecordingPlayedVelocity(bool enabled);
 
+bool autoAddColumnsOnStepRecording();
+void setAutoAddColumnsOnStepRecording(bool enabled);
+
+bool autoAddColumnsOnLiveRecording();
+void setAutoAddColumnsOnLiveRecording(bool enabled);
+
+int maxAutoAddColumns(int defaultCount);
+void setMaxAutoAddColumns(int count);
+
 //! Messages per second per controller or pitch bend a modulator may send to external gear.
 int modulatorMidiRate(int defaultRate);
 void setModulatorMidiRate(int rate);

@@ -35,7 +35,7 @@ SectionBox {
             // controls of all sections start at the same x whatever their labels say
             GridLayout {
                 columns: 2
-                rows: 7
+                rows: 13
                 anchors.left: parent.left
                 anchors.right: parent.right
                 Label {
@@ -239,6 +239,81 @@ SectionBox {
                     ToolTip.timeout: Constants.toolTipTimeout
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar")
+                }
+                LayoutSeparator {
+                    Layout.row: 9
+                    Layout.columnSpan: 2
+                }
+                Label {
+                    text: qsTr("Auto-add columns (step recording):")
+                    Layout.column: 0
+                    Layout.columnSpan: 1
+                    Layout.row: 10
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                }
+                CheckBox {
+                    id: autoAddColumnsStepCheckBox
+                    Layout.column: 1
+                    Layout.columnSpan: 1
+                    Layout.row: 10
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    checked: settingsService.autoAddColumnsOnStepRecording
+                    onToggled: settingsService.autoAddColumnsOnStepRecording = checked
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Spread simultaneous held notes in step mode across columns, auto-adding columns when needed, and advance by Step once all keys are released")
+                }
+                Label {
+                    text: qsTr("Auto-add columns (live recording):")
+                    Layout.column: 0
+                    Layout.columnSpan: 1
+                    Layout.row: 11
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                }
+                CheckBox {
+                    id: autoAddColumnsLiveCheckBox
+                    Layout.column: 1
+                    Layout.columnSpan: 1
+                    Layout.row: 11
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    checked: settingsService.autoAddColumnsOnLiveRecording
+                    onToggled: settingsService.autoAddColumnsOnLiveRecording = checked
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Spread simultaneous or overlapping notes while playing across free columns, auto-adding columns when needed")
+                }
+                Label {
+                    text: qsTr("Max auto-added columns:")
+                    Layout.column: 0
+                    Layout.columnSpan: 1
+                    Layout.row: 12
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                }
+                SpinBox {
+                    id: maxAutoAddColumnsSpinBox
+                    Layout.column: 1
+                    Layout.columnSpan: 1
+                    Layout.row: 12
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    from: settingsService.minMaxAutoAddColumns
+                    to: settingsService.maxMaxAutoAddColumns
+                    editable: true
+                    enabled: settingsService.autoAddColumnsOnStepRecording || settingsService.autoAddColumnsOnLiveRecording
+                    value: settingsService.maxAutoAddColumns
+                    onValueModified: settingsService.maxAutoAddColumns = value
+                    Keys.onReturnPressed: focus = false
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Maximum number of columns a track automatically expands to when recording simultaneous notes")
                 }
             }
         }

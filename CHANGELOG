@@ -16,6 +16,8 @@ New features:
 
 * Parameter automations, LFO and XY Pad: the target list shows the track's own targets in the accent colour
 
+* Recording: automatically add columns (configurable max, 4 by default) when simultaneous or overlapping notes are recorded from a MIDI controller or PC keyboard in either step or live mode, with independent toggles under `Settings => General => Editor`
+
 Bug fixes:
 
 Other:

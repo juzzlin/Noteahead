@@ -100,6 +100,7 @@
 #include "service/midi_service.hpp"
 #include "service/mixer_service.hpp"
 #include "service/mixing_overview_service.hpp"
+#include "service/note_recording_service.hpp"
 #include "service/player_service.hpp"
 #include "service/preset_service.hpp"
 #include "service/property_service.hpp"
@@ -265,7 +266,8 @@ Application::Application(int & argc, char ** argv)
   , m_playerService { std::make_shared<PlayerService>(m_midiService, m_mixerService, m_automationService, m_settingsService, m_sideChainService, m_jackService) }
   , m_keyService { std::make_shared<KeyService>(m_editorService, m_deviceService, m_settingsService) }
   , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService) }
-  , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService) }
+  , m_noteRecordingService { std::make_shared<NoteRecordingService>(m_editorService, m_settingsService) }
+  , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService, m_noteRecordingService) }
   , m_xyPadRecordingService { std::make_shared<XyPadRecordingService>(m_deviceService, m_editorService, m_automationService) }
   , m_midiRecordingService { std::make_shared<MidiRecordingService>(m_editorService, m_automationService) }
   , m_sessionTimerService { std::make_shared<SessionTimerService>(m_editorService, m_settingsService) }
@@ -874,18 +876,16 @@ void Application::connectMidiService()
     connect(m_midiService.get(), &MidiService::noteOnReceived, this, [this](const auto &, const auto & data) {
         if (m_applicationService->editMode() && m_editorService->isAtNoteColumn()) {
             const auto [key, octave] = NoteConverter::midiToKeyAndOctave(data.note());
-            const auto velocity = m_settingsService->recordingVelocity(m_playerService->isPlaying(), data.velocity());
-            if (m_editorService->requestNoteOnAtCurrentPosition(key, octave, velocity)) {
-                if (!m_playerService->isPlaying()) {
-                    m_editorService->requestScroll(m_settingsService->step());
-                }
-            }
+            const auto isLive = m_playerService->isPlaying();
+            const auto velocity = m_settingsService->recordingVelocity(isLive, data.velocity());
+            m_noteRecordingService->recordNoteOn(key, octave, velocity, isLive);
         }
     });
 
     // Stop a note via a MIDI controller
     connect(m_midiService.get(), &MidiService::noteOffReceived, this, [this](const auto &, const auto & data) {
         m_applicationService->requestLiveMidiNoteOff(data.note());
+        m_noteRecordingService->recordNoteOff(data.note(), m_playerService->isPlaying());
     });
 
     // Apply pitch bend via a MIDI controller
@@ -990,6 +990,15 @@ void Application::connectPlayerService()
         m_xyPadRecordingService->setTick(tick, lookahead);
         m_midiRecordingService->setTick(tick, lookahead);
     });
+    connect(m_playerService.get(), &PlayerService::isPlayingChanged, m_noteRecordingService.get(), &NoteRecordingService::reset);
+    connect(m_applicationService.get(), &ApplicationService::editModeChanged, m_noteRecordingService.get(), &NoteRecordingService::reset);
+    connect(m_editorService.get(), &EditorService::songChanged, m_noteRecordingService.get(), &NoteRecordingService::reset);
+    connect(m_editorService.get(), &EditorService::columnDeleted, m_noteRecordingService.get(), &NoteRecordingService::reset);
+    connect(m_midiSettingsModel.get(), &MidiSettingsModel::controllerPortChanged, m_noteRecordingService.get(), &NoteRecordingService::reset);
+    connect(m_editorService.get(), &EditorService::positionChanged, this, [this](const Position & newPos, const Position & oldPos) {
+        m_noteRecordingService->onPositionChanged(newPos, oldPos, m_playerService->isPlaying());
+    });
+
     const auto armRecording = [this] {
         const bool armed = m_playerService->isPlaying() && m_applicationService->editMode();
         m_xyPadRecordingService->setArmed(armed);

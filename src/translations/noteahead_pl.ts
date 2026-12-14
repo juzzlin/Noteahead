@@ -15100,6 +15100,30 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Pokaż wskazówki klawiaturowe w lewej połowie dolnego paska. Po wyłączeniu powiadomienia zajmują cały pasek</translation>
     </message>
     <message>
+        <source>Auto-add columns (step recording):</source>
+        <translation>Auto-dodawanie kolumn (nagrywanie krokowe):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous held notes in step mode across columns, auto-adding columns when needed, and advance by Step once all keys are released</source>
+        <translation>Rozdziela jednocześnie przytrzymywane nuty w trybie krokowym po kolumnach, dodając kolumny w razie potrzeby, i przesuwa o Step po puszczeniu wszystkich klawiszy</translation>
+    </message>
+    <message>
+        <source>Auto-add columns (live recording):</source>
+        <translation>Auto-dodawanie kolumn (nagrywanie na żywo):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous or overlapping notes while playing across free columns, auto-adding columns when needed</source>
+        <translation>Rozdziela jednoczesne lub nakładające się nuty podczas odtwarzania na wolne kolumny, dodając kolumny w razie potrzeby</translation>
+    </message>
+    <message>
+        <source>Max auto-added columns:</source>
+        <translation>Maks. auto-dodanych kolumn:</translation>
+    </message>
+    <message>
+        <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
+        <translation>Maksymalna liczba kolumn, do których ścieżka automatycznie się rozszerza podczas nagrywania jednoczesnych nut</translation>
+    </message>
+    <message>
         <source>Session Timer</source>
         <translation>Licznik sesji</translation>
     </message>

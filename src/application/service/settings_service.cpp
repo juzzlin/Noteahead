@@ -36,6 +36,9 @@ constexpr int MaxVisibleLines { 64 };
 constexpr int DefaultVisibleLines { 32 };
 //! The lines one step of the editor's zoom adds or takes away.
 constexpr int VisibleLinesZoomStep { 4 };
+constexpr int MinMaxAutoAddColumns { 2 };
+constexpr int MaxMaxAutoAddColumns { 16 };
+constexpr int DefaultMaxAutoAddColumns { 4 };
 
 } // namespace
 
@@ -59,6 +62,9 @@ SettingsService::SettingsService()
   , m_midiSyncEnabled { Settings::midiSyncEnabled() }
   , m_stepRecordingPlayedVelocity { Settings::stepRecordingPlayedVelocity() }
   , m_liveRecordingPlayedVelocity { Settings::liveRecordingPlayedVelocity() }
+  , m_autoAddColumnsOnStepRecording { Settings::autoAddColumnsOnStepRecording() }
+  , m_autoAddColumnsOnLiveRecording { Settings::autoAddColumnsOnLiveRecording() }
+  , m_maxAutoAddColumns { std::clamp(Settings::maxAutoAddColumns(DefaultMaxAutoAddColumns), MinMaxAutoAddColumns, MaxMaxAutoAddColumns) }
   , m_modulatorMidiRate { std::clamp(Settings::modulatorMidiRate(MidiOutputQueue::DefaultMaxRate), MinModulatorMidiRate, MaxModulatorMidiRate) }
   , m_waveViewEnabled { Settings::waveViewEnabled() }
   , m_performancePanelEnabled { Settings::performancePanelEnabled() }
@@ -355,6 +361,59 @@ void SettingsService::setLiveRecordingPlayedVelocity(bool enabled)
         Settings::setLiveRecordingPlayedVelocity(enabled);
         emit liveRecordingPlayedVelocityChanged();
     }
+}
+
+bool SettingsService::autoAddColumnsOnStepRecording() const
+{
+    return m_autoAddColumnsOnStepRecording;
+}
+
+void SettingsService::setAutoAddColumnsOnStepRecording(bool enabled)
+{
+    if (m_autoAddColumnsOnStepRecording != enabled) {
+        m_autoAddColumnsOnStepRecording = enabled;
+        Settings::setAutoAddColumnsOnStepRecording(enabled);
+        emit autoAddColumnsOnStepRecordingChanged();
+    }
+}
+
+bool SettingsService::autoAddColumnsOnLiveRecording() const
+{
+    return m_autoAddColumnsOnLiveRecording;
+}
+
+void SettingsService::setAutoAddColumnsOnLiveRecording(bool enabled)
+{
+    if (m_autoAddColumnsOnLiveRecording != enabled) {
+        m_autoAddColumnsOnLiveRecording = enabled;
+        Settings::setAutoAddColumnsOnLiveRecording(enabled);
+        emit autoAddColumnsOnLiveRecordingChanged();
+    }
+}
+
+int SettingsService::maxAutoAddColumns() const
+{
+    return m_maxAutoAddColumns;
+}
+
+void SettingsService::setMaxAutoAddColumns(int count)
+{
+    count = std::clamp(count, MinMaxAutoAddColumns, MaxMaxAutoAddColumns);
+    if (m_maxAutoAddColumns != count) {
+        m_maxAutoAddColumns = count;
+        Settings::setMaxAutoAddColumns(count);
+        emit maxAutoAddColumnsChanged();
+    }
+}
+
+int SettingsService::minMaxAutoAddColumns() const
+{
+    return MinMaxAutoAddColumns;
+}
+
+int SettingsService::maxMaxAutoAddColumns() const
+{
+    return MaxMaxAutoAddColumns;
 }
 
 quint8 SettingsService::recordingVelocity(bool live, quint8 playedVelocity) const

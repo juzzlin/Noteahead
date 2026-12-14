@@ -15098,6 +15098,30 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Toetsenbordtips tonen in de linkerhelft van de onderbalk. Uitgeschakeld gebruiken meldingen de hele balk</translation>
     </message>
     <message>
+        <source>Auto-add columns (step recording):</source>
+        <translation>Kolommen autom. toevoegen (step-opname):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous held notes in step mode across columns, auto-adding columns when needed, and advance by Step once all keys are released</source>
+        <translation>Verdeelt gelijktijdig ingehouden noten in step-modus over kolommen, voegt zo nodig kolommen toe en gaat Step vooruit zodra alle toetsen worden losgelaten</translation>
+    </message>
+    <message>
+        <source>Auto-add columns (live recording):</source>
+        <translation>Kolommen autom. toevoegen (live-opname):</translation>
+    </message>
+    <message>
+        <source>Spread simultaneous or overlapping notes while playing across free columns, auto-adding columns when needed</source>
+        <translation>Verdeelt gelijktijdige of overlappende noten tijdens het afspelen over vrije kolommen en voegt zo nodig kolommen toe</translation>
+    </message>
+    <message>
+        <source>Max auto-added columns:</source>
+        <translation>Max. autom. toegevoegde kolommen:</translation>
+    </message>
+    <message>
+        <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
+        <translation>Maximaal aantal kolommen waartoe een spoor automatisch uitbreidt bij het opnemen van gelijktijdige noten</translation>
+    </message>
+    <message>
         <source>Session Timer</source>
         <translation>Sessietimer</translation>
     </message>

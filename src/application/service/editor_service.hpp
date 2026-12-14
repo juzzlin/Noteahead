@@ -304,6 +304,8 @@ public:
     //! that state had no way of being got back to once a value had been typed.
     virtual Q_INVOKABLE bool requestPanClearAtCurrentPosition();
     virtual Q_INVOKABLE bool requestNoteOnAtCurrentPosition(quint8 key, quint8 octave, quint8 velocity);
+    //! Writes a note-on event directly at @p position without moving the cursor across columns.
+    virtual bool requestNoteOnAtPosition(const Position & position, quint8 key, quint8 octave, quint8 velocity);
     virtual Q_INVOKABLE bool requestNoteOffAtCurrentPosition();
     virtual Q_INVOKABLE void requestNoteOffAtColumnFirstLine();
     virtual Q_INVOKABLE void requestNoteOffAtTrackFirstLine();
