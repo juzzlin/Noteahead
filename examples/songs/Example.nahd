@@ -1,15 +1,24 @@
 <?xml version="1.0"?>
-<Project fileFormatVersion="1.0" applicationName="Noteahead" applicationVersion="13.0.0" createdDate="2026-08-28T22:11:41.287">
- <Song beatsPerMinute="120" linesPerBeat="8" timeSpent="1855">
+<Project fileFormatVersion="1.0" applicationName="Noteahead" applicationVersion="14.0.0" applicationCommit="3b64b88e14ae658d187457f5b0834734123fbba2" createdDate="2026-08-28T22:11:41.287">
+ <Song beatsPerMinute="124" linesPerBeat="8" timeSpent="2974">
   <Metadata>
    <Tags>
     <Tag name="Artist" value="Jussi Lind"/>
     <Tag name="Composer" value="Jussi Lind"/>
-    <Tag name="Genre" value="Demo"/>
+    <Tag name="Genre" value="Melodic Electronic"/>
     <Tag name="Title" value="Noteahead Example Song 1"/>
-    <Tag name="comment" value="This is not a **real** song, just a demo that shows how to use built-in devices, effect racks, and some MIDI CC automations."/>
+    <Tag name="comment" value="Built-in devices, Auto Ducker side-chaining, Master Sends, MIDI CC &amp; Parameter Automation, and Magic Master mastering."/>
    </Tags>
-   <RenderSettings format="1" sampleRate="48000" bitDepth="1" oversampleFactor="4" fastRender="false" normalizeEnabled="false" normalizeLevelTenthsDb="-10" trimEnabled="false" trimMinutes="0" trimSeconds="32" fadeOutEnabled="false" fadeOutSeconds="0" fadeOutTenths="0" silenceEnabled="false" silenceSeconds="0" silenceTenths="0" analyzeEnabled="true"/>
+   <Notes>Noteahead Example Song 1
+
+Features demonstrated:
+- DrumSynth V2 with custom per-voice EQ &amp; Reverb 224 sends (plus MIDI CC 16 Kick HPF sweep)
+- BassSynth TD V2 side-chained via Auto Ducker + MIDI CC 74 filter sweeps
+- PianoSynth V2 chord automation columns (Min3 / Maj3) &amp; dotted-8th Delay
+- Synth wide stereo pad + Shimmer Reverb send
+- WavetableSynth arpeggio with Parameter Automation &amp; Noise FX transition risers
+- Pre-calibrated Magic Master (Classic Trance) + master metering rack</Notes>
+   <RenderSettings format="1" sampleRate="48000" bitDepth="1" ditherMode="1" oversampleFactor="4" fastRender="false" normalizeEnabled="false" normalizeLevelTenthsDb="-10" trimEnabled="false" trimMinutes="0" trimSeconds="32" fadeOutEnabled="true" fadeOutSeconds="0" fadeOutTenths="3" silenceEnabled="true" silenceSeconds="1" silenceTenths="5" analyzeEnabled="true"/>
   </Metadata>
   <SongSettings autoNoteOffOffset="40" autoNoteOffSyncEnabled="false" autoNoteOffSyncDenominator="32"/>
   <PlayOrder>
@@ -34,6 +43,21 @@
     <Location pattern="2" track="0" column="0"/>
     <Interpolation line0="0" line1="127" value0="0" value1="127"/>
    </MidiCcAutomation>
+   <ParameterAutomation eventsPerBeat="0" lineOffset="0" comment="Arp Cutoff Riser" enabled="true">
+    <Target owner="device" ownerId="a939eb1c-0763-4164-af96-b1ce6855a993" parameter="lpfCutoff"/>
+    <Location pattern="1" track="4" column="0"/>
+    <Interpolation line0="64" line1="127" value0="0.28" value1="0.76"/>
+   </ParameterAutomation>
+   <ParameterAutomation eventsPerBeat="0" lineOffset="0" comment="Arp Filter Sweep Down" enabled="true">
+    <Target owner="device" ownerId="a939eb1c-0763-4164-af96-b1ce6855a993" parameter="lpfCutoff"/>
+    <Location pattern="2" track="4" column="0"/>
+    <Interpolation line0="0" line1="127" value0="0.78" value1="0.24" curve="EaseInOut"/>
+   </ParameterAutomation>
+   <ParameterAutomation eventsPerBeat="0" lineOffset="0" comment="Wavetable Morph" enabled="true">
+    <Target owner="device" ownerId="a939eb1c-0763-4164-af96-b1ce6855a993" parameter="osc1Pos"/>
+    <Location pattern="2" track="4" column="0"/>
+    <Interpolation line0="0" line1="127" value0="0.65" value1="0.2"/>
+   </ParameterAutomation>
   </Automation>
   <Devices>
    <Device slot="0" name="Noteahead Internal Device 1" typeName="Noteahead DrumSynth V2" category="Drums" typeId="cf30a9f9-3709-45e3-bf96-80676a5f524b" uuid="524629b9-54b4-406e-a4a8-945f4eacd425">
@@ -59,9 +83,9 @@
      <Parameter name="ClosedHiHat_ampSustain" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="ClosedHiHat_cutoff" valueType="float" value="9270" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="ClosedHiHat_decay" valueType="float" value="1000" min="0" max="10000" default="1000" scale="100"/>
-     <Parameter name="ClosedHiHat_fader" valueType="float" value="2650" min="0" max="10000" default="2735" scale="100"/>
+     <Parameter name="ClosedHiHat_fader" valueType="float" value="2360" min="0" max="10000" default="2735" scale="100"/>
      <Parameter name="ClosedHiHat_hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="ClosedHiHat_pan" valueType="float" value="6000" min="0" max="10000" default="6000" scale="100"/>
+     <Parameter name="ClosedHiHat_pan" valueType="float" value="5600" min="0" max="10000" default="6000" scale="100"/>
      <Parameter name="ClosedHiHat_resonance" valueType="float" value="1870" min="0" max="10000" default="3000" scale="100"/>
      <Parameter name="ClosedHiHat_tune" valueType="float" value="5000" min="0" max="10000" default="7000" scale="100"/>
      <Parameter name="Crash_ampAttack" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
@@ -75,7 +99,7 @@
      <Parameter name="Crash_decay" valueType="float" value="4880" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Crash_fader" valueType="float" value="1540" min="0" max="10000" default="3171" scale="100"/>
      <Parameter name="Crash_hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="Crash_pan" valueType="float" value="7750" min="0" max="10000" default="7750" scale="100"/>
+     <Parameter name="Crash_pan" valueType="float" value="6000" min="0" max="10000" default="7750" scale="100"/>
      <Parameter name="Crash_resonance" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
      <Parameter name="Crash_tune" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Crash_wobble" valueType="float" value="7430" min="0" max="10000" default="5000" scale="100"/>
@@ -102,7 +126,7 @@
      <Parameter name="Kick_attack" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Kick_clickTune" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Kick_cutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="Kick_decay" valueType="float" value="2000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="Kick_decay" valueType="float" value="1060" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Kick_fader" valueType="float" value="7500" min="0" max="10000" default="7500" scale="100"/>
      <Parameter name="Kick_hpfCutoff" valueType="float" value="1300" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="Kick_pan" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
@@ -145,9 +169,9 @@
      <Parameter name="OpenHiHat_ampSustain" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="OpenHiHat_cutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="OpenHiHat_decay" valueType="float" value="8000" min="0" max="10000" default="8000" scale="100"/>
-     <Parameter name="OpenHiHat_fader" valueType="float" value="2879" min="0" max="10000" default="3666" scale="100"/>
+     <Parameter name="OpenHiHat_fader" valueType="float" value="2660" min="0" max="10000" default="3666" scale="100"/>
      <Parameter name="OpenHiHat_hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="OpenHiHat_pan" valueType="float" value="3500" min="0" max="10000" default="3500" scale="100"/>
+     <Parameter name="OpenHiHat_pan" valueType="float" value="4400" min="0" max="10000" default="3500" scale="100"/>
      <Parameter name="OpenHiHat_resonance" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
      <Parameter name="OpenHiHat_tune" valueType="float" value="6000" min="0" max="10000" default="6000" scale="100"/>
      <Parameter name="ReverseCrash_ampAttack" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
@@ -202,14 +226,14 @@
      <Parameter name="Snare_decay" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Snare_fader" valueType="float" value="7450" min="0" max="10000" default="7450" scale="100"/>
      <Parameter name="Snare_hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="Snare_pan" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
+     <Parameter name="Snare_pan" valueType="float" value="4800" min="0" max="10000" default="3000" scale="100"/>
      <Parameter name="Snare_snappy" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Snare_tone" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="Snare_tune" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="fader" valueType="float" value="7500" min="0" max="10000" default="7500" scale="100"/>
-     <Parameter name="faderPosition" valueType="int" value="0"/>
-     <Parameter name="gain" valueType="float" value="-497" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="faderPosition" valueType="int" value="1"/>
+     <Parameter name="gain" valueType="float" value="-716" min="-3000" max="3000" default="0" scale="100"/>
      <Parameter name="gainStagingMode" valueType="int" value="0"/>
      <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
      <Parameter name="hpfSlope" valueType="int" value="0"/>
@@ -221,33 +245,33 @@
     <Voices>
      <Voice index="0">
       <InsertEffects enabled="true">
-       <Effect slot="3" typeId="b2e1f3a4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" type="eq8bandparametric" id="b5f17d61-5022-46e8-a17b-ccc075ba669d" enabled="true">
+       <Effect slot="0" typeId="b2e1f3a4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" type="eq8bandparametric" id="78b1d96d-2c7c-4919-9c59-d536d03e6cfd" enabled="true">
         <Parameter name="autoGain" valueType="bool" value="false"/>
-        <Parameter name="band1Freq" valueType="float" value="1193" min="20" max="20000" default="10010" scale="100"/>
+        <Parameter name="band1Freq" valueType="float" value="1379" min="20" max="20000" default="10010" scale="100"/>
         <Parameter name="band1Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
         <Parameter name="band1Q" valueType="float" value="43" min="1" max="100" default="58" scale="10"/>
         <Parameter name="band1Slope" valueType="int" value="0"/>
         <Parameter name="band1Type" valueType="int" value="4"/>
-        <Parameter name="band2Freq" valueType="float" value="2946" min="20" max="20000" default="10010" scale="100"/>
-        <Parameter name="band2Gain" valueType="float" value="300" min="-2400" max="2400" default="0" scale="100"/>
-        <Parameter name="band2Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+        <Parameter name="band2Freq" valueType="float" value="2670" min="20" max="20000" default="10010" scale="100"/>
+        <Parameter name="band2Gain" valueType="float" value="-320" min="-2400" max="2400" default="0" scale="100"/>
+        <Parameter name="band2Q" valueType="float" value="67" min="1" max="100" default="58" scale="10"/>
         <Parameter name="band2Slope" valueType="int" value="0"/>
         <Parameter name="band2Type" valueType="int" value="1"/>
-        <Parameter name="band3Freq" valueType="float" value="6956" min="20" max="20000" default="10010" scale="100"/>
-        <Parameter name="band3Gain" valueType="float" value="-300" min="-2400" max="2400" default="0" scale="100"/>
-        <Parameter name="band3Q" valueType="float" value="54" min="1" max="100" default="58" scale="10"/>
+        <Parameter name="band3Freq" valueType="float" value="4816" min="20" max="20000" default="10010" scale="100"/>
+        <Parameter name="band3Gain" valueType="float" value="100" min="-2400" max="2400" default="0" scale="100"/>
+        <Parameter name="band3Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
         <Parameter name="band3Slope" valueType="int" value="0"/>
         <Parameter name="band3Type" valueType="int" value="1"/>
-        <Parameter name="band4Freq" valueType="float" value="14959" min="20" max="20000" default="10010" scale="100"/>
-        <Parameter name="band4Gain" valueType="float" value="200" min="-2400" max="2400" default="0" scale="100"/>
-        <Parameter name="band4Q" valueType="float" value="59" min="1" max="100" default="58" scale="10"/>
+        <Parameter name="band4Freq" valueType="float" value="7653" min="20" max="20000" default="10010" scale="100"/>
+        <Parameter name="band4Gain" valueType="float" value="-200" min="-2400" max="2400" default="0" scale="100"/>
+        <Parameter name="band4Q" valueType="float" value="63" min="1" max="100" default="58" scale="10"/>
         <Parameter name="band4Slope" valueType="int" value="0"/>
         <Parameter name="band4Type" valueType="int" value="1"/>
-        <Parameter name="band5Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
-        <Parameter name="band5Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
-        <Parameter name="band5Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+        <Parameter name="band5Freq" valueType="float" value="14699" min="20" max="20000" default="10010" scale="100"/>
+        <Parameter name="band5Gain" valueType="float" value="200" min="-2400" max="2400" default="0" scale="100"/>
+        <Parameter name="band5Q" valueType="float" value="59" min="1" max="100" default="58" scale="10"/>
         <Parameter name="band5Slope" valueType="int" value="0"/>
-        <Parameter name="band5Type" valueType="int" value="0"/>
+        <Parameter name="band5Type" valueType="int" value="1"/>
         <Parameter name="band6Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
         <Parameter name="band6Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
         <Parameter name="band6Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
@@ -335,54 +359,35 @@
      </Voice>
     </Voices>
    </Device>
-   <Device slot="1" name="Noteahead Internal Device 2" typeName="Noteahead BassSynth" category="Synths" typeId="7d9c1e4b-2f3a-4b5c-8d6e-9f0a1b2c3d4e" uuid="9a153cdf-490d-434c-882b-eb9c4867e379">
-    <InsertEffects enabled="true"/>
-    <Parameters>
-     <Parameter name="accent" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="decay" valueType="float" value="2400" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="distDrive" valueType="float" value="2030" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="distLevel" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="distTone" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="envMod" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="fader" valueType="float" value="4740" min="0" max="10000" default="7500" scale="100"/>
-     <Parameter name="faderPosition" valueType="int" value="0"/>
-     <Parameter name="gain" valueType="float" value="-1416" min="-3000" max="3000" default="0" scale="100"/>
-     <Parameter name="gainStagingMode" valueType="int" value="0"/>
-     <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
-     <Parameter name="hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="lpfCutoff" valueType="float" value="3070" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="lpfResonance" valueType="float" value="2060" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="pan" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="pitch" valueType="float" value="0" min="-1200" max="1200" default="0" scale="1"/>
-     <Parameter name="pitchBendRange" valueType="int" value="2"/>
-     <Parameter name="sendTap" valueType="int" value="0"/>
-     <Parameter name="slide" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="stereoWidth" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="subLevel" valueType="float" value="2000" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="subOctave" valueType="int" value="1"/>
-     <Parameter name="waveform" valueType="int" value="1"/>
-    </Parameters>
-   </Device>
-   <Device slot="2" name="Noteahead Internal Device 3" typeName="Noteahead PianoSynth V2" category="Synths" typeId="245d8c24-d3ad-43e2-94d6-e3f90c67ab02" uuid="d7de3f42-6dfa-451f-ad69-246dd53e52c3">
+   <Device slot="1" name="Noteahead Internal Device 2" typeName="Noteahead BassSynthTD V2" category="Synths" typeId="d4e8b2c1-7a3f-4c9e-8b51-2f6a9e4c3d18" uuid="636bad6c-0fd9-40a2-94b1-cd0e0166a37f">
     <InsertEffects enabled="true">
-     <Effect slot="1" typeId="b2e1f3a4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" type="eq8bandparametric" id="b2e66d41-6459-4114-b544-ca7b82698f7e" enabled="true">
+     <Effect slot="0" typeId="8c1d5e93-4f27-4a6b-b0d8-3e7a1c9f5b24" type="autoducker" id="b97fd4e9-fdd2-48c7-b947-8d392cc2fa6a" enabled="true">
+      <Parameter name="amount" valueType="float" value="-500" min="-2400" max="2400" default="-1200" scale="100"/>
+      <Parameter name="attack" valueType="float" value="352" min="0" max="1000" default="450" scale="1"/>
+      <Parameter name="hold" valueType="float" value="0" min="0" max="500" default="0" scale="1"/>
+      <Parameter name="knee" valueType="float" value="600" min="0" max="2400" default="600" scale="100"/>
+      <Parameter name="release" valueType="float" value="630" min="0" max="1000" default="700" scale="1"/>
+      <Parameter name="sideChainLpf" valueType="float" value="350" min="0" max="1000" default="1000" scale="1"/>
+      <Parameter name="sidechainSourceDevice" valueType="int" value="0"/>
+      <Parameter name="threshold" valueType="float" value="-2000" min="-6000" max="0" default="-2000" scale="100"/>
+     </Effect>
+     <Effect slot="1" typeId="b2e1f3a4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" type="eq8bandparametric" id="71a50a65-18b3-4854-98d6-02df0cd91043" enabled="true">
       <Parameter name="autoGain" valueType="bool" value="false"/>
-      <Parameter name="band1Freq" valueType="float" value="7653" min="20" max="20000" default="10010" scale="100"/>
-      <Parameter name="band1Gain" valueType="float" value="-300" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band1Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band1Freq" valueType="float" value="993" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band1Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band1Q" valueType="float" value="43" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band1Slope" valueType="int" value="0"/>
-      <Parameter name="band1Type" valueType="int" value="1"/>
-      <Parameter name="band2Freq" valueType="float" value="13985" min="20" max="20000" default="10010" scale="100"/>
-      <Parameter name="band2Gain" valueType="float" value="200" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band2Q" valueType="float" value="54" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band1Type" valueType="int" value="4"/>
+      <Parameter name="band2Freq" valueType="float" value="2670" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band2Gain" valueType="float" value="-350" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band2Q" valueType="float" value="70" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band2Slope" valueType="int" value="0"/>
       <Parameter name="band2Type" valueType="int" value="1"/>
-      <Parameter name="band3Freq" valueType="float" value="17690" min="20" max="20000" default="10010" scale="100"/>
-      <Parameter name="band3Gain" valueType="float" value="150" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band3Q" valueType="float" value="59" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band3Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band3Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band3Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band3Slope" valueType="int" value="0"/>
-      <Parameter name="band3Type" valueType="int" value="1"/>
+      <Parameter name="band3Type" valueType="int" value="0"/>
       <Parameter name="band4Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
       <Parameter name="band4Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
       <Parameter name="band4Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
@@ -411,35 +416,110 @@
       <Parameter name="gain" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
       <Parameter name="stereoMode" valueType="int" value="0"/>
      </Effect>
-     <Effect slot="2" typeId="7c2e3d0a-4f6b-4b2a-8c1d-1a2b3c4d5e6f" type="delay" id="e5f1437b-e545-479a-b179-42ebb39649fe" enabled="true">
-      <Parameter name="delayDepth" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
-      <Parameter name="delayFeedback" valueType="float" value="6920" min="0" max="10000" default="3000" scale="100"/>
-      <Parameter name="delayFeedbackHpf" valueType="float" value="4010" min="0" max="10000" default="0" scale="100"/>
+    </InsertEffects>
+    <Parameters>
+     <Parameter name="accent" valueType="float" value="4800" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="decay" valueType="float" value="4030" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="distDrive" valueType="float" value="1600" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="distLevel" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="distTone" valueType="float" value="5500" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="envMod" valueType="float" value="4200" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="fader" valueType="float" value="5330" min="0" max="10000" default="7500" scale="100"/>
+     <Parameter name="faderPosition" valueType="int" value="1"/>
+     <Parameter name="gain" valueType="float" value="-1067" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gainStagingMode" valueType="int" value="0"/>
+     <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
+     <Parameter name="hpfCutoff" valueType="float" value="1000" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="lpfCutoff" valueType="float" value="3400" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="lpfResonance" valueType="float" value="5000" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="pan" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="pitch" valueType="float" value="0" min="-1200" max="1200" default="0" scale="1"/>
+     <Parameter name="pitchBendRange" valueType="int" value="2"/>
+     <Parameter name="sendTap" valueType="int" value="0"/>
+     <Parameter name="slide" valueType="float" value="3038" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="stereoWidth" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="subLevel" valueType="float" value="3000" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="subOctave" valueType="int" value="1"/>
+     <Parameter name="waveform" valueType="int" value="1"/>
+    </Parameters>
+   </Device>
+   <Device slot="2" name="Noteahead Internal Device 3" typeName="Noteahead PianoSynth V2" category="Synths" typeId="245d8c24-d3ad-43e2-94d6-e3f90c67ab02" uuid="d7de3f42-6dfa-451f-ad69-246dd53e52c3">
+    <InsertEffects enabled="true">
+     <Effect slot="0" typeId="b2e1f3a4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" type="eq8bandparametric" id="acc4b36c-74a0-4412-84e8-9eda785dbbbf" enabled="true">
+      <Parameter name="autoGain" valueType="bool" value="false"/>
+      <Parameter name="band1Freq" valueType="float" value="6375" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band1Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band1Q" valueType="float" value="43" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band1Slope" valueType="int" value="0"/>
+      <Parameter name="band1Type" valueType="int" value="4"/>
+      <Parameter name="band2Freq" valueType="float" value="9089" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band2Gain" valueType="float" value="-350" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band2Q" valueType="float" value="56" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band2Slope" valueType="int" value="0"/>
+      <Parameter name="band2Type" valueType="int" value="1"/>
+      <Parameter name="band3Freq" valueType="float" value="15040" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band3Gain" valueType="float" value="220" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band3Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band3Slope" valueType="int" value="0"/>
+      <Parameter name="band3Type" valueType="int" value="1"/>
+      <Parameter name="band4Freq" valueType="float" value="17995" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band4Gain" valueType="float" value="180" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band4Q" valueType="float" value="43" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band4Slope" valueType="int" value="0"/>
+      <Parameter name="band4Type" valueType="int" value="3"/>
+      <Parameter name="band5Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band5Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band5Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band5Slope" valueType="int" value="0"/>
+      <Parameter name="band5Type" valueType="int" value="0"/>
+      <Parameter name="band6Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band6Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band6Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band6Slope" valueType="int" value="0"/>
+      <Parameter name="band6Type" valueType="int" value="0"/>
+      <Parameter name="band7Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band7Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band7Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band7Slope" valueType="int" value="0"/>
+      <Parameter name="band7Type" valueType="int" value="0"/>
+      <Parameter name="band8Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band8Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band8Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band8Slope" valueType="int" value="0"/>
+      <Parameter name="band8Type" valueType="int" value="0"/>
+      <Parameter name="gain" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
+      <Parameter name="stereoMode" valueType="int" value="0"/>
+     </Effect>
+     <Effect slot="1" typeId="7c2e3d0a-4f6b-4b2a-8c1d-1a2b3c4d5e6f" type="delay" id="29c29d87-9dcb-40ff-aef0-5fd884265a88" enabled="true">
+      <Parameter name="delayDepth" valueType="float" value="0" min="0" max="10000" default="5000" scale="100"/>
+      <Parameter name="delayFeedback" valueType="float" value="3400" min="0" max="10000" default="3000" scale="100"/>
+      <Parameter name="delayFeedbackHpf" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
       <Parameter name="delayFeedbackLpf" valueType="float" value="8000" min="0" max="10000" default="10000" scale="100"/>
-      <Parameter name="delayMix" valueType="float" value="3450" min="0" max="10000" default="0" scale="100"/>
+      <Parameter name="delayMix" valueType="float" value="1800" min="0" max="10000" default="0" scale="100"/>
       <Parameter name="delaySync" valueType="bool" value="true"/>
-      <Parameter name="delaySyncDivision" valueType="float" value="2500" min="0" max="10000" default="2500" scale="100"/>
-      <Parameter name="delayTime" valueType="float" value="5000" min="0" max="10000" default="500" scale="1"/>
+      <Parameter name="delaySyncDivision" valueType="float" value="1875" min="0" max="10000" default="2500" scale="100"/>
+      <Parameter name="delayTime" valueType="float" value="500" min="0" max="10000" default="500" scale="1"/>
       <Parameter name="delayType" valueType="int" value="0"/>
      </Effect>
     </InsertEffects>
     <Parameters>
      <Parameter name="attack" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="brightness" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="brightness" valueType="float" value="6200" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="decay" valueType="float" value="2370" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="doubleDecay" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="fader" valueType="float" value="7500" min="0" max="10000" default="7500" scale="100"/>
-     <Parameter name="faderPosition" valueType="int" value="0"/>
-     <Parameter name="gain" valueType="float" value="-972" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="fader" valueType="float" value="7000" min="0" max="10000" default="7500" scale="100"/>
+     <Parameter name="faderPosition" valueType="int" value="1"/>
+     <Parameter name="gain" valueType="float" value="-903" min="-3000" max="3000" default="0" scale="100"/>
      <Parameter name="gainStagingMode" valueType="int" value="0"/>
      <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
      <Parameter name="hardness" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="inharmonicity" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="lpfCutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="pan" valueType="float" value="5970" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="panSpread" valueType="float" value="2000" min="0" max="10000" default="2000" scale="100"/>
+     <Parameter name="pan" valueType="float" value="6000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="panSpread" valueType="float" value="7500" min="0" max="10000" default="2000" scale="100"/>
      <Parameter name="release" valueType="float" value="1500" min="0" max="10000" default="1500" scale="100"/>
      <Parameter name="richness" valueType="float" value="7000" min="0" max="10000" default="7000" scale="100"/>
      <Parameter name="sendTap" valueType="int" value="0"/>
@@ -449,7 +529,63 @@
     </Parameters>
    </Device>
    <Device slot="3" name="Noteahead Internal Device 4" typeName="Noteahead Synth" category="Synths" typeId="26f5a47e-4786-11f1-92b0-0b3f3bef9f74" uuid="20daae85-f923-47e9-86f8-fd38054f9568">
-    <InsertEffects enabled="true"/>
+    <InsertEffects enabled="true">
+     <Effect slot="0" typeId="b2e1f3a4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" type="eq8bandparametric" id="6be4d4c5-1c08-4166-97e7-4cc6650c4efa" enabled="true">
+      <Parameter name="autoGain" valueType="bool" value="false"/>
+      <Parameter name="band1Freq" valueType="float" value="6035" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band1Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band1Q" valueType="float" value="43" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band1Slope" valueType="int" value="0"/>
+      <Parameter name="band1Type" valueType="int" value="4"/>
+      <Parameter name="band2Freq" valueType="float" value="9444" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band2Gain" valueType="float" value="-350" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band2Q" valueType="float" value="54" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band2Slope" valueType="int" value="0"/>
+      <Parameter name="band2Type" valueType="int" value="1"/>
+      <Parameter name="band3Freq" valueType="float" value="17163" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band3Gain" valueType="float" value="150" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band3Q" valueType="float" value="43" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band3Slope" valueType="int" value="0"/>
+      <Parameter name="band3Type" valueType="int" value="3"/>
+      <Parameter name="band4Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band4Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band4Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band4Slope" valueType="int" value="0"/>
+      <Parameter name="band4Type" valueType="int" value="0"/>
+      <Parameter name="band5Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band5Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band5Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band5Slope" valueType="int" value="0"/>
+      <Parameter name="band5Type" valueType="int" value="0"/>
+      <Parameter name="band6Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band6Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band6Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band6Slope" valueType="int" value="0"/>
+      <Parameter name="band6Type" valueType="int" value="0"/>
+      <Parameter name="band7Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band7Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band7Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band7Slope" valueType="int" value="0"/>
+      <Parameter name="band7Type" valueType="int" value="0"/>
+      <Parameter name="band8Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band8Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band8Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band8Slope" valueType="int" value="0"/>
+      <Parameter name="band8Type" valueType="int" value="0"/>
+      <Parameter name="gain" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
+      <Parameter name="stereoMode" valueType="int" value="0"/>
+     </Effect>
+     <Effect slot="1" typeId="8c1d5e93-4f27-4a6b-b0d8-3e7a1c9f5b24" type="autoducker" id="4204554b-6222-4403-a466-522e231d7bee" enabled="true">
+      <Parameter name="amount" valueType="float" value="-900" min="-2400" max="2400" default="-1200" scale="100"/>
+      <Parameter name="attack" valueType="float" value="270" min="0" max="1000" default="450" scale="1"/>
+      <Parameter name="hold" valueType="float" value="0" min="0" max="500" default="0" scale="1"/>
+      <Parameter name="knee" valueType="float" value="600" min="0" max="2400" default="600" scale="100"/>
+      <Parameter name="release" valueType="float" value="683" min="0" max="1000" default="700" scale="1"/>
+      <Parameter name="sideChainLpf" valueType="float" value="1000" min="0" max="1000" default="1000" scale="1"/>
+      <Parameter name="sidechainSourceDevice" valueType="int" value="0"/>
+      <Parameter name="threshold" valueType="float" value="-2000" min="-6000" max="0" default="-2000" scale="100"/>
+     </Effect>
+    </InsertEffects>
     <Parameters>
      <Parameter name="ampAttack" valueType="float" value="8290" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="ampCurve" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
@@ -473,13 +609,13 @@
      <Parameter name="delayTime" valueType="float" value="5000" min="0" max="10000" default="500" scale="1"/>
      <Parameter name="delayType" valueType="int" value="0"/>
      <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
-     <Parameter name="fader" valueType="float" value="2990" min="0" max="10000" default="7500" scale="100"/>
-     <Parameter name="faderPosition" valueType="int" value="0"/>
+     <Parameter name="fader" valueType="float" value="1870" min="0" max="10000" default="7500" scale="100"/>
+     <Parameter name="faderPosition" valueType="int" value="1"/>
      <Parameter name="filterDrive" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="gain" valueType="float" value="663" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gain" valueType="float" value="571" min="-3000" max="3000" default="0" scale="100"/>
      <Parameter name="gainStagingMode" valueType="int" value="0"/>
      <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
-     <Parameter name="hpfCutoff" valueType="float" value="2570" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="hpfCutoff" valueType="float" value="3010" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="hpfSlope" valueType="int" value="1"/>
      <Parameter name="keyTrack" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="lfo2Delay" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
@@ -510,7 +646,7 @@
      <Parameter name="modAttack" valueType="float" value="7870" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="modCurve" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="modDecay" valueType="float" value="3400" min="0" max="10000" default="3400" scale="100"/>
-     <Parameter name="modIntensity" valueType="float" value="5840" min="-10000" max="10000" default="0" scale="100"/>
+     <Parameter name="modIntensity" valueType="float" value="3680" min="-10000" max="10000" default="0" scale="100"/>
      <Parameter name="modSustain" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="modTarget" valueType="int" value="3"/>
      <Parameter name="multiEngine" valueType="int" value="0"/>
@@ -526,8 +662,8 @@
      <Parameter name="multiShape" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      <Parameter name="oscillatorDrift" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="oscillatorInstability" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-     <Parameter name="pan" valueType="float" value="4470" min="0" max="10000" default="5000" scale="100"/>
-     <Parameter name="panSpread" valueType="float" value="7080" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="pan" valueType="float" value="3000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="panSpread" valueType="float" value="9200" min="0" max="10000" default="0" scale="100"/>
      <Parameter name="phaseRandomness" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
      <Parameter name="pitchBendRange" valueType="int" value="2"/>
      <Parameter name="portamento" valueType="float" value="2280" min="0" max="10000" default="0" scale="100"/>
@@ -590,205 +726,298 @@
      <Parameter name="vpmType" valueType="int" value="0"/>
     </Parameters>
    </Device>
-   <MasterEffects>
+   <Device slot="4" name="Noteahead Internal Device 5" typeName="Noteahead WavetableSynth" category="Synths" typeId="9d4f6a1b-3c2e-4d5f-8a9b-0c1d2e3f4a5b" uuid="a939eb1c-0763-4164-af96-b1ce6855a993">
     <InsertEffects enabled="true">
-     <Effect slot="0" typeId="2f4a6c8e-1b3d-4f5a-9c7e-0d2b4e6f8a1c" type="saturator" id="5ee69741-e32d-48f8-8f5e-1347d96bdd12" enabled="true">
-      <Parameter name="driveDb" valueType="float" value="101" min="0" max="4000" default="600" scale="100"/>
-      <Parameter name="gain" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
-      <Parameter name="mix" valueType="float" value="5000" min="0" max="10000" default="10000" scale="100"/>
-      <Parameter name="mode" valueType="int" value="0"/>
-      <Parameter name="tone" valueType="float" value="100" min="0" max="100" default="100" scale="100"/>
-     </Effect>
-     <Effect slot="1" typeId="d83d6a9a-8c0f-4344-8dca-9b7e43830d2e" type="stereoWidener" id="40bcd2f9-f2d9-4692-8dc6-d8c2f80aa220" enabled="true">
-      <Parameter name="band1Solo" valueType="bool" value="false"/>
-      <Parameter name="band1Width" valueType="float" value="0" min="0" max="200" default="100" scale="1"/>
-      <Parameter name="band2Solo" valueType="bool" value="false"/>
-      <Parameter name="band2Width" valueType="float" value="114" min="0" max="200" default="100" scale="1"/>
-      <Parameter name="band3Solo" valueType="bool" value="false"/>
-      <Parameter name="band3Width" valueType="float" value="134" min="0" max="200" default="100" scale="1"/>
-      <Parameter name="crossover1Freq" valueType="float" value="7325" min="20" max="20000" default="7325" scale="1"/>
-      <Parameter name="crossover2Freq" valueType="float" value="14513" min="20" max="20000" default="14513" scale="1"/>
-      <Parameter name="gain" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
-      <Parameter name="monoBass" valueType="bool" value="false"/>
-      <Parameter name="monoFreq" valueType="float" value="205" min="20" max="300" default="205" scale="1"/>
-     </Effect>
-     <Effect slot="2" typeId="9c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f" type="multibandcompressor" id="1615d08a-cb7e-4db4-8022-4f055db53c35" enabled="true">
-      <Parameter name="band1Attack" valueType="float" value="541" min="0" max="1000" default="541" scale="1000"/>
-      <Parameter name="band1Bypass" valueType="bool" value="false"/>
-      <Parameter name="band1Knee" valueType="float" value="600" min="0" max="2400" default="600" scale="100"/>
-      <Parameter name="band1Makeup" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
-      <Parameter name="band1Ratio" valueType="float" value="400" min="100" max="2000" default="400" scale="100"/>
-      <Parameter name="band1Release" valueType="float" value="606" min="0" max="1000" default="606" scale="1000"/>
-      <Parameter name="band1Solo" valueType="bool" value="false"/>
-      <Parameter name="band1Threshold" valueType="float" value="-2000" min="-6000" max="0" default="-2000" scale="100"/>
-      <Parameter name="band2Attack" valueType="float" value="541" min="0" max="1000" default="541" scale="1000"/>
-      <Parameter name="band2Bypass" valueType="bool" value="false"/>
-      <Parameter name="band2Knee" valueType="float" value="600" min="0" max="2400" default="600" scale="100"/>
-      <Parameter name="band2Makeup" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
-      <Parameter name="band2Ratio" valueType="float" value="400" min="100" max="2000" default="400" scale="100"/>
-      <Parameter name="band2Release" valueType="float" value="606" min="0" max="1000" default="606" scale="1000"/>
-      <Parameter name="band2Solo" valueType="bool" value="false"/>
-      <Parameter name="band2Threshold" valueType="float" value="-2000" min="-6000" max="0" default="-2000" scale="100"/>
-      <Parameter name="band3Attack" valueType="float" value="541" min="0" max="1000" default="541" scale="1000"/>
-      <Parameter name="band3Bypass" valueType="bool" value="false"/>
-      <Parameter name="band3Knee" valueType="float" value="600" min="0" max="2400" default="600" scale="100"/>
-      <Parameter name="band3Makeup" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
-      <Parameter name="band3Ratio" valueType="float" value="400" min="100" max="2000" default="400" scale="100"/>
-      <Parameter name="band3Release" valueType="float" value="606" min="0" max="1000" default="606" scale="1000"/>
-      <Parameter name="band3Solo" valueType="bool" value="false"/>
-      <Parameter name="band3Threshold" valueType="float" value="-2000" min="-6000" max="0" default="-2000" scale="100"/>
-      <Parameter name="crossover1Freq" valueType="float" value="6680" min="20" max="20000" default="6680" scale="1"/>
-      <Parameter name="crossover2Freq" valueType="float" value="13340" min="20" max="20000" default="13340" scale="1"/>
-      <Parameter name="gain" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
-      <Parameter name="mode" valueType="int" value="0"/>
-      <Parameter name="sidechainSourceDevice" valueType="int" value="-1"/>
-     </Effect>
-     <Effect slot="3" typeId="b2e1f3a4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" type="eq8bandparametric" id="700bae5b-f4e5-40ca-9f85-f521c2f9a754" enabled="true">
+     <Effect slot="0" typeId="b2e1f3a4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" type="eq8bandparametric" id="36f57775-0123-430e-8ba5-c8052d447c65" enabled="true">
       <Parameter name="autoGain" valueType="bool" value="false"/>
-      <Parameter name="band1Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band1Freq" valueType="float" value="6956" min="20" max="20000" default="10010" scale="100"/>
       <Parameter name="band1Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band1Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band1Q" valueType="float" value="43" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band1Slope" valueType="int" value="0"/>
-      <Parameter name="band1Type" valueType="int" value="0"/>
-      <Parameter name="band2Freq" valueType="float" value="4030" min="20" max="20000" default="10010" scale="100"/>
-      <Parameter name="band2Gain" valueType="float" value="278" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band2Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band1Type" valueType="int" value="4"/>
+      <Parameter name="band2Freq" valueType="float" value="9330" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band2Gain" valueType="float" value="-250" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band2Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band2Slope" valueType="int" value="0"/>
       <Parameter name="band2Type" valueType="int" value="1"/>
-      <Parameter name="band3Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
-      <Parameter name="band3Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band3Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band3Freq" valueType="float" value="17163" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band3Gain" valueType="float" value="200" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band3Q" valueType="float" value="43" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band3Slope" valueType="int" value="0"/>
-      <Parameter name="band3Type" valueType="int" value="0"/>
+      <Parameter name="band3Type" valueType="int" value="3"/>
       <Parameter name="band4Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
       <Parameter name="band4Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band4Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band4Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band4Slope" valueType="int" value="0"/>
       <Parameter name="band4Type" valueType="int" value="0"/>
       <Parameter name="band5Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
       <Parameter name="band5Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band5Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band5Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band5Slope" valueType="int" value="0"/>
       <Parameter name="band5Type" valueType="int" value="0"/>
-      <Parameter name="band6Freq" valueType="float" value="9330" min="20" max="20000" default="10010" scale="100"/>
-      <Parameter name="band6Gain" valueType="float" value="-72" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band6Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band6Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band6Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band6Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band6Slope" valueType="int" value="0"/>
-      <Parameter name="band6Type" valueType="int" value="1"/>
-      <Parameter name="band7Freq" valueType="float" value="15345" min="20" max="20000" default="10010" scale="100"/>
-      <Parameter name="band7Gain" valueType="float" value="298" min="-2400" max="2400" default="0" scale="100"/>
+      <Parameter name="band6Type" valueType="int" value="0"/>
+      <Parameter name="band7Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
+      <Parameter name="band7Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
       <Parameter name="band7Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band7Slope" valueType="int" value="0"/>
-      <Parameter name="band7Type" valueType="int" value="1"/>
+      <Parameter name="band7Type" valueType="int" value="0"/>
       <Parameter name="band8Freq" valueType="float" value="10010" min="20" max="20000" default="10010" scale="100"/>
       <Parameter name="band8Gain" valueType="float" value="0" min="-2400" max="2400" default="0" scale="100"/>
-      <Parameter name="band8Q" valueType="float" value="51" min="1" max="100" default="58" scale="10"/>
+      <Parameter name="band8Q" valueType="float" value="58" min="1" max="100" default="58" scale="10"/>
       <Parameter name="band8Slope" valueType="int" value="0"/>
       <Parameter name="band8Type" valueType="int" value="0"/>
       <Parameter name="gain" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
       <Parameter name="stereoMode" valueType="int" value="0"/>
      </Effect>
-     <Effect slot="4" typeId="b3f7c1d9-2a48-4e6c-9b17-5d0e8a4f2c33" type="airbandeq" id="04c85c24-dd71-47b8-b8e4-d9c4c8f1682d" enabled="true">
-      <Parameter name="airFreq" valueType="int" value="4"/>
-      <Parameter name="airGain" valueType="float" value="198" min="0" max="500" default="0" scale="100"/>
-      <Parameter name="autoGain" valueType="bool" value="false"/>
-      <Parameter name="band1Gain" valueType="float" value="0" min="-500" max="500" default="0" scale="100"/>
-      <Parameter name="band2Gain" valueType="float" value="0" min="-500" max="500" default="0" scale="100"/>
-      <Parameter name="band3Gain" valueType="float" value="0" min="-500" max="500" default="0" scale="100"/>
-      <Parameter name="band4Gain" valueType="float" value="0" min="-500" max="500" default="0" scale="100"/>
-      <Parameter name="band5Gain" valueType="float" value="0" min="-500" max="500" default="0" scale="100"/>
-      <Parameter name="gain" valueType="float" value="0" min="-1200" max="1200" default="0" scale="100"/>
+     <Effect slot="1" typeId="8c1d5e93-4f27-4a6b-b0d8-3e7a1c9f5b24" type="autoducker" id="aa0b2e4b-5a9e-470c-8e4d-609dafae13d6" enabled="true">
+      <Parameter name="amount" valueType="float" value="-500" min="-2400" max="2400" default="-1200" scale="100"/>
+      <Parameter name="attack" valueType="float" value="352" min="0" max="1000" default="450" scale="1"/>
+      <Parameter name="hold" valueType="float" value="0" min="0" max="500" default="0" scale="1"/>
+      <Parameter name="knee" valueType="float" value="600" min="0" max="2400" default="600" scale="100"/>
+      <Parameter name="release" valueType="float" value="630" min="0" max="1000" default="700" scale="1"/>
+      <Parameter name="sideChainLpf" valueType="float" value="350" min="0" max="1000" default="1000" scale="1"/>
+      <Parameter name="sidechainSourceDevice" valueType="int" value="0"/>
+      <Parameter name="threshold" valueType="float" value="-2000" min="-6000" max="0" default="-2000" scale="100"/>
      </Effect>
-     <Effect slot="5" typeId="3f8c1a2e-6b7d-4e9a-8f0c-2d3e4f5a6b7c" type="limiter" id="0244b696-9c09-4fdc-b4c3-61a7c0b58cef" enabled="true">
-      <Parameter name="boost" valueType="bool" value="true"/>
-      <Parameter name="ceiling" valueType="float" value="-120" min="-300" max="0" default="-30" scale="100"/>
-      <Parameter name="lookahead" valueType="float" value="5" min="0" max="10" default="5" scale="1"/>
-      <Parameter name="release" valueType="float" value="393" min="1" max="1000" default="667" scale="1"/>
-      <Parameter name="threshold" valueType="float" value="-1450" min="-2400" max="0" default="0" scale="100"/>
+    </InsertEffects>
+    <Parameters>
+     <Parameter name="ampAttack" valueType="float" value="1747" min="0" max="10000" default="1000" scale="100"/>
+     <Parameter name="ampCurve" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="ampDecay" valueType="float" value="2800" min="0" max="10000" default="2000" scale="100"/>
+     <Parameter name="ampRelease" valueType="float" value="7518" min="0" max="10000" default="2000" scale="100"/>
+     <Parameter name="ampSustain" valueType="float" value="2500" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="ampVelocitySensitivity" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="fader" valueType="float" value="4220" min="0" max="10000" default="7500" scale="100"/>
+     <Parameter name="faderPosition" valueType="int" value="1"/>
+     <Parameter name="gain" valueType="float" value="410" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gainStagingMode" valueType="int" value="0"/>
+     <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
+     <Parameter name="hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="hpfSlope" valueType="int" value="1"/>
+     <Parameter name="lfo2Delay" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="lfo2Fade" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="lfo2FreeRun" valueType="bool" value="false"/>
+     <Parameter name="lfo2Intensity" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="lfo2Mode" valueType="int" value="0"/>
+     <Parameter name="lfo2Rate" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="lfo2RateDivider" valueType="int" value="1"/>
+     <Parameter name="lfo2Target" valueType="int" value="0"/>
+     <Parameter name="lfo2Waveform" valueType="int" value="1"/>
+     <Parameter name="lfoDelay" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="lfoFade" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="lfoFreeRun" valueType="bool" value="false"/>
+     <Parameter name="lfoIntensity" valueType="float" value="7924" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="lfoMode" valueType="int" value="0"/>
+     <Parameter name="lfoRate" valueType="float" value="1672" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="lfoRateDivider" valueType="int" value="1"/>
+     <Parameter name="lfoTarget" valueType="int" value="3"/>
+     <Parameter name="lfoWaveform" valueType="int" value="3"/>
+     <Parameter name="lpfCutoff" valueType="float" value="6800" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="lpfResonance" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="lpfSlope" valueType="int" value="0"/>
+     <Parameter name="modAttack" valueType="float" value="6360" min="0" max="10000" default="1000" scale="100"/>
+     <Parameter name="modCurve" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="modDecay" valueType="float" value="7347" min="0" max="10000" default="2000" scale="100"/>
+     <Parameter name="modIntensity" valueType="float" value="9097" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="modSustain" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="modTarget" valueType="int" value="6"/>
+     <Parameter name="noiseLevel" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="osc1Level" valueType="float" value="4500" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="osc1Octave" valueType="int" value="0"/>
+     <Parameter name="osc1Pitch" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="osc1Pos" valueType="float" value="1500" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="osc2Level" valueType="float" value="3500" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="osc2Octave" valueType="int" value="1"/>
+     <Parameter name="osc2Pitch" valueType="float" value="5805" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="osc2Pos" valueType="float" value="4500" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="osc2Ring" valueType="bool" value="false"/>
+     <Parameter name="osc2Sync" valueType="bool" value="false"/>
+     <Parameter name="osc3Level" valueType="float" value="2500" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="osc3Octave" valueType="int" value="2"/>
+     <Parameter name="osc3Pitch" valueType="float" value="4145" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="osc3Pos" valueType="float" value="3000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="osc3Ring" valueType="bool" value="false"/>
+     <Parameter name="osc3Sync" valueType="bool" value="false"/>
+     <Parameter name="pan" valueType="float" value="7000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="panSpread" valueType="float" value="8200" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="phaseRandomness" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="pitchBendRange" valueType="int" value="2"/>
+     <Parameter name="portamento" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="sendTap" valueType="int" value="0"/>
+     <Parameter name="stereoWidth" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="voiceDepth" valueType="float" value="1000" min="0" max="10000" default="1000" scale="100"/>
+     <Parameter name="voiceMode" valueType="int" value="0"/>
+     <Parameter name="wavetableIndex" valueType="int" value="1"/>
+    </Parameters>
+   </Device>
+   <Device slot="5" name="Noteahead Internal Device 6" typeName="Noteahead Noise FX" category="Synths" typeId="6e0b3f2a-9d47-4c1e-b85a-2f7c91d4e0a6" uuid="6c85054b-42e5-42c8-90df-9d2cc538cbc0">
+    <InsertEffects enabled="true"/>
+    <Parameters>
+     <Parameter name="ampAttack" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="ampDecay" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="ampRelease" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
+     <Parameter name="ampSustain" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="blend" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="chromaticMode" valueType="bool" value="false"/>
+     <Parameter name="color" valueType="float" value="6667" min="0" max="10000" default="6667" scale="100"/>
+     <Parameter name="crackle" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="cutoff" valueType="float" value="2000" min="0" max="10000" default="2000" scale="100"/>
+     <Parameter name="drive" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="expression" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="fader" valueType="float" value="740" min="0" max="10000" default="7500" scale="100"/>
+     <Parameter name="faderPosition" valueType="int" value="1"/>
+     <Parameter name="filterType" valueType="int" value="0"/>
+     <Parameter name="gain" valueType="float" value="0" min="-3000" max="3000" default="0" scale="100"/>
+     <Parameter name="gainStagingMode" valueType="int" value="0"/>
+     <Parameter name="gainStagingTrim" valueType="float" value="0" min="-600" max="600" default="0" scale="100"/>
+     <Parameter name="gate_depth" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="gate_rate" valueType="int" value="3"/>
+     <Parameter name="gate_smoothing" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
+     <Parameter name="gate_width" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="hpfCutoff" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="keyTrack" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="lfo_depth1" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="lfo_depth2" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="lfo_rate" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="lfo_sync" valueType="bool" value="false"/>
+     <Parameter name="lfo_target1" valueType="int" value="0"/>
+     <Parameter name="lfo_target2" valueType="int" value="0"/>
+     <Parameter name="lfo_waveform" valueType="int" value="3"/>
+     <Parameter name="lpfCutoff" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="noiseLevel" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="pan" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="pitch" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="playToEnd" valueType="bool" value="true"/>
+     <Parameter name="resonance" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
+     <Parameter name="ringMod" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="sampleHoldRate" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="sendTap" valueType="int" value="0"/>
+     <Parameter name="stereoWidth" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="sweep1_curve" valueType="float" value="7500" min="0" max="10000" default="7500" scale="100"/>
+     <Parameter name="sweep1_depth1" valueType="float" value="9000" min="0" max="10000" default="9000" scale="100"/>
+     <Parameter name="sweep1_depth2" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="sweep1_end" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="sweep1_length" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="sweep1_mode" valueType="int" value="0"/>
+     <Parameter name="sweep1_start" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="sweep1_sync" valueType="bool" value="true"/>
+     <Parameter name="sweep1_syncLength" valueType="int" value="6"/>
+     <Parameter name="sweep1_target1" valueType="int" value="1"/>
+     <Parameter name="sweep1_target2" valueType="int" value="0"/>
+     <Parameter name="sweep2_curve" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="sweep2_depth1" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="sweep2_depth2" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="sweep2_end" valueType="float" value="10000" min="0" max="10000" default="10000" scale="100"/>
+     <Parameter name="sweep2_length" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="sweep2_mode" valueType="int" value="0"/>
+     <Parameter name="sweep2_start" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
+     <Parameter name="sweep2_sync" valueType="bool" value="true"/>
+     <Parameter name="sweep2_syncLength" valueType="int" value="6"/>
+     <Parameter name="sweep2_target1" valueType="int" value="0"/>
+     <Parameter name="sweep2_target2" valueType="int" value="0"/>
+     <Parameter name="velocitySensitivity" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
+     <Parameter name="waveform" valueType="int" value="3"/>
+     <Parameter name="width" valueType="float" value="8000" min="0" max="10000" default="8000" scale="100"/>
+    </Parameters>
+   </Device>
+   <MasterEffects>
+    <InsertEffects enabled="true">
+     <Effect slot="0" typeId="e9efb3ca-f61b-46fb-8095-979d318903db" type="MagicMaster" id="df39ae63-cd8c-4ac0-a211-7e15ecc7b6af" enabled="true">
+      <Parameter name="ceiling" valueType="float" value="-135" min="-600" max="0" default="-120" scale="100"/>
+      <Parameter name="clipperEnabled" valueType="bool" value="true"/>
+      <Parameter name="eqEnabled" valueType="bool" value="true"/>
+      <Parameter name="eqGentle" valueType="bool" value="false"/>
+      <Parameter name="eqProfile" valueType="int" value="3"/>
+      <Parameter name="highGain" valueType="float" value="-50" min="-600" max="600" default="0" scale="100"/>
+      <Parameter name="inputGain" valueType="float" value="-150" min="-1800" max="1800" default="0" scale="100"/>
+      <Parameter name="limiterEnabled" valueType="bool" value="true"/>
+      <Parameter name="lowGain" valueType="float" value="150" min="-600" max="600" default="0" scale="100"/>
+      <Parameter name="midGain" valueType="float" value="50" min="-600" max="600" default="0" scale="100"/>
+      <Parameter name="multibandEnabled" valueType="bool" value="true"/>
+      <Parameter name="resonanceEnabled" valueType="int" value="1"/>
+      <Parameter name="stereoEnabled" valueType="bool" value="true"/>
+      <Parameter name="subCleanEnabled" valueType="bool" value="true"/>
+      <Parameter name="threshold" valueType="float" value="-2000" min="-2400" max="0" default="-600" scale="100"/>
+      <Parameter name="truePeak" valueType="bool" value="true"/>
+      <MasterCalibration hasMeasuredSpectrum="true" measuredInputLufs="-15.5087128" measuredSpectrum="0.479305504,6.7929287,9.3197279,7.79505634,-2.0339694,-10.526721,-13.829318" autoEq="0.707071304,-1.73648939,-3,-5.56329789,0.836373992,5.59021285,2.5" multibandRefRms="-23.0710834,-19.667652,-32.2361605" peakNotches="62.5:-1.7082284:4"/>
      </Effect>
-     <Effect slot="6" typeId="lufsmeter" type="lufsmeter" id="b8784e4e-4018-42e5-87d7-6e3e8a0dd641" enabled="true"/>
-     <Effect slot="7" typeId="dbtpmeter" type="dbtpmeter" id="e601fa56-d0b2-4bd4-ab0a-415f81552e34" enabled="true"/>
-     <Effect slot="8" typeId="7e1c94b6-2fa8-4d53-9c6b-05e8d3417a92" type="stereoFieldMeter" id="94c38d7a-1837-4d4b-a930-ebde2297a90f" enabled="true">
+     <Effect slot="1" typeId="lufsmeter" type="lufsmeter" id="0229f645-ba9a-44f3-8526-d0fb442f3a1b" enabled="true"/>
+     <Effect slot="2" typeId="dbtpmeter" type="dbtpmeter" id="dd5466c6-3ec5-49e7-8aef-54066bd96013" enabled="true"/>
+     <Effect slot="3" typeId="7e1c94b6-2fa8-4d53-9c6b-05e8d3417a92" type="stereoFieldMeter" id="3a4df102-0796-4b30-b29e-800a667e64dc" enabled="true">
       <Parameter name="showGuides" valueType="bool" value="true"/>
       <Parameter name="speed" valueType="int" value="1"/>
       <Parameter name="zoom" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
      </Effect>
+     <Effect slot="4" typeId="b9f2e4d7-3a8c-4e6b-9f1d-2c5e7a0b3d4f" type="rta" id="a7b0db0a-9abd-4ba1-aa7a-0385f8e7217a" enabled="true">
+      <Parameter name="bandCount" valueType="int" value="0"/>
+      <Parameter name="dbRange" valueType="int" value="2"/>
+      <Parameter name="fftRate" valueType="int" value="1"/>
+      <Parameter name="graphStyle" valueType="bool" value="false"/>
+      <Parameter name="pinkNoiseLevel" valueType="int" value="-18"/>
+      <Parameter name="showPinkNoise" valueType="bool" value="true"/>
+      <Parameter name="speed" valueType="int" value="1"/>
+     </Effect>
     </InsertEffects>
     <SendEffects enabled="true">
-     <Effect slot="1" typeId="5d9e0b3c-2a7f-4c81-b6e4-3f1a8d0c9e2b" type="endless" id="eb84add4-cc8c-4a81-bbdd-16c24ef4b232" enabled="true">
-      <Parameter name="damping" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
-      <Parameter name="decay" valueType="float" value="8500" min="0" max="10000" default="8500" scale="100"/>
-      <Parameter name="depth" valueType="float" value="4000" min="0" max="10000" default="4000" scale="100"/>
-      <Parameter name="freeze" valueType="bool" value="false"/>
-      <Parameter name="hpfCutoff" valueType="float" value="2000" min="0" max="10000" default="2000" scale="100"/>
-      <Parameter name="lpfCutoff" valueType="float" value="8000" min="0" max="10000" default="8000" scale="100"/>
-      <Parameter name="mix" valueType="float" value="0" min="0" max="10000" default="0" scale="100"/>
-      <Parameter name="preDelay" valueType="float" value="20" min="0" max="500" default="20" scale="1"/>
-      <Parameter name="rate" valueType="float" value="3000" min="0" max="10000" default="3000" scale="100"/>
-      <Parameter name="size" valueType="float" value="7000" min="0" max="10000" default="7000" scale="100"/>
-      <Parameter name="solo" valueType="bool" value="false"/>
-      <Parameter name="width" valueType="float" value="100" min="0" max="200" default="100" scale="1"/>
-     </Effect>
-     <Effect slot="2" typeId="reverb224" type="reverb224" id="dcbccdfd-a847-4579-ac59-a12b7702778a" enabled="true">
+     <Effect slot="0" typeId="reverb224" type="reverb224" id="004fbc17-cbea-4a43-9939-893606c0e26f" enabled="true">
       <Parameter name="bassDecay" valueType="float" value="3382" min="0" max="10000" default="3382" scale="100"/>
       <Parameter name="converters" valueType="bool" value="true"/>
       <Parameter name="crossover1Freq" valueType="float" value="4148" min="0" max="10000" default="4148" scale="100"/>
       <Parameter name="depth" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
       <Parameter name="diffusion" valueType="float" value="8000" min="0" max="10000" default="8000" scale="100"/>
       <Parameter name="enhance" valueType="float" value="5000" min="0" max="10000" default="5000" scale="100"/>
-      <Parameter name="hpfCutoff" valueType="float" value="5890" min="0" max="10000" default="0" scale="100"/>
+      <Parameter name="hpfCutoff" valueType="float" value="5500" min="0" max="10000" default="0" scale="100"/>
       <Parameter name="midDecay" valueType="float" value="2999" min="0" max="10000" default="2999" scale="100"/>
-      <Parameter name="mix" valueType="float" value="10000" min="0" max="10000" default="3000" scale="100"/>
-      <Parameter name="preDelay" valueType="float" value="0" min="0" max="255" default="20" scale="1"/>
+      <Parameter name="mix" valueType="float" value="9000" min="0" max="10000" default="3000" scale="100"/>
+      <Parameter name="preDelay" valueType="float" value="20" min="0" max="255" default="20" scale="1"/>
       <Parameter name="program" valueType="int" value="2"/>
       <Parameter name="solo" valueType="bool" value="false"/>
       <Parameter name="trebleDecay" valueType="float" value="8339" min="0" max="10000" default="8339" scale="100"/>
      </Effect>
-     <Effect slot="3" typeId="6d1590ab-62e9-4141-aa19-a4015c038046" type="earlyReflections" id="33dd64e7-c626-4516-b08f-3f9a09a405e0" enabled="true">
-      <Parameter name="damping" valueType="float" value="4000" min="0" max="10000" default="4000" scale="100"/>
-      <Parameter name="diffusion" valueType="float" value="7000" min="0" max="10000" default="7000" scale="100"/>
-      <Parameter name="hpfCutoff" valueType="float" value="320" min="20" max="500" default="320" scale="1"/>
-      <Parameter name="mix" valueType="float" value="10000" min="0" max="10000" default="0" scale="100"/>
-      <Parameter name="preDelay" valueType="float" value="0" min="0" max="100" default="12" scale="1"/>
-      <Parameter name="size" valueType="float" value="4000" min="0" max="10000" default="4000" scale="100"/>
-      <Parameter name="solo" valueType="bool" value="false"/>
-      <Parameter name="width" valueType="float" value="100" min="0" max="200" default="100" scale="1"/>
+     <Effect slot="1" typeId="7c2e3d0a-4f6b-4b2a-8c1d-1a2b3c4d5e6f" type="delay" id="8000ea6b-1971-4518-bf94-8b4b458fe7b2" enabled="true">
+      <Parameter name="delayDepth" valueType="float" value="8000" min="0" max="10000" default="5000" scale="100"/>
+      <Parameter name="delayFeedback" valueType="float" value="4000" min="0" max="10000" default="3000" scale="100"/>
+      <Parameter name="delayFeedbackHpf" valueType="float" value="3500" min="0" max="10000" default="0" scale="100"/>
+      <Parameter name="delayFeedbackLpf" valueType="float" value="7800" min="0" max="10000" default="10000" scale="100"/>
+      <Parameter name="delayMix" valueType="float" value="9000" min="0" max="10000" default="0" scale="100"/>
+      <Parameter name="delaySync" valueType="bool" value="true"/>
+      <Parameter name="delaySyncDivision" valueType="float" value="1250" min="0" max="10000" default="2500" scale="100"/>
+      <Parameter name="delayTime" valueType="float" value="500" min="0" max="10000" default="500" scale="1"/>
+      <Parameter name="delayType" valueType="int" value="2"/>
      </Effect>
-     <Effect slot="4" typeId="6d1590ab-62e9-4141-aa19-a4015c038046" type="earlyReflections" id="562b614c-a035-4c2c-92ed-2dc4c88f3362" enabled="true">
-      <Parameter name="damping" valueType="float" value="4000" min="0" max="10000" default="4000" scale="100"/>
-      <Parameter name="diffusion" valueType="float" value="7000" min="0" max="10000" default="7000" scale="100"/>
-      <Parameter name="hpfCutoff" valueType="float" value="320" min="20" max="500" default="320" scale="1"/>
-      <Parameter name="mix" valueType="float" value="10000" min="0" max="10000" default="0" scale="100"/>
-      <Parameter name="preDelay" valueType="float" value="29" min="0" max="100" default="12" scale="1"/>
-      <Parameter name="size" valueType="float" value="4000" min="0" max="10000" default="4000" scale="100"/>
+     <Effect slot="2" typeId="ShimmerReverb" type="ShimmerReverb" id="8fcb4663-d8ed-4ba1-9ad6-d173bac7f001" enabled="true">
+      <Parameter name="damping" valueType="float" value="3500" min="0" max="10000" default="3500" scale="100"/>
+      <Parameter name="decay" valueType="float" value="7200" min="0" max="10000" default="7800" scale="100"/>
+      <Parameter name="depth" valueType="float" value="3500" min="0" max="10000" default="3500" scale="100"/>
+      <Parameter name="freeze" valueType="bool" value="false"/>
+      <Parameter name="mix" valueType="float" value="8500" min="0" max="10000" default="3000" scale="100"/>
+      <Parameter name="preDelay" valueType="float" value="20" min="0" max="250" default="20" scale="1"/>
+      <Parameter name="rate" valueType="float" value="4515" min="0" max="10000" default="4515" scale="100"/>
+      <Parameter name="shimmer" valueType="float" value="3200" min="0" max="10000" default="4500" scale="100"/>
+      <Parameter name="size" valueType="float" value="7200" min="0" max="10000" default="7200" scale="100"/>
       <Parameter name="solo" valueType="bool" value="false"/>
-      <Parameter name="width" valueType="float" value="100" min="0" max="200" default="100" scale="1"/>
+      <Parameter name="width" valueType="float" value="125" min="0" max="200" default="125" scale="1"/>
      </Effect>
+     <Send deviceSlot="0" subIndex="1" effectSlot="0" level="2500"/>
      <Send deviceSlot="0" subIndex="2" effectSlot="3" level="200"/>
-     <Send deviceSlot="2" effectSlot="4" level="940"/>
-     <Send deviceSlot="3" effectSlot="1" level="2040"/>
-     <Send deviceSlot="3" effectSlot="2" level="5000"/>
-     <Send deviceSlot="3" effectSlot="3" level="1040"/>
+     <Send deviceSlot="0" subIndex="3" effectSlot="0" level="3000"/>
+     <Send deviceSlot="0" subIndex="8" effectSlot="0" level="3500"/>
+     <Send deviceSlot="2" effectSlot="0" level="2200"/>
+     <Send deviceSlot="3" effectSlot="0" level="3000"/>
+     <Send deviceSlot="3" effectSlot="2" level="1000"/>
+     <Send deviceSlot="4" effectSlot="0" level="2400"/>
+     <Send deviceSlot="4" effectSlot="1" level="2800"/>
+     <Send deviceSlot="5" effectSlot="0" level="2400"/>
+     <Send deviceSlot="5" effectSlot="2" level="2000"/>
     </SendEffects>
    </MasterEffects>
   </Devices>
-  <SideChain>
-   <SideChainSettings track="2" enabled="false" sourceTrack="0" sourceColumn="0" lookahead="50" release="50">
-    <Target enabled="true" controller="7" targetValue="113" releaseValue="127"/>
-   </SideChainSettings>
-   <SideChainSettings track="5" enabled="true" sourceTrack="0" sourceColumn="0" lookahead="0" release="0">
-    <Target enabled="true" controller="7" targetValue="50" releaseValue="50"/>
-   </SideChainSettings>
-   <SideChainSettings track="8" enabled="false" sourceTrack="0" sourceColumn="0" lookahead="50" release="50">
-    <Target enabled="true" controller="7" targetValue="127" releaseValue="113"/>
-   </SideChainSettings>
-   <SideChainSettings track="10" enabled="true" sourceTrack="0" sourceColumn="0" lookahead="0" release="0">
-    <Target enabled="true" controller="39" targetValue="113" releaseValue="127"/>
-   </SideChainSettings>
-   <SideChainSettings track="11" enabled="false" sourceTrack="0" sourceColumn="0" lookahead="50" release="50">
-    <Target enabled="false" controller="7" targetValue="113" releaseValue="127"/>
-   </SideChainSettings>
-  </SideChain>
+  <SideChain/>
   <Patterns>
    <Pattern index="0" name="Example 1.1" lineCount="128" trackCount="6">
     <Tracks>
@@ -975,30 +1204,35 @@
        <Column index="0" name="" lineCount="128">
         <Lines>
          <Line index="0">
-          <NoteData type="noteOn" note="48" velocity="100"/>
+          <NoteData type="noteOn" note="48" velocity="86"/>
          </Line>
          <Line index="64">
-          <NoteData type="noteOff"/>
+          <NoteData type="noteOn" note="44" velocity="86"/>
+         </Line>
+        </Lines>
+       </Column>
+       <Column index="1" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="55" velocity="82"/>
+         </Line>
+         <Line index="64">
+          <NoteData type="noteOn" note="51" velocity="82"/>
          </Line>
         </Lines>
        </Column>
       </Columns>
      </Track>
-     <Track index="4" name="Track 5" lineCount="128" columnCount="1">
+     <Track index="4" name="Arp Lead" lineCount="128" columnCount="1">
       <Instrument portName="Noteahead Internal Device 5" channel="0" group="0">
        <InstrumentSettings bankEnabled="false" transpose="0" drumTrack="false" delay="0" velocityJitter="0" velocityKeyTrack="0" velocityKeyTrackOffset="0"/>
       </Instrument>
-      <Columns>
-       <Column index="0" name="" lineCount="128">
-        <Lines>
-         <Line index="0">
-          <NoteData type="noteOn" note="57" velocity="100"/>
-         </Line>
-        </Lines>
-       </Column>
-      </Columns>
      </Track>
-     <Track index="5" name="Track 6" lineCount="128" columnCount="1"/>
+     <Track index="5" name="Riser FX" lineCount="128" columnCount="1">
+      <Instrument portName="Noteahead Internal Device 6" channel="0" group="0">
+       <InstrumentSettings bankEnabled="false" transpose="0" drumTrack="false" delay="0" velocityJitter="0" velocityKeyTrack="0" velocityKeyTrackOffset="0"/>
+      </Instrument>
+     </Track>
     </Tracks>
    </Pattern>
    <Pattern index="1" name="Example 1.2" lineCount="128" trackCount="6">
@@ -1090,53 +1324,149 @@
        </Column>
        <Column index="3" name="" lineCount="128">
         <Lines>
+         <Line index="2">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
          <Line index="4">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="6">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="10">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="12">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="14">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="18">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="20">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="22">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="26">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="28">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="30">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="34">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="36">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="38">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="42">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="44">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="46">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="50">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="52">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="54">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="58">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="60">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="62">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="66">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="68">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="70">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="74">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="76">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="78">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="82">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="84">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="86">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="90">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="92">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="94">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="98">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="100">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="102">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="106">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="108">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="110">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="114">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="116">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="118">
+          <NoteData type="noteOn" note="42" velocity="52"/>
+         </Line>
+         <Line index="122">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
          <Line index="124">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="42" velocity="96"/>
+         </Line>
+         <Line index="126">
+          <NoteData type="noteOn" note="42" velocity="52"/>
          </Line>
         </Lines>
        </Column>
@@ -1243,17 +1573,143 @@
        <Column index="0" name="" lineCount="128">
         <Lines>
          <Line index="0">
-          <NoteData type="noteOn" note="48" velocity="100"/>
+          <NoteData type="noteOn" note="48" velocity="86"/>
          </Line>
          <Line index="64">
+          <NoteData type="noteOn" note="44" velocity="86"/>
+         </Line>
+        </Lines>
+       </Column>
+       <Column index="1" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="55" velocity="82"/>
+         </Line>
+         <Line index="64">
+          <NoteData type="noteOn" note="51" velocity="82"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
+     <Track index="4" name="Track 5" lineCount="128" columnCount="1">
+      <Columns>
+       <Column index="0" name="" lineCount="128">
+        <Lines>
+         <Line index="64">
+          <NoteData type="noteOn" note="56" velocity="68"/>
+         </Line>
+         <Line index="66">
+          <NoteData type="noteOn" note="60" velocity="68"/>
+         </Line>
+         <Line index="68">
+          <NoteData type="noteOn" note="63" velocity="69"/>
+         </Line>
+         <Line index="70">
+          <NoteData type="noteOn" note="67" velocity="70"/>
+         </Line>
+         <Line index="72">
+          <NoteData type="noteOn" note="68" velocity="71"/>
+         </Line>
+         <Line index="74">
+          <NoteData type="noteOn" note="63" velocity="72"/>
+         </Line>
+         <Line index="76">
+          <NoteData type="noteOn" note="60" velocity="73"/>
+         </Line>
+         <Line index="78">
+          <NoteData type="noteOn" note="63" velocity="74"/>
+         </Line>
+         <Line index="80">
+          <NoteData type="noteOn" note="56" velocity="75"/>
+         </Line>
+         <Line index="82">
+          <NoteData type="noteOn" note="60" velocity="76"/>
+         </Line>
+         <Line index="84">
+          <NoteData type="noteOn" note="63" velocity="77"/>
+         </Line>
+         <Line index="86">
+          <NoteData type="noteOn" note="67" velocity="78"/>
+         </Line>
+         <Line index="88">
+          <NoteData type="noteOn" note="68" velocity="79"/>
+         </Line>
+         <Line index="90">
+          <NoteData type="noteOn" note="63" velocity="80"/>
+         </Line>
+         <Line index="92">
+          <NoteData type="noteOn" note="60" velocity="81"/>
+         </Line>
+         <Line index="94">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="96">
+          <NoteData type="noteOn" note="56" velocity="83"/>
+         </Line>
+         <Line index="98">
+          <NoteData type="noteOn" note="60" velocity="83"/>
+         </Line>
+         <Line index="100">
+          <NoteData type="noteOn" note="63" velocity="84"/>
+         </Line>
+         <Line index="102">
+          <NoteData type="noteOn" note="67" velocity="85"/>
+         </Line>
+         <Line index="104">
+          <NoteData type="noteOn" note="68" velocity="86"/>
+         </Line>
+         <Line index="106">
+          <NoteData type="noteOn" note="63" velocity="87"/>
+         </Line>
+         <Line index="108">
+          <NoteData type="noteOn" note="60" velocity="88"/>
+         </Line>
+         <Line index="110">
+          <NoteData type="noteOn" note="63" velocity="89"/>
+         </Line>
+         <Line index="112">
+          <NoteData type="noteOn" note="56" velocity="90"/>
+         </Line>
+         <Line index="114">
+          <NoteData type="noteOn" note="60" velocity="91"/>
+         </Line>
+         <Line index="116">
+          <NoteData type="noteOn" note="63" velocity="92"/>
+         </Line>
+         <Line index="118">
+          <NoteData type="noteOn" note="67" velocity="93"/>
+         </Line>
+         <Line index="120">
+          <NoteData type="noteOn" note="68" velocity="94"/>
+         </Line>
+         <Line index="122">
+          <NoteData type="noteOn" note="63" velocity="95"/>
+         </Line>
+         <Line index="124">
+          <NoteData type="noteOn" note="60" velocity="96"/>
+         </Line>
+         <Line index="126">
+          <NoteData type="noteOn" note="63" velocity="97"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
+     <Track index="5" name="Track 6" lineCount="128" columnCount="1">
+      <Columns>
+       <Column index="0" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="60" velocity="100"/>
+         </Line>
+         <Line index="127">
           <NoteData type="noteOff"/>
          </Line>
         </Lines>
        </Column>
       </Columns>
      </Track>
-     <Track index="4" name="Track 5" lineCount="128" columnCount="1"/>
-     <Track index="5" name="Track 6" lineCount="128" columnCount="1"/>
     </Tracks>
    </Pattern>
    <Pattern index="2" name="Filter sweeps" lineCount="128" trackCount="6">
@@ -1480,10 +1936,20 @@
        <Column index="0" name="" lineCount="128">
         <Lines>
          <Line index="0">
-          <NoteData type="noteOn" note="48" velocity="100"/>
+          <NoteData type="noteOn" note="48" velocity="86"/>
          </Line>
          <Line index="64">
-          <NoteData type="noteOff"/>
+          <NoteData type="noteOn" note="44" velocity="86"/>
+         </Line>
+        </Lines>
+       </Column>
+       <Column index="1" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="55" velocity="82"/>
+         </Line>
+         <Line index="64">
+          <NoteData type="noteOn" note="51" velocity="82"/>
          </Line>
         </Lines>
        </Column>
@@ -1494,21 +1960,256 @@
        <Column index="0" name="" lineCount="128">
         <Lines>
          <Line index="0">
-          <NoteData type="noteOn" note="44" velocity="100"/>
+          <NoteData type="noteOn" note="60" velocity="92"/>
+         </Line>
+         <Line index="2">
+          <NoteData type="noteOn" note="63" velocity="92"/>
+         </Line>
+         <Line index="4">
+          <NoteData type="noteOn" note="67" velocity="91"/>
+         </Line>
+         <Line index="6">
+          <NoteData type="noteOn" note="70" velocity="91"/>
+         </Line>
+         <Line index="8">
+          <NoteData type="noteOn" note="72" velocity="90"/>
+         </Line>
+         <Line index="10">
+          <NoteData type="noteOn" note="67" velocity="90"/>
+         </Line>
+         <Line index="12">
+          <NoteData type="noteOn" note="63" velocity="89"/>
+         </Line>
+         <Line index="14">
+          <NoteData type="noteOn" note="67" velocity="89"/>
+         </Line>
+         <Line index="16">
+          <NoteData type="noteOn" note="60" velocity="88"/>
+         </Line>
+         <Line index="18">
+          <NoteData type="noteOn" note="63" velocity="88"/>
+         </Line>
+         <Line index="20">
+          <NoteData type="noteOn" note="67" velocity="87"/>
+         </Line>
+         <Line index="22">
+          <NoteData type="noteOn" note="70" velocity="86"/>
+         </Line>
+         <Line index="24">
+          <NoteData type="noteOn" note="72" velocity="86"/>
+         </Line>
+         <Line index="26">
+          <NoteData type="noteOn" note="67" velocity="85"/>
+         </Line>
+         <Line index="28">
+          <NoteData type="noteOn" note="63" velocity="85"/>
+         </Line>
+         <Line index="30">
+          <NoteData type="noteOn" note="67" velocity="84"/>
+         </Line>
+         <Line index="32">
+          <NoteData type="noteOn" note="60" velocity="84"/>
+         </Line>
+         <Line index="34">
+          <NoteData type="noteOn" note="63" velocity="83"/>
+         </Line>
+         <Line index="36">
+          <NoteData type="noteOn" note="67" velocity="83"/>
+         </Line>
+         <Line index="38">
+          <NoteData type="noteOn" note="70" velocity="82"/>
+         </Line>
+         <Line index="40">
+          <NoteData type="noteOn" note="72" velocity="82"/>
+         </Line>
+         <Line index="42">
+          <NoteData type="noteOn" note="67" velocity="81"/>
+         </Line>
+         <Line index="44">
+          <NoteData type="noteOn" note="63" velocity="80"/>
+         </Line>
+         <Line index="46">
+          <NoteData type="noteOn" note="67" velocity="80"/>
+         </Line>
+         <Line index="48">
+          <NoteData type="noteOn" note="60" velocity="79"/>
+         </Line>
+         <Line index="50">
+          <NoteData type="noteOn" note="63" velocity="79"/>
+         </Line>
+         <Line index="52">
+          <NoteData type="noteOn" note="67" velocity="78"/>
+         </Line>
+         <Line index="54">
+          <NoteData type="noteOn" note="70" velocity="78"/>
+         </Line>
+         <Line index="56">
+          <NoteData type="noteOn" note="72" velocity="77"/>
+         </Line>
+         <Line index="58">
+          <NoteData type="noteOn" note="67" velocity="77"/>
+         </Line>
+         <Line index="60">
+          <NoteData type="noteOn" note="63" velocity="76"/>
+         </Line>
+         <Line index="62">
+          <NoteData type="noteOn" note="67" velocity="76"/>
+         </Line>
+         <Line index="64">
+          <NoteData type="noteOn" note="56" velocity="75"/>
+         </Line>
+         <Line index="66">
+          <NoteData type="noteOn" note="60" velocity="74"/>
+         </Line>
+         <Line index="68">
+          <NoteData type="noteOn" note="63" velocity="74"/>
+         </Line>
+         <Line index="70">
+          <NoteData type="noteOn" note="67" velocity="73"/>
+         </Line>
+         <Line index="72">
+          <NoteData type="noteOn" note="68" velocity="73"/>
+         </Line>
+         <Line index="74">
+          <NoteData type="noteOn" note="63" velocity="72"/>
+         </Line>
+         <Line index="76">
+          <NoteData type="noteOn" note="60" velocity="72"/>
+         </Line>
+         <Line index="78">
+          <NoteData type="noteOn" note="63" velocity="71"/>
+         </Line>
+         <Line index="80">
+          <NoteData type="noteOn" note="56" velocity="71"/>
+         </Line>
+         <Line index="82">
+          <NoteData type="noteOn" note="60" velocity="70"/>
+         </Line>
+         <Line index="84">
+          <NoteData type="noteOn" note="63" velocity="70"/>
+         </Line>
+         <Line index="86">
+          <NoteData type="noteOn" note="67" velocity="69"/>
+         </Line>
+         <Line index="88">
+          <NoteData type="noteOn" note="68" velocity="68"/>
+         </Line>
+         <Line index="90">
+          <NoteData type="noteOn" note="63" velocity="68"/>
+         </Line>
+         <Line index="92">
+          <NoteData type="noteOn" note="60" velocity="67"/>
+         </Line>
+         <Line index="94">
+          <NoteData type="noteOn" note="63" velocity="67"/>
+         </Line>
+         <Line index="96">
+          <NoteData type="noteOn" note="56" velocity="66"/>
+         </Line>
+         <Line index="98">
+          <NoteData type="noteOn" note="60" velocity="66"/>
+         </Line>
+         <Line index="100">
+          <NoteData type="noteOn" note="63" velocity="65"/>
+         </Line>
+         <Line index="102">
+          <NoteData type="noteOn" note="67" velocity="65"/>
+         </Line>
+         <Line index="104">
+          <NoteData type="noteOn" note="68" velocity="64"/>
+         </Line>
+         <Line index="106">
+          <NoteData type="noteOn" note="63" velocity="64"/>
+         </Line>
+         <Line index="108">
+          <NoteData type="noteOn" note="60" velocity="63"/>
+         </Line>
+         <Line index="110">
+          <NoteData type="noteOn" note="63" velocity="62"/>
+         </Line>
+         <Line index="112">
+          <NoteData type="noteOn" note="56" velocity="62"/>
+         </Line>
+         <Line index="114">
+          <NoteData type="noteOn" note="60" velocity="61"/>
+         </Line>
+         <Line index="116">
+          <NoteData type="noteOn" note="63" velocity="61"/>
+         </Line>
+         <Line index="118">
+          <NoteData type="noteOn" note="67" velocity="60"/>
+         </Line>
+         <Line index="120">
+          <NoteData type="noteOn" note="68" velocity="60"/>
+         </Line>
+         <Line index="122">
+          <NoteData type="noteOn" note="63" velocity="59"/>
+         </Line>
+         <Line index="124">
+          <NoteData type="noteOn" note="60" velocity="59"/>
+         </Line>
+         <Line index="126">
+          <NoteData type="noteOn" note="63" velocity="58"/>
          </Line>
         </Lines>
        </Column>
       </Columns>
      </Track>
-     <Track index="5" name="Track 6" lineCount="128" columnCount="1"/>
+     <Track index="5" name="Track 6" lineCount="128" columnCount="1">
+      <Columns>
+       <Column index="0" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="60" velocity="100"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
     </Tracks>
    </Pattern>
    <Pattern index="3" name="End" lineCount="32" trackCount="6">
     <Tracks>
      <Track index="0" name="Track 1" lineCount="32" columnCount="5"/>
      <Track index="1" name="Track 2" lineCount="32" columnCount="1"/>
-     <Track index="2" name="Track 3" lineCount="32" columnCount="3"/>
-     <Track index="3" name="Track 4" lineCount="32" columnCount="1"/>
+     <Track index="2" name="Track 3" lineCount="32" columnCount="3">
+      <Columns>
+       <Column index="0" name="" lineCount="32">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="48" velocity="78"/>
+         </Line>
+         <Line index="24">
+          <NoteData type="noteOff"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
+     <Track index="3" name="Track 4" lineCount="32" columnCount="1">
+      <Columns>
+       <Column index="0" name="" lineCount="32">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="48" velocity="72"/>
+         </Line>
+         <Line index="24">
+          <NoteData type="noteOff"/>
+         </Line>
+        </Lines>
+       </Column>
+       <Column index="1" name="" lineCount="32">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="55" velocity="68"/>
+         </Line>
+         <Line index="24">
+          <NoteData type="noteOff"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
      <Track index="4" name="Track 5" lineCount="32" columnCount="1"/>
      <Track index="5" name="Track 6" lineCount="32" columnCount="1"/>
     </Tracks>
@@ -1615,53 +2316,149 @@
        </Column>
        <Column index="3" name="" lineCount="128">
         <Lines>
+         <Line index="2">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
          <Line index="4">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="6">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="10">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="12">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="14">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="18">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="20">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="22">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="26">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="28">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="30">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="34">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="36">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="38">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="42">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="44">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="46">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="50">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="52">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="54">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="58">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="60">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="62">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="66">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="68">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="70">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="74">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="76">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="78">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="82">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="84">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="86">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="90">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="92">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="94">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="98">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="100">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="102">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="106">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="108">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="110">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="114">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="116">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="118">
+          <NoteData type="noteOn" note="42" velocity="58"/>
+         </Line>
+         <Line index="122">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
          <Line index="124">
-          <NoteData type="noteOn" note="42" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="84"/>
+         </Line>
+         <Line index="126">
+          <NoteData type="noteOn" note="42" velocity="58"/>
          </Line>
         </Lines>
        </Column>
@@ -1693,7 +2490,7 @@
           <NoteData type="noteOn" note="36" velocity="100"/>
          </Line>
          <Line index="60">
-          <NoteData type="noteOn" note="36" velocity="100"/>
+          <NoteData type="noteOn" note="48" velocity="108"/>
          </Line>
          <Line index="68">
           <NoteData type="noteOn" note="32" velocity="100"/>
@@ -1717,7 +2514,7 @@
           <NoteData type="noteOn" note="34" velocity="100"/>
          </Line>
          <Line index="124">
-          <NoteData type="noteOn" note="34" velocity="100"/>
+          <NoteData type="noteOn" note="46" velocity="108"/>
          </Line>
         </Lines>
        </Column>
@@ -1774,17 +2571,229 @@
        <Column index="0" name="" lineCount="128">
         <Lines>
          <Line index="0">
-          <NoteData type="noteOn" note="48" velocity="100"/>
+          <NoteData type="noteOn" note="48" velocity="86"/>
          </Line>
          <Line index="64">
+          <NoteData type="noteOn" note="44" velocity="88"/>
+         </Line>
+         <Line index="96">
+          <NoteData type="noteOn" note="46" velocity="90"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
+     <Track index="4" name="Track 5" lineCount="128" columnCount="1">
+      <Columns>
+       <Column index="0" name="" lineCount="128">
+        <Lines>
+         <Line index="0">
+          <NoteData type="noteOn" note="60" velocity="98"/>
+         </Line>
+         <Line index="2">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="4">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="6">
+          <NoteData type="noteOn" note="70" velocity="82"/>
+         </Line>
+         <Line index="8">
+          <NoteData type="noteOn" note="72" velocity="98"/>
+         </Line>
+         <Line index="10">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="12">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="14">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="16">
+          <NoteData type="noteOn" note="60" velocity="98"/>
+         </Line>
+         <Line index="18">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="20">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="22">
+          <NoteData type="noteOn" note="70" velocity="82"/>
+         </Line>
+         <Line index="24">
+          <NoteData type="noteOn" note="72" velocity="98"/>
+         </Line>
+         <Line index="26">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="28">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="30">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="32">
+          <NoteData type="noteOn" note="60" velocity="98"/>
+         </Line>
+         <Line index="34">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="36">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="38">
+          <NoteData type="noteOn" note="70" velocity="82"/>
+         </Line>
+         <Line index="40">
+          <NoteData type="noteOn" note="72" velocity="98"/>
+         </Line>
+         <Line index="42">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="44">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="46">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="48">
+          <NoteData type="noteOn" note="60" velocity="98"/>
+         </Line>
+         <Line index="50">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="52">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="54">
+          <NoteData type="noteOn" note="70" velocity="82"/>
+         </Line>
+         <Line index="56">
+          <NoteData type="noteOn" note="72" velocity="98"/>
+         </Line>
+         <Line index="58">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="60">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="62">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="64">
+          <NoteData type="noteOn" note="56" velocity="98"/>
+         </Line>
+         <Line index="66">
+          <NoteData type="noteOn" note="60" velocity="82"/>
+         </Line>
+         <Line index="68">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="70">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="72">
+          <NoteData type="noteOn" note="68" velocity="98"/>
+         </Line>
+         <Line index="74">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="76">
+          <NoteData type="noteOn" note="60" velocity="82"/>
+         </Line>
+         <Line index="78">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="80">
+          <NoteData type="noteOn" note="56" velocity="98"/>
+         </Line>
+         <Line index="82">
+          <NoteData type="noteOn" note="60" velocity="82"/>
+         </Line>
+         <Line index="84">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="86">
+          <NoteData type="noteOn" note="67" velocity="82"/>
+         </Line>
+         <Line index="88">
+          <NoteData type="noteOn" note="68" velocity="98"/>
+         </Line>
+         <Line index="90">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="92">
+          <NoteData type="noteOn" note="60" velocity="82"/>
+         </Line>
+         <Line index="94">
+          <NoteData type="noteOn" note="63" velocity="82"/>
+         </Line>
+         <Line index="96">
+          <NoteData type="noteOn" note="58" velocity="98"/>
+         </Line>
+         <Line index="98">
+          <NoteData type="noteOn" note="62" velocity="82"/>
+         </Line>
+         <Line index="100">
+          <NoteData type="noteOn" note="65" velocity="82"/>
+         </Line>
+         <Line index="102">
+          <NoteData type="noteOn" note="69" velocity="82"/>
+         </Line>
+         <Line index="104">
+          <NoteData type="noteOn" note="70" velocity="98"/>
+         </Line>
+         <Line index="106">
+          <NoteData type="noteOn" note="65" velocity="82"/>
+         </Line>
+         <Line index="108">
+          <NoteData type="noteOn" note="62" velocity="82"/>
+         </Line>
+         <Line index="110">
+          <NoteData type="noteOn" note="65" velocity="82"/>
+         </Line>
+         <Line index="112">
+          <NoteData type="noteOn" note="58" velocity="98"/>
+         </Line>
+         <Line index="114">
+          <NoteData type="noteOn" note="62" velocity="82"/>
+         </Line>
+         <Line index="116">
+          <NoteData type="noteOn" note="65" velocity="82"/>
+         </Line>
+         <Line index="118">
+          <NoteData type="noteOn" note="69" velocity="82"/>
+         </Line>
+         <Line index="120">
+          <NoteData type="noteOn" note="70" velocity="98"/>
+         </Line>
+         <Line index="122">
+          <NoteData type="noteOn" note="65" velocity="82"/>
+         </Line>
+         <Line index="124">
+          <NoteData type="noteOn" note="62" velocity="82"/>
+         </Line>
+         <Line index="126">
+          <NoteData type="noteOn" note="65" velocity="82"/>
+         </Line>
+        </Lines>
+       </Column>
+      </Columns>
+     </Track>
+     <Track index="5" name="Track 6" lineCount="128" columnCount="1">
+      <Columns>
+       <Column index="0" name="" lineCount="128">
+        <Lines>
+         <Line index="127">
           <NoteData type="noteOff"/>
          </Line>
         </Lines>
        </Column>
       </Columns>
      </Track>
-     <Track index="4" name="Track 5" lineCount="128" columnCount="1"/>
-     <Track index="5" name="Track 6" lineCount="128" columnCount="1"/>
     </Tracks>
    </Pattern>
   </Patterns>
