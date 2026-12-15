@@ -129,6 +129,22 @@ float MagicMasterDialogModel::autoEqBandDb(int band) const
     return 0.0f;
 }
 
+QString MagicMasterDialogModel::autoEqBandLabel(int band) const
+{
+    if (band < 0 || static_cast<size_t>(band) >= MagicMaster::EqBandCount) {
+        return {};
+    }
+    const double hz { MagicMaster::EqCenterHz[static_cast<size_t>(band)] };
+    if (hz < 1000.0) {
+        return QString { "%1 Hz" }.arg(std::lround(hz));
+    }
+    const double khz { hz / 1000.0 };
+    if (std::abs(khz - std::round(khz)) < 0.05) {
+        return QString { "%1 kHz" }.arg(std::lround(khz));
+    }
+    return QString { "%1 kHz" }.arg(khz, 0, 'f', 1);
+}
+
 float MagicMasterDialogModel::autoEqMaxMoveDb() const
 {
     if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {

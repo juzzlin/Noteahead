@@ -75,6 +75,7 @@ public:
         Highs = 2
     };
     static constexpr size_t EqBandCount { 7 };
+    static constexpr std::array<double, EqBandCount> EqCenterHz { 40.0, 85.0, 200.0, 500.0, 1400.0, 4800.0, 13000.0 };
     static constexpr size_t BuiltInProfileCount = 12;
     static constexpr size_t EqProfileCount = 13;
     //! How much of the full correction the Auto EQ makes when Gentle is on: of the share of each

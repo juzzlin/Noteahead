@@ -92,6 +92,16 @@ void MagicMasterDialogModelTest::test_telemetryAndCalibrationClear_shouldReflect
     QVERIFY(std::abs(model.autoEqBandDb(2) - (-2.0f)) < 0.05f);
     QVERIFY(std::abs(model.autoEqMaxMoveDb()) >= 1.95f);
 
+    QCOMPARE(model.autoEqBandLabel(0), QString { "40 Hz" });
+    QCOMPARE(model.autoEqBandLabel(1), QString { "85 Hz" });
+    QCOMPARE(model.autoEqBandLabel(2), QString { "200 Hz" });
+    QCOMPARE(model.autoEqBandLabel(3), QString { "500 Hz" });
+    QCOMPARE(model.autoEqBandLabel(4), QString { "1.4 kHz" });
+    QCOMPARE(model.autoEqBandLabel(5), QString { "4.8 kHz" });
+    QCOMPARE(model.autoEqBandLabel(6), QString { "13 kHz" });
+    QCOMPARE(model.autoEqBandLabel(-1), QString {});
+    QCOMPARE(model.autoEqBandLabel(7), QString {});
+
     if (const auto eqParam { mm->parameter(Constants::NahdXml::xmlKeyEqEnabled().toStdString()) }; eqParam) {
         eqParam->get().setValue(0.0f);
     }

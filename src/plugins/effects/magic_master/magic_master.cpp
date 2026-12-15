@@ -43,7 +43,6 @@ constexpr double MaxThresholdDb { 0.0 };
 constexpr double MinCeilingDb { -6.0 };
 constexpr double MaxCeilingDb { 0.0 };
 
-constexpr std::array<double, 7> EqCenterHz { 40.0, 85.0, 200.0, 500.0, 1400.0, 4800.0, 13000.0 };
 constexpr std::array<double, 7> EqQ { 0.707, 1.1, 1.0, 1.0, 1.0, 1.0, 0.707 };
 constexpr std::array<double, 7> EqDetectorQ { 1.4, 1.4, 1.3, 1.3, 1.3, 1.3, 1.4 };
 

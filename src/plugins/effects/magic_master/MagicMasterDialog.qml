@@ -722,13 +722,33 @@ EffectDialog {
                                         height: parent.height
 
                                         Rectangle {
+                                            anchors.fill: parent
+                                            radius: 1
+                                            color: Theme.textBright
+                                            opacity: bandHover.containsMouse ? 0.08 : 0.0
+                                        }
+
+                                        Rectangle {
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             width: parent.width
                                             height: Math.max(barHeight > 0.05 ? 2 : 0, barHeight)
                                             y: gainDb >= 0 ? (parent.height / 2 - height) : (parent.height / 2)
                                             radius: 1
                                             color: gainDb >= 0 ? themeService.accentColor : Theme.textBright
-                                            opacity: root.eqEnabled ? 0.9 : 0.3
+                                            opacity: root.eqEnabled ? (bandHover.containsMouse ? 1.0 : 0.9) : 0.3
+                                        }
+
+                                        MouseArea {
+                                            id: bandHover
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            ToolTip.visible: containsMouse
+                                            ToolTip.delay: 0
+                                            ToolTip.timeout: Constants.toolTipTimeout
+                                            ToolTip.text: {
+                                                const formattedGain = Math.abs(gainDb) < 0.05 ? "0.0" : (gainDb > 0 ? "+" : "") + gainDb.toFixed(1);
+                                                return mmModel.autoEqBandLabel(index) + ": " + formattedGain + " dB";
+                                            }
                                         }
                                     }
                                 }
