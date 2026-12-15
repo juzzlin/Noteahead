@@ -30,6 +30,7 @@ private slots:
     void test_subCleanStage_shouldFilterSubsonicAndMonoLowEnd();
     void test_autoEqStage_shouldVisiblyShapeTiltedMixAndBypassCleanly();
     void test_multibandStage_shouldPassQuietSignalAndCompressHotSignal();
+    void test_multibandStage_shouldPreserveChorusDynamicsAfterQuietVerse();
     void test_multibandBeforeAutoEq_shouldStayIndependentOfAutoEqAndPreserveTilt();
     void test_boostingLimiter_shouldHoldFixedBoostAndRespectTruePeakCeiling();
     void test_truePeakToggle_shouldSwitchModeAndSurvivePresets();

@@ -7,6 +7,8 @@ New features:
 
 Bug fixes:
 
+* Magic Master: prevent Multiband Glue from over-compressing choruses and flattening dynamic arrangements (anchor calibration to loud sections, add asymmetric live tracking, refine glue push/high-band crest offset, and add a smooth per-band gain reduction range ceiling)
+
 Other:
 
 14.1.0

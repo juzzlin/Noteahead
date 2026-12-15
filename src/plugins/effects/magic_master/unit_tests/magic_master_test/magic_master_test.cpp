@@ -355,6 +355,82 @@ void MagicMasterTest::test_multibandStage_shouldPassQuietSignalAndCompressHotSig
     QVERIFY2(minGr < -0.2f, qPrintable(QString { "minMbGr=%1" }.arg(minGr)));
 }
 
+void MagicMasterTest::test_multibandStage_shouldPreserveChorusDynamicsAfterQuietVerse()
+{
+    const size_t verseFrames { static_cast<size_t>(Rate * 8.0) };
+    const size_t chorusFrames { static_cast<size_t>(Rate * 4.0) };
+    const size_t totalFrames { verseFrames + chorusFrames };
+
+    const auto verse { makeEdmSignal(verseFrames, 0.06) };
+    const auto chorus { makeEdmSignal(chorusFrames, 0.24) };
+    std::vector<double> song(totalFrames * 2, 0.0);
+    std::copy(verse.begin(), verse.end(), song.begin());
+    std::copy(chorus.begin(), chorus.end(), song.begin() + static_cast<std::ptrdiff_t>(verseFrames * 2));
+
+    std::vector<float> floatSong(song.size(), 0.0f);
+    for (size_t i = 0; i < song.size(); i++) {
+        floatSong[i] = static_cast<float>(song[i]);
+    }
+
+    const auto measureLiftDb = [&](std::span<const double> buf) {
+        const auto rmsRange = [&](size_t startFrame, size_t endFrame) {
+            double sq { 0.0 };
+            for (size_t f = startFrame; f < endFrame; f++) {
+                sq += 0.5 * (buf[f * 2] * buf[f * 2] + buf[f * 2 + 1] * buf[f * 2 + 1]);
+            }
+            return std::sqrt(sq / static_cast<double>(endFrame - startFrame));
+        };
+        const double vRms { rmsRange(verseFrames / 4, verseFrames * 3 / 4) };
+        const double cRms { rmsRange(verseFrames + chorusFrames / 4, totalFrames) };
+        return 20.0 * std::log10(cRms / std::max(1.0e-12, vRms));
+    };
+
+    const double inputLiftDb { measureLiftDb(song) };
+    QVERIFY(inputLiftDb > 11.5);
+
+    const auto runScenario = [&](bool calibrated, float & outMinChorusGr, double & outLiftDb) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        disableAllStages(mm);
+        setParam(mm, C::xmlKeyMultibandEnabled(), 1.0f);
+        // Aggressive -10 dB threshold / -1 dB ceiling -> max multiband boost drive
+        setParam(mm, C::xmlKeyThreshold(), 14.0f / 24.0f);
+        setParam(mm, C::xmlKeyCeiling(), 5.0f / 6.0f);
+
+        if (calibrated) {
+            const auto cal { mm.calibrateFromStereo(floatSong, static_cast<uint32_t>(Rate)) };
+            QVERIFY(cal.valid);
+            mm.setCalibration(cal);
+            mm.reset();
+        }
+
+        auto processed { song };
+        outMinChorusGr = 0.0f;
+        for (size_t pos = 0; pos < totalFrames; pos += 512) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(512, totalFrames - pos)) };
+            AudioContext ctx { .buffer = std::span<double> { processed.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mm.process(ctx);
+            if (pos >= verseFrames) {
+                const float blockMinGr { std::min({ mm.multibandReductionDb(0), mm.multibandReductionDb(1), mm.multibandReductionDb(2) }) };
+                outMinChorusGr = std::min(outMinChorusGr, blockMinGr);
+            }
+        }
+        outLiftDb = measureLiftDb(processed);
+    };
+
+    float calMinGr { 0.0f };
+    double calLiftDb { 0.0 };
+    runScenario(true, calMinGr, calLiftDb);
+    QVERIFY2(calMinGr < -0.3f && calMinGr > -3.05f, qPrintable(QString { "calibrated minChorusGr=%1" }.arg(calMinGr)));
+    QVERIFY2(calLiftDb > 9.5, qPrintable(QString { "calibrated liftDb=%1 (input=%2)" }.arg(calLiftDb).arg(inputLiftDb)));
+
+    float liveMinGr { 0.0f };
+    double liveLiftDb { 0.0 };
+    runScenario(false, liveMinGr, liveLiftDb);
+    QVERIFY2(liveMinGr < -0.2f && liveMinGr > -3.05f, qPrintable(QString { "live minChorusGr=%1" }.arg(liveMinGr)));
+    QVERIFY2(liveLiftDb > 9.5, qPrintable(QString { "live liftDb=%1 (input=%2)" }.arg(liveLiftDb).arg(inputLiftDb)));
+}
+
 void MagicMasterTest::test_multibandBeforeAutoEq_shouldStayIndependentOfAutoEqAndPreserveTilt()
 {
     const size_t totalFrames { static_cast<size_t>(Rate * 4.0) };

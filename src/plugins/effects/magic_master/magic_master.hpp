@@ -299,7 +299,10 @@ private:
     std::array<double, MbBandCount> m_mbBandPower {};
     std::array<double, MbBandCount> m_mbThresholdsDb { -18.0, -18.0, -20.0 };
     std::array<double, MbBandCount> m_mbMakeupsLin { 1.0, 1.0, 1.0 };
-    double m_mbRmsCoeff { 0.0 };
+    std::array<double, MbBandCount> m_mbLastAppliedGrDb {};
+    double m_mbRmsRiseCoeff { 0.0 };
+    double m_mbRmsFallCoeff { 0.0 };
+    double m_mbMaxRangeDb { 2.5 };
     size_t m_mbThresholdCounter { 0 };
 
     // Stage 3: Auto EQ & Dynamic Resonance Tamer

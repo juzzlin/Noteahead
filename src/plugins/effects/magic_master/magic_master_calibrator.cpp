@@ -24,6 +24,7 @@
 #include <array>
 #include <cmath>
 #include <future>
+#include <vector>
 
 namespace noteahead {
 
@@ -65,9 +66,28 @@ std::array<double, 3> computeMultibandRefRmsDb(std::span<const float> interleave
     lowAllPassR.setCutoff(midHighHz);
     highSplitR.setCutoff(midHighHz);
 
-    std::array<double, 3> powerSum {};
-    std::array<size_t, 3> activeCount {};
+    const size_t blockFrames { std::max<size_t>(1, static_cast<size_t>(std::llround(sr * 0.4))) };
+    std::array<double, 3> blockPowerSum {};
+    size_t blockFrameCount { 0 };
+    std::array<std::vector<double>, 3> blockDb {};
+    std::array<double, 3> overallPowerSum {};
+    std::array<size_t, 3> overallActiveCount {};
     const size_t totalFrames { interleavedStereo.size() / 2 };
+
+    const auto commitBlock = [&]() {
+        if (blockFrameCount == 0) {
+            return;
+        }
+        const double invFrames { 1.0 / static_cast<double>(blockFrameCount) };
+        for (size_t b = 0; b < 3; b++) {
+            const double blockMean { blockPowerSum[b] * invFrames };
+            if (blockMean > 3.16e-5) { // > -45 dBFS gated active block
+                blockDb[b].push_back(10.0 * std::log10(blockMean));
+            }
+            blockPowerSum[b] = 0.0;
+        }
+        blockFrameCount = 0;
+    };
 
     for (size_t i = 0; i < totalFrames; i++) {
         const double l { static_cast<double>(interleavedStereo[i * 2]) };
@@ -95,17 +115,35 @@ std::array<double, 3> computeMultibandRefRmsDb(std::span<const float> interleave
             0.5 * (highL * highL + highR * highR),
         };
         for (size_t b = 0; b < 3; b++) {
-            if (e[b] > 3.16e-5) { // > -45 dBFS gated active RMS
-                powerSum[b] += e[b];
-                activeCount[b]++;
+            blockPowerSum[b] += e[b];
+            if (e[b] > 3.16e-5) {
+                overallPowerSum[b] += e[b];
+                overallActiveCount[b]++;
             }
         }
+        blockFrameCount++;
+        if (blockFrameCount >= blockFrames) {
+            commitBlock();
+        }
+    }
+    if (blockFrameCount >= blockFrames / 2) {
+        commitBlock();
     }
 
+    // Anchor multiband glue to loud sections (85th-percentile 400 ms block) rather than
+    // whole-song average so quiet verses and breakdowns sit below threshold and chorus lift survives.
     std::array<double, 3> refDb { -18.0, -18.0, -20.0 };
     for (size_t b = 0; b < 3; b++) {
-        if (activeCount[b] > 0) {
-            const double meanPow { powerSum[b] / static_cast<double>(activeCount[b]) };
+        if (!blockDb[b].empty()) {
+            std::sort(blockDb[b].begin(), blockDb[b].end());
+            const double pos { 0.85 * static_cast<double>(blockDb[b].size() - 1) };
+            const size_t lo { static_cast<size_t>(std::floor(pos)) };
+            const size_t hi { std::min(blockDb[b].size() - 1, lo + 1) };
+            const double frac { pos - static_cast<double>(lo) };
+            const double p85Db { blockDb[b][lo] * (1.0 - frac) + blockDb[b][hi] * frac };
+            refDb[b] = std::clamp(p85Db, -36.0, -6.0);
+        } else if (overallActiveCount[b] > 0) {
+            const double meanPow { overallPowerSum[b] / static_cast<double>(overallActiveCount[b]) };
             refDb[b] = std::clamp(10.0 * std::log10(std::max(1.0e-10, meanPow)), -36.0, -6.0);
         }
     }

@@ -160,6 +160,14 @@ ProfileVoicing resolveProfileVoicing(MagicMaster::EqProfile profile, const Maste
     return ProfileVoicings[idx];
 }
 
+double softLimitReductionDb(double grDb, double maxRangeDb)
+{
+    if (grDb >= 0.0 || maxRangeDb <= 0.0) {
+        return 0.0;
+    }
+    return -maxRangeDb * std::tanh((-grDb) / maxRangeDb);
+}
+
 } // namespace
 
 void MagicMaster::CorrelationTracker::update(double left, double right, double coeff)
@@ -946,22 +954,23 @@ void MagicMaster::updateMultibandThresholds()
     const auto voicing { resolveProfileVoicing(m_eqProfile, &m_activeCustomProfile) };
     const double boostDb { std::max(0.0, m_ceilingDb - m_thresholdDb) };
     const double aggressiveness { std::clamp(boostDb / 12.0, 0.0, 1.0) };
-    const double basePushDb { 1.5 + 3.0 * aggressiveness };
-    const double baseLowRatio { m_activeSongContext.hasSidechainDucking ? 1.8 : (m_activeSongContext.hasSubOr808 ? 2.0 : 2.15) };
-    const double lowRatio { std::clamp(baseLowRatio * voicing.mb.lowRatioScale, 1.3, 4.0) };
-    const double midRatio { m_activeSongContext.hasSidechainDucking ? 1.7 : 2.0 };
-    const double highRatio { 2.2 };
+    const double basePushDb { 0.5 + 1.8 * aggressiveness };
+    const double baseLowRatio { m_activeSongContext.hasSidechainDucking ? 1.55 : (m_activeSongContext.hasSubOr808 ? 1.7 : 1.8) };
+    const double lowRatio { std::clamp(baseLowRatio * voicing.mb.lowRatioScale, 1.2, 3.0) };
+    const double midRatio { m_activeSongContext.hasSidechainDucking ? 1.5 : 1.7 };
+    const double highRatio { 1.8 };
+    m_mbMaxRangeDb = 2.2 + 0.8 * aggressiveness;
     for (size_t b = 0; b < MbBandCount; b++) {
         const double pushDb { basePushDb * (b == 0 ? voicing.mb.lowPushScale : 1.0) + voicing.mb.thresholdTrimDb };
-        const double crestOffsetDb { b == 2 ? 4.0 : 0.0 };
+        const double crestOffsetDb { b == 2 ? 8.0 : 0.0 };
         const double refRmsDb { m_activeCalibration.valid
                                   ? std::clamp(m_activeCalibration.multibandRefRmsDb[b] + m_inputGainDb, -36.0, -4.0)
                                   : (m_mbBandPower[b] > 1.0e-9 ? 10.0 * std::log10(m_mbBandPower[b]) : -24.0) };
         const double thresholdDb { std::clamp(refRmsDb + crestOffsetDb - pushDb, -32.0, -4.0) };
         const double bandRatio { b == 0 ? lowRatio : (b == 1 ? midRatio : highRatio) };
         const double compFraction { 1.0 - 1.0 / bandRatio };
-        const double pulseRecoverDb { b == 0 ? 0.35 : 0.0 };
-        const double makeupDb { std::clamp(std::max(0.0, pushDb) * compFraction * 0.55 + pulseRecoverDb, 0.0, 1.8) };
+        const double pulseRecoverDb { b == 0 ? 0.2 : 0.0 };
+        const double makeupDb { std::clamp(std::max(0.0, pushDb) * compFraction * 0.45 + pulseRecoverDb, 0.0, 1.0) };
         m_mbThresholdsDb[b] = thresholdDb;
         m_mbComps[b].setThresholdDb(thresholdDb);
         m_mbMakeupsLin[b] = static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(makeupDb)));
@@ -1016,7 +1025,8 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_eqDetectorCoeff = std::exp(-1.0 / (1.2 * sr));
         m_eqSmoothCoeff = std::exp(-1.0 / (0.25 * sr / 64.0));
         m_eqFastCoeff = std::exp(-1.0 / (0.020 * sr));
-        m_mbRmsCoeff = std::exp(-1.0 / (1.5 * sr));
+        m_mbRmsRiseCoeff = std::exp(-1.0 / (0.35 * sr));
+        m_mbRmsFallCoeff = std::exp(-1.0 / (5.0 * sr));
         m_corrCoeff = std::exp(-1.0 / (0.15 * sr));
         m_widthSmoothCoeff = std::exp(-1.0 / (0.04 * sr));
         m_sheenEnvCoeff = std::exp(-1.0 / (0.025 * sr));
@@ -1101,20 +1111,20 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_mbComps[0].setDetectorMode(CompressorCore::DetectorMode::Rms);
         m_mbComps[0].setAttackMs(voicing.mb.lowAttackMs);
         m_mbComps[0].setReleaseMs(std::clamp(0.35 * beatMs, 60.0, 180.0));
-        const double baseLowRatio { m_activeSongContext.hasSidechainDucking ? 1.8 : (m_activeSongContext.hasSubOr808 ? 2.0 : 2.15) };
-        m_mbComps[0].setRatio(std::clamp(baseLowRatio * voicing.mb.lowRatioScale, 1.3, 4.0));
+        const double baseLowRatio { m_activeSongContext.hasSidechainDucking ? 1.55 : (m_activeSongContext.hasSubOr808 ? 1.7 : 1.8) };
+        m_mbComps[0].setRatio(std::clamp(baseLowRatio * voicing.mb.lowRatioScale, 1.2, 3.0));
         m_mbComps[0].setKneeDb(6.0);
 
         m_mbComps[1].setDetectorMode(CompressorCore::DetectorMode::Rms);
         m_mbComps[1].setAttackMs(16.0);
         m_mbComps[1].setReleaseMs(std::clamp(0.50 * beatMs, 80.0, 220.0));
-        m_mbComps[1].setRatio(m_activeSongContext.hasSidechainDucking ? 1.7 : 2.0);
+        m_mbComps[1].setRatio(m_activeSongContext.hasSidechainDucking ? 1.5 : 1.7);
         m_mbComps[1].setKneeDb(6.0);
 
         m_mbComps[2].setDetectorMode(CompressorCore::DetectorMode::Peak);
         m_mbComps[2].setAttackMs(6.0);
         m_mbComps[2].setReleaseMs(std::clamp(0.18 * beatMs, 30.0, 90.0));
-        m_mbComps[2].setRatio(2.2);
+        m_mbComps[2].setRatio(1.8);
         m_mbComps[2].setKneeDb(4.0);
 
         m_limiter.setBpm(activeBpm);
@@ -1241,7 +1251,8 @@ void MagicMaster::processMultibandStage(double & left, double & right)
         };
         for (size_t b = 0; b < MbBandCount; b++) {
             if (bandEnergies[b] > 1.0e-5) { // > -50 dBFS
-                m_mbBandPower[b] = m_mbRmsCoeff * m_mbBandPower[b] + (1.0 - m_mbRmsCoeff) * bandEnergies[b];
+                const double coeff { bandEnergies[b] > m_mbBandPower[b] ? m_mbRmsRiseCoeff : m_mbRmsFallCoeff };
+                m_mbBandPower[b] = coeff * m_mbBandPower[b] + (1.0 - coeff) * bandEnergies[b];
             }
         }
 
@@ -1255,9 +1266,13 @@ void MagicMaster::processMultibandStage(double & left, double & right)
     const auto dbToLin = [](double db) {
         return db == 0.0 ? 1.0 : std::pow(10.0, db * 0.05);
     };
-    const double gainLow { dbToLin(m_mbComps[0].processGainDb(lowL, lowR)) * m_mbMakeupsLin[0] };
-    const double gainMid { dbToLin(m_mbComps[1].processGainDb(midL, midR)) * m_mbMakeupsLin[1] };
-    const double gainHigh { dbToLin(m_mbComps[2].processGainDb(highL, highR)) * m_mbMakeupsLin[2] };
+    const double grLow { softLimitReductionDb(m_mbComps[0].processGainDb(lowL, lowR), m_mbMaxRangeDb) };
+    const double grMid { softLimitReductionDb(m_mbComps[1].processGainDb(midL, midR), m_mbMaxRangeDb) };
+    const double grHigh { softLimitReductionDb(m_mbComps[2].processGainDb(highL, highR), m_mbMaxRangeDb) };
+    m_mbLastAppliedGrDb = { grLow, grMid, grHigh };
+    const double gainLow { dbToLin(grLow) * m_mbMakeupsLin[0] };
+    const double gainMid { dbToLin(grMid) * m_mbMakeupsLin[1] };
+    const double gainHigh { dbToLin(grHigh) * m_mbMakeupsLin[2] };
 
     left = lowL * gainLow + midL * gainMid + highL * gainHigh;
     right = lowR * gainLow + midR * gainMid + highR * gainHigh;
@@ -1548,7 +1563,7 @@ void MagicMaster::publishTelemetry()
     publishResonanceMeter();
 
     for (size_t b = 0; b < MbBandCount; b++) {
-        const double red { m_multibandEnabled ? m_mbComps[b].reductionDb() : 0.0 };
+        const double red { m_multibandEnabled ? m_mbLastAppliedGrDb[b] : 0.0 };
         m_meterMbReductionDb[b].store(static_cast<float>(red), std::memory_order_relaxed);
     }
 
@@ -1730,6 +1745,7 @@ void MagicMaster::reset()
         comp.reset();
     }
     std::fill(m_mbBandPower.begin(), m_mbBandPower.end(), 0.0);
+    m_mbLastAppliedGrDb.fill(0.0);
     m_mbThresholdCounter = 0;
 
     m_toneLowL.reset();
