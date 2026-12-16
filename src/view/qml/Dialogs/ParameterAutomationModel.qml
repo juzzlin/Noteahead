@@ -33,6 +33,7 @@ Item {
     readonly property var currentTarget: targetComboBox.currentIndex >= 0 && targetComboBox.currentIndex < targets.length ? targets[targetComboBox.currentIndex] : null
     readonly property var currentParameter: currentTarget && parameterComboBox.currentIndex >= 0 && parameterComboBox.currentIndex < currentTarget.parameters.length ? currentTarget.parameters[parameterComboBox.currentIndex] : null
     readonly property bool isRelative: modeComboBox.currentIndex === 1
+    readonly property real maxPosition: isRelative ? 2.0 : 1.0
     readonly property var knobSetup: Targets.knobSetup(currentParameter, isRelative)
     property real startPosition: 0
     property real endPosition: 1
@@ -105,9 +106,9 @@ Item {
             "value0": startValue(),
             "value1": endValue(),
             "minValue": 0,
-            "maxValue": 1,
+            "maxValue": maxPosition,
             "valueStep": 0,
-            "formatValue": value => knobController.format(value, knobSetup.mapping, knobSetup.suffix, knobSetup.min, knobSetup.max),
+            "formatValue": value => knobController.format(value / maxPosition, knobSetup.mapping, knobSetup.suffix, knobSetup.min, knobSetup.max),
             "title": qsTr("Draw parameter automation curve")
         });
     }
@@ -232,11 +233,23 @@ Item {
                 ComboBox {
                     id: modeComboBox
                     model: [qsTr("Absolute"), qsTr("Relative")]
+                    onActivated: comboBoxIndex => {
+                        if (comboBoxIndex === 0) {
+                            rootItem.startPosition = Math.min(1.0, rootItem.startPosition);
+                            rootItem.endPosition = Math.min(1.0, rootItem.endPosition);
+                            if (rootItem.drawnCurve.length) {
+                                rootItem.drawnCurve = rootItem.drawnCurve.map(node => ({
+                                    "line": node.line,
+                                    "value": Math.min(1.0, node.value)
+                                }));
+                            }
+                        }
+                    }
                     Layout.preferredWidth: targetGrid.share * 2
                     ToolTip.delay: Constants.toolTipDelay
                     ToolTip.timeout: Constants.toolTipTimeout
                     ToolTip.visible: hovered
-                    ToolTip.text: qsTr("Absolute sets the value itself. Relative goes from the control's rest at 0% to the knob's own setting at 100%, like Expression.")
+                    ToolTip.text: qsTr("Absolute sets the value itself. Relative scales the knob's own setting from 0% (rest) through 100% (current setting) up to 200%.")
                 }
             }
         }
@@ -291,8 +304,8 @@ Item {
                     mapping: rootItem.knobSetup.mapping
                     mapMin: rootItem.knobSetup.min
                     mapMax: rootItem.knobSetup.max
-                    value: rootItem.startPosition * Constants.uiInternalScaling
-                    onMoved: v => rootItem.startPosition = v / Constants.uiInternalScaling
+                    value: (rootItem.startPosition / rootItem.maxPosition) * Constants.uiInternalScaling
+                    onMoved: v => rootItem.startPosition = (v / Constants.uiInternalScaling) * rootItem.maxPosition
                     Layout.fillWidth: true
                 }
                 Knob {
@@ -302,8 +315,8 @@ Item {
                     mapping: rootItem.knobSetup.mapping
                     mapMin: rootItem.knobSetup.min
                     mapMax: rootItem.knobSetup.max
-                    value: rootItem.endPosition * Constants.uiInternalScaling
-                    onMoved: v => rootItem.endPosition = v / Constants.uiInternalScaling
+                    value: (rootItem.endPosition / rootItem.maxPosition) * Constants.uiInternalScaling
+                    onMoved: v => rootItem.endPosition = (v / Constants.uiInternalScaling) * rootItem.maxPosition
                     Layout.fillWidth: true
                 }
                 Label {

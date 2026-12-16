@@ -29,7 +29,21 @@ namespace {
 bool reshapes(ParameterAutomationsModel::DataRole role)
 {
     using enum ParameterAutomationsModel::DataRole;
-    return role == Line0 || role == Line1 || role == Value0 || role == Value1 || role == Curve || role == DrawnCurve;
+    return role == Mode || role == Line0 || role == Line1 || role == Value0 || role == Value1 || role == Curve || role == DrawnCurve;
+}
+
+void clampInterpolationValues(ParameterAutomation::InterpolationParameters & interpolation, ParameterAutomation::Mode mode)
+{
+    const double maxValue { ParameterAutomation::maxValueForMode(mode) };
+    interpolation.value0 = std::clamp(interpolation.value0, 0.0, maxValue);
+    interpolation.value1 = std::clamp(interpolation.value1, 0.0, maxValue);
+    if (!interpolation.drawnCurve.isEmpty()) {
+        auto nodes { interpolation.drawnCurve.nodes() };
+        for (auto & node : nodes) {
+            node.value = std::clamp(node.value, 0.0, maxValue);
+        }
+        interpolation.drawnCurve = AutomationCurve { std::move(nodes) };
+    }
 }
 } // namespace
 
@@ -195,6 +209,7 @@ bool ParameterAutomationsModel::setData(const QModelIndex & index, const QVarian
         if (const auto drawnCurve = AutomationCurveEditor::fromVariantList(value.toList()); !drawnCurve.isEmpty()) {
             interpolation.curve = Interpolator::CurveType::Drawn;
             interpolation.drawnCurve = drawnCurve;
+            clampInterpolationValues(interpolation, automation.mode());
         }
         break;
     case DataRole::Enabled:
@@ -214,6 +229,7 @@ bool ParameterAutomationsModel::setData(const QModelIndex & index, const QVarian
         break;
     case DataRole::Mode:
         automation.setMode(static_cast<ParameterAutomation::Mode>(value.toInt()));
+        clampInterpolationValues(interpolation, automation.mode());
         break;
     case DataRole::Modulation_Amplitude:
         modulation.amplitude = value.toFloat();
@@ -231,10 +247,10 @@ bool ParameterAutomationsModel::setData(const QModelIndex & index, const QVarian
         modulation.type = static_cast<ModulationParameters::ModulationType>(value.toInt());
         break;
     case DataRole::Value0:
-        interpolation.value0 = std::clamp(value.toDouble(), 0.0, 1.0);
+        interpolation.value0 = std::clamp(value.toDouble(), 0.0, ParameterAutomation::maxValueForMode(automation.mode()));
         break;
     case DataRole::Value1:
-        interpolation.value1 = std::clamp(value.toDouble(), 0.0, 1.0);
+        interpolation.value1 = std::clamp(value.toDouble(), 0.0, ParameterAutomation::maxValueForMode(automation.mode()));
         break;
     // Where an automation sits is not edited here, and what it drives only all at once, through
     // setTarget()

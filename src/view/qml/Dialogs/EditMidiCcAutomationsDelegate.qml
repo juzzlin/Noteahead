@@ -334,14 +334,14 @@ SectionBox {
                 }
                 ComboBox {
                     id: modulationTypeComboBox
-                    model: [qsTr("Sine Wave"), qsTr("Random")]
+                    model: [qsTr("Sine Wave"), qsTr("Random"), qsTr("Half Sine")]
                     Layout.row: 1
                     Layout.column: 0
                     Layout.fillWidth: true
                     ToolTip.delay: Constants.toolTipDelay
                     ToolTip.timeout: Constants.toolTipTimeout
                     ToolTip.visible: hovered
-                    ToolTip.text: qsTr("The type of modulation to apply (Sine Wave or Random)")
+                    ToolTip.text: qsTr("The type of modulation to apply (Sine Wave, Random, or Half Sine)")
                     onActivated: function (comboBoxIndex) {
                         midiCcAutomationsModel.changeModulationType(index, comboBoxIndex);
                     }

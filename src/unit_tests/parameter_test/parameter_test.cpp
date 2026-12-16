@@ -17,6 +17,7 @@
 
 #include "../../common/constants.hpp"
 #include "../../common/parameter_mapper.hpp"
+#include "../../domain/tracker/modulation.hpp"
 #include "../../domain/tracker/parameter.hpp"
 #include "../../domain/tracker/parameter_automation.hpp"
 #include "../../domain/tracker/parameter_container.hpp"
@@ -429,6 +430,53 @@ void ParameterTest::test_effectiveValue_relative_shouldFollowTheAuthoredValue()
     parameter.setAutomationValue(0.2f);
 
     QCOMPARE(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 1.0, parameter), 0.8f);
+}
+
+void ParameterTest::test_effectiveValue_relativeAbove100Percent_shouldIncreaseAndClamp()
+{
+    // Unipolar: 1.5x and 2.0x boost above the knob setting, clamped at full travel (1.0)
+    auto unipolar = continuousParameter();
+    unipolar.setValue(0.4f);
+    QVERIFY(std::abs(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 1.5, unipolar) - 0.6f) < 1.0e-6f);
+    QVERIFY(std::abs(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 2.0, unipolar) - 0.8f) < 1.0e-6f);
+    QVERIFY(std::abs(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 3.0, unipolar) - 0.8f) < 1.0e-6f);
+
+    unipolar.setValue(0.7f);
+    QCOMPARE(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 2.0, unipolar), 1.0f);
+
+    // Centered bipolar: boosts push further away from rest (0.5) on both sides and clamp cleanly
+    auto centered = continuousParameter();
+    centered.setDisplay({ .mapping = ParameterDisplay::Mapping::CubicCentered, .unit = "%", .min = -100.0, .max = 100.0, .rest = ParameterDisplay::Rest::Centre, .label = "Test" });
+    centered.setValue(0.7f);
+    QVERIFY(std::abs(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 1.5, centered) - 0.8f) < 1.0e-6f);
+    QVERIFY(std::abs(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 2.0, centered) - 0.9f) < 1.0e-6f);
+
+    centered.setValue(0.3f);
+    QVERIFY(std::abs(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 2.0, centered) - 0.1f) < 1.0e-6f);
+
+    centered.setValue(0.9f);
+    QCOMPARE(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 2.0, centered), 1.0f);
+
+    // Fader: 200% doubles linear amplitude (+6 dB), clamped at top of fader throw (1.0)
+    auto fader = continuousParameter();
+    fader.setDisplay({ .mapping = ParameterDisplay::Mapping::Fader, .unit = "dB", .label = "Test" });
+    fader.setValue(0.4f);
+    const double baseGain { ParameterMapper::mapFader(0.4) };
+    const float boosted { ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 2.0, fader) };
+    QVERIFY(boosted > 0.4f);
+    QVERIFY(std::abs(ParameterMapper::mapFader(static_cast<double>(boosted)) - baseGain * 2.0) < 1.0e-5);
+
+    fader.setValue(0.95f);
+    QCOMPARE(ParameterAutomation::effectiveValue(ParameterAutomation::Mode::Relative, 2.0, fader), 1.0f);
+
+    // ModulationType XML helpers round-trip and preserve legacy strings
+    QCOMPARE(ModulationParameters::typeToXmlValue(ModulationParameters::ModulationType::SineWave), Constants::NahdXml::xmlValueSineWave());
+    QCOMPARE(ModulationParameters::typeToXmlValue(ModulationParameters::ModulationType::Random), Constants::NahdXml::xmlValueRandom());
+    QCOMPARE(ModulationParameters::typeToXmlValue(ModulationParameters::ModulationType::HalfSine), Constants::NahdXml::xmlValueHalfSine());
+    QCOMPARE(ModulationParameters::typeFromXmlValue(Constants::NahdXml::xmlValueSineWave()), ModulationParameters::ModulationType::SineWave);
+    QCOMPARE(ModulationParameters::typeFromXmlValue(Constants::NahdXml::xmlValueRandom()), ModulationParameters::ModulationType::Random);
+    QCOMPARE(ModulationParameters::typeFromXmlValue(Constants::NahdXml::xmlValueHalfSine()), ModulationParameters::ModulationType::HalfSine);
+    QCOMPARE(ModulationParameters::typeFromXmlValue(u"UnknownLegacyValue"), ModulationParameters::ModulationType::SineWave);
 }
 
 void ParameterTest::test_display_highPass_shouldFollowTheLowPassCurve()

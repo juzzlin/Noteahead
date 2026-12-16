@@ -5,6 +5,10 @@ Release date:
 
 New features:
 
+* Parameter automations: extend Relative mode range to 0–200% so relative automations can boost as well as attenuate
+
+* Automations: add Half Sine modulation type for smooth rise-and-return (or inverted dip-and-return) swells
+
 Bug fixes:
 
 Other:

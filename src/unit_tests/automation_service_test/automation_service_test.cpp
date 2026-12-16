@@ -19,9 +19,13 @@
 #include "../../application/position.hpp"
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/property_service.hpp"
+#include "../../common/constants.hpp"
 #include "../../domain/midi/midi_cc_automation.hpp"
+#include "../../domain/midi/pitch_bend_automation.hpp"
 #include "../../domain/tracker/interpolator.hpp"
 #include "../../domain/tracker/parameter_automation.hpp"
+#include "../../infra/xml/nahd_xml_reader.hpp"
+#include "../../infra/xml/nahd_xml_writer.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/effects/auto_filter/auto_filter.hpp"
 #include "unit_tests/runner/test_runner.hpp"
@@ -242,7 +246,7 @@ void AutomationServiceTest::test_addParameterAutomation_fromQml_shouldBuildTheAu
 {
     AutomationService automationService { std::make_shared<PropertyService>() };
 
-    const auto id = automationService.addParameterAutomation(1, 2, 3, "effect", "effect-1", "cutoff", static_cast<int>(ParameterAutomation::Mode::Relative), 4, 12, 0.25, 1.5, static_cast<int>(Interpolator::CurveType::EaseIn), "Sweep", 2, 1);
+    const auto id = automationService.addParameterAutomation(1, 2, 3, "effect", "effect-1", "cutoff", static_cast<int>(ParameterAutomation::Mode::Relative), 4, 12, 0.25, 2.5, static_cast<int>(Interpolator::CurveType::EaseIn), "Sweep", 2, 1);
     automationService.addParameterModulation(id, static_cast<int>(ModulationParameters::ModulationType::Random), 3, 20.0f, 5.0f, true);
 
     const auto automation = automationService.parameterAutomations().at(0);
@@ -251,13 +255,17 @@ void AutomationServiceTest::test_addParameterAutomation_fromQml_shouldBuildTheAu
     QCOMPARE(automation.target().parameter, std::string { "cutoff" });
     QCOMPARE(automation.mode(), ParameterAutomation::Mode::Relative);
     QCOMPARE(automation.interpolation().value0, 0.25);
-    // A position never lies outside the travel
-    QCOMPARE(automation.interpolation().value1, 1.0);
+    // Relative mode scales up to MaxRelativeScale (2.0 = 200%)
+    QCOMPARE(automation.interpolation().value1, 2.0);
     QCOMPARE(automation.interpolation().curve, Interpolator::CurveType::EaseIn);
     QCOMPARE(automation.eventsPerBeat(), uint8_t { 2 });
     QCOMPARE(automation.lineOffset(), uint8_t { 1 });
     QCOMPARE(automation.modulation().type, ModulationParameters::ModulationType::Random);
     QCOMPARE(automation.modulation().amplitude, 20.0f);
+
+    // Absolute mode still clamps to full travel (1.0)
+    automationService.addParameterAutomation(1, 2, 3, "effect", "effect-1", "cutoff", static_cast<int>(ParameterAutomation::Mode::Absolute), 4, 12, 0.25, 1.5, static_cast<int>(Interpolator::CurveType::Linear), "Abs", 0, 0);
+    QCOMPARE(automationService.parameterAutomations().at(1).interpolation().value1, 1.0);
 }
 
 void AutomationServiceTest::test_hasAutomations_parameter_shouldReportItsLines()
@@ -1254,6 +1262,193 @@ void AutomationServiceTest::test_addParameterAutomation_drawn_shouldStartFromThe
     automationService.addParameterAutomation(0, 0, 0, "device", "device-1", "lpfCutoff", static_cast<int>(ParameterAutomation::Mode::Absolute), 2, 10, 0.25, 0.75, static_cast<int>(Interpolator::CurveType::Drawn), {}, 0, 0);
 
     QCOMPARE(automationService.parameterAutomations().at(0).interpolation().drawnCurve, AutomationCurve::ramp(2, 0.25, 10, 0.75));
+}
+
+void AutomationServiceTest::test_relativeParameterAutomation_upTo200Percent_shouldRenderAndNormalizeOverlay()
+{
+    AutomationService automationService { std::make_shared<PropertyService>() };
+    const auto effect { std::make_shared<AutoFilter>() };
+    automationService.setTargetResolver([effect](const auto &) { return effect; });
+
+    // Relative sweep from 100% (1.0) up to 200% (2.0), plus HalfSine boost on top
+    automationService.addParameterAutomation(0, 0, 0, "effect", "effect-1", "cutoff", static_cast<int>(ParameterAutomation::Mode::Relative), 0, 4, 1.0, 2.0, static_cast<int>(Interpolator::CurveType::Linear), {}, 0, 0);
+
+    const auto events { automationService.renderToEventsByColumn(0, 0, 0, 0, 24, 4) };
+    QVERIFY(!events.empty());
+    QVERIFY(std::abs(events.front()->parameterData()->value() - 1.0) < 1.0e-6);
+    QVERIFY(std::abs(events.back()->parameterData()->value() - 2.0) < 1.0e-6);
+
+    // Editor overlay normalizes 0..200% into 0..1 (100% -> 0.5, 200% -> 1.0)
+    const auto curves { automationService.automationCurves(0, 0, 0, 0, 4) };
+    QCOMPARE(curves.size(), size_t { 1 });
+    QVERIFY(std::abs(*curves.at(0).values.at(0) - 0.5) < 1.0e-6);
+    QVERIFY(std::abs(*curves.at(0).values.at(2) - 0.75) < 1.0e-6);
+    QVERIFY(std::abs(*curves.at(0).values.at(4) - 1.0) < 1.0e-6);
+}
+
+void AutomationServiceTest::test_halfSineModulation_shouldSwellAndReturnAcrossAllAutomationTypes()
+{
+    AutomationService automationService { std::make_shared<PropertyService>() };
+    const auto effect { std::make_shared<AutoFilter>() };
+    automationService.setTargetResolver([effect](const auto &) { return effect; });
+
+    // 1. Parameter automation: Relative 100% + HalfSine (1 cycle, +50% amplitude -> 100% -> 150% -> 100%)
+    const auto paramId { automationService.addParameterAutomation(0, 0, 0, "effect", "effect-1", "cutoff", static_cast<int>(ParameterAutomation::Mode::Relative), 0, 4, 1.0, 1.0, static_cast<int>(Interpolator::CurveType::Linear), {}, 4, 0) };
+    automationService.addParameterModulation(paramId, static_cast<int>(ModulationParameters::ModulationType::HalfSine), 1, 50.0f, 0.0f, false);
+    const auto paramEvents { automationService.renderToEventsByColumn(0, 0, 0, 0, 24, 4) };
+    QCOMPARE(paramEvents.size(), size_t { 5 });
+    QVERIFY(std::abs(paramEvents.at(0)->parameterData()->value() - 1.0) < 1.0e-6);
+    QVERIFY(std::abs(paramEvents.at(2)->parameterData()->value() - 1.5) < 1.0e-6);
+    QVERIFY(std::abs(paramEvents.at(4)->parameterData()->value() - 1.0) < 1.0e-6);
+
+    // 2. MIDI CC automation: 2 HalfSine cycles + inverted dip
+    const auto ccId { automationService.addMidiCcAutomation(0, 0, 0, 74, 0, 4, 60, 60, {}, true, 0, 0) };
+    automationService.addMidiCcModulation(ccId, static_cast<int>(ModulationParameters::ModulationType::HalfSine), 2, 20.0f, 0.0f, false);
+    const auto ccEvents { automationService.renderToEventsByLine(0, 0, 0, 1, 0) };
+    QVERIFY(ccEvents.size() >= 1);
+    int ccAtPeak { -1 };
+    int ccAtMidZero { -1 };
+    for (const auto & e : automationService.renderToEventsByLine(0, 0, 0, 1, 0)) {
+        if (e->type() == Event::Type::MidiCcData) {
+            ccAtPeak = e->midiCcData()->value();
+        }
+    }
+    for (const auto & e : automationService.renderToEventsByLine(0, 0, 0, 2, 0)) {
+        if (e->type() == Event::Type::MidiCcData) {
+            ccAtMidZero = e->midiCcData()->value();
+        }
+    }
+    QVERIFY(ccAtPeak > 60);
+    QCOMPARE(ccAtMidZero, 60);
+
+    // Inverted HalfSine dips smoothly below baseline and returns
+    automationService.addMidiCcModulation(ccId, static_cast<int>(ModulationParameters::ModulationType::HalfSine), 1, 20.0f, 0.0f, true);
+    int ccDipPeak { -1 };
+    int ccDipEnd { -1 };
+    for (const auto & e : automationService.renderToEventsByLine(0, 0, 0, 2, 0)) {
+        if (e->type() == Event::Type::MidiCcData) {
+            ccDipPeak = e->midiCcData()->value();
+        }
+    }
+    for (const auto & e : automationService.renderToEventsByLine(0, 0, 0, 4, 0)) {
+        if (e->type() == Event::Type::MidiCcData) {
+            ccDipEnd = e->midiCcData()->value();
+        }
+    }
+    QVERIFY(ccDipPeak < 60);
+    QCOMPARE(ccDipEnd, 60);
+
+    // 3. Pitch Bend automation: 1 HalfSine cycle rises and returns cleanly
+    const auto pbId { automationService.addPitchBendAutomation(0, 0, 0, 0, 4, 0, 0, {}, true) };
+    automationService.addPitchBendModulation(pbId, static_cast<int>(ModulationParameters::ModulationType::HalfSine), 1, 50.0f, 0.0f, false);
+    int pbStart { -999 };
+    int pbMid { -999 };
+    int pbEnd { -999 };
+    for (const auto & e : automationService.renderToEventsByLine(0, 0, 0, 0, 0)) {
+        if (e->type() == Event::Type::PitchBendData) {
+            pbStart = static_cast<int>(std::lround(e->pitchBendData()->bend() * 100.0));
+        }
+    }
+    for (const auto & e : automationService.renderToEventsByLine(0, 0, 0, 2, 0)) {
+        if (e->type() == Event::Type::PitchBendData) {
+            pbMid = static_cast<int>(std::lround(e->pitchBendData()->bend() * 100.0));
+        }
+    }
+    for (const auto & e : automationService.renderToEventsByLine(0, 0, 0, 4, 0)) {
+        if (e->type() == Event::Type::PitchBendData) {
+            pbEnd = static_cast<int>(std::lround(e->pitchBendData()->bend() * 100.0));
+        }
+    }
+    QCOMPARE(pbStart, 0);
+    QCOMPARE(pbMid, 50);
+    QCOMPARE(pbEnd, 0);
+}
+
+void AutomationServiceTest::test_xmlRoundTrip_halfSineAndRelativeBoost_shouldPreserveValuesAndOldProjects()
+{
+    ParameterAutomation paramOut {
+        1,
+        AutomationLocation { 0, 1, 2 },
+        { ParameterAutomation::Target::Owner::Effect, "effect-1", "cutoff" },
+        ParameterAutomation::Mode::Relative,
+        { 0, 8, 1.0, 1.85, Interpolator::CurveType::Linear },
+        { ModulationParameters::ModulationType::HalfSine, 1.0f, 40.0f, 0.0f, true },
+        "Swell",
+        true
+    };
+    MidiCcAutomation ccOut {
+        2,
+        AutomationLocation { 0, 1, 0 },
+        74,
+        { 0, 8, 32, 96, Interpolator::CurveType::Linear },
+        { ModulationParameters::ModulationType::HalfSine, 2.0f, 25.0f, 0.0f, false },
+        {},
+        true
+    };
+    PitchBendAutomation pbOut {
+        3,
+        AutomationLocation { 0, 1, 0 },
+        { 0, 8, -20, 20, Interpolator::CurveType::Linear },
+        { ModulationParameters::ModulationType::HalfSine, 1.0f, 30.0f, 0.0f, false },
+        {},
+        true
+    };
+
+    QString xml;
+    NahdXmlWriter writer { xml };
+    writer.writeStartDocument();
+    writer.writeStartElement("Root");
+    paramOut.serializeToXml(writer);
+    ccOut.serializeToXml(writer);
+    pbOut.serializeToXml(writer);
+    writer.writeEndElement();
+    writer.writeEndDocument();
+
+    QVERIFY(xml.contains("HalfSine"));
+
+    NahdXmlReader reader { xml };
+    ParameterAutomation::ParameterAutomationU paramIn;
+    MidiCcAutomation::MidiCcAutomationU ccIn;
+    PitchBendAutomation::PitchBendAutomationU pbIn;
+    while (!reader.atEnd()) {
+        reader.readNext();
+        if (reader.isStartElement()) {
+            if (reader.name() == Constants::NahdXml::xmlKeyParameterAutomation()) {
+                paramIn = ParameterAutomation::deserializeFromXml(reader);
+            } else if (reader.name() == Constants::NahdXml::xmlKeyMidiCcAutomation()) {
+                ccIn = MidiCcAutomation::deserializeFromXml(reader);
+            } else if (reader.name() == Constants::NahdXml::xmlKeyPitchBendAutomation()) {
+                pbIn = PitchBendAutomation::deserializeFromXml(reader);
+            }
+        }
+    }
+
+    QVERIFY(paramIn && ccIn && pbIn);
+    QCOMPARE(paramIn->mode(), ParameterAutomation::Mode::Relative);
+    QCOMPARE(paramIn->interpolation().value0, 1.0);
+    QVERIFY(std::abs(paramIn->interpolation().value1 - 1.85) < 1.0e-6);
+    QCOMPARE(paramIn->modulation().type, ModulationParameters::ModulationType::HalfSine);
+    QVERIFY(paramIn->modulation().inverted);
+    QCOMPARE(ccIn->modulation().type, ModulationParameters::ModulationType::HalfSine);
+    QCOMPARE(pbIn->modulation().type, ModulationParameters::ModulationType::HalfSine);
+
+    // Verify legacy SineWave and Random XML still parse identically
+    const QString legacyXml { R"(<?xml version="1.0"?><Root><ParameterAutomation eventsPerBeat="0" lineOffset="0" comment="" enabled="true" mode="relative"><Target owner="effect" ownerId="effect-1" parameterName="cutoff"/><Location pattern="0" track="0" column="0"/><Interpolation line0="0" line1="4" value0="0.25" value1="1"/><Modulation type="SineWave" cycles="2" amplitude="10" offset="0" inverted="false"/></ParameterAutomation></Root>)" };
+    NahdXmlReader legacyReader { legacyXml };
+    bool parsedLegacy { false };
+    while (!legacyReader.atEnd()) {
+        legacyReader.readNext();
+        if (legacyReader.isStartElement() && legacyReader.name() == Constants::NahdXml::xmlKeyParameterAutomation()) {
+            const auto legacyIn { ParameterAutomation::deserializeFromXml(legacyReader) };
+            QCOMPARE(legacyIn->mode(), ParameterAutomation::Mode::Relative);
+            QCOMPARE(legacyIn->interpolation().value0, 0.25);
+            QCOMPARE(legacyIn->interpolation().value1, 1.0);
+            QCOMPARE(legacyIn->modulation().type, ModulationParameters::ModulationType::SineWave);
+            parsedLegacy = true;
+            break;
+        }
+    }
+    QVERIFY(parsedLegacy);
 }
 
 } // namespace noteahead

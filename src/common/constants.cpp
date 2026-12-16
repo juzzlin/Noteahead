@@ -3926,6 +3926,11 @@ QString xmlValueSineWave()
     return "SineWave";
 }
 
+QString xmlValueHalfSine()
+{
+    return "HalfSine";
+}
+
 QString xmlValueRandom()
 {
     return "Random";

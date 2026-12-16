@@ -38,6 +38,7 @@ private slots:
     void test_setData_curveDrawn_shouldStartFromTheRamp();
     void test_applyValues_drawnCurve_shouldFollowTheNewLines();
     void test_setData_value1_shouldReshapeThePreview();
+    void test_setData_relativeRangeUpTo200Percent_andModeClamp();
 };
 
 } // namespace noteahead

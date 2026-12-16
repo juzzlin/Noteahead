@@ -409,14 +409,15 @@ AutomationService::AutomationCurveList AutomationService::automationCurves(quint
                 [&](size_t line) { return (static_cast<double>(pitchBendValueAt(automation, line)) + 100.0) / 200.0; });
     }
 
-    // Already on the shared axis: a knob position, or for a relative automation how far towards it
+    // Already on the shared axis: a knob position, or for a relative automation scaled to 0..1
     for (const auto & automation : m_automations.parameter) {
         const auto & location = automation.location();
         if (!automation.enabled() || location.pattern() != pattern || location.track() != track || location.column() != column) {
             continue;
         }
+        const double scale { ParameterAutomation::maxValueForMode(automation.mode()) };
         collect(automation.id(), AutomationKind::Parameter, automation.interpolation().line0, automation.interpolation().line1,
-                [&](size_t line) { return parameterValueAt(automation, static_cast<double>(line)); });
+                [&](size_t line) { return parameterValueAt(automation, static_cast<double>(line)) / scale; });
     }
 
     return curves;
@@ -435,7 +436,7 @@ double AutomationService::parameterAutomationWeight(quint64 pattern, quint64 tra
         const auto & location = automation.location();
         const auto & interpolation = automation.interpolation();
         if (automation.enabled() && location.pattern() == pattern && location.track() == track && location.column() == column && line >= interpolation.line0 && line <= interpolation.line1) {
-            sum += parameterValueAt(automation, static_cast<double>(line));
+            sum += parameterValueAt(automation, static_cast<double>(line)) / ParameterAutomation::maxValueForMode(automation.mode());
             count++;
         }
     }
@@ -538,10 +539,12 @@ quint64 AutomationService::addParameterAutomation(const ParameterAutomation & au
 
 quint64 AutomationService::addParameterAutomation(quint64 pattern, quint64 track, quint64 column, const QString & owner, const QString & ownerId, const QString & parameter, int mode, quint64 line0, quint64 line1, double value0, double value1, int curve, const QString & comment, quint8 eventsPerBeat, quint8 lineOffset)
 {
-    ParameterAutomation::InterpolationParameters interpolation { line0, line1, std::clamp(value0, 0.0, 1.0), std::clamp(value1, 0.0, 1.0), static_cast<Interpolator::CurveType>(curve) };
+    const auto automationMode { static_cast<ParameterAutomation::Mode>(mode) };
+    const double maxValue { ParameterAutomation::maxValueForMode(automationMode) };
+    ParameterAutomation::InterpolationParameters interpolation { line0, line1, std::clamp(value0, 0.0, maxValue), std::clamp(value1, 0.0, maxValue), static_cast<Interpolator::CurveType>(curve) };
     // Added as Drawn, it starts from the ramp it was given
     syncDrawnCurve(interpolation, interpolation);
-    ParameterAutomation automation { 0, AutomationLocation { pattern, track, column }, { ParameterAutomation::Target::ownerFromString(owner), ownerId.toStdString(), parameter.toStdString() }, static_cast<ParameterAutomation::Mode>(mode), interpolation, {}, comment, true };
+    ParameterAutomation automation { 0, AutomationLocation { pattern, track, column }, { ParameterAutomation::Target::ownerFromString(owner), ownerId.toStdString(), parameter.toStdString() }, automationMode, interpolation, {}, comment, true };
     automation.setEventsPerBeat(eventsPerBeat);
     automation.setLineOffset(lineOffset);
     return addParameterAutomation(automation);
@@ -854,13 +857,7 @@ int AutomationService::midiCcValueAt(const MidiCcAutomation & automation, size_t
     double totalModulation = 0.0;
     if (modulation.cycles > 0.f || modulation.amplitude > 0.f) {
         const double phase = interpolation.line1 > interpolation.line0 ? static_cast<double>(line - interpolation.line0) / (static_cast<double>(interpolation.line1 - interpolation.line0)) : 0;
-        double modulationValue = 0.0;
-        if (modulation.type == ModulationParameters::ModulationType::SineWave) {
-            modulationValue = sineModulationValue(modulation, phase);
-        } else if (modulation.type == ModulationParameters::ModulationType::Random) {
-            modulationValue = randomModulationValue(automation.id(), modulation, phase);
-        }
-        totalModulation = modulationValue * modulation.amplitude / 100.0; // Amplitude is a percentage
+        totalModulation = modulationValueAt(automation.id(), modulation, phase) * modulation.amplitude / 100.0; // Amplitude is a percentage
     }
     totalModulation += modulation.offset / 100.0;
 
@@ -893,6 +890,13 @@ double AutomationService::sineModulationValue(const ModulationParameters & modul
     return (modulation.inverted ? -1 : 1) * std::sin(phase * modulation.cycles * 2 * M_PI);
 }
 
+double AutomationService::halfSineModulationValue(const ModulationParameters & modulation, double phase) const
+{
+    const double raw { std::abs(std::sin(phase * modulation.cycles * M_PI)) };
+    const double clean { raw < 1.0e-12 ? 0.0 : raw };
+    return (modulation.inverted ? -1.0 : 1.0) * clean;
+}
+
 double AutomationService::randomModulationValue(size_t automationId, const ModulationParameters & modulation, double phase) const
 {
     const int sampleIndex = static_cast<int>(std::floor(phase * modulation.cycles));
@@ -902,6 +906,19 @@ double AutomationService::randomModulationValue(size_t automationId, const Modul
         return (modulation.inverted ? -1 : 1) * dist(gen);
     }
     return 0.0; // Return to 0
+}
+
+double AutomationService::modulationValueAt(size_t automationId, const ModulationParameters & modulation, double phase) const
+{
+    switch (modulation.type) {
+    case ModulationParameters::ModulationType::Random:
+        return randomModulationValue(automationId, modulation, phase);
+    case ModulationParameters::ModulationType::HalfSine:
+        return halfSineModulationValue(modulation, phase);
+    case ModulationParameters::ModulationType::SineWave:
+        break;
+    }
+    return sineModulationValue(modulation, phase);
 }
 
 int AutomationService::pitchBendValueAt(const PitchBendAutomation & automation, size_t line) const
@@ -920,8 +937,7 @@ double AutomationService::pitchBendPercentageAt(const PitchBendAutomation & auto
 
     double totalModulation = 0.0;
     if (modulation.cycles > 0.f || modulation.amplitude > 0.f) {
-        const double modulationValue = modulation.type == ModulationParameters::ModulationType::Random ? randomModulationValue(automation.id(), modulation, phase) : sineModulationValue(modulation, phase);
-        totalModulation = modulationValue * modulation.amplitude / 100.0; // Amplitude is a percentage
+        totalModulation = modulationValueAt(automation.id(), modulation, phase) * modulation.amplitude / 100.0; // Amplitude is a percentage
     }
     totalModulation += modulation.offset / 100.0;
     value += totalModulation * 100.0;
@@ -977,16 +993,15 @@ double AutomationService::parameterValueAt(const ParameterAutomation & automatio
     const double phase = span > 0.0 ? std::clamp((line - static_cast<double>(interpolation.line0)) / span, 0.0, 1.0) : 0.0;
     double value = interpolatedValueAt(interpolation, line);
 
-    // Amplitude and offset are percent of the knob's travel, the whole of which is 0 to 1 here.
+    // Amplitude and offset are percent of the knob's travel (or relative range).
     double totalModulation = 0.0;
     if (modulation.cycles > 0.f || modulation.amplitude > 0.f) {
-        const double modulationValue = modulation.type == ModulationParameters::ModulationType::Random ? randomModulationValue(automation.id(), modulation, phase) : sineModulationValue(modulation, phase);
-        totalModulation = modulationValue * modulation.amplitude / 100.0;
+        totalModulation = modulationValueAt(automation.id(), modulation, phase) * modulation.amplitude / 100.0;
     }
     totalModulation += modulation.offset / 100.0;
     value += totalModulation;
 
-    return std::clamp(value, 0.0, 1.0);
+    return std::clamp(value, 0.0, ParameterAutomation::maxValueForMode(automation.mode()));
 }
 
 AutomationService::EventList AutomationService::renderParameterToEventsByLine(size_t pattern, size_t track, size_t column, size_t line, size_t tick) const

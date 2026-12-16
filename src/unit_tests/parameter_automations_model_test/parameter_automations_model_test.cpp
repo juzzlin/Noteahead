@@ -266,6 +266,34 @@ void ParameterAutomationsModelTest::test_requestParameterAutomationById_shouldKe
     QCOMPARE(dataOf(model, 0, Role::Id).toULongLong(), quint64 { 2 });
 }
 
+void ParameterAutomationsModelTest::test_setData_relativeRangeUpTo200Percent_andModeClamp()
+{
+    ParameterAutomationsModel model;
+    model.setParameterAutomations({ automation(1, { 0, 0, 0 }, 0, 8) });
+
+    // Relative mode accepts values up to 2.0 (200%) and clamps above 2.0
+    QVERIFY(model.setData(model.index(0), 1.75, static_cast<int>(Role::Value1)));
+    QCOMPARE(dataOf(model, 0, Role::Value1).toDouble(), 1.75);
+    QVERIFY(model.setData(model.index(0), 2.5, static_cast<int>(Role::Value1)));
+    QCOMPARE(dataOf(model, 0, Role::Value1).toDouble(), 2.0);
+
+    // Drawn curve in Relative mode preserves nodes up to 2.0
+    const AutomationCurve boostCurve { { { 0, 0.5 }, { 4, 1.8 }, { 8, 1.2 } } };
+    QVERIFY(model.setData(model.index(0), QVariant::fromValue(AutomationCurveEditor::toVariantList(boostCurve)), static_cast<int>(Role::DrawnCurve)));
+    QCOMPARE(AutomationCurveEditor::fromVariantList(dataOf(model, 0, Role::DrawnCurve).toList()), boostCurve);
+
+    // Switching from Relative back to Absolute clamps value0, value1, and drawnCurve nodes to 1.0
+    QVERIFY(model.setData(model.index(0), static_cast<int>(ParameterAutomation::Mode::Absolute), static_cast<int>(Role::Mode)));
+    QCOMPARE(dataOf(model, 0, Role::Value0).toDouble(), 0.5);
+    QCOMPARE(dataOf(model, 0, Role::Value1).toDouble(), 1.0);
+    const AutomationCurve clampedCurve { { { 0, 0.5 }, { 4, 1.0 }, { 8, 1.0 } } };
+    QCOMPARE(AutomationCurveEditor::fromVariantList(dataOf(model, 0, Role::DrawnCurve).toList()), clampedCurve);
+
+    // Absolute mode clamps values to 1.0
+    QVERIFY(model.setData(model.index(0), 1.5, static_cast<int>(Role::Value0)));
+    QCOMPARE(dataOf(model, 0, Role::Value0).toDouble(), 1.0);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(parameter_automations_model_test, noteahead::ParameterAutomationsModelTest)

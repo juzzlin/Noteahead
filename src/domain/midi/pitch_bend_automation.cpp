@@ -153,7 +153,7 @@ void PitchBendAutomation::serializeToXml(ProjectWriter & writer) const
 
     if (m_modulation.cycles > 0.f || m_modulation.amplitude > 0.f || m_modulation.offset != 0.f) {
         writer.writeStartElement(Constants::NahdXml::xmlKeyModulation());
-        writer.writeAttribute(Constants::NahdXml::xmlKeyType(), m_modulation.type == ModulationParameters::ModulationType::SineWave ? Constants::NahdXml::xmlValueSineWave() : Constants::NahdXml::xmlValueRandom());
+        writer.writeAttribute(Constants::NahdXml::xmlKeyType(), ModulationParameters::typeToXmlValue(m_modulation.type));
         writer.writeAttribute(Constants::NahdXml::xmlKeyCycles(), QString::number(static_cast<int>(m_modulation.cycles)));
         writer.writeAttribute(Constants::NahdXml::xmlKeyAmplitude(), QString::number(static_cast<int>(m_modulation.amplitude)));
         writer.writeAttribute(Constants::NahdXml::xmlKeyOffset(), QString::number(static_cast<int>(m_modulation.offset)));
@@ -193,11 +193,7 @@ PitchBendAutomation::PitchBendAutomationU PitchBendAutomation::deserializeFromXm
                 parameters.drawnCurve.deserializeNodeFromXml(reader);
             } else if (!reader.name().compare(Constants::NahdXml::xmlKeyModulation())) {
                 if (const auto type = reader.attribute(Constants::NahdXml::xmlKeyType()); type.isValid()) {
-                    if (type.toString() == Constants::NahdXml::xmlValueRandom()) {
-                        modulationParameters.type = ModulationParameters::ModulationType::Random;
-                    } else {
-                        modulationParameters.type = ModulationParameters::ModulationType::SineWave;
-                    }
+                    modulationParameters.type = ModulationParameters::typeFromXmlValue(type.toString());
                 } else {
                     modulationParameters.type = ModulationParameters::ModulationType::SineWave;
                 }

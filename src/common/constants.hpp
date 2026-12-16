@@ -1169,6 +1169,7 @@ QString xmlValueInt();
 QString xmlValueBool();
 QString xmlValueFloat();
 QString xmlValueSineWave();
+QString xmlValueHalfSine();
 QString xmlValueDevice();
 QString xmlValueMidi();
 //! The message part of a MIDI pitch bend target's key, as in "2:pb".

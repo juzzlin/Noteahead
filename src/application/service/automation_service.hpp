@@ -239,7 +239,9 @@ private:
     static bool firesOnLine(size_t line, uint8_t eventsPerBeat, uint8_t lineOffset, size_t linesPerBeat);
 
     double sineModulationValue(const ModulationParameters & modulation, double phase) const;
+    double halfSineModulationValue(const ModulationParameters & modulation, double phase) const;
     double randomModulationValue(size_t automationId, const ModulationParameters & modulation, double phase) const;
+    double modulationValueAt(size_t automationId, const ModulationParameters & modulation, double phase) const;
 
     //! Value range of a controller at the given track's destination.
     int controllerMaxValue(uint8_t controller, size_t track) const;

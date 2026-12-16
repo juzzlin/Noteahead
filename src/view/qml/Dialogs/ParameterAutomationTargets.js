@@ -100,9 +100,13 @@ function findParameter(target, key) {
 }
 
 //! What a knob showing @p parameter in @p mode is set up with: the parameter's own readout when
-//! absolute, a plain percentage when relative, which is how far towards the knob the control goes.
+//! absolute, a 0-200% percentage when relative so automations can attenuate below or boost above
+//! the knob's own setting.
 function knobSetup(parameter, relative) {
-    if (!parameter || relative) {
+    if (relative) {
+        return { suffix: "%", mapping: "linear", min: 0, max: 200 };
+    }
+    if (!parameter) {
         return { suffix: "%", mapping: "linear", min: 0, max: 100 };
     }
     return { suffix: parameter.unit, mapping: parameter.mapping, min: parameter.min, max: parameter.max };
@@ -115,7 +119,8 @@ function relativeReadout(parameter, fraction) {
         return "";
     }
     // As ParameterAutomation::effectiveValue() has it: a fader scales its gain, the way Expression
-    // does, and everything else scales its knob towards where it rests
-    const position = parameter.mapping === "fader" ? knobController.unmap(knobController.map(parameter.knob, "fader", 0, 1) * fraction, "fader", 0, 1) : parameter.rest + (parameter.knob - parameter.rest) * fraction;
+    // does, and everything else scales its knob from where it rests
+    const rawPosition = parameter.mapping === "fader" ? knobController.unmap(knobController.map(parameter.knob, "fader", 0, 1) * fraction, "fader", 0, 1) : parameter.rest + (parameter.knob - parameter.rest) * fraction;
+    const position = Math.max(0, Math.min(1, rawPosition));
     return knobController.format(position, parameter.mapping, parameter.unit, parameter.min, parameter.max);
 }

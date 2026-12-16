@@ -16,6 +16,9 @@
 #ifndef MODULATION_HPP
 #define MODULATION_HPP
 
+#include <QString>
+#include <QStringView>
+
 #include <cstddef>
 
 namespace noteahead {
@@ -25,7 +28,8 @@ struct ModulationParameters
     enum class ModulationType
     {
         SineWave,
-        Random
+        Random,
+        HalfSine
     };
 
     ModulationType type = ModulationType::SineWave;
@@ -33,6 +37,9 @@ struct ModulationParameters
     float amplitude = 0.f;
     float offset = 0.f;
     bool inverted = false;
+
+    static QString typeToXmlValue(ModulationType type);
+    static ModulationType typeFromXmlValue(QStringView value);
 
     bool operator==(const ModulationParameters & other) const
     {

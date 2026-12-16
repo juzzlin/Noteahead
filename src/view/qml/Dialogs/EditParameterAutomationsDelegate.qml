@@ -31,6 +31,7 @@ SectionBox {
     readonly property var target: targets[targetIndex] || null
     readonly property var parameter: Targets.findParameter(target, model.parameter)
     readonly property bool isRelative: model.mode === 1
+    readonly property real maxPosition: isRelative ? 2.0 : 1.0
     readonly property var knobSetup: Targets.knobSetup(parameter, isRelative)
     //! A ComboBox shadows the delegate's model with its own, so everything the combo boxes below read
     //! or write goes through the row as it is seen from here.
@@ -44,7 +45,7 @@ SectionBox {
         line0: delegateRoot.rowModel.line0
         line1: delegateRoot.rowModel.line1
         minValue: 0
-        maxValue: 1
+        maxValue: delegateRoot.maxPosition
     }
     //! Draws this automation's curve, in the dialog that writes it back into this row.
     function openCurveDialog(): void {
@@ -55,9 +56,9 @@ SectionBox {
             "value0": delegateRoot.rowModel.value0,
             "value1": delegateRoot.rowModel.value1,
             "minValue": 0,
-            "maxValue": 1,
+            "maxValue": delegateRoot.maxPosition,
             "valueStep": 0,
-            "formatValue": value => knobController.format(value, delegateRoot.knobSetup.mapping, delegateRoot.knobSetup.suffix, delegateRoot.knobSetup.min, delegateRoot.knobSetup.max),
+            "formatValue": value => knobController.format(value / delegateRoot.maxPosition, delegateRoot.knobSetup.mapping, delegateRoot.knobSetup.suffix, delegateRoot.knobSetup.min, delegateRoot.knobSetup.max),
             "title": qsTr("Draw parameter automation curve")
         });
     }
@@ -222,8 +223,8 @@ SectionBox {
                     mapping: delegateRoot.knobSetup.mapping
                     mapMin: delegateRoot.knobSetup.min
                     mapMax: delegateRoot.knobSetup.max
-                    value: model.value0 * Constants.uiInternalScaling
-                    onMoved: v => model.value0 = v / Constants.uiInternalScaling
+                    value: (model.value0 / delegateRoot.maxPosition) * Constants.uiInternalScaling
+                    onMoved: v => model.value0 = (v / Constants.uiInternalScaling) * delegateRoot.maxPosition
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                 }
@@ -234,8 +235,8 @@ SectionBox {
                     mapping: delegateRoot.knobSetup.mapping
                     mapMin: delegateRoot.knobSetup.min
                     mapMax: delegateRoot.knobSetup.max
-                    value: model.value1 * Constants.uiInternalScaling
-                    onMoved: v => model.value1 = v / Constants.uiInternalScaling
+                    value: (model.value1 / delegateRoot.maxPosition) * Constants.uiInternalScaling
+                    onMoved: v => model.value1 = (v / Constants.uiInternalScaling) * delegateRoot.maxPosition
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                 }
@@ -281,7 +282,7 @@ SectionBox {
                     Layout.fillWidth: true
                 }
                 ComboBox {
-                    model: [qsTr("Sine Wave"), qsTr("Random")]
+                    model: [qsTr("Sine Wave"), qsTr("Random"), qsTr("Half Sine")]
                     currentIndex: delegateRoot.modulationType
                     onActivated: comboBoxIndex => delegateRoot.setModulationType(comboBoxIndex)
                     Layout.fillWidth: true

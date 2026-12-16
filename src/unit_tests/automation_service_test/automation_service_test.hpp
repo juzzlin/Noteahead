@@ -92,6 +92,10 @@ private slots:
     void test_pitchBendAutomationsAsVariantList_shouldCarryEveryParameter();
     void test_pitchBendAutomationsAsVariantList_eventsPerBeatUnset_shouldBeMinusOne();
     void test_parameterAutomationsAsVariantList_shouldCarryEveryParameter();
+
+    void test_relativeParameterAutomation_upTo200Percent_shouldRenderAndNormalizeOverlay();
+    void test_halfSineModulation_shouldSwellAndReturnAcrossAllAutomationTypes();
+    void test_xmlRoundTrip_halfSineAndRelativeBoost_shouldPreserveValuesAndOldProjects();
 };
 
 } // namespace noteahead

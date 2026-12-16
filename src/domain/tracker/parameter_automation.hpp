@@ -132,11 +132,17 @@ public:
     {
         //! The values are where the knob goes.
         Absolute,
-        //! The values are how far towards the knob's own setting the control is let go, from its
-        //! rest point at 0 to exactly the setting at 1. Works the way Expression does: the
-        //! automation can be written without knowing what the knob is set to.
+        //! The values scale the control from its rest point at 0 (0%) through the knob's own
+        //! setting at 1 (100%) up to MaxRelativeScale (200%). Works the way Expression does when
+        //! attenuating, and also allows relative boosts above the knob setting.
         Relative
     };
+
+    static constexpr double MaxRelativeScale { 2.0 };
+    static constexpr double maxValueForMode(Mode mode)
+    {
+        return mode == Mode::Relative ? MaxRelativeScale : 1.0;
+    }
 
     struct InterpolationParameters
     {
@@ -180,10 +186,10 @@ public:
 
     //! The value @p parameter is to run at when an automation in @p mode reaches @p value.
     //!
-    //! Relative scales the knob's own setting towards the control's rest point, so 1 is exactly the
-    //! knob and 0 is the rest: the bottom of the travel for most controls, the centre for one that
-    //! runs either way about off. Read from the authored value rather than the live one, so moving
-    //! the knob while the song plays moves the top of the automation with it.
+    //! Relative scales the knob's own setting from the control's rest point, so 0 is rest, 1 is the
+    //! knob's authored setting, and values up to MaxRelativeScale (2.0) push past it toward the end
+    //! of travel. Clamped to [0, 1]. Read from the authored value rather than the live one, so moving
+    //! the knob while the song plays moves the automation target with it.
     static float effectiveValue(Mode mode, double value, const Parameter & parameter);
 
     void serializeToXml(ProjectWriter & writer) const;

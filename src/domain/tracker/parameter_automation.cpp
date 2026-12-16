@@ -269,19 +269,19 @@ void ParameterAutomation::setLineOffset(uint8_t lineOffset)
 
 float ParameterAutomation::effectiveValue(Mode mode, double value, const Parameter & parameter)
 {
-    const double position = std::clamp(value, 0.0, 1.0);
     if (mode == Mode::Absolute) {
-        return static_cast<float>(position);
+        return static_cast<float>(std::clamp(value, 0.0, 1.0));
     }
-    const double knob = static_cast<double>(parameter.authoredValue());
+    const double scale { std::clamp(value, 0.0, MaxRelativeScale) };
+    const double knob { static_cast<double>(parameter.authoredValue()) };
     // A fader scales its gain rather than its throw, so that relative is exactly what Expression is
-    // over MIDI: half is half the amplitude of wherever the fader stands. Scaling the position
-    // instead would follow the taper, and half of the throw is a good deal quieter than half.
+    // over MIDI: half is half the amplitude of wherever the fader stands, 200% is double (+6 dB).
+    // Scaling the position instead would follow the taper, and half of the throw is a good deal quieter than half.
     if (parameter.display() && parameter.display()->mapping == ParameterDisplay::Mapping::Fader) {
-        return static_cast<float>(ParameterMapper::unmapFader(ParameterMapper::mapFader(knob) * position));
+        return static_cast<float>(std::clamp(ParameterMapper::unmapFader(ParameterMapper::mapFader(knob) * scale), 0.0, 1.0));
     }
-    const double rest = parameter.display() ? parameter.display()->restPosition() : 0.0;
-    return static_cast<float>(rest + (knob - rest) * position);
+    const double rest { parameter.display() ? parameter.display()->restPosition() : 0.0 };
+    return static_cast<float>(std::clamp(rest + (knob - rest) * scale, 0.0, 1.0));
 }
 
 QString ParameterAutomation::toString() const
@@ -338,7 +338,7 @@ void ParameterAutomation::serializeToXml(ProjectWriter & writer) const
 
     if (m_modulation.cycles > 0.f || m_modulation.amplitude > 0.f || m_modulation.offset != 0.f) {
         writer.writeStartElement(C::xmlKeyModulation());
-        writer.writeAttribute(C::xmlKeyType(), m_modulation.type == ModulationParameters::ModulationType::SineWave ? C::xmlValueSineWave() : C::xmlValueRandom());
+        writer.writeAttribute(C::xmlKeyType(), ModulationParameters::typeToXmlValue(m_modulation.type));
         writer.writeAttribute(C::xmlKeyCycles(), QString::number(static_cast<int>(m_modulation.cycles)));
         writer.writeAttribute(C::xmlKeyAmplitude(), QString::number(static_cast<int>(m_modulation.amplitude)));
         writer.writeAttribute(C::xmlKeyOffset(), QString::number(static_cast<int>(m_modulation.offset)));
@@ -385,7 +385,7 @@ ParameterAutomation::ParameterAutomationU ParameterAutomation::deserializeFromXm
         } else if (!reader.name().compare(C::xmlKeyNode())) {
             interpolation.drawnCurve.deserializeNodeFromXml(reader);
         } else if (!reader.name().compare(C::xmlKeyModulation())) {
-            modulation.type = reader.attribute(C::xmlKeyType()).toString() == C::xmlValueRandom() ? ModulationParameters::ModulationType::Random : ModulationParameters::ModulationType::SineWave;
+            modulation.type = ModulationParameters::typeFromXmlValue(reader.attribute(C::xmlKeyType()).toString());
             modulation.cycles = static_cast<float>(reader.attribute(C::xmlKeyCycles()).toInt());
             modulation.amplitude = static_cast<float>(reader.attribute(C::xmlKeyAmplitude()).toInt());
             modulation.offset = static_cast<float>(reader.attribute(C::xmlKeyOffset()).toInt());

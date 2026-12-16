@@ -325,6 +325,7 @@ set(SOURCE_FILES
     tracker/line_event.cpp
     tracker/metadata.cpp
     tracker/mixer_unit.cpp
+    tracker/modulation.cpp
     tracker/musical_key.cpp
     tracker/note_data.cpp
     tracker/note_data_manipulator.cpp
