@@ -58,6 +58,8 @@ constexpr double DecayTimeConstants { 4.6 };
 constexpr double ReleaseOffSeconds { 0.002 };
 //! The loudness contour's 80 dB range: below this the note is over
 constexpr double ContourFloor { 1.0e-4 };
+//! Smoothing time when alternating voice pan flips during an active note or release tail
+constexpr double AltPanSmoothSeconds { 0.003 };
 
 double polyBlep(double t, double dt)
 {
@@ -317,6 +319,7 @@ void SynthDVoice::setSettings(const Settings & settings)
     m_lfoHz = lfoHz(settings.lfoRate);
     m_feedbackCoupling = onePoleCoefficient(1.0 / (2.0 * std::numbers::pi * FeedbackCouplingHz), m_sampleRate * static_cast<double>(m_oversampleFactor));
     m_overloadDecay = 1.0 - onePoleCoefficient(0.1, m_sampleRate);
+    m_altPanSmoothCoeff = onePoleCoefficient(AltPanSmoothSeconds, m_sampleRate);
     m_noise.setColour(settings.noiseColour == NoiseColour::Pink ? 1.0 / 3.0 : 2.0 / 3.0);
     for (auto && filter : m_filters) {
         filter.setMode(settings.filterMode);
@@ -326,13 +329,19 @@ void SynthDVoice::setSettings(const Settings & settings)
 
 void SynthDVoice::play(uint8_t note, double velocity, bool trigger)
 {
+    const bool fromSilence { !m_gate && m_loudnessContour.isIdle() };
     m_targetNote = static_cast<double>(note);
-    if (!m_gate && m_loudnessContour.isIdle()) {
+    if (fromSilence) {
         // Nothing sounding to glide from
         m_note = m_targetNote;
     }
     m_velocity = velocity;
     if (trigger) {
+        m_targetAltPan = m_nextAltSide;
+        m_nextAltSide = -m_nextAltSide;
+        if (fromSilence) {
+            m_currentAltPan = m_targetAltPan;
+        }
         m_filterContour.trigger();
         m_loudnessContour.trigger();
     }
@@ -451,7 +460,12 @@ void SynthDVoice::process(double & left, double & right)
 
     const double vca = loudness * m_velocity;
     const double feedbackGain = s.feedbackOn ? s.feedback * s.feedback * MaxFeedbackGain : 0.0;
-    const std::array<double, 3> positions { -s.panSpread, s.panSpread, 0.0 };
+    const bool oscSpread { s.panSpreadMode == PanSpreadMode::Oscillators };
+    const std::array<double, 3> positions {
+        oscSpread ? -s.panSpread : 0.0,
+        oscSpread ? s.panSpread : 0.0,
+        0.0
+    };
     const double noiseGain = s.noiseOn ? s.noise * MixerLevel : NoiseFloor;
 
     std::array<std::array<float, MaxOversampling>, 2> highRate {};
@@ -506,8 +520,17 @@ void SynthDVoice::process(double & left, double & right)
         }
     }
 
-    left += static_cast<double>(m_decimators[0].process(highRate[0].data(), factor));
-    right += static_cast<double>(m_decimators[1].process(highRate[1].data(), factor));
+    double outL { static_cast<double>(m_decimators[0].process(highRate[0].data(), factor)) };
+    double outR { static_cast<double>(m_decimators[1].process(highRate[1].data(), factor)) };
+    m_currentAltPan += m_altPanSmoothCoeff * (m_targetAltPan - m_currentAltPan);
+    if (s.panSpreadMode == PanSpreadMode::Alternating && s.panSpread > 0.0) {
+        const double pan { 0.5 + 0.5 * m_currentAltPan * s.panSpread };
+        const double angle { pan * std::numbers::pi * 0.5 };
+        outL *= std::cos(angle) * std::numbers::sqrt2;
+        outR *= std::sin(angle) * std::numbers::sqrt2;
+    }
+    left += outL;
+    right += outR;
 
     // The LED lights at once and fades over a tenth of a second, so a peak is seen
     if (peak > OverloadLevel) {
@@ -569,6 +592,9 @@ void SynthDVoice::reset()
     m_pitchBend = 0.0;
     m_overload = 0.0;
     m_gate = false;
+    m_nextAltSide = -1.0;
+    m_targetAltPan = 0.0;
+    m_currentAltPan = 0.0;
 }
 
 } // namespace noteahead

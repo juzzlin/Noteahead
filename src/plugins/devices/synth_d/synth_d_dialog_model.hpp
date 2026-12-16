@@ -86,6 +86,7 @@ class SynthDDialogModel : public DeviceDialogModel
     Q_PROPERTY(int instability READ instability WRITE setInstability NOTIFY controlsChanged)
     Q_PROPERTY(int tolerance READ tolerance WRITE setTolerance NOTIFY controlsChanged)
     Q_PROPERTY(int panSpread READ panSpread WRITE setPanSpread NOTIFY controlsChanged)
+    Q_PROPERTY(int panSpreadMode READ panSpreadMode WRITE setPanSpreadMode NOTIFY controlsChanged)
     Q_PROPERTY(int velocitySensitivity READ velocitySensitivity WRITE setVelocitySensitivity NOTIFY controlsChanged)
     Q_PROPERTY(int lpfCutoff READ lpfCutoff WRITE setLpfCutoff NOTIFY controlsChanged)
     Q_PROPERTY(int hpfCutoff READ hpfCutoff WRITE setHpfCutoff NOTIFY controlsChanged)
@@ -208,6 +209,8 @@ public:
     void setTolerance(int value);
     int panSpread() const;
     void setPanSpread(int value);
+    int panSpreadMode() const;
+    void setPanSpreadMode(int value);
     int velocitySensitivity() const;
     void setVelocitySensitivity(int value);
     int lpfCutoff() const;

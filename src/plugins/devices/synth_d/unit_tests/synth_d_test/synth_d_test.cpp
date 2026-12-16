@@ -417,6 +417,89 @@ void SynthDTest::test_panSpread_full_shouldPutOsc1Left()
     QVERIFY(db(rms(out.right, 0.1, 0.3)) < db(rms(out.left, 0.1, 0.3)) - 60.0);
 }
 
+void SynthDTest::test_panSpread_alternating_zero_shouldBeMono()
+{
+    auto device { exactDevice() };
+    device->setChoice(Xml::xmlKeyPanSpreadMode(), static_cast<int>(Voice::PanSpreadMode::Alternating));
+    device->setKnob(Xml::xmlKeyPanSpread(), 0.0f);
+    device->processMidiNoteOn(48, 100);
+    Stereo out {};
+    render(*device, 0.3, out);
+    for (size_t i = 0; i < out.left.size(); i++) {
+        QVERIFY(std::abs(out.left.at(i) - out.right.at(i)) < 1.0e-12);
+    }
+}
+
+void SynthDTest::test_panSpread_alternating_shouldAlternateLeftAndRight()
+{
+    auto device { exactDevice() };
+    device->setChoice(Xml::xmlKeyPanSpreadMode(), static_cast<int>(Voice::PanSpreadMode::Alternating));
+    device->setKnob(Xml::xmlKeyPanSpread(), 1.0f);
+
+    const auto playNote = [&]() {
+        device->processMidiNoteOn(48, 100);
+        Stereo out {};
+        render(*device, 0.3, out);
+        device->processMidiNoteOff(48);
+        Stereo tail {};
+        render(*device, 0.05, tail);
+        return out;
+    };
+
+    const Stereo note1 { playNote() };
+    const double note1LeftDb { db(rms(note1.left, 0.05, 0.25)) };
+    const double note1RightDb { db(rms(note1.right, 0.05, 0.25)) };
+    QVERIFY(note1RightDb < note1LeftDb - 60.0);
+
+    const Stereo note2 { playNote() };
+    const double note2LeftDb { db(rms(note2.left, 0.05, 0.25)) };
+    const double note2RightDb { db(rms(note2.right, 0.05, 0.25)) };
+    QVERIFY(note2LeftDb < note2RightDb - 60.0);
+    QVERIFY(std::abs(note2RightDb - note1LeftDb) < 0.2);
+
+    const Stereo note3 { playNote() };
+    QVERIFY(db(rms(note3.right, 0.05, 0.25)) < db(rms(note3.left, 0.05, 0.25)) - 60.0);
+}
+
+void SynthDTest::test_panSpread_alternating_legato_shouldHoldSideAndRetriggerShouldFlip()
+{
+    // With Multi-Trigger off, a legato note keeps playing on the first note's side
+    {
+        auto device { exactDevice() };
+        device->setChoice(Xml::xmlKeyPanSpreadMode(), static_cast<int>(Voice::PanSpreadMode::Alternating));
+        device->setKnob(Xml::xmlKeyPanSpread(), 1.0f);
+        device->setChoice(Xml::xmlKeyRetrigger(), 0);
+        device->processMidiNoteOn(48, 100);
+        Stereo out1 {};
+        render(*device, 0.2, out1);
+        QVERIFY(db(rms(out1.right, 0.05, 0.18)) < db(rms(out1.left, 0.05, 0.18)) - 60.0);
+
+        device->processMidiNoteOn(43, 100);
+        QCOMPARE(device->soundingNote(), std::optional<uint8_t> { 43 });
+        Stereo out2 {};
+        render(*device, 0.2, out2);
+        QVERIFY(db(rms(out2.right, 0.05, 0.18)) < db(rms(out2.left, 0.05, 0.18)) - 60.0);
+    }
+
+    // With Multi-Trigger on, a retriggered held transition flips to the opposite side
+    {
+        auto device { exactDevice() };
+        device->setChoice(Xml::xmlKeyPanSpreadMode(), static_cast<int>(Voice::PanSpreadMode::Alternating));
+        device->setKnob(Xml::xmlKeyPanSpread(), 1.0f);
+        device->setChoice(Xml::xmlKeyRetrigger(), 1);
+        device->processMidiNoteOn(48, 100);
+        Stereo out1 {};
+        render(*device, 0.2, out1);
+        QVERIFY(db(rms(out1.right, 0.05, 0.18)) < db(rms(out1.left, 0.05, 0.18)) - 60.0);
+
+        device->processMidiNoteOn(43, 100);
+        QCOMPARE(device->soundingNote(), std::optional<uint8_t> { 43 });
+        Stereo out2 {};
+        render(*device, 0.25, out2);
+        QVERIFY(db(rms(out2.left, 0.05, 0.22)) < db(rms(out2.right, 0.05, 0.22)) - 60.0);
+    }
+}
+
 void SynthDTest::test_presets_all_shouldPlayAtSimilarLevels()
 {
     const auto & presets = SynthDPresets::presets();

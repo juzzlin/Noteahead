@@ -641,6 +641,16 @@ void SynthDDialogModel::setPanSpread(int value)
     setKnob(Xml::xmlKeyPanSpread(), value);
 }
 
+int SynthDDialogModel::panSpreadMode() const
+{
+    return choice(Xml::xmlKeyPanSpreadMode());
+}
+
+void SynthDDialogModel::setPanSpreadMode(int value)
+{
+    setChoice(Xml::xmlKeyPanSpreadMode(), value);
+}
+
 int SynthDDialogModel::velocitySensitivity() const
 {
     return knob(Xml::xmlKeyVelocitySensitivity());

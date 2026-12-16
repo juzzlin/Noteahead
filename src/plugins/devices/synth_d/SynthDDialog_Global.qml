@@ -75,8 +75,26 @@ ColumnLayout {
         value: synthDController.panSpread
         onMoved: v => synthDController.panSpread = v
         ToolTip.visible: hovered
-        ToolTip.text: qsTr("OSC 1 to the left and OSC 2 to the right, each through a filter of its own")
+        ToolTip.text: synthDController.panSpreadMode === 1
+                      ? qsTr("Alternates each triggered note left and right")
+                      : qsTr("OSC 1 to the left and OSC 2 to the right, each through a filter of its own")
         Layout.fillWidth: true
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.bottomMargin: Constants.dropDownBottomMargin
+        Label {
+            text: qsTr("Spread Mode")
+        }
+        ComboBox {
+            model: {
+                languageService.activeLanguage;
+                return [qsTr("Oscillators"), qsTr("Alternating")];
+            }
+            currentIndex: synthDController.panSpreadMode
+            onActivated: i => synthDController.panSpreadMode = i
+            Layout.fillWidth: true
+        }
     }
     SectionHeading {
         text: qsTr("Output")

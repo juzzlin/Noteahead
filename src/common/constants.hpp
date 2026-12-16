@@ -826,6 +826,7 @@ QString xmlKeyPreDelay();
 QString xmlKeyVoiceDepth();
 QString xmlKeyPortamento();
 QString xmlKeyPanSpread();
+QString xmlKeyPanSpreadMode();
 QString xmlKeyVoiceBalance();
 QString xmlKeyVoiceUpperMale8();
 QString xmlKeyPitchBendRange();

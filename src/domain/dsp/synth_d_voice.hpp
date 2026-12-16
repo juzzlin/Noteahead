@@ -34,12 +34,19 @@ namespace noteahead {
 //! Ext In is the main output fed back into the mixer, which is what it is on the hardware when
 //! nothing is patched into it.
 //!
-//! Pan Spread places OSC 1 to the left and OSC 2 to the right, OSC 3 and the noise in the middle.
-//! That needs a filter per side, so the voice runs two ladders and two feedback loops; at no
-//! spread they are fed the same and the voice is the mono instrument.
+//! Pan Spread supports two modes: Oscillators (default, OSC 1 to the left and OSC 2 to the right,
+//! OSC 3 and noise in the middle, through two ladders and feedback loops) and Alternating
+//! (all oscillators centered into the ladders, alternating constant-power L/R pan on each triggered
+//! note). At no spread they are fed the same and the voice is the mono instrument.
 class SynthDVoice
 {
 public:
+    enum class PanSpreadMode
+    {
+        Oscillators,
+        Alternating
+    };
+
     enum class Range
     {
         Lo,
@@ -141,6 +148,7 @@ public:
         double instability { 0.0 }; //!< 0..1, each VCO wandering on its own
         double tolerance { 0.0 }; //!< 0..1, the VCOs' and the filter's fixed offsets
         double panSpread { 0.0 }; //!< 0..1
+        PanSpreadMode panSpreadMode { PanSpreadMode::Oscillators };
     };
 
     //! What a knob's travel means. Public for the tests and the device's parameter display.
@@ -268,6 +276,10 @@ private:
     double m_velocity { 1.0 };
     double m_overload { 0.0 };
     bool m_gate { false };
+    double m_nextAltSide { -1.0 };
+    double m_targetAltPan { 0.0 };
+    double m_currentAltPan { 0.0 };
+    double m_altPanSmoothCoeff { 1.0 };
 };
 
 } // namespace noteahead

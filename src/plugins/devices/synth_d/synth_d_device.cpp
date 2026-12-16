@@ -161,6 +161,7 @@ SynthDDevice::SynthDDevice(std::string name)
         addParameter(Parameter(choice.key.toStdString(), static_cast<float>(choice.defaultValue), 0, choice.count - 1, choice.defaultValue, 1, type));
     }
     addParameter(Parameter(Xml::xmlKeyPitchBendRange().toStdString(), 2.0f, 0, 24, 2, 1, Parameter::Type::Discrete));
+    addParameter(Parameter(Xml::xmlKeyPanSpreadMode().toStdString(), static_cast<float>(SynthDVoice::PanSpreadMode::Oscillators), 0, 1, static_cast<int>(SynthDVoice::PanSpreadMode::Oscillators), 1, Parameter::Type::Discrete));
 
     m_lpfL.setMode(CascadedSvf::Mode::LowPass);
     m_lpfR.setMode(CascadedSvf::Mode::LowPass);
@@ -580,6 +581,7 @@ void SynthDDevice::syncParameters()
     s.instability = knobValue(Xml::xmlKeyOscillatorInstability());
     s.tolerance = knobValue(Xml::xmlKeyVoiceTolerance());
     s.panSpread = knobValue(Xml::xmlKeyPanSpread());
+    s.panSpreadMode = static_cast<V::PanSpreadMode>(choiceValue(Xml::xmlKeyPanSpreadMode(), 2));
     m_voice.setSettings(s);
 
     m_notePriority = static_cast<NotePriority>(choiceValue(Xml::xmlKeyNotePriority(), 3));

@@ -43,6 +43,9 @@ private slots:
     void test_feedback_full_shouldStayBounded();
     void test_panSpread_zero_shouldBeMono();
     void test_panSpread_full_shouldPutOsc1Left();
+    void test_panSpread_alternating_zero_shouldBeMono();
+    void test_panSpread_alternating_shouldAlternateLeftAndRight();
+    void test_panSpread_alternating_legato_shouldHoldSideAndRetriggerShouldFlip();
     void test_presets_all_shouldPlayAtSimilarLevels();
     void test_presets_all_shouldStayFinite();
     void test_filter_selfOscillation_shouldMatchCutoffAt48kHz();

@@ -66,6 +66,8 @@ New features:
 
 * Automations: add Half Sine modulation type for smooth rise-and-return (or inverted dip-and-return) swells
 
+* Synth D: add Alternating pan spread mode alongside Oscillators mode for balanced stereo width on single-oscillator and uneven oscillator setups
+
 Bug fixes:
 
 * Song Overview: match track colors to the editor and make tooltips follow the mouse cursor

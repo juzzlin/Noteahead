@@ -3437,6 +3437,11 @@ QString xmlKeyPanSpread()
     return "panSpread";
 }
 
+QString xmlKeyPanSpreadMode()
+{
+    return "panSpreadMode";
+}
+
 QString xmlKeyMultiMode()
 {
     return "multiMode";
