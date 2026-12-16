@@ -121,8 +121,10 @@ AnimatedDialog {
                     if (!rootItem.isParameter) {
                         return String(position);
                     }
-                    const setup = Targets.knobSetup(row.parameter, modelData.mode === 1);
-                    return knobController.format(position, setup.mapping, setup.suffix, setup.min, setup.max);
+                    const isRelative = modelData.mode === 1;
+                    const maxPosition = isRelative ? 2.0 : 1.0;
+                    const setup = Targets.knobSetup(row.parameter, isRelative);
+                    return knobController.format(position / maxPosition, setup.mapping, setup.suffix, setup.min, setup.max);
                 }
                 readonly property string midiCcName: {
                     if (rootItem.isPitchBend || rootItem.isParameter) {

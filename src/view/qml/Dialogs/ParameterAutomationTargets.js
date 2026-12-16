@@ -104,7 +104,7 @@ function findParameter(target, key) {
 //! the knob's own setting.
 function knobSetup(parameter, relative) {
     if (relative) {
-        return { suffix: "%", mapping: "linear", min: 0, max: 200 };
+        return { suffix: "%", mapping: "value", min: 0, max: 200 };
     }
     if (!parameter) {
         return { suffix: "%", mapping: "linear", min: 0, max: 100 };
