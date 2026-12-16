@@ -129,11 +129,11 @@ const EffectPresetList & Eq8BandParametricPresets::presets()
         // Every band bypassed, which is also the effect's own default.
         preset("Flat", {}),
 
-        // Deep sub plus the punch an 808 is played for, with a narrow trim for boxiness.
-        preset("808 Kick", { highPass(30.0), bell(50.0, 2.0, 1.0), bell(110.0, 1.5, 1.4), bell(250.0, -1.5, 2.0) }),
+        // Deep sub plus the punch an 808 is played for, with a 300 Hz trim for boxiness.
+        preset("808 Kick", { highPass(30.0), bell(50.0, 2.0, 1.0), bell(110.0, 1.5, 1.4), bell(300.0, -2.0, 1.4) }),
 
-        // A 909 sits higher than an 808: punch at 55 Hz, a narrow trim at 220 Hz, and beater click at 3.5 kHz.
-        preset("909 Kick", { highPass(30.0), bell(55.0, 2.0, 1.0), bell(220.0, -1.5, 2.0), bell(3500.0, 1.5, 1.5) }),
+        // A 909 sits higher than an 808: punch at 55 Hz, a 300 Hz trim for boxiness, and beater click at 3.5 kHz.
+        preset("909 Kick", { highPass(30.0), bell(55.0, 2.0, 1.0), bell(300.0, -2.0, 1.4), bell(3500.0, 1.5, 1.5) }),
 
         // Sub clean-up with warm fundamental, midrange growl, and finger/pick definition.
         preset("Bass Guitar", { highPass(35.0), bell(100.0, 1.5, 1.2), bell(800.0, 1.5, 1.4), bell(2500.0, 1.5, 1.5) }),
@@ -156,8 +156,8 @@ const EffectPresetList & Eq8BandParametricPresets::presets()
         // 250 Hz high pass clears kick and snare bleed without thinning cymbal shimmer.
         preset("Hi-Hats & Cymbals", { highPass(250.0), bell(800.0, -1.5, 1.5), highShelf(10000.0, 1.5) }),
 
-        // Punchy fundamental, narrow boxiness trim, and beater attack without harsh cymbal hiss.
-        preset("Kick Drum", { highPass(30.0), bell(60.0, 2.0), bell(280.0, -1.5, 2.0), bell(3500.0, 2.0) }),
+        // Punchy fundamental, 300 Hz boxiness trim, and beater attack without harsh cymbal hiss.
+        preset("Kick Drum", { highPass(30.0), bell(60.0, 2.0), bell(300.0, -2.0, 1.4), bell(3500.0, 2.0) }),
 
         // Clean sub roll-off, narrow mud tidy, clear presence below sibilance, and gentle air.
         preset("Lead Vocal", { highPass(85.0), bell(260.0, -1.5, 2.0), bell(3500.0, 1.5), highShelf(12000.0, 1.5) }),
@@ -183,8 +183,8 @@ const EffectPresetList & Eq8BandParametricPresets::presets()
         // High pass clears sub rumble without hollowing cello/viola body; smooth top sheen.
         preset("Strings", { highPass(90.0), highShelf(7000.0, 1.5) }),
 
-        // Solid low foundation with a light, narrow mud tidy so bass harmonics stay intact.
-        preset("Synth Bass", { highPass(30.0), bell(85.0, 1.5, 1.0), bell(280.0, -1.0, 2.0), bell(1500.0, 1.0, 1.5) }),
+        // Solid low foundation with a 350 Hz mud trim so lower bass warmth and harmonics stay intact.
+        preset("Synth Bass", { highPass(30.0), bell(85.0, 1.5, 1.0), bell(350.0, -2.0, 1.4), bell(1500.0, 1.0, 1.5) }),
 
         // Clears bass space cleanly with light low-mid control and smooth presence.
         preset("Synth Lead", { highPass(120.0), bell(320.0, -1.0, 2.0), bell(3500.0, 1.5, 1.5), highShelf(9000.0, 1.0) })

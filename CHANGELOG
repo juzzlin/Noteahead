@@ -9,6 +9,8 @@ Bug fixes:
 
 Other:
 
+* EQ 8-Band Parametric: update Kick presets (808 Kick, 909 Kick, Kick Drum) to trim at 300 Hz and Synth Bass at 350 Hz (-2.0 dB, Q 1.4)
+
 14.1.0
 ======
 

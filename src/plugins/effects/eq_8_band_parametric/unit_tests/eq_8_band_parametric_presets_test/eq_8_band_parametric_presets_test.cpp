@@ -216,7 +216,7 @@ void Eq8BandParametricPresetsTest::test_presets_lowMidCuts_shouldStayGentleAndFo
         for (const auto & band : activeBandsOf(QString::fromStdString(preset.name))) {
             if (band.type == SvfFilter::Type::Bell && band.hz >= 200.0 && band.hz <= 500.0 && band.db < 0.0) {
                 QVERIFY2(band.db >= -2.0, preset.name.c_str());
-                QVERIFY2(band.q >= 1.75, preset.name.c_str());
+                QVERIFY2(band.q >= 1.35, preset.name.c_str());
             }
         }
     }
@@ -487,6 +487,25 @@ void Eq8BandParametricPresetsTest::test_percussionPresets_shouldExistWithExpecte
     QVERIFY(std::abs(openHatHz - 280.0) < 2.0);
     QVERIFY(std::abs(closedHatHz - 350.0) < 2.5);
     QVERIFY(rimHz < crashHz && crashHz < openHatHz && openHatHz < closedHatHz);
+}
+
+void Eq8BandParametricPresetsTest::test_kickAndSynthBassPresets_shouldUseUpdatedLowMidCuts()
+{
+    const auto assertCut = [](const QString & presetName, double expectedHz, double expectedDb, double expectedQ) {
+        const auto bands { activeBandsOf(presetName) };
+        const auto it { std::ranges::find_if(bands, [](const Band & band) {
+            return band.type == SvfFilter::Type::Bell && band.db < 0.0;
+        }) };
+        QVERIFY2(it != bands.end(), qPrintable(presetName));
+        QVERIFY2(std::abs(it->hz - expectedHz) < 2.5, qPrintable(QString { "%1 hz=%2" }.arg(presetName).arg(it->hz)));
+        QVERIFY2(std::abs(it->db - expectedDb) < 0.05, qPrintable(QString { "%1 db=%2" }.arg(presetName).arg(it->db)));
+        QVERIFY2(std::abs(it->q - expectedQ) < 0.05, qPrintable(QString { "%1 q=%2" }.arg(presetName).arg(it->q)));
+    };
+
+    assertCut("808 Kick", 300.0, -2.0, 1.4);
+    assertCut("909 Kick", 300.0, -2.0, 1.4);
+    assertCut("Kick Drum", 300.0, -2.0, 1.4);
+    assertCut("Synth Bass", 350.0, -2.0, 1.4);
 }
 
 } // namespace noteahead
