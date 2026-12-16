@@ -5,22 +5,16 @@ Release date:
 
 New features:
 
-* Parameter automations: extend Relative mode range to 0–200% so relative automations can boost as well as attenuate
-
-* Automations: add Half Sine modulation type for smooth rise-and-return (or inverted dip-and-return) swells
-
 Bug fixes:
 
 Other:
-
-* EQ 8-Band Parametric: update Kick presets (808 Kick, 909 Kick, Kick Drum) to trim at 300 Hz and Synth Bass at 350 Hz (-2.0 dB, Q 1.4)
 
 14.1.0
 ======
 
 Release date:
 
-Mon, 14 Dec 2026 13:19:14 +0200
+Mon, 14 Dec 2026 23:40:45 +0200
 
 New features:
 
@@ -55,6 +49,23 @@ New features:
 
 * Magic Master: add 90s Eurodance and Classic Trance factory presets, and tame top-end brightness in Trance Air
 
+* Mixer: add a Solo switch (`S`) on every device row alongside `M`
+  - Support additive multi-device soloing, right-click invert on both `M` and `S` (matching track headers), and `Clear solo` in the footer
+  - Preserve SubMixer routing and Master Send returns for soloed devices, keep explicit `M` mute precedence, warn in Mixing Overview when Solo is active, save with the project, and bypass both mute and solo during stem exports
+
+* Device Rack: prompt to migrate matching parameter automations and LFO / XY Pad modulation targets when replacing, importing, or copying over a device
+  - Automatically map matching parameter keys and common filter aliases (`lpfCutoff`/`cutoff`, `lpfResonance`/`resonance`) onto the replacement device in an undoable edit, leaving unsupported parameters untouched
+
+* Shimmer Reverb: add LPF and HPF for the tail
+
+* Parameter automations, LFO and XY Pad: the target list shows the track's own targets in the accent colour
+
+* Recording: automatically add columns (configurable max, 4 by default) when simultaneous or overlapping notes are recorded from a MIDI controller or PC keyboard in either step or live mode, with independent toggles under `Settings => General => Editor`
+
+* Parameter automations: extend Relative mode range to 0–200% so relative automations can boost as well as attenuate
+
+* Automations: add Half Sine modulation type for smooth rise-and-return (or inverted dip-and-return) swells
+
 Bug fixes:
 
 * Song Overview: match track colors to the editor and make tooltips follow the mouse cursor
@@ -62,6 +73,8 @@ Bug fixes:
 * Magic Master: prevent Multiband Glue from over-compressing choruses and flattening dynamic arrangements (anchor calibration to loud sections, add asymmetric live tracking, refine glue push/high-band crest offset, and add a smooth per-band gain reduction range ceiling)
 
 Other:
+
+* EQ 8-Band Parametric: update Kick presets (808 Kick, 909 Kick, Kick Drum) to trim at 300 Hz and Synth Bass at 350 Hz (-2.0 dB, Q 1.4)
 
 14.0.0
 ======
