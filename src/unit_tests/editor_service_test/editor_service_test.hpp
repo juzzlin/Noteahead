@@ -179,6 +179,9 @@ private slots:
     void test_toXml_applicationCommit_shouldStampTheBuild();
     void test_savedWithVersion_loadedProject_shouldShowItsVersionAndCommit();
     void test_savedWithVersion_saveAs_shouldShowThisBuild();
+    void test_saveAs_shouldAnnounceTheSavedFile();
+    void test_loadVersion_shouldKeepTheFileAndBeModified();
+    void test_loadUnnamedXml_shouldHaveNoFile();
 };
 
 } // namespace noteahead

@@ -74,6 +74,7 @@ SettingsService::SettingsService()
   , m_songOverviewAutomationsVisible { Settings::songOverviewAutomationsVisible() }
   , m_tipsEnabled { Settings::tipsEnabled() }
   , m_checkForNewVersions { Settings::checkForNewVersions() }
+  , m_commitOnSave { Settings::commitOnSave() }
   , m_midiExportForceDrumChannel10 { Settings::midiExportForceDrumChannel10() }
   , m_midiExportAutoAssignChannels { Settings::midiExportAutoAssignChannels() }
   , m_playbackOversampleFactor { Settings::playbackOversampleFactor() }
@@ -531,6 +532,20 @@ void SettingsService::setCheckForNewVersions(bool enabled)
         m_checkForNewVersions = enabled;
         Settings::setCheckForNewVersions(enabled);
         emit checkForNewVersionsChanged();
+    }
+}
+
+bool SettingsService::commitOnSave() const
+{
+    return m_commitOnSave;
+}
+
+void SettingsService::setCommitOnSave(bool enabled)
+{
+    if (m_commitOnSave != enabled) {
+        m_commitOnSave = enabled;
+        Settings::setCommitOnSave(enabled);
+        emit commitOnSaveChanged();
     }
 }
 

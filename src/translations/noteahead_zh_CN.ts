@@ -2062,6 +2062,41 @@
     </message>
 </context>
 <context>
+    <name>CommitVersionDialog</name>
+    <message>
+        <source>Commit This Version</source>
+        <translation>提交此版本</translation>
+    </message>
+    <message>
+        <source>Commit</source>
+        <translation>提交</translation>
+    </message>
+    <message>
+        <source>Save the song and commit it with this message</source>
+        <translation>保存乐曲并以此说明提交</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>What changed since the last version. Edit it as you like.</source>
+        <translation>自上一版本以来的更改。可随意编辑。</translation>
+    </message>
+    <message>
+        <source>The song&apos;s folder has no version history yet. Committing starts one with Git.</source>
+        <translation>乐曲所在文件夹还没有版本历史。提交时将用 Git 创建。</translation>
+    </message>
+    <message>
+        <source>What changed in this version</source>
+        <translation>此版本的更改</translation>
+    </message>
+    <message>
+        <source>Commits only the song file, never anything else in the repository.</source>
+        <translation>只提交乐曲文件，绝不提交仓库中的其他内容。</translation>
+    </message>
+</context>
+<context>
     <name>Compressor2ADialog</name>
     <message>
         <source>Compressor 2A (Slot %1)</source>
@@ -4176,10 +4211,6 @@
         <translation>随机</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>要应用的调制类型（正弦波或随机）</translation>
-    </message>
-    <message>
         <source>Cycles</source>
         <translation>周期数</translation>
     </message>
@@ -4238,6 +4269,14 @@
     <message>
         <source>Draw MIDI CC automation curve</source>
         <translation>绘制 MIDI CC 自动化曲线</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>半正弦波</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>要应用的调制类型（正弦波、随机或半正弦波）</translation>
     </message>
     <message>
         <source>Optional comment for this automation</source>
@@ -4336,6 +4375,10 @@
     <message>
         <source>Random</source>
         <translation type="unfinished">随机</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>半正弦波</translation>
     </message>
     <message>
         <source>Inverted</source>
@@ -4440,10 +4483,6 @@
         <translation>随机</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>要应用的调制类型（正弦波或随机）</translation>
-    </message>
-    <message>
         <source>Cycles</source>
         <translation>周期数</translation>
     </message>
@@ -4498,6 +4537,14 @@
     <message>
         <source>Comment</source>
         <translation>注释</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>半正弦波</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>要应用的调制类型（正弦波、随机或半正弦波）</translation>
     </message>
     <message>
         <source>Optional comment for this automation</source>
@@ -9564,6 +9611,14 @@
         <translation>另存为模板...</translation>
     </message>
     <message>
+        <source>Commit This Version...</source>
+        <translation>提交此版本...</translation>
+    </message>
+    <message>
+        <source>Version History...</source>
+        <translation>版本历史...</translation>
+    </message>
+    <message>
         <source>Export MIDI file...</source>
         <translation>导出 MIDI 文件...</translation>
     </message>
@@ -10556,8 +10611,12 @@
         <translation>随机</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>要应用的调制类型（正弦波或随机）</translation>
+        <source>Half Sine</source>
+        <translation>半正弦波</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>要应用的调制类型（正弦波、随机或半正弦波）</translation>
     </message>
     <message>
         <source>Cycles</source>
@@ -11371,8 +11430,8 @@
         <translation type="unfinished">相对</translation>
     </message>
     <message>
-        <source>Absolute sets the value itself. Relative goes from the control&apos;s rest at 0% to the knob&apos;s own setting at 100%, like Expression.</source>
-        <translation type="unfinished"></translation>
+        <source>Absolute sets the value itself. Relative scales the knob&apos;s own setting from 0% (rest) through 100% (current setting) up to 200%.</source>
+        <translation>绝对模式直接设定数值。相对模式按旋钮自身设定缩放：0%（静止）、100%（当前设定）直至 200%。</translation>
     </message>
     <message>
         <source>Interpolation settings</source>
@@ -15155,6 +15214,18 @@ Audio files will appear next to the current project file.</source>
         <source>At most once a day, ask GitHub for the latest release of Noteahead. Nothing but the request is sent. When off, Noteahead connects only when you choose Help &gt; Check for New Version.</source>
         <translation>每天最多一次向 GitHub 查询 Noteahead 的最新版本。除请求本身外不发送任何内容。关闭后，只有在选择 帮助 &gt; 检查新版本 时 Noteahead 才会联网。</translation>
     </message>
+    <message>
+        <source>Version History</source>
+        <translation>版本历史</translation>
+    </message>
+    <message>
+        <source>Commit on save:</source>
+        <translation>保存时提交：</translation>
+    </message>
+    <message>
+        <source>When the song is in a Git repository, saving also commits it, with a message that says what changed. Only the song file is committed.</source>
+        <translation>乐曲位于 Git 仓库中时，保存也会提交，并附上说明更改内容的消息。只提交乐曲文件。</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialog_MidiSettings</name>
@@ -16172,6 +16243,229 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Velocity Sensitivity</source>
         <translation type="unfinished">力度灵敏度</translation>
+    </message>
+</context>
+<context>
+    <name>SongDiff</name>
+    <message numerus="yes">
+        <source>%n parameter(s)</source>
+        <translation>
+            <numerusform>%n 个参数</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Add track %1</source>
+        <translation>添加轨道 %1</translation>
+    </message>
+    <message>
+        <source>Remove track %1</source>
+        <translation>移除轨道 %1</translation>
+    </message>
+    <message>
+        <source>Rename track %1 to %2</source>
+        <translation>将轨道 %1 重命名为 %2</translation>
+    </message>
+    <message>
+        <source>Add pattern %1</source>
+        <translation>添加模式 %1</translation>
+    </message>
+    <message>
+        <source>Remove pattern %1</source>
+        <translation>移除模式 %1</translation>
+    </message>
+    <message>
+        <source>Rename pattern %1 to %2</source>
+        <translation>将模式 %1 重命名为 %2</translation>
+    </message>
+    <message>
+        <source>Pattern %1: length %2 → %3 lines</source>
+        <translation>模式 %1：长度 %2 → %3 行</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 (%n line(s))</source>
+        <translation>
+            <numerusform>%1（%n 行）</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pattern %1: edit %2</source>
+        <translation>模式 %1：编辑 %2</translation>
+    </message>
+    <message>
+        <source>Add columns to %1</source>
+        <translation>为 %1 添加列</translation>
+    </message>
+    <message>
+        <source>Remove columns from %1</source>
+        <translation>从 %1 移除列</translation>
+    </message>
+    <message>
+        <source>Rename columns on %1</source>
+        <translation>重命名 %1 的列</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>%1: settings</source>
+        <translation>%1：设置</translation>
+    </message>
+    <message>
+        <source>Instrument settings on %1</source>
+        <translation>%1 的乐器设置</translation>
+    </message>
+    <message>
+        <source>Column settings on %1</source>
+        <translation>%1 的列设置</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n automation(s)</source>
+        <translation>
+            <numerusform>添加 %n 个自动化</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n automation(s)</source>
+        <translation>
+            <numerusform>移除 %n 个自动化</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Edit %n automation(s)</source>
+        <translation>
+            <numerusform>编辑 %n 个自动化</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Edit send levels</source>
+        <translation>编辑发送电平</translation>
+    </message>
+    <message>
+        <source>Edit the mixer</source>
+        <translation>编辑混音器</translation>
+    </message>
+    <message>
+        <source>Edit side-chains</source>
+        <translation>编辑侧链</translation>
+    </message>
+    <message>
+        <source>Edit the play order</source>
+        <translation>编辑播放顺序</translation>
+    </message>
+    <message>
+        <source>Edit the song info</source>
+        <translation>编辑乐曲信息</translation>
+    </message>
+    <message>
+        <source>Edit the song notes</source>
+        <translation>编辑乐曲备注</translation>
+    </message>
+    <message>
+        <source>Edit the song settings</source>
+        <translation>编辑乐曲设置</translation>
+    </message>
+    <message>
+        <source>Edit the render settings</source>
+        <translation>编辑渲染设置</translation>
+    </message>
+    <message>
+        <source>Other changes</source>
+        <translation>其他更改</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>移除 %1</translation>
+    </message>
+    <message>
+        <source>Replace %1</source>
+        <translation>替换 %1</translation>
+    </message>
+    <message>
+        <source>Replace %1 with %2</source>
+        <translation>将 %1 替换为 %2</translation>
+    </message>
+    <message>
+        <source>Add %1</source>
+        <translation>添加 %1</translation>
+    </message>
+    <message>
+        <source>Tempo %1 → %2 BPM</source>
+        <translation>速度 %1 → %2 BPM</translation>
+    </message>
+    <message>
+        <source>Lines per beat %1 → %2</source>
+        <translation>每拍行数 %1 → %2</translation>
+    </message>
+    <message>
+        <source>Bypass the effects of %1</source>
+        <translation>旁通 %1 的效果</translation>
+    </message>
+    <message>
+        <source>Enable the effects of %1</source>
+        <translation>启用 %1 的效果</translation>
+    </message>
+    <message>
+        <source>Add %1 to %2</source>
+        <translation>将 %1 添加到 %2</translation>
+    </message>
+    <message>
+        <source>Remove %1 from %2</source>
+        <translation>从 %2 移除 %1</translation>
+    </message>
+    <message>
+        <source>Bypass %1 on %2</source>
+        <translation>旁通 %2 上的 %1</translation>
+    </message>
+    <message>
+        <source>Enable %1 on %2</source>
+        <translation>启用 %2 上的 %1</translation>
+    </message>
+    <message>
+        <source>Move %1 on %2</source>
+        <translation>移动 %2 上的 %1</translation>
+    </message>
+    <message>
+        <source>%1 on %2</source>
+        <translation>%2 上的 %1</translation>
+    </message>
+    <message>
+        <source>settings</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1（%2）</translation>
+    </message>
+    <message>
+        <source>the send effects</source>
+        <translation>发送效果</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>主输出</translation>
+    </message>
+    <message>
+        <source>%1 voice %2</source>
+        <translation>%1 声部 %2</translation>
+    </message>
+    <message>
+        <source>a rack</source>
+        <translation>机架</translation>
+    </message>
+    <message>
+        <source>Add the song</source>
+        <translation>添加乐曲</translation>
+    </message>
+    <message>
+        <source>Update the song</source>
+        <translation>更新乐曲</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1, and %n more</source>
+        <translation>
+            <numerusform>%1，以及另外 %n 项</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -21284,6 +21578,89 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     </message>
 </context>
 <context>
+    <name>VersionHistoryDialog</name>
+    <message>
+        <source>Version History</source>
+        <translation>版本历史</translation>
+    </message>
+    <message>
+        <source>Changes not committed yet</source>
+        <translation>尚未提交的更改</translation>
+    </message>
+    <message>
+        <source>Version history needs Git, which was not found. Install it and restart Noteahead.</source>
+        <translation>版本历史需要 Git，但未找到。请安装后重新启动 Noteahead。</translation>
+    </message>
+    <message>
+        <source>Save the song to keep its versions.</source>
+        <translation>保存乐曲以保留其版本。</translation>
+    </message>
+    <message>
+        <source>The song&apos;s folder has no version history yet. Commit this version to start one with Git.</source>
+        <translation>乐曲所在文件夹还没有版本历史。提交此版本即可用 Git 创建。</translation>
+    </message>
+    <message>
+        <source>No versions yet.</source>
+        <translation>暂无版本。</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Unsaved song</source>
+        <translation>未保存的乐曲</translation>
+    </message>
+    <message>
+        <source>Commit This Version...</source>
+        <translation>提交此版本...</translation>
+    </message>
+    <message>
+        <source>Save the song and commit it with a message that says what changed</source>
+        <translation>保存乐曲并以说明更改内容的消息提交</translation>
+    </message>
+    <message>
+        <source>Changes to the song</source>
+        <translation>乐曲的更改</translation>
+    </message>
+    <message>
+        <source>Open as Copy</source>
+        <translation>作为副本打开</translation>
+    </message>
+    <message>
+        <source>Open this version as an unnamed song, leaving the song&apos;s file as it is</source>
+        <translation>将此版本作为未命名乐曲打开，乐曲文件保持不变</translation>
+    </message>
+    <message>
+        <source>Restore This Version...</source>
+        <translation>恢复此版本...</translation>
+    </message>
+    <message>
+        <source>Load this version in place of the song. Saving it makes it the latest version.</source>
+        <translation>用此版本替换当前乐曲。保存后它将成为最新版本。</translation>
+    </message>
+    <message>
+        <source>Restore This Version</source>
+        <translation>恢复此版本</translation>
+    </message>
+    <message>
+        <source>The song has unsaved changes, which are lost. Committed versions stay in the history.</source>
+        <translation>乐曲有未保存的更改，这些更改将丢失。已提交的版本仍保留在历史中。</translation>
+    </message>
+    <message>
+        <source>The song is replaced by this version. Committed versions stay in the history.</source>
+        <translation>乐曲将被此版本替换。已提交的版本仍保留在历史中。</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>恢复</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
     <name>VerticalLevelMeterBar</name>
     <message>
         <source>%1: %2 dBFS peak, %3 dBFS RMS. The marker is %4 dBFS.</source>
@@ -23497,6 +23874,41 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Noteahead %1 is available</source>
         <translation>Noteahead %1 已发布</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::VersionHistoryService</name>
+    <message>
+        <source>Add %1</source>
+        <translation>添加 %1</translation>
+    </message>
+    <message>
+        <source>Could not start a version history: %1</source>
+        <translation>无法创建版本历史：%1</translation>
+    </message>
+    <message>
+        <source>No changes since the last version</source>
+        <translation>自上一版本以来没有更改</translation>
+    </message>
+    <message>
+        <source>Could not commit the song: %1</source>
+        <translation>无法提交乐曲：%1</translation>
+    </message>
+    <message>
+        <source>Committed: %1</source>
+        <translation>已提交：%1</translation>
+    </message>
+    <message>
+        <source>No changes to the song</source>
+        <translation>乐曲没有更改</translation>
+    </message>
+    <message>
+        <source>Restored version %1. Save to keep it.</source>
+        <translation>已恢复版本 %1。保存以保留它。</translation>
+    </message>
+    <message>
+        <source>Opened version %1 as a copy</source>
+        <translation>已将版本 %1 作为副本打开</translation>
     </message>
 </context>
 <context>

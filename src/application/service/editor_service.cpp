@@ -395,8 +395,12 @@ void EditorService::loadUnnamed(QString resourcePath, QString loadedMessage)
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         throw std::runtime_error("Failed to open the bundled song: " + resourcePath.toStdString());
     }
+    loadUnnamedXml(file.readAll(), loadedMessage);
+}
 
-    fromXml(file.readAll());
+void EditorService::loadUnnamedXml(QString xml, QString loadedMessage)
+{
+    fromXml(xml);
 
     // Deliberately no setFileName() and no projectPathChanged(): the song stays unnamed. QFile
     // reports a resource path as existing, so leaving it as the file name would let canBeSaved()
@@ -406,6 +410,16 @@ void EditorService::loadUnnamed(QString resourcePath, QString loadedMessage)
 
     juzzlin::L(TAG).info() << loadedMessage.toStdString();
     emit statusTextRequested(loadedMessage);
+    emit canBeSavedChanged();
+    emit currentFileNameChanged();
+}
+
+void EditorService::loadVersion(QString xml)
+{
+    const auto fileName = m_song->fileName();
+    fromXml(xml);
+    m_song->setFileName(fileName);
+    setIsModified(true);
     emit canBeSavedChanged();
     emit currentFileNameChanged();
 }
@@ -508,6 +522,8 @@ void EditorService::saveAs(QString fileName)
         emit statusTextRequested(message);
         emit currentFileNameChanged();
         setIsModified(false);
+        file.close();
+        emit projectSaved(fileName);
     } else {
         throw std::runtime_error("Failed to open file for writing: " + fileName.toStdString());
     }

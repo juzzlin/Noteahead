@@ -5,6 +5,9 @@ Release date:
 
 New features:
 
+* Version history: keep the song's versions as Git commits, with messages Noteahead writes from what changed
+  - `File => Commit This Version...` and `Commit on save` (Settings, on by default) commit the song file alone, and `File => Version History...` lists the versions with their changes, to restore or open as a copy
+
 Bug fixes:
 
 Other:

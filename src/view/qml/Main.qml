@@ -520,6 +520,14 @@ ApplicationWindow {
         id: songOverviewDialog
         anchors.centerIn: parent
     }
+    VersionHistoryDialog {
+        id: versionHistoryDialog
+        anchors.centerIn: parent
+    }
+    CommitVersionDialog {
+        id: commitVersionDialog
+        anchors.centerIn: parent
+    }
     SongSettingsDialog {
         id: songSettingsDialog
         anchors.centerIn: parent
@@ -1156,6 +1164,9 @@ ApplicationWindow {
         UiService.audioOverviewDialogRequested.connect(audioOverviewDialog.open);
         UiService.mixingOverviewDialogRequested.connect(mixingOverviewDialog.open);
         UiService.songOverviewDialogRequested.connect(songOverviewDialog.open);
+        UiService.versionHistoryDialogRequested.connect(versionHistoryDialog.open);
+        UiService.commitVersionDialogRequested.connect(commitVersionDialog.open);
+        versionHistoryService.statusTextRequested.connect(bottomBar.setStatusText);
         // The map opens the editors that already exist rather than carrying its own.
         audioOverviewController.deviceOpenRequested.connect(slotIndex => {
             audioOverviewDialog.close();

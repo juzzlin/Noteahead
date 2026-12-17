@@ -2062,6 +2062,41 @@
     </message>
 </context>
 <context>
+    <name>CommitVersionDialog</name>
+    <message>
+        <source>Commit This Version</source>
+        <translation>Valider cette version</translation>
+    </message>
+    <message>
+        <source>Commit</source>
+        <translation>Valider</translation>
+    </message>
+    <message>
+        <source>Save the song and commit it with this message</source>
+        <translation>Enregistrer le morceau et le valider avec ce message</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>What changed since the last version. Edit it as you like.</source>
+        <translation>Ce qui a changé depuis la dernière version. Modifiez-le à votre guise.</translation>
+    </message>
+    <message>
+        <source>The song&apos;s folder has no version history yet. Committing starts one with Git.</source>
+        <translation>Le dossier du morceau n&apos;a pas encore d&apos;historique des versions. La validation en crée un avec Git.</translation>
+    </message>
+    <message>
+        <source>What changed in this version</source>
+        <translation>Ce qui a changé dans cette version</translation>
+    </message>
+    <message>
+        <source>Commits only the song file, never anything else in the repository.</source>
+        <translation>Valide uniquement le fichier du morceau, jamais rien d&apos;autre du dépôt.</translation>
+    </message>
+</context>
+<context>
     <name>Compressor2ADialog</name>
     <message>
         <source>Compressor 2A (Slot %1)</source>
@@ -4177,10 +4212,6 @@
         <translation>Aléatoire</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>Le type de modulation à appliquer (onde sinusoïdale ou aléatoire)</translation>
-    </message>
-    <message>
         <source>Cycles</source>
         <translation>Cycles</translation>
     </message>
@@ -4239,6 +4270,14 @@
     <message>
         <source>Draw MIDI CC automation curve</source>
         <translation>Dessiner la courbe d&apos;automation MIDI CC</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>Demi-sinusoïde</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>Type de modulation à appliquer (onde sinusoïdale, aléatoire ou demi-sinusoïde)</translation>
     </message>
     <message>
         <source>Optional comment for this automation</source>
@@ -4337,6 +4376,10 @@
     <message>
         <source>Random</source>
         <translation type="unfinished">Aléatoire</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>Demi-sinusoïde</translation>
     </message>
     <message>
         <source>Inverted</source>
@@ -4441,10 +4484,6 @@
         <translation>Aléatoire</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>Le type de modulation à appliquer (onde sinusoïdale ou aléatoire)</translation>
-    </message>
-    <message>
         <source>Cycles</source>
         <translation>Cycles</translation>
     </message>
@@ -4499,6 +4538,14 @@
     <message>
         <source>Comment</source>
         <translation>Commentaire</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>Demi-sinusoïde</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>Type de modulation à appliquer (onde sinusoïdale, aléatoire ou demi-sinusoïde)</translation>
     </message>
     <message>
         <source>Optional comment for this automation</source>
@@ -9565,6 +9612,14 @@
         <translation>Enregistrer comme modèle...</translation>
     </message>
     <message>
+        <source>Commit This Version...</source>
+        <translation>Valider cette version...</translation>
+    </message>
+    <message>
+        <source>Version History...</source>
+        <translation>Historique des versions...</translation>
+    </message>
+    <message>
         <source>Export MIDI file...</source>
         <translation>Exporter un fichier MIDI...</translation>
     </message>
@@ -10557,8 +10612,12 @@
         <translation>Aléatoire</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>Le type de modulation à appliquer (onde sinusoïdale ou aléatoire)</translation>
+        <source>Half Sine</source>
+        <translation>Demi-sinusoïde</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>Type de modulation à appliquer (onde sinusoïdale, aléatoire ou demi-sinusoïde)</translation>
     </message>
     <message>
         <source>Cycles</source>
@@ -11372,8 +11431,8 @@
         <translation type="unfinished">Relatif</translation>
     </message>
     <message>
-        <source>Absolute sets the value itself. Relative goes from the control&apos;s rest at 0% to the knob&apos;s own setting at 100%, like Expression.</source>
-        <translation type="unfinished"></translation>
+        <source>Absolute sets the value itself. Relative scales the knob&apos;s own setting from 0% (rest) through 100% (current setting) up to 200%.</source>
+        <translation>Absolu fixe la valeur elle-même. Relatif met à l&apos;échelle le réglage propre du bouton de 0 % (repos) à 200 %, en passant par 100 % (réglage actuel).</translation>
     </message>
     <message>
         <source>Interpolation settings</source>
@@ -15157,6 +15216,18 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <source>At most once a day, ask GitHub for the latest release of Noteahead. Nothing but the request is sent. When off, Noteahead connects only when you choose Help &gt; Check for New Version.</source>
         <translation>Au plus une fois par jour, demande à GitHub la dernière version de Noteahead. Rien d&apos;autre que la requête n&apos;est envoyé. Désactivé, Noteahead ne se connecte que lorsque vous choisissez Aide &gt; Rechercher une nouvelle version.</translation>
     </message>
+    <message>
+        <source>Version History</source>
+        <translation>Historique des versions</translation>
+    </message>
+    <message>
+        <source>Commit on save:</source>
+        <translation>Valider à l&apos;enregistrement :</translation>
+    </message>
+    <message>
+        <source>When the song is in a Git repository, saving also commits it, with a message that says what changed. Only the song file is committed.</source>
+        <translation>Si le morceau est dans un dépôt Git, l&apos;enregistrement le valide aussi, avec un message qui dit ce qui a changé. Seul le fichier du morceau est validé.</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialog_MidiSettings</name>
@@ -16174,6 +16245,235 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
     <message>
         <source>Velocity Sensitivity</source>
         <translation type="unfinished">Sensibilité à la vélocité</translation>
+    </message>
+</context>
+<context>
+    <name>SongDiff</name>
+    <message numerus="yes">
+        <source>%n parameter(s)</source>
+        <translation>
+            <numerusform>%n paramètre</numerusform>
+            <numerusform>%n paramètres</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Add track %1</source>
+        <translation>Ajouter la piste %1</translation>
+    </message>
+    <message>
+        <source>Remove track %1</source>
+        <translation>Supprimer la piste %1</translation>
+    </message>
+    <message>
+        <source>Rename track %1 to %2</source>
+        <translation>Renommer la piste %1 en %2</translation>
+    </message>
+    <message>
+        <source>Add pattern %1</source>
+        <translation>Ajouter le motif %1</translation>
+    </message>
+    <message>
+        <source>Remove pattern %1</source>
+        <translation>Supprimer le motif %1</translation>
+    </message>
+    <message>
+        <source>Rename pattern %1 to %2</source>
+        <translation>Renommer le motif %1 en %2</translation>
+    </message>
+    <message>
+        <source>Pattern %1: length %2 → %3 lines</source>
+        <translation>Motif %1 : longueur %2 → %3 lignes</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 (%n line(s))</source>
+        <translation>
+            <numerusform>%1 (%n ligne)</numerusform>
+            <numerusform>%1 (%n lignes)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pattern %1: edit %2</source>
+        <translation>Motif %1 : modifier %2</translation>
+    </message>
+    <message>
+        <source>Add columns to %1</source>
+        <translation>Ajouter des colonnes à %1</translation>
+    </message>
+    <message>
+        <source>Remove columns from %1</source>
+        <translation>Supprimer des colonnes de %1</translation>
+    </message>
+    <message>
+        <source>Rename columns on %1</source>
+        <translation>Renommer des colonnes de %1</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1 : %2</translation>
+    </message>
+    <message>
+        <source>%1: settings</source>
+        <translation>%1 : paramètres</translation>
+    </message>
+    <message>
+        <source>Instrument settings on %1</source>
+        <translation>Paramètres d&apos;instrument de %1</translation>
+    </message>
+    <message>
+        <source>Column settings on %1</source>
+        <translation>Paramètres de colonne de %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n automation(s)</source>
+        <translation>
+            <numerusform>Ajouter %n automation</numerusform>
+            <numerusform>Ajouter %n automations</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n automation(s)</source>
+        <translation>
+            <numerusform>Supprimer %n automation</numerusform>
+            <numerusform>Supprimer %n automations</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Edit %n automation(s)</source>
+        <translation>
+            <numerusform>Modifier %n automation</numerusform>
+            <numerusform>Modifier %n automations</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Edit send levels</source>
+        <translation>Modifier les niveaux d&apos;envoi</translation>
+    </message>
+    <message>
+        <source>Edit the mixer</source>
+        <translation>Modifier le mixeur</translation>
+    </message>
+    <message>
+        <source>Edit side-chains</source>
+        <translation>Modifier les side-chains</translation>
+    </message>
+    <message>
+        <source>Edit the play order</source>
+        <translation>Modifier l&apos;ordre de lecture</translation>
+    </message>
+    <message>
+        <source>Edit the song info</source>
+        <translation>Modifier les infos du morceau</translation>
+    </message>
+    <message>
+        <source>Edit the song notes</source>
+        <translation>Modifier les notes du morceau</translation>
+    </message>
+    <message>
+        <source>Edit the song settings</source>
+        <translation>Modifier les paramètres du morceau</translation>
+    </message>
+    <message>
+        <source>Edit the render settings</source>
+        <translation>Modifier les paramètres de rendu</translation>
+    </message>
+    <message>
+        <source>Other changes</source>
+        <translation>Autres modifications</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Supprimer %1</translation>
+    </message>
+    <message>
+        <source>Replace %1</source>
+        <translation>Remplacer %1</translation>
+    </message>
+    <message>
+        <source>Replace %1 with %2</source>
+        <translation>Remplacer %1 par %2</translation>
+    </message>
+    <message>
+        <source>Add %1</source>
+        <translation>Ajouter %1</translation>
+    </message>
+    <message>
+        <source>Tempo %1 → %2 BPM</source>
+        <translation>Tempo %1 → %2 BPM</translation>
+    </message>
+    <message>
+        <source>Lines per beat %1 → %2</source>
+        <translation>Lignes par temps %1 → %2</translation>
+    </message>
+    <message>
+        <source>Bypass the effects of %1</source>
+        <translation>Contourner les effets de %1</translation>
+    </message>
+    <message>
+        <source>Enable the effects of %1</source>
+        <translation>Activer les effets de %1</translation>
+    </message>
+    <message>
+        <source>Add %1 to %2</source>
+        <translation>Ajouter %1 à %2</translation>
+    </message>
+    <message>
+        <source>Remove %1 from %2</source>
+        <translation>Supprimer %1 de %2</translation>
+    </message>
+    <message>
+        <source>Bypass %1 on %2</source>
+        <translation>Contourner %1 sur %2</translation>
+    </message>
+    <message>
+        <source>Enable %1 on %2</source>
+        <translation>Activer %1 sur %2</translation>
+    </message>
+    <message>
+        <source>Move %1 on %2</source>
+        <translation>Déplacer %1 sur %2</translation>
+    </message>
+    <message>
+        <source>%1 on %2</source>
+        <translation>%1 sur %2</translation>
+    </message>
+    <message>
+        <source>settings</source>
+        <translation>paramètres</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>the send effects</source>
+        <translation>les effets d&apos;envoi</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>%1 voice %2</source>
+        <translation>%1 voix %2</translation>
+    </message>
+    <message>
+        <source>a rack</source>
+        <translation>un rack</translation>
+    </message>
+    <message>
+        <source>Add the song</source>
+        <translation>Ajouter le morceau</translation>
+    </message>
+    <message>
+        <source>Update the song</source>
+        <translation>Mettre à jour le morceau</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1, and %n more</source>
+        <translation>
+            <numerusform>%1, et %n autre</numerusform>
+            <numerusform>%1, et %n autres</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -21286,6 +21586,89 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>VersionHistoryDialog</name>
+    <message>
+        <source>Version History</source>
+        <translation>Historique des versions</translation>
+    </message>
+    <message>
+        <source>Changes not committed yet</source>
+        <translation>Modifications pas encore validées</translation>
+    </message>
+    <message>
+        <source>Version history needs Git, which was not found. Install it and restart Noteahead.</source>
+        <translation>L&apos;historique des versions a besoin de Git, qui est introuvable. Installez-le et redémarrez Noteahead.</translation>
+    </message>
+    <message>
+        <source>Save the song to keep its versions.</source>
+        <translation>Enregistrez le morceau pour conserver ses versions.</translation>
+    </message>
+    <message>
+        <source>The song&apos;s folder has no version history yet. Commit this version to start one with Git.</source>
+        <translation>Le dossier du morceau n&apos;a pas encore d&apos;historique des versions. Validez cette version pour en créer un avec Git.</translation>
+    </message>
+    <message>
+        <source>No versions yet.</source>
+        <translation>Pas encore de versions.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Unsaved song</source>
+        <translation>Morceau non enregistré</translation>
+    </message>
+    <message>
+        <source>Commit This Version...</source>
+        <translation>Valider cette version...</translation>
+    </message>
+    <message>
+        <source>Save the song and commit it with a message that says what changed</source>
+        <translation>Enregistrer le morceau et le valider avec un message qui dit ce qui a changé</translation>
+    </message>
+    <message>
+        <source>Changes to the song</source>
+        <translation>Modifications du morceau</translation>
+    </message>
+    <message>
+        <source>Open as Copy</source>
+        <translation>Ouvrir comme copie</translation>
+    </message>
+    <message>
+        <source>Open this version as an unnamed song, leaving the song&apos;s file as it is</source>
+        <translation>Ouvrir cette version comme un morceau sans nom, sans toucher au fichier du morceau</translation>
+    </message>
+    <message>
+        <source>Restore This Version...</source>
+        <translation>Restaurer cette version...</translation>
+    </message>
+    <message>
+        <source>Load this version in place of the song. Saving it makes it the latest version.</source>
+        <translation>Charger cette version à la place du morceau. L&apos;enregistrer en fait la dernière version.</translation>
+    </message>
+    <message>
+        <source>Restore This Version</source>
+        <translation>Restaurer cette version</translation>
+    </message>
+    <message>
+        <source>The song has unsaved changes, which are lost. Committed versions stay in the history.</source>
+        <translation>Le morceau a des modifications non enregistrées, qui seront perdues. Les versions validées restent dans l&apos;historique.</translation>
+    </message>
+    <message>
+        <source>The song is replaced by this version. Committed versions stay in the history.</source>
+        <translation>Le morceau est remplacé par cette version. Les versions validées restent dans l&apos;historique.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurer</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
     <name>VerticalLevelMeterBar</name>
     <message>
         <source>%1: %2 dBFS peak, %3 dBFS RMS. The marker is %4 dBFS.</source>
@@ -23499,6 +23882,41 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>Noteahead %1 is available</source>
         <translation>Noteahead %1 est disponible</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::VersionHistoryService</name>
+    <message>
+        <source>Add %1</source>
+        <translation>Ajouter %1</translation>
+    </message>
+    <message>
+        <source>Could not start a version history: %1</source>
+        <translation>Impossible de créer l&apos;historique des versions : %1</translation>
+    </message>
+    <message>
+        <source>No changes since the last version</source>
+        <translation>Aucune modification depuis la dernière version</translation>
+    </message>
+    <message>
+        <source>Could not commit the song: %1</source>
+        <translation>Impossible de valider le morceau : %1</translation>
+    </message>
+    <message>
+        <source>Committed: %1</source>
+        <translation>Validé : %1</translation>
+    </message>
+    <message>
+        <source>No changes to the song</source>
+        <translation>Aucune modification du morceau</translation>
+    </message>
+    <message>
+        <source>Restored version %1. Save to keep it.</source>
+        <translation>Version %1 restaurée. Enregistrez pour la conserver.</translation>
+    </message>
+    <message>
+        <source>Opened version %1 as a copy</source>
+        <translation>Version %1 ouverte comme copie</translation>
     </message>
 </context>
 <context>

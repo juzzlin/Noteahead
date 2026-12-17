@@ -64,6 +64,8 @@ class SettingsService : public QObject
     Q_PROPERTY(bool songOverviewAutomationsVisible READ songOverviewAutomationsVisible WRITE setSongOverviewAutomationsVisible NOTIFY songOverviewAutomationsVisibleChanged)
     Q_PROPERTY(bool tipsEnabled READ tipsEnabled WRITE setTipsEnabled NOTIFY tipsEnabledChanged)
     Q_PROPERTY(bool checkForNewVersions READ checkForNewVersions WRITE setCheckForNewVersions NOTIFY checkForNewVersionsChanged)
+    //! Whether saving a song that is in a Git repository also commits it.
+    Q_PROPERTY(bool commitOnSave READ commitOnSave WRITE setCommitOnSave NOTIFY commitOnSaveChanged)
     Q_PROPERTY(bool midiExportForceDrumChannel10 READ midiExportForceDrumChannel10 WRITE setMidiExportForceDrumChannel10 NOTIFY midiExportForceDrumChannel10Changed)
     Q_PROPERTY(bool midiExportAutoAssignChannels READ midiExportAutoAssignChannels WRITE setMidiExportAutoAssignChannels NOTIFY midiExportAutoAssignChannelsChanged)
     Q_PROPERTY(int playbackOversampleFactor READ playbackOversampleFactor WRITE setPlaybackOversampleFactor NOTIFY playbackOversampleFactorChanged)
@@ -187,6 +189,9 @@ public:
     virtual Q_INVOKABLE bool checkForNewVersions() const;
     virtual Q_INVOKABLE void setCheckForNewVersions(bool enabled);
 
+    virtual Q_INVOKABLE bool commitOnSave() const;
+    virtual Q_INVOKABLE void setCommitOnSave(bool enabled);
+
     //! What the version check keeps between sessions. Read and written straight through, not cached:
     //! only UpdateService uses them, and it reads each once.
     virtual QDateTime lastVersionCheck() const;
@@ -272,6 +277,7 @@ signals:
     void songOverviewAutomationsVisibleChanged();
     void tipsEnabledChanged();
     void checkForNewVersionsChanged();
+    void commitOnSaveChanged();
     void midiExportForceDrumChannel10Changed();
     void midiExportAutoAssignChannelsChanged();
     void playbackOversampleFactorChanged();
@@ -324,6 +330,7 @@ private:
     bool m_songOverviewAutomationsVisible;
     bool m_tipsEnabled;
     bool m_checkForNewVersions;
+    bool m_commitOnSave;
 
     bool m_midiExportForceDrumChannel10;
     bool m_midiExportAutoAssignChannels;

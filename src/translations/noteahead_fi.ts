@@ -2062,6 +2062,41 @@
     </message>
 </context>
 <context>
+    <name>CommitVersionDialog</name>
+    <message>
+        <source>Commit This Version</source>
+        <translation>Tallenna versioksi</translation>
+    </message>
+    <message>
+        <source>Commit</source>
+        <translation>Tallenna versioksi</translation>
+    </message>
+    <message>
+        <source>Save the song and commit it with this message</source>
+        <translation>Tallenna kappale ja uusi versio tällä viestillä</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>What changed since the last version. Edit it as you like.</source>
+        <translation>Mitä on muuttunut edellisestä versiosta. Muokkaa vapaasti.</translation>
+    </message>
+    <message>
+        <source>The song&apos;s folder has no version history yet. Committing starts one with Git.</source>
+        <translation>Kappaleen kansiolla ei ole vielä versiohistoriaa. Tallentaminen versioksi aloittaa sen Gitillä.</translation>
+    </message>
+    <message>
+        <source>What changed in this version</source>
+        <translation>Mitä tässä versiossa muuttui</translation>
+    </message>
+    <message>
+        <source>Commits only the song file, never anything else in the repository.</source>
+        <translation>Tallentaa versioksi vain kappaletiedoston, ei koskaan mitään muuta repositoriosta.</translation>
+    </message>
+</context>
+<context>
     <name>Compressor2ADialog</name>
     <message>
         <source>Compressor 2A (Slot %1)</source>
@@ -4177,10 +4212,6 @@
         <translation>Satunnainen</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>Käytettävän modulaation tyyppi (siniaalto tai satunnainen)</translation>
-    </message>
-    <message>
         <source>Cycles</source>
         <translation>Jaksot</translation>
     </message>
@@ -4239,6 +4270,14 @@
     <message>
         <source>Draw MIDI CC automation curve</source>
         <translation>Piirrä MIDI CC -automaation käyrä</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>Puolisiniaalto</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>Käytettävän modulaation tyyppi (siniaalto, satunnainen tai puolisiniaalto)</translation>
     </message>
     <message>
         <source>Optional comment for this automation</source>
@@ -4337,6 +4376,10 @@
     <message>
         <source>Random</source>
         <translation type="unfinished">Satunnainen</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>Puolisiniaalto</translation>
     </message>
     <message>
         <source>Inverted</source>
@@ -4441,10 +4484,6 @@
         <translation>Satunnainen</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>Käytettävän modulaation tyyppi (siniaalto tai satunnainen)</translation>
-    </message>
-    <message>
         <source>Cycles</source>
         <translation>Jaksot</translation>
     </message>
@@ -4499,6 +4538,14 @@
     <message>
         <source>Comment</source>
         <translation>Kommentti</translation>
+    </message>
+    <message>
+        <source>Half Sine</source>
+        <translation>Puolisiniaalto</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>Käytettävän modulaation tyyppi (siniaalto, satunnainen tai puolisiniaalto)</translation>
     </message>
     <message>
         <source>Optional comment for this automation</source>
@@ -9565,6 +9612,14 @@
         <translation>Tallenna mallina...</translation>
     </message>
     <message>
+        <source>Commit This Version...</source>
+        <translation>Tallenna versioksi...</translation>
+    </message>
+    <message>
+        <source>Version History...</source>
+        <translation>Versiohistoria...</translation>
+    </message>
+    <message>
         <source>Export MIDI file...</source>
         <translation>Vie MIDI-tiedosto...</translation>
     </message>
@@ -10557,8 +10612,12 @@
         <translation>Satunnainen</translation>
     </message>
     <message>
-        <source>The type of modulation to apply (Sine Wave or Random)</source>
-        <translation>Käytettävän modulaation tyyppi (siniaalto tai satunnainen)</translation>
+        <source>Half Sine</source>
+        <translation>Puolisiniaalto</translation>
+    </message>
+    <message>
+        <source>The type of modulation to apply (Sine Wave, Random, or Half Sine)</source>
+        <translation>Käytettävän modulaation tyyppi (siniaalto, satunnainen tai puolisiniaalto)</translation>
     </message>
     <message>
         <source>Cycles</source>
@@ -11372,8 +11431,8 @@
         <translation type="unfinished">Suhteellinen</translation>
     </message>
     <message>
-        <source>Absolute sets the value itself. Relative goes from the control&apos;s rest at 0% to the knob&apos;s own setting at 100%, like Expression.</source>
-        <translation type="unfinished"></translation>
+        <source>Absolute sets the value itself. Relative scales the knob&apos;s own setting from 0% (rest) through 100% (current setting) up to 200%.</source>
+        <translation>Absoluuttinen asettaa arvon itse. Suhteellinen skaalaa säätimen omaa asetusta 0 %:sta (lepo) 100 %:n (nykyinen asetus) kautta 200 %:iin.</translation>
     </message>
     <message>
         <source>Interpolation settings</source>
@@ -15157,6 +15216,18 @@ Audio files will appear next to the current project file.</source>
         <source>At most once a day, ask GitHub for the latest release of Noteahead. Nothing but the request is sent. When off, Noteahead connects only when you choose Help &gt; Check for New Version.</source>
         <translation>Kysy GitHubilta Noteaheadin uusinta julkaisua enintään kerran päivässä. Muuta kuin itse pyyntö ei lähetetä. Pois päältä Noteahead ottaa yhteyttä vain, kun valitset Ohje &gt; Tarkista uusi versio.</translation>
     </message>
+    <message>
+        <source>Version History</source>
+        <translation>Versiohistoria</translation>
+    </message>
+    <message>
+        <source>Commit on save:</source>
+        <translation>Uusi versio tallennettaessa:</translation>
+    </message>
+    <message>
+        <source>When the song is in a Git repository, saving also commits it, with a message that says what changed. Only the song file is committed.</source>
+        <translation>Kun kappale on Git-repositoriossa, tallentaminen tekee siitä myös uuden version viestillä, joka kertoo mitä muuttui. Vain kappaletiedosto tallennetaan versioksi.</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialog_MidiSettings</name>
@@ -16174,6 +16245,235 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Velocity Sensitivity</source>
         <translation type="unfinished">Voimakkuusherkkyys</translation>
+    </message>
+</context>
+<context>
+    <name>SongDiff</name>
+    <message numerus="yes">
+        <source>%n parameter(s)</source>
+        <translation>
+            <numerusform>%n parametri</numerusform>
+            <numerusform>%n parametria</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Add track %1</source>
+        <translation>Lisää raita %1</translation>
+    </message>
+    <message>
+        <source>Remove track %1</source>
+        <translation>Poista raita %1</translation>
+    </message>
+    <message>
+        <source>Rename track %1 to %2</source>
+        <translation>Nimeä raita %1 uudelleen: %2</translation>
+    </message>
+    <message>
+        <source>Add pattern %1</source>
+        <translation>Lisää kuvio %1</translation>
+    </message>
+    <message>
+        <source>Remove pattern %1</source>
+        <translation>Poista kuvio %1</translation>
+    </message>
+    <message>
+        <source>Rename pattern %1 to %2</source>
+        <translation>Nimeä kuvio %1 uudelleen: %2</translation>
+    </message>
+    <message>
+        <source>Pattern %1: length %2 → %3 lines</source>
+        <translation>Kuvio %1: pituus %2 → %3 riviä</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 (%n line(s))</source>
+        <translation>
+            <numerusform>%1 (%n rivi)</numerusform>
+            <numerusform>%1 (%n riviä)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pattern %1: edit %2</source>
+        <translation>Kuvio %1: muokattu %2</translation>
+    </message>
+    <message>
+        <source>Add columns to %1</source>
+        <translation>Lisää sarakkeita: %1</translation>
+    </message>
+    <message>
+        <source>Remove columns from %1</source>
+        <translation>Poista sarakkeita: %1</translation>
+    </message>
+    <message>
+        <source>Rename columns on %1</source>
+        <translation>Nimeä sarakkeita uudelleen: %1</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>%1: settings</source>
+        <translation>%1: asetukset</translation>
+    </message>
+    <message>
+        <source>Instrument settings on %1</source>
+        <translation>Soitinasetukset: %1</translation>
+    </message>
+    <message>
+        <source>Column settings on %1</source>
+        <translation>Sarakeasetukset: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n automation(s)</source>
+        <translation>
+            <numerusform>Lisää %n automaatio</numerusform>
+            <numerusform>Lisää %n automaatiota</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n automation(s)</source>
+        <translation>
+            <numerusform>Poista %n automaatio</numerusform>
+            <numerusform>Poista %n automaatiota</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Edit %n automation(s)</source>
+        <translation>
+            <numerusform>Muokattu %n automaatiota</numerusform>
+            <numerusform>Muokattu %n automaatiota</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Edit send levels</source>
+        <translation>Muokattu send-tasoja</translation>
+    </message>
+    <message>
+        <source>Edit the mixer</source>
+        <translation>Muokattu mikseriä</translation>
+    </message>
+    <message>
+        <source>Edit side-chains</source>
+        <translation>Muokattu side-chainejä</translation>
+    </message>
+    <message>
+        <source>Edit the play order</source>
+        <translation>Muokattu soittojärjestystä</translation>
+    </message>
+    <message>
+        <source>Edit the song info</source>
+        <translation>Muokattu kappaleen tietoja</translation>
+    </message>
+    <message>
+        <source>Edit the song notes</source>
+        <translation>Muokattu kappaleen muistiinpanoja</translation>
+    </message>
+    <message>
+        <source>Edit the song settings</source>
+        <translation>Muokattu kappaleen asetuksia</translation>
+    </message>
+    <message>
+        <source>Edit the render settings</source>
+        <translation>Muokattu renderöintiasetuksia</translation>
+    </message>
+    <message>
+        <source>Other changes</source>
+        <translation>Muita muutoksia</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Poista %1</translation>
+    </message>
+    <message>
+        <source>Replace %1</source>
+        <translation>Korvaa %1</translation>
+    </message>
+    <message>
+        <source>Replace %1 with %2</source>
+        <translation>Korvaa %1: %2</translation>
+    </message>
+    <message>
+        <source>Add %1</source>
+        <translation>Lisää %1</translation>
+    </message>
+    <message>
+        <source>Tempo %1 → %2 BPM</source>
+        <translation>Tempo %1 → %2 BPM</translation>
+    </message>
+    <message>
+        <source>Lines per beat %1 → %2</source>
+        <translation>Rivejä per isku %1 → %2</translation>
+    </message>
+    <message>
+        <source>Bypass the effects of %1</source>
+        <translation>Ohita efektit: %1</translation>
+    </message>
+    <message>
+        <source>Enable the effects of %1</source>
+        <translation>Ota efektit käyttöön: %1</translation>
+    </message>
+    <message>
+        <source>Add %1 to %2</source>
+        <translation>Lisää %1: %2</translation>
+    </message>
+    <message>
+        <source>Remove %1 from %2</source>
+        <translation>Poista %1: %2</translation>
+    </message>
+    <message>
+        <source>Bypass %1 on %2</source>
+        <translation>Ohita %1: %2</translation>
+    </message>
+    <message>
+        <source>Enable %1 on %2</source>
+        <translation>Ota käyttöön %1: %2</translation>
+    </message>
+    <message>
+        <source>Move %1 on %2</source>
+        <translation>Siirrä %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 on %2</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>settings</source>
+        <translation>asetukset</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>the send effects</source>
+        <translation>send-efektit</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>%1 voice %2</source>
+        <translation>%1 ääni %2</translation>
+    </message>
+    <message>
+        <source>a rack</source>
+        <translation>räkki</translation>
+    </message>
+    <message>
+        <source>Add the song</source>
+        <translation>Lisää kappale</translation>
+    </message>
+    <message>
+        <source>Update the song</source>
+        <translation>Päivitä kappale</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1, and %n more</source>
+        <translation>
+            <numerusform>%1 ja %n muu</numerusform>
+            <numerusform>%1 ja %n muuta</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -21286,6 +21586,89 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>VersionHistoryDialog</name>
+    <message>
+        <source>Version History</source>
+        <translation>Versiohistoria</translation>
+    </message>
+    <message>
+        <source>Changes not committed yet</source>
+        <translation>Muutokset, joita ei ole vielä tallennettu versioksi</translation>
+    </message>
+    <message>
+        <source>Version history needs Git, which was not found. Install it and restart Noteahead.</source>
+        <translation>Versiohistoria tarvitsee Gitin, jota ei löytynyt. Asenna se ja käynnistä Noteahead uudelleen.</translation>
+    </message>
+    <message>
+        <source>Save the song to keep its versions.</source>
+        <translation>Tallenna kappale, niin sen versiot säilyvät.</translation>
+    </message>
+    <message>
+        <source>The song&apos;s folder has no version history yet. Commit this version to start one with Git.</source>
+        <translation>Kappaleen kansiolla ei ole vielä versiohistoriaa. Tallenna tämä versio aloittaaksesi sen Gitillä.</translation>
+    </message>
+    <message>
+        <source>No versions yet.</source>
+        <translation>Ei vielä versioita.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sulje</translation>
+    </message>
+    <message>
+        <source>Unsaved song</source>
+        <translation>Tallentamaton kappale</translation>
+    </message>
+    <message>
+        <source>Commit This Version...</source>
+        <translation>Tallenna versioksi...</translation>
+    </message>
+    <message>
+        <source>Save the song and commit it with a message that says what changed</source>
+        <translation>Tallenna kappale ja uusi versio viestillä, joka kertoo mitä muuttui</translation>
+    </message>
+    <message>
+        <source>Changes to the song</source>
+        <translation>Muutokset kappaleeseen</translation>
+    </message>
+    <message>
+        <source>Open as Copy</source>
+        <translation>Avaa kopiona</translation>
+    </message>
+    <message>
+        <source>Open this version as an unnamed song, leaving the song&apos;s file as it is</source>
+        <translation>Avaa tämä versio nimettömänä kappaleena; kappaletiedosto jää ennalleen</translation>
+    </message>
+    <message>
+        <source>Restore This Version...</source>
+        <translation>Palauta tämä versio...</translation>
+    </message>
+    <message>
+        <source>Load this version in place of the song. Saving it makes it the latest version.</source>
+        <translation>Lataa tämä versio kappaleen tilalle. Tallentaminen tekee siitä uusimman version.</translation>
+    </message>
+    <message>
+        <source>Restore This Version</source>
+        <translation>Palauta tämä versio</translation>
+    </message>
+    <message>
+        <source>The song has unsaved changes, which are lost. Committed versions stay in the history.</source>
+        <translation>Kappaleessa on tallentamattomia muutoksia, jotka menetetään. Tallennetut versiot säilyvät historiassa.</translation>
+    </message>
+    <message>
+        <source>The song is replaced by this version. Committed versions stay in the history.</source>
+        <translation>Kappale korvataan tällä versiolla. Tallennetut versiot säilyvät historiassa.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Palauta</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
     <name>VerticalLevelMeterBar</name>
     <message>
         <source>%1: %2 dBFS peak, %3 dBFS RMS. The marker is %4 dBFS.</source>
@@ -23499,6 +23882,41 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Noteahead %1 is available</source>
         <translation>Noteahead %1 on saatavilla</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::VersionHistoryService</name>
+    <message>
+        <source>Add %1</source>
+        <translation>Lisää %1</translation>
+    </message>
+    <message>
+        <source>Could not start a version history: %1</source>
+        <translation>Versiohistorian aloittaminen epäonnistui: %1</translation>
+    </message>
+    <message>
+        <source>No changes since the last version</source>
+        <translation>Ei muutoksia edellisen version jälkeen</translation>
+    </message>
+    <message>
+        <source>Could not commit the song: %1</source>
+        <translation>Kappaleen tallentaminen versioksi epäonnistui: %1</translation>
+    </message>
+    <message>
+        <source>Committed: %1</source>
+        <translation>Uusi versio: %1</translation>
+    </message>
+    <message>
+        <source>No changes to the song</source>
+        <translation>Ei muutoksia kappaleeseen</translation>
+    </message>
+    <message>
+        <source>Restored version %1. Save to keep it.</source>
+        <translation>Versio %1 palautettu. Tallenna, niin se säilyy.</translation>
+    </message>
+    <message>
+        <source>Opened version %1 as a copy</source>
+        <translation>Versio %1 avattu kopiona</translation>
     </message>
 </context>
 <context>

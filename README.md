@@ -397,6 +397,10 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
   - Direct-to-disk recording from the selected audio source.
 - Calculators
   - Built-in Delay time, Note frequency and dB-to-linear Gain converters.
+- Version History
+  - Keeps the song's versions as Git commits of the song file alone, on save or with `File => Commit This Version...`.
+  - Writes the commit messages from what changed: notes per pattern and track, tracks, devices, effects, parameters, automations.
+  - Lists the versions and their changes, and restores one or opens it as a copy.
 
 ##
 ## Some important design choices
@@ -420,7 +424,7 @@ The song is rendered into events just before playing. Accurate timestamps are ca
 Noteahead reads and saves to a custom XML-based format. This has several pros:
 
 * It supports more feature than just a simple MIDI-file.
-* A plain text project file works well with version control systems like Git. You can immediately see what you have changed in the project. A binary-formatted project file is a black box and a PITA. 
+* A plain text project file works well with version control systems like Git. You can immediately see what you have changed in the project. A binary-formatted project file is a black box and a PITA. Noteahead uses this itself: its Version History commits the song to the Git repository it is in.
 
 The file also records the version and Git commit of the Noteahead build that last saved it, so that an old song can be reproduced or debugged with exactly the same code.
 

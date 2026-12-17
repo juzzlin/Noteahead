@@ -146,6 +146,12 @@ public:
     void loadExample();
     //! Loads the embedded template at @p resourcePath, unnamed for the same reason as the example.
     void loadTemplate(QString resourcePath);
+    //! Loads @p xml, an earlier version of the song's own file, in place of the song. The song keeps
+    //! its file and is left modified, so that saving it makes that version the latest.
+    void loadVersion(QString xml);
+    //! Loads @p xml as an unnamed project, like the example: a copy that Save cannot write over the
+    //! file it came from.
+    void loadUnnamedXml(QString xml, QString loadedMessage);
     void save();
     void saveAs(QString fileName);
     void saveAsTemplate(QString fileName);
@@ -581,6 +587,8 @@ signals:
 
     void errorTextRequested(QString text);
     void statusTextRequested(QString text);
+    //! The song was written to @p fileName as itself, not as a template.
+    void projectSaved(QString fileName);
 
     void trackAdded(quint64 trackIndex);
     void trackDeleted(quint64 trackIndex);

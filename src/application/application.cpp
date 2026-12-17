@@ -33,6 +33,7 @@
 #include "../infra/data_service.hpp"
 #include "../infra/midi/export/midi_exporter.hpp"
 #include "../infra/network/release_checker.hpp"
+#include "../infra/vcs/git_repository.hpp"
 #include "../plugins/devices/sampler/sampler_pad_model.hpp"
 #include "../plugins/devices/xy_pad/xy_pad_recording_service.hpp"
 #include "../plugins/devices/xy_pad/xy_pad_renderer.hpp"
@@ -116,6 +117,7 @@
 #include "service/tip_service.hpp"
 #include "service/update_service.hpp"
 #include "service/util_service.hpp"
+#include "service/version_history_service.hpp"
 #include "state_machine.hpp"
 #include "ui_logger.hpp"
 
@@ -265,6 +267,7 @@ Application::Application(int & argc, char ** argv)
   , m_mixingOverviewController { std::make_shared<MixingOverviewController>(m_mixingOverviewService) }
   , m_playerService { std::make_shared<PlayerService>(m_midiService, m_mixerService, m_automationService, m_settingsService, m_sideChainService, m_jackService) }
   , m_keyService { std::make_shared<KeyService>(m_editorService, m_deviceService, m_settingsService) }
+  , m_versionHistoryService { createVersionHistoryService() }
   , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService) }
   , m_noteRecordingService { std::make_shared<NoteRecordingService>(m_editorService, m_settingsService) }
   , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService, m_noteRecordingService) }
@@ -474,6 +477,7 @@ void Application::setContextProperties()
     m_engine->rootContext()->setContextProperty("themeService", m_themeService.get());
     m_engine->rootContext()->setContextProperty("tipService", m_tipService.get());
     m_engine->rootContext()->setContextProperty("updateService", m_updateService.get());
+    m_engine->rootContext()->setContextProperty("versionHistoryService", m_versionHistoryService.get());
     m_engine->rootContext()->setContextProperty("manualService", m_manualService.get());
     m_engine->rootContext()->setContextProperty("sideChainService", m_sideChainService.get());
     m_engine->rootContext()->setContextProperty("trackSettingsModel", m_trackSettingsModel.get());
@@ -596,6 +600,42 @@ void Application::connectServices()
     connectTrackSettingsModel();
     connectMidiSettingsModel();
     connectColumnSettingsModel();
+    connectVersionHistoryService();
+}
+
+std::shared_ptr<VersionHistoryService> Application::createVersionHistoryService()
+{
+    VersionHistoryService::Song song;
+    song.fileName = [this]() { return m_editorService->currentFileName(); };
+    song.isModified = [this]() { return m_editorService->isModified(); };
+    song.toXml = [this]() { return m_editorService->toXml(); };
+    song.save = [this]() {
+        try {
+            m_editorService->save();
+        } catch (std::exception & e) {
+            juzzlin::L(TAG).error() << "Failed to save before committing: " << e.what();
+        }
+    };
+    song.loadVersion = [this](QString xml) { m_editorService->loadVersion(xml); };
+    song.loadUnnamed = [this](QString xml, QString message) { m_editorService->loadUnnamedXml(xml, message); };
+
+    // The names the gallery shows, which the file does not have
+    SongDiff::NameResolver nameResolver;
+    nameResolver.deviceName = [](const QString & typeId) {
+        const auto device = PluginCatalog::deviceByTypeId(typeId.toStdString());
+        return device ? device->name : QString {};
+    };
+    nameResolver.effectName = [](const QString & type) {
+        const auto effect = PluginCatalog::effectByType(type);
+        return effect ? effect->name : QString {};
+    };
+    return std::make_shared<VersionHistoryService>(song, m_settingsService, std::make_shared<GitRepository>(), SongDiff { nameResolver });
+}
+
+void Application::connectVersionHistoryService()
+{
+    connect(m_editorService.get(), &EditorService::projectSaved, m_versionHistoryService.get(), &VersionHistoryService::onProjectSaved);
+    connect(m_editorService.get(), &EditorService::currentFileNameChanged, m_versionHistoryService.get(), &VersionHistoryService::refresh);
 }
 
 void Application::connectDeviceService()

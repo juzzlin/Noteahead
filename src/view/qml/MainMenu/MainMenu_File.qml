@@ -85,6 +85,16 @@ Menu {
     }
     MenuSeparator {}
     Action {
+        text: qsTr("Commit This Version...")
+        enabled: versionHistoryService.available && editorService.currentFileName !== ""
+        onTriggered: UiService.requestCommitVersionDialog()
+    }
+    Action {
+        text: qsTr("Version History...")
+        onTriggered: UiService.requestVersionHistoryDialog()
+    }
+    MenuSeparator {}
+    Action {
         text: qsTr("Export MIDI file...")
         shortcut: "Ctrl+E"
         onTriggered: applicationService.requestMidiExportDialog()

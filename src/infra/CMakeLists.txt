@@ -26,6 +26,7 @@ set(HEADER_FILES
     midi/midi_port.hpp
     network/release_checker.hpp
     settings.hpp
+    vcs/git_repository.hpp
     xml/nahd_xml_reader.hpp
     xml/nahd_xml_writer.hpp
 )
@@ -55,6 +56,7 @@ set(SOURCE_FILES
     midi/midi_port.cpp
     network/release_checker.cpp
     settings.cpp
+    vcs/git_repository.cpp
     xml/nahd_xml_reader.cpp
     xml/nahd_xml_writer.cpp
 )

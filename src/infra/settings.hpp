@@ -216,6 +216,9 @@ void setUserLanguage(QString userLanguage);
 bool checkForNewVersions();
 void setCheckForNewVersions(bool checkForNewVersions);
 
+bool commitOnSave();
+void setCommitOnSave(bool commitOnSave);
+
 //! When the latest release was last asked for, and what it was then, so that a restart within the
 //! check interval needs no request to show what is available.
 QDateTime lastVersionCheck();

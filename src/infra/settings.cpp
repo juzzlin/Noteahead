@@ -73,8 +73,10 @@ const auto settingsGroupMainWindow = "MainWindow";
 const auto settingsGroupMidi = "Midi";
 const auto settingsGroupTheme = "Theme";
 const auto settingsGroupUpdates = "Updates";
+const auto settingsGroupVersionHistory = "VersionHistory";
 
 const auto checkForNewVersionsKey = "checkForNewVersions";
+const auto commitOnSaveKey = "commitOnSave";
 const auto lastVersionCheckKey = "lastVersionCheck";
 const auto latestKnownVersionKey = "latestKnownVersion";
 const auto skippedVersionKey = "skippedVersion";
@@ -1232,6 +1234,23 @@ void setCheckForNewVersions(bool enabled)
     QSettings settings;
     settings.beginGroup(settingsGroupUpdates);
     settings.setValue(checkForNewVersionsKey, enabled);
+    settings.endGroup();
+}
+
+bool commitOnSave()
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupVersionHistory);
+    const auto enabled = settings.value(commitOnSaveKey, true).toBool();
+    settings.endGroup();
+    return enabled;
+}
+
+void setCommitOnSave(bool enabled)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupVersionHistory);
+    settings.setValue(commitOnSaveKey, enabled);
     settings.endGroup();
 }
 

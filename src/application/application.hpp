@@ -65,6 +65,7 @@ class ColumnSplitService;
 class MixingOverviewService;
 class EditorService;
 class KeyService;
+class VersionHistoryService;
 class EffectRackController;
 class EventSelectionModel;
 class Instrument;
@@ -152,6 +153,9 @@ private:
     void connectParameterAutomationsModel();
     void connectTrackSettingsModel();
     void connectColumnSettingsModel();
+    void connectVersionHistoryService();
+
+    std::shared_ptr<VersionHistoryService> createVersionHistoryService();
 
     void handleCommandLineArguments(int & argc, char ** argv);
 
@@ -239,6 +243,7 @@ private:
     std::shared_ptr<MixingOverviewController> m_mixingOverviewController;
     std::shared_ptr<PlayerService> m_playerService;
     std::shared_ptr<KeyService> m_keyService;
+    std::shared_ptr<VersionHistoryService> m_versionHistoryService;
     std::shared_ptr<SongOverviewController> m_songOverviewController;
     std::shared_ptr<NoteRecordingService> m_noteRecordingService;
     std::shared_ptr<KeyboardService> m_keyboardService;

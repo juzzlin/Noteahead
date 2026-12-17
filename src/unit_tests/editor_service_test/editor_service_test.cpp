@@ -2910,6 +2910,54 @@ void EditorServiceTest::test_savedWithVersion_saveAs_shouldShowThisBuild()
     QCOMPARE(spy.count(), 1);
 }
 
+void EditorServiceTest::test_saveAs_shouldAnnounceTheSavedFile()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    QSignalSpy spy { &editorService, &EditorService::projectSaved };
+
+    editorService.saveAs(tempDir.filePath("song.nahd"));
+    editorService.saveAsTemplate(tempDir.filePath("template.nahd"));
+
+    QCOMPARE(spy.count(), 1);
+    QCOMPARE(spy.at(0).at(0).toString(), tempDir.filePath("song.nahd"));
+}
+
+void EditorServiceTest::test_loadVersion_shouldKeepTheFileAndBeModified()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    editorService.setBeatsPerMinute(100);
+    const auto version = editorService.toXml();
+    editorService.setBeatsPerMinute(140);
+    editorService.saveAs(tempDir.filePath("song.nahd"));
+
+    editorService.loadVersion(version);
+
+    QCOMPARE(editorService.beatsPerMinute(), quint64 { 100 });
+    QCOMPARE(editorService.currentFileName(), tempDir.filePath("song.nahd"));
+    QVERIFY(editorService.isModified());
+    QVERIFY(editorService.canBeSaved());
+}
+
+void EditorServiceTest::test_loadUnnamedXml_shouldHaveNoFile()
+{
+    EditorService editorService { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+    editorService.setBeatsPerMinute(100);
+    const auto version = editorService.toXml();
+    editorService.saveAs(tempDir.filePath("song.nahd"));
+
+    editorService.loadUnnamedXml(version, "Copy");
+
+    QCOMPARE(editorService.beatsPerMinute(), quint64 { 100 });
+    QVERIFY(editorService.currentFileName().isEmpty());
+    QVERIFY(!editorService.isModified());
+}
+
 void EditorServiceTest::test_fromXml_truncated_shouldReportErrorInsteadOfHanging()
 {
     // The deserializers read on until the end element of what they read, which a file cut short

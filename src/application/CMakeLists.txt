@@ -74,10 +74,12 @@ set(HEADER_FILES
     service/settings_service.hpp
     service/side_chain_service.hpp
     service/song_context_analyzer.hpp
+    service/song_diff.hpp
     service/song_overview_builder.hpp
     service/theme_service.hpp
     service/tip_service.hpp
     service/update_service.hpp
+    service/version_history_service.hpp
     service/util_service.hpp
     state_machine.hpp
     ui_logger.hpp
@@ -157,10 +159,12 @@ set(SOURCE_FILES
     service/settings_service.cpp
     service/side_chain_service.cpp
     service/song_context_analyzer.cpp
+    service/song_diff.cpp
     service/song_overview_builder.cpp
     service/theme_service.cpp
     service/tip_service.cpp
     service/update_service.cpp
+    service/version_history_service.cpp
     service/util_service.cpp
     state_machine.cpp
     ui_logger.cpp

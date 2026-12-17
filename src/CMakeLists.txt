@@ -128,6 +128,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/ColumnSettingsDialog_MidiEffects.qml
     ${QML_BASE_DIR}/Dialogs/ColumnSettingsDialog_TimingSettings.qml
     ${QML_BASE_DIR}/Dialogs/ColumnSplitDialog.qml
+    ${QML_BASE_DIR}/Dialogs/CommitVersionDialog.qml
     ${QML_BASE_DIR}/Dialogs/ConfirmationDialog.qml
     ${QML_BASE_DIR}/Dialogs/CopyAutomationDialog.qml
     ${QML_BASE_DIR}/Dialogs/CopyDeviceDialog.qml
@@ -186,6 +187,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/SongMetadataDialog.qml
     ${QML_BASE_DIR}/Dialogs/SongNotesDialog.qml
     ${QML_BASE_DIR}/Dialogs/SongOverviewDialog.qml
+    ${QML_BASE_DIR}/Dialogs/VersionHistoryDialog.qml
     ${QML_BASE_DIR}/Dialogs/SongSettingsDialog.qml
     ${QML_BASE_DIR}/Dialogs/StringInputDialog.qml
     ${QML_BASE_DIR}/Dialogs/TrackSettingsDialog.qml

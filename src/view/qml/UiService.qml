@@ -104,6 +104,8 @@ QtObject {
     signal audioOverviewDialogRequested
     signal mixingOverviewDialogRequested
     signal songOverviewDialogRequested
+    signal commitVersionDialogRequested
+    signal versionHistoryDialogRequested
     signal songSettingsDialogRequested
     signal shortcutsDialogRequested
     signal whatsNewDialogRequested
@@ -320,6 +322,12 @@ QtObject {
     }
     function requestSongOverviewDialog(): void {
         songOverviewDialogRequested();
+    }
+    function requestCommitVersionDialog(): void {
+        commitVersionDialogRequested();
+    }
+    function requestVersionHistoryDialog(): void {
+        versionHistoryDialogRequested();
     }
     function requestColumnSettingsDialog(trackIndex, columnIndex): void {
         columnSettingsDialogRequested(trackIndex, columnIndex);

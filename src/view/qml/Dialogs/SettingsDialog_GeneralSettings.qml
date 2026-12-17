@@ -420,5 +420,38 @@ SectionBox {
                 }
             }
         }
+
+        SectionBox {
+            title: qsTr("Version History")
+            Layout.fillWidth: true
+            GridLayout {
+                columns: 2
+                rows: 1
+                anchors.left: parent.left
+                anchors.right: parent.right
+                Label {
+                    text: qsTr("Commit on save:")
+                    Layout.column: 0
+                    Layout.columnSpan: 1
+                    Layout.row: 0
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                }
+                CheckBox {
+                    id: commitOnSaveCheckBox
+                    Layout.column: 1
+                    Layout.columnSpan: 1
+                    Layout.row: 0
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    checked: settingsService.commitOnSave
+                    onCheckedChanged: settingsService.setCommitOnSave(checked)
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("When the song is in a Git repository, saving also commits it, with a message that says what changed. Only the song file is committed.")
+                }
+            }
+        }
     }
 }

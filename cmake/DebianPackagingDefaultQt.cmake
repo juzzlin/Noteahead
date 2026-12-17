@@ -37,6 +37,8 @@ set(QML_RUNTIME_PACKAGES
 # which live in Qt's catalogues and would otherwise stay English in an otherwise translated UI.
 set(QT_TRANSLATION_PACKAGES qt6-translations-l10n)
 set(CPACK_DEBIAN_PACKAGE_DEPENDS ${QML_RUNTIME_PACKAGES} ${QT_TRANSLATION_PACKAGES})
+# Version history runs git; everything else works without it
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS git)
 set(CPACK_DEBIAN_PACKAGE_VERSION ${APPLICATION_VERSION})
 set(CPACK_PACKAGING_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
