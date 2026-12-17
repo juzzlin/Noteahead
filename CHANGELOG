@@ -5,14 +5,9 @@ Release date:
 
 New features:
 
-* Version history: keep the song's versions as Git commits, with messages Noteahead writes from what changed
-  - `File => Commit This Version...` and `Commit on save` (Settings, on by default) commit the song file alone, and `File => Version History...` lists the versions with their changes, to restore or open as a copy
-
 Bug fixes:
 
 Other:
-
-* Magic Master: disable automatic re-calibration on export so exported audio always matches live playback; calibration is now manual via Analyze Song
 
 14.1.0
 ======
@@ -27,26 +22,7 @@ New features:
 
 * Magic Master: show band frequency and gain tooltip when hovering over Auto EQ bands
 
-* Mixer: add a Solo switch (`S`) on every device row alongside `M`
-  - Support additive multi-device soloing, right-click invert on both `M` and `S` (matching track headers), and `Clear solo` in the footer
-  - Preserve SubMixer routing and Master Send returns for soloed devices, keep explicit `M` mute precedence, warn in Mixing Overview when Solo is active, save with the project, and bypass both mute and solo during stem exports
-
-* Device Rack: prompt to migrate matching parameter automations and LFO / XY Pad modulation targets when replacing, importing, or copying over a device
-  - Automatically map matching parameter keys and common filter aliases (`lpfCutoff`/`cutoff`, `lpfResonance`/`resonance`) onto the replacement device in an undoable edit, leaving unsupported parameters untouched
-
-* Shimmer Reverb: add LPF and HPF for the tail
-
-* Parameter automations, LFO and XY Pad: the target list shows the track's own targets in the accent colour
-
-* Recording: automatically add columns (configurable max, 4 by default) when simultaneous or overlapping notes are recorded from a MIDI controller or PC keyboard in either step or live mode, with independent toggles under `Settings => General => Editor`
-
-* Knobs and 32-band Graphical EQ sliders: hold Ctrl while dragging (or using arrow keys) for 1/10 precision fine adjustment
-
-* Song Overview: display the detected song key and key changes on the play order strip, and add tooltips to each position block and toolbar Play/Stop button
-
-* Settings => General: add "Spell notes by key" to display black keys as sharps or flats matching the detected key (e.g. Db3 in Ab major)
-
-* Noise FX: add Whistle filter mode with a parallel roaring body and dual stereo-crossed high-Q Aeolian whistle resonators, upgrade the Wind / Howling Wind / Storm Gale presets, and add an Arctic Blizzard preset
+* Magic Master: disable automatic re-calibration on export so exported audio always matches live playback; calibration is now manual via Analyze Song
 
 * Magic Master: add Learned Reference Profiles to learn mastering targets from local audio files (WAV, FLAC, MP3, OGG, AIFF)
   - Analyze single tracks or folders offline using median aggregation across tonal balance, crest/dynamics, and stereo width
@@ -67,11 +43,20 @@ New features:
 
 * Recording: automatically add columns (configurable max, 4 by default) when simultaneous or overlapping notes are recorded from a MIDI controller or PC keyboard in either step or live mode, with independent toggles under `Settings => General => Editor`
 
+* Song Overview: display the detected song key and key changes on the play order strip, and add tooltips to each position block and toolbar Play/Stop button
+
+* Settings => General: add "Spell notes by key" to display black keys as sharps or flats matching the detected key (e.g. Db3 in Ab major)
+
+* Noise FX: add Whistle filter mode with a parallel roaring body and dual stereo-crossed high-Q Aeolian whistle resonators, upgrade the Wind / Howling Wind / Storm Gale presets, and add an Arctic Blizzard preset
+
 * Parameter automations: extend Relative mode range to 0–200% so relative automations can boost as well as attenuate
 
 * Automations: add Half Sine modulation type for smooth rise-and-return (or inverted dip-and-return) swells
 
 * Synth D: add Alternating pan spread mode alongside Oscillators mode for balanced stereo width on single-oscillator and uneven oscillator setups
+
+* Version history: keep the song's versions as Git commits, with messages Noteahead writes from what changed
+  - `File => Commit This Version...` and `Commit on save` (Settings, on by default) commit the song file alone, and `File => Version History...` lists the versions with their changes, to restore or open as a copy
 
 Bug fixes:
 
