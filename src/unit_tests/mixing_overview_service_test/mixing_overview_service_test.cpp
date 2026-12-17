@@ -60,6 +60,7 @@
 #include <cmath>
 #include <memory>
 #include <numbers>
+#include <optional>
 
 namespace noteahead {
 
@@ -1141,8 +1142,11 @@ void MixingOverviewServiceTest::test_stereoAnalyzer_shouldMeasureOverallAndSecti
 void MixingOverviewServiceTest::test_synthDPanSpread_shouldFlagAsymmetricOscillatorsAndIgnoreBalanced()
 {
     namespace C = Constants::NahdXml;
-    const auto addSynthDParams = [](StubDevice & dev, float panSpread, bool vco1On, float vco1Level, bool vco2On, float vco2Level) {
+    const auto addSynthDParams = [](StubDevice & dev, float panSpread, bool vco1On, float vco1Level, bool vco2On, float vco2Level, std::optional<int> panSpreadMode = std::nullopt) {
         dev.addParameter(Parameter { C::xmlKeyPanSpread().toStdString(), panSpread, 0, 10000, 0, 100, Parameter::Type::Continuous });
+        if (panSpreadMode.has_value()) {
+            dev.addParameter(Parameter { C::xmlKeyPanSpreadMode().toStdString(), static_cast<float>(*panSpreadMode), 0, 1, 0, 1, Parameter::Type::Discrete });
+        }
         dev.addParameter(Parameter { C::xmlKeyVco1On().toStdString(), vco1On ? 1.0f : 0.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
         dev.addParameter(Parameter { C::xmlKeyVco1Level().toStdString(), vco1Level, 0, 10000, 10000, 100, Parameter::Type::Continuous });
         dev.addParameter(Parameter { C::xmlKeyVco2On().toStdString(), vco2On ? 1.0f : 0.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
@@ -1187,6 +1191,28 @@ void MixingOverviewServiceTest::test_synthDPanSpread_shouldFlagAsymmetricOscilla
 
         const auto report { fx.service->analyze() };
         QVERIFY(!hasRule(report, "osc_pan_spread_imbalance"));
+    }
+
+    // Asymmetric VCO1/VCO2 with Pan Spread = 0.7 and Alternating mode -> no finding
+    {
+        Fixture fx;
+        const auto lead { fx.addStub(0, "Alternating Lead", Constants::synthDDeviceName()) };
+        addSynthDParams(*lead, 0.7f, true, 0.5f, true, 0.2f, 1);
+        fx.bindTrack(0, lead->name(), 72);
+
+        const auto report { fx.service->analyze() };
+        QVERIFY(!hasRule(report, "osc_pan_spread_imbalance"));
+    }
+
+    // Asymmetric VCO1/VCO2 with Pan Spread = 0.7 and explicit Oscillators mode -> Issue
+    {
+        Fixture fx;
+        const auto lead { fx.addStub(0, "Split Osc Lead", Constants::synthDDeviceName()) };
+        addSynthDParams(*lead, 0.7f, true, 0.5f, true, 0.2f, 0);
+        fx.bindTrack(0, lead->name(), 72);
+
+        const auto report { fx.service->analyze() };
+        QVERIFY(hasRule(report, "osc_pan_spread_imbalance"));
     }
 }
 
