@@ -1225,12 +1225,17 @@ void RenderServiceTest::test_render_soloedDevice_shouldSilenceOthersExceptInStem
     QCOMPARE(probe->takePeak(), 0.0);
 }
 
-void RenderServiceTest::test_renderMaster_vsIndividualTracks_shouldCalibrateOnlyOnMaster()
+void RenderServiceTest::test_renderMaster_andIndividualTracks_shouldNotAutoCalibrate()
 {
     auto audioEngine = std::make_shared<AudioEngine>();
     auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
     deviceService->setDevice(0, std::make_shared<ToneDevice>());
     auto probe = std::make_shared<CalibrationProbeEffect>();
+    MasterCalibration priorCalibration {};
+    priorCalibration.valid = true;
+    priorCalibration.autoEqBandDb = { -1.5, 0.5, 1.0, 0.0, -0.5, 1.5, 0.5 };
+    probe->setCalibration(priorCalibration);
+    const int initialCount { probe->calibrationCount() };
     deviceService->insertEffectRack().setEffect(0, probe);
 
     auto editorService = std::make_shared<MockEditorService>();
@@ -1249,12 +1254,14 @@ void RenderServiceTest::test_renderMaster_vsIndividualTracks_shouldCalibrateOnly
     // Individual track export should NOT calibrate master effects
     renderService.renderIndividualTracks(tempDir.path());
     waitForRenders(renderSpy, 1);
-    QCOMPARE(probe->calibrationCount(), 0);
+    QCOMPARE(probe->calibrationCount(), initialCount);
+    QCOMPARE(probe->calibration().autoEqBandDb, priorCalibration.autoEqBandDb);
 
-    // Master mix render SHOULD calibrate master effects automatically
+    // Master mix render should NOT auto-calibrate either; calibration is strictly manual
     renderService.renderMaster(tempDir.filePath("master.wav"));
     waitForRenders(renderSpy, 2);
-    QCOMPARE(probe->calibrationCount(), 1);
+    QCOMPARE(probe->calibrationCount(), initialCount);
+    QCOMPARE(probe->calibration().autoEqBandDb, priorCalibration.autoEqBandDb);
 }
 
 namespace {

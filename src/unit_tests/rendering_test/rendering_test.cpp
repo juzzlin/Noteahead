@@ -1308,91 +1308,6 @@ void RenderingTest::test_render_analysisDisabled_shouldWriteNoReport()
     QVERIFY(!QFileInfo::exists(path + ".loudness.txt"));
 }
 
-void RenderingTest::test_render_masterCalibrationReuse_shouldMatchTwoPassBitForBit()
-{
-    auto renderWithMaster = [](quint64 maxTick, bool forceTwoPass) {
-        const auto audioEngine = std::make_shared<AudioEngine>();
-        const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
-        const auto mixerService = std::make_shared<MixerService>();
-
-        const auto synth = std::make_shared<SynthDevice>("Noteahead Synth");
-        synth->setLpfCutoff(0.9f);
-        synth->setGain(0.6f);
-        synth->setVolume(1.0f);
-        deviceService->setDevice(0, synth);
-
-        const auto analogBus = std::make_shared<AnalogBus>();
-        if (const auto mixParam = analogBus->parameter(Constants::NahdXml::xmlKeyMix().toStdString()); mixParam) {
-            mixParam->get().update(0.75f);
-            analogBus->sync();
-        }
-        const auto magicMaster = std::make_shared<MagicMaster>();
-
-        auto & masterRack = deviceService->insertEffectRack();
-        masterRack.setEffect(0, analogBus);
-        masterRack.setEffect(1, magicMaster);
-        masterRack.setEnabled(true);
-
-        RenderWorker worker { audioEngine, deviceService, mixerService };
-        MockRenderIo::Registry registry;
-        std::mutex registryMutex;
-        worker.setAudioFileReaderFactory([&]() {
-            return std::make_unique<MockRenderIo>(&registry, &registryMutex);
-        });
-
-        RenderWorker::EventList events;
-        const auto instrument = std::make_shared<Instrument>("Noteahead Internal Device 1");
-        NoteData noteData { 0, 0 };
-        noteData.setAsNoteOn(48, 110);
-        const auto noteEvent = std::make_shared<Event>(0, noteData);
-        noteEvent->setInstrument(instrument);
-        events.push_back(noteEvent);
-
-        if (forceTwoPass) {
-            // Non-existent parameter key on MagicMaster leaves DSP state untouched while marking
-            // post-consumer automation so RenderWorker takes the full two-pass path.
-            const ParameterData noOpParam { 0, 0, magicMaster, std::string {}, ParameterAutomation::Mode::Absolute, 0.0 };
-            events.push_back(std::make_shared<Event>(0, noOpParam));
-        }
-
-        RenderWorker::Timing timing;
-        timing.beatsPerMinute = 120;
-        timing.linesPerBeat = 4;
-        timing.ticksPerLine = 6;
-
-        RenderOptions options;
-        options.bitDepth = BitDepth::Float_32;
-        options.calibrateMaster = true;
-        options.oversampleFactor = 4;
-        options.trim = true;
-        options.trimSeconds = 2;
-        options.fadeOut = true;
-        options.fadeOutTenths = 2;
-        options.silence = true;
-        options.silenceTenths = 1;
-
-        worker.render("master_reuse.wav", events, timing, maxTick, 48000, options);
-        return registry["master_reuse.wav"].data;
-    };
-
-    for (const quint64 maxTick : { quint64 { 30 }, quint64 { 120 } }) {
-        const auto reused = renderWithMaster(maxTick, false);
-        const auto twoPass = renderWithMaster(maxTick, true);
-
-        QCOMPARE(reused.size(), twoPass.size());
-        QVERIFY(!reused.empty());
-
-        float peak = 0.0f;
-        float maxDiff = 0.0f;
-        for (size_t i = 0; i < reused.size(); i++) {
-            peak = std::max(peak, std::abs(twoPass[i]));
-            maxDiff = std::max(maxDiff, std::abs(reused[i] - twoPass[i]));
-        }
-        QVERIFY(peak > 0.01f);
-        QCOMPARE(maxDiff, 0.0f);
-    }
-}
-
 void RenderingTest::test_render_drumPadWithVoiceEqAndCalibration_shouldMatchSecondRenderBitForBit()
 {
     const auto audioEngine = std::make_shared<AudioEngine>();
@@ -1444,8 +1359,10 @@ void RenderingTest::test_render_drumPadWithVoiceEqAndCalibration_shouldMatchSeco
 
     RenderOptions options;
     options.bitDepth = BitDepth::Float_32;
-    options.calibrateMaster = true;
     options.oversampleFactor = 4;
+
+    worker.calibrateMasterOnly(events, timing, 200, 48000, 1);
+    QVERIFY(magicMaster->calibration().valid);
 
     worker.render("run1.wav", events, timing, 200, 48000, options);
     worker.render("run2.wav", events, timing, 200, 48000, options);
@@ -1935,13 +1852,8 @@ void RenderingTest::test_render_canceledDuringMasterCalibration_shouldRestoreByp
     masterRack.setEffect(0, probeEffect);
     masterRack.setEnabled(true);
 
-    QTemporaryDir directory;
-    QVERIFY(directory.isValid());
-    const auto path = directory.filePath("calibration_cancel.wav");
-
     RenderWorker worker { audioEngine, deviceService, mixerService };
-    QSignalSpy canceledSpy { &worker, &RenderWorker::canceled };
-    QSignalSpy finishedSpy { &worker, &RenderWorker::finished };
+    QSignalSpy finishedSpy { &worker, &RenderWorker::calibrationFinished };
 
     probeDevice->setOnBlock([&worker](int blockCount) {
         if (blockCount == 2) {
@@ -1954,17 +1866,14 @@ void RenderingTest::test_render_canceledDuringMasterCalibration_shouldRestoreByp
     timing.linesPerBeat = 4;
     timing.ticksPerLine = 6;
 
-    RenderOptions options;
-    options.calibrateMaster = true;
+    worker.calibrateMasterOnly({}, timing, 200, 44100, 1);
 
-    worker.render(path, {}, timing, 200, 44100, options);
-
-    QCOMPARE(canceledSpy.count(), 1);
-    QCOMPARE(finishedSpy.count(), 0);
+    QCOMPARE(finishedSpy.count(), 1);
+    QCOMPARE(finishedSpy.at(0).at(0).toBool(), false);
+    QCOMPARE(finishedSpy.at(0).at(2).toBool(), false);
     QVERIFY(!probeEffect->isBypassed());
     QCOMPARE(probeEffect->calibrationCount(), priorCount);
     QCOMPARE(probeEffect->calibration().autoEqBandDb, priorCalibration.autoEqBandDb);
-    QVERIFY(!QFileInfo::exists(path));
     QVERIFY(!audioEngine->isExclusive());
     QVERIFY(!audioEngine->fastRender());
 }

@@ -153,87 +153,14 @@ void RenderWorker::render(const QString & fileName,
     };
 
     try {
-        bool hasCalibrationPass { false };
-        std::optional<size_t> firstConsumerSlot;
-        auto & masterRack = m_deviceService->insertEffectRack();
-        const auto masterEffects = masterRack.effects();
-        if (options.calibrateMaster) {
-            for (size_t i = 0; i < masterEffects.size(); i++) {
-                const auto & effect = masterEffects[i];
-                if (effect && effect->enabled() && std::dynamic_pointer_cast<MasterCalibrationConsumer>(effect)) {
-                    hasCalibrationPass = true;
-                    if (!firstConsumerSlot) {
-                        firstConsumerSlot = i;
-                    }
-                }
-            }
-        }
-
         const double secondsPerTick = 60.0 / (static_cast<double>(timing.beatsPerMinute * timing.linesPerBeat * timing.ticksPerLine));
         const double samplesPerTick = secondsPerTick * sampleRate;
         const quint64 predictedFrames = static_cast<quint64>(std::llround(static_cast<double>(maxTick + 1) * samplesPerTick));
         const quint64 masterLatencyFrames = m_deviceService->masterLatencyFrames(static_cast<double>(sampleRate));
 
-        bool canReusePreMaster { false };
-        if (hasCalibrationPass && masterRack.enabled() && firstConsumerSlot) {
-            constexpr quint64 MaxReuseFrames { 32ULL * 1024 * 1024 };
-            bool hasPostConsumerSidechain { false };
-            std::vector<const ParameterAutomationTarget *> postConsumerTargets;
-            for (size_t i = *firstConsumerSlot; i < masterEffects.size(); i++) {
-                if (const auto & effect = masterEffects[i]) {
-                    postConsumerTargets.push_back(effect.get());
-                    if (effect->enabled() && effect->sidechainSourceDeviceIndex().has_value()) {
-                        hasPostConsumerSidechain = true;
-                        break;
-                    }
-                }
-            }
-
-            bool hasPostConsumerAutomation { false };
-            if (!hasPostConsumerSidechain && !postConsumerTargets.empty()) {
-                for (const auto & event : events) {
-                    if (const auto paramData = event->parameterData()) {
-                        if (const auto target = paramData->target().lock()) {
-                            if (std::ranges::find(postConsumerTargets, target.get()) != postConsumerTargets.end()) {
-                                hasPostConsumerAutomation = true;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            canReusePreMaster = !hasPostConsumerSidechain && !hasPostConsumerAutomation && !m_audioEngine->hasModulationSources() && (predictedFrames + masterLatencyFrames <= MaxReuseFrames);
-        }
-
-        const quint64 preLatencyFrames = canReusePreMaster ? masterRack.latencyFramesRange(static_cast<double>(sampleRate), 0, *firstConsumerSlot) : 0;
-        const quint64 extraTrailingFrames = (canReusePreMaster && masterLatencyFrames > preLatencyFrames) ? (masterLatencyFrames - preLatencyFrames) : 0;
-
-        std::vector<double> preMasterAudio;
-        std::vector<quint32> preMasterBlockSizes;
-        double progressBase { 0.0 };
-        if (hasCalibrationPass) {
-            QString calibrationStatus;
-            runMasterCalibrationPass(events, timing, maxTick, sampleRate,
-                                     options.oversampleFactor,
-                                     0.0, 0.35, calibrationStatus,
-                                     canReusePreMaster ? firstConsumerSlot : std::nullopt,
-                                     canReusePreMaster ? &preMasterAudio : nullptr,
-                                     extraTrailingFrames,
-                                     canReusePreMaster ? &preMasterBlockSizes : nullptr);
-            if (isCanceled()) {
-                finishCanceled("Render canceled during master calibration");
-                return;
-            }
-            juzzlin::L(TAG).info() << "Pre-render master calibration: " << calibrationStatus.toStdString();
-            progressBase = 0.35;
-        }
-
         std::map<quint64, std::vector<EventS>> eventMap {};
-        if (!canReusePreMaster) {
-            for (auto && event : events) {
-                eventMap[event->tick()].push_back(event);
-            }
+        for (auto && event : events) {
+            eventMap[event->tick()].push_back(event);
         }
 
         // Normalizing is what needs two passes: the gain cannot be applied until the whole song has
@@ -288,9 +215,7 @@ void RenderWorker::render(const QString & fileName,
         // on a controller, a track's own settings from a previous take. Every parameter goes back
         // to the value the project holds, which is the only state a render may start from.
         m_deviceService->clearAutomation();
-        if (!hasCalibrationPass) {
-            m_audioEngine->prime(sampleRate, options.oversampleFactor);
-        }
+        m_audioEngine->prime(sampleRate, options.oversampleFactor);
         // And the audio itself: filters, delay lines, reverb tails.
         m_audioEngine->reset();
 
@@ -440,159 +365,109 @@ void RenderWorker::render(const QString & fileName,
             totalFramesWritten = leadInFrames;
         }
 
-        if (canReusePreMaster) {
-            const size_t rackCount = masterEffects.size();
-            const quint64 preMasterFrames = preMasterAudio.size() / 2;
-            const quint64 framesToReplay = hasFixedLength ? std::min(preMasterFrames, audioEndFrames - leadInFrames + masterLatencyFrames) : preMasterFrames;
-            const quint64 chunkFramesLimit = static_cast<quint64>(targetRenderBlockFrames);
-            quint64 offsetFrames = 0;
-            quint64 lastReportedReplayFrame = 0;
+        // A tick is a very short block -- 93 frames at 148 BPM -- and driving the engine one tick at a
+        // time makes every per-block cost fall due five times more often than it does at a real-time
+        // buffer size. Ticks that carry no events are indistinguishable from each other, so they are
+        // run as one block instead. Events still land on the tick they were written on: only stretches
+        // with nothing happening in them are joined, and with 24 ticks to a line most of them qualify.
+        const quint64 maxTicksPerBlock = std::max<quint64>(1, static_cast<quint64>(targetRenderBlockFrames / samplesPerTick));
 
-            const auto replayChunk = [&](quint32 frames) {
-                if (frames == 0) {
-                    return;
-                }
-                const size_t totalSamples = static_cast<size_t>(frames) * 2;
-                if (audioBuffer.size() < totalSamples) {
-                    audioBuffer.resize(totalSamples);
-                    finalBuffer.resize(totalSamples);
-                }
-                std::copy_n(preMasterAudio.data() + static_cast<size_t>(offsetFrames) * 2, totalSamples, audioBuffer.data());
-
-                AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
-                audioContext.bpm = static_cast<double>(timing.beatsPerMinute);
-                audioContext.oversampleFactor = options.oversampleFactor;
-                audioContext.offline = true;
-                audioContext.startFrame = offsetFrames;
-                masterRack.processInPlaceRange(audioContext, *firstConsumerSlot, rackCount);
-
-                totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
-                offsetFrames += frames;
-
-                if (offsetFrames - lastReportedReplayFrame >= 32768 || offsetFrames == framesToReplay) {
-                    lastReportedReplayFrame = offsetFrames;
-                    const double frac { framesToReplay > 0 ? static_cast<double>(offsetFrames) / static_cast<double>(framesToReplay) : 1.0 };
-                    emit progressChanged(progressBase + (1.0 - progressBase) * frac);
-                }
-            };
-
-            for (const quint32 recordedFrames : preMasterBlockSizes) {
-                if (isCanceled() || offsetFrames >= framesToReplay) {
-                    break;
-                }
-                const quint32 frames = static_cast<quint32>(std::min<quint64>(recordedFrames, framesToReplay - offsetFrames));
-                replayChunk(frames);
-            }
-
-            while (!isCanceled() && offsetFrames < framesToReplay) {
-                const quint32 frames = static_cast<quint32>(std::min<quint64>(chunkFramesLimit, framesToReplay - offsetFrames));
-                replayChunk(frames);
-            }
-        } else {
-            // A tick is a very short block -- 93 frames at 148 BPM -- and driving the engine one tick at a
-            // time makes every per-block cost fall due five times more often than it does at a real-time
-            // buffer size. Ticks that carry no events are indistinguishable from each other, so they are
-            // run as one block instead. Events still land on the tick they were written on: only stretches
-            // with nothing happening in them are joined, and with 24 ticks to a line most of them qualify.
-            const quint64 maxTicksPerBlock = std::max<quint64>(1, static_cast<quint64>(targetRenderBlockFrames / samplesPerTick));
-
-            quint64 tick = 0;
-            quint64 lastReportedProgressTick = 0;
-            while (!isCanceled() && tick <= maxTick) {
-                if (hasFixedLength && totalFramesWritten >= audioEndFrames) {
-                    break;
-                }
-
-                if (auto it = eventMap.find(tick); it != eventMap.end()) {
-                    for (auto && event : it->second) {
-                        handleEvent(*event);
-                    }
-                }
-
-                // How far the next event is, capped so one quiet stretch cannot become a single huge
-                // block: the progress reporting and the trim clamp both want to be checked regularly.
-                quint64 tickSpan = 1;
-                while (tick + tickSpan <= maxTick && tickSpan < maxTicksPerBlock && !eventMap.contains(tick + tickSpan)) {
-                    tickSpan++;
-                }
-
-                sampleCounter += samplesPerTick * static_cast<double>(tickSpan);
-                quint32 framesToProcess = static_cast<quint32>(sampleCounter);
-                if (hasFixedLength && totalFramesWritten + framesToProcess > audioEndFrames) {
-                    framesToProcess = static_cast<quint32>(audioEndFrames - totalFramesWritten);
-                }
-
-                if (framesToProcess > 0) {
-                    const size_t totalSamples = static_cast<size_t>(framesToProcess) * 2;
-                    if (audioBuffer.size() < totalSamples) {
-                        audioBuffer.resize(totalSamples);
-                        finalBuffer.resize(totalSamples);
-                    }
-
-                    std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-                    AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), framesToProcess, sampleRate };
-                    audioContext.oversampleFactor = options.oversampleFactor;
-                    audioContext.offline = true;
-                    m_audioEngine->process(audioContext);
-
-                    totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
-                    sampleCounter -= static_cast<double>(framesToProcess);
-                }
-
-                if (tick - lastReportedProgressTick >= 100) {
-                    lastReportedProgressTick = tick;
-                    const double frac { maxTick > 0 ? static_cast<double>(tick) / static_cast<double>(maxTick) : 1.0 };
-                    emit progressChanged(progressBase + (1.0 - progressBase) * frac);
-                }
-
-                tick += tickSpan;
-            }
-
-            // Process any remaining sub-sample (round to nearest)
-            quint32 finalFrames = static_cast<quint32>(std::round(sampleCounter));
+        quint64 tick = 0;
+        quint64 lastReportedProgressTick = 0;
+        while (!isCanceled() && tick <= maxTick) {
             if (hasFixedLength && totalFramesWritten >= audioEndFrames) {
-                finalFrames = 0;
-            } else if (hasFixedLength && totalFramesWritten + finalFrames > audioEndFrames) {
-                finalFrames = static_cast<quint32>(audioEndFrames - totalFramesWritten);
+                break;
             }
 
-            if (!isCanceled() && finalFrames > 0) {
-                const size_t totalSamples = static_cast<size_t>(finalFrames) * 2;
+            if (auto it = eventMap.find(tick); it != eventMap.end()) {
+                for (auto && event : it->second) {
+                    handleEvent(*event);
+                }
+            }
+
+            // How far the next event is, capped so one quiet stretch cannot become a single huge
+            // block: the progress reporting and the trim clamp both want to be checked regularly.
+            quint64 tickSpan = 1;
+            while (tick + tickSpan <= maxTick && tickSpan < maxTicksPerBlock && !eventMap.contains(tick + tickSpan)) {
+                tickSpan++;
+            }
+
+            sampleCounter += samplesPerTick * static_cast<double>(tickSpan);
+            quint32 framesToProcess = static_cast<quint32>(sampleCounter);
+            if (hasFixedLength && totalFramesWritten + framesToProcess > audioEndFrames) {
+                framesToProcess = static_cast<quint32>(audioEndFrames - totalFramesWritten);
+            }
+
+            if (framesToProcess > 0) {
+                const size_t totalSamples = static_cast<size_t>(framesToProcess) * 2;
                 if (audioBuffer.size() < totalSamples) {
                     audioBuffer.resize(totalSamples);
                     finalBuffer.resize(totalSamples);
                 }
+
                 std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-                AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), finalFrames, sampleRate };
+                AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), framesToProcess, sampleRate };
                 audioContext.oversampleFactor = options.oversampleFactor;
                 audioContext.offline = true;
                 m_audioEngine->process(audioContext);
 
                 totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
+                sampleCounter -= static_cast<double>(framesToProcess);
             }
 
-            // The end of the song, still inside the master's latency. Rendered on for as many frames as
-            // were dropped from the start, with nothing new played into it.
-            quint64 latencyFramesOwed = masterLatencyFrames - latencyFramesToDrop;
-            latencyFramesToDrop = 0;
-            while (!isCanceled() && latencyFramesOwed > 0 && !(hasFixedLength && totalFramesWritten >= audioEndFrames)) {
-                quint32 frames = static_cast<quint32>(std::min(latencyFramesOwed, static_cast<quint64>(targetRenderBlockFrames)));
-                if (hasFixedLength) {
-                    frames = static_cast<quint32>(std::min<quint64>(frames, audioEndFrames - totalFramesWritten));
-                }
-                const size_t totalSamples = static_cast<size_t>(frames) * 2;
-                if (audioBuffer.size() < totalSamples) {
-                    audioBuffer.resize(totalSamples);
-                    finalBuffer.resize(totalSamples);
-                }
-                std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-                AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
-                audioContext.oversampleFactor = options.oversampleFactor;
-                audioContext.offline = true;
-                m_audioEngine->process(audioContext);
-                totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
-                latencyFramesOwed -= frames;
+            if (tick - lastReportedProgressTick >= 100) {
+                lastReportedProgressTick = tick;
+                const double frac { maxTick > 0 ? static_cast<double>(tick) / static_cast<double>(maxTick) : 1.0 };
+                emit progressChanged(frac);
             }
+
+            tick += tickSpan;
+        }
+
+        // Process any remaining sub-sample (round to nearest)
+        quint32 finalFrames = static_cast<quint32>(std::round(sampleCounter));
+        if (hasFixedLength && totalFramesWritten >= audioEndFrames) {
+            finalFrames = 0;
+        } else if (hasFixedLength && totalFramesWritten + finalFrames > audioEndFrames) {
+            finalFrames = static_cast<quint32>(audioEndFrames - totalFramesWritten);
+        }
+
+        if (!isCanceled() && finalFrames > 0) {
+            const size_t totalSamples = static_cast<size_t>(finalFrames) * 2;
+            if (audioBuffer.size() < totalSamples) {
+                audioBuffer.resize(totalSamples);
+                finalBuffer.resize(totalSamples);
+            }
+            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
+            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), finalFrames, sampleRate };
+            audioContext.oversampleFactor = options.oversampleFactor;
+            audioContext.offline = true;
+            m_audioEngine->process(audioContext);
+
+            totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
+        }
+
+        // The end of the song, still inside the master's latency. Rendered on for as many frames as
+        // were dropped from the start, with nothing new played into it.
+        quint64 latencyFramesOwed = masterLatencyFrames - latencyFramesToDrop;
+        latencyFramesToDrop = 0;
+        while (!isCanceled() && latencyFramesOwed > 0 && !(hasFixedLength && totalFramesWritten >= audioEndFrames)) {
+            quint32 frames = static_cast<quint32>(std::min(latencyFramesOwed, static_cast<quint64>(targetRenderBlockFrames)));
+            if (hasFixedLength) {
+                frames = static_cast<quint32>(std::min<quint64>(frames, audioEndFrames - totalFramesWritten));
+            }
+            const size_t totalSamples = static_cast<size_t>(frames) * 2;
+            if (audioBuffer.size() < totalSamples) {
+                audioBuffer.resize(totalSamples);
+                finalBuffer.resize(totalSamples);
+            }
+            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
+            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
+            audioContext.oversampleFactor = options.oversampleFactor;
+            audioContext.offline = true;
+            m_audioEngine->process(audioContext);
+            totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
+            latencyFramesOwed -= frames;
         }
 
         // Pads out to the target length: the tail silence, and the shortfall when the song is shorter
@@ -703,7 +578,7 @@ void RenderWorker::calibrateMasterOnly(const noteahead::RenderWorker::EventList 
     bool ok { false };
     bool calibrationApplied { false };
     try {
-        ok = runMasterCalibrationPass(events, timing, maxTick, sampleRate, oversampleFactor, 0.0, 1.0, statusMessage, std::nullopt, nullptr, 0, nullptr, &calibrationApplied, true);
+        ok = runMasterCalibrationPass(events, timing, maxTick, sampleRate, oversampleFactor, statusMessage, &calibrationApplied);
     } catch (const std::exception & e) {
         juzzlin::L(TAG).error() << "Calibration failed: " << e.what();
         statusMessage = QString::fromStdString(e.what());
@@ -974,15 +849,8 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
                                             quint64 maxTick,
                                             quint32 sampleRate,
                                             quint8 oversampleFactor,
-                                            double progressStart,
-                                            double progressEnd,
                                             QString & statusMessage,
-                                            std::optional<size_t> stopBeforeSlot,
-                                            std::vector<double> * preMasterCapture,
-                                            quint64 extraTrailingFrames,
-                                            std::vector<quint32> * preMasterBlockSizes,
-                                            bool * calibrationApplied,
-                                            bool autoSetInputTrim)
+                                            bool * calibrationApplied)
 {
     if (calibrationApplied) {
         *calibrationApplied = false;
@@ -1007,8 +875,6 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         return false;
     }
 
-    const std::optional<size_t> effectiveStopBeforeSlot { stopBeforeSlot ? stopBeforeSlot : firstConsumerSlot };
-
     struct ProcessLimitGuard
     {
         AudioEngine * engine {};
@@ -1025,10 +891,10 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         {
             release();
         }
-    } processLimitGuard { effectiveStopBeforeSlot ? m_audioEngine.get() : nullptr };
+    } processLimitGuard { firstConsumerSlot ? m_audioEngine.get() : nullptr };
 
-    if (effectiveStopBeforeSlot) {
-        m_audioEngine->setMasterRackProcessLimit(effectiveStopBeforeSlot);
+    if (firstConsumerSlot) {
+        m_audioEngine->setMasterRackProcessLimit(firstConsumerSlot);
     }
 
     struct BypassGuard
@@ -1084,20 +950,10 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
 
     double sampleCounter { 0.0 };
     std::vector<double> audioBuffer {};
-    const quint64 calibrationLatencyFrames { effectiveStopBeforeSlot ? m_deviceService->insertEffectRack().latencyFramesRange(static_cast<double>(sampleRate), 0, *effectiveStopBeforeSlot) : m_deviceService->masterLatencyFrames(static_cast<double>(sampleRate)) };
-    if (preMasterCapture) {
-        preMasterCapture->clear();
-        preMasterCapture->reserve(static_cast<size_t>(predictedFrames + calibrationLatencyFrames + extraTrailingFrames + 2048) * 2);
-    }
-    if (preMasterBlockSizes) {
-        preMasterBlockSizes->clear();
-    }
+    const quint64 calibrationLatencyFrames { firstConsumerSlot ? m_deviceService->insertEffectRack().latencyFramesRange(static_cast<double>(sampleRate), 0, *firstConsumerSlot) : m_deviceService->masterLatencyFrames(static_cast<double>(sampleRate)) };
     quint64 latencyFramesToDrop { calibrationLatencyFrames };
 
     const auto appendBuffer = [&](size_t totalSamples) {
-        if (preMasterCapture) {
-            preMasterCapture->insert(preMasterCapture->end(), audioBuffer.begin(), audioBuffer.begin() + totalSamples);
-        }
         const quint64 dropped { std::min<quint64>(latencyFramesToDrop, totalSamples / 2) };
         latencyFramesToDrop -= dropped;
         const size_t first { static_cast<size_t>(dropped) * 2 };
@@ -1113,7 +969,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     auto nextEventIt { eventMap.begin() };
     quint64 tick { 0 };
     quint64 lastReportedProgressTick { 0 };
-    while (!isCanceled() && tick <= maxTick && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
+    while (!isCanceled() && tick <= maxTick && captured.size() < maxCaptureFloats) {
         if (nextEventIt != eventMap.end() && nextEventIt->first == tick) {
             for (const auto & event : nextEventIt->second) {
                 handleEvent(*event);
@@ -1140,23 +996,20 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
             m_audioEngine->process(audioContext);
 
             appendBuffer(totalSamples);
-            if (preMasterBlockSizes) {
-                preMasterBlockSizes->push_back(framesToProcess);
-            }
             sampleCounter -= static_cast<double>(framesToProcess);
         }
 
         if (tick - lastReportedProgressTick >= 100) {
             lastReportedProgressTick = tick;
             const double frac { maxTick > 0 ? static_cast<double>(tick) / static_cast<double>(maxTick) : 1.0 };
-            emit progressChanged(progressStart + (progressEnd - progressStart) * 0.85 * frac);
+            emit progressChanged(0.85 * frac);
         }
 
         tick += tickSpan;
     }
 
     const quint32 finalFrames { static_cast<quint32>(std::round(sampleCounter)) };
-    if (!isCanceled() && finalFrames > 0 && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
+    if (!isCanceled() && finalFrames > 0 && captured.size() < maxCaptureFloats) {
         const size_t totalSamples { static_cast<size_t>(finalFrames) * 2 };
         if (audioBuffer.size() < totalSamples) {
             audioBuffer.resize(totalSamples);
@@ -1167,14 +1020,11 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         audioContext.offline = true;
         m_audioEngine->process(audioContext);
         appendBuffer(totalSamples);
-        if (preMasterBlockSizes) {
-            preMasterBlockSizes->push_back(finalFrames);
-        }
     }
 
     quint64 latencyFramesOwed { calibrationLatencyFrames - latencyFramesToDrop };
     latencyFramesToDrop = 0;
-    while (!isCanceled() && latencyFramesOwed > 0 && (preMasterCapture != nullptr || captured.size() < maxCaptureFloats)) {
+    while (!isCanceled() && latencyFramesOwed > 0 && captured.size() < maxCaptureFloats) {
         const quint32 frames { static_cast<quint32>(std::min(latencyFramesOwed, static_cast<quint64>(targetRenderBlockFrames))) };
         const size_t totalSamples { static_cast<size_t>(frames) * 2 };
         if (audioBuffer.size() < totalSamples) {
@@ -1186,31 +1036,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         audioContext.offline = true;
         m_audioEngine->process(audioContext);
         appendBuffer(totalSamples);
-        if (preMasterBlockSizes) {
-            preMasterBlockSizes->push_back(frames);
-        }
         latencyFramesOwed -= frames;
-    }
-
-    if (!isCanceled() && preMasterCapture && extraTrailingFrames > 0) {
-        quint64 extraRemaining { extraTrailingFrames };
-        while (!isCanceled() && extraRemaining > 0) {
-            const quint32 frames { static_cast<quint32>(std::min(extraRemaining, static_cast<quint64>(targetRenderBlockFrames))) };
-            const size_t totalSamples { static_cast<size_t>(frames) * 2 };
-            if (audioBuffer.size() < totalSamples) {
-                audioBuffer.resize(totalSamples);
-            }
-            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
-            audioContext.oversampleFactor = oversampleFactor;
-            audioContext.offline = true;
-            m_audioEngine->process(audioContext);
-            preMasterCapture->insert(preMasterCapture->end(), audioBuffer.begin(), audioBuffer.begin() + totalSamples);
-            if (preMasterBlockSizes) {
-                preMasterBlockSizes->push_back(frames);
-            }
-            extraRemaining -= frames;
-        }
     }
 
     if (isCanceled()) {
@@ -1222,7 +1048,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     processLimitGuard.release();
 
     const MasterCalibration result { consumers.front()->calibrateFromStereo(captured, sampleRate) };
-    emit progressChanged(progressEnd);
+    emit progressChanged(1.0);
 
     if (result.valid) {
         if (calibrationApplied) {
@@ -1230,9 +1056,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         }
         for (const auto & consumer : consumers) {
             consumer->setCalibration(result);
-            if (autoSetInputTrim) {
-                consumer->applyCalibratedInputTrim(result.recommendedInputTrimDb);
-            }
+            consumer->applyCalibratedInputTrim(result.recommendedInputTrimDb);
         }
         double maxEq { 0.0 };
         for (const double eqDb : result.autoEqBandDb) {
@@ -1240,15 +1064,11 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
                 maxEq = eqDb;
             }
         }
-        statusMessage = autoSetInputTrim
-          ? tr("Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) & Multiband")
-              .arg(result.recommendedInputTrimDb >= 0.0 ? "+" : "")
-              .arg(result.recommendedInputTrimDb, 0, 'f', 1)
-              .arg(maxEq >= 0.0 ? "+" : "")
-              .arg(maxEq, 0, 'f', 1)
-          : tr("Calibrated EQ & Multiband (max EQ %1%2 dB)")
-              .arg(maxEq >= 0.0 ? "+" : "")
-              .arg(maxEq, 0, 'f', 1);
+        statusMessage = tr("Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) & Multiband")
+                          .arg(result.recommendedInputTrimDb >= 0.0 ? "+" : "")
+                          .arg(result.recommendedInputTrimDb, 0, 'f', 1)
+                          .arg(maxEq >= 0.0 ? "+" : "")
+                          .arg(maxEq, 0, 'f', 1);
     } else {
         statusMessage = tr("Calibration skipped: song audio is silent; kept live mode.");
     }

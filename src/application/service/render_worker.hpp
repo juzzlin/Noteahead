@@ -78,7 +78,6 @@ struct RenderOptions
     //! no longer bit-identical from one run to the next. See RenderSettings::fastRender().
     bool fastRender = false;
     quint8 oversampleFactor = 2;
-    bool calibrateMaster = false;
 };
 
 class RenderWorker : public QObject
@@ -143,15 +142,8 @@ private:
                                   quint64 maxTick,
                                   quint32 sampleRate,
                                   quint8 oversampleFactor,
-                                  double progressStart,
-                                  double progressEnd,
                                   QString & statusMessage,
-                                  std::optional<size_t> stopBeforeSlot = std::nullopt,
-                                  std::vector<double> * preMasterCapture = nullptr,
-                                  quint64 extraTrailingFrames = 0,
-                                  std::vector<quint32> * preMasterBlockSizes = nullptr,
-                                  bool * calibrationApplied = nullptr,
-                                  bool autoSetInputTrim = false);
+                                  bool * calibrationApplied = nullptr);
     void handleEvent(const Event & event);
 
     //! How long a note lasts, in beats, or nothing when the render does not say.

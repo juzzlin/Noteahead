@@ -505,9 +505,8 @@ void RenderService::startNextRender()
     // Render settings belong to the song, so exporting one song cannot inherit another's trim.
     const auto & renderSettings = song->metadata().renderSettings();
     const auto sampleRate = renderSettings.sampleRate();
-    const auto options = [&renderSettings, calibrateMaster = job.soloTracks.empty()]() {
+    const auto options = [&renderSettings]() {
         RenderOptions options;
-        options.calibrateMaster = calibrateMaster;
         options.bitDepth = static_cast<BitDepth>(renderSettings.bitDepth());
         options.ditherMode = static_cast<DitherMode>(std::clamp(renderSettings.ditherMode(),
                                                                 static_cast<int>(DitherMode::Off),

@@ -12,6 +12,8 @@ Bug fixes:
 
 Other:
 
+* Magic Master: disable automatic re-calibration on export so exported audio always matches live playback; calibration is now manual via Analyze Song
+
 14.1.0
 ======
 
