@@ -11499,7 +11499,7 @@
     </message>
     <message>
         <source>%1 on %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 su %2</translation>
     </message>
     <message>
         <source>Device %1 (%2) / Insert %3: %4</source>
@@ -20038,8 +20038,24 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
         <translation>Espansione del panning</translation>
     </message>
     <message>
+        <source>Alternates each triggered note left and right</source>
+        <translation>Alterna ogni nota suonata tra sinistra e destra</translation>
+    </message>
+    <message>
         <source>OSC 1 to the left and OSC 2 to the right, each through a filter of its own</source>
         <translation>OSC 1 a sinistra e OSC 2 a destra, ciascuno attraverso un proprio filtro</translation>
+    </message>
+    <message>
+        <source>Spread Mode</source>
+        <translation>Modo di espansione</translation>
+    </message>
+    <message>
+        <source>Oscillators</source>
+        <translation>Oscillatori</translation>
+    </message>
+    <message>
+        <source>Alternating</source>
+        <translation>Alternato</translation>
     </message>
     <message>
         <source>Output</source>
@@ -23533,10 +23549,6 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     <message>
         <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
         <translation>Input Trim calibrato (%1%2 dB), EQ (max %3%4 dB) e Multiband</translation>
-    </message>
-    <message>
-        <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
-        <translation>EQ e multibanda calibrati (max EQ %1%2 dB)</translation>
     </message>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>

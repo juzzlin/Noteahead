@@ -11499,7 +11499,7 @@
     </message>
     <message>
         <source>%1 on %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 en %2</translation>
     </message>
     <message>
         <source>Device %1 (%2) / Insert %3: %4</source>
@@ -20038,8 +20038,24 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
         <translation>Dispersión del paneo</translation>
     </message>
     <message>
+        <source>Alternates each triggered note left and right</source>
+        <translation>Alterna cada nota disparada entre izquierda y derecha</translation>
+    </message>
+    <message>
         <source>OSC 1 to the left and OSC 2 to the right, each through a filter of its own</source>
         <translation>OSC 1 a la izquierda y OSC 2 a la derecha, cada uno por su propio filtro</translation>
+    </message>
+    <message>
+        <source>Spread Mode</source>
+        <translation>Modo de dispersión</translation>
+    </message>
+    <message>
+        <source>Oscillators</source>
+        <translation>Osciladores</translation>
+    </message>
+    <message>
+        <source>Alternating</source>
+        <translation>Alterno</translation>
     </message>
     <message>
         <source>Output</source>
@@ -23533,10 +23549,6 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
     <message>
         <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
         <translation>Ajuste de entrada calibrado (%1%2 dB), EQ (máx. %3%4 dB) y multibanda</translation>
-    </message>
-    <message>
-        <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
-        <translation>EQ y multibanda calibrados (máx. EQ %1%2 dB)</translation>
     </message>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>

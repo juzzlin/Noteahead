@@ -11498,7 +11498,7 @@
     </message>
     <message>
         <source>%1 on %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%2 上的 %1</translation>
     </message>
     <message>
         <source>Device %1 (%2) / Insert %3: %4</source>
@@ -20030,8 +20030,24 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>声像扩散</translation>
     </message>
     <message>
+        <source>Alternates each triggered note left and right</source>
+        <translation>每个触发的音符在左右之间交替</translation>
+    </message>
+    <message>
         <source>OSC 1 to the left and OSC 2 to the right, each through a filter of its own</source>
         <translation>OSC 1 在左、OSC 2 在右，各自通过自己的滤波器</translation>
+    </message>
+    <message>
+        <source>Spread Mode</source>
+        <translation>扩散模式</translation>
+    </message>
+    <message>
+        <source>Oscillators</source>
+        <translation>振荡器</translation>
+    </message>
+    <message>
+        <source>Alternating</source>
+        <translation>交替</translation>
     </message>
     <message>
         <source>Output</source>
@@ -23525,10 +23541,6 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
         <translation>已校准输入微调 (%1%2 dB)、EQ（最大 %3%4 dB）与多段压缩</translation>
-    </message>
-    <message>
-        <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
-        <translation>已校准 EQ 与多段（最大 EQ %1%2 dB）</translation>
     </message>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>

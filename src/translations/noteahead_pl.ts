@@ -11500,7 +11500,7 @@
     </message>
     <message>
         <source>%1 on %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 w %2</translation>
     </message>
     <message>
         <source>Device %1 (%2) / Insert %3: %4</source>
@@ -20046,8 +20046,24 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
         <translation>Rozpiętość panoramy</translation>
     </message>
     <message>
+        <source>Alternates each triggered note left and right</source>
+        <translation>Przełącza każdą wyzwoloną nutę na przemian w lewo i w prawo</translation>
+    </message>
+    <message>
         <source>OSC 1 to the left and OSC 2 to the right, each through a filter of its own</source>
         <translation>OSC 1 w lewo, a OSC 2 w prawo, każdy przez własny filtr</translation>
+    </message>
+    <message>
+        <source>Spread Mode</source>
+        <translation>Tryb rozpiętości</translation>
+    </message>
+    <message>
+        <source>Oscillators</source>
+        <translation>Oscylatory</translation>
+    </message>
+    <message>
+        <source>Alternating</source>
+        <translation>Naprzemienny</translation>
     </message>
     <message>
         <source>Output</source>
@@ -23541,10 +23557,6 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
         <translation>Skalibrowano Trim wejścia (%1%2 dB), EQ (maks. %3%4 dB) i kompresor wielopasmowy</translation>
-    </message>
-    <message>
-        <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
-        <translation>Skalibrowano EQ i wielopasmowy (maks. EQ %1%2 dB)</translation>
     </message>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>

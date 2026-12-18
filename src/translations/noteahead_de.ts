@@ -11499,7 +11499,7 @@
     </message>
     <message>
         <source>%1 on %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 auf %2</translation>
     </message>
     <message>
         <source>Device %1 (%2) / Insert %3: %4</source>
@@ -20038,8 +20038,24 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
         <translation>Panorama-Spreizung</translation>
     </message>
     <message>
+        <source>Alternates each triggered note left and right</source>
+        <translation>Wechselt jede ausgelöste Note zwischen links und rechts</translation>
+    </message>
+    <message>
         <source>OSC 1 to the left and OSC 2 to the right, each through a filter of its own</source>
         <translation>OSC 1 nach links und OSC 2 nach rechts, jeder durch ein eigenes Filter</translation>
+    </message>
+    <message>
+        <source>Spread Mode</source>
+        <translation>Spreizmodus</translation>
+    </message>
+    <message>
+        <source>Oscillators</source>
+        <translation>Oszillatoren</translation>
+    </message>
+    <message>
+        <source>Alternating</source>
+        <translation>Abwechselnd</translation>
     </message>
     <message>
         <source>Output</source>
@@ -23533,10 +23549,6 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     <message>
         <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
         <translation>Kalibriert: Eingangs-Trim (%1%2 dB), EQ (max. %3%4 dB) &amp; Multiband</translation>
-    </message>
-    <message>
-        <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
-        <translation>EQ &amp; Multiband kalibriert (max. EQ %1%2 dB)</translation>
     </message>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>

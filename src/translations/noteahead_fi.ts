@@ -11499,7 +11499,7 @@
     </message>
     <message>
         <source>%1 on %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 (%2)</translation>
     </message>
     <message>
         <source>Device %1 (%2) / Insert %3: %4</source>
@@ -20038,8 +20038,24 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>Panoroinnin levitys</translation>
     </message>
     <message>
+        <source>Alternates each triggered note left and right</source>
+        <translation>Vuorottelee jokaisen soitetun nuotin vasemmalle ja oikealle</translation>
+    </message>
+    <message>
         <source>OSC 1 to the left and OSC 2 to the right, each through a filter of its own</source>
         <translation>OSC 1 vasemmalle ja OSC 2 oikealle, kumpikin oman suotimensa läpi</translation>
+    </message>
+    <message>
+        <source>Spread Mode</source>
+        <translation>Levitystila</translation>
+    </message>
+    <message>
+        <source>Oscillators</source>
+        <translation>Oskillaattorit</translation>
+    </message>
+    <message>
+        <source>Alternating</source>
+        <translation>Vuorotteleva</translation>
     </message>
     <message>
         <source>Output</source>
@@ -23533,10 +23549,6 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Calibrated Input Trim (%1%2 dB), EQ (max %3%4 dB) &amp; Multiband</source>
         <translation>Kalibroitu tulon tasonsäätö (%1%2 dB), EQ (enint. %3%4 dB) ja monikaista</translation>
-    </message>
-    <message>
-        <source>Calibrated EQ &amp; Multiband (max EQ %1%2 dB)</source>
-        <translation>EQ ja monikaista kalibroitu (maks. EQ %1%2 dB)</translation>
     </message>
     <message>
         <source>Calibration skipped: song audio is silent; kept live mode.</source>
