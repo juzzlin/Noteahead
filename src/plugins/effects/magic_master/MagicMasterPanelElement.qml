@@ -35,6 +35,15 @@ Item {
 
     Component.onCompleted: root._update()
 
+    // The renderer translates its words as it paints, and paints only when its readings change,
+    // which they do not while the song is stopped
+    Connections {
+        target: languageService
+        function onActiveLanguageChanged() {
+            renderer.update();
+        }
+    }
+
     Timer {
         interval: 33
         running: root.running
