@@ -77,6 +77,7 @@ set(HEADER_FILES
     dsp/piano_soundboard.hpp
     dsp/poly_blep_oscillator.hpp
     dsp/reduction_averager.hpp
+    dsp/sallen_key_filter.hpp
     dsp/saturating_svf.hpp
     dsp/shimmer_reverb_core.hpp
     dsp/space_modulator.hpp
@@ -262,6 +263,7 @@ set(SOURCE_FILES
     dsp/piano_soundboard.cpp
     dsp/poly_blep_oscillator.cpp
     dsp/reduction_averager.cpp
+    dsp/sallen_key_filter.cpp
     dsp/saturating_svf.cpp
     dsp/shimmer_reverb_core.cpp
     dsp/space_modulator.cpp

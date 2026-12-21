@@ -628,6 +628,7 @@ void DeviceRackControllerTest::test_availableDevices_shouldReturnCorrectList()
         "Synth",
         "Synth 5",
         "Synth D",
+        "Synth Saw",
         "Wavetable Synth",
         "XY Pad",
     };

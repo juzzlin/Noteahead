@@ -354,6 +354,11 @@ QString synthDDeviceName()
     return "Noteahead SynthD";
 }
 
+QString synthSawDeviceName()
+{
+    return "Noteahead SynthSaw";
+}
+
 QString snareSynthDeviceName()
 {
     return "Noteahead SnareSynth";
