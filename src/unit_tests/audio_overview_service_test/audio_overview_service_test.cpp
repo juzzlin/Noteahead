@@ -730,6 +730,73 @@ void AudioOverviewServiceTest::test_lastPlayedNote_andEffectSummaries_shouldPopu
     QVERIFY(map2["lastNoteSerial"].toULongLong() > serial1);
 }
 
+void AudioOverviewServiceTest::test_layoutOptimizer_shouldUntangleCrossedSubMixerAndSendConnections()
+{
+    Fixture fixture;
+    const auto d0 { fixture.addDevice(0, "D0") };
+    const auto d1 { fixture.addDevice(1, "D1") };
+    const auto d2 { fixture.addDevice(2, "D2") };
+    const auto d3 { fixture.addDevice(3, "D3") };
+
+    fixture.deviceService->setDevice(4, std::make_shared<SubMixerDevice>("Group A"));
+    fixture.deviceService->setDevice(5, std::make_shared<SubMixerDevice>("Group B"));
+    QVERIFY(fixture.deviceService->addSubMixerMember(4, 1));
+    QVERIFY(fixture.deviceService->addSubMixerMember(4, 3));
+    QVERIFY(fixture.deviceService->addSubMixerMember(5, 0));
+    QVERIFY(fixture.deviceService->addSubMixerMember(5, 2));
+
+    fixture.addSendEffect(0);
+    fixture.addSendEffect(1);
+    d0->setReverbSend(1, 0.5f);
+    d2->setReverbSend(1, 0.5f);
+    d1->setReverbSend(0, 0.5f);
+    d3->setReverbSend(0, 0.5f);
+
+    const auto graph { fixture.service->build() };
+    const auto rowOf = [&graph](int slot) { return nodeForSlot(graph, slot).row; };
+
+    // Members of each group should become adjacent rather than interleaved (0, 1, 2, 3)
+    QCOMPARE(std::abs(rowOf(1) - rowOf(3)), 1);
+    QCOMPARE(std::abs(rowOf(0) - rowOf(2)), 1);
+
+    // SubMixers remain strictly above SendEffects in the shared middle column
+    const int maxSubMixerRow { std::max(rowOf(4), rowOf(5)) };
+    int minSendRow { std::numeric_limits<int>::max() };
+    for (const auto & node : graph.nodes) {
+        if (node.kind == AudioOverviewService::NodeKind::SendEffect) {
+            minSendRow = std::min(minSendRow, node.row);
+        }
+    }
+    QVERIFY(maxSubMixerRow < minSendRow);
+
+    // Determinism: rebuilding produces identical row assignments
+    const auto graph2 { fixture.service->build() };
+    QCOMPARE(graph2.nodes.size(), graph.nodes.size());
+    for (size_t i = 0; i < graph.nodes.size(); i++) {
+        QCOMPARE(graph2.nodes[i].row, graph.nodes[i].row);
+    }
+}
+
+void AudioOverviewServiceTest::test_layoutOptimizer_shouldPullSidechainPairAdjacent()
+{
+    Fixture fixture;
+    fixture.addDevice(0, "Kick");
+    fixture.addDevice(1, "Pad");
+    fixture.addDevice(2, "Lead");
+    const auto bass { fixture.addDevice(3, "Bass") };
+
+    auto ducker { std::make_shared<AutoDucker>() };
+    if (auto p { ducker->parameter(Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString()) }; p) {
+        p->get().setValue(0.0f);
+    }
+    ducker->sync();
+    ducker->setEnabled(true);
+    bass->insertEffectRack().setEffect(0, ducker);
+
+    const auto graph { fixture.service->build() };
+    QCOMPARE(std::abs(nodeForSlot(graph, 0).row - nodeForSlot(graph, 3).row), 1);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(audio_overview_service_test, noteahead::AudioOverviewServiceTest)

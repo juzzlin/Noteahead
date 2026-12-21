@@ -49,6 +49,8 @@ private slots:
     void test_liveTelemetry_andAudioEngineSendMasterMeters_shouldTrackAndDecay();
     void test_openNode_shouldTargetClickedEffectOrRack();
     void test_lastPlayedNote_andEffectSummaries_shouldPopulateTelemetryAndNodes();
+    void test_layoutOptimizer_shouldUntangleCrossedSubMixerAndSendConnections();
+    void test_layoutOptimizer_shouldPullSidechainPairAdjacent();
 };
 
 } // namespace noteahead
