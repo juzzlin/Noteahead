@@ -48,8 +48,9 @@ constexpr int EdgeModulation = 4;
 
 constexpr qreal Margin = 18.0;
 constexpr qreal RowHeight = 94.0;
-constexpr qreal RowGap = 18.0;
-constexpr qreal ColumnGap = 52.0;
+constexpr qreal RowWiringRatio = 0.20;
+constexpr qreal RowGap = 18.0 + RowHeight * RowWiringRatio;
+constexpr qreal ColumnWiringRatio = 0.20;
 constexpr qreal HeaderHeight = 38.0;
 constexpr qreal CellHeight = 26.0;
 constexpr qreal SendChainCellHeight = 34.0;
@@ -625,8 +626,8 @@ void AudioOverviewRenderer::updateLayout()
     summaryFont.setPixelSize(BadgePixelSize);
     const QFontMetricsF summaryFm { summaryFont };
 
-    std::map<int, qreal> columnWidth;
-    std::vector<qreal> nodeWidth(static_cast<size_t>(m_nodes.size()), 0.0);
+    qreal maxBoxWidth { 0.0 };
+    std::map<int, std::pair<int, int>> columnRowRange;
     for (int i = 0; i < m_nodes.size(); i++) {
         const auto node { m_nodes.at(i).toMap() };
         const auto kind { node["kind"].toInt() };
@@ -652,32 +653,56 @@ void AudioOverviewRenderer::updateLayout()
             width = std::max(width, BoxLeftInset + 180.0);
         }
         width = std::max(width, 148.0);
-        nodeWidth[static_cast<size_t>(i)] = width;
+        maxBoxWidth = std::max(maxBoxWidth, width);
         const auto column { node["column"].toInt() };
-        columnWidth[column] = std::max(columnWidth.contains(column) ? columnWidth[column] : 0.0, width);
+        const auto row { node["row"].toInt() };
+        if (const auto it { columnRowRange.find(column) }; it != columnRowRange.end()) {
+            it->second.first = std::min(it->second.first, row);
+            it->second.second = std::max(it->second.second, row);
+        } else {
+            columnRowRange[column] = { row, row };
+        }
     }
 
+    const qreal columnStride { maxBoxWidth * (1.0 + ColumnWiringRatio) };
+    const qreal boxInsetX { (columnStride - maxBoxWidth) * 0.5 };
     std::map<int, qreal> columnX;
     qreal x { Margin };
-    for (const auto & [column, width] : columnWidth) {
-        columnX[column] = x;
-        x += width + ColumnGap;
+    for (const auto & [column, range] : columnRowRange) {
+        (void)range;
+        columnX[column] = x + boxInsetX;
+        x += columnStride;
     }
-    m_logicalWidth = std::max(0.0, x - ColumnGap + Margin);
+    m_logicalWidth = columnRowRange.empty() ? 0.0 : x + Margin;
+
+    std::map<int, qreal> columnHeight;
+    qreal maxColumnHeight { 0.0 };
+    for (const auto & [column, range] : columnRowRange) {
+        const int rows { range.second - range.first + 1 };
+        const qreal height { static_cast<qreal>(rows) * RowHeight + static_cast<qreal>(std::max(0, rows - 1)) * RowGap };
+        columnHeight[column] = height;
+        maxColumnHeight = std::max(maxColumnHeight, height);
+    }
+    std::map<int, qreal> columnTopY;
+    for (const auto & [column, height] : columnHeight) {
+        columnTopY[column] = Margin + (maxColumnHeight - height) * 0.5;
+    }
+    m_logicalHeight = maxColumnHeight > 0.0 ? maxColumnHeight + 2.0 * Margin : 0.0;
 
     for (int i = 0; i < m_nodes.size(); i++) {
         const auto node { m_nodes.at(i).toMap() };
         const auto column { node["column"].toInt() };
         const auto row { node["row"].toInt() };
-        const qreal boxY { Margin + static_cast<qreal>(row) * (RowHeight + RowGap) };
+        const int baseRow { columnRowRange.contains(column) ? columnRowRange[column].first : 0 };
+        const qreal topY { columnTopY.contains(column) ? columnTopY[column] : Margin };
+        const qreal boxY { topY + static_cast<qreal>(row - baseRow) * (RowHeight + RowGap) };
         const QRectF box {
             columnX.contains(column) ? columnX[column] : Margin,
             boxY,
-            nodeWidth[static_cast<size_t>(i)],
+            maxBoxWidth,
             RowHeight
         };
         m_logicalBoxRects.push_back(box);
-        m_logicalHeight = std::max(m_logicalHeight, boxY + RowHeight + Margin);
 
         std::vector<QRectF> cellRects;
         const auto kind { node["kind"].toInt() };
@@ -880,10 +905,11 @@ void AudioOverviewRenderer::paint(QPainter * painter)
         QPainterPath path;
         path.moveTo(start);
         if (isSend) {
-            const qreal drop { std::max(start.y() + 18.0, end.y()) };
+            const qreal drop { start.y() + 14.0 };
+            const qreal gutterX { end.x() - 12.0 };
             path.lineTo(start.x(), drop);
-            path.lineTo(end.x() - 10.0, drop);
-            path.lineTo(end.x() - 10.0, end.y());
+            path.lineTo(gutterX, drop);
+            path.lineTo(gutterX, end.y());
             path.lineTo(end);
         } else if (isSidechain || isModulation) {
             const int targetCell { edge["targetCellIndex"].toInt() };

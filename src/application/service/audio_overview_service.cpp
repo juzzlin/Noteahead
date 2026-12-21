@@ -554,9 +554,10 @@ AudioOverviewService::Graph AudioOverviewService::build() const
             deepestDevice = std::max(deepestDevice, node.column);
         }
     }
+    const int sendColumn { std::max(deepestDevice, baseAudioColumn + 1) };
     for (auto & node : graph.nodes) {
         if (node.kind == NodeKind::SendEffect) {
-            node.column = deepestDevice + 1;
+            node.column = sendColumn;
         }
     }
     int deepest { 0 };
@@ -567,22 +568,13 @@ AudioOverviewService::Graph AudioOverviewService::build() const
     }
     graph.nodes.at(static_cast<size_t>(masterNode)).column = deepest;
 
-    // Rows: modulation & sources in rack order, then the send band.
+    // Rows: each column stacks its nodes from row 0 in order.
     std::map<int, int> nextRowByColumn;
     for (auto & node : graph.nodes) {
-        if (node.kind == NodeKind::SendEffect || node.kind == NodeKind::Master) {
+        if (node.kind == NodeKind::Master) {
             continue;
         }
         node.row = nextRowByColumn[node.column]++;
-    }
-    int sendRow { 0 };
-    for (const auto & [column, row] : nextRowByColumn) {
-        sendRow = std::max(sendRow, row);
-    }
-    for (auto & node : graph.nodes) {
-        if (node.kind == NodeKind::SendEffect) {
-            node.row = sendRow++;
-        }
     }
     graph.nodes.at(static_cast<size_t>(masterNode)).row = 0;
 
