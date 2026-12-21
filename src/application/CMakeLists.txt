@@ -30,6 +30,7 @@ set(HEADER_FILES
     service/audio_analysis.hpp
     service/audio_analysis_service.hpp
     service/audio_analysis_worker.hpp
+    service/audio_overview_layout_optimizer.hpp
     service/audio_overview_service.hpp
     service/gain_staging_service.hpp
     service/gallery_search.hpp
@@ -115,6 +116,7 @@ set(SOURCE_FILES
     service/application_service.cpp
     service/audio_analysis_service.cpp
     service/audio_analysis_worker.cpp
+    service/audio_overview_layout_optimizer.cpp
     service/audio_overview_service.cpp
     service/gain_staging_service.cpp
     service/gallery_search.cpp

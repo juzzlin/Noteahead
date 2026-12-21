@@ -15,6 +15,7 @@
 
 #include "audio_overview_service.hpp"
 
+#include "audio_overview_layout_optimizer.hpp"
 #include "../../common/constants.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/devices/modulation_source.hpp"
@@ -577,6 +578,8 @@ AudioOverviewService::Graph AudioOverviewService::build() const
         node.row = nextRowByColumn[node.column]++;
     }
     graph.nodes.at(static_cast<size_t>(masterNode)).row = 0;
+
+    AudioOverviewLayoutOptimizer::optimize(graph);
 
     for (const auto & node : graph.nodes) {
         graph.columnCount = std::max(graph.columnCount, node.column + 1);
