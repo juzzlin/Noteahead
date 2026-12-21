@@ -19,6 +19,7 @@ import QtQuick.Controls.Universal 2.15
 import QtQuick.Layouts 1.15
 import Noteahead 1.0
 import "../Components"
+import "../ToolBar"
 
 AnimatedDialog {
     id: root
