@@ -52,14 +52,13 @@ constexpr qreal RowGap = 18.0;
 constexpr qreal ColumnGap = 52.0;
 constexpr qreal HeaderHeight = 38.0;
 constexpr qreal CellHeight = 26.0;
+constexpr qreal SendChainCellHeight = 34.0;
 
 constexpr int TitlePixelSize = 14;
 constexpr int ChainPixelSize = 12;
 constexpr int SmallPixelSize = 11;
 constexpr int BadgePixelSize = 10;
 constexpr qreal CellGap = 4.0;
-constexpr qreal MinCellWidth = 20.0;
-constexpr qreal TapRadius = 3.2;
 constexpr qreal HeaderPadding = 10.0;
 constexpr qreal StripeWidth = 4.5;
 constexpr qreal BoxLeftInset = 6.0;
@@ -92,18 +91,27 @@ const QColor ModulationColor { "#b682ff" };
 const QColor ClipColor { "#e64b4b" };
 const QColor WarnColor { "#e0a444" };
 
-qreal cellWidth(const QFontMetricsF & fm, const QVariantMap & cell)
+qreal cellWidth(const QFontMetricsF & fm, const QFontMetricsF & summaryFm, const QVariantMap & cell)
 {
     switch (cell["kind"].toInt()) {
     case CellSource:
     case CellMeter:
     case CellClip:
-        return MinCellWidth;
+        return 0.0;
     case CellFader:
-        return std::max(MinCellWidth * 2.0, fm.horizontalAdvance("FADER") + 12.0);
-    default:
-        return std::max(MinCellWidth * 2.0, fm.horizontalAdvance(cell["label"].toString()) + 12.0);
+        return std::max(46.0, fm.horizontalAdvance("FADER") + 12.0);
+    default: {
+        const qreal labelW { fm.horizontalAdvance(cell["label"].toString()) + 14.0 };
+        const auto summary { cell["summary"].toString() };
+        const qreal sumW { summary.isEmpty() ? 0.0 : summaryFm.horizontalAdvance(summary) + 14.0 };
+        return std::clamp(std::max(labelW, sumW), 44.0, 196.0);
     }
+    }
+}
+
+qreal cellHeightForNode(int kind)
+{
+    return kind == KindSendEffect ? SendChainCellHeight : CellHeight;
 }
 
 qreal dbToBar(float db)
@@ -133,6 +141,8 @@ void AudioOverviewRenderer::setNodes(const QVariantList & nodes)
     m_nodes = nodes;
     std::ranges::fill(m_edgeLevels, 0.0);
     std::ranges::fill(m_edgeFlashLevels, 0.0);
+    m_noteAnims.clear();
+    m_noteAnimsSeeded = false;
     updateLayout();
     updateHighlight();
     emit nodesChanged();
@@ -241,6 +251,29 @@ int AudioOverviewRenderer::nodeAt(qreal x, qreal y) const
     return -1;
 }
 
+QVariantMap AudioOverviewRenderer::hitTest(qreal x, qreal y) const
+{
+    const int nodeIndex { nodeAt(x, y) };
+    int cellIndex { -1 };
+    if (nodeIndex >= 0 && m_zoom > 0.0 && static_cast<size_t>(nodeIndex) < m_logicalCellRects.size()) {
+        const QPointF logical { (x - m_panX) / m_zoom, (y - m_panY) / m_zoom };
+        const auto & cellRects { m_logicalCellRects.at(static_cast<size_t>(nodeIndex)) };
+        const auto chain = m_nodes.at(nodeIndex).toMap()["chain"].toList();
+        const int count { static_cast<int>(std::min(cellRects.size(), static_cast<size_t>(chain.size()))) };
+        for (int ci = 0; ci < count; ci++) {
+            if (cellRects.at(static_cast<size_t>(ci)).contains(logical)
+                && chain.at(ci).toMap()["kind"].toInt() == CellInsert) {
+                cellIndex = ci;
+                break;
+            }
+        }
+    }
+    return {
+        { QStringLiteral("nodeIndex"), nodeIndex },
+        { QStringLiteral("cellIndex"), cellIndex },
+    };
+}
+
 bool AudioOverviewRenderer::showPulses() const
 {
     return m_showPulses;
@@ -312,11 +345,40 @@ void AudioOverviewRenderer::setNodeTelemetry(const QVariantList & telemetry)
 {
     const bool changed { m_nodeTelemetry != telemetry };
     m_nodeTelemetry = telemetry;
+
+    if (m_noteAnims.size() != static_cast<size_t>(m_nodes.size())) {
+        m_noteAnims.assign(static_cast<size_t>(m_nodes.size()), NoteAnim {});
+    }
+
+    bool anyNoteAnim { false };
+    for (int i = 0; i < m_nodes.size(); i++) {
+        const auto tel { i < m_nodeTelemetry.size() ? m_nodeTelemetry.at(i).toMap() : QVariantMap {} };
+        const auto note { tel["lastNote"].toString() };
+        const quint64 serial { tel["lastNoteSerial"].toULongLong() };
+        auto & anim { m_noteAnims[static_cast<size_t>(i)] };
+        if (!m_noteAnimsSeeded) {
+            anim.serial = serial;
+            anim.text = note;
+            anim.progress = 0.0;
+        } else if (serial > 0 && serial != anim.serial && !note.isEmpty()) {
+            anim.serial = serial;
+            anim.text = note;
+            anim.progress = 1.0;
+            anyNoteAnim = true;
+        } else if (anim.progress > 0.0) {
+            anim.progress = std::max(0.0, anim.progress - 0.065);
+            if (anim.progress > 0.0) {
+                anyNoteAnim = true;
+            }
+        }
+    }
+    m_noteAnimsSeeded = true;
+
     if (changed) {
         emit nodeTelemetryChanged();
-        if (!m_showPulses) {
-            update();
-        }
+    }
+    if (anyNoteAnim || (changed && !m_showPulses)) {
+        update();
     }
 }
 
@@ -390,6 +452,20 @@ void AudioOverviewRenderer::setHoveredNode(int nodeIndex)
         m_hoveredNode = nodeIndex;
         updateHighlight();
         emit hoveredNodeChanged();
+        update();
+    }
+}
+
+int AudioOverviewRenderer::hoveredCell() const
+{
+    return m_hoveredCell;
+}
+
+void AudioOverviewRenderer::setHoveredCell(int cellIndex)
+{
+    if (m_hoveredCell != cellIndex) {
+        m_hoveredCell = cellIndex;
+        emit hoveredCellChanged();
         update();
     }
 }
@@ -477,7 +553,7 @@ QColor AudioOverviewRenderer::nodePrimaryColor(const QVariantMap & node) const
     if (kind == KindModulation) {
         return ModulationColor;
     }
-    const auto trackIndices { node["trackIndices"].toList() };
+    const auto trackIndices = node["trackIndices"].toList();
     if (!trackIndices.isEmpty()) {
         return trackColor(trackIndices.first().toInt());
     }
@@ -530,6 +606,7 @@ void AudioOverviewRenderer::rebuildScaledBoxRects()
 void AudioOverviewRenderer::updateLayout()
 {
     m_logicalBoxRects.clear();
+    m_logicalCellRects.clear();
     m_logicalWidth = 0.0;
     m_logicalHeight = 0.0;
 
@@ -544,26 +621,35 @@ void AudioOverviewRenderer::updateLayout()
     QFont smallFont;
     smallFont.setPixelSize(SmallPixelSize);
     const QFontMetricsF smallFm { smallFont };
+    QFont summaryFont;
+    summaryFont.setPixelSize(BadgePixelSize);
+    const QFontMetricsF summaryFm { summaryFont };
 
     std::map<int, qreal> columnWidth;
     std::vector<qreal> nodeWidth(static_cast<size_t>(m_nodes.size()), 0.0);
     for (int i = 0; i < m_nodes.size(); i++) {
         const auto node { m_nodes.at(i).toMap() };
         const auto kind { node["kind"].toInt() };
-        const auto chain { node["chain"].toList() };
-        qreal width { BoxLeftInset + 2.0 * CellGap };
+        const auto chain = node["chain"].toList();
+        qreal width { BoxLeftInset + CellGap };
         const bool drawChain { kind != KindModulation && (kind != KindSendEffect || chain.size() > 1) };
         if (drawChain) {
             for (const auto & cellVariant : chain) {
-                width += cellWidth(fm, cellVariant.toMap()) + CellGap;
+                const qreal cw { cellWidth(fm, summaryFm, cellVariant.toMap()) };
+                if (cw > 0.0) {
+                    width += cw + CellGap;
+                }
+            }
+        } else if (kind == KindSendEffect) {
+            if (const auto summary { node["summary"].toString() }; !summary.isEmpty()) {
+                width = std::max(width, std::min(260.0, BoxLeftInset + smallFm.horizontalAdvance(summary) + 2.0 * HeaderPadding));
             }
         }
-        // Leave room on the right for CPU/mute badges and on the left for track color dots.
-        const qreal dotsExtra { !node["trackIndices"].toList().isEmpty() || !node["memberTrackIndices"].toList().isEmpty() ? 22.0 : 0.0 };
+        const qreal noteReserve { (kind == KindDevice || kind == KindSubMixer || kind == KindModulation) ? 44.0 : 0.0 };
         width = std::max(width, BoxLeftInset + titleFm.horizontalAdvance(titleText(node)) + 2.0 * HeaderPadding + 52.0);
-        width = std::max(width, BoxLeftInset + smallFm.horizontalAdvance(notesText(node)) + 2.0 * HeaderPadding + dotsExtra);
+        width = std::max(width, BoxLeftInset + smallFm.horizontalAdvance(notesText(node)) + 2.0 * HeaderPadding + noteReserve);
         if (const int padFx { node["padEffectCount"].toInt() }; padFx > 0) {
-            width = std::max(width, BoxLeftInset + 160.0);
+            width = std::max(width, BoxLeftInset + 180.0);
         }
         width = std::max(width, 148.0);
         nodeWidth[static_cast<size_t>(i)] = width;
@@ -584,11 +670,34 @@ void AudioOverviewRenderer::updateLayout()
         const auto column { node["column"].toInt() };
         const auto row { node["row"].toInt() };
         const qreal boxY { Margin + static_cast<qreal>(row) * (RowHeight + RowGap) };
-        m_logicalBoxRects.emplace_back(columnX.contains(column) ? columnX[column] : Margin,
-                                       boxY,
-                                       nodeWidth[static_cast<size_t>(i)],
-                                       RowHeight);
+        const QRectF box {
+            columnX.contains(column) ? columnX[column] : Margin,
+            boxY,
+            nodeWidth[static_cast<size_t>(i)],
+            RowHeight
+        };
+        m_logicalBoxRects.push_back(box);
         m_logicalHeight = std::max(m_logicalHeight, boxY + RowHeight + Margin);
+
+        std::vector<QRectF> cellRects;
+        const auto kind { node["kind"].toInt() };
+        const auto chain = node["chain"].toList();
+        const bool drawChain { kind != KindModulation && (kind != KindSendEffect || chain.size() > 1) };
+        if (drawChain) {
+            qreal cursor { box.left() + BoxLeftInset + CellGap };
+            const qreal chainY { box.top() + HeaderHeight + 5.0 };
+            const qreal cellH { cellHeightForNode(kind) };
+            for (const auto & cellVariant : chain) {
+                const qreal w { cellWidth(fm, summaryFm, cellVariant.toMap()) };
+                if (w > 0.0) {
+                    cellRects.emplace_back(cursor, chainY, w, cellH);
+                    cursor += w + CellGap;
+                } else {
+                    cellRects.emplace_back();
+                }
+            }
+        }
+        m_logicalCellRects.push_back(std::move(cellRects));
     }
 
     rebuildScaledBoxRects();
@@ -610,13 +719,24 @@ void AudioOverviewRenderer::paint(QPainter * painter)
     titleFont.setBold(true);
     QFont chainFont;
     chainFont.setPixelSize(ChainPixelSize);
+    QFont labelFont;
+    labelFont.setPixelSize(SmallPixelSize);
     QFont smallFont;
     smallFont.setPixelSize(SmallPixelSize);
     QFont badgeFont;
     badgeFont.setPixelSize(BadgePixelSize);
     badgeFont.setBold(true);
+    QFont summaryFont;
+    summaryFont.setPixelSize(BadgePixelSize);
+    QFont noteFont;
+    noteFont.setPixelSize(SmallPixelSize);
+    noteFont.setBold(true);
     const QFontMetricsF chainFm { chainFont };
+    const QFontMetricsF labelFm { labelFont };
+    const QFontMetricsF smallFm { smallFont };
     const QFontMetricsF badgeFm { badgeFont };
+    const QFontMetricsF summaryFm { summaryFont };
+    const QFontMetricsF noteFm { noteFont };
 
     const auto rectOf = [&](int index) {
         return m_logicalBoxRects.at(static_cast<size_t>(index));
@@ -624,25 +744,34 @@ void AudioOverviewRenderer::paint(QPainter * painter)
 
     const auto cellX = [&](int nodeIndex, int cellIndex) {
         const auto box { rectOf(nodeIndex) };
-        const auto chain { m_nodes.at(nodeIndex).toMap()["chain"].toList() };
+        const auto chain = m_nodes.at(nodeIndex).toMap()["chain"].toList();
         qreal cursor { box.left() + BoxLeftInset + CellGap };
         for (int i = 0; i < chain.size() && i < cellIndex; i++) {
-            cursor += cellWidth(chainFm, chain.at(i).toMap()) + CellGap;
+            const qreal w { cellWidth(chainFm, summaryFm, chain.at(i).toMap()) };
+            if (w > 0.0) {
+                cursor += w + CellGap;
+            }
         }
-        return std::min(cursor, box.right());
+        return std::min(cursor, box.right() - 10.0);
     };
 
     const auto cellCenterX = [&](int nodeIndex, int cellIndex) {
         const auto box { rectOf(nodeIndex) };
-        const auto chain { m_nodes.at(nodeIndex).toMap()["chain"].toList() };
+        const auto chain = m_nodes.at(nodeIndex).toMap()["chain"].toList();
         if (cellIndex < 0 || cellIndex >= chain.size()) {
             return box.center().x();
         }
         qreal cursor { box.left() + BoxLeftInset + CellGap };
         for (int i = 0; i < cellIndex; i++) {
-            cursor += cellWidth(chainFm, chain.at(i).toMap()) + CellGap;
+            const qreal w { cellWidth(chainFm, summaryFm, chain.at(i).toMap()) };
+            if (w > 0.0) {
+                cursor += w + CellGap;
+            }
         }
-        const qreal w { cellWidth(chainFm, chain.at(cellIndex).toMap()) };
+        const qreal w { cellWidth(chainFm, summaryFm, chain.at(cellIndex).toMap()) };
+        if (w <= 0.0) {
+            return box.center().x();
+        }
         return std::min(cursor + w * 0.5, box.right() - 6.0);
     };
 
@@ -854,7 +983,7 @@ void AudioOverviewRenderer::paint(QPainter * painter)
             painter->save();
             painter->setClipPath(clipPath);
             painter->setPen(Qt::NoPen);
-            const auto trackIndices { node["trackIndices"].toList() };
+            const auto trackIndices = node["trackIndices"].toList();
             if (kind == KindDevice && !trackIndices.isEmpty()) {
                 const qreal segH { box.height() / static_cast<qreal>(trackIndices.size()) };
                 for (int ti = 0; ti < trackIndices.size(); ti++) {
@@ -875,11 +1004,15 @@ void AudioOverviewRenderer::paint(QPainter * painter)
         painter->setFont(badgeFont);
 
         if (clipping) {
-            const qreal r { 4.0 };
-            painter->setPen(Qt::NoPen);
-            painter->setBrush(dimmed(ClipColor, dim));
-            painter->drawEllipse(QPointF { badgeRight - r, badgeTop + badgeH * 0.5 }, r, r);
-            badgeRight -= r * 2.0 + 4.0;
+            const auto clipText { tr("CLIP") };
+            const qreal bw { badgeFm.horizontalAdvance(clipText) + 8.0 };
+            const QRectF bRect { badgeRight - bw, badgeTop, bw, badgeH };
+            painter->setPen(QPen { dimmed(ClipColor, dim), 1.0 });
+            painter->setBrush(dimmed(CellFill, dim));
+            painter->drawRoundedRect(bRect, 2.0, 2.0);
+            painter->setPen(dimmed(ClipColor, dim));
+            painter->drawText(bRect, Qt::AlignCenter, clipText);
+            badgeRight -= bw + 4.0;
         }
         if (m_showCpu && cpuPercent >= 0.1) {
             const auto cpuText { QString { "%1%" }.arg(cpuPercent, 0, 'f', cpuPercent >= 10.0 ? 0 : 1) };
@@ -912,86 +1045,134 @@ void AudioOverviewRenderer::paint(QPainter * painter)
         painter->drawText(QRectF { textLeft, box.top() + 5.0, std::max(10.0, badgeRight - textLeft), 18.0 },
                           Qt::AlignLeft | Qt::AlignVCenter, titleText(node));
 
-        // Subtitle with track color dots for multi-track devices or SubMixer member dots
-        const auto dotsList { kind == KindSubMixer ? node["memberTrackIndices"].toList() : node["trackIndices"].toList() };
-        qreal notesLeft { textLeft };
-        if (dotsList.size() > 1 || (kind == KindSubMixer && !dotsList.isEmpty())) {
-            const qreal dotR { 3.2 };
-            const qreal dotY { box.top() + 30.0 };
-            painter->setPen(Qt::NoPen);
-            for (int di = 0; di < std::min<int>(dotsList.size(), 6); di++) {
-                painter->setBrush(dimmed(trackColor(dotsList.at(di).toInt()), dim || inactive));
-                painter->drawEllipse(QPointF { notesLeft + dotR, dotY }, dotR, dotR);
-                notesLeft += dotR * 2.0 + 3.0;
-            }
-            notesLeft += 3.0;
-            painter->setBrush(Qt::NoBrush);
-        }
-
-        painter->setFont(smallFont);
-        painter->setPen(dimmed(SubtleText, dim || inactive));
-        if (const auto notes { notesText(node) }; !notes.isEmpty()) {
-            painter->drawText(QRectF { notesLeft, box.top() + 23.0, std::max(10.0, box.right() - HeaderPadding - notesLeft), 14.0 },
-                              Qt::AlignLeft | Qt::AlignVCenter, notes);
-        }
+        const qreal textRight { box.right() - HeaderPadding };
 
         // Pad FX badge when Sampler / Drum Machine has active per-pad inserts
+        qreal padFxReserved { 0.0 };
         if (const int padFx { node["padEffectCount"].toInt() }; padFx > 0) {
             const auto fxText { tr("+%1 pad FX").arg(padFx) };
             painter->setFont(badgeFont);
             const qreal bw { badgeFm.horizontalAdvance(fxText) + 8.0 };
-            const QRectF fxRect { box.right() - HeaderPadding - bw, box.top() + 22.0, bw, 15.0 };
+            const QRectF fxRect { textRight - bw, box.top() + 22.0, bw, 15.0 };
             painter->setPen(QPen { dimmed(BoxBorder, dim), 1.0 });
             painter->setBrush(dimmed(CellFill, dim));
             painter->drawRoundedRect(fxRect, 2.0, 2.0);
             painter->setPen(dimmed(SubtleText, dim));
             painter->drawText(fxRect, Qt::AlignCenter, fxText);
+            padFxReserved = bw + 4.0;
         }
 
-        // Chain cells (also drawn on SendEffect when sendChainRack adds follow-up effects)
-        const auto chain { node["chain"].toList() };
+        // Latest played note with shrink animation on the right of the subtitle row
+        qreal noteReserved { padFxReserved };
+        if (static_cast<size_t>(i) < m_noteAnims.size()) {
+            const auto & anim { m_noteAnims[static_cast<size_t>(i)] };
+            if (anim.progress > 0.01 && !anim.text.isEmpty()) {
+                const qreal p { anim.progress };
+                const qreal scale { 0.72 + 0.68 * p };
+                const qreal alpha { std::clamp(p * 1.35, 0.0, 1.0) };
+                const qreal pw { noteFm.horizontalAdvance(anim.text) + 10.0 };
+                const qreal ph { 16.0 };
+                const qreal anchorX { textRight - padFxReserved - pw * 0.5 };
+                const qreal anchorY { box.top() + 29.0 };
+                painter->save();
+                painter->translate(anchorX, anchorY);
+                painter->scale(scale, scale);
+                painter->setOpacity(alpha * (dim ? 0.35 : 1.0));
+                const QRectF pillRect { -pw * 0.5, -ph * 0.5, pw, ph };
+                painter->setPen(QPen { primaryCol, 1.2 });
+                painter->setBrush(QColor { "#1c1c22" });
+                painter->drawRoundedRect(pillRect, 3.0, 3.0);
+                painter->setFont(noteFont);
+                painter->setPen(TextColor);
+                painter->drawText(pillRect, Qt::AlignCenter, anim.text);
+                painter->restore();
+                noteReserved += pw + 6.0;
+            }
+        }
+
+        painter->setFont(smallFont);
+        painter->setPen(dimmed(SubtleText, dim || inactive));
+        if (const auto notes { notesText(node) }; !notes.isEmpty()) {
+            const qreal availNotesW { std::max(10.0, textRight - noteReserved - textLeft) };
+            painter->drawText(QRectF { textLeft, box.top() + 23.0, availNotesW, 14.0 },
+                              Qt::AlignLeft | Qt::AlignVCenter,
+                              smallFm.elidedText(notes, Qt::ElideRight, availNotesW));
+        }
+
+        // Chain cells (or single send summary when a SendEffect has no follow-up chain)
+        const auto chain = node["chain"].toList();
         const bool drawChain { kind != KindModulation && (kind != KindSendEffect || chain.size() > 1) };
         if (drawChain) {
-            painter->setFont(chainFont);
             qreal cursor { box.left() + BoxLeftInset + CellGap };
             const qreal chainY { box.top() + HeaderHeight + 5.0 };
-            for (const auto & cellVariant : chain) {
-                const auto cell { cellVariant.toMap() };
+            const qreal cellH { cellHeightForNode(kind) };
+            bool hasVisibleCell { false };
+            for (int ci = 0; ci < chain.size(); ci++) {
+                const auto cell { chain.at(ci).toMap() };
                 const auto cellKind { cell["kind"].toInt() };
-                const qreal width { cellWidth(chainFm, cell) };
-                const QRectF cellRect { cursor, chainY, width, CellHeight };
+                const qreal width { cellWidth(chainFm, summaryFm, cell) };
+                if (width <= 0.0) {
+                    continue;
+                }
+                const QRectF cellRect { cursor, chainY, width, cellH };
+                const bool isFader { cellKind == CellFader };
+                const bool cellEnabled { cell["enabled"].toBool() };
+                const bool cellHovered { i == m_hoveredNode && ci == m_hoveredCell && cellKind == CellInsert };
+                QPen cellPen {
+                    cellHovered ? m_accentColor : dimmed(isFader ? m_accentColor : BoxBorder, dim || !cellEnabled),
+                    cellHovered ? 1.6 : (isFader ? 1.4 : 1.0)
+                };
+                if (!cellEnabled) {
+                    cellPen.setStyle(Qt::DashLine);
+                }
+                painter->setPen(cellPen);
+                painter->setBrush(cellHovered ? QColor { "#2a2a30" } : dimmed(CellFill, dim || !cellEnabled));
+                painter->drawRoundedRect(cellRect, 2.0, 2.0);
+                painter->setBrush(Qt::NoBrush);
 
-                if (cellKind == CellMeter || cellKind == CellClip || cellKind == CellSource) {
-                    QColor tapCol { cellKind == CellSource ? primaryCol : SubtleText };
-                    if (cellKind == CellClip && clipping) {
-                        tapCol = ClipColor;
-                    }
-                    painter->setPen(QPen { dimmed(tapCol, dim), 1.0 });
-                    painter->setBrush(dimmed(tapCol, dim));
-                    painter->drawEllipse(cellRect.center(), cellKind == CellClip && clipping ? TapRadius + 1.2 : TapRadius, cellKind == CellClip && clipping ? TapRadius + 1.2 : TapRadius);
-                    painter->setBrush(Qt::NoBrush);
+                if (isFader) {
+                    painter->setFont(chainFont);
+                    painter->setPen(dimmed(m_accentColor, dim || !cellEnabled));
+                    painter->drawText(cellRect, Qt::AlignCenter, tr("FADER"));
                 } else {
-                    const bool isFader { cellKind == CellFader };
-                    const bool cellEnabled { cell["enabled"].toBool() };
-                    QPen cellPen { dimmed(isFader ? m_accentColor : BoxBorder, dim || !cellEnabled), isFader ? 1.4 : 1.0 };
-                    if (!cellEnabled) {
-                        cellPen.setStyle(Qt::DashLine);
+                    const auto label { cell["label"].toString() };
+                    const auto summary { cell["summary"].toString() };
+                    if (summary.isEmpty()) {
+                        painter->setFont(labelFont);
+                        painter->setPen(dimmed(TextColor, dim || !cellEnabled));
+                        painter->drawText(cellRect.adjusted(4.0, 0.0, -4.0, 0.0),
+                                          Qt::AlignCenter,
+                                          labelFm.elidedText(label, Qt::ElideRight, std::max(8.0, width - 8.0)));
+                    } else {
+                        const QRectF nameRect { cellRect.left() + 4.0, cellRect.top() + 2.0, std::max(8.0, width - 8.0), cellRect.height() * 0.48 };
+                        const QRectF sumRect { cellRect.left() + 4.0, cellRect.top() + cellRect.height() * 0.50, std::max(8.0, width - 8.0), cellRect.height() * 0.45 };
+                        painter->setFont(labelFont);
+                        painter->setPen(dimmed(TextColor, dim || !cellEnabled));
+                        painter->drawText(nameRect, Qt::AlignCenter,
+                                          labelFm.elidedText(label, Qt::ElideRight, nameRect.width()));
+                        painter->setFont(summaryFont);
+                        painter->setPen(dimmed(SubtleText, dim || !cellEnabled));
+                        painter->drawText(sumRect, Qt::AlignCenter,
+                                          summaryFm.elidedText(summary, Qt::ElideRight, sumRect.width()));
                     }
-                    painter->setPen(cellPen);
-                    painter->setBrush(dimmed(CellFill, dim || !cellEnabled));
-                    painter->drawRoundedRect(cellRect, 2.0, 2.0);
-                    painter->setBrush(Qt::NoBrush);
-                    painter->setPen(dimmed(isFader ? m_accentColor : TextColor, dim || !cellEnabled));
-                    painter->drawText(cellRect, Qt::AlignCenter,
-                                      isFader ? tr("FADER") : cell["label"].toString());
                 }
 
-                if (cursor > box.left() + BoxLeftInset + CellGap) {
+                if (hasVisibleCell) {
                     painter->setPen(QPen { dimmed(LineColor, dim), 1.0 });
-                    painter->drawLine(QPointF { cursor - CellGap, chainY + CellHeight * 0.5 },
-                                      QPointF { cursor, chainY + CellHeight * 0.5 });
+                    painter->drawLine(QPointF { cursor - CellGap, chainY + cellH * 0.5 },
+                                      QPointF { cursor, chainY + cellH * 0.5 });
                 }
                 cursor += width + CellGap;
+                hasVisibleCell = true;
+            }
+        } else if (kind == KindSendEffect) {
+            if (const auto summary { node["summary"].toString() }; !summary.isEmpty()) {
+                painter->setFont(smallFont);
+                painter->setPen(dimmed(SubtleText, dim || inactive));
+                const qreal availW { std::max(10.0, textRight - textLeft) };
+                painter->drawText(QRectF { textLeft, box.top() + HeaderHeight + 8.0, availW, 28.0 },
+                                  Qt::AlignLeft | Qt::AlignVCenter,
+                                  smallFm.elidedText(summary, Qt::ElideRight, availW));
             }
         }
 

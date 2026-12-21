@@ -54,6 +54,7 @@ class AudioOverviewRenderer : public QQuickPaintedItem
     //! which is the only way to follow one device through the bundle of lines converging on the
     //! master once a project has a dozen of them.
     Q_PROPERTY(int hoveredNode READ hoveredNode WRITE setHoveredNode NOTIFY hoveredNodeChanged)
+    Q_PROPERTY(int hoveredCell READ hoveredCell WRITE setHoveredCell NOTIFY hoveredCellChanged)
     //! One entry per node, in node order: { x, y, width, height }, scaled by zoom. Read-only.
     Q_PROPERTY(QVariantList boxRects READ boxRects NOTIFY boxRectsChanged)
     //! What the graph needs to be drawn in full (scaled by zoom), so the view can scroll cleanly.
@@ -87,6 +88,7 @@ public:
     void setPanY(qreal panY);
 
     Q_INVOKABLE int nodeAt(qreal x, qreal y) const;
+    Q_INVOKABLE QVariantMap hitTest(qreal x, qreal y) const;
 
     bool showPulses() const;
     void setShowPulses(bool show);
@@ -108,6 +110,9 @@ public:
 
     int hoveredNode() const;
     void setHoveredNode(int nodeIndex);
+
+    int hoveredCell() const;
+    void setHoveredCell(int cellIndex);
 
     QVariantList boxRects() const;
     qreal contentWidth() const;
@@ -132,8 +137,16 @@ signals:
     void edgeTelemetryChanged();
     void boxRectsChanged();
     void hoveredNodeChanged();
+    void hoveredCellChanged();
 
 private:
+    struct NoteAnim
+    {
+        QString text;
+        quint64 serial { 0 };
+        qreal progress { 0.0 };
+    };
+
     void updateLayout();
     void rebuildScaledBoxRects();
     void updateHighlight();
@@ -146,6 +159,7 @@ private:
     QVariantList m_nodes;
     QVariantList m_edges;
     std::vector<QRectF> m_logicalBoxRects;
+    std::vector<std::vector<QRectF>> m_logicalCellRects;
     QVariantList m_boxRects;
     QColor m_accentColor { "#ffaa00" };
     QVariantList m_trackColors;
@@ -162,7 +176,10 @@ private:
     std::vector<qreal> m_smoothedEdgeLevels;
     std::vector<qreal> m_edgeFlashLevels;
     bool m_hadActiveSignal { false };
+    std::vector<NoteAnim> m_noteAnims;
+    bool m_noteAnimsSeeded { false };
     int m_hoveredNode { -1 };
+    int m_hoveredCell { -1 };
     std::set<int> m_highlightedNodes;
     std::set<int> m_highlightedEdges;
     qreal m_logicalWidth { 0.0 };

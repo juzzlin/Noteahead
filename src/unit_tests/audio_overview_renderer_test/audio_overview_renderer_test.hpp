@@ -26,7 +26,9 @@ class AudioOverviewRendererTest : public QObject
 
 private slots:
     void test_nodeAt_withPanAndZoom_shouldMapViewportCoordinatesToNodes();
+    void test_hitTest_shouldIdentifyInsertCellsAcrossPanAndZoom();
     void test_edgeTelemetry_flashEnvelope_shouldAttackOnTransientAndDecayToIdle();
+    void test_noteAnimation_shouldTriggerOnNewSerialAndDecayBackToIdle();
 };
 
 } // namespace noteahead

@@ -79,6 +79,7 @@ public:
         QString effectType;
         QString effectTypeId;
         QString effectId;
+        int effectSlot { -1 };
         bool enabled { true };
     };
 
@@ -165,6 +166,8 @@ public:
         bool muted { false };
         bool soloed { false };
         bool soloSilenced { false };
+        QString lastNote;
+        quint64 lastNoteSerial { 0 };
     };
 
     struct TelemetrySnapshot

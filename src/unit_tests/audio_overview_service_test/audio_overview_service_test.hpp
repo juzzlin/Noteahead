@@ -47,6 +47,8 @@ private slots:
     void test_sidechains_shouldConnectAcrossDevicePadSubMixerSendAndMaster();
     void test_modulation_shouldClassifyAsModulationAndConnectToTargets();
     void test_liveTelemetry_andAudioEngineSendMasterMeters_shouldTrackAndDecay();
+    void test_openNode_shouldTargetClickedEffectOrRack();
+    void test_lastPlayedNote_andEffectSummaries_shouldPopulateTelemetryAndNodes();
 };
 
 } // namespace noteahead

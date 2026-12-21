@@ -176,6 +176,14 @@ public:
     //! a render, MIDI in, a dialog's keyboard -- is shifted the same.
     void processMidiNoteOn(uint8_t note, uint8_t velocity);
 
+    struct LastNoteEvent
+    {
+        int midiNote { -1 };
+        uint64_t serial { 0 };
+    };
+
+    LastNoteEvent lastPlayedNote() const;
+
     //! The octave the device plays in, -2 to +2, applied to every note on its way in. A playing
     //! setting rather than part of the sound: kept with the project but never in a preset, and a
     //! preset never resets it.
@@ -827,6 +835,7 @@ private:
     std::array<std::atomic<float>, MaxLfoLeds> m_lfoLeds {};
     std::array<std::atomic<uint64_t>, 2> m_heldNoteMask {};
     std::array<std::atomic<uint64_t>, 2> m_triggeredNoteMask {};
+    std::atomic<uint64_t> m_lastNoteEvent { 0 };
 
     MidiMappingList m_midiMappings;
     std::vector<std::span<const double>> m_pieceDeviceOutputBuffers;

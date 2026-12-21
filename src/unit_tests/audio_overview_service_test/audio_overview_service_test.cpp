@@ -38,6 +38,7 @@
 #include "../../view/controllers/effect_rack_controller.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QSignalSpy>
 #include <QTest>
 
 #include <algorithm>
@@ -564,6 +565,161 @@ void AudioOverviewServiceTest::test_liveTelemetry_andAudioEngineSendMasterMeters
     QVERIFY(!dev->outputMeter().active());
     QVERIFY(!fixture.engine->masterOutputMeter().active());
     QVERIFY(!fixture.engine->sendOutputMeter(0)->active());
+}
+
+void AudioOverviewServiceTest::test_openNode_shouldTargetClickedEffectOrRack()
+{
+    Fixture fixture;
+    const auto dev { fixture.addDevice(0, "Synth") };
+    dev->insertEffectRack().setEffect(2, std::make_shared<Reverb>());
+
+    fixture.deviceService->insertEffectRack().setEffect(1, std::make_shared<Gain>());
+    fixture.addSendEffect(1);
+    fixture.deviceService->sendChainRack(1).setEffect(3, std::make_shared<Gain>());
+
+    const auto rackController { std::make_shared<EffectRackController>(fixture.deviceService, fixture.editorService) };
+    AudioOverviewController controller { fixture.service, rackController };
+    controller.refresh();
+
+    const auto graph { fixture.service->build() };
+    const auto findNode = [&graph](AudioOverviewService::NodeKind kind) -> int {
+        for (size_t i = 0; i < graph.nodes.size(); i++) {
+            if (graph.nodes[i].kind == kind) {
+                return static_cast<int>(i);
+            }
+        }
+        return -1;
+    };
+
+    const int devNode { findNode(AudioOverviewService::NodeKind::Device) };
+    const int sendNode { findNode(AudioOverviewService::NodeKind::SendEffect) };
+    const int masterNode { findNode(AudioOverviewService::NodeKind::Master) };
+    QVERIFY(devNode >= 0);
+    QVERIFY(sendNode >= 0);
+    QVERIFY(masterNode >= 0);
+
+    QSignalSpy deviceSpy { &controller, &AudioOverviewController::deviceOpenRequested };
+    QSignalSpy masterSpy { &controller, &AudioOverviewController::masterEffectsOpenRequested };
+    QSignalSpy effectSpy { &controller, &AudioOverviewController::effectOpenRequested };
+
+    // Clicking the device insert cell (cellIndex 2: after Source, Meter; PreInserts has Fader before/after -- find Insert cell index dynamically)
+    int devInsertCell { -1 };
+    for (size_t ci = 0; ci < graph.nodes[static_cast<size_t>(devNode)].chain.size(); ci++) {
+        if (graph.nodes[static_cast<size_t>(devNode)].chain[ci].kind == AudioOverviewService::CellKind::Insert) {
+            devInsertCell = static_cast<int>(ci);
+            break;
+        }
+    }
+    QVERIFY(devInsertCell >= 0);
+    controller.openNode(devNode, devInsertCell);
+    QCOMPARE(effectSpy.count(), 1);
+    QCOMPARE(effectSpy.takeFirst().at(1).toInt(), 2);
+    QCOMPARE(rackController->targetDeviceName(), QStringLiteral("Synth"));
+    QCOMPARE(rackController->isInsertRack(), true);
+    QCOMPARE(rackController->targetSubIndex(), -1);
+
+    // Clicking device header/body opens the device dialog
+    controller.openNode(devNode, -1);
+    QCOMPARE(deviceSpy.count(), 1);
+    QCOMPARE(deviceSpy.takeFirst().at(0).toInt(), 0);
+
+    // Clicking a SendEffect box or its first cell opens that send bus effect directly
+    controller.openNode(sendNode, -1);
+    QCOMPARE(effectSpy.count(), 1);
+    QCOMPARE(effectSpy.takeFirst().at(1).toInt(), 1);
+    QCOMPARE(rackController->targetDeviceName(), QString {});
+    QCOMPARE(rackController->isInsertRack(), false);
+    QCOMPARE(rackController->targetSubIndex(), -1);
+
+    // Clicking a follow-up send-chain cell opens that chained effect on the send bus chain
+    controller.openNode(sendNode, 1);
+    QCOMPARE(effectSpy.count(), 1);
+    QCOMPARE(effectSpy.takeFirst().at(1).toInt(), 3);
+    QCOMPARE(rackController->targetDeviceName(), QString {});
+    QCOMPARE(rackController->isInsertRack(), false);
+    QCOMPARE(rackController->targetSubIndex(), 1);
+
+    // Clicking a Master insert cell opens that exact master insert effect slot
+    controller.openNode(masterNode, 0);
+    QCOMPARE(effectSpy.count(), 1);
+    QCOMPARE(effectSpy.takeFirst().at(1).toInt(), 1);
+    QCOMPARE(rackController->targetDeviceName(), QString {});
+    QCOMPARE(rackController->isInsertRack(), true);
+    QCOMPARE(rackController->targetSubIndex(), -1);
+
+    // Clicking Master outside its cells opens the Master Effects dialog
+    controller.openNode(masterNode, -1);
+    QCOMPARE(masterSpy.count(), 1);
+}
+
+void AudioOverviewServiceTest::test_lastPlayedNote_andEffectSummaries_shouldPopulateTelemetryAndNodes()
+{
+    Fixture fixture;
+    const auto dev { fixture.addDevice(0, "Synth") };
+    dev->insertEffectRack().setEffect(0, std::make_shared<Gain>());
+    fixture.deviceService->insertEffectRack().setEffect(0, std::make_shared<Gain>());
+    fixture.addSendEffect(0);
+    fixture.deviceService->sendChainRack(0).setEffect(0, std::make_shared<Gain>());
+
+    const auto rackController { std::make_shared<EffectRackController>(fixture.deviceService, fixture.editorService) };
+    AudioOverviewController controller { fixture.service, rackController };
+    controller.refresh();
+
+    const auto graph { fixture.service->build() };
+    const auto devPos = std::distance(graph.nodes.begin(), std::ranges::find_if(graph.nodes, [](const auto & n) {
+        return n.kind == AudioOverviewService::NodeKind::Device;
+    }));
+    const auto sendPos = std::distance(graph.nodes.begin(), std::ranges::find_if(graph.nodes, [](const auto & n) {
+        return n.kind == AudioOverviewService::NodeKind::SendEffect;
+    }));
+    const auto masterPos = std::distance(graph.nodes.begin(), std::ranges::find_if(graph.nodes, [](const auto & n) {
+        return n.kind == AudioOverviewService::NodeKind::Master;
+    }));
+
+    const auto nodes = controller.nodes();
+    const auto devMap { nodes.at(devPos).toMap() };
+    const auto devChain = devMap["chain"].toList();
+    const auto insertIt = std::ranges::find_if(devChain, [](const QVariant & v) {
+        return v.toMap()["kind"].toInt() == static_cast<int>(AudioOverviewService::CellKind::Insert);
+    });
+    QVERIFY(insertIt != devChain.end());
+    QVERIFY(insertIt->toMap()["summary"].toString().isEmpty());
+
+    const auto masterChain = nodes.at(masterPos).toMap()["chain"].toList();
+    const auto masterInsertIt = std::ranges::find_if(masterChain, [](const QVariant & v) {
+        return v.toMap()["kind"].toInt() == static_cast<int>(AudioOverviewService::CellKind::Insert);
+    });
+    QVERIFY(masterInsertIt != masterChain.end());
+    QVERIFY(masterInsertIt->toMap()["summary"].toString().isEmpty());
+
+    const auto sendMap { nodes.at(sendPos).toMap() };
+    QVERIFY(!sendMap["summary"].toString().isEmpty());
+    const auto sendChain = sendMap["chain"].toList();
+    QCOMPARE(sendChain.size(), 2);
+    QVERIFY(!sendChain.at(0).toMap()["summary"].toString().isEmpty());
+    QVERIFY(!sendChain.at(1).toMap()["summary"].toString().isEmpty());
+
+    // Initially no played note
+    controller.pollTelemetry();
+    const auto tel0 = controller.nodeTelemetry();
+    QVERIFY(tel0.at(devPos).toMap()["lastNote"].toString().isEmpty());
+    QCOMPARE(tel0.at(devPos).toMap()["lastNoteSerial"].toULongLong(), quint64 { 0 });
+
+    // Playing C-4 (MIDI 48) sets lastNote and bumps serial even on repeat hits
+    dev->processMidiNoteOn(48, 100);
+    controller.pollTelemetry();
+    const auto tel1 = controller.nodeTelemetry();
+    const auto map1 { tel1.at(devPos).toMap() };
+    QVERIFY(!map1["lastNote"].toString().isEmpty());
+    const quint64 serial1 { map1["lastNoteSerial"].toULongLong() };
+    QVERIFY(serial1 >= 1);
+
+    dev->processMidiNoteOn(48, 100);
+    controller.pollTelemetry();
+    const auto tel2 = controller.nodeTelemetry();
+    const auto map2 { tel2.at(devPos).toMap() };
+    QCOMPARE(map2["lastNote"].toString(), map1["lastNote"].toString());
+    QVERIFY(map2["lastNoteSerial"].toULongLong() > serial1);
 }
 
 } // namespace noteahead

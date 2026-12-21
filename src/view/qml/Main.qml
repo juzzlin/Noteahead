@@ -1176,6 +1176,10 @@ ApplicationWindow {
             audioOverviewDialog.close();
             applicationService.requestMasterEffectsDialog();
         });
+        audioOverviewController.effectOpenRequested.connect((effectType, slotIndex) => {
+            audioOverviewDialog.close();
+            effectDialogLauncher.open(effectType, slotIndex);
+        });
         mixingOverviewController.deviceOpenRequested.connect(slotIndex => {
             mixingOverviewDialog.close();
             deviceRackController.openDevice(slotIndex);

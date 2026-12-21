@@ -115,6 +115,46 @@ void AudioOverviewRendererTest::test_nodeAt_withPanAndZoom_shouldMapViewportCoor
     QCOMPARE(renderer.nodeAt(cx1 * 0.5 + 12.0, cy1 * 0.5 + 18.0), 1);
 }
 
+void AudioOverviewRendererTest::test_hitTest_shouldIdentifyInsertCellsAcrossPanAndZoom()
+{
+    QVariantList cells;
+    cells << QVariantMap { { "kind", 3 }, { "label", QStringLiteral("Reverb") }, { "enabled", true } };
+    cells << QVariantMap { { "kind", 3 }, { "label", QStringLiteral("Gain") }, { "enabled", true } };
+
+    QVariantList nodes;
+    nodes << QVariantMap {
+        { "kind", 3 },
+        { "slot", 0 },
+        { "name", QStringLiteral("Reverb") },
+        { "column", 0 },
+        { "row", 0 },
+        { "chain", cells },
+    };
+
+    AudioOverviewRenderer renderer;
+    renderer.setNodes(nodes);
+
+    // First cell of column 0 / row 0 sits at logical x=[28..68+], y=[61..87]
+    const qreal cell0X { 40.0 };
+    const qreal cell0Y { 74.0 };
+    const auto hit0 { renderer.hitTest(cell0X, cell0Y) };
+    QCOMPARE(hit0["nodeIndex"].toInt(), 0);
+    QCOMPARE(hit0["cellIndex"].toInt(), 0);
+
+    // Node header inside box returns nodeIndex 0, cellIndex -1
+    const auto headerHit { renderer.hitTest(40.0, 32.0) };
+    QCOMPARE(headerHit["nodeIndex"].toInt(), 0);
+    QCOMPARE(headerHit["cellIndex"].toInt(), -1);
+
+    // With pan & zoom applied, hitTest maps viewport coordinates accurately
+    renderer.setZoom(1.5);
+    renderer.setPanX(30.0);
+    renderer.setPanY(-12.0);
+    const auto zoomedHit { renderer.hitTest(cell0X * 1.5 + 30.0, cell0Y * 1.5 - 12.0) };
+    QCOMPARE(zoomedHit["nodeIndex"].toInt(), 0);
+    QCOMPARE(zoomedHit["cellIndex"].toInt(), 0);
+}
+
 void AudioOverviewRendererTest::test_edgeTelemetry_flashEnvelope_shouldAttackOnTransientAndDecayToIdle()
 {
     AudioOverviewRenderer renderer;
@@ -141,6 +181,34 @@ void AudioOverviewRendererTest::test_edgeTelemetry_flashEnvelope_shouldAttackOnT
     renderer.setShowPulses(false);
     renderer.setEdgeTelemetry({ 0.9 });
     QCOMPARE(renderToImage(renderer), idleImage);
+}
+
+void AudioOverviewRendererTest::test_noteAnimation_shouldTriggerOnNewSerialAndDecayBackToIdle()
+{
+    AudioOverviewRenderer renderer;
+    renderer.setNodes(sampleNodes());
+
+    // Initial telemetry seeds serial without flashing existing pre-open notes
+    QVariantList seedTel;
+    seedTel << QVariantMap { { "lastNote", QStringLiteral("C-4") }, { "lastNoteSerial", 3 } };
+    seedTel << QVariantMap {};
+    renderer.setNodeTelemetry(seedTel);
+    const auto idleImage { renderToImage(renderer) };
+
+    // A new played note (incremented serial) renders the animated note badge
+    QVariantList hitTel;
+    hitTel << QVariantMap { { "lastNote", QStringLiteral("E-4") }, { "lastNoteSerial", 4 } };
+    hitTel << QVariantMap {};
+    renderer.setNodeTelemetry(hitTel);
+    const auto activeImage { renderToImage(renderer) };
+    QVERIFY(activeImage != idleImage);
+
+    // After ~20 telemetry frames the shrink/fade animation returns cleanly to idle
+    for (int i = 0; i < 20; i++) {
+        renderer.setNodeTelemetry(hitTel);
+    }
+    const auto decayedImage { renderToImage(renderer) };
+    QCOMPARE(decayedImage, idleImage);
 }
 
 } // namespace noteahead

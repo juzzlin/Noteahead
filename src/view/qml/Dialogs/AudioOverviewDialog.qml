@@ -105,7 +105,9 @@ AnimatedDialog {
         if (dx !== 0 || dy !== 0) {
             root.panX = root.clampPanX(root.panX + dx);
             root.panY = root.clampPanY(root.panY + dy);
-            mapRenderer.hoveredNode = mapRenderer.nodeAt(wheel.x, wheel.y);
+            const hit = mapRenderer.hitTest(wheel.x, wheel.y);
+            mapRenderer.hoveredNode = hit.nodeIndex;
+            mapRenderer.hoveredCell = hit.cellIndex;
             wheel.accepted = true;
         }
     }
@@ -118,6 +120,7 @@ AnimatedDialog {
         audioOverviewController.refresh();
         audioOverviewController.setLiveActive(true);
         mapRenderer.hoveredNode = -1;
+        mapRenderer.hoveredCell = -1;
         contentHost.forceActiveFocus();
     }
 
@@ -145,7 +148,7 @@ AnimatedDialog {
         id: telemetryTimer
         interval: 33
         repeat: true
-        running: root.visible && (root.showPulses || root.showCpu)
+        running: root.visible
         onTriggered: audioOverviewController.pollTelemetry()
     }
 
@@ -332,7 +335,9 @@ AnimatedDialog {
                             lastX = mouse.x;
                             lastY = mouse.y;
                         } else {
-                            mapRenderer.hoveredNode = mapRenderer.nodeAt(mouse.x, mouse.y);
+                            const hit = mapRenderer.hitTest(mouse.x, mouse.y);
+                            mapRenderer.hoveredNode = hit.nodeIndex;
+                            mapRenderer.hoveredCell = hit.cellIndex;
                         }
                     }
 
@@ -340,13 +345,12 @@ AnimatedDialog {
                         const wasClick = dragging && !movedBeyondThreshold && (mouse.button === Qt.LeftButton);
                         dragging = false;
                         movedBeyondThreshold = false;
-                        if (wasClick) {
-                            const hit = mapRenderer.nodeAt(mouse.x, mouse.y);
-                            if (hit >= 0) {
-                                audioOverviewController.openNode(hit);
-                            }
+                        const hit = mapRenderer.hitTest(mouse.x, mouse.y);
+                        if (wasClick && hit.nodeIndex >= 0) {
+                            audioOverviewController.openNode(hit.nodeIndex, hit.cellIndex);
                         }
-                        mapRenderer.hoveredNode = mapRenderer.nodeAt(mouse.x, mouse.y);
+                        mapRenderer.hoveredNode = hit.nodeIndex;
+                        mapRenderer.hoveredCell = hit.cellIndex;
                     }
 
                     onCanceled: {
@@ -357,6 +361,7 @@ AnimatedDialog {
                     onExited: {
                         if (!dragging) {
                             mapRenderer.hoveredNode = -1;
+                            mapRenderer.hoveredCell = -1;
                         }
                     }
 

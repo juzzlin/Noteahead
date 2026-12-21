@@ -309,6 +309,7 @@ public:
 
     //! What effectParametersSummary() gives for the current rack, for a master send bus instead.
     Q_INVOKABLE QString masterSendParametersSummary(quint32 busIndex) const;
+    QString effectParametersSummaryFor(const QString & deviceName, bool isInsertRack, int subIndex, quint32 effectIndex) const;
 
     //! The effect at @p effectIndex in the rack now shown, or nothing when there is none there.
     //! What an EffectDialogModel reads its effect through.
