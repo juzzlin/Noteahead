@@ -24,6 +24,7 @@
 #include "../../domain/utility/level_meter.hpp"
 #include "../../domain/utility/load_meter.hpp"
 #include "../../infra/audio/audio_engine.hpp"
+#include "../note_converter.hpp"
 #include "device_service.hpp"
 #include "editor_service.hpp"
 
@@ -120,16 +121,18 @@ std::vector<AudioOverviewService::Cell> AudioOverviewService::buildChain(int slo
         return chain;
     }
 
-    chain.push_back({ CellKind::Source, {}, {}, {}, true });
-    chain.push_back({ CellKind::Meter, {}, {}, {}, true });
+    chain.push_back({ CellKind::Source, {}, {}, {}, -1, true });
+    chain.push_back({ CellKind::Meter, {}, {}, {}, -1, true });
 
     const auto appendInserts = [&] {
-        for (auto && effect : device->insertEffectRack().effects()) {
-            if (effect) {
+        const auto & effects { device->insertEffectRack().effects() };
+        for (size_t i = 0; i < effects.size(); i++) {
+            if (const auto & effect { effects[i] }; effect) {
                 chain.push_back({ CellKind::Insert,
                                   QString::fromStdString(effect->type()),
                                   QString::fromStdString(effect->typeId()),
                                   QString::fromStdString(effect->id()),
+                                  static_cast<int>(i),
                                   effect->enabled() });
             }
         }
@@ -137,14 +140,14 @@ std::vector<AudioOverviewService::Cell> AudioOverviewService::buildChain(int slo
 
     // The whole reason this is assembled rather than fixed. See processDeviceTask() in the engine.
     if (device->effectiveFaderPosition() == Device::FaderPosition::PreInserts) {
-        chain.push_back({ CellKind::Fader, {}, {}, {}, true });
+        chain.push_back({ CellKind::Fader, {}, {}, {}, -1, true });
         appendInserts();
     } else {
         appendInserts();
-        chain.push_back({ CellKind::Fader, {}, {}, {}, true });
+        chain.push_back({ CellKind::Fader, {}, {}, {}, -1, true });
     }
 
-    chain.push_back({ CellKind::Clip, {}, {}, {}, true });
+    chain.push_back({ CellKind::Clip, {}, {}, {}, -1, true });
     return chain;
 }
 
@@ -271,14 +274,17 @@ AudioOverviewService::Graph AudioOverviewService::build() const
                                    QString::fromStdString(effect->type()),
                                    QString::fromStdString(effect->typeId()),
                                    QString::fromStdString(effect->id()),
+                                   static_cast<int>(sendIndex),
                                    effect->enabled() });
             if (sendIndex < sendChainCount) {
-                for (const auto & chained : m_deviceService->sendChainRack(sendIndex).effects()) {
-                    if (chained) {
+                const auto & chainedEffects { m_deviceService->sendChainRack(sendIndex).effects() };
+                for (size_t ci = 0; ci < chainedEffects.size(); ci++) {
+                    if (const auto & chained { chainedEffects[ci] }; chained) {
                         node.chain.push_back({ CellKind::Insert,
                                                QString::fromStdString(chained->type()),
                                                QString::fromStdString(chained->typeId()),
                                                QString::fromStdString(chained->id()),
+                                               static_cast<int>(ci),
                                                chained->enabled() });
                     }
                 }
@@ -297,12 +303,14 @@ AudioOverviewService::Graph AudioOverviewService::build() const
     Node master;
     master.kind = NodeKind::Master;
     master.name = tr("Master");
-    for (auto && effect : m_deviceService->insertEffectRack().effects()) {
-        if (effect) {
+    const auto & masterEffects { m_deviceService->insertEffectRack().effects() };
+    for (size_t i = 0; i < masterEffects.size(); i++) {
+        if (const auto & effect { masterEffects[i] }; effect) {
             master.chain.push_back({ CellKind::Insert,
                                      QString::fromStdString(effect->type()),
                                      QString::fromStdString(effect->typeId()),
                                      QString::fromStdString(effect->id()),
+                                     static_cast<int>(i),
                                      effect->enabled() });
         }
     }
@@ -680,11 +688,19 @@ AudioOverviewService::TelemetrySnapshot AudioOverviewService::sampleTelemetry(co
                 nt.muted = device->muted();
                 nt.soloed = device->soloed();
                 nt.soloSilenced = device->soloSilenced();
+                if (const auto noteEvent { device->lastPlayedNote() }; noteEvent.serial > 0 && noteEvent.midiNote >= 0) {
+                    nt.lastNote = QString::fromStdString(NoteConverter::midiToString(static_cast<uint8_t>(noteEvent.midiNote)));
+                    nt.lastNoteSerial = static_cast<quint64>(noteEvent.serial);
+                }
             }
             break;
         case NodeKind::Modulation:
             if (const auto device { m_deviceService->device(static_cast<size_t>(node.slot)) }; device) {
                 nt.cpuPercent = device->loadMeter().loadPercent();
+                if (const auto noteEvent { device->lastPlayedNote() }; noteEvent.serial > 0 && noteEvent.midiNote >= 0) {
+                    nt.lastNote = QString::fromStdString(NoteConverter::midiToString(static_cast<uint8_t>(noteEvent.midiNote)));
+                    nt.lastNoteSerial = static_cast<quint64>(noteEvent.serial);
+                }
                 if (const auto * modSource { dynamic_cast<const ModulationSource *>(device.get()) }; modSource) {
                     float maxAct { 0.0f };
                     for (const auto & r : modSource->modulationReadings()) {

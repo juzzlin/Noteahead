@@ -71,10 +71,11 @@ signals:
     //! from here, which is how every other dialog in the application is reached.
     void deviceOpenRequested(int slotIndex);
     void masterEffectsOpenRequested();
+    void effectOpenRequested(QString effectType, int slotIndex);
     void effectSendsOpenRequested(const QString & deviceName);
 
 public slots:
-    void openNode(int nodeIndex);
+    void openNode(int nodeIndex, int cellIndex = -1);
 
 private:
     QString effectDisplayName(const QString & type, const QString & typeId) const;

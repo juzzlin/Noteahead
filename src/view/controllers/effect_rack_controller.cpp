@@ -714,6 +714,14 @@ QString EffectRackController::masterSendParametersSummary(quint32 busIndex) cons
     return summaryFor(m_deviceService->sendEffectRack().effect(busIndex));
 }
 
+QString EffectRackController::effectParametersSummaryFor(const QString & deviceName, bool isInsertRack, int subIndex, quint32 effectIndex) const
+{
+    if (const auto rack = rackAt(deviceName, isInsertRack, subIndex); rack) {
+        return summaryFor(rack->get().effect(effectIndex));
+    }
+    return {};
+}
+
 PluginCatalog::SummaryContext EffectRackController::summaryContext() const
 {
     return {

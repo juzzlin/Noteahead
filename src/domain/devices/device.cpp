@@ -302,11 +302,23 @@ void Device::processMidiNoteOn(uint8_t note, uint8_t velocity)
         if (velocity > 0) {
             m_heldNoteMask.at(word).fetch_or(bit, std::memory_order_relaxed);
             m_triggeredNoteMask.at(word).fetch_or(bit, std::memory_order_relaxed);
+            const uint64_t nextSerial { (m_lastNoteEvent.load(std::memory_order_relaxed) >> 8) + 1 };
+            m_lastNoteEvent.store((nextSerial << 8) | static_cast<uint64_t>(*shifted & 0x7f), std::memory_order_relaxed);
         } else {
             m_heldNoteMask.at(word).fetch_and(~bit, std::memory_order_relaxed);
         }
         processDeviceMidiNoteOn(*shifted, velocity);
     }
+}
+
+Device::LastNoteEvent Device::lastPlayedNote() const
+{
+    const uint64_t packed { m_lastNoteEvent.load(std::memory_order_relaxed) };
+    const uint64_t serial { packed >> 8 };
+    if (serial == 0) {
+        return {};
+    }
+    return { static_cast<int>(packed & 0x7f), serial };
 }
 
 void Device::processMidiNoteOff(uint8_t note)

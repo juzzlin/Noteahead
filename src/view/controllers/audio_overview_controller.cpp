@@ -96,14 +96,28 @@ void AudioOverviewController::refresh()
         map["soloSilenced"] = node.soloSilenced;
         map["column"] = node.column;
         map["row"] = node.row;
+        if (node.kind == AudioOverviewService::NodeKind::SendEffect && m_effectRackController) {
+            map["summary"] = m_effectRackController->effectParametersSummaryFor({}, false, -1, static_cast<quint32>(node.slot));
+        }
 
         QVariantList chain;
-        for (const auto & cell : node.chain) {
+        for (size_t ci = 0; ci < node.chain.size(); ci++) {
+            const auto & cell { node.chain[ci] };
             QVariantMap cellMap;
             cellMap["kind"] = static_cast<int>(cell.kind);
             cellMap["label"] = cell.kind == AudioOverviewService::CellKind::Insert
               ? effectDisplayName(cell.effectType, cell.effectTypeId)
               : QString {};
+            QString summary;
+            if (node.kind == AudioOverviewService::NodeKind::SendEffect
+                && cell.kind == AudioOverviewService::CellKind::Insert
+                && m_effectRackController
+                && cell.effectSlot >= 0) {
+                summary = ci == 0
+                  ? m_effectRackController->effectParametersSummaryFor({}, false, -1, static_cast<quint32>(node.slot))
+                  : m_effectRackController->effectParametersSummaryFor({}, false, node.slot, static_cast<quint32>(cell.effectSlot));
+            }
+            cellMap["summary"] = summary;
             cellMap["enabled"] = cell.enabled;
             chain.append(cellMap);
         }
@@ -162,6 +176,8 @@ void AudioOverviewController::pollTelemetry()
         map["muted"] = nt.muted;
         map["soloed"] = nt.soloed;
         map["soloSilenced"] = nt.soloSilenced;
+        map["lastNote"] = nt.lastNote;
+        map["lastNoteSerial"] = QVariant::fromValue(nt.lastNoteSerial);
         m_nodeTelemetry.append(map);
     }
     for (const float level : snapshot.edgeLevels) {
@@ -200,21 +216,66 @@ QVariantList AudioOverviewController::edgeTelemetry() const
     return m_edgeTelemetry;
 }
 
-void AudioOverviewController::openNode(int nodeIndex)
+void AudioOverviewController::openNode(int nodeIndex, int cellIndex)
 {
-    if (nodeIndex < 0 || nodeIndex >= m_nodes.size()) {
+    if (nodeIndex < 0 || static_cast<size_t>(nodeIndex) >= m_graph.nodes.size()) {
         return;
     }
-    const auto node { m_nodes.at(nodeIndex).toMap() };
-    switch (static_cast<AudioOverviewService::NodeKind>(node["kind"].toInt())) {
+
+    const auto & node { m_graph.nodes.at(static_cast<size_t>(nodeIndex)) };
+    const auto openRackEffect = [this](const QString & deviceName, bool isInsertRack, int subIndex, int slotIndex) -> bool {
+        if (!m_effectRackController || slotIndex < 0) {
+            return false;
+        }
+        m_effectRackController->setTargetDeviceName(deviceName);
+        m_effectRackController->setIsInsertRack(isInsertRack);
+        m_effectRackController->setTargetSubIndex(subIndex);
+        const auto type { m_effectRackController->effectType(static_cast<quint32>(slotIndex)) };
+        if (type.isEmpty()) {
+            return false;
+        }
+        emit effectOpenRequested(type, slotIndex);
+        return true;
+    };
+
+    if (cellIndex >= 0 && static_cast<size_t>(cellIndex) < node.chain.size()) {
+        const auto & cell { node.chain.at(static_cast<size_t>(cellIndex)) };
+        if (cell.kind == AudioOverviewService::CellKind::Insert) {
+            switch (node.kind) {
+            case AudioOverviewService::NodeKind::Device:
+            case AudioOverviewService::NodeKind::SubMixer:
+                if (openRackEffect(node.name, true, -1, cell.effectSlot)) {
+                    return;
+                }
+                break;
+            case AudioOverviewService::NodeKind::Master:
+                if (openRackEffect({}, true, -1, cell.effectSlot)) {
+                    return;
+                }
+                break;
+            case AudioOverviewService::NodeKind::SendEffect:
+                if (cellIndex == 0 ? openRackEffect({}, false, -1, node.slot) : openRackEffect({}, false, node.slot, cell.effectSlot)) {
+                    return;
+                }
+                break;
+            case AudioOverviewService::NodeKind::Modulation:
+                break;
+            }
+        }
+    }
+
+    switch (node.kind) {
     case AudioOverviewService::NodeKind::Device:
     case AudioOverviewService::NodeKind::SubMixer:
     case AudioOverviewService::NodeKind::Modulation:
-        emit deviceOpenRequested(node["slot"].toInt());
+        emit deviceOpenRequested(node.slot);
+        break;
+    case AudioOverviewService::NodeKind::SendEffect:
+        if (!openRackEffect({}, false, -1, node.slot)) {
+            emit masterEffectsOpenRequested();
+        }
         break;
     case AudioOverviewService::NodeKind::Master:
-    case AudioOverviewService::NodeKind::SendEffect:
-        // Both live in the master racks, which one dialog covers.
         emit masterEffectsOpenRequested();
         break;
     }
