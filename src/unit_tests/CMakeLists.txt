@@ -1,6 +1,7 @@
 include_directories(${CMAKE_SOURCE_DIR}/src)
 add_subdirectory(adsr_envelope_test)
 add_subdirectory(all_pass_chain_test)
+add_subdirectory(audio_overview_renderer_test)
 add_subdirectory(audio_overview_service_test)
 add_subdirectory(auto_gain_test)
 add_subdirectory(analysis_report_formatter_test)

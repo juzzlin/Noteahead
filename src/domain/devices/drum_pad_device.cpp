@@ -785,6 +785,14 @@ size_t DrumPadDevice::sendSourceCount() const
     return DrumSynthV2::NumVoices;
 }
 
+std::string DrumPadDevice::sendSourceName(size_t sourceIndex) const
+{
+    if (sourceIndex < NumVoices) {
+        return voiceName(static_cast<int>(sourceIndex));
+    }
+    return {};
+}
+
 float DrumPadDevice::sendSourceLevel(size_t sourceIndex, size_t busIndex) const
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };

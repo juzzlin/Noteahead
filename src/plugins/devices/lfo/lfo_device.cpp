@@ -353,6 +353,20 @@ std::vector<ParameterAutomation::Target> LfoDevice::modulationTargets() const
     return targets;
 }
 
+std::vector<ModulationSource::TargetReading> LfoDevice::modulationReadings() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    std::vector<TargetReading> readings;
+    for (size_t lfo = 0; lfo < LfoCount; lfo++) {
+        const auto & slot { m_slots.at(lfo) };
+        if (!slot.target.ownerId.empty()) {
+            const float activity { std::clamp(std::abs(lfoLed(lfo)), 0.0f, 1.0f) };
+            readings.push_back({ slot.target, activity });
+        }
+    }
+    return readings;
+}
+
 size_t LfoDevice::retargetDeviceModulations(const std::string & oldDeviceUuid, const std::string & newDeviceUuid, const ParameterResolver & resolveParameter)
 {
     size_t updatedCount { 0 };

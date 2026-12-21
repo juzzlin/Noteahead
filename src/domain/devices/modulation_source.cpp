@@ -19,6 +19,15 @@ namespace noteahead {
 
 ModulationSource::~ModulationSource() = default;
 
+std::vector<ModulationSource::TargetReading> ModulationSource::modulationReadings() const
+{
+    std::vector<TargetReading> readings;
+    for (const auto & target : modulationTargets()) {
+        readings.push_back({ target, 0.0f });
+    }
+    return readings;
+}
+
 size_t ModulationSource::retargetDeviceModulations(const std::string &, const std::string &, const ParameterResolver &)
 {
     return 0;

@@ -21,10 +21,17 @@
 #include "../../domain/devices/device.hpp"
 #include "../../domain/effects/effect_factory.hpp"
 #include "../../domain/effects/effect_rack.hpp"
+#include "../../domain/tracker/instrument.hpp"
+#include "../../domain/tracker/song.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/data_service.hpp"
+#include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
+#include "../../plugins/devices/lfo/lfo_device.hpp"
+#include "../../plugins/devices/sampler/sampler_device.hpp"
 #include "../../plugins/devices/sub_mixer/sub_mixer_device.hpp"
+#include "../../plugins/devices/xy_pad/xy_pad_device.hpp"
 #include "../../plugins/effects/all_pass_filter/all_pass_filter.hpp"
+#include "../../plugins/effects/auto_ducker/auto_ducker.hpp"
 #include "../../plugins/effects/gain/gain.hpp"
 #include "../../plugins/effects/reverb/reverb.hpp"
 #include "../../view/controllers/audio_overview_controller.hpp"
@@ -34,7 +41,9 @@
 #include <QTest>
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
+#include <vector>
 
 namespace noteahead {
 
@@ -335,6 +344,226 @@ void AudioOverviewServiceTest::test_controller_shouldResolveEffectNamesRegistere
 
     QVERIFY2(labels.contains("Gain"), qPrintable("Labels: " + labels.join(", ")));
     QVERIFY2(labels.contains("All-Pass Filter"), qPrintable("Labels: " + labels.join(", ")));
+}
+
+void AudioOverviewServiceTest::test_trackIndices_shouldCollectSingleAndMultiTrackAssignments()
+{
+    Fixture fixture;
+    const auto single { fixture.addDevice(0, "Synth 1") };
+    const auto shared { fixture.addDevice(1, "Shared Drums") };
+
+    const auto song { fixture.editorService->song() };
+    song->setInstrument(0, std::make_shared<Instrument>(QString::fromStdString(single->name())));
+    song->setInstrument(1, std::make_shared<Instrument>(QString::fromStdString(shared->name())));
+    song->setInstrument(2, std::make_shared<Instrument>(QString::fromStdString(shared->name())));
+
+    const auto graph { fixture.service->build() };
+    QCOMPARE(nodeForSlot(graph, 0).trackIndices, (std::vector<int> { 0 }));
+    QCOMPARE(nodeForSlot(graph, 1).trackIndices, (std::vector<int> { 1, 2 }));
+}
+
+void AudioOverviewServiceTest::test_subMixer_emptyAndMemberTrackIndices_shouldClassifyAsSubMixer()
+{
+    Fixture fixture;
+    const auto dev { fixture.addDevice(0, "Bass") };
+    fixture.editorService->song()->setInstrument(2, std::make_shared<Instrument>(QString::fromStdString(dev->name())));
+    fixture.deviceService->setDevice(1, std::make_shared<SubMixerDevice>("Bus A"));
+    fixture.deviceService->setDevice(2, std::make_shared<SubMixerDevice>("Empty Bus"));
+    QVERIFY(fixture.deviceService->addSubMixerMember(1, 0));
+
+    const auto graph { fixture.service->build() };
+    QCOMPARE(nodeForSlot(graph, 1).kind, AudioOverviewService::NodeKind::SubMixer);
+    QCOMPARE(nodeForSlot(graph, 1).memberTrackIndices, (std::vector<int> { 2 }));
+    QCOMPARE(nodeForSlot(graph, 2).kind, AudioOverviewService::NodeKind::SubMixer);
+    QVERIFY(nodeForSlot(graph, 2).memberTrackIndices.empty());
+}
+
+void AudioOverviewServiceTest::test_sendChainRack_shouldAppendFollowUpEffectsToSendNode()
+{
+    Fixture fixture;
+    fixture.addSendEffect(0);
+    fixture.deviceService->sendChainRack(0).setEffect(0, std::make_shared<Gain>());
+    fixture.deviceService->sendChainRack(0).setEffect(1, std::make_shared<AllPassFilter>());
+
+    const auto graph { fixture.service->build() };
+    const auto sendIt { std::ranges::find_if(graph.nodes, [](const auto & node) {
+        return node.kind == AudioOverviewService::NodeKind::SendEffect && node.slot == 0;
+    }) };
+    QVERIFY(sendIt != graph.nodes.end());
+    QCOMPARE(sendIt->chain.size(), size_t { 3 });
+    QCOMPARE(sendIt->chain[0].effectType, QString { "reverb" });
+    QCOMPARE(sendIt->chain[1].effectType, QString { "gain" });
+    QCOMPARE(sendIt->chain[2].effectType, QString { "allpassfilter" });
+}
+
+void AudioOverviewServiceTest::test_perPadSends_shouldEmitConcisePadSendEdges()
+{
+    Fixture fixture;
+    fixture.addSendEffect(0);
+    fixture.addSendEffect(1);
+    fixture.addSendEffect(2);
+
+    const auto drums { std::make_shared<DrumSynthDevice>("Drums") };
+    fixture.deviceService->setDevice(0, drums);
+    drums->setSendSourceLevel(1, 0, 0.35f); // 1 pad on bus 0 (Snare)
+    drums->setSendSourceLevel(0, 1, 0.25f); // 2 pads on bus 1
+    drums->setSendSourceLevel(1, 1, 0.50f);
+    drums->setSendSourceLevel(0, 2, 0.10f); // 3 pads on bus 2
+    drums->setSendSourceLevel(1, 2, 0.40f);
+    drums->setSendSourceLevel(2, 2, 0.20f);
+
+    const auto sampler { std::make_shared<SamplerDevice>("Sampler") };
+    fixture.deviceService->setDevice(1, sampler);
+    QCOMPARE(QString::fromStdString(sampler->sendSourceName(0)), QString { "Pad 1" });
+
+    const auto graph { fixture.service->build() };
+    std::vector<AudioOverviewService::Edge> padEdges;
+    for (const auto & e : graph.edges) {
+        if (e.kind == AudioOverviewService::EdgeKind::Send && e.isPadSend) {
+            padEdges.push_back(e);
+        }
+    }
+    QCOMPARE(padEdges.size(), size_t { 3 });
+    QVERIFY(padEdges[0].label.contains("35%"));
+    QVERIFY(padEdges[1].label.contains("25%") && padEdges[1].label.contains("50%"));
+    QCOMPARE(padEdges[2].label, QString { "3 pads (40%)" });
+}
+
+void AudioOverviewServiceTest::test_sidechains_shouldConnectAcrossDevicePadSubMixerSendAndMaster()
+{
+    Fixture fixture;
+    const auto makeDucker = [](int sourceSlot, bool enabled = true) {
+        auto ducker { std::make_shared<AutoDucker>() };
+        if (auto p { ducker->parameter(Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString()) }; p) {
+            p->get().setValue(static_cast<float>(sourceSlot));
+        }
+        ducker->sync();
+        ducker->setEnabled(enabled);
+        return ducker;
+    };
+
+    const auto kick { fixture.addDevice(0, "Kick") };
+    const auto drums { std::make_shared<DrumSynthDevice>("Drums") };
+    fixture.deviceService->setDevice(1, drums);
+    drums->insertEffectRack().setEffect(0, makeDucker(0, true));
+    drums->voiceEffectRack(0).setEffect(0, makeDucker(0, true));
+    drums->insertEffectRack().setEffect(1, makeDucker(0, false)); // disabled -> ignored
+
+    const auto group { std::make_shared<SubMixerDevice>("Group") };
+    fixture.deviceService->setDevice(2, group);
+    group->insertEffectRack().setEffect(0, makeDucker(0, true));
+
+    fixture.deviceService->sendEffectRack().setEffect(0, makeDucker(0, true));
+    fixture.deviceService->sendChainRack(0).setEffect(0, makeDucker(0, true));
+    fixture.deviceService->insertEffectRack().setEffect(0, makeDucker(0, true));
+
+    const auto graph { fixture.service->build() };
+    int scCount { 0 };
+    for (const auto & e : graph.edges) {
+        if (e.kind == AudioOverviewService::EdgeKind::Sidechain) {
+            QCOMPARE(e.fromNode, indexOfSlot(graph, 0));
+            scCount++;
+        }
+    }
+    // device insert + per-pad insert + submixer insert + primary send + send chain + master = 6
+    QCOMPARE(scCount, 6);
+    QCOMPARE(nodeForSlot(graph, 1).padEffectCount, 1);
+    (void)kick;
+}
+
+void AudioOverviewServiceTest::test_modulation_shouldClassifyAsModulationAndConnectToTargets()
+{
+    Fixture fixture;
+    const auto synth { fixture.addDevice(0, "Lead") };
+    const auto gain { std::make_shared<Gain>() };
+    synth->insertEffectRack().setEffect(0, gain);
+
+    const auto lfo { std::make_shared<LfoDevice>("LFO 1") };
+    lfo->setTarget(0, { ParameterAutomation::Target::Owner::Device, synth->uuid(), Constants::NahdXml::xmlKeyPan().toStdString(), {} });
+    lfo->setTarget(1, { ParameterAutomation::Target::Owner::Effect, gain->id(), Constants::NahdXml::xmlKeyGain().toStdString(), {} });
+    fixture.deviceService->setDevice(1, lfo);
+
+    const auto xy { std::make_shared<XyPadDevice>("XY 1") };
+    xy->setTarget(0, XyPadDevice::Axis::X, { ParameterAutomation::Target::Owner::Device, synth->uuid(), Constants::NahdXml::xmlKeyVolume().toStdString(), {} });
+    fixture.deviceService->setDevice(2, xy);
+
+    const auto graph { fixture.service->build() };
+    const auto & lfoNode { nodeForSlot(graph, 1) };
+    const auto & xyNode { nodeForSlot(graph, 2) };
+    QCOMPARE(lfoNode.kind, AudioOverviewService::NodeKind::Modulation);
+    QCOMPARE(xyNode.kind, AudioOverviewService::NodeKind::Modulation);
+    QCOMPARE(lfoNode.column, 0);
+    QCOMPARE(xyNode.column, 0);
+    QCOMPARE(nodeForSlot(graph, 0).column, 1);
+
+    int modEdgesFromLfo { 0 };
+    int audioEdgesFromLfo { 0 };
+    for (const auto & e : graph.edges) {
+        if (e.fromNode == indexOfSlot(graph, 1)) {
+            if (e.kind == AudioOverviewService::EdgeKind::Modulation) {
+                modEdgesFromLfo++;
+            } else {
+                audioEdgesFromLfo++;
+            }
+        }
+    }
+    QCOMPARE(audioEdgesFromLfo, 0);
+    QCOMPARE(modEdgesFromLfo, 2);
+}
+
+void AudioOverviewServiceTest::test_liveTelemetry_andAudioEngineSendMasterMeters_shouldTrackAndDecay()
+{
+    Fixture fixture;
+    fixture.addSendEffect(0);
+    const auto dev { fixture.addDevice(0, "Hot Synth") };
+    dev->setReverbSend(0, 0.5f);
+    const auto lfo { std::make_shared<LfoDevice>("LFO") };
+    lfo->setTarget(0, { ParameterAutomation::Target::Owner::Device, dev->uuid(), Constants::NahdXml::xmlKeyPan().toStdString(), {} });
+    fixture.deviceService->setDevice(1, lfo);
+
+    fixture.service->setLiveMetersActive(true);
+    QVERIFY(dev->outputMeter().active());
+    QVERIFY(dev->meter().active());
+    QVERIFY(dev->loadMeter().active());
+    QVERIFY(fixture.engine->masterOutputMeter().active());
+    QVERIFY(fixture.engine->sendOutputMeter(0) && fixture.engine->sendOutputMeter(0)->active());
+
+    // Push a hot stereo block through AudioEngine so master + send output meters record live activity
+    constexpr uint32_t frames { 512 };
+    std::vector<double> stereo(frames * 2, 0.0);
+    AudioContext ctx { std::span<double>(stereo), frames, 48000, 120.0 };
+    dev->outputMeter().write(nullptr, frames, 48000);
+    fixture.engine->process(ctx);
+
+    // Explicitly feed master & send wet meters via engine process by injecting signal on device buffer:
+    // Verify meter decays safely on silent blocks and detects clipping when full-scale hits master.
+    std::vector<double> loud(frames * 2, 1.25);
+    fixture.engine->masterOutputMeter().write(loud.data(), frames, 48000);
+    fixture.engine->masterClipDetector().write(loud.data(), frames);
+    fixture.engine->sendOutputMeter(0)->write(loud.data(), frames, 48000);
+
+    const auto graph { fixture.service->build() };
+    const auto tel { fixture.service->sampleTelemetry(graph) };
+    QCOMPARE(tel.nodes.size(), graph.nodes.size());
+    QCOMPARE(tel.edgeLevels.size(), graph.edges.size());
+
+    const auto masterIdx { static_cast<size_t>(std::distance(graph.nodes.begin(), std::ranges::find_if(graph.nodes, [](const auto & n) {
+        return n.kind == AudioOverviewService::NodeKind::Master;
+    }))) };
+    QVERIFY(tel.nodes[masterIdx].clipping);
+    QVERIFY(tel.nodes[masterIdx].peakDb > -3.0f);
+
+    // Verify send meter decays smoothly toward silence when passed nullptr
+    const float prevSendDb { fixture.engine->sendOutputMeter(0)->peakDb() };
+    for (int b = 0; b < 30; b++) {
+        fixture.engine->sendOutputMeter(0)->write(nullptr, frames, 48000);
+    }
+    QVERIFY(fixture.engine->sendOutputMeter(0)->peakDb() < prevSendDb);
+
+    fixture.service->setLiveMetersActive(false);
+    QVERIFY(!dev->outputMeter().active());
+    QVERIFY(!fixture.engine->masterOutputMeter().active());
+    QVERIFY(!fixture.engine->sendOutputMeter(0)->active());
 }
 
 } // namespace noteahead

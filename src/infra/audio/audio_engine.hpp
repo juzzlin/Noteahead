@@ -32,6 +32,8 @@
 #include <string>
 #include <vector>
 
+#include "../../domain/utility/clip_detector.hpp"
+#include "../../domain/utility/level_meter.hpp"
 #include "../../domain/utility/load_meter.hpp"
 
 #include <span>
@@ -176,6 +178,15 @@ public:
     //! Whole-callback DSP load, in percent of the real-time budget, plus an overrun count.
     LoadMeter & loadMeter();
     const LoadMeter & loadMeter() const;
+
+    //! Live send-bus wet output levels and master output level/clip taps, gated like Device::outputMeter().
+    LevelMeter * sendOutputMeter(size_t busIndex);
+    const LevelMeter * sendOutputMeter(size_t busIndex) const;
+    size_t sendOutputMeterCount() const;
+    LevelMeter & masterOutputMeter();
+    const LevelMeter & masterOutputMeter() const;
+    ClipDetector & masterClipDetector();
+    const ClipDetector & masterClipDetector() const;
 
     //! Oversampling factor used for realtime playback (offline export sets its own factor directly on
     //! the AudioContext). Read by the playback context builders and stamped onto each device's context.
@@ -398,6 +409,9 @@ private:
     std::atomic<int> m_callbackPolicy { -1 };
     std::atomic<int> m_callbackPriority { 0 };
     LoadMeter m_loadMeter;
+    std::vector<std::unique_ptr<LevelMeter>> m_sendOutputMeters;
+    LevelMeter m_masterOutputMeter;
+    ClipDetector m_masterClipDetector;
     Metronome m_metronome;
     std::atomic<uint8_t> m_playbackOversampleFactor { 2 };
     std::atomic<bool> m_fastRender { false };

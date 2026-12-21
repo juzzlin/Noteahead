@@ -117,6 +117,7 @@ public:
 
     //! Every voice is a send source of its own: @p sourceIndex is the voice.
     size_t sendSourceCount() const override;
+    std::string sendSourceName(size_t sourceIndex) const override;
     float sendSourceLevel(size_t sourceIndex, size_t busIndex) const override;
     void setSendSourceLevel(size_t sourceIndex, size_t busIndex, float level) override;
 

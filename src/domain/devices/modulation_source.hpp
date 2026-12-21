@@ -56,9 +56,16 @@ public:
     //! @p steps. For the engine, on the audio thread, before any device renders.
     virtual void evaluate(uint64_t startFrame, uint32_t frameCount, double sampleRate, double bpm, std::vector<Step> & steps) = 0;
 
+    struct TargetReading
+    {
+        ParameterAutomation::Target target;
+        float activity { 0.0f }; //!< Normalized 0..1 live signal magnitude
+    };
+
     //! Every target a slot is aimed at, one entry per slot that has one. For the UI thread, to
     //! tell the user where two sources meet on the same parameter.
     virtual std::vector<ParameterAutomation::Target> modulationTargets() const = 0;
+    virtual std::vector<TargetReading> modulationReadings() const;
 
     using ParameterResolver = std::function<std::optional<std::string>(const std::string &)>;
     //! Retargets every modulation slot aimed at @p oldDeviceUuid onto @p newDeviceUuid when @p resolveParameter

@@ -480,6 +480,23 @@ std::vector<ParameterAutomation::Target> XyPadDevice::modulationTargets() const
     return targets;
 }
 
+std::vector<ModulationSource::TargetReading> XyPadDevice::modulationReadings() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    std::vector<TargetReading> readings;
+    for (size_t pad = 0; pad < PadCount; pad++) {
+        for (const auto axis : { Axis::X, Axis::Y }) {
+            const auto & axisSlot { m_pads.at(pad).axes.at(static_cast<size_t>(axis)) };
+            if (!axisSlot.target.ownerId.empty()) {
+                const float pos { axis == Axis::X ? positionX(pad) : positionY(pad) };
+                const float activity { std::clamp(std::abs(pos), 0.0f, 1.0f) };
+                readings.push_back({ axisSlot.target, activity });
+            }
+        }
+    }
+    return readings;
+}
+
 size_t XyPadDevice::retargetDeviceModulations(const std::string & oldDeviceUuid, const std::string & newDeviceUuid, const ParameterResolver & resolveParameter)
 {
     size_t updatedCount { 0 };

@@ -629,8 +629,10 @@ AudioEngine::AudioEngine()
     // One chain per send bus, built up front so that every bus has a chain to address whether or not
     // anything is ever put in it. An empty rack costs a vector of null pointers.
     m_sendChainRacks.reserve(m_sendEffectRack->effectCount());
+    m_sendOutputMeters.reserve(m_sendEffectRack->effectCount());
     for (size_t i = 0; i < m_sendEffectRack->effectCount(); i++) {
         m_sendChainRacks.push_back(std::make_unique<EffectRack>());
+        m_sendOutputMeters.push_back(std::make_unique<LevelMeter>());
     }
     m_sendChainSnapshots.resize(m_sendChainRacks.size());
     // So that the audio thread does not allocate to evaluate four LFOs through a render's longest block
@@ -668,6 +670,41 @@ const EffectRack & AudioEngine::sendChainRack(size_t busIndex) const
 size_t AudioEngine::sendChainRackCount() const
 {
     return m_sendChainRacks.size();
+}
+
+LevelMeter * AudioEngine::sendOutputMeter(size_t busIndex)
+{
+    return busIndex < m_sendOutputMeters.size() ? m_sendOutputMeters.at(busIndex).get() : nullptr;
+}
+
+const LevelMeter * AudioEngine::sendOutputMeter(size_t busIndex) const
+{
+    return busIndex < m_sendOutputMeters.size() ? m_sendOutputMeters.at(busIndex).get() : nullptr;
+}
+
+size_t AudioEngine::sendOutputMeterCount() const
+{
+    return m_sendOutputMeters.size();
+}
+
+LevelMeter & AudioEngine::masterOutputMeter()
+{
+    return m_masterOutputMeter;
+}
+
+const LevelMeter & AudioEngine::masterOutputMeter() const
+{
+    return m_masterOutputMeter;
+}
+
+ClipDetector & AudioEngine::masterClipDetector()
+{
+    return m_masterClipDetector;
+}
+
+const ClipDetector & AudioEngine::masterClipDetector() const
+{
+    return m_masterClipDetector;
 }
 
 EffectRack & AudioEngine::insertEffectRack()
@@ -1337,7 +1374,12 @@ void AudioEngine::process(AudioContext & context)
             std::fill(context.buffer.begin(), context.buffer.begin() + bufferSize, 0.0);
         }
         for (size_t busIndex = 0; busIndex < sendCount && busIndex < m_effectWetBuffers.size(); busIndex++) {
-            if (anySoloed && !soloed(busIndex)) {
+            const bool audible { !anySoloed || soloed(busIndex) };
+            if (!context.offline && busIndex < m_sendOutputMeters.size() && m_sendOutputMeters[busIndex]) {
+                const bool activeBus { audible && m_effectActiveFlags[busIndex] && m_effectWetBuffers[busIndex].size() >= bufferSize };
+                m_sendOutputMeters[busIndex]->write(activeBus ? m_effectWetBuffers[busIndex].data() : nullptr, context.frameCount, context.sampleRate);
+            }
+            if (!audible) {
                 continue;
             }
             const auto & wetBuffer = m_effectWetBuffers[busIndex];
@@ -1350,6 +1392,9 @@ void AudioEngine::process(AudioContext & context)
             if (m_effectActiveFlags[i]) {
                 std::fill(m_effectWetBuffers[i].begin(), m_effectWetBuffers[i].begin() + bufferSize, 0.0);
                 m_effectActiveFlags[i] = 0;
+            }
+            if (!context.offline && i < m_sendOutputMeters.size() && m_sendOutputMeters[i]) {
+                m_sendOutputMeters[i]->write(nullptr, context.frameCount, context.sampleRate);
             }
         }
     }
@@ -1383,6 +1428,11 @@ void AudioEngine::process(AudioContext & context)
         }
     } else {
         std::fill(m_masterEffectActiveFlags.begin(), m_masterEffectActiveFlags.end(), 0);
+    }
+
+    if (!context.offline) {
+        m_masterOutputMeter.write(context.buffer.data(), context.frameCount, context.sampleRate);
+        m_masterClipDetector.write(context.buffer.data(), context.sampleRate ? context.frameCount : 0);
     }
 
     // After the master rack, so nothing shapes the click and no device meters see it, and never
@@ -1543,6 +1593,13 @@ void AudioEngine::reset()
     std::fill(m_deviceDirectSendActiveFlags.begin(), m_deviceDirectSendActiveFlags.end(), 0);
     std::fill(m_effectActiveFlags.begin(), m_effectActiveFlags.end(), 0);
     std::fill(m_masterEffectActiveFlags.begin(), m_masterEffectActiveFlags.end(), 0);
+    for (auto & meter : m_sendOutputMeters) {
+        if (meter) {
+            meter->reset();
+        }
+    }
+    m_masterOutputMeter.reset();
+    m_masterClipDetector.clear();
 }
 
 void AudioEngine::clear()
@@ -1578,6 +1635,13 @@ void AudioEngine::clear()
     std::fill(m_deviceDirectSendActiveFlags.begin(), m_deviceDirectSendActiveFlags.end(), 0);
     std::fill(m_effectActiveFlags.begin(), m_effectActiveFlags.end(), 0);
     std::fill(m_masterEffectActiveFlags.begin(), m_masterEffectActiveFlags.end(), 0);
+    for (auto & meter : m_sendOutputMeters) {
+        if (meter) {
+            meter->reset();
+        }
+    }
+    m_masterOutputMeter.reset();
+    m_masterClipDetector.clear();
 }
 
 float AudioEngine::bpm() const
