@@ -28,14 +28,101 @@ AnimatedDialog {
     width: parent ? parent.width * Constants.largeDialogScale : 900
     height: parent ? parent.height * Constants.largeDialogScale : 600
 
+    property real zoom: 1.0
+    property real panX: 0.0
+    property real panY: 0.0
+    readonly property real minZoom: 0.35
+    readonly property real maxZoom: 3.0
+    property bool showPulses: true
+    property bool showSidechains: true
+    property bool showModulation: true
+    property bool showCpu: true
+
     Universal.theme: Universal.Dark
     Universal.accent: themeService.accentColor
+
+    function clampPanX(x: real): real {
+        const scaledW = mapRenderer.logicalWidth * root.zoom;
+        if (viewport.width <= 0 || scaledW <= 0) {
+            return x;
+        }
+        const minVisible = Math.min(64.0, scaledW);
+        return Math.min(Math.max(x, minVisible - scaledW), viewport.width - minVisible);
+    }
+
+    function clampPanY(y: real): real {
+        const scaledH = mapRenderer.logicalHeight * root.zoom;
+        if (viewport.height <= 0 || scaledH <= 0) {
+            return y;
+        }
+        const minVisible = Math.min(64.0, scaledH);
+        return Math.min(Math.max(y, minVisible - scaledH), viewport.height - minVisible);
+    }
+
+    function applyZoom(newZoom: real, anchorX: real, anchorY: real): void {
+        const clamped = Math.min(Math.max(newZoom, root.minZoom), root.maxZoom);
+        if (Math.abs(clamped - root.zoom) < 0.001) {
+            return;
+        }
+        const logicalX = (anchorX - root.panX) / root.zoom;
+        const logicalY = (anchorY - root.panY) / root.zoom;
+        root.zoom = clamped;
+        root.panX = root.clampPanX(anchorX - logicalX * root.zoom);
+        root.panY = root.clampPanY(anchorY - logicalY * root.zoom);
+    }
+
+    function fitToView(): void {
+        if (mapRenderer.logicalWidth <= 0 || mapRenderer.logicalHeight <= 0 || viewport.width <= 0 || viewport.height <= 0) {
+            return;
+        }
+        const fitX = viewport.width / mapRenderer.logicalWidth;
+        const fitY = viewport.height / mapRenderer.logicalHeight;
+        root.zoom = Math.min(Math.max(Math.min(fitX, fitY), root.minZoom), 1.0);
+        root.panX = (viewport.width - mapRenderer.logicalWidth * root.zoom) * 0.5;
+        root.panY = (viewport.height - mapRenderer.logicalHeight * root.zoom) * 0.5;
+    }
+
+    function handleWheel(wheel): void {
+        if (wheel.modifiers & Qt.ControlModifier) {
+            const factor = wheel.angleDelta.y > 0 ? 1.15 : (1.0 / 1.15);
+            const anchorX = wheel.x !== undefined ? wheel.x : viewport.width * 0.5;
+            const anchorY = wheel.y !== undefined ? wheel.y : viewport.height * 0.5;
+            applyZoom(root.zoom * factor, anchorX, anchorY);
+            wheel.accepted = true;
+            return;
+        }
+        let dx = 0;
+        let dy = 0;
+        if (wheel.pixelDelta && (wheel.pixelDelta.x !== 0 || wheel.pixelDelta.y !== 0)) {
+            dx = wheel.pixelDelta.x;
+            dy = wheel.pixelDelta.y;
+        } else if (wheel.modifiers & Qt.ShiftModifier) {
+            dx = wheel.angleDelta.y * 0.5;
+        } else {
+            dx = wheel.angleDelta.x * 0.5;
+            dy = wheel.angleDelta.y * 0.5;
+        }
+        if (dx !== 0 || dy !== 0) {
+            root.panX = root.clampPanX(root.panX + dx);
+            root.panY = root.clampPanY(root.panY + dy);
+            mapRenderer.hoveredNode = mapRenderer.nodeAt(wheel.x, wheel.y);
+            wheel.accepted = true;
+        }
+    }
 
     // Nothing is cached in the controller, so the map is built fresh each time it is shown and
     // cannot show a rack that has since been changed.
     onAboutToShow: {
+        root.panX = 0.0;
+        root.panY = 0.0;
         audioOverviewController.refresh();
+        audioOverviewController.setLiveActive(true);
         mapRenderer.hoveredNode = -1;
+        contentHost.forceActiveFocus();
+    }
+
+    onClosed: {
+        audioOverviewController.setLiveActive(false);
     }
 
     background: Rectangle {
@@ -54,76 +141,226 @@ AnimatedDialog {
         }
     }
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 12
-        spacing: 8
+    Timer {
+        id: telemetryTimer
+        interval: 33
+        repeat: true
+        running: root.visible && (root.showPulses || root.showCpu)
+        onTriggered: audioOverviewController.pollTelemetry()
+    }
 
-        Label {
-            text: qsTr("Signal flow as the engine runs it. Each device's chain is drawn in its real order, so a device whose fader sits after its inserts reads differently from one whose fader comes first. Click a box to open its editor.")
-            wrapMode: Text.WordWrap
-            color: Theme.textSecondary
-            font.pixelSize: 12
-            Layout.fillWidth: true
+    Item {
+        id: contentHost
+        anchors.fill: parent
+        focus: true
+
+        Keys.onSpacePressed: event => {
+            UiService.togglePlay();
+            event.accepted = true;
         }
 
-        Flickable {
-            id: flickable
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            contentWidth: Math.max(mapRenderer.contentWidth, width)
-            contentHeight: Math.max(mapRenderer.contentHeight, height)
-            ScrollBar.vertical: ScrollBar {}
-            ScrollBar.horizontal: ScrollBar {}
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 8
 
-            AudioOverviewRenderer {
-                id: mapRenderer
-                width: flickable.contentWidth
-                height: flickable.contentHeight
-                accentColor: themeService.accentColor
-                nodes: {
-                    audioOverviewController.graphChanged;
-                    return audioOverviewController.nodes;
-                }
-                edges: {
-                    audioOverviewController.graphChanged;
-                    return audioOverviewController.edges;
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Label {
+                    text: qsTr("Signal flow as the engine runs it. Drag to pan, Ctrl+wheel to zoom, Space to play/stop, click a box to edit.")
+                    wrapMode: Text.WordWrap
+                    color: Theme.textSecondary
+                    font.pixelSize: 12
+                    Layout.fillWidth: true
                 }
 
-                // Hit testing lives here rather than in the painter: the renderer hands back the
-                // rects it worked out, and the mouse areas are laid over them, which keeps hover
-                // and cursor behaviour declarative like the rest of the application's QML.
-                Repeater {
-                    model: mapRenderer.boxRects
-                    delegate: Rectangle {
-                        required property var modelData
-                        required property int index
-                        x: modelData.x
-                        y: modelData.y
-                        width: modelData.width
-                        height: modelData.height
-                        radius: 4
-                        color: "transparent"
-                        border.color: mouseArea.containsMouse ? themeService.accentColor : "transparent"
-                        border.width: 1
+                CheckBox {
+                    text: qsTr("Pulses")
+                    checked: root.showPulses
+                    onToggled: root.showPulses = checked
+                    Universal.theme: Universal.Dark
+                    Universal.accent: themeService.accentColor
+                }
 
-                        MouseArea {
-                            id: mouseArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: audioOverviewController.openNode(parent.index)
-                            // Lighting the whole downstream route is the renderer's job; all this
-                            // has to say is which box the pointer is over.
-                            onEntered: mapRenderer.hoveredNode = parent.index
-                            onExited: {
-                                if (mapRenderer.hoveredNode === parent.index) {
-                                    mapRenderer.hoveredNode = -1;
-                                }
-                            }
+                CheckBox {
+                    text: qsTr("Sidechains")
+                    checked: root.showSidechains
+                    onToggled: root.showSidechains = checked
+                    Universal.theme: Universal.Dark
+                    Universal.accent: themeService.accentColor
+                }
+
+                CheckBox {
+                    text: qsTr("Modulation")
+                    checked: root.showModulation
+                    onToggled: root.showModulation = checked
+                    Universal.theme: Universal.Dark
+                    Universal.accent: themeService.accentColor
+                }
+
+                CheckBox {
+                    text: qsTr("CPU")
+                    checked: root.showCpu
+                    onToggled: root.showCpu = checked
+                    Universal.theme: Universal.Dark
+                    Universal.accent: themeService.accentColor
+                }
+
+                AppButton {
+                    text: "-"
+                    implicitWidth: 28
+                    toolTipText: qsTr("Zoom out")
+                    onClicked: root.applyZoom(root.zoom / 1.2, viewport.width * 0.5, viewport.height * 0.5)
+                }
+
+                AppButton {
+                    text: Math.round(root.zoom * 100) + "%"
+                    implicitWidth: 52
+                    toolTipText: qsTr("Reset zoom to 100%")
+                    onClicked: root.applyZoom(1.0, viewport.width * 0.5, viewport.height * 0.5)
+                }
+
+                AppButton {
+                    text: "+"
+                    implicitWidth: 28
+                    toolTipText: qsTr("Zoom in")
+                    onClicked: root.applyZoom(root.zoom * 1.2, viewport.width * 0.5, viewport.height * 0.5)
+                }
+
+                AppButton {
+                    text: qsTr("Fit")
+                    implicitWidth: 44
+                    toolTipText: qsTr("Fit graph to view")
+                    onClicked: root.fitToView()
+                }
+
+                ToolBarButtonBase {
+                    id: playButton
+                    Layout.preferredWidth: Constants.mainToolBarButtonSize
+                    Layout.preferredHeight: Constants.mainToolBarButtonSize
+                    Layout.alignment: Qt.AlignVCenter
+                    toolTipText: playerService.isPlaying ? qsTr("Stop playing") : qsTr("Start playing from the current position")
+                    onLeftClicked: UiService.togglePlay()
+                    function updateImage(): void {
+                        setImageSource(playerService.isPlaying ? "../Graphics/stop.png" : "../Graphics/play.png");
+                    }
+                    Component.onCompleted: {
+                        setScale(1.0);
+                        updateImage();
+                    }
+                    Connections {
+                        target: playerService
+                        function onIsPlayingChanged() {
+                            playButton.updateImage();
                         }
                     }
+                }
+            }
+
+            Item {
+                id: viewport
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+
+                AudioOverviewRenderer {
+                    id: mapRenderer
+                    anchors.fill: parent
+                    accentColor: themeService.accentColor
+                    trackColors: themeService.trackHeaderTextColors
+                    zoom: root.zoom
+                    panX: root.panX
+                    panY: root.panY
+                    showPulses: root.showPulses
+                    showSidechains: root.showSidechains
+                    showModulation: root.showModulation
+                    showCpu: root.showCpu
+                    nodeTelemetry: audioOverviewController.nodeTelemetry
+                    edgeTelemetry: audioOverviewController.edgeTelemetry
+                    nodes: {
+                        audioOverviewController.graphChanged;
+                        return audioOverviewController.nodes;
+                    }
+                    edges: {
+                        audioOverviewController.graphChanged;
+                        return audioOverviewController.edges;
+                    }
+                }
+
+                MouseArea {
+                    id: canvasMouseArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+
+                    property bool dragging: false
+                    property bool movedBeyondThreshold: false
+                    property real pressX: 0
+                    property real pressY: 0
+                    property real lastX: 0
+                    property real lastY: 0
+
+                    cursorShape: dragging ? Qt.ClosedHandCursor : (mapRenderer.hoveredNode >= 0 ? Qt.PointingHandCursor : Qt.OpenHandCursor)
+
+                    onPressed: mouse => {
+                        contentHost.forceActiveFocus();
+                        dragging = true;
+                        movedBeyondThreshold = false;
+                        pressX = mouse.x;
+                        pressY = mouse.y;
+                        lastX = mouse.x;
+                        lastY = mouse.y;
+                    }
+
+                    onPositionChanged: mouse => {
+                        if (dragging) {
+                            const dx = mouse.x - lastX;
+                            const dy = mouse.y - lastY;
+                            if (!movedBeyondThreshold) {
+                                const totalDx = mouse.x - pressX;
+                                const totalDy = mouse.y - pressY;
+                                if (totalDx * totalDx + totalDy * totalDy > 16) {
+                                    movedBeyondThreshold = true;
+                                }
+                            }
+                            if (movedBeyondThreshold) {
+                                root.panX = root.clampPanX(root.panX + dx);
+                                root.panY = root.clampPanY(root.panY + dy);
+                            }
+                            lastX = mouse.x;
+                            lastY = mouse.y;
+                        } else {
+                            mapRenderer.hoveredNode = mapRenderer.nodeAt(mouse.x, mouse.y);
+                        }
+                    }
+
+                    onReleased: mouse => {
+                        const wasClick = dragging && !movedBeyondThreshold && (mouse.button === Qt.LeftButton);
+                        dragging = false;
+                        movedBeyondThreshold = false;
+                        if (wasClick) {
+                            const hit = mapRenderer.nodeAt(mouse.x, mouse.y);
+                            if (hit >= 0) {
+                                audioOverviewController.openNode(hit);
+                            }
+                        }
+                        mapRenderer.hoveredNode = mapRenderer.nodeAt(mouse.x, mouse.y);
+                    }
+
+                    onCanceled: {
+                        dragging = false;
+                        movedBeyondThreshold = false;
+                    }
+
+                    onExited: {
+                        if (!dragging) {
+                            mapRenderer.hoveredNode = -1;
+                        }
+                    }
+
+                    onWheel: wheel => root.handleWheel(wheel)
                 }
             }
         }

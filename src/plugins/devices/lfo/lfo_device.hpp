@@ -108,6 +108,7 @@ public:
     //! step they land on, rather than when the device renders.
     void evaluate(uint64_t startFrame, uint32_t frameCount, double sampleRate, double bpm, std::vector<Step> & steps) override;
     std::vector<ParameterAutomation::Target> modulationTargets() const override;
+    std::vector<TargetReading> modulationReadings() const override;
     size_t retargetDeviceModulations(const std::string & oldDeviceUuid, const std::string & newDeviceUuid, const ParameterResolver & resolveParameter) override;
 
 protected:

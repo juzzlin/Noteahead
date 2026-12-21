@@ -659,6 +659,8 @@ public:
     //! A part's send is an extra tap rather than a share of the device's own: a pad can be in the
     //! reverb with the device send at zero, which is the case a per-device send cannot express.
     virtual size_t sendSourceCount() const;
+    //! Display name of @p sourceIndex (pad or voice), empty when unnamed.
+    virtual std::string sendSourceName(size_t sourceIndex) const;
     //! Level of @p sourceIndex into send bus @p busIndex, 0 when the part sends nothing there.
     virtual float sendSourceLevel(size_t sourceIndex, size_t busIndex) const;
     virtual void setSendSourceLevel(size_t sourceIndex, size_t busIndex, float level);

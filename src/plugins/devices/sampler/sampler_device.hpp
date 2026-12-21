@@ -331,6 +331,7 @@ public:
 
     //! Every pad is a send source of its own: @p sourceIndex is the note the pad sits on.
     size_t sendSourceCount() const override;
+    std::string sendSourceName(size_t sourceIndex) const override;
     float sendSourceLevel(size_t sourceIndex, size_t busIndex) const override;
     void setSendSourceLevel(size_t sourceIndex, size_t busIndex, float level) override;
 

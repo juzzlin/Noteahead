@@ -854,6 +854,11 @@ size_t Device::sendSourceCount() const
     return 0;
 }
 
+std::string Device::sendSourceName(size_t) const
+{
+    return {};
+}
+
 float Device::sendSourceLevel(size_t, size_t) const
 {
     return 0.0f;

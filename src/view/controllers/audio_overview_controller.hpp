@@ -16,6 +16,8 @@
 #ifndef AUDIO_OVERVIEW_CONTROLLER_HPP
 #define AUDIO_OVERVIEW_CONTROLLER_HPP
 
+#include "../../application/service/audio_overview_service.hpp"
+
 #include <QObject>
 #include <QVariantList>
 
@@ -24,9 +26,8 @@
 namespace noteahead {
 
 class EffectRackController;
-class AudioOverviewService;
 
-//! Hands the Audio Overview's graph to QML.
+//! Hands the Audio Overview's graph and live telemetry to QML.
 //!
 //! Thin on purpose: the graph and its layout are the service's, and everything here is translation.
 //! The one thing it adds is resolving an effect's raw type to the name the gallery shows, which it
@@ -40,23 +41,31 @@ class AudioOverviewController : public QObject
     Q_PROPERTY(QVariantList edges READ edges NOTIFY graphChanged)
     Q_PROPERTY(int columnCount READ columnCount NOTIFY graphChanged)
     Q_PROPERTY(int rowCount READ rowCount NOTIFY graphChanged)
+    Q_PROPERTY(QVariantList nodeTelemetry READ nodeTelemetry NOTIFY telemetryChanged)
+    Q_PROPERTY(QVariantList edgeTelemetry READ edgeTelemetry NOTIFY telemetryChanged)
 
 public:
     using AudioOverviewServiceS = std::shared_ptr<AudioOverviewService>;
     using EffectRackControllerS = std::shared_ptr<EffectRackController>;
 
     AudioOverviewController(AudioOverviewServiceS audioOverviewService, EffectRackControllerS effectRackController, QObject * parent = nullptr);
+    ~AudioOverviewController() override;
 
     //! Rebuilds from the current devices. Nothing is cached, so this is also how the view refreshes.
     Q_INVOKABLE void refresh();
+    Q_INVOKABLE void setLiveActive(bool active);
+    Q_INVOKABLE void pollTelemetry();
 
     QVariantList nodes() const;
     QVariantList edges() const;
     int columnCount() const;
     int rowCount() const;
+    QVariantList nodeTelemetry() const;
+    QVariantList edgeTelemetry() const;
 
 signals:
     void graphChanged();
+    void telemetryChanged();
 
     //! The view asking for a node's own editor. Routed through UiService in QML rather than opened
     //! from here, which is how every other dialog in the application is reached.
@@ -73,10 +82,13 @@ private:
     AudioOverviewServiceS m_audioOverviewService;
     EffectRackControllerS m_effectRackController;
 
+    AudioOverviewService::Graph m_graph;
     QVariantList m_nodes;
     QVariantList m_edges;
     int m_columnCount { 0 };
     int m_rowCount { 0 };
+    QVariantList m_nodeTelemetry;
+    QVariantList m_edgeTelemetry;
 };
 
 } // namespace noteahead

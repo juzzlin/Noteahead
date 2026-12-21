@@ -2618,6 +2618,17 @@ size_t SamplerDevice::sendSourceCount() const
     return maxSamples;
 }
 
+std::string SamplerDevice::sendSourceName(size_t sourceIndex) const
+{
+    if (sourceIndex >= maxSamples) {
+        return {};
+    }
+    if (const auto name { noteSoundName(static_cast<uint8_t>(sourceIndex)) }; name.has_value() && !name->empty()) {
+        return *name;
+    }
+    return "Pad " + std::to_string(sourceIndex + 1);
+}
+
 float SamplerDevice::sendSourceLevel(size_t sourceIndex, size_t busIndex) const
 {
     const std::lock_guard<std::recursive_mutex> lock { mutex() };

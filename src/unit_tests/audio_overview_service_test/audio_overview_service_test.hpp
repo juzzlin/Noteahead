@@ -39,6 +39,14 @@ private slots:
     // The controller is thin translation, but the effect-name lookup in it has a trap worth
     // pinning: the gallery keys some effects by type string and others by id.
     void test_controller_shouldResolveEffectNamesRegisteredByEitherKey();
+
+    void test_trackIndices_shouldCollectSingleAndMultiTrackAssignments();
+    void test_subMixer_emptyAndMemberTrackIndices_shouldClassifyAsSubMixer();
+    void test_sendChainRack_shouldAppendFollowUpEffectsToSendNode();
+    void test_perPadSends_shouldEmitConcisePadSendEdges();
+    void test_sidechains_shouldConnectAcrossDevicePadSubMixerSendAndMaster();
+    void test_modulation_shouldClassifyAsModulationAndConnectToTargets();
+    void test_liveTelemetry_andAudioEngineSendMasterMeters_shouldTrackAndDecay();
 };
 
 } // namespace noteahead

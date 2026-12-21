@@ -19,11 +19,13 @@
 #include <QObject>
 #include <QString>
 
+#include <map>
 #include <memory>
 #include <vector>
 
 namespace noteahead {
 
+class Device;
 class DeviceService;
 class EditorService;
 
@@ -51,7 +53,8 @@ public:
         Device,
         SubMixer,
         Master,
-        SendEffect
+        SendEffect,
+        Modulation
     };
 
     enum class CellKind
@@ -75,6 +78,8 @@ public:
         //! service must not reach up into one.
         QString effectType;
         QString effectTypeId;
+        QString effectId;
+        bool enabled { true };
     };
 
     enum class EdgeKind
@@ -83,7 +88,9 @@ public:
         DirectOut,
         //! Into the Sub Mixer that claimed this device.
         SubMixerMember,
-        Send
+        Send,
+        Sidechain,
+        Modulation
     };
 
     struct Node
@@ -93,11 +100,20 @@ public:
         int slot { -1 };
         QString name;
         QString typeName;
+        QString deviceId;
         //! Tracks that play this device, comma separated. Empty for anything but a device.
         QString trackNames;
+        //! Zero-based track indices (matched to theme track colors) assigned to this device.
+        std::vector<int> trackIndices;
+        //! Distinct track indices of claimed member devices for a SubMixer.
+        std::vector<int> memberTrackIndices;
         std::vector<Cell> chain;
+        int padEffectCount { 0 };
         bool faderPostInserts { false };
         bool sendPreFader { false };
+        bool muted { false };
+        bool soloed { false };
+        bool soloSilenced { false };
         int column { 0 };
         int row { 0 };
     };
@@ -112,6 +128,7 @@ public:
         //! Mixer: its own direct path is switched off. Drawn, but drawn as not carrying anything.
         bool suppressed { false };
         bool preFader { false };
+        bool isPadSend { false };
         float amount { 0.0f };
         //! Where along the source's chain the edge leaves, as an index into it.
         //!
@@ -120,6 +137,15 @@ public:
         //! fader positions is what has already happened by then -- with the fader after the
         //! inserts, a "pre-fader" send has been through them.
         int tapCellIndex { 0 };
+        //! Destination cell index on toNode (for Sidechain / Modulation targeting an insert effect),
+        //! or -1 for the whole node.
+        int targetCellIndex { -1 };
+        //! Concise wire label (pad names for per-pad sends, parameter key for modulation).
+        QString label;
+        //! Exact target descriptor for live modulation telemetry lookup.
+        QString modOwnerId;
+        QString modParameter;
+        int modOwnerKind { -1 };
     };
 
     struct Graph
@@ -130,18 +156,54 @@ public:
         int rowCount { 0 };
     };
 
+    struct NodeTelemetry
+    {
+        float peakDb { -120.0f };
+        float prePeakDb { -120.0f };
+        bool clipping { false };
+        float cpuPercent { 0.0f };
+        bool muted { false };
+        bool soloed { false };
+        bool soloSilenced { false };
+    };
+
+    struct TelemetrySnapshot
+    {
+        std::vector<NodeTelemetry> nodes;
+        std::vector<float> edgeLevels;
+    };
+
     //! Reads the current devices and returns the graph. Cheap enough to call whenever the rack
     //! changes; nothing is cached, so it cannot go stale.
     Graph build() const;
+
+    //! Enables or restores live level/CPU metering across devices, send buses, and the master output.
+    void setLiveMetersActive(bool active);
+
+    //! Reads current lock-free telemetry matching the supplied @p graph.
+    TelemetrySnapshot sampleTelemetry(const Graph & graph) const;
 
     //! Tracks that play the device in the given slot, comma separated.
     QString trackNames(int slotIndex) const;
 
 private:
+    struct SavedMeterState
+    {
+        bool preMeter { false };
+        bool outputMeter { false };
+        bool loadMeter { false };
+    };
+
     std::vector<Cell> buildChain(int slotIndex) const;
+    std::vector<int> trackIndicesForDevice(int slotIndex) const;
 
     DeviceServiceS m_deviceService;
     EditorServiceS m_editorService;
+
+    bool m_liveActive { false };
+    std::map<const Device *, SavedMeterState> m_savedDeviceMeters;
+    std::vector<bool> m_savedSendMeters;
+    bool m_savedMasterMeter { false };
 };
 
 } // namespace noteahead

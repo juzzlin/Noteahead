@@ -60,15 +60,17 @@ void LevelMeter::write(const double * interleavedStereo, uint32_t frameCount, ui
         return;
     }
 
-    float bufferPeak = 0.0f;
-    double squareSum = 0.0;
-    const uint32_t sampleCount = frameCount * 2;
-    for (uint32_t i = 0; i < sampleCount; i++) {
-        const auto sample = static_cast<float>(interleavedStereo[i]);
-        bufferPeak = std::max(bufferPeak, std::abs(sample));
-        squareSum += static_cast<double>(sample) * sample;
+    float bufferPeak { 0.0f };
+    double squareSum { 0.0 };
+    const uint32_t sampleCount { frameCount * 2 };
+    if (interleavedStereo) {
+        for (uint32_t i = 0; i < sampleCount; i++) {
+            const auto sample { static_cast<float>(interleavedStereo[i]) };
+            bufferPeak = std::max(bufferPeak, std::abs(sample));
+            squareSum += static_cast<double>(sample) * sample;
+        }
     }
-    const auto bufferMeanSquare = static_cast<float>(squareSum / sampleCount);
+    const auto bufferMeanSquare { static_cast<float>(squareSum / sampleCount) };
 
     const float seconds = static_cast<float>(frameCount) / static_cast<float>(sampleRate);
 
