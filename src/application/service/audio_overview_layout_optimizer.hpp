@@ -26,18 +26,18 @@ namespace noteahead {
 //! Reorders node rows within each column band (keeping signal-flow columns intact and
 //! SubMixers above SendEffects) to minimize wire crossings, vertical wire distance,
 //! and intermediate box overlaps.
-class AudioOverviewLayoutOptimizer
-{
-public:
-    struct OptimizationInfo
-    {
-        double initialCost { 0.0 };
-        double finalCost { 0.0 };
-        size_t acceptedMoves { 0 };
-    };
+namespace AudioOverviewLayoutOptimizer {
 
-    static OptimizationInfo optimize(AudioOverviewService::Graph & graph);
+struct OptimizationInfo
+{
+    double initialCost { 0.0 };
+    double finalCost { 0.0 };
+    size_t acceptedMoves { 0 };
 };
+
+OptimizationInfo optimize(AudioOverviewService::Graph & graph);
+
+} // namespace AudioOverviewLayoutOptimizer
 
 } // namespace noteahead
 

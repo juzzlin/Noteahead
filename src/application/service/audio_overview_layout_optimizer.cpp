@@ -17,7 +17,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 #include <map>
 #include <random>
 #include <utility>
@@ -79,133 +78,193 @@ struct SwapGroup
     std::vector<int> rowSlots;
 };
 
-} // namespace
-
-AudioOverviewLayoutOptimizer::OptimizationInfo AudioOverviewLayoutOptimizer::optimize(AudioOverviewService::Graph & graph)
+struct Move
 {
-    const size_t nodeCount { graph.nodes.size() };
-    if (nodeCount == 0) {
-        return {};
+    size_t groupIndex { 0 };
+    size_t fromPos { 0 };
+    size_t toPos { 0 };
+    bool isShift { false };
+};
+
+struct SearchState
+{
+    std::vector<int> rows;
+    double currentCost { 0.0 };
+    std::vector<int> bestRows;
+    double bestCost { 0.0 };
+    size_t acceptedMoves { 0 };
+};
+
+class Optimizer
+{
+public:
+    explicit Optimizer(const AudioOverviewService::Graph & graph)
+      : m_nodeCount { graph.nodes.size() }
+    {
+        if (m_nodeCount == 0) {
+            return;
+        }
+        buildColumnMetrics(graph);
+        buildSwapGroups(graph);
+        buildEdges(graph);
     }
 
-    // Build sorted dense column indices and per-column row bounds matching the renderer.
-    std::map<int, std::pair<int, int>> colRange;
-    std::map<int, std::vector<size_t>> rawColNodes;
-    for (size_t i = 0; i < nodeCount; i++) {
-        const auto & node { graph.nodes[i] };
-        rawColNodes[node.column].push_back(i);
-        if (const auto it { colRange.find(node.column) }; it != colRange.end()) {
-            it->second.first = std::min(it->second.first, node.row);
-            it->second.second = std::max(it->second.second, node.row);
-        } else {
-            colRange[node.column] = { node.row, node.row };
+    AudioOverviewLayoutOptimizer::OptimizationInfo run(AudioOverviewService::Graph & graph)
+    {
+        if (m_nodeCount == 0) {
+            return {};
+        }
+
+        const double initialCost { calculateCost(m_initialRows) };
+        if (m_groups.empty()) {
+            return { initialCost, initialCost, 0 };
+        }
+
+        SearchState state { m_initialRows, initialCost, m_initialRows, initialCost, 0 };
+        runSimulatedAnnealing(state);
+        polishWithGreedySwaps(state);
+
+        for (size_t i = 0; i < m_nodeCount; i++) {
+            graph.nodes[i].row = state.bestRows[i];
+        }
+
+        return { initialCost, state.bestCost, state.acceptedMoves };
+    }
+
+private:
+    void buildColumnMetrics(const AudioOverviewService::Graph & graph)
+    {
+        std::map<int, std::pair<int, int>> colRange;
+        std::map<int, std::vector<size_t>> rawColNodes;
+        for (size_t i = 0; i < m_nodeCount; i++) {
+            const auto & node { graph.nodes[i] };
+            rawColNodes[node.column].push_back(i);
+            if (const auto it { colRange.find(node.column) }; it != colRange.end()) {
+                it->second.first = std::min(it->second.first, node.row);
+                it->second.second = std::max(it->second.second, node.row);
+            } else {
+                colRange[node.column] = { node.row, node.row };
+            }
+        }
+
+        std::vector<int> colRowCount;
+        int maxRows { 0 };
+        for (const auto & [col, range] : colRange) {
+            m_colToRank[col] = m_colBaseRow.size();
+            const int span { range.second - range.first + 1 };
+            m_colBaseRow.push_back(range.first);
+            colRowCount.push_back(span);
+            m_colNodes.push_back(rawColNodes[col]);
+            maxRows = std::max(maxRows, span);
+        }
+
+        m_nodeColRank.assign(m_nodeCount, 0);
+        m_initialRows.assign(m_nodeCount, 0);
+        for (size_t i = 0; i < m_nodeCount; i++) {
+            m_nodeColRank[i] = m_colToRank[graph.nodes[i].column];
+            m_initialRows[i] = graph.nodes[i].row;
+        }
+
+        m_colCenterOffset.assign(colRowCount.size(), 0.0);
+        for (size_t c = 0; c < colRowCount.size(); c++) {
+            m_colCenterOffset[c] = static_cast<double>(maxRows - colRowCount[c]) * 0.5;
         }
     }
 
-    std::map<int, size_t> colToRank;
-    std::vector<int> colBaseRow;
-    std::vector<int> colRowCount;
-    std::vector<std::vector<size_t>> colNodes;
-    int maxRows { 0 };
-    for (const auto & [col, range] : colRange) {
-        const size_t rank { colBaseRow.size() };
-        colToRank[col] = rank;
-        const int span { range.second - range.first + 1 };
-        colBaseRow.push_back(range.first);
-        colRowCount.push_back(span);
-        colNodes.push_back(rawColNodes[col]);
-        maxRows = std::max(maxRows, span);
-    }
-
-    std::vector<size_t> nodeColRank(nodeCount, 0);
-    std::vector<int> initialRows(nodeCount, 0);
-    for (size_t i = 0; i < nodeCount; i++) {
-        nodeColRank[i] = colToRank[graph.nodes[i].column];
-        initialRows[i] = graph.nodes[i].row;
-    }
-
-    std::vector<double> colCenterOffset(colRowCount.size(), 0.0);
-    for (size_t c = 0; c < colRowCount.size(); c++) {
-        colCenterOffset[c] = static_cast<double>(maxRows - colRowCount[c]) * 0.5;
-    }
-
-    const auto nodeY = [&](size_t u, const std::vector<int> & rows) -> double {
-        const size_t c { nodeColRank[u] };
-        return colCenterOffset[c] + static_cast<double>(rows[u] - colBaseRow[c]);
-    };
-
-    // Partition movable nodes into (column, band) swap groups so SubMixers stay above SendEffects.
-    std::map<std::pair<int, int>, std::vector<size_t>> groupedIndices;
-    for (size_t i = 0; i < nodeCount; i++) {
-        const auto & node { graph.nodes[i] };
-        if (node.kind == AudioOverviewService::NodeKind::Master) {
-            continue;
+    void buildSwapGroups(const AudioOverviewService::Graph & graph)
+    {
+        // Keep SubMixers above SendEffects in shared columns by separating them into bands.
+        std::map<std::pair<int, int>, std::vector<size_t>> groupedIndices;
+        for (size_t i = 0; i < m_nodeCount; i++) {
+            const auto & node { graph.nodes[i] };
+            if (node.kind == AudioOverviewService::NodeKind::Master) {
+                continue;
+            }
+            const int band { node.kind == AudioOverviewService::NodeKind::SendEffect ? 1 : 0 };
+            groupedIndices[{ node.column, band }].push_back(i);
         }
-        const int band { node.kind == AudioOverviewService::NodeKind::SendEffect ? 1 : 0 };
-        groupedIndices[{ node.column, band }].push_back(i);
-    }
 
-    std::vector<SwapGroup> groups;
-    size_t movableCount { 0 };
-    for (auto & [key, indices] : groupedIndices) {
-        (void)key;
-        if (indices.size() < 2) {
-            continue;
-        }
-        std::ranges::sort(indices, [&](size_t lhs, size_t rhs) {
-            return initialRows[lhs] < initialRows[rhs];
-        });
-        SwapGroup group;
-        group.initialNodes = indices;
-        group.order = indices;
-        group.rowSlots.reserve(indices.size());
-        for (const size_t idx : indices) {
-            group.rowSlots.push_back(initialRows[idx]);
-        }
-        std::ranges::sort(group.rowSlots);
-        movableCount += indices.size();
-        groups.push_back(std::move(group));
-    }
-
-    std::vector<EdgeInfo> validEdges;
-    std::vector<EdgeInfo> crossableEdges;
-    validEdges.reserve(graph.edges.size());
-    crossableEdges.reserve(graph.edges.size());
-    for (const auto & edge : graph.edges) {
-        if (edge.fromNode < 0 || edge.toNode < 0) {
-            continue;
-        }
-        const auto u { static_cast<size_t>(edge.fromNode) };
-        const auto v { static_cast<size_t>(edge.toNode) };
-        if (u >= nodeCount || v >= nodeCount || u == v) {
-            continue;
-        }
-        const EdgeInfo info { u, v, nodeColRank[u], nodeColRank[v], edgeWeight(edge.kind) };
-        validEdges.push_back(info);
-        if (info.xFrom != info.xTo) {
-            crossableEdges.push_back(info);
+        for (auto & [key, indices] : groupedIndices) {
+            (void)key;
+            if (indices.size() < 2) {
+                continue;
+            }
+            std::ranges::sort(indices, [&](size_t lhs, size_t rhs) {
+                return m_initialRows[lhs] < m_initialRows[rhs];
+            });
+            SwapGroup group;
+            group.initialNodes = indices;
+            group.order = indices;
+            group.rowSlots.reserve(indices.size());
+            for (const size_t idx : indices) {
+                group.rowSlots.push_back(m_initialRows[idx]);
+            }
+            std::ranges::sort(group.rowSlots);
+            m_movableCount += indices.size();
+            m_groups.push_back(std::move(group));
         }
     }
 
-    const auto calculateCost = [&](const std::vector<int> & rows) -> double {
+    void buildEdges(const AudioOverviewService::Graph & graph)
+    {
+        m_validEdges.reserve(graph.edges.size());
+        m_crossableEdges.reserve(graph.edges.size());
+        for (const auto & edge : graph.edges) {
+            if (edge.fromNode < 0 || edge.toNode < 0) {
+                continue;
+            }
+            const auto u { static_cast<size_t>(edge.fromNode) };
+            const auto v { static_cast<size_t>(edge.toNode) };
+            if (u >= m_nodeCount || v >= m_nodeCount || u == v) {
+                continue;
+            }
+            const EdgeInfo info { u, v, m_nodeColRank[u], m_nodeColRank[v], edgeWeight(edge.kind) };
+            m_validEdges.push_back(info);
+            if (info.xFrom != info.xTo) {
+                m_crossableEdges.push_back(info);
+            }
+        }
+    }
+
+    std::vector<size_t> buildGroupPickTable() const
+    {
+        std::vector<size_t> table;
+        for (size_t gi = 0; gi < m_groups.size(); gi++) {
+            for (size_t w = 0; w < m_groups[gi].order.size(); w++) {
+                table.push_back(gi);
+            }
+        }
+        return table;
+    }
+
+    double nodeY(size_t u, const std::vector<int> & rows) const
+    {
+        const size_t c { m_nodeColRank[u] };
+        return m_colCenterOffset[c] + static_cast<double>(rows[u] - m_colBaseRow[c]);
+    }
+
+    double edgeDistanceCost(const std::vector<int> & rows) const
+    {
         double cost { 0.0 };
-
-        // 1. Weighted vertical wire distance
-        for (const auto & e : validEdges) {
+        for (const auto & e : m_validEdges) {
             const double dy { std::abs(nodeY(e.to, rows) - nodeY(e.from, rows)) };
             cost += e.weight * (dy + 0.35 * dy * dy);
         }
+        return cost;
+    }
 
-        // 2. 2D edge crossings
+    double edgeCrossingCost(const std::vector<int> & rows) const
+    {
         constexpr double CrossingWeight { 6.0 };
-        for (size_t i = 0; i < crossableEdges.size(); i++) {
-            const auto & e1 { crossableEdges[i] };
+        double cost { 0.0 };
+        for (size_t i = 0; i < m_crossableEdges.size(); i++) {
+            const auto & e1 { m_crossableEdges[i] };
             const size_t x1a { std::min(e1.xFrom, e1.xTo) };
             const size_t x1b { std::max(e1.xFrom, e1.xTo) };
             const double y1a { e1.xFrom < e1.xTo ? nodeY(e1.from, rows) : nodeY(e1.to, rows) };
             const double y1b { e1.xFrom < e1.xTo ? nodeY(e1.to, rows) : nodeY(e1.from, rows) };
-            for (size_t j = i + 1; j < crossableEdges.size(); j++) {
-                const auto & e2 { crossableEdges[j] };
+            for (size_t j = i + 1; j < m_crossableEdges.size(); j++) {
+                const auto & e2 { m_crossableEdges[j] };
                 if (e1.from == e2.from || e1.from == e2.to || e1.to == e2.from || e1.to == e2.to) {
                     continue;
                 }
@@ -226,10 +285,14 @@ AudioOverviewLayoutOptimizer::OptimizationInfo AudioOverviewLayoutOptimizer::opt
                 }
             }
         }
+        return cost;
+    }
 
-        // 3. Intermediate-column box overlap
+    double boxOverlapCost(const std::vector<int> & rows) const
+    {
         constexpr double BoxOverlapWeight { 2.0 };
-        for (const auto & e : crossableEdges) {
+        double cost { 0.0 };
+        for (const auto & e : m_crossableEdges) {
             const size_t xLeft { std::min(e.xFrom, e.xTo) };
             const size_t xRight { std::max(e.xFrom, e.xTo) };
             if (xRight <= xLeft + 1) {
@@ -239,180 +302,194 @@ AudioOverviewLayoutOptimizer::OptimizationInfo AudioOverviewLayoutOptimizer::opt
             const double yRight { e.xFrom < e.xTo ? nodeY(e.to, rows) : nodeY(e.from, rows) };
             const double span { static_cast<double>(xRight - xLeft) };
             for (size_t c = xLeft + 1; c < xRight; c++) {
-                const double t { static_cast<double>(c - xLeft) / span };
-                const double yMid { yLeft + (yRight - yLeft) * t };
-                for (const size_t k : colNodes[c]) {
+                const double yMid { yLeft + (yRight - yLeft) * (static_cast<double>(c - xLeft) / span) };
+                for (const size_t k : m_colNodes[c]) {
                     if (std::abs(yMid - nodeY(k, rows)) < 0.45) {
                         cost += BoxOverlapWeight;
                     }
                 }
             }
         }
+        return cost;
+    }
 
-        // 4. Gentle rack-order tie-breaker for symmetric / unconnected devices
-        for (const auto & group : groups) {
+    double rackOrderTieBreakCost(const std::vector<int> & rows) const
+    {
+        double cost { 0.0 };
+        for (const auto & group : m_groups) {
             for (size_t i = 0; i < group.initialNodes.size(); i++) {
                 const size_t a { group.initialNodes[i] };
-                cost += 0.01 * static_cast<double>(std::abs(rows[a] - initialRows[a]));
+                cost += 0.01 * static_cast<double>(std::abs(rows[a] - m_initialRows[a]));
                 for (size_t j = i + 1; j < group.initialNodes.size(); j++) {
                     const size_t b { group.initialNodes[j] };
-                    if (initialRows[a] < initialRows[b] && rows[a] > rows[b]) {
+                    if (m_initialRows[a] < m_initialRows[b] && rows[a] > rows[b]) {
                         cost += 0.02;
                     }
                 }
             }
         }
-
         return cost;
-    };
-
-    const double initialCost { calculateCost(initialRows) };
-    if (groups.empty()) {
-        return { initialCost, initialCost, 0 };
     }
 
-    auto rows { initialRows };
-    double currentCost { initialCost };
-    auto bestRows { initialRows };
-    double bestCost { initialCost };
-    size_t acceptedMoves { 0 };
+    double calculateCost(const std::vector<int> & rows) const
+    {
+        return edgeDistanceCost(rows)
+          + edgeCrossingCost(rows)
+          + boxOverlapCost(rows)
+          + rackOrderTieBreakCost(rows);
+    }
 
-    const auto syncGroupRows = [&rows](const SwapGroup & group, size_t lo, size_t hi) {
+    static void syncGroupRows(const SwapGroup & group, size_t lo, size_t hi, std::vector<int> & rows)
+    {
         for (size_t k = lo; k <= hi; k++) {
             rows[group.order[k]] = group.rowSlots[k];
         }
-    };
+    }
 
-    // Build weighted group selection table proportional to group size.
-    std::vector<size_t> groupPickTable;
-    for (size_t gi = 0; gi < groups.size(); gi++) {
-        for (size_t w = 0; w < groups[gi].order.size(); w++) {
-            groupPickTable.push_back(gi);
+    Move planMove(std::mt19937 & rng, const std::vector<size_t> & groupPickTable) const
+    {
+        std::uniform_int_distribution<size_t> groupDist { 0, groupPickTable.size() - 1 };
+        const size_t groupIndex { groupPickTable[groupDist(rng)] };
+        const auto & group { m_groups[groupIndex] };
+
+        std::uniform_int_distribution<size_t> posDist { 0, group.order.size() - 1 };
+        const size_t p { posDist(rng) };
+        size_t q { posDist(rng) };
+        if (q == p) {
+            q = (p + 1) % group.order.size();
+        }
+
+        std::uniform_real_distribution<double> uniDist { 0.0, 1.0 };
+        const bool isShift { uniDist(rng) >= 0.70 };
+        return { groupIndex, p, q, isShift };
+    }
+
+    void applyMove(const Move & move, std::vector<int> & rows)
+    {
+        auto & group { m_groups[move.groupIndex] };
+        const size_t p { move.fromPos };
+        const size_t q { move.toPos };
+        if (move.isShift) {
+            if (p < q) {
+                std::rotate(group.order.begin() + static_cast<ptrdiff_t>(p),
+                            group.order.begin() + static_cast<ptrdiff_t>(p + 1),
+                            group.order.begin() + static_cast<ptrdiff_t>(q + 1));
+            } else {
+                std::rotate(group.order.begin() + static_cast<ptrdiff_t>(q),
+                            group.order.begin() + static_cast<ptrdiff_t>(p),
+                            group.order.begin() + static_cast<ptrdiff_t>(p + 1));
+            }
+            syncGroupRows(group, std::min(p, q), std::max(p, q), rows);
+        } else {
+            std::swap(group.order[p], group.order[q]);
+            rows[group.order[p]] = group.rowSlots[p];
+            rows[group.order[q]] = group.rowSlots[q];
         }
     }
 
-    // Deterministic simulated annealing (Heimer-style cooling & slice schedule)
-    std::mt19937 rng { 42 };
-    std::uniform_int_distribution<size_t> groupDist { 0, groupPickTable.size() - 1 };
-    std::uniform_real_distribution<double> uniDist { 0.0, 1.0 };
+    void undoMove(const Move & move, std::vector<int> & rows)
+    {
+        applyMove({ move.groupIndex, move.toPos, move.fromPos, move.isShift }, rows);
+    }
 
-    constexpr double t0 { 12.0 };
-    constexpr double t1 { 0.02 };
-    constexpr double cooling { 0.75 };
-    constexpr size_t stuckLimit { 2 };
-    constexpr double stuckTh { 0.005 };
-    const size_t sliceSize { std::max<size_t>(32, movableCount * 16) };
+    void runSimulatedAnnealing(SearchState & state)
+    {
+        const auto groupPickTable { buildGroupPickTable() };
+        std::mt19937 rng { 42 };
+        std::uniform_real_distribution<double> uniDist { 0.0, 1.0 };
 
-    double tC { t0 };
-    while (tC > t1 && currentCost > 0.0) {
-        size_t stuckCounter { 0 };
-        do {
-            const double sliceCost { currentCost };
-            for (size_t iter = 0; iter < sliceSize; iter++) {
-                auto & group { groups[groupPickTable[groupDist(rng)]] };
-                std::uniform_int_distribution<size_t> posDist { 0, group.order.size() - 1 };
-                const size_t p { posDist(rng) };
-                size_t q { posDist(rng) };
-                if (q == p) {
-                    q = (p + 1) % group.order.size();
-                }
+        constexpr double t0 { 12.0 };
+        constexpr double t1 { 0.02 };
+        constexpr double cooling { 0.75 };
+        constexpr size_t stuckLimit { 2 };
+        constexpr double stuckTh { 0.005 };
+        const size_t sliceSize { std::max<size_t>(32, m_movableCount * 16) };
 
-                const bool isShift { uniDist(rng) >= 0.70 };
-                const size_t lo { std::min(p, q) };
-                const size_t hi { std::max(p, q) };
-
-                if (isShift) {
-                    if (p < q) {
-                        std::rotate(group.order.begin() + static_cast<ptrdiff_t>(p),
-                                    group.order.begin() + static_cast<ptrdiff_t>(p + 1),
-                                    group.order.begin() + static_cast<ptrdiff_t>(q + 1));
-                    } else {
-                        std::rotate(group.order.begin() + static_cast<ptrdiff_t>(q),
-                                    group.order.begin() + static_cast<ptrdiff_t>(p),
-                                    group.order.begin() + static_cast<ptrdiff_t>(p + 1));
-                    }
-                    syncGroupRows(group, lo, hi);
-                } else {
-                    std::swap(group.order[p], group.order[q]);
-                    rows[group.order[p]] = group.rowSlots[p];
-                    rows[group.order[q]] = group.rowSlots[q];
-                }
-
-                const double newCost { calculateCost(rows) };
-                const double delta { newCost - currentCost };
-                if (delta <= 0.0 || uniDist(rng) < std::exp(-delta / tC)) {
-                    currentCost = newCost;
-                    acceptedMoves++;
-                    if (currentCost < bestCost) {
-                        bestCost = currentCost;
-                        bestRows = rows;
-                    }
-                } else {
-                    if (isShift) {
-                        if (p < q) {
-                            std::rotate(group.order.begin() + static_cast<ptrdiff_t>(p),
-                                        group.order.begin() + static_cast<ptrdiff_t>(q),
-                                        group.order.begin() + static_cast<ptrdiff_t>(q + 1));
-                        } else {
-                            std::rotate(group.order.begin() + static_cast<ptrdiff_t>(q),
-                                        group.order.begin() + static_cast<ptrdiff_t>(q + 1),
-                                        group.order.begin() + static_cast<ptrdiff_t>(p + 1));
+        double tC { t0 };
+        while (tC > t1 && state.currentCost > 0.0) {
+            size_t stuckCounter { 0 };
+            do {
+                const double sliceCost { state.currentCost };
+                for (size_t iter = 0; iter < sliceSize; iter++) {
+                    const Move move { planMove(rng, groupPickTable) };
+                    applyMove(move, state.rows);
+                    const double newCost { calculateCost(state.rows) };
+                    const double delta { newCost - state.currentCost };
+                    if (delta <= 0.0 || uniDist(rng) < std::exp(-delta / tC)) {
+                        state.currentCost = newCost;
+                        state.acceptedMoves++;
+                        if (state.currentCost < state.bestCost) {
+                            state.bestCost = state.currentCost;
+                            state.bestRows = state.rows;
                         }
-                        syncGroupRows(group, lo, hi);
                     } else {
-                        std::swap(group.order[p], group.order[q]);
-                        rows[group.order[p]] = group.rowSlots[p];
-                        rows[group.order[q]] = group.rowSlots[q];
+                        undoMove(move, state.rows);
                     }
                 }
-            }
-            const double relGain { sliceCost > 1e-9 ? (sliceCost - currentCost) / sliceCost : 0.0 };
-            stuckCounter = relGain < stuckTh ? stuckCounter + 1 : 0;
-        } while (stuckCounter < stuckLimit);
+                const double relGain { sliceCost > 1e-9 ? (sliceCost - state.currentCost) / sliceCost : 0.0 };
+                stuckCounter = relGain < stuckTh ? stuckCounter + 1 : 0;
+            } while (stuckCounter < stuckLimit);
 
-        tC *= cooling;
+            tC *= cooling;
+        }
     }
 
-    // Restore best SA solution and sync group orders before greedy deterministic polish
-    rows = bestRows;
-    for (auto & group : groups) {
-        std::ranges::sort(group.order, [&](size_t lhs, size_t rhs) {
-            return rows[lhs] < rows[rhs];
-        });
-    }
+    void polishWithGreedySwaps(SearchState & state)
+    {
+        state.rows = state.bestRows;
+        for (auto & group : m_groups) {
+            std::ranges::sort(group.order, [&](size_t lhs, size_t rhs) {
+                return state.rows[lhs] < state.rows[rhs];
+            });
+        }
 
-    // Post-annealing deterministic pairwise-swap hill climb
-    bool improved { true };
-    while (improved) {
-        improved = false;
-        for (auto & group : groups) {
-            for (size_t i = 0; i < group.order.size(); i++) {
-                for (size_t j = i + 1; j < group.order.size(); j++) {
-                    std::swap(group.order[i], group.order[j]);
-                    rows[group.order[i]] = group.rowSlots[i];
-                    rows[group.order[j]] = group.rowSlots[j];
-
-                    const double candidateCost { calculateCost(rows) };
-                    if (candidateCost + 1e-9 < bestCost) {
-                        bestCost = candidateCost;
-                        bestRows = rows;
-                        improved = true;
-                        acceptedMoves++;
-                    } else {
-                        std::swap(group.order[i], group.order[j]);
-                        rows[group.order[i]] = group.rowSlots[i];
-                        rows[group.order[j]] = group.rowSlots[j];
+        bool improved { true };
+        while (improved) {
+            improved = false;
+            for (size_t gi = 0; gi < m_groups.size(); gi++) {
+                const size_t count { m_groups[gi].order.size() };
+                for (size_t i = 0; i < count; i++) {
+                    for (size_t j = i + 1; j < count; j++) {
+                        const Move swapMove { gi, i, j, false };
+                        applyMove(swapMove, state.rows);
+                        const double candidateCost { calculateCost(state.rows) };
+                        if (candidateCost + 1e-9 < state.bestCost) {
+                            state.bestCost = candidateCost;
+                            state.bestRows = state.rows;
+                            improved = true;
+                            state.acceptedMoves++;
+                        } else {
+                            undoMove(swapMove, state.rows);
+                        }
                     }
                 }
             }
         }
     }
 
-    for (size_t i = 0; i < nodeCount; i++) {
-        graph.nodes[i].row = bestRows[i];
-    }
+    size_t m_nodeCount { 0 };
+    std::map<int, size_t> m_colToRank;
+    std::vector<int> m_colBaseRow;
+    std::vector<double> m_colCenterOffset;
+    std::vector<std::vector<size_t>> m_colNodes;
+    std::vector<size_t> m_nodeColRank;
+    std::vector<int> m_initialRows;
+    std::vector<SwapGroup> m_groups;
+    size_t m_movableCount { 0 };
+    std::vector<EdgeInfo> m_validEdges;
+    std::vector<EdgeInfo> m_crossableEdges;
+};
 
-    return { initialCost, bestCost, acceptedMoves };
+} // namespace
+
+namespace AudioOverviewLayoutOptimizer {
+
+OptimizationInfo optimize(AudioOverviewService::Graph & graph)
+{
+    Optimizer optimizer { graph };
+    return optimizer.run(graph);
 }
+
+} // namespace AudioOverviewLayoutOptimizer
 
 } // namespace noteahead
