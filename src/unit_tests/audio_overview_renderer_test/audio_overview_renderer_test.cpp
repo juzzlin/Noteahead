@@ -134,15 +134,16 @@ void AudioOverviewRendererTest::test_hitTest_shouldIdentifyInsertCellsAcrossPanA
     AudioOverviewRenderer renderer;
     renderer.setNodes(nodes);
 
-    // First cell of column 0 / row 0 sits at logical x=[28..68+], y=[61..87]
-    const qreal cell0X { 40.0 };
-    const qreal cell0Y { 74.0 };
+    const auto box0 { renderer.boxRects().at(0).toMap() };
+    // First cell inside column 0 / row 0 box
+    const qreal cell0X { box0["x"].toReal() + 22.0 };
+    const qreal cell0Y { box0["y"].toReal() + 56.0 };
     const auto hit0 { renderer.hitTest(cell0X, cell0Y) };
     QCOMPARE(hit0["nodeIndex"].toInt(), 0);
     QCOMPARE(hit0["cellIndex"].toInt(), 0);
 
     // Node header inside box returns nodeIndex 0, cellIndex -1
-    const auto headerHit { renderer.hitTest(40.0, 32.0) };
+    const auto headerHit { renderer.hitTest(cell0X, box0["y"].toReal() + 14.0) };
     QCOMPARE(headerHit["nodeIndex"].toInt(), 0);
     QCOMPARE(headerHit["cellIndex"].toInt(), -1);
 
@@ -209,6 +210,75 @@ void AudioOverviewRendererTest::test_noteAnimation_shouldTriggerOnNewSerialAndDe
     }
     const auto decayedImage { renderToImage(renderer) };
     QCOMPARE(decayedImage, idleImage);
+}
+
+void AudioOverviewRendererTest::test_layout_boxesInSameColumn_shouldHaveEqualWidth()
+{
+    QVariantList longChain;
+    longChain << QVariantMap { { "kind", 3 }, { "label", QStringLiteral("Equalizer") }, { "enabled", true } };
+    longChain << QVariantMap { { "kind", 3 }, { "label", QStringLiteral("Compressor") }, { "enabled", true } };
+    longChain << QVariantMap { { "kind", 3 }, { "label", QStringLiteral("Delay") }, { "enabled", true } };
+    longChain << QVariantMap { { "kind", 2 }, { "label", QString {} }, { "enabled", true } };
+
+    QVariantList nodes;
+    nodes << QVariantMap {
+        { "kind", 0 },
+        { "slot", 0 },
+        { "name", QStringLiteral("A") },
+        { "column", 0 },
+        { "row", 0 },
+    };
+    nodes << QVariantMap {
+        { "kind", 0 },
+        { "slot", 1 },
+        { "name", QStringLiteral("Long Synth") },
+        { "column", 0 },
+        { "row", 1 },
+        { "chain", longChain },
+    };
+    nodes << QVariantMap {
+        { "kind", 2 },
+        { "slot", 0 },
+        { "name", QStringLiteral("Master") },
+        { "column", 1 },
+        { "row", 0 },
+    };
+
+    AudioOverviewRenderer renderer;
+    renderer.setNodes(nodes);
+    const auto rects = renderer.boxRects();
+    QCOMPARE(rects.size(), 3);
+
+    const auto rect0 { rects.at(0).toMap() };
+    const auto rect1 { rects.at(1).toMap() };
+    const auto rect2 { rects.at(2).toMap() };
+    QCOMPARE(rect0["x"].toReal(), rect1["x"].toReal());
+    QCOMPARE(rect0["width"].toReal(), rect1["width"].toReal());
+    QCOMPARE(rect0["width"].toReal(), rect2["width"].toReal());
+    const qreal w { rect0["width"].toReal() };
+    QVERIFY(w > 148.0);
+    QVERIFY(qFuzzyCompare(rect2["x"].toReal() - rect0["x"].toReal(), w * 1.2));
+    QVERIFY(qFuzzyCompare(rect2["x"].toReal() - (rect0["x"].toReal() + w), w * 0.2));
+    const qreal h { rect0["height"].toReal() };
+    QVERIFY(qFuzzyCompare(rect1["y"].toReal() - (rect0["y"].toReal() + h), 18.0 + h * 0.20));
+}
+
+void AudioOverviewRendererTest::test_layout_columns_shouldBeVerticallyCentered()
+{
+    QVariantList nodes;
+    nodes << QVariantMap { { "kind", 0 }, { "slot", 0 }, { "name", QStringLiteral("D1") }, { "column", 0 }, { "row", 0 } };
+    nodes << QVariantMap { { "kind", 0 }, { "slot", 1 }, { "name", QStringLiteral("D2") }, { "column", 0 }, { "row", 1 } };
+    nodes << QVariantMap { { "kind", 0 }, { "slot", 2 }, { "name", QStringLiteral("D3") }, { "column", 0 }, { "row", 2 } };
+    nodes << QVariantMap { { "kind", 2 }, { "slot", 0 }, { "name", QStringLiteral("Master") }, { "column", 1 }, { "row", 0 } };
+
+    AudioOverviewRenderer renderer;
+    renderer.setNodes(nodes);
+    const auto rects = renderer.boxRects();
+    QCOMPARE(rects.size(), 4);
+
+    const auto midRect { rects.at(1).toMap() };
+    const auto masterRect { rects.at(3).toMap() };
+    QCOMPARE(masterRect["y"].toReal(), midRect["y"].toReal());
 }
 
 } // namespace noteahead

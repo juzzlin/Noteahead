@@ -37,6 +37,7 @@ AnimatedDialog {
     property bool showSidechains: true
     property bool showModulation: true
     property bool showCpu: true
+    property bool needsInitialCenter: false
 
     Universal.theme: Universal.Dark
     Universal.accent: themeService.accentColor
@@ -82,6 +83,25 @@ AnimatedDialog {
         root.panY = (viewport.height - mapRenderer.logicalHeight * root.zoom) * 0.5;
     }
 
+    function centerView(): void {
+        const scaledW = mapRenderer.logicalWidth * root.zoom;
+        const scaledH = mapRenderer.logicalHeight * root.zoom;
+        root.panX = (viewport.width > 0 && scaledW > 0)
+            ? (viewport.width - scaledW) * 0.5
+            : 0.0;
+        root.panY = (viewport.height > 0 && scaledH > 0 && scaledH < viewport.height)
+            ? (viewport.height - scaledH) * 0.5
+            : 0.0;
+    }
+
+    function tryInitialCenter(): void {
+        if (!root.needsInitialCenter || viewport.width <= 0 || viewport.height <= 0 || mapRenderer.logicalWidth <= 0) {
+            return;
+        }
+        root.centerView();
+        root.needsInitialCenter = false;
+    }
+
     function handleWheel(wheel): void {
         if (wheel.modifiers & Qt.ControlModifier) {
             const factor = wheel.angleDelta.y > 0 ? 1.15 : (1.0 / 1.15);
@@ -115,10 +135,11 @@ AnimatedDialog {
     // Nothing is cached in the controller, so the map is built fresh each time it is shown and
     // cannot show a rack that has since been changed.
     onAboutToShow: {
-        root.panX = 0.0;
-        root.panY = 0.0;
+        root.needsInitialCenter = true;
         audioOverviewController.refresh();
         audioOverviewController.setLiveActive(true);
+        root.tryInitialCenter();
+        Qt.callLater(root.tryInitialCenter);
         mapRenderer.hoveredNode = -1;
         mapRenderer.hoveredCell = -1;
         contentHost.forceActiveFocus();
@@ -267,6 +288,8 @@ AnimatedDialog {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
+                onWidthChanged: root.tryInitialCenter()
+                onHeightChanged: root.tryInitialCenter()
 
                 AudioOverviewRenderer {
                     id: mapRenderer

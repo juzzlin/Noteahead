@@ -29,6 +29,8 @@ private slots:
     void test_hitTest_shouldIdentifyInsertCellsAcrossPanAndZoom();
     void test_edgeTelemetry_flashEnvelope_shouldAttackOnTransientAndDecayToIdle();
     void test_noteAnimation_shouldTriggerOnNewSerialAndDecayBackToIdle();
+    void test_layout_boxesInSameColumn_shouldHaveEqualWidth();
+    void test_layout_columns_shouldBeVerticallyCentered();
 };
 
 } // namespace noteahead

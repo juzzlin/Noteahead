@@ -274,12 +274,20 @@ void AudioOverviewServiceTest::test_ranking_shouldPlaceGroupsRightOfMembersAndMa
     fixture.addDevice(0, "Device 1");
     fixture.deviceService->setDevice(1, std::make_shared<SubMixerDevice>("Group"));
     QVERIFY(fixture.deviceService->addSubMixerMember(1, 0));
+    fixture.addSendEffect(0);
 
     const auto graph = fixture.service->build();
     const auto & member = nodeForSlot(graph, 0);
     const auto & group = nodeForSlot(graph, 1);
     QVERIFY2(group.column > member.column,
              qPrintable(QString { "Group at column %1, member at %2" }.arg(group.column).arg(member.column)));
+
+    const auto send = std::ranges::find_if(graph.nodes, [](const auto & node) {
+        return node.kind == AudioOverviewService::NodeKind::SendEffect;
+    });
+    QVERIFY(send != graph.nodes.end());
+    QCOMPARE(send->column, group.column);
+    QVERIFY(send->row > group.row);
 
     const auto master = std::ranges::find_if(graph.nodes, [](const auto & node) {
         return node.kind == AudioOverviewService::NodeKind::Master;
