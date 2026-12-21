@@ -1,0 +1,26 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        synth_saw_device.cpp
+        synth_saw_device.hpp
+        synth_saw_oscillator.cpp
+        synth_saw_oscillator.hpp
+        synth_saw_presets.cpp
+        synth_saw_presets.hpp
+        synth_saw_registration.cpp
+        synth_saw_voice.cpp
+        synth_saw_voice.hpp
+    VIEW_SOURCES
+        synth_saw_dialog_model.cpp
+        synth_saw_dialog_model.hpp
+        synth_saw_view_registration.cpp
+    QML_FILES
+        SynthSawDialog.qml
+        SynthSawDialog_Envelopes.qml
+        SynthSawDialog_Filter.qml
+        SynthSawDialog_Global.qml
+        SynthSawDialog_Mod.qml
+        SynthSawDialog_Oscillator.qml
+        SynthSawDialog_Presets.qml
+        SynthSawDialog_Scope.qml
+        SynthSawDialog_Unison.qml
+)

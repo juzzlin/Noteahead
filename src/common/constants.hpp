@@ -158,6 +158,7 @@ QString electricBassDeviceName();
 QString pianoSynthAcousticDeviceName();
 QString synth5DeviceName();
 QString synthDDeviceName();
+QString synthSawDeviceName();
 QString snareSynthDeviceName();
 QString stereoPercussionsDeviceName();
 QString subMixerDeviceName();
