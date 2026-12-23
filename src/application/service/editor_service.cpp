@@ -22,6 +22,7 @@
 #include <tuple>
 
 #include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../common/constants/project_keys.hpp"
 #include "../../common/constants/song_keys.hpp"
 #include "../../common/constants/ui_keys.hpp"
@@ -61,6 +62,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QVariant>
 
 namespace noteahead {
@@ -324,6 +326,11 @@ void EditorService::fromXml(QString xml, QString projectDirectory)
                 // setSong() resets the transient editor state, so the date the project was created
                 // is carried over the top of it. Without this the project would be stamped as
                 // created today on the next save, every time it was opened.
+                std::map<std::string, std::string> extractedPaths;
+                song->visitAudioClips([&](const AudioClip & clip) {
+                    extractedPaths[clip.filePath] = m_dataService->resolvePath(QString::fromStdString(clip.filePath)).toStdString();
+                });
+                song->replaceAudioClipPaths(extractedPaths);
                 if (!projectDirectory.isEmpty()) {
                     song->makeAudioClipPathsAbsolute(projectDirectory.toStdString());
                 }
@@ -431,6 +438,35 @@ void EditorService::loadVersion(QString xml)
     emit currentFileNameChanged();
 }
 
+std::map<QString, QString> EditorService::audioClipFilesToEmbed() const
+{
+    std::set<QString> filePaths;
+    m_song->visitAudioClips([&filePaths](const AudioClip & clip) {
+        filePaths.insert(QString::fromStdString(clip.filePath));
+    });
+    // All embedded files are extracted into one directory, so the names must differ from each other
+    // and from those of the Sampler
+    const QString namePrefix { "clip-" };
+    std::map<QString, QString> files;
+    for (auto && filePath : filePaths) {
+        const QFileInfo fileInfo { filePath };
+        if (!fileInfo.isFile()) {
+            continue;
+        }
+        const auto baseName = fileInfo.completeBaseName();
+        const auto name = baseName.startsWith(namePrefix) ? baseName : namePrefix + baseName;
+        const auto embeddedPath = [&name](const QString & postfix) {
+            return Constants::NahdXml::embeddedDataPathPrefix() + name + postfix + Constants::NahdXml::embeddedDataFileSuffix();
+        };
+        auto path = embeddedPath({});
+        for (int i = 2; files.contains(path); i++) {
+            path = embeddedPath("-" + QString::number(i));
+        }
+        files[path] = filePath;
+    }
+    return files;
+}
+
 QString EditorService::toXml()
 {
     QString xml;
@@ -465,6 +501,14 @@ QString EditorService::toXml()
     const auto audioRecorderSerializationCallback = [this](ProjectWriter & writer) {
         emit audioRecorderSerializationRequested(writer);
     };
+    const auto clipFiles = audioClipFilesToEmbed();
+    std::map<std::string, std::string> embeddedPaths;
+    std::map<std::string, std::string> filePaths;
+    for (auto && [embeddedPath, filePath] : clipFiles) {
+        embeddedPaths[filePath.toStdString()] = embeddedPath.toStdString();
+        filePaths[embeddedPath.toStdString()] = filePath.toStdString();
+    }
+    m_song->replaceAudioClipPaths(embeddedPaths);
     // A song that has no place yet has nothing for the paths to be relative to
     const auto projectDirectory = m_song->fileName().empty() ? std::string {} : QFileInfo { QString::fromStdString(m_song->fileName()) }.absolutePath().toStdString();
     if (!projectDirectory.empty()) {
@@ -474,11 +518,13 @@ QString EditorService::toXml()
     if (!projectDirectory.empty()) {
         m_song->makeAudioClipPathsAbsolute(projectDirectory);
     }
+    m_song->replaceAudioClipPaths(filePaths);
 
     // Beside the song rather than in it: the panel is how the project is played, not part of the music
     emit performancePanelSerializationRequested(writer);
 
     emit dataSerializationRequested(writer);
+    m_dataService->serializeDataToXml(writer, clipFiles);
 
     writer.writeEndElement();
     writer.writeEndDocument();
@@ -526,18 +572,24 @@ void EditorService::save()
 
 void EditorService::saveAs(QString fileName)
 {
-    if (QFile file { fileName }; file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    // Replaces the old file only when all of the new one is written: the audio of the clips may be
+    // nowhere else
+    QSaveFile file { fileName };
+    file.setDirectWriteFallback(true);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         juzzlin::L(TAG).info() << "Saving to " << fileName.toStdString();
         m_song->setFileName(fileName.toStdString());
         emit projectPathChanged(QFileInfo { fileName }.absolutePath().toStdString());
         file.write(toXml().toUtf8());
+        if (!file.commit()) {
+            throw std::runtime_error("Failed to write file: " + fileName.toStdString());
+        }
         setSavedWith({ Constants::applicationVersion(), Constants::applicationCommit(), Constants::applicationCommitDirty() });
         const auto message = QString { "Project successfully saved to: %1 " }.arg(fileName);
         juzzlin::L(TAG).info() << message.toStdString();
         emit statusTextRequested(message);
         emit currentFileNameChanged();
         setIsModified(false);
-        file.close();
         emit projectSaved(fileName);
     } else {
         throw std::runtime_error("Failed to open file for writing: " + fileName.toStdString());

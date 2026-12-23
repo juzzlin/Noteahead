@@ -7,6 +7,8 @@ New features:
 
 * Audio clips: record or import audio on a column, drawn as a waveform down its lines and played through the inserts and sends of the track
 
+  - The audio is saved in the project
+
   - Choose input 1, input 2 or stereo, with a level meter under the editor while a column is armed
 
 * Audio Track: add a device for tracks that only play audio clips

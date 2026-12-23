@@ -297,6 +297,8 @@ QString xmlKeyShowGuides();
 QString xmlKeyFftRate();
 QString xmlKeyGraphStyle();
 QString embeddedDataFileSuffix();
+//! What the paths of the audio inside the project start with
+QString embeddedDataPathPrefix();
 QString xmlValueSamplers();
 QString xmlValueSynths();
 QString xmlValueModulators();

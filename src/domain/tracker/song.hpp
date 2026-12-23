@@ -240,6 +240,8 @@ public:
     uint64_t nextFreeAudioClipId();
     //! The clips name their files relative to the project in the project file, so that the two can be
     //! moved together, and absolutely while the song is open, whatever it is then saved as.
+    //! Swaps the paths of the clips for the ones they map to, leaving those that are not in the map.
+    void replaceAudioClipPaths(const std::map<std::string, std::string> & paths);
     void makeAudioClipPathsRelative(const std::string & projectDirectory);
     void makeAudioClipPathsAbsolute(const std::string & projectDirectory);
 

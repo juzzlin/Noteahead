@@ -213,10 +213,36 @@ QString DataService::resolvePath(const QString & nahdPath) const
     return nahdPath;
 }
 
-void DataService::serializeDataToXml(ProjectWriter & writer, const std::map<QString, QString> & embedFiles) const
+QByteArray DataService::encoded(const QString & filePath)
+{
+    const QFileInfo fileInfo { filePath };
+    if (const auto it = m_encodedFiles.find(filePath); it != m_encodedFiles.end() && it->second.lastModified == fileInfo.lastModified() && it->second.size == fileInfo.size()) {
+        if (const auto data = fileContents(it->second.encodedPath); !data.isEmpty()) {
+            return data;
+        }
+    }
+
+    const EncodedFile encodedFile { fileInfo.lastModified(), fileInfo.size(), {} };
+    const auto data = flacEncoded(filePath);
+    // A file that is FLAC already costs nothing to read again
+    if (data.isEmpty() || data.size() == fileInfo.size()) {
+        return data;
+    }
+    if (!m_encodedDir) {
+        m_encodedDir = std::make_unique<QTemporaryDir>();
+    }
+    const auto encodedPath = m_encodedDir->filePath(QString::number(m_encodedFiles.size()) + Constants::NahdXml::embeddedDataFileSuffix());
+    if (QFile file { encodedPath }; m_encodedDir->isValid() && file.open(QIODevice::WriteOnly) && file.write(data) == data.size()) {
+        m_encodedFiles[filePath] = encodedFile;
+        m_encodedFiles[filePath].encodedPath = encodedPath;
+    }
+    return data;
+}
+
+void DataService::serializeDataToXml(ProjectWriter & writer, const std::map<QString, QString> & embedFiles)
 {
     for (const auto & [nahdPath, realPath] : embedFiles) {
-        auto data = flacEncoded(realPath);
+        auto data = encoded(realPath);
         if (data.isEmpty()) {
             // Nothing libsndfile could re-encode. Embedding it as it stands keeps the project
             // whole; it is read back by content, so the name saying FLAC does it no harm.

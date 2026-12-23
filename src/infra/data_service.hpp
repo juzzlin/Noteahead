@@ -16,6 +16,8 @@
 #ifndef DATA_SERVICE_HPP
 #define DATA_SERVICE_HPP
 
+#include <QByteArray>
+#include <QDateTime>
 #include <QString>
 #include <QTemporaryDir>
 #include <map>
@@ -38,10 +40,23 @@ public:
     void extractDataFromXml(const QString & xml);
     void extractData(ProjectReader & reader);
     QString resolvePath(const QString & nahdPath) const;
-    void serializeDataToXml(ProjectWriter & writer, const std::map<QString, QString> & embedFiles) const;
+    void serializeDataToXml(ProjectWriter & writer, const std::map<QString, QString> & embedFiles);
     void clear();
 
 private:
+    //! The file at @p filePath as FLAC, encoded only once for as long as the file stays the same
+    QByteArray encoded(const QString & filePath);
+
+    struct EncodedFile
+    {
+        QDateTime lastModified;
+        qint64 size { 0 };
+        QString encodedPath;
+    };
+
+    std::unique_ptr<QTemporaryDir> m_encodedDir;
+    std::map<QString, EncodedFile> m_encodedFiles;
+
     std::unique_ptr<QTemporaryDir> m_tempDir;
     std::map<QString, QString> m_extractedFiles;
 };

@@ -38,8 +38,6 @@ QString xmlKeyLoopStart();
 QString xmlKeyChokeGroup();
 QString xmlKeyMono();
 
-QString embeddedDataPathPrefix();
-
 } // namespace NahdXml
 
 } // namespace noteahead::Constants

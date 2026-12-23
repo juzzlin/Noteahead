@@ -967,6 +967,15 @@ uint64_t Song::nextFreeAudioClipId()
     return nextId;
 }
 
+void Song::replaceAudioClipPaths(const std::map<std::string, std::string> & paths)
+{
+    visitAudioClips([&paths](AudioClip & clip) {
+        if (const auto it = paths.find(clip.filePath); it != paths.end()) {
+            clip.filePath = it->second;
+        }
+    });
+}
+
 void Song::makeAudioClipPathsRelative(const std::string & projectDirectory)
 {
     visitAudioClips([&projectDirectory](AudioClip & clip) {
@@ -982,7 +991,9 @@ void Song::makeAudioClipPathsRelative(const std::string & projectDirectory)
 void Song::makeAudioClipPathsAbsolute(const std::string & projectDirectory)
 {
     visitAudioClips([&projectDirectory](AudioClip & clip) {
-        if (!clip.filePath.empty() && std::filesystem::path { clip.filePath }.is_relative()) {
+        // Audio that should have been in the project but is not has no place on the disk either
+        const auto embedded = clip.filePath.starts_with(Constants::NahdXml::embeddedDataPathPrefix().toStdString());
+        if (!clip.filePath.empty() && !embedded && std::filesystem::path { clip.filePath }.is_relative()) {
             clip.filePath = (std::filesystem::path { projectDirectory } / clip.filePath).lexically_normal().generic_string();
         }
     });

@@ -1244,6 +1244,11 @@ QString xmlKeyGraphStyle()
     return "graphStyle";
 }
 
+QString embeddedDataPathPrefix()
+{
+    return "nahd://";
+}
+
 QString embeddedDataFileSuffix()
 {
     // Embedded audio is always stored as FLAC, whatever the file it came from was: it is lossless

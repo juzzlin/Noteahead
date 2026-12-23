@@ -89,11 +89,6 @@ QString xmlKeyMono()
     return "mono";
 }
 
-QString embeddedDataPathPrefix()
-{
-    return "nahd://";
-}
-
 } // namespace NahdXml
 
 } // namespace noteahead::Constants

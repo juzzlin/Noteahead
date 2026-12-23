@@ -30,7 +30,10 @@ private slots:
     void test_deleteAudioClip_shouldBeUndoable();
     void test_waveform_shouldHaveTheExtremesOfAllChannels();
     void test_waveform_missingFile_shouldHaveNoPeaks();
-    void test_save_projectMovedWithItsAudio_shouldFindTheFile();
+    void test_save_audioFileDeleted_shouldPlayTheAudioInTheProject();
+    void test_save_sameFileNames_shouldKeepThemApart();
+    void test_save_repeated_shouldKeepTheProjectTheSame();
+    void test_save_missingFile_shouldKeepItsPath();
 };
 
 } // namespace noteahead

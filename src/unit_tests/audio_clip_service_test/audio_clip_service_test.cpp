@@ -153,23 +153,91 @@ void AudioClipServiceTest::test_waveform_missingFile_shouldHaveNoPeaks()
     QVERIFY(waveform->peaks.empty());
 }
 
-void AudioClipServiceTest::test_save_projectMovedWithItsAudio_shouldFindTheFile()
+void AudioClipServiceTest::test_save_audioFileDeleted_shouldPlayTheAudioInTheProject()
+{
+    const QTemporaryDir directory;
+    const auto project = directory.filePath("song.nahd");
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    const auto audioFile = writeAudioFile(directory);
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 0, audioFile));
+    const auto clip = editorService->audioClips({ 0, 0, 0 }).at(0);
+
+    editorService->saveAs(project);
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).at(0), clip);
+    QVERIFY(QFile::remove(audioFile));
+
+    const auto otherEditorService = makeEditorService();
+    otherEditorService->load(project);
+    const auto loaded = otherEditorService->audioClips({ 0, 0, 0 }).at(0);
+    QCOMPARE(loaded.name, clip.name);
+    QCOMPARE(loaded.frameCount, clip.frameCount);
+
+    SndFileReader reader;
+    AudioFileReader::Info info;
+    QVERIFY(reader.open(loaded.filePath, AudioFileReader::Mode::Read, info));
+    QCOMPARE(info.frames, 2000);
+    QCOMPARE(info.samplerate, 48000);
+    std::vector<float> samples(4000);
+    QCOMPARE(reader.readFloat(samples), 2000);
+    QVERIFY(std::abs(samples.at(1500 * 2) - 0.5f) < 1.0e-4f);
+    QVERIFY(std::abs(samples.at(1500 * 2 + 1) + 0.25f) < 1.0e-4f);
+}
+
+void AudioClipServiceTest::test_save_sameFileNames_shouldKeepThemApart()
+{
+    const QTemporaryDir directory;
+    const QTemporaryDir otherDirectory;
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 0, writeAudioFile(directory)));
+    QVERIFY(service.addAudioClip({ 0, 1, 0 }, 0, writeAudioFile(otherDirectory)));
+    // Both clips of one file, on the other hand, share it
+    QVERIFY(service.addAudioClip({ 0, 1, 0 }, 32, writeAudioFile(otherDirectory)));
+    QCOMPARE(editorService->audioClipFilesToEmbed().size(), size_t { 2 });
+
+    const auto otherEditorService = makeEditorService();
+    otherEditorService->fromXml(editorService->toXml());
+
+    QCOMPARE(otherEditorService->audioClipFilesToEmbed().size(), size_t { 2 });
+    const auto first = otherEditorService->audioClips({ 0, 0, 0 }).at(0).filePath;
+    const auto second = otherEditorService->audioClips({ 0, 1, 0 }).at(0).filePath;
+    QVERIFY(first != second);
+    QVERIFY(QFile::exists(QString::fromStdString(first)));
+    QVERIFY(QFile::exists(QString::fromStdString(second)));
+}
+
+void AudioClipServiceTest::test_save_repeated_shouldKeepTheProjectTheSame()
 {
     const QTemporaryDir directory;
     const auto editorService = makeEditorService();
     AudioClipService service { editorService };
     QVERIFY(service.addAudioClip({ 0, 0, 0 }, 0, writeAudioFile(directory)));
-    const auto pathBefore = editorService->audioClips({ 0, 0, 0 }).at(0).filePath;
+    const auto xml = editorService->toXml();
+    QCOMPARE(editorService->toXml(), xml);
 
+    // Nor does loading it change the names or the audio
+    const auto otherEditorService = makeEditorService();
+    otherEditorService->fromXml(xml);
+    QCOMPARE(otherEditorService->toXml(), xml);
+}
+
+void AudioClipServiceTest::test_save_missingFile_shouldKeepItsPath()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    const auto audioFile = writeAudioFile(directory);
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 0, audioFile));
+    QVERIFY(QFile::remove(audioFile));
     editorService->saveAs(directory.filePath("song.nahd"));
-    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).at(0).filePath, pathBefore);
 
+    // Relative to the project, so that the file is found if it turns up beside it
     const QTemporaryDir otherDirectory;
     const auto movedProject = otherDirectory.filePath("song.nahd");
     QVERIFY(QFile::copy(directory.filePath("song.nahd"), movedProject));
     const auto otherEditorService = makeEditorService();
     otherEditorService->load(movedProject);
-
     QCOMPARE(QString::fromStdString(otherEditorService->audioClips({ 0, 0, 0 }).at(0).filePath), otherDirectory.filePath("bass take.wav"));
 }
 
