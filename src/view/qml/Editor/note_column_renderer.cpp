@@ -35,6 +35,8 @@ constexpr double RowFontShare { 0.8 };
 constexpr int LineTextCharacters { 14 };
 //! Kept clear either side of the text, so that it does not touch the next column
 constexpr qreal CellMarginPx { 2.0 };
+//! How far from an end of an audio clip a drag still takes hold of the end, in pixels
+constexpr qreal AudioClipEndReach { 6.0 };
 //! What a pixel of an audio clip covers at least, a cycle of a low note: with less, a bass draws as a comb
 constexpr double MinWaveformPixelSeconds { 0.02 };
 
@@ -235,17 +237,40 @@ void NoteColumnRenderer::setAudioClipColor(const QColor & audioClipColor)
 
 quint64 NoteColumnRenderer::audioClipAt(qreal y) const
 {
+    const auto clip = findAudioClipAt(y);
+    return clip ? clip->id : 0;
+}
+
+int NoteColumnRenderer::audioClipPartAt(qreal y) const
+{
+    auto part = AudioClipPart::Body;
+    if (const auto clip = findAudioClipAt(y); clip) {
+        const qreal top = (clip->startRow - m_scrollOffset) * rowHeight();
+        const qreal bottom = (clip->endRow - m_scrollOffset) * rowHeight();
+        // A short clip leaves its middle third for moving it
+        const qreal reach = std::min(AudioClipEndReach, (bottom - top) / 3.0);
+        if (y < top + reach) {
+            part = AudioClipPart::Start;
+        } else if (y >= bottom - reach) {
+            part = AudioClipPart::End;
+        }
+    }
+    return static_cast<int>(part);
+}
+
+std::optional<NoteColumnModel::AudioClipRows> NoteColumnRenderer::findAudioClipAt(qreal y) const
+{
     const auto model = qobject_cast<NoteColumnModel *>(m_model.data());
     if (!model || rowHeight() <= 0.0) {
-        return 0;
+        return std::nullopt;
     }
     const double row = m_scrollOffset + y / rowHeight();
     for (const auto & clip : model->audioClips(startRow(), endRow())) {
         if (!clip.isGhost && row >= clip.startRow && row < clip.endRow) {
-            return clip.id;
+            return clip;
         }
     }
-    return 0;
+    return std::nullopt;
 }
 
 void NoteColumnRenderer::requestFullRepaint()

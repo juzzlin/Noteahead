@@ -1497,7 +1497,7 @@ void Song::renderAudioClips(AudioClipStartList & starts, size_t position, size_t
         return static_cast<uint64_t>(std::llround(static_cast<double>(ticks) * timing.secondsPerTick() * clip.sampleRate));
     };
     // Cutting a take at pattern boundaries rounds each cut to a whole frame
-    constexpr uint64_t roundingFrames = 2;
+    constexpr int64_t roundingFrames = 2;
 
     for (auto && trackIndex : trackIndices()) {
         for (auto && columnIndex : columnIndices(trackIndex)) {
@@ -1518,11 +1518,11 @@ void Song::renderAudioClips(AudioClipStartList & starts, size_t position, size_t
                 });
                 if (!offset && previous != starts.rend()) {
                     auto & previousClip = previous->data.clip;
-                    const auto previousEnd = previousClip.startFrame + previousClip.frameCount;
+                    const auto previousEnd = previousClip.startFrame + static_cast<int64_t>(previousClip.frameCount);
                     const bool sameSound = previousClip.filePath == clip.filePath && previousClip.sampleRate == clip.sampleRate
                       && previousEnd <= clip.startFrame + roundingFrames && clip.startFrame <= previousEnd + roundingFrames;
-                    if (sameSound && previousClip.frameCount + roundingFrames >= framesInTicks(clip, startTick - previous->tick)) {
-                        previousClip.frameCount = clip.startFrame + data.clip.frameCount - previousClip.startFrame;
+                    if (sameSound && previousClip.frameCount + static_cast<uint64_t>(roundingFrames) >= framesInTicks(clip, startTick - previous->tick)) {
+                        previousClip.frameCount = static_cast<uint64_t>(clip.startFrame - previousClip.startFrame) + data.clip.frameCount;
                         continue;
                     }
                 }

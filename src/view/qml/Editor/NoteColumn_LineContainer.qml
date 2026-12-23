@@ -61,6 +61,34 @@ Item {
         _lastTriggeredLine = -1;
         _renderer.scrollOffset = _scrollOffset;
     }
+    // What Ctrl and the left button take hold of: the clip under the mouse, or an end of it
+    property var _pressedClip: ({})
+    property int _hoveredClipPart: -1
+    function _isClipPress(): bool {
+        return _pressedClip.y !== undefined;
+    }
+    function _updateClipHover(mouse: var): void {
+        const canDrag = (mouse.modifiers & Qt.ControlModifier) && _renderer && !UiService.isPlaying() && _renderer.audioClipAt(mouse.y);
+        _hoveredClipPart = canDrag ? _renderer.audioClipPartAt(mouse.y) : -1;
+    }
+    function _beginClipDrag(mouse: var): bool {
+        _pressedClip = {};
+        _updateClipHover(mouse);
+        if (mouse.button !== Qt.LeftButton || _hoveredClipPart < 0) {
+            return false;
+        }
+        _pressedClip = {
+            y: mouse.y
+        };
+        audioClipService.beginAudioClipDrag(_trackIndex, _index, _renderer.audioClipAt(mouse.y), _hoveredClipPart);
+        return true;
+    }
+    function _clipCursorShape(): int {
+        if (_hoveredClipPart > 0) {
+            return Qt.SizeVerCursor; // An end
+        }
+        return _isClipPress() ? Qt.ClosedHandCursor : Qt.OpenHandCursor;
+    }
     function _updateCurveHover(): void {
         // The curves scroll under a mouse that stays put, and a click does nothing during playback
         if (!_renderer) {
@@ -157,8 +185,18 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         hoverEnabled: true
-        cursorShape: _renderer && _renderer.automationCurveHovered ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onExited: _updateCurveHover()
+        cursorShape: _hoveredClipPart >= 0 ? _clipCursorShape() : _renderer && _renderer.automationCurveHovered ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onExited: {
+            _updateCurveHover();
+            if (!pressed) {
+                _hoveredClipPart = -1;
+            }
+        }
+        onCanceled: {
+            _pressedClip = {};
+            _hoveredClipPart = -1;
+            audioClipService.cancelAudioClipDrag();
+        }
         onWheel: event => {
             // Ctrl+wheel zooms: fewer, taller lines up, more and smaller lines down. Also while
             // playing, which is when the lines scrolling past are easiest to judge.
@@ -180,6 +218,10 @@ Item {
             }
         }
         onClicked: mouse => {
+            if (_isClipPress()) {
+                _pressedClip = {};
+                return;
+            }
             const rowHeight = height / UiService.visibleLines(height);
             const rowIndex = Math.floor(mouse.y / rowHeight) + Math.floor(_scrollOffset);
             const effectiveLineIndex = _getEffectiveLine(rowIndex);
@@ -214,6 +256,9 @@ Item {
             }
         }
         onPressed: mouse => {
+            if (_beginClipDrag(mouse)) {
+                return;
+            }
             const rowHeight = height / UiService.visibleLines(height);
             const rowIndex = Math.floor(mouse.y / rowHeight) + Math.floor(_scrollOffset);
             const effectiveLineIndex = _getEffectiveLine(rowIndex);
@@ -232,6 +277,11 @@ Item {
         }
         onReleased: mouse => {
             _updateCurveHover();
+            if (_isClipPress()) {
+                audioClipService.endAudioClipDrag();
+                _hoveredClipPart = -1;
+                return;
+            }
             const rowHeight = height / UiService.visibleLines(height);
             const rowIndex = Math.floor(mouse.y / rowHeight) + Math.floor(_scrollOffset);
             const effectiveLineIndex = _getEffectiveLine(rowIndex);
@@ -249,10 +299,18 @@ Item {
         }
         onPositionChanged: mouse => {
             _updateCurveHover();
-            if (!pressed || _isCurvePress()) {
+            const rowHeight = height / UiService.visibleLines(height);
+            if (pressed && _isClipPress()) {
+                audioClipService.dragAudioClip((mouse.y - _pressedClip.y) / rowHeight, (mouse.modifiers & Qt.ShiftModifier) !== 0);
                 return;
             }
-            const rowHeight = height / UiService.visibleLines(height);
+            if (!pressed) {
+                _updateClipHover(mouse);
+                return;
+            }
+            if (_isCurvePress()) {
+                return;
+            }
             const rowIndex = Math.floor(mouse.y / rowHeight) + Math.floor(_scrollOffset);
             const effectiveLineIndex = _getEffectiveLine(rowIndex);
             const globalPos = mapToItem(Window.contentItem, Qt.point(mouse.x, mouse.y));

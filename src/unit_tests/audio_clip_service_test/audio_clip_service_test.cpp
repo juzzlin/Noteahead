@@ -163,6 +163,115 @@ void AudioClipServiceTest::test_cutAudioClip_shouldBePastable()
     QCOMPARE(editorService->audioClips({ 0, 0, 0 }).at(0).line, size_t { 8 });
 }
 
+void AudioClipServiceTest::test_dragAudioClip_shouldShowTheClipAndChangeTheSongAtTheEnd()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 7) });
+    QSignalSpy shownSpy { &service, &AudioClipService::shownAudioClipsChanged };
+
+    service.beginAudioClipDrag(0, 0, 1, static_cast<int>(AudioClipPart::Body));
+    service.dragAudioClip(0.2, false);
+    QCOMPARE(shownSpy.count(), 0);
+    service.dragAudioClip(3.0, false);
+    QCOMPARE(shownSpy.count(), 1);
+    QCOMPARE(service.shownAudioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 7, 7) }));
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 4, 7) }));
+
+    service.endAudioClipDrag();
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 7, 7) }));
+    editorService->undo();
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 4, 7) }));
+}
+
+void AudioClipServiceTest::test_dragAudioClip_overAnother_shouldBringItBack()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    const AudioClipList clips { makeClip(1, 4, 0), makeClip(2, 8, 0) };
+    editorService->setAudioClips({ 0, 0, 0 }, clips);
+
+    // Dropped on the other clip it would replace it, but dragged past it does not
+    service.beginAudioClipDrag(0, 0, 1, static_cast<int>(AudioClipPart::Body));
+    service.dragAudioClip(4.0, false);
+    QCOMPARE(service.shownAudioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 8, 0) }));
+    service.dragAudioClip(8.0, false);
+    service.endAudioClipDrag();
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(2, 8, 0), makeClip(1, 12, 0) }));
+}
+
+void AudioClipServiceTest::test_dragAudioClip_cancelled_shouldChangeNothing()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 0) });
+
+    service.beginAudioClipDrag(0, 0, 1, static_cast<int>(AudioClipPart::Body));
+    service.dragAudioClip(4.0, false);
+    service.cancelAudioClipDrag();
+    service.endAudioClipDrag();
+
+    QCOMPARE(service.shownAudioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 4, 0) }));
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 4, 0) }));
+}
+
+void AudioClipServiceTest::test_moveAudioClipToCursor_shouldKeepItsOffset()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 7) });
+    editorService->requestPosition(0, 1, 0, 20, 0);
+
+    service.moveAudioClipToCursor(0, 0, 1);
+
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 20, 7) }));
+}
+
+void AudioClipServiceTest::test_nudgeAudioClip_shouldNudgeTheTakeInOneUndo()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setCurrentPattern(1);
+    editorService->setCurrentPattern(0);
+    auto rest = makeClip(2, 0, 0);
+    rest.startFrame = 4800;
+    auto other = makeClip(3, 0, 0);
+    other.filePath = "/audio/other.wav";
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 0) });
+    editorService->setAudioClips({ 1, 0, 0 }, { rest });
+    editorService->setAudioClips({ 1, 1, 0 }, { other });
+
+    service.nudgeAudioClip(0, 0, 1, -10);
+
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }).at(0).startFrame, int64_t { 4800 + 480 });
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }) != (AudioClipList { makeClip(1, 4, 0) }));
+    QCOMPARE(editorService->audioClips({ 1, 1, 0 }), (AudioClipList { other }));
+
+    editorService->undo();
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 4, 0) }));
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }), (AudioClipList { rest }));
+}
+
+void AudioClipServiceTest::test_autoTrimAudioClip_shouldTrimTheSilence()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 4, writeAudioFile(directory)));
+    const auto clip = editorService->audioClips({ 0, 0, 0 }).at(0);
+
+    service.autoTrimAudioClip(0, 0, clip.id);
+
+    // The sound starts at frame 1000, and is kept 5 ms and at most a tick of silence before it
+    const auto trimmed = editorService->audioClips({ 0, 0, 0 }).at(0);
+    const auto framesPerTick = clip.framesPerLine(static_cast<double>(editorService->beatsPerMinute()), editorService->linesPerBeat()) / static_cast<double>(editorService->ticksPerLine());
+    QVERIFY(trimmed.startFrame <= 1000 - 240);
+    QVERIFY(static_cast<double>(trimmed.startFrame) > 1000 - 240 - framesPerTick - 1);
+    QCOMPARE(trimmed.startFrame + static_cast<int64_t>(trimmed.frameCount), int64_t { 2000 });
+    const auto ticks = (trimmed.line - clip.line) * editorService->ticksPerLine() + trimmed.delayTicks;
+    QVERIFY(std::abs(static_cast<double>(ticks) * framesPerTick - static_cast<double>(trimmed.startFrame)) < 1.0);
+}
+
 void AudioClipServiceTest::test_pasteColumn_shouldBringTheClips()
 {
     const auto editorService = makeEditorService();

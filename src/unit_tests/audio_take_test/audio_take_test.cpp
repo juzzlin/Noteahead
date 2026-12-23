@@ -52,7 +52,7 @@ void AudioTakeTest::test_splitAudioTake_shouldCutAtPatternBoundaries()
     for (size_t i = 0; i < clips.size(); i++) {
         QCOMPARE(clips.at(i).pattern, patterns.at(i));
         QCOMPARE(clips.at(i).clip.line, size_t { 0 });
-        QCOMPARE(clips.at(i).clip.startFrame, frame);
+        QCOMPARE(clips.at(i).clip.startFrame, static_cast<int64_t>(frame));
         QCOMPARE(clips.at(i).clip.frameCount, lines.at(i) * FramesPerLine);
         QCOMPARE(clips.at(i).clip.filePath, std::string { "/audio/bass.wav" });
         frame += clips.at(i).clip.frameCount;
@@ -65,7 +65,7 @@ void AudioTakeTest::test_splitAudioTake_countIn_shouldBeLeftOut()
     take.songStartSeconds = 2.0;
     const auto clips = splitAudioTake(take, Timing);
     QCOMPARE(clips.size(), size_t { 1 });
-    QCOMPARE(clips.at(0).clip.startFrame, uint64_t { 96000 });
+    QCOMPARE(clips.at(0).clip.startFrame, int64_t { 96000 });
     QCOMPARE(clips.at(0).clip.frameCount, 16 * FramesPerLine);
 }
 
@@ -78,7 +78,7 @@ void AudioTakeTest::test_splitAudioTake_lateRecording_shouldStartLater()
     QCOMPARE(clips.at(0).clip.line, size_t { 1 });
     QCOMPARE(clips.at(0).clip.delayTicks, size_t { 1 });
     // The tick is 125 + 5.2083 ms into the song, of which the file misses 130 ms
-    QCOMPARE(clips.at(0).clip.startFrame, uint64_t { 10 });
+    QCOMPARE(clips.at(0).clip.startFrame, int64_t { 10 });
 }
 
 void AudioTakeTest::test_splitAudioTake_stopped_shouldEndTheClipThere()
@@ -110,7 +110,7 @@ void AudioTakeTest::test_splitAudioTake_loop_shouldGiveAClipForEachRound()
         QCOMPARE(clip.clip.line, size_t { 0 });
     }
     // The player's loop is a tick longer than the pattern
-    QCOMPARE(clips.at(1).clip.startFrame, 16 * FramesPerLine + FramesPerLine / 24);
+    QCOMPARE(clips.at(1).clip.startFrame, static_cast<int64_t>(16 * FramesPerLine + FramesPerLine / 24));
 }
 
 void AudioTakeTest::test_splitAudioTake_nothingRecorded_shouldGiveNoClips()

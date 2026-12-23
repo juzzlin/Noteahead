@@ -156,9 +156,9 @@ void AudioClipRecordingServiceTest::test_finishTake_shouldPlaceAClipOnEachPatter
     const auto second = f.editorService->audioClips({ 1, 1, 0 });
     QCOMPARE(first.size(), size_t { 1 });
     QCOMPARE(second.size(), size_t { 1 });
-    QCOMPARE(first.at(0).startFrame, uint64_t { 50400 });
+    QCOMPARE(first.at(0).startFrame, int64_t { 50400 });
     QCOMPARE(first.at(0).frameCount, patternFrames);
-    QCOMPARE(second.at(0).startFrame, 50400 + patternFrames);
+    QCOMPARE(second.at(0).startFrame, static_cast<int64_t>(50400 + patternFrames));
     QCOMPARE(second.at(0).frameCount, patternFrames);
     QVERIFY(first.at(0).id != second.at(0).id);
 
@@ -184,7 +184,7 @@ void AudioClipRecordingServiceTest::test_finishTake_loop_shouldKeepTheLastRound(
     // The third round reached the middle, so the rest of the pattern is still the second
     const auto clips = f.editorService->audioClips({ 0, 0, 0 });
     QCOMPARE(clips.size(), size_t { 2 });
-    const auto patternFrames = static_cast<uint64_t>(f.patternSeconds() * 48000);
+    const auto patternFrames = static_cast<int64_t>(f.patternSeconds() * 48000);
     QVERIFY(clips.at(0).startFrame > 2 * patternFrames);
     QVERIFY(clips.at(1).startFrame > patternFrames && clips.at(1).startFrame < 2 * patternFrames);
     QVERIFY(clips.at(0).id != clips.at(1).id);

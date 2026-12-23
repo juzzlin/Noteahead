@@ -40,17 +40,21 @@ AudioClipPlayer::Voice & AudioClipPlayer::freeVoice()
 void AudioClipPlayer::start(const Start & start)
 {
     stop(start.column);
-    if (!start.source || !start.source->sampleRate || start.startFrame >= start.source->frameCount() || !start.frameCount) {
+    if (!start.source || !start.source->sampleRate || !start.frameCount) {
+        return;
+    }
+    const auto fileFrames = static_cast<int64_t>(start.source->frameCount());
+    if (start.startFrame >= fileFrames) {
         return;
     }
     auto & voice = freeVoice();
     voice.column = start.column;
     voice.source = start.source;
     voice.position = static_cast<double>(start.startFrame);
-    voice.endFrame = static_cast<double>(std::min<uint64_t>(start.startFrame + start.frameCount, start.source->frameCount()));
+    voice.endFrame = static_cast<double>(std::min(start.startFrame + static_cast<int64_t>(start.frameCount), fileFrames));
     voice.gain = start.gain;
     // The start of a file is where its sound starts, and fading it in would soften the attack
-    voice.fade = start.startFrame ? 0.0 : 1.0;
+    voice.fade = start.startFrame > 0 ? 0.0 : 1.0;
     voice.stopping = false;
     voice.active = true;
 }
@@ -86,7 +90,7 @@ bool AudioClipPlayer::isActive() const
 double AudioClipPlayer::sampleAt(const AudioClipSource & source, double position, size_t channel)
 {
     const auto frames = static_cast<int64_t>(source.frameCount());
-    const auto index = static_cast<int64_t>(position);
+    const auto index = static_cast<int64_t>(std::floor(position));
     const auto at = [&](int64_t frame) {
         return frame >= 0 && frame < frames ? static_cast<double>(source.samples[static_cast<size_t>(frame) * source.channels + channel]) : 0.0;
     };

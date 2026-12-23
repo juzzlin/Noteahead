@@ -48,6 +48,19 @@ FittedMenu {
         onTriggered: audioClipService.deleteAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
     }
     MenuSeparator {}
+    MenuItem {
+        text: qsTr("Move to cursor line")
+        onTriggered: audioClipService.moveAudioClipToCursor(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
+    MenuItem {
+        text: qsTr("Nudge...")
+        onTriggered: UiService.requestAudioClipNudgeDialog(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
+    MenuItem {
+        text: qsTr("Trim silence")
+        onTriggered: audioClipService.autoTrimAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
+    MenuSeparator {}
     // A clip can cover the whole column, which would leave no place to open the usual menu from
     MenuItem {
         text: qsTr("Editor menu...")

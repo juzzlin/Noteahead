@@ -11,6 +11,8 @@ New features:
 
   - Copied, cut and pasted with columns, tracks and patterns, or one at a time from the menu of a clip
 
+  - Move a clip or trim its ends with Ctrl+drag (Shift for off the lines), nudge a take in milliseconds, or trim the silence around a clip
+
   - Choose input 1, input 2 or stereo, with a level meter under the editor while a column is armed
 
 * Audio Track: add a device for tracks that only play audio clips

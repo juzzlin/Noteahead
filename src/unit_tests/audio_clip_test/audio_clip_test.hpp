@@ -32,6 +32,20 @@ private slots:
     void test_placeAudioClip_inTheMiddle_shouldSplit();
     void test_placeAudioClip_overTheWhole_shouldRemove();
     void test_placeAudioClip_endingBetweenTicks_shouldStartTheRestOnTheNextTick();
+    void test_draggedAudioClip_body_shouldMoveByWholeLines();
+    void test_draggedAudioClip_body_free_shouldMoveByTicks();
+    void test_draggedAudioClip_body_shouldStayInThePattern();
+    void test_draggedAudioClip_start_shouldKeepTheAudioInPlace();
+    void test_draggedAudioClip_start_shouldNotPassTheFileOrTheEnd();
+    void test_draggedAudioClip_end_shouldSnapToLines();
+    void test_draggedAudioClip_end_shouldNotPassTheFileOrThePattern();
+    void test_draggedAudioClip_barelyMoved_shouldChangeNothing();
+    void test_nudgedAudioClips_shouldMoveTheAudioExactly();
+    void test_nudgedAudioClips_acrossPatterns_shouldStaySeamless();
+    void test_nudgedAudioClips_otherFile_shouldKeepItsRoom();
+    void test_findSound_shouldLeaveOutTheSilence();
+    void test_findSound_silent_shouldFindNothing();
+    void test_trimmedAudioClip_shouldKeepTheAudioInPlace();
 };
 
 } // namespace noteahead

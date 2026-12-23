@@ -74,6 +74,19 @@ void AudioTrackTest::test_playAudioClip_shouldPlayTheStretchAtItsOwnLevel()
     QVERIFY(!device.hasActiveAudioClips());
 }
 
+void AudioTrackTest::test_playAudioClip_startBeforeTheFile_shouldPlaySilenceFirst()
+{
+    AudioTrackDevice device { "Audio Track" };
+    device.playAudioClip({ { 0, 0 }, constantSource(4000, 0.5f, -0.25f), -100, 1100, 1.0 });
+
+    const auto buffer = render(device, 2000);
+    QVERIFY(isNear(buffer[0], 0.0));
+    QVERIFY(isNear(buffer[99 * 2], 0.0));
+    QVERIFY(isNear(buffer[100 * 2], 0.5));
+    QVERIFY(isNear(buffer[1099 * 2 + 1], -0.25));
+    QVERIFY(isNear(buffer[(1100 + FadeFrames) * 2], 0.0));
+}
+
 void AudioTrackTest::test_playAudioClip_mono_shouldPlayOnBothSides()
 {
     auto source = std::make_shared<AudioClipSource>();

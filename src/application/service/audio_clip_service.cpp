@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <span>
 
 namespace noteahead {
 
@@ -41,6 +42,7 @@ AudioClipService::AudioClipService(EditorServiceS editorService, QObject * paren
         if (m_clipToPaste && !QFileInfo::exists(QString::fromStdString(m_clipToPaste->filePath))) {
             setClipToPaste({});
         }
+        m_drag.reset();
     });
 }
 
@@ -54,7 +56,7 @@ AudioClipService::~AudioClipService()
 std::optional<AudioClipService::Waveform::Peak> AudioClipService::Waveform::peak(double firstFrame, double lastFrame) const
 {
     const auto first = static_cast<size_t>(std::max(0.0, firstFrame) / FramesPerPeak);
-    if (first >= peaks.size()) {
+    if (lastFrame <= 0.0 || first >= peaks.size()) {
         return std::nullopt;
     }
     const auto end = std::clamp(static_cast<size_t>(std::ceil(std::max(0.0, lastFrame) / FramesPerPeak)), first + 1, peaks.size());
@@ -161,7 +163,7 @@ void AudioClipService::importAudioClip(const QUrl & fileUrl)
 
 void AudioClipService::deleteAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
 {
-    const ColumnAddress columnAddress { m_editorService->currentPattern(), trackIndex, columnIndex };
+    const auto columnAddress = currentColumnAddress(trackIndex, columnIndex);
     auto clips = m_editorService->audioClips(columnAddress);
     std::erase_if(clips, [clipId](const AudioClip & clip) { return clip.id == clipId; });
     m_editorService->setAudioClips(columnAddress, std::move(clips));
@@ -169,9 +171,8 @@ void AudioClipService::deleteAudioClip(quint64 trackIndex, quint64 columnIndex, 
 
 void AudioClipService::copyAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
 {
-    const auto clips = m_editorService->audioClips({ m_editorService->currentPattern(), trackIndex, columnIndex });
-    if (const auto it = std::ranges::find(clips, clipId, &AudioClip::id); it != clips.end()) {
-        setClipToPaste(*it);
+    if (const auto clip = findAudioClip(currentColumnAddress(trackIndex, columnIndex), clipId); clip) {
+        setClipToPaste(clip);
     }
 }
 
@@ -203,6 +204,166 @@ void AudioClipService::setClipToPaste(std::optional<AudioClip> clip)
 {
     m_clipToPaste = std::move(clip);
     emit hasClipToPasteChanged();
+}
+
+AudioClipService::ColumnAddress AudioClipService::currentColumnAddress(quint64 trackIndex, quint64 columnIndex) const
+{
+    return { m_editorService->currentPattern(), trackIndex, columnIndex };
+}
+
+std::optional<AudioClip> AudioClipService::findAudioClip(ColumnAddress columnAddress, quint64 clipId) const
+{
+    const auto clips = m_editorService->audioClips(columnAddress);
+    const auto it = std::ranges::find(clips, clipId, &AudioClip::id);
+    return it != clips.end() ? std::optional { *it } : std::nullopt;
+}
+
+size_t AudioClipService::patternTicks(quint64 patternIndex) const
+{
+    return m_editorService->lineCount(patternIndex) * m_editorService->ticksPerLine();
+}
+
+AudioClipList AudioClipService::withAudioClip(ColumnAddress columnAddress, const AudioClip & clip) const
+{
+    auto clips = m_editorService->audioClips(columnAddress);
+    std::erase_if(clips, [&clip](const AudioClip & other) { return other.id == clip.id; });
+    return placeAudioClip(clips, clip, timing(), m_editorService->nextFreeAudioClipId());
+}
+
+void AudioClipService::moveAudioClipToCursor(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
+{
+    const auto columnAddress = currentColumnAddress(trackIndex, columnIndex);
+    if (auto clip = findAudioClip(columnAddress, clipId); clip) {
+        clip->line = m_editorService->position().line;
+        m_editorService->setAudioClips(columnAddress, withAudioClip(columnAddress, *clip));
+    }
+}
+
+void AudioClipService::nudgeAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int milliseconds)
+{
+    const auto clip = findAudioClip(currentColumnAddress(trackIndex, columnIndex), clipId);
+    if (!clip || !milliseconds) {
+        return;
+    }
+    EditorService::ColumnAudioClips changes;
+    auto nextFreeId = m_editorService->nextFreeAudioClipId();
+    for (const auto pattern : m_editorService->patternIndices()) {
+        for (const auto track : m_editorService->trackIndices()) {
+            for (const auto column : m_editorService->columnIndices(track)) {
+                const ColumnAddress columnAddress { static_cast<quint64>(pattern), static_cast<quint64>(track), static_cast<quint64>(column) };
+                if (const auto clips = m_editorService->audioClips(columnAddress); std::ranges::find(clips, clip->filePath, &AudioClip::filePath) != clips.end()) {
+                    auto nudged = nudgedAudioClips(clips, clip->filePath, milliseconds / 1000.0, timing(), patternTicks(std::get<0>(columnAddress)), nextFreeId);
+                    for (auto && placed : nudged) {
+                        nextFreeId = std::max(nextFreeId, placed.id + 1);
+                    }
+                    changes.push_back({ columnAddress, std::move(nudged) });
+                }
+            }
+        }
+    }
+    m_editorService->setAudioClips(changes);
+}
+
+std::optional<SoundRange> AudioClipService::findSoundInClip(const AudioClip & clip)
+{
+    SndFileReader reader;
+    AudioFileReader::Info info;
+    if (!reader.open(clip.filePath, AudioFileReader::Mode::Read, info) || info.channels <= 0) {
+        return std::nullopt;
+    }
+    const auto channels = static_cast<int64_t>(info.channels);
+    const auto clipStart = std::max<int64_t>(clip.startFrame, 0);
+    const auto clipEnd = std::max(clip.startFrame + static_cast<int64_t>(clip.frameCount), clipStart);
+    std::vector<float> buffer(static_cast<size_t>(channels) * 32768);
+    std::vector<float> samples;
+    float peak = 0.0f;
+    int64_t position = 0;
+    while (true) {
+        const auto frames = reader.readFloat(buffer);
+        if (frames <= 0) {
+            break;
+        }
+        for (auto && sample : std::span { buffer }.first(static_cast<size_t>(frames * channels))) {
+            peak = std::max(peak, std::abs(sample));
+        }
+        const auto from = std::clamp<int64_t>(clipStart - position, 0, frames) * channels;
+        const auto to = std::clamp<int64_t>(clipEnd - position, 0, frames) * channels;
+        samples.insert(samples.end(), buffer.begin() + from, buffer.begin() + to);
+        position += frames;
+    }
+    reader.close();
+
+    auto sound = findSound(samples, static_cast<size_t>(channels), peak);
+    if (sound) {
+        const auto silenceBeforeFile = static_cast<size_t>(clipStart - clip.startFrame);
+        sound->firstFrame += silenceBeforeFile;
+        sound->endFrame += silenceBeforeFile;
+    }
+    return sound;
+}
+
+void AudioClipService::autoTrimAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
+{
+    const auto columnAddress = currentColumnAddress(trackIndex, columnIndex);
+    if (const auto clip = findAudioClip(columnAddress, clipId); clip) {
+        if (const auto sound = findSoundInClip(*clip); sound) {
+            m_editorService->setAudioClips(columnAddress, withAudioClip(columnAddress, trimmedAudioClip(*clip, *sound, timing())));
+        }
+    }
+}
+
+void AudioClipService::beginAudioClipDrag(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int part)
+{
+    m_drag.reset();
+    const auto columnAddress = currentColumnAddress(trackIndex, columnIndex);
+    const auto clip = findAudioClip(columnAddress, clipId);
+    if (!clip) {
+        return;
+    }
+    m_drag = Drag { columnAddress, *clip, static_cast<AudioClipPart>(part), std::nullopt, m_editorService->audioClips(columnAddress) };
+    if (m_drag->part == AudioClipPart::End) {
+        SndFileReader reader;
+        AudioFileReader::Info info;
+        if (reader.open(clip->filePath, AudioFileReader::Mode::Read, info)) {
+            m_drag->fileFrameCount = static_cast<uint64_t>(info.frames);
+            reader.close();
+        }
+    }
+}
+
+void AudioClipService::dragAudioClip(double lines, bool free)
+{
+    if (!m_drag) {
+        return;
+    }
+    const auto pattern = std::get<0>(m_drag->columnAddress);
+    const auto dragged = draggedAudioClip(m_drag->clip, { m_drag->part, lines, free }, timing(), patternTicks(pattern), m_drag->fileFrameCount);
+    if (auto clips = withAudioClip(m_drag->columnAddress, dragged); clips != m_drag->shownClips) {
+        m_drag->shownClips = std::move(clips);
+        emit shownAudioClipsChanged();
+    }
+}
+
+void AudioClipService::endAudioClipDrag()
+{
+    if (m_drag) {
+        const auto drag = *m_drag;
+        m_drag.reset();
+        m_editorService->setAudioClips(drag.columnAddress, drag.shownClips);
+    }
+}
+
+void AudioClipService::cancelAudioClipDrag()
+{
+    if (m_drag) {
+        m_drag.reset();
+        emit shownAudioClipsChanged();
+    }
+}
+
+AudioClipList AudioClipService::shownAudioClips(ColumnAddress columnAddress) const
+{
+    return m_drag && m_drag->columnAddress == columnAddress ? m_drag->shownClips : m_editorService->audioClips(columnAddress);
 }
 
 } // namespace noteahead

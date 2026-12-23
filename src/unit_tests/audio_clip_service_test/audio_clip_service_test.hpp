@@ -30,6 +30,12 @@ private slots:
     void test_deleteAudioClip_shouldBeUndoable();
     void test_pasteAudioClip_shouldStartAtTheCursorKeepingItsOffset();
     void test_cutAudioClip_shouldBePastable();
+    void test_dragAudioClip_shouldShowTheClipAndChangeTheSongAtTheEnd();
+    void test_dragAudioClip_overAnother_shouldBringItBack();
+    void test_dragAudioClip_cancelled_shouldChangeNothing();
+    void test_moveAudioClipToCursor_shouldKeepItsOffset();
+    void test_nudgeAudioClip_shouldNudgeTheTakeInOneUndo();
+    void test_autoTrimAudioClip_shouldTrimTheSilence();
     void test_pasteColumn_shouldBringTheClips();
     void test_pastePattern_shouldBringTheClips();
     void test_cutPattern_shouldTakeTheClipsInOneUndo();

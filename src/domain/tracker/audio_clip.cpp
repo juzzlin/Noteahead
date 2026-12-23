@@ -66,7 +66,7 @@ AudioClip AudioClip::deserializeFromXml(ProjectReader & reader)
     clip.name = reader.attribute(Xml::xmlKeyName()).toString().toStdString();
     clip.line = reader.attribute(Xml::xmlKeyLine()).toString().toULongLong();
     clip.delayTicks = reader.attribute(Xml::xmlKeyDelay()).toString().toULongLong();
-    clip.startFrame = reader.attribute(Xml::xmlKeyAudioClipStartFrame()).toString().toULongLong();
+    clip.startFrame = reader.attribute(Xml::xmlKeyAudioClipStartFrame()).toString().toLongLong();
     clip.frameCount = reader.attribute(Xml::xmlKeyAudioClipFrameCount()).toString().toULongLong();
     clip.sampleRate = reader.attribute(Xml::xmlKeySampleRate()).toString().toUInt();
     return clip;
@@ -78,11 +78,16 @@ double AudioClipTiming::secondsPerTick() const
     return ticksPerMinute > 0.0 ? 60.0 / ticksPerMinute : 0.0;
 }
 
+size_t AudioClipTiming::startTick(const AudioClip & clip) const
+{
+    return clip.line * ticksPerLine + clip.delayTicks;
+}
+
 AudioClipList placeAudioClip(const AudioClipList & clips, const AudioClip & newClip, const AudioClipTiming & timing, uint64_t nextFreeId)
 {
     const double secondsPerTick = timing.secondsPerTick();
     const auto startOf = [&](const AudioClip & clip) {
-        return static_cast<double>(clip.line * timing.ticksPerLine + clip.delayTicks) * secondsPerTick;
+        return static_cast<double>(timing.startTick(clip)) * secondsPerTick;
     };
     const double newStart = startOf(newClip);
     const double newEnd = newStart + newClip.durationSeconds();
@@ -111,7 +116,7 @@ AudioClipList placeAudioClip(const AudioClipList & clips, const AudioClip & newC
                 tail.id = keepsHead ? nextFreeId++ : clip.id;
                 tail.line = tick / timing.ticksPerLine;
                 tail.delayTicks = tick % timing.ticksPerLine;
-                tail.startFrame += skipped;
+                tail.startFrame += static_cast<int64_t>(skipped);
                 tail.frameCount -= skipped;
                 result.push_back(tail);
             }

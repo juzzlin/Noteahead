@@ -173,6 +173,10 @@ AnimatedDialog {
             key: qsTr("Ctrl + V"),
             description: qsTr("Paste the copied selection")
         },
+        {
+            key: qsTr("Ctrl + drag"),
+            description: qsTr("Move an audio clip, or trim it from an end; with Shift, off the lines")
+        },
         // --- Transposition ---
         {
             key: qsTr("Alt + F9"),

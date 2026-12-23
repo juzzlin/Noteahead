@@ -392,6 +392,10 @@ void NoteColumnRendererTest::test_audioClip_shouldBeDrawnFromItsStartToItsEnd()
     QCOMPARE(column.renderer.audioClipAt(yOf(5.4)), quint64 { 7 });
     QCOMPARE(column.renderer.audioClipAt(yOf(5.6)), quint64 { 0 });
 
+    QCOMPARE(column.renderer.audioClipPartAt(yOf(2.5) + 1.0), static_cast<int>(AudioClipPart::Start));
+    QCOMPARE(column.renderer.audioClipPartAt(yOf(4.0)), static_cast<int>(AudioClipPart::Body));
+    QCOMPARE(column.renderer.audioClipPartAt(yOf(5.5) - 1.0), static_cast<int>(AudioClipPart::End));
+
     QImage image { imageWidth, imageHeight, QImage::Format_ARGB32 };
     image.fill(Qt::black);
     QPainter painter { &image };

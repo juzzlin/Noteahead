@@ -1689,7 +1689,7 @@ AudioClipRender renderAudioClipSong(const std::shared_ptr<Song> & song, const QS
     return result;
 }
 
-AudioClip sineClip(const std::string & filePath, uint64_t id, uint64_t startFrame, uint64_t frameCount)
+AudioClip sineClip(const std::string & filePath, uint64_t id, int64_t startFrame, uint64_t frameCount)
 {
     AudioClip clip;
     clip.id = id;

@@ -130,6 +130,7 @@ set(HEADER_FILES
     midi/pitch_bend_data.hpp
     tracker/arpeggiator.hpp
     tracker/audio_clip.hpp
+    tracker/audio_clip_editing.hpp
     tracker/audio_take.hpp
     tracker/auto_note_off_offset.hpp
     tracker/automation.hpp
@@ -314,6 +315,7 @@ set(SOURCE_FILES
     midi/pitch_bend_data.cpp
     tracker/arpeggiator.cpp
     tracker/audio_clip.cpp
+    tracker/audio_clip_editing.cpp
     tracker/audio_take.cpp
     tracker/auto_note_off_offset.cpp
     tracker/automation.cpp

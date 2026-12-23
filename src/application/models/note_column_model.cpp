@@ -189,7 +189,7 @@ NoteColumnModel::AudioClipRowsList NoteColumnModel::audioClips(int startRow, int
 
     // Mapped to the rows as in automationCurves()
     const auto collect = [&](quint64 sourcePattern, int rowOfLine0, int sourceLineCount, bool isGhost) {
-        for (const auto & clip : m_editorService->audioClips({ sourcePattern, track, column })) {
+        for (const auto & clip : m_audioClipService->shownAudioClips({ sourcePattern, track, column })) {
             const double framesPerRow = clip.framesPerLine(bpm, linesPerBeat);
             if (framesPerRow <= 0.0) {
                 continue;

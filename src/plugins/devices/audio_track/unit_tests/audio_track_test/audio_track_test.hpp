@@ -27,6 +27,7 @@ class AudioTrackTest : public QObject
 private slots:
     void test_playAudioClip_shouldPlayTheStretchAtItsOwnLevel();
     void test_playAudioClip_mono_shouldPlayOnBothSides();
+    void test_playAudioClip_startBeforeTheFile_shouldPlaySilenceFirst();
     void test_playAudioClip_otherSampleRate_shouldKeepTheLength();
     void test_playAudioClip_sameColumn_shouldReplaceTheClip();
     void test_scheduledAudioClip_shouldStartOnItsFrame();

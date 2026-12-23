@@ -65,7 +65,7 @@ PatternAudioClipList splitAudioTake(const AudioTake & take, const AudioClipTimin
                     clip.name = take.name;
                     clip.line = (startTick - positionStart) / timing.ticksPerLine;
                     clip.delayTicks = (startTick - positionStart) % timing.ticksPerLine;
-                    clip.startFrame = static_cast<uint64_t>(startFrame);
+                    clip.startFrame = startFrame;
                     clip.frameCount = static_cast<uint64_t>(stopFrame - startFrame);
                     clip.sampleRate = take.sampleRate;
                     result.push_back({ position.pattern, clip });

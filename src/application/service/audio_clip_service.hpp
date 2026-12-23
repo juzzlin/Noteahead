@@ -17,6 +17,7 @@
 #define AUDIO_CLIP_SERVICE_HPP
 
 #include "../../domain/tracker/audio_clip.hpp"
+#include "../../domain/tracker/audio_clip_editing.hpp"
 
 #include <QObject>
 #include <QString>
@@ -87,7 +88,25 @@ public:
     Q_INVOKABLE void pasteAudioClip();
     bool hasClipToPaste() const;
 
+    //! Moves a clip of the current pattern to the line of the cursor, as much after the line as it was.
+    Q_INVOKABLE void moveAudioClipToCursor(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
+    //! Plays the audio of a clip later, or earlier when negative, in every clip of the same file.
+    Q_INVOKABLE void nudgeAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int milliseconds);
+    //! Trims the silence off both ends of a clip, its audio staying where it is.
+    Q_INVOKABLE void autoTrimAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
+
+    //! Takes hold of a clip of the current pattern. @p part is the ordinal of an AudioClipPart.
+    Q_INVOKABLE void beginAudioClipDrag(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int part);
+    //! Shows the clip @p lines from where the drag began. Nothing changes in the song before the end.
+    Q_INVOKABLE void dragAudioClip(double lines, bool free);
+    //! Leaves the clip where it is shown, as one step to undo.
+    Q_INVOKABLE void endAudioClipDrag();
+    Q_INVOKABLE void cancelAudioClipDrag();
+    //! The clips of a column as they are to be drawn, a drag included.
+    AudioClipList shownAudioClips(ColumnAddress columnAddress) const;
+
 signals:
+    void shownAudioClipsChanged();
     void hasClipToPasteChanged();
     void waveformsChanged();
     void errorTextRequested(QString text);
@@ -97,6 +116,26 @@ private:
     static WaveformS readWaveform(const std::string & filePath, const std::atomic_bool & cancelled);
 
     void setClipToPaste(std::optional<AudioClip> clip);
+
+    ColumnAddress currentColumnAddress(quint64 trackIndex, quint64 columnIndex) const;
+    std::optional<AudioClip> findAudioClip(ColumnAddress columnAddress, quint64 clipId) const;
+    size_t patternTicks(quint64 patternIndex) const;
+    //! The clips of the column with @p clip in the place of the one with its id.
+    AudioClipList withAudioClip(ColumnAddress columnAddress, const AudioClip & clip) const;
+
+    //! What is heard of a clip, in frames from its start, or nothing if it is silent or cannot be read
+    static std::optional<SoundRange> findSoundInClip(const AudioClip & clip);
+
+    struct Drag
+    {
+        ColumnAddress columnAddress;
+        AudioClip clip;
+        AudioClipPart part { AudioClipPart::Body };
+        std::optional<uint64_t> fileFrameCount;
+        AudioClipList shownClips;
+    };
+
+    std::optional<Drag> m_drag;
 
     EditorServiceS m_editorService;
 

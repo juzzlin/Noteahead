@@ -44,8 +44,9 @@ struct AudioClip
     //! Ticks past the start of the line
     size_t delayTicks { 0 };
 
-    //! The stretch of the file that is played, in the file's own frames
-    uint64_t startFrame { 0 };
+    //! The stretch of the file that is played, in the file's own frames. A start before the file's
+    //! is silence, which lets audio begin between two ticks.
+    int64_t startFrame { 0 };
     uint64_t frameCount { 0 };
     uint32_t sampleRate { 0 };
 
@@ -78,6 +79,7 @@ struct AudioClipTiming
     size_t ticksPerLine { 24 };
 
     double secondsPerTick() const;
+    size_t startTick(const AudioClip & clip) const;
 };
 
 //! @p clips with @p newClip added, in the order they start. The new clip replaces whatever it

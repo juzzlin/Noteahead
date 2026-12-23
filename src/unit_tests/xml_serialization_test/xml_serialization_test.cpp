@@ -7788,6 +7788,7 @@ void XmlSerializationTest::test_toXmlFromXml_audioClips_shouldBeCorrect()
     auto second = first;
     second.id = 2;
     second.line = 32;
+    second.startFrame = -120;
     second.delayTicks = 0;
     editorServiceOut->setAudioClips({ 0, 2, 0 }, { first, second });
 

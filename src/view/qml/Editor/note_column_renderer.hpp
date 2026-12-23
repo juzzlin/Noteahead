@@ -76,6 +76,8 @@ public:
     Q_INVOKABLE QVariantMap automationCurveAt(qreal x, qreal y) const;
     //! The id of the audio clip under @p y, or zero. Only this pattern's clips, as with the curves.
     Q_INVOKABLE quint64 audioClipAt(qreal y) const;
+    //! What of that clip a drag from @p y takes hold of, as the ordinal of an AudioClipPart.
+    Q_INVOKABLE int audioClipPartAt(qreal y) const;
     //! Highlights the curve under the mouse, repainting only when that changes.
     Q_INVOKABLE void setHoverPosition(qreal x, qreal y);
     Q_INVOKABLE void clearHover();
@@ -173,6 +175,7 @@ private:
 
     std::optional<CurveKey> m_hoveredCurve;
     std::optional<CurveKey> curveAt(QPointF point) const;
+    std::optional<NoteColumnModel::AudioClipRows> findAudioClipAt(qreal y) const;
     void setHoveredCurve(std::optional<CurveKey> curve);
 
     int startRow() const;

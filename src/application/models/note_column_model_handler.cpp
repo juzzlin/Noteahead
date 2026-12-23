@@ -45,6 +45,7 @@ NoteColumnModelHandler::NoteColumnModelHandler(EditorServiceS editorService, Sel
 
     if (m_audioClipService) {
         connect(m_audioClipService.get(), &AudioClipService::waveformsChanged, this, &NoteColumnModelHandler::updateAudioClips);
+        connect(m_audioClipService.get(), &AudioClipService::shownAudioClipsChanged, this, &NoteColumnModelHandler::updateAudioClips);
         connect(m_editorService.get(), &EditorService::audioClipsChanged, this, &NoteColumnModelHandler::updateAudioClips);
         // The tempo is what says how many lines a clip covers
         connect(m_editorService.get(), &EditorService::beatsPerMinuteChanged, this, &NoteColumnModelHandler::updateAudioClips);

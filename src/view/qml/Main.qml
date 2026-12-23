@@ -841,6 +841,10 @@ ApplicationWindow {
         id: contextMenu
         width: parent.width * 0.25
     }
+    AudioClipNudgeDialog {
+        id: audioClipNudgeDialog
+        anchors.centerIn: parent
+    }
     AudioClipMenu {
         id: audioClipMenu
     }
@@ -1598,6 +1602,7 @@ ApplicationWindow {
             contextMenu.open();
         });
         UiService.audioClipImportRequested.connect(() => importAudioClipDialog.open());
+        UiService.audioClipNudgeDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipNudgeDialog.openFor(trackIndex, columnIndex, audioClipId));
         UiService.audioClipMenuRequested.connect((trackIndex, columnIndex, audioClipId, x, y) => audioClipMenu.openFor(trackIndex, columnIndex, audioClipId, x, y));
         UiService.automationCurveMenuRequested.connect((kind, automationId, x, y) => automationCurveMenu.openFor(kind, automationId, x, y));
         UiService.languageMenuRequested.connect((x, y) => {

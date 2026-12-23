@@ -53,7 +53,8 @@ public:
     {
         Column column;
         SourceS source;
-        uint64_t startFrame { 0 };
+        //! Negative for silence before the file
+        int64_t startFrame { 0 };
         uint64_t frameCount { 0 };
         double gain { 1.0 };
     };
