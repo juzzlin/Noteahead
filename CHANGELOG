@@ -9,6 +9,8 @@ New features:
 
   - The audio is saved in the project
 
+  - Copied, cut and pasted with columns, tracks and patterns, or one at a time from the menu of a clip
+
   - Choose input 1, input 2 or stereo, with a level meter under the editor while a column is armed
 
 * Audio Track: add a device for tracks that only play audio clips

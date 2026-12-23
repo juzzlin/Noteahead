@@ -28,6 +28,12 @@ private slots:
     void test_importAudioClip_shouldPlaceTheFileAtTheCursor();
     void test_importAudioClip_notAudio_shouldReportAnError();
     void test_deleteAudioClip_shouldBeUndoable();
+    void test_pasteAudioClip_shouldStartAtTheCursorKeepingItsOffset();
+    void test_cutAudioClip_shouldBePastable();
+    void test_pasteColumn_shouldBringTheClips();
+    void test_pastePattern_shouldBringTheClips();
+    void test_cutPattern_shouldTakeTheClipsInOneUndo();
+    void test_pasteColumnAllPatterns_shouldBringTheClipsOfEachPattern();
     void test_waveform_shouldHaveTheExtremesOfAllChannels();
     void test_waveform_missingFile_shouldHaveNoPeaks();
     void test_save_audioFileDeleted_shouldPlayTheAudioInTheProject();

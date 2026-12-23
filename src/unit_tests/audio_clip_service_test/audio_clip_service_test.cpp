@@ -63,6 +63,19 @@ QString writeAudioFile(const QTemporaryDir & directory)
     return filePath;
 }
 
+AudioClip makeClip(uint64_t id, size_t line, size_t delayTicks)
+{
+    AudioClip clip;
+    clip.id = id;
+    clip.filePath = "/audio/bass.wav";
+    clip.name = "bass";
+    clip.line = line;
+    clip.delayTicks = delayTicks;
+    clip.frameCount = 4800;
+    clip.sampleRate = 48000;
+    return clip;
+}
+
 } // namespace
 
 void AudioClipServiceTest::test_importAudioClip_shouldPlaceTheFileAtTheCursor()
@@ -114,6 +127,113 @@ void AudioClipServiceTest::test_deleteAudioClip_shouldBeUndoable()
     editorService->undo();
     QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
     QCOMPARE(changedSpy.count(), 3);
+}
+
+void AudioClipServiceTest::test_pasteAudioClip_shouldStartAtTheCursorKeepingItsOffset()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 7) });
+    QVERIFY(!service.hasClipToPaste());
+
+    service.copyAudioClip(0, 0, 1);
+    QVERIFY(service.hasClipToPaste());
+    editorService->requestPosition(0, 1, 0, 16, 0);
+    service.pasteAudioClip();
+
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 4, 7) }));
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }), (AudioClipList { makeClip(2, 16, 7) }));
+
+    editorService->undo();
+    QVERIFY(editorService->audioClips({ 0, 1, 0 }).empty());
+}
+
+void AudioClipServiceTest::test_cutAudioClip_shouldBePastable()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 0) });
+
+    service.cutAudioClip(0, 0, 1);
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+    editorService->requestPosition(0, 0, 0, 8, 0);
+    service.pasteAudioClip();
+
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).size(), size_t { 1 });
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).at(0).line, size_t { 8 });
+}
+
+void AudioClipServiceTest::test_pasteColumn_shouldBringTheClips()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 7) });
+    editorService->setAudioClips({ 0, 1, 0 }, { makeClip(2, 0, 0) });
+
+    editorService->requestPosition(0, 0, 0, 0, 0);
+    editorService->requestColumnCopy();
+    editorService->requestPosition(0, 1, 0, 0, 0);
+    editorService->requestColumnPaste();
+
+    // With an id of its own, in the place of what was there
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }), (AudioClipList { makeClip(3, 4, 7) }));
+    editorService->undo();
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }), (AudioClipList { makeClip(2, 0, 0) }));
+}
+
+void AudioClipServiceTest::test_pastePattern_shouldBringTheClips()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 7) });
+    editorService->setAudioClips({ 0, 1, 0 }, { makeClip(2, 60, 0) });
+    editorService->requestPosition(0, 0, 0, 0, 0);
+    editorService->requestPatternCopy();
+
+    editorService->setCurrentPattern(1);
+    editorService->requestPatternPaste();
+
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }).size(), size_t { 1 });
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }).at(0).line, size_t { 4 });
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }).at(0).delayTicks, size_t { 7 });
+    QCOMPARE(editorService->audioClips({ 1, 1, 0 }).at(0).line, size_t { 60 });
+    std::set<uint64_t> ids;
+    for (auto && [pattern, track] : { std::pair { 0, 0 }, std::pair { 0, 1 }, std::pair { 1, 0 }, std::pair { 1, 1 } }) {
+        ids.insert(editorService->audioClips({ static_cast<quint64>(pattern), static_cast<quint64>(track), 0 }).at(0).id);
+    }
+    QCOMPARE(ids.size(), size_t { 4 });
+}
+
+void AudioClipServiceTest::test_cutPattern_shouldTakeTheClipsInOneUndo()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 7) });
+    editorService->setAudioClips({ 0, 1, 0 }, { makeClip(2, 8, 0) });
+
+    editorService->requestPatternCut();
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+    QVERIFY(editorService->audioClips({ 0, 1, 0 }).empty());
+
+    editorService->undo();
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 4, 7) }));
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }), (AudioClipList { makeClip(2, 8, 0) }));
+}
+
+void AudioClipServiceTest::test_pasteColumnAllPatterns_shouldBringTheClipsOfEachPattern()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setCurrentPattern(1);
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 0) });
+    editorService->setAudioClips({ 1, 0, 0 }, { makeClip(2, 8, 0) });
+    editorService->requestPosition(1, 0, 0, 0, 0);
+    editorService->requestColumnCopyAllPatterns();
+    editorService->requestPosition(1, 1, 0, 0, 0);
+    editorService->requestColumnPasteAllPatterns();
+
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }).at(0).line, size_t { 4 });
+    QCOMPARE(editorService->audioClips({ 1, 1, 0 }).at(0).line, size_t { 8 });
 }
 
 void AudioClipServiceTest::test_waveform_shouldHaveTheExtremesOfAllChannels()

@@ -35,6 +35,13 @@ AudioClipService::AudioClipService(EditorServiceS editorService, QObject * paren
 {
     // One file at a time: a project full of clips is not to take every core while it opens
     m_threadPool.setMaxThreadCount(1);
+
+    // The audio that was in the previous project goes with it
+    connect(m_editorService.get(), &EditorService::songChanged, this, [this] {
+        if (m_clipToPaste && !QFileInfo::exists(QString::fromStdString(m_clipToPaste->filePath))) {
+            setClipToPaste({});
+        }
+    });
 }
 
 AudioClipService::~AudioClipService()
@@ -158,6 +165,44 @@ void AudioClipService::deleteAudioClip(quint64 trackIndex, quint64 columnIndex, 
     auto clips = m_editorService->audioClips(columnAddress);
     std::erase_if(clips, [clipId](const AudioClip & clip) { return clip.id == clipId; });
     m_editorService->setAudioClips(columnAddress, std::move(clips));
+}
+
+void AudioClipService::copyAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
+{
+    const auto clips = m_editorService->audioClips({ m_editorService->currentPattern(), trackIndex, columnIndex });
+    if (const auto it = std::ranges::find(clips, clipId, &AudioClip::id); it != clips.end()) {
+        setClipToPaste(*it);
+    }
+}
+
+void AudioClipService::cutAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
+{
+    copyAudioClip(trackIndex, columnIndex, clipId);
+    deleteAudioClip(trackIndex, columnIndex, clipId);
+}
+
+void AudioClipService::pasteAudioClip()
+{
+    if (!m_clipToPaste) {
+        return;
+    }
+    const auto position = m_editorService->position();
+    const ColumnAddress columnAddress { position.pattern, position.track, position.column };
+    auto clip = *m_clipToPaste;
+    clip.id = m_editorService->nextFreeAudioClipId();
+    clip.line = position.line;
+    m_editorService->setAudioClips(columnAddress, placeAudioClip(m_editorService->audioClips(columnAddress), clip, timing(), clip.id + 1));
+}
+
+bool AudioClipService::hasClipToPaste() const
+{
+    return m_clipToPaste.has_value();
+}
+
+void AudioClipService::setClipToPaste(std::optional<AudioClip> clip)
+{
+    m_clipToPaste = std::move(clip);
+    emit hasClipToPasteChanged();
 }
 
 } // namespace noteahead

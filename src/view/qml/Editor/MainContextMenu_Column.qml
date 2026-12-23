@@ -99,6 +99,11 @@ Menu {
         }
         MenuSeparator {}
         Action {
+            text: qsTr("Paste audio clip")
+            enabled: !UiService.isPlaying() && audioClipService.hasClipToPaste
+            onTriggered: audioClipService.pasteAudioClip()
+        }
+        Action {
             text: qsTr("Import audio...")
             enabled: !UiService.isPlaying()
             onTriggered: UiService.requestAudioClipImport()

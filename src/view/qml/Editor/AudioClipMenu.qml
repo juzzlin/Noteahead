@@ -36,6 +36,14 @@ FittedMenu {
     }
 
     MenuItem {
+        text: qsTr("Cut")
+        onTriggered: audioClipService.cutAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
+    MenuItem {
+        text: qsTr("Copy")
+        onTriggered: audioClipService.copyAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
+    MenuItem {
         text: qsTr("Delete")
         onTriggered: audioClipService.deleteAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
     }

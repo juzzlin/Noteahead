@@ -18,9 +18,12 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <set>
+#include <tuple>
 #include <vector>
 
+#include "../../domain/tracker/audio_clip.hpp"
 #include "../../domain/tracker/automation_set.hpp"
 #include "../../domain/tracker/note_data.hpp"
 #include "../position.hpp"
@@ -89,6 +92,15 @@ public:
     AutomationSet getPasteTrackAllPatternsAutomationChanges(const Pattern & targetPattern, size_t trackIndex) const;
     AutomationSet getPasteSelectionAutomationChanges(const Pattern & targetPattern, const Position & targetPosition) const;
 
+    //! The copied clips column by column, as they land on a paste. A copied column without clips
+    //! comes with an empty list: a paste replaces what the column had. Selections have no clips.
+    using ColumnAudioClips = std::vector<std::pair<std::tuple<quint64, quint64, quint64>, AudioClipList>>;
+    ColumnAudioClips getPasteColumnAudioClips(const Pattern & targetPattern, size_t trackIndex, size_t columnIndex) const;
+    ColumnAudioClips getPasteTrackAudioClips(const Pattern & targetPattern, size_t trackIndex) const;
+    ColumnAudioClips getPastePatternAudioClips(const Pattern & targetPattern) const;
+    //! The columns that were copied, without their clips: what a cut leaves
+    ColumnAudioClips getCutAudioClips() const;
+
     size_t sourceLineCount() const;
 
 private:
@@ -107,6 +119,18 @@ private:
     std::vector<std::pair<Position, NoteData>> m_copiedData;
 
     AutomationSet m_copiedAutomations;
+
+    //! The columns copied and the clips on them
+    struct CopiedAudioClips
+    {
+        size_t pattern { 0 };
+        size_t track { 0 };
+        size_t column { 0 };
+        AudioClipList clips;
+    };
+
+    std::vector<CopiedAudioClips> m_copiedAudioClips;
+    ColumnAudioClips getPasteAudioClips(const Pattern & targetPattern, std::optional<size_t> trackIndex, std::optional<size_t> columnIndex) const;
 
     std::set<size_t> m_copiedPatterns;
 

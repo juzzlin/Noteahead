@@ -640,7 +640,11 @@ private:
     void pushNoteChanges(NoteChangeList changes);
 
     //! Pushes a note edit and the automations it adds and removes as one undo step.
-    void pushNoteAndAutomationEdit(NoteChangeList changes, AutomationSet additions, AutomationSet deletions);
+    void pushNoteAndAutomationEdit(NoteChangeList changes, AutomationSet additions, AutomationSet deletions, const ColumnAudioClips & columnClips);
+    //! One command for each column whose clips change
+    std::vector<std::shared_ptr<Command>> audioClipCommands(const ColumnAudioClips & columnClips);
+    //! The clips to be pasted with ids of their own
+    ColumnAudioClips withNewIds(ColumnAudioClips columnClips) const;
     //! A note edit that clears @p positions, as a cut does.
     NoteChangeList clearingChanges(const CopyManager::PositionList & positions) const;
     //! A note edit that writes @p pastes over whatever is there.

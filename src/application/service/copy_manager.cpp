@@ -30,6 +30,7 @@ void CopyManager::clear()
 {
     m_copiedData.clear();
     m_copiedAutomations = {};
+    m_copiedAudioClips.clear();
     m_copiedPatterns.clear();
 }
 
@@ -40,6 +41,7 @@ CopyManager::PositionList CopyManager::appendSourceColumn(const Pattern & patter
     const auto lineCount = pattern.lineCount();
     juzzlin::L(TAG).debug() << "Pushing data of track " << trackIndex;
     juzzlin::L(TAG).info() << "Pushing data of column " << columnIndex;
+    m_copiedAudioClips.push_back({ pattern.index(), trackIndex, columnIndex, pattern.audioClips(trackIndex, columnIndex) });
     for (size_t lineIndex = 0; lineIndex < lineCount; lineIndex++) {
         juzzlin::L(TAG).debug() << "Pushing data of line " << lineIndex;
         if (const Position position = { pattern.index(), trackIndex, columnIndex, lineIndex, 0 }; pattern.hasPosition(position)) {
@@ -99,6 +101,7 @@ CopyManager::PositionList CopyManager::appendSourceTrack(const Pattern & pattern
     juzzlin::L(TAG).info() << "Pushing data of track " << trackIndex;
     for (auto && columnIndex : pattern.columnIndices(trackIndex)) {
         juzzlin::L(TAG).debug() << "Pushing data of column " << columnIndex;
+        m_copiedAudioClips.push_back({ pattern.index(), trackIndex, columnIndex, pattern.audioClips(trackIndex, columnIndex) });
         for (size_t lineIndex = 0; lineIndex < lineCount; lineIndex++) {
             juzzlin::L(TAG).debug() << "Pushing data of line " << lineIndex;
             if (const Position position = { pattern.index(), trackIndex, columnIndex, lineIndex, 0 }; pattern.hasPosition(position)) {
@@ -167,6 +170,7 @@ CopyManager::PositionList CopyManager::pushSourcePattern(const Pattern & pattern
         juzzlin::L(TAG).debug() << "Pushing data of track " << trackIndex;
         for (auto && columnIndex : pattern.columnIndices(trackIndex)) {
             juzzlin::L(TAG).debug() << "Pushing data of column " << columnIndex;
+            m_copiedAudioClips.push_back({ pattern.index(), trackIndex, columnIndex, pattern.audioClips(trackIndex, columnIndex) });
             for (size_t lineIndex = 0; lineIndex < lineCount; lineIndex++) {
                 juzzlin::L(TAG).debug() << "Pushing data of line " << lineIndex;
                 if (const Position position = { pattern.index(), trackIndex, columnIndex, lineIndex, 0 }; pattern.hasPosition(position)) {
@@ -363,6 +367,51 @@ CopyManager::PasteChangeList CopyManager::getPasteSelectionChanges(const Pattern
         }
     }
     return changes;
+}
+
+CopyManager::ColumnAudioClips CopyManager::getPasteAudioClips(const Pattern & targetPattern, std::optional<size_t> trackIndex, std::optional<size_t> columnIndex) const
+{
+    const bool allPatterns = m_mode == Mode::ColumnAllPatterns || m_mode == Mode::TrackAllPatterns;
+    ColumnAudioClips columnClips;
+    for (auto && copied : m_copiedAudioClips) {
+        if (allPatterns && copied.pattern != targetPattern.index()) {
+            continue;
+        }
+        const auto track = trackIndex.value_or(copied.track);
+        const auto column = columnIndex.value_or(copied.column);
+        if (!targetPattern.hasPosition({ targetPattern.index(), track, column, 0, 0 })) {
+            continue;
+        }
+        auto clips = copied.clips;
+        // Those past the end of a shorter pattern are left out, as the notes there are
+        std::erase_if(clips, [&targetPattern](const AudioClip & clip) { return clip.line >= targetPattern.lineCount(); });
+        columnClips.push_back({ { targetPattern.index(), track, column }, std::move(clips) });
+    }
+    return columnClips;
+}
+
+CopyManager::ColumnAudioClips CopyManager::getPasteColumnAudioClips(const Pattern & targetPattern, size_t trackIndex, size_t columnIndex) const
+{
+    return getPasteAudioClips(targetPattern, trackIndex, columnIndex);
+}
+
+CopyManager::ColumnAudioClips CopyManager::getPasteTrackAudioClips(const Pattern & targetPattern, size_t trackIndex) const
+{
+    return getPasteAudioClips(targetPattern, trackIndex, std::nullopt);
+}
+
+CopyManager::ColumnAudioClips CopyManager::getPastePatternAudioClips(const Pattern & targetPattern) const
+{
+    return getPasteAudioClips(targetPattern, std::nullopt, std::nullopt);
+}
+
+CopyManager::ColumnAudioClips CopyManager::getCutAudioClips() const
+{
+    ColumnAudioClips columnClips;
+    for (auto && copied : m_copiedAudioClips) {
+        columnClips.push_back({ { copied.pattern, copied.track, copied.column }, {} });
+    }
+    return columnClips;
 }
 
 AutomationSet CopyManager::getPasteColumnAutomationChanges(const Pattern & targetPattern, size_t trackIndex, size_t columnIndex) const

@@ -2471,21 +2471,23 @@ void EditorService::commitAutomationAdd(int kind, quint64 automationId)
     }
 }
 
-void EditorService::pushNoteAndAutomationEdit(NoteChangeList changes, AutomationSet additions, AutomationSet deletions)
+void EditorService::pushNoteAndAutomationEdit(NoteChangeList changes, AutomationSet additions, AutomationSet deletions, const ColumnAudioClips & columnClips)
 {
     auto noteEditCommand = std::make_shared<NoteEditCommand>(m_song, std::move(changes), m_state.cursorPosition, m_state.cursorPosition, [this](const Position & pos) {
         emit noteDataAtPositionChanged(pos);
         setIsModified(true);
         updateDuration(); }, [this](const Position & pos) { requestPosition(pos); });
 
-    if (additions.empty() && deletions.empty()) {
+    auto commands = audioClipCommands(columnClips);
+    if (commands.empty() && additions.empty() && deletions.empty()) {
         m_undoStack->push(std::move(noteEditCommand));
         return;
     }
 
-    CompositeCommand::CommandList commands;
-    commands.push_back(std::move(noteEditCommand));
-    commands.push_back(std::make_shared<AutomationCommand>(m_automationService, std::move(additions), std::move(deletions)));
+    commands.insert(commands.begin(), std::move(noteEditCommand));
+    if (!additions.empty() || !deletions.empty()) {
+        commands.push_back(std::make_shared<AutomationCommand>(m_automationService, std::move(additions), std::move(deletions)));
+    }
     m_undoStack->push(std::make_shared<CompositeCommand>(std::move(commands)));
 }
 
@@ -2522,7 +2524,7 @@ void EditorService::requestColumnCut()
     }
 
     auto deletions = m_automationService ? m_state.copyManager.getPasteColumnAutomationChanges(*m_song->pattern(currentPattern()), currentTrack(), currentColumn()) : AutomationSet {};
-    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions));
+    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions), m_state.copyManager.getCutAudioClips());
 
     emit copyManagerStateChanged();
     emit statusTextRequested(tr("Column cut"));
@@ -2552,7 +2554,7 @@ void EditorService::requestColumnPaste()
             deletions = m_automationService->automationsByColumn(currentPattern(), currentTrack(), currentColumn());
             additions = m_state.copyManager.getPasteColumnAutomationChanges(targetPattern, currentTrack(), currentColumn());
         }
-        pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions));
+        pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions), withNewIds(m_state.copyManager.getPasteColumnAudioClips(targetPattern, currentTrack(), currentColumn())));
         emit statusTextRequested(tr("Copied column pasted"));
     } catch (const std::runtime_error & e) {
         emit statusTextRequested(tr("Failed to paste column: ") + e.what());
@@ -2577,7 +2579,7 @@ void EditorService::requestColumnCutAllPatterns()
     if (changes.empty()) {
         return;
     }
-    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions));
+    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions), m_state.copyManager.getCutAudioClips());
     emit statusTextRequested(tr("Column cut in all patterns"));
 }
 
@@ -2599,6 +2601,7 @@ void EditorService::requestColumnPasteAllPatterns()
     NoteChangeList changes;
     AutomationSet additions;
     AutomationSet deletions;
+    ColumnAudioClips columnClips;
     for (auto && patternIndex : m_song->patternIndices()) {
         // A pattern made after the copy has no part in it, and is left as it is
         if (!m_state.copyManager.hasCopiedPattern(patternIndex)) {
@@ -2610,6 +2613,8 @@ void EditorService::requestColumnPasteAllPatterns()
             continue;
         }
         changes.insert(changes.end(), patternChanges.begin(), patternChanges.end());
+        const auto patternClips = m_state.copyManager.getPasteColumnAudioClips(targetPattern, currentTrack(), currentColumn());
+        columnClips.insert(columnClips.end(), patternClips.begin(), patternClips.end());
         if (m_automationService) {
             deletions.merge(m_automationService->automationsByColumn(patternIndex, currentTrack(), currentColumn()));
             additions.merge(m_state.copyManager.getPasteColumnAllPatternsAutomationChanges(targetPattern, currentTrack(), currentColumn()));
@@ -2618,7 +2623,7 @@ void EditorService::requestColumnPasteAllPatterns()
     if (changes.empty() && additions.empty() && deletions.empty()) {
         return;
     }
-    pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions));
+    pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions), withNewIds(std::move(columnClips)));
     emit statusTextRequested(tr("Copied column pasted in all patterns"));
 }
 
@@ -2716,26 +2721,42 @@ void EditorService::setAudioClips(ColumnAddress columnAddress, AudioClipList cli
     setAudioClips(ColumnAudioClips { { columnAddress, std::move(clips) } });
 }
 
-void EditorService::setAudioClips(const ColumnAudioClips & columnClips)
+std::vector<std::shared_ptr<Command>> EditorService::audioClipCommands(const ColumnAudioClips & columnClips)
 {
-    CompositeCommand::CommandList commands;
+    std::vector<std::shared_ptr<Command>> commands;
     for (auto && [address, clips] : columnClips) {
         const auto before = audioClips(address);
         if (clips == before) {
             continue;
         }
-        commands.push_back(std::make_shared<AudioClipsCommand>([this, columnAddress = address](const AudioClipList & newClips) {
+        const auto setter = [this, columnAddress = address](const AudioClipList & newClips) {
             // Does nothing on a column deleted since
             const auto [patternIndex, trackIndex, columnIndex] = columnAddress;
             m_song->setAudioClips(patternIndex, trackIndex, columnIndex, newClips);
             setIsModified(true);
             emit audioClipsChanged();
-        },
-                                                               before, clips));
+        };
+        commands.push_back(std::make_shared<AudioClipsCommand>(setter, before, clips));
     }
-    if (!commands.empty()) {
+    return commands;
+}
+
+void EditorService::setAudioClips(const ColumnAudioClips & columnClips)
+{
+    if (auto commands = audioClipCommands(columnClips); !commands.empty()) {
         m_undoStack->push(std::make_shared<CompositeCommand>(std::move(commands)));
     }
+}
+
+EditorService::ColumnAudioClips EditorService::withNewIds(ColumnAudioClips columnClips) const
+{
+    auto nextId = nextFreeAudioClipId();
+    for (auto && [address, clips] : columnClips) {
+        for (auto && clip : clips) {
+            clip.id = nextId++;
+        }
+    }
+    return columnClips;
 }
 
 uint64_t EditorService::nextFreeAudioClipId() const
@@ -2757,7 +2778,7 @@ void EditorService::requestTrackCut()
     }
 
     auto deletions = m_automationService ? m_state.copyManager.getPasteTrackAutomationChanges(*m_song->pattern(currentPattern()), currentTrack()) : AutomationSet {};
-    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions));
+    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions), m_state.copyManager.getCutAudioClips());
 
     emit copyManagerStateChanged();
     emit statusTextRequested(tr("Track cut"));
@@ -2787,7 +2808,7 @@ void EditorService::requestTrackPaste()
             deletions = m_automationService->automationsByTrack(currentPattern(), currentTrack());
             additions = m_state.copyManager.getPasteTrackAutomationChanges(targetPattern, currentTrack());
         }
-        pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions));
+        pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions), withNewIds(m_state.copyManager.getPasteTrackAudioClips(targetPattern, currentTrack())));
         emit statusTextRequested(tr("Copied track pasted"));
     } catch (const std::runtime_error & e) {
         emit statusTextRequested(tr("Failed to paste track: ") + e.what());
@@ -2812,7 +2833,7 @@ void EditorService::requestTrackCutAllPatterns()
     if (changes.empty()) {
         return;
     }
-    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions));
+    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions), m_state.copyManager.getCutAudioClips());
     emit statusTextRequested(tr("Track cut in all patterns"));
 }
 
@@ -2834,6 +2855,7 @@ void EditorService::requestTrackPasteAllPatterns()
     NoteChangeList changes;
     AutomationSet additions;
     AutomationSet deletions;
+    ColumnAudioClips columnClips;
     for (auto && patternIndex : m_song->patternIndices()) {
         // A pattern made after the copy has no part in it, and is left as it is
         if (!m_state.copyManager.hasCopiedPattern(patternIndex)) {
@@ -2845,6 +2867,8 @@ void EditorService::requestTrackPasteAllPatterns()
             continue;
         }
         changes.insert(changes.end(), patternChanges.begin(), patternChanges.end());
+        const auto patternClips = m_state.copyManager.getPasteTrackAudioClips(targetPattern, currentTrack());
+        columnClips.insert(columnClips.end(), patternClips.begin(), patternClips.end());
         if (m_automationService) {
             deletions.merge(m_automationService->automationsByTrack(patternIndex, currentTrack()));
             additions.merge(m_state.copyManager.getPasteTrackAllPatternsAutomationChanges(targetPattern, currentTrack()));
@@ -2853,7 +2877,7 @@ void EditorService::requestTrackPasteAllPatterns()
     if (changes.empty() && additions.empty() && deletions.empty()) {
         return;
     }
-    pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions));
+    pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions), withNewIds(std::move(columnClips)));
     emit statusTextRequested(tr("Copied track pasted in all patterns"));
 }
 
@@ -2891,38 +2915,13 @@ void EditorService::requestTrackTransposeAllPatterns(int semitones)
 void EditorService::requestPatternCut()
 {
     juzzlin::L(TAG).info() << "Requesting pattern cut";
-    NoteEditCommand::ChangeList changes;
-    for (auto && changedPosition : m_song->copyPattern(currentPattern(), m_state.copyManager, *m_automationService)) {
-        if (const auto oldNoteData = m_song->noteDataAtPosition(changedPosition); oldNoteData) {
-            changes.emplace_back(changedPosition, *oldNoteData, NoteData { static_cast<size_t>(changedPosition.track), static_cast<size_t>(changedPosition.column) });
-        }
-    }
-
+    auto changes = clearingChanges(m_song->copyPattern(currentPattern(), m_state.copyManager, *m_automationService));
     if (changes.empty()) {
         return;
     }
 
-    auto noteEditCommand = std::make_shared<NoteEditCommand>(m_song, std::move(changes), m_state.cursorPosition, m_state.cursorPosition, [this](const Position & pos) {
-        emit noteDataAtPositionChanged(pos);
-        setIsModified(true);
-        updateDuration(); }, [this](const Position & pos) { requestPosition(pos); });
-
-    if (m_automationService) {
-        auto deletions = m_state.copyManager.getPastePatternAutomationChanges(*m_song->pattern(currentPattern()));
-
-        if (deletions.empty()) {
-            m_undoStack->push(std::move(noteEditCommand));
-        } else {
-            auto automationCommand = std::make_shared<AutomationCommand>(m_automationService, AutomationSet {}, std::move(deletions));
-
-            CompositeCommand::CommandList commands;
-            commands.push_back(std::move(noteEditCommand));
-            commands.push_back(std::move(automationCommand));
-            m_undoStack->push(std::make_shared<CompositeCommand>(std::move(commands)));
-        }
-    } else {
-        m_undoStack->push(std::move(noteEditCommand));
-    }
+    auto deletions = m_automationService ? m_state.copyManager.getPastePatternAutomationChanges(*m_song->pattern(currentPattern())) : AutomationSet {};
+    pushNoteAndAutomationEdit(std::move(changes), {}, std::move(deletions), m_state.copyManager.getCutAudioClips());
 
     emit statusTextRequested(tr("Pattern cut"));
     emit copyManagerStateChanged();
@@ -2953,38 +2952,15 @@ void EditorService::requestPatternPaste()
             setIsModified(true);
             updateDuration();
         }
-        NoteEditCommand::ChangeList changes;
         const auto targetPattern = *m_song->pattern(currentPattern());
-        for (const auto & [pos, noteData] : m_state.copyManager.getPastePatternChanges(targetPattern)) {
-            if (const auto oldNoteData = m_song->noteDataAtPosition(pos); oldNoteData) {
-                changes.emplace_back(pos, *oldNoteData, noteData);
-            } else {
-                changes.emplace_back(pos, NoteData { static_cast<size_t>(pos.track), static_cast<size_t>(pos.column) }, noteData);
-            }
-        }
-
-        auto noteEditCommand = std::make_shared<NoteEditCommand>(m_song, std::move(changes), m_state.cursorPosition, m_state.cursorPosition, [this](const Position & pos) {
-            emit noteDataAtPositionChanged(pos);
-            setIsModified(true);
-            updateDuration(); }, [this](const Position & pos) { requestPosition(pos); });
-
+        auto changes = pastingChanges(m_state.copyManager.getPastePatternChanges(targetPattern));
+        AutomationSet additions;
+        AutomationSet deletions;
         if (m_automationService) {
-            auto deletions = m_automationService->automationsByPattern(currentPattern());
-            auto additions = m_state.copyManager.getPastePatternAutomationChanges(targetPattern);
-
-            if (deletions.empty() && additions.empty()) {
-                m_undoStack->push(std::move(noteEditCommand));
-            } else {
-                auto automationCommand = std::make_shared<AutomationCommand>(m_automationService, std::move(additions), std::move(deletions));
-
-                CompositeCommand::CommandList commands;
-                commands.push_back(std::move(noteEditCommand));
-                commands.push_back(std::move(automationCommand));
-                m_undoStack->push(std::make_shared<CompositeCommand>(std::move(commands)));
-            }
-        } else {
-            m_undoStack->push(std::move(noteEditCommand));
+            deletions = m_automationService->automationsByPattern(currentPattern());
+            additions = m_state.copyManager.getPastePatternAutomationChanges(targetPattern);
         }
+        pushNoteAndAutomationEdit(std::move(changes), std::move(additions), std::move(deletions), withNewIds(m_state.copyManager.getPastePatternAudioClips(targetPattern)));
 
         emit statusTextRequested(tr("Copied pattern pasted"));
     } catch (const std::runtime_error & e) {

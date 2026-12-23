@@ -40,6 +40,7 @@ class EditorService;
 class AudioClipService : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool hasClipToPaste READ hasClipToPaste NOTIFY hasClipToPasteChanged)
 
 public:
     using EditorServiceS = std::shared_ptr<EditorService>;
@@ -78,7 +79,16 @@ public:
     //! Deletes a clip of the current pattern.
     Q_INVOKABLE void deleteAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
 
+    //! Takes a clip of the current pattern to be pasted.
+    Q_INVOKABLE void copyAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
+    Q_INVOKABLE void cutAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
+    //! Puts the copied clip on the column the cursor is on. It starts on the line of the cursor, as
+    //! much after the line as the copied one does. Replaces what it overlaps.
+    Q_INVOKABLE void pasteAudioClip();
+    bool hasClipToPaste() const;
+
 signals:
+    void hasClipToPasteChanged();
     void waveformsChanged();
     void errorTextRequested(QString text);
 
@@ -86,7 +96,11 @@ private:
     AudioClipTiming timing() const;
     static WaveformS readWaveform(const std::string & filePath, const std::atomic_bool & cancelled);
 
+    void setClipToPaste(std::optional<AudioClip> clip);
+
     EditorServiceS m_editorService;
+
+    std::optional<AudioClip> m_clipToPaste;
 
     //! Empty for a file that is being read
     std::map<std::string, WaveformS> m_waveforms;
