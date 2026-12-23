@@ -31,6 +31,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <tuple>
@@ -127,6 +128,9 @@ signals:
     void errorTextRequested(QString text);
 
 private:
+    //! Tells of the clips whose audio is gone, each file once per song. @p message says what it means.
+    void reportMissingFiles(const QString & message);
+
     AudioClipTiming timing() const;
     static WaveformS readWaveform(const std::string & filePath, const std::atomic_bool & cancelled);
 
@@ -165,6 +169,8 @@ private:
     EditorServiceS m_editorService;
 
     std::optional<AudioClip> m_clipToPaste;
+
+    std::set<QString> m_reportedMissingFiles;
 
     //! Empty for a file that is being read
     std::map<std::string, WaveformS> m_waveforms;

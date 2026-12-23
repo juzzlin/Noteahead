@@ -483,6 +483,8 @@ public:
     //! Changes several columns as one step to undo.
     void setAudioClips(const ColumnAudioClips & columnClips);
     uint64_t nextFreeAudioClipId() const;
+    //! The audio files the clips play, with the name of a clip of each
+    std::map<QString, QString> audioClipFiles() const;
     //! The audio files the clips play and the paths they are embedded in the project under. A file
     //! that is not there is left out, so its clips keep the path it was last known by.
     std::map<QString, QString> audioClipFilesToEmbed() const;

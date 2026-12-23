@@ -48,6 +48,7 @@ private slots:
     void test_save_sameFileNames_shouldKeepThemApart();
     void test_save_repeated_shouldKeepTheProjectTheSame();
     void test_save_missingFile_shouldKeepItsPath();
+    void test_missingFile_shouldBeReportedOnce();
 };
 
 } // namespace noteahead

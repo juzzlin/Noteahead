@@ -20,6 +20,7 @@ set(HEADER_FILES
     models/performance_panel_model.hpp
     models/pitch_bend_automations_model.hpp
     models/recent_files_model.hpp
+    models/recording_files_model.hpp
     models/render_settings_model.hpp
     models/song_settings_model.hpp
     models/track_settings_model.hpp
@@ -112,6 +113,7 @@ set(SOURCE_FILES
     models/performance_panel_model.cpp
     models/pitch_bend_automations_model.cpp
     models/recent_files_model.cpp
+    models/recording_files_model.cpp
     models/render_settings_model.cpp
     models/song_settings_model.cpp
     models/track_settings_model.cpp

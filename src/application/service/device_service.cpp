@@ -572,6 +572,21 @@ std::optional<uint64_t> DeviceService::frameForTime(std::chrono::steady_clock::t
     return std::nullopt;
 }
 
+std::set<QString> DeviceService::sampleFilePaths() const
+{
+    std::set<QString> filePaths;
+    for (size_t slotIndex = 0; slotIndex < Constants::deviceRackSize(); slotIndex++) {
+        if (const auto sampler = std::dynamic_pointer_cast<SamplerDevice>(device(slotIndex)); sampler) {
+            for (size_t note = 0; note < SamplerDevice::maxSamples; note++) {
+                if (const auto filePath = sampler->absoluteFilePath(static_cast<uint8_t>(note)); !filePath.empty()) {
+                    filePaths.insert(QString::fromStdString(filePath));
+                }
+            }
+        }
+    }
+    return filePaths;
+}
+
 void DeviceService::startCountInClick(std::chrono::steady_clock::time_point firstBeat, int beats)
 {
     if (const auto frame = frameForTime(firstBeat); frame) {

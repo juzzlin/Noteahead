@@ -32,6 +32,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -142,6 +143,9 @@ public:
     //! so that it can send the event the immediate way instead of holding it for a frame that will
     //! never be reached.
     std::optional<uint64_t> frameForTime(std::chrono::steady_clock::time_point time) const;
+    //! The files of the samples loaded into Samplers
+    std::set<QString> sampleFilePaths() const;
+
     //! Clicks a count-in of @p beats, the first of them at @p firstBeat. Called from the player's thread.
     void startCountInClick(std::chrono::steady_clock::time_point firstBeat, int beats);
     void stopCountInClick();

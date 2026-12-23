@@ -77,6 +77,7 @@
 #include "models/performance_panel_model.hpp"
 #include "models/pitch_bend_automations_model.hpp"
 #include "models/recent_files_model.hpp"
+#include "models/recording_files_model.hpp"
 #include "models/render_settings_model.hpp"
 #include "models/song_settings_model.hpp"
 #include "models/track_settings_model.hpp"
@@ -285,6 +286,7 @@ Application::Application(int & argc, char ** argv)
   , m_stateMachine { std::make_shared<StateMachine>(m_applicationService, m_editorService) }
   , m_recentFilesManager { std::make_shared<RecentFilesManager>() }
   , m_recentFilesModel { std::make_unique<RecentFilesModel>() }
+  , m_recordingFilesModel { std::make_unique<RecordingFilesModel>(m_editorService, m_deviceService, m_audioService) }
   , m_renderSettingsModel { std::make_unique<RenderSettingsModel>(m_editorService) }
   , m_songSettingsModel { std::make_unique<SongSettingsModel>(m_editorService) }
   , m_renderService { std::make_shared<RenderService>(m_audioEngine, m_deviceService, m_mixerService, m_editorService, m_automationService, m_sideChainService) }
@@ -478,6 +480,7 @@ void Application::setContextProperties()
     m_engine->rootContext()->setContextProperty("playerService", m_playerService.get());
     m_engine->rootContext()->setContextProperty("propertyService", m_propertyService.get());
     m_engine->rootContext()->setContextProperty("recentFilesModel", m_recentFilesModel.get());
+    m_engine->rootContext()->setContextProperty("recordingFilesModel", m_recordingFilesModel.get());
     m_engine->rootContext()->setContextProperty("renderSettingsModel", m_renderSettingsModel.get());
     m_engine->rootContext()->setContextProperty("songSettingsModel", m_songSettingsModel.get());
     m_engine->rootContext()->setContextProperty("renderService", m_renderService.get());
@@ -683,6 +686,7 @@ void Application::connectDeviceService()
 void Application::connectAudioService()
 {
     connect(m_audioClipService.get(), &AudioClipService::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
+    connect(m_recordingFilesModel.get(), &RecordingFilesModel::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioService.get(), &AudioService::errorOccurred, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioService.get(), &AudioService::latestRecordingFileNameChanged, this, [this]() {

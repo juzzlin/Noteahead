@@ -849,6 +849,10 @@ ApplicationWindow {
         id: audioClipNudgeDialog
         anchors.centerIn: parent
     }
+    RecordingFilesDialog {
+        id: recordingFilesDialog
+        anchors.centerIn: parent
+    }
     RecordingLatencyDialog {
         id: recordingLatencyDialog
         anchors.centerIn: parent
@@ -983,7 +987,8 @@ ApplicationWindow {
     }
     function _connectApplicationService(): void {
         applicationService.alertDialogRequested.connect(text => {
-            errorDialog.errorMessage = text;
+            // One that comes on top of another must not hide it
+            errorDialog.errorMessage = errorDialog.visible && errorDialog.errorMessage !== text ? errorDialog.errorMessage + "\n\n" + text : text;
             errorDialog.open();
         });
         applicationService.loudnessReportDialogRequested.connect(text => {
@@ -1612,6 +1617,7 @@ ApplicationWindow {
         UiService.audioClipImportRequested.connect(() => importAudioClipDialog.open());
         UiService.audioClipLevelDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipLevelDialog.openFor(trackIndex, columnIndex, audioClipId));
         UiService.audioClipNudgeDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipNudgeDialog.openFor(trackIndex, columnIndex, audioClipId));
+        UiService.recordingFilesDialogRequested.connect(() => recordingFilesDialog.open());
         UiService.recordingLatencyDialogRequested.connect(() => recordingLatencyDialog.open());
         UiService.audioClipMenuRequested.connect((trackIndex, columnIndex, audioClipId, x, y) => audioClipMenu.openFor(trackIndex, columnIndex, audioClipId, x, y));
         UiService.automationCurveMenuRequested.connect((kind, automationId, x, y) => automationCurveMenu.openFor(kind, automationId, x, y));

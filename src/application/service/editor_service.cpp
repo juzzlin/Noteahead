@@ -438,17 +438,22 @@ void EditorService::loadVersion(QString xml)
     emit currentFileNameChanged();
 }
 
+std::map<QString, QString> EditorService::audioClipFiles() const
+{
+    std::map<QString, QString> files;
+    m_song->visitAudioClips([&files](const AudioClip & clip) {
+        files.try_emplace(QString::fromStdString(clip.filePath), QString::fromStdString(clip.name));
+    });
+    return files;
+}
+
 std::map<QString, QString> EditorService::audioClipFilesToEmbed() const
 {
-    std::set<QString> filePaths;
-    m_song->visitAudioClips([&filePaths](const AudioClip & clip) {
-        filePaths.insert(QString::fromStdString(clip.filePath));
-    });
     // All embedded files are extracted into one directory, so the names must differ from each other
     // and from those of the Sampler
     const QString namePrefix { "clip-" };
     std::map<QString, QString> files;
-    for (auto && filePath : filePaths) {
+    for (auto && [filePath, clipName] : audioClipFiles()) {
         const QFileInfo fileInfo { filePath };
         if (!fileInfo.isFile()) {
             continue;

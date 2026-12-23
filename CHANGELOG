@@ -19,6 +19,10 @@ New features:
 
   - Measure the recording latency with a loopback cable in the audio settings
 
+  - Tell when the audio of a clip is missing
+
+* Audio recording: add Edit => Clean up recordings... for moving recordings the project does not need to the trash
+
 * Audio Track: add a device for tracks that only play audio clips
 
 * Audio recording: count in before the song starts, with a click and big numbers over the editor

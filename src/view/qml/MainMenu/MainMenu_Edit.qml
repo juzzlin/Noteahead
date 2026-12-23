@@ -70,6 +70,11 @@ Menu {
         enabled: !UiService.isPlaying()
         onTriggered: UiService.requestDeleteUnusedPatterns()
     }
+    Action {
+        text: qsTr("Clean up recordings...")
+        enabled: !UiService.isPlaying()
+        onTriggered: UiService.requestRecordingFilesDialog()
+    }
     MenuSeparator {}
     Action {
         text: qsTr("Reset instruments")

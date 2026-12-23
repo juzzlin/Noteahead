@@ -21,6 +21,7 @@
 #include "editor_service.hpp"
 
 #include <QFileInfo>
+#include <QStringList>
 
 #include <algorithm>
 #include <cmath>
@@ -67,6 +68,11 @@ AudioClipService::AudioClipService(EditorServiceS editorService, QObject * paren
             setClipToPaste({});
         }
         m_drag.reset();
+        m_reportedMissingFiles.clear();
+        reportMissingFiles(tr("The project loaded, but the audio of these clips is missing:"));
+    });
+    connect(m_editorService.get(), &EditorService::projectSaved, this, [this] {
+        reportMissingFiles(tr("The project was saved without the audio of these clips, as their files are missing:"));
     });
 }
 
@@ -143,6 +149,20 @@ AudioClipService::WaveformS AudioClipService::waveform(const std::string & fileP
             emit waveformsChanged(); }, Qt::QueuedConnection);
     });
     return nullptr;
+}
+
+void AudioClipService::reportMissingFiles(const QString & message)
+{
+    QStringList missing;
+    for (auto && [filePath, clipName] : m_editorService->audioClipFiles()) {
+        if (!QFileInfo { filePath }.isFile() && m_reportedMissingFiles.insert(filePath).second) {
+            // Audio that should have been in the project has no path that would tell anything
+            missing << (QFileInfo { filePath }.isAbsolute() ? filePath : clipName);
+        }
+    }
+    if (!missing.isEmpty()) {
+        emit errorTextRequested(message + "\n\n" + missing.join("\n"));
+    }
 }
 
 AudioClipTiming AudioClipService::timing() const

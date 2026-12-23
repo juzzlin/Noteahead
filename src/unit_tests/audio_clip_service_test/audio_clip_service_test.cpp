@@ -509,6 +509,30 @@ void AudioClipServiceTest::test_save_repeated_shouldKeepTheProjectTheSame()
     QCOMPARE(otherEditorService->toXml(), xml);
 }
 
+void AudioClipServiceTest::test_missingFile_shouldBeReportedOnce()
+{
+    const QTemporaryDir directory;
+    const auto project = directory.filePath("song.nahd");
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    QSignalSpy errorSpy { &service, &AudioClipService::errorTextRequested };
+    const auto audioFile = writeAudioFile(directory);
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 0, audioFile));
+    editorService->saveAs(project);
+    QCOMPARE(errorSpy.count(), 0);
+
+    QVERIFY(QFile::remove(audioFile));
+    editorService->saveAs(project);
+    QCOMPARE(errorSpy.count(), 1);
+    QVERIFY(errorSpy.at(0).at(0).toString().contains(audioFile));
+    editorService->saveAs(project);
+    QCOMPARE(errorSpy.count(), 1);
+
+    editorService->load(project);
+    QCOMPARE(errorSpy.count(), 2);
+    QVERIFY(errorSpy.at(1).at(0).toString().contains(audioFile));
+}
+
 void AudioClipServiceTest::test_save_missingFile_shouldKeepItsPath()
 {
     const QTemporaryDir directory;
