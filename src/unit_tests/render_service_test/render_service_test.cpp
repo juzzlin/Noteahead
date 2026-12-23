@@ -1720,6 +1720,32 @@ void RenderServiceTest::test_renderMaster_audioClips_takeOverPatternBoundary_sho
     QVERIFY2(worst < 0.002, qPrintable(QString::number(worst)));
 }
 
+void RenderServiceTest::test_renderMaster_audioClips_gainAndFade_shouldBeHeard()
+{
+    QTemporaryDir tempDir;
+    const auto filePath = writeSine(tempDir.filePath("take.wav"), 48000, 2.0);
+    const auto song = createAudioClipSong(8);
+    // A take over two patterns, the first part 6 dB down and the second fading out
+    auto first = sineClip(filePath, 1, 0, 48000);
+    first.gainTenths = -60;
+    auto second = sineClip(filePath, 2, 48000, 48000);
+    second.fadeOutFrames = 24000;
+    song->setAudioClips(0, 0, 0, { first });
+    song->setAudioClips(1, 0, 0, { second });
+
+    const auto render = renderAudioClipSong(song, tempDir.filePath("render.wav"));
+    const auto peak = [&render](double from) {
+        float peak = 0.0f;
+        for (double seconds = from; seconds < from + 0.01; seconds += 0.0001) {
+            peak = std::max(peak, std::abs(render.at(seconds)));
+        }
+        return peak;
+    };
+    QVERIFY(std::abs(peak(0.5) - 0.2506f) < 0.005f);
+    QVERIFY(std::abs(peak(1.2) - 0.5f) < 0.005f);
+    QVERIFY(std::abs(peak(1.745) - 0.25f) < 0.01f);
+}
+
 void RenderServiceTest::test_renderMaster_audioClips_shortenedPattern_shouldCutTheClip()
 {
     QTemporaryDir tempDir;

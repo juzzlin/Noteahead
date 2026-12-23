@@ -119,6 +119,10 @@ public:
         bool isGhost { false };
         //! Nothing while the file is being read
         AudioClipService::WaveformS waveform;
+        double gain { 1.0 };
+        //! In the file's frames, from startRow and endRow inwards
+        double fadeInFrames { 0.0 };
+        double fadeOutFrames { 0.0 };
     };
 
     using AudioClipRowsList = std::vector<AudioClipRows>;

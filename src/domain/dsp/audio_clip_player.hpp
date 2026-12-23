@@ -57,7 +57,12 @@ public:
         int64_t startFrame { 0 };
         uint64_t frameCount { 0 };
         double gain { 1.0 };
+        uint64_t fadeInFrames { 0 };
+        uint64_t fadeOutFrames { 0 };
     };
+
+    //! Where the fades of a clip have its level at @p position, 0..1. All in the file's frames.
+    static double fadeLevel(double position, double startFrame, double endFrame, double fadeInFrames, double fadeOutFrames);
 
     //! What the column was playing fades out under the new clip.
     void start(const Start & start);
@@ -81,9 +86,12 @@ private:
         SourceS source;
         //! In the file's frames
         double position { 0.0 };
+        double startFrame { 0.0 };
         double endFrame { 0.0 };
+        double fadeInFrames { 0.0 };
+        double fadeOutFrames { 0.0 };
         double gain { 1.0 };
-        //! 0..1, on its way to one or, when stopping, to zero
+        //! The fade that hides an edge, 0..1, on its way to one or, when stopping, to zero
         double fade { 1.0 };
         bool stopping { false };
         bool active { false };

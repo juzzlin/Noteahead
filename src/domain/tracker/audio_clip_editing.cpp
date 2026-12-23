@@ -22,6 +22,8 @@ namespace noteahead {
 
 namespace {
 
+constexpr float SilentPeak { 1.0e-6f };
+
 //! Keeps a place that is on a tick from being rounded to the one next to it
 constexpr double TickEpsilon { 1.0e-6 };
 
@@ -157,7 +159,6 @@ std::optional<SoundRange> findSound(std::span<const float> samples, size_t chann
     //! Relative to the peak, as an absolute floor would trim a quiet recording down to nothing and
     //! leave a loud one with its noise still in
     constexpr float SilenceUnderPeak { 0.004f }; // -48 dB
-    constexpr float SilentPeak { 1.0e-6f };
 
     if (!channelCount || peak < SilentPeak) {
         return std::nullopt;
@@ -169,6 +170,17 @@ std::optional<SoundRange> findSound(std::span<const float> samples, size_t chann
     }
     const auto last = std::find_if(samples.rbegin(), samples.rend(), isLoud);
     return SoundRange { static_cast<size_t>(first - samples.begin()) / channelCount, static_cast<size_t>(samples.rend() - last - 1) / channelCount + 1 };
+}
+
+std::optional<int> normalizingGainTenths(float peak)
+{
+    //! Room for the effects and the mix that come after
+    constexpr double TargetDb { -6.0 };
+
+    if (peak < SilentPeak) {
+        return std::nullopt;
+    }
+    return std::clamp(static_cast<int>(std::lround((TargetDb - 20.0 * std::log10(peak)) * 10.0)), MinAudioClipGainTenths, MaxAudioClipGainTenths);
 }
 
 AudioClip trimmedAudioClip(const AudioClip & clip, const SoundRange & sound, const AudioClipTiming & timing)

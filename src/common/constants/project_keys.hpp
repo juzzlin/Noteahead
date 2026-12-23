@@ -47,7 +47,10 @@ QString xmlKeyGroup();
 QString xmlKeyAudioClip();
 QString xmlKeyAudioClips();
 QString xmlKeyAudioClipFilePath();
+QString xmlKeyAudioClipFadeInFrames();
+QString xmlKeyAudioClipFadeOutFrames();
 QString xmlKeyAudioClipFrameCount();
+QString xmlKeyAudioClipGainTenths();
 QString xmlKeyAudioClipStartFrame();
 
 QString xmlKeyColumn();

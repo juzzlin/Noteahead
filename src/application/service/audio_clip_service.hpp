@@ -23,12 +23,15 @@
 #include <QString>
 #include <QThreadPool>
 #include <QUrl>
+#include <QVariantMap>
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -95,6 +98,18 @@ public:
     //! Trims the silence off both ends of a clip, its audio staying where it is.
     Q_INVOKABLE void autoTrimAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
 
+    //! Brings a recording to a common level: every clip of the same file gets the same gain, from the
+    //! loudest of what they play, so that the parts of a take stay even.
+    Q_INVOKABLE void normalizeAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
+    //! What the level dialog shows: gainTenths, fadeInMs, fadeOutMs, durationMs and whether the
+    //! recording has other clips as hasOtherClips, and all of them the same gain as hasOneGain. Empty
+    //! if there is no such clip.
+    Q_INVOKABLE QVariantMap audioClipLevels(quint64 trackIndex, quint64 columnIndex, quint64 clipId) const;
+    //! @p allClips gives the gain to every clip of the same file. The fades are for the one clip only.
+    Q_INVOKABLE void setAudioClipLevels(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int gainTenths, bool allClips, int fadeInMs, int fadeOutMs);
+    Q_INVOKABLE int minGainTenths() const;
+    Q_INVOKABLE int maxGainTenths() const;
+
     //! Takes hold of a clip of the current pattern. @p part is the ordinal of an AudioClipPart.
     Q_INVOKABLE void beginAudioClipDrag(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int part);
     //! Shows the clip @p lines from where the drag began. Nothing changes in the song before the end.
@@ -122,6 +137,16 @@ private:
     size_t patternTicks(quint64 patternIndex) const;
     //! The clips of the column with @p clip in the place of the one with its id.
     AudioClipList withAudioClip(ColumnAddress columnAddress, const AudioClip & clip) const;
+
+    using ColumnAudioClips = std::vector<std::pair<ColumnAddress, AudioClipList>>;
+    //! The clips of every column that has a clip of the file
+    ColumnAudioClips columnsWithFile(const std::string & filePath) const;
+
+    using AudioBlockHandler = std::function<void(std::span<const float> samples, size_t channelCount, int64_t position)>;
+    //! Hands a file over a block at a time. False if it cannot be read.
+    static bool readAudioFile(const std::string & filePath, const AudioBlockHandler & handler);
+    //! The part of a block that @p clip plays
+    static std::span<const float> partInClip(const AudioClip & clip, std::span<const float> samples, size_t channelCount, int64_t position);
 
     //! What is heard of a clip, in frames from its start, or nothing if it is silent or cannot be read
     static std::optional<SoundRange> findSoundInClip(const AudioClip & clip);

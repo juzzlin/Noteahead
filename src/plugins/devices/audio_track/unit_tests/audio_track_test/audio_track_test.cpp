@@ -87,6 +87,21 @@ void AudioTrackTest::test_playAudioClip_startBeforeTheFile_shouldPlaySilenceFirs
     QVERIFY(isNear(buffer[(1100 + FadeFrames) * 2], 0.0));
 }
 
+void AudioTrackTest::test_playAudioClip_fades_shouldRampTheLevel()
+{
+    AudioTrackDevice device { "Audio Track" };
+    device.playAudioClip({ { 0, 0 }, constantSource(4000, 0.5f, -0.25f), 0, 2000, 1.0, 1000, 500 });
+
+    const auto buffer = render(device, 3000);
+    QVERIFY(isNear(buffer[0], 0.0));
+    QVERIFY(isNear(buffer[500 * 2], 0.25));
+    QVERIFY(isNear(buffer[1200 * 2], 0.5));
+    QVERIFY(isNear(buffer[1750 * 2], 0.25));
+    // Silent from its end on, though the file goes on
+    QVERIFY(isNear(buffer[2000 * 2], 0.0));
+    QVERIFY(isNear(buffer[2050 * 2], 0.0));
+}
+
 void AudioTrackTest::test_playAudioClip_mono_shouldPlayOnBothSides()
 {
     auto source = std::make_shared<AudioClipSource>();

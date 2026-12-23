@@ -106,6 +106,7 @@ Project                    fileFormatVersion applicationName applicationVersion 
 │           ├─ Lines / Line                index (only lines that hold something)
 │           │  ├─ NoteData  type(noteOn, noteOff, none) note velocity delay pan
 │           │  └─ LineEvent, holding InstrumentSettings
+│           ├─ AudioClips / AudioClip      see below
 │           └─ ColumnSettings              delay transpose midiDelay* chordNote1..3Offset/Velocity/Delay
 │                                          arpeggiatorEnabled arpeggiatorPattern
 │                                          arpeggiatorEventsPerBeat
@@ -124,6 +125,10 @@ Project                    fileFormatVersion applicationName applicationVersion 
   appear only on a MIDI target whose range is not the whole of it.
 - **Curves**: `curve` is `Linear` (left out), `Exponential`, `Logarithmic`, `EaseIn`, `EaseOut`,
   `EaseInOut` or `Drawn`.
+- **AudioClip** (in the `AudioClips` of a `Column`): `id filePath name line delay startFrame
+  frameCount sampleRate gainTenths fadeInFrames fadeOutFrames`. Frames are the file's own; a
+  negative `startFrame` is silence before the file. `gainTenths` is in tenths of a decibel. `delay`,
+  the gain and the fades are optional.
 - **Unknown devices**: a `Device` this version cannot create is written back as it was read, so
   saving never loses what a newer version made.
 

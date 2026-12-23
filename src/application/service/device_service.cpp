@@ -675,7 +675,7 @@ void DeviceService::prepareAudioClips(const std::vector<std::string> & filePaths
 void DeviceService::playAudioClip(const QString & portName, const AudioClipEventData & data, double gain, std::optional<uint64_t> frame)
 {
     if (const auto dev = deviceForPort(portName); dev) {
-        const AudioClipPlayer::Start start { { data.track, data.column }, m_audioClipLibrary->source(data.clip.filePath), data.clip.startFrame, data.clip.frameCount, gain };
+        const AudioClipPlayer::Start start { { data.track, data.column }, m_audioClipLibrary->source(data.clip.filePath), data.clip.startFrame, data.clip.frameCount, gain * data.clip.gain(), data.clip.fadeInFrames, data.clip.fadeOutFrames };
         if (frame) {
             Device::ScheduledEvent event;
             event.type = Device::ScheduledEvent::Type::AudioClipStart;

@@ -30,6 +30,30 @@ namespace noteahead {
 
 static const auto TAG = "AudioClipService";
 
+namespace {
+
+float peakOf(std::span<const float> samples)
+{
+    float peak = 0.0f;
+    for (auto && sample : samples) {
+        peak = std::max(peak, std::abs(sample));
+    }
+    return peak;
+}
+
+void setGain(EditorService::ColumnAudioClips & columns, const std::string & filePath, int gainTenths)
+{
+    for (auto && [columnAddress, clips] : columns) {
+        for (auto && clip : clips) {
+            if (clip.filePath == filePath) {
+                clip.gainTenths = gainTenths;
+            }
+        }
+    }
+}
+
+} // namespace
+
 AudioClipService::AudioClipService(EditorServiceS editorService, QObject * parent)
   : QObject { parent }
   , m_editorService { std::move(editorService) }
@@ -245,61 +269,155 @@ void AudioClipService::nudgeAudioClip(quint64 trackIndex, quint64 columnIndex, q
     if (!clip || !milliseconds) {
         return;
     }
-    EditorService::ColumnAudioClips changes;
+    auto changes = columnsWithFile(clip->filePath);
     auto nextFreeId = m_editorService->nextFreeAudioClipId();
-    for (const auto pattern : m_editorService->patternIndices()) {
-        for (const auto track : m_editorService->trackIndices()) {
-            for (const auto column : m_editorService->columnIndices(track)) {
-                const ColumnAddress columnAddress { static_cast<quint64>(pattern), static_cast<quint64>(track), static_cast<quint64>(column) };
-                if (const auto clips = m_editorService->audioClips(columnAddress); std::ranges::find(clips, clip->filePath, &AudioClip::filePath) != clips.end()) {
-                    auto nudged = nudgedAudioClips(clips, clip->filePath, milliseconds / 1000.0, timing(), patternTicks(std::get<0>(columnAddress)), nextFreeId);
-                    for (auto && placed : nudged) {
-                        nextFreeId = std::max(nextFreeId, placed.id + 1);
-                    }
-                    changes.push_back({ columnAddress, std::move(nudged) });
-                }
-            }
+    for (auto && [columnAddress, clips] : changes) {
+        clips = nudgedAudioClips(clips, clip->filePath, milliseconds / 1000.0, timing(), patternTicks(std::get<0>(columnAddress)), nextFreeId);
+        for (auto && placed : clips) {
+            nextFreeId = std::max(nextFreeId, placed.id + 1);
         }
     }
     m_editorService->setAudioClips(changes);
 }
 
-std::optional<SoundRange> AudioClipService::findSoundInClip(const AudioClip & clip)
+AudioClipService::ColumnAudioClips AudioClipService::columnsWithFile(const std::string & filePath) const
+{
+    ColumnAudioClips result;
+    for (const auto pattern : m_editorService->patternIndices()) {
+        for (const auto track : m_editorService->trackIndices()) {
+            for (const auto column : m_editorService->columnIndices(track)) {
+                const ColumnAddress columnAddress { static_cast<quint64>(pattern), static_cast<quint64>(track), static_cast<quint64>(column) };
+                if (auto clips = m_editorService->audioClips(columnAddress); std::ranges::find(clips, filePath, &AudioClip::filePath) != clips.end()) {
+                    result.push_back({ columnAddress, std::move(clips) });
+                }
+            }
+        }
+    }
+    return result;
+}
+
+bool AudioClipService::readAudioFile(const std::string & filePath, const AudioBlockHandler & handler)
 {
     SndFileReader reader;
     AudioFileReader::Info info;
-    if (!reader.open(clip.filePath, AudioFileReader::Mode::Read, info) || info.channels <= 0) {
-        return std::nullopt;
+    if (!reader.open(filePath, AudioFileReader::Mode::Read, info) || info.channels <= 0) {
+        return false;
     }
-    const auto channels = static_cast<int64_t>(info.channels);
-    const auto clipStart = std::max<int64_t>(clip.startFrame, 0);
-    const auto clipEnd = std::max(clip.startFrame + static_cast<int64_t>(clip.frameCount), clipStart);
-    std::vector<float> buffer(static_cast<size_t>(channels) * 32768);
-    std::vector<float> samples;
-    float peak = 0.0f;
+    const auto channelCount = static_cast<size_t>(info.channels);
+    std::vector<float> buffer(channelCount * 32768);
     int64_t position = 0;
     while (true) {
         const auto frames = reader.readFloat(buffer);
         if (frames <= 0) {
             break;
         }
-        for (auto && sample : std::span { buffer }.first(static_cast<size_t>(frames * channels))) {
-            peak = std::max(peak, std::abs(sample));
-        }
-        const auto from = std::clamp<int64_t>(clipStart - position, 0, frames) * channels;
-        const auto to = std::clamp<int64_t>(clipEnd - position, 0, frames) * channels;
-        samples.insert(samples.end(), buffer.begin() + from, buffer.begin() + to);
+        handler(std::span { buffer }.first(static_cast<size_t>(frames) * channelCount), channelCount, position);
         position += frames;
     }
     reader.close();
+    return true;
+}
 
-    auto sound = findSound(samples, static_cast<size_t>(channels), peak);
+std::span<const float> AudioClipService::partInClip(const AudioClip & clip, std::span<const float> samples, size_t channelCount, int64_t position)
+{
+    const auto frames = static_cast<int64_t>(samples.size() / channelCount);
+    const auto first = std::clamp<int64_t>(clip.startFrame - position, 0, frames);
+    const auto last = std::clamp<int64_t>(clip.startFrame + static_cast<int64_t>(clip.frameCount) - position, first, frames);
+    return samples.subspan(static_cast<size_t>(first) * channelCount, static_cast<size_t>(last - first) * channelCount);
+}
+
+std::optional<SoundRange> AudioClipService::findSoundInClip(const AudioClip & clip)
+{
+    std::vector<float> clipSamples;
+    size_t channels = 0;
+    float peak = 0.0f;
+    const bool isRead = readAudioFile(clip.filePath, [&](std::span<const float> samples, size_t channelCount, int64_t position) {
+        channels = channelCount;
+        peak = std::max(peak, peakOf(samples));
+        const auto part = partInClip(clip, samples, channelCount, position);
+        clipSamples.insert(clipSamples.end(), part.begin(), part.end());
+    });
+    if (!isRead) {
+        return std::nullopt;
+    }
+    auto sound = findSound(clipSamples, channels, peak);
     if (sound) {
-        const auto silenceBeforeFile = static_cast<size_t>(clipStart - clip.startFrame);
+        const auto silenceBeforeFile = static_cast<size_t>(std::max<int64_t>(-clip.startFrame, 0));
         sound->firstFrame += silenceBeforeFile;
         sound->endFrame += silenceBeforeFile;
     }
     return sound;
+}
+
+void AudioClipService::normalizeAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
+{
+    const auto clip = findAudioClip(currentColumnAddress(trackIndex, columnIndex), clipId);
+    if (!clip) {
+        return;
+    }
+    auto changes = columnsWithFile(clip->filePath);
+    float peak = 0.0f;
+    readAudioFile(clip->filePath, [&](std::span<const float> samples, size_t channelCount, int64_t position) {
+        for (auto && [columnAddress, clips] : changes) {
+            for (auto && other : clips) {
+                if (other.filePath == clip->filePath) {
+                    peak = std::max(peak, peakOf(partInClip(other, samples, channelCount, position)));
+                }
+            }
+        }
+    });
+    if (const auto gainTenths = normalizingGainTenths(peak); gainTenths) {
+        setGain(changes, clip->filePath, *gainTenths);
+        m_editorService->setAudioClips(changes);
+    }
+}
+
+QVariantMap AudioClipService::audioClipLevels(quint64 trackIndex, quint64 columnIndex, quint64 clipId) const
+{
+    const auto clip = findAudioClip(currentColumnAddress(trackIndex, columnIndex), clipId);
+    if (!clip || !clip->sampleRate) {
+        return {};
+    }
+    const auto milliseconds = [&clip](uint64_t frames) { return static_cast<int>(std::lround(static_cast<double>(frames) * 1000.0 / clip->sampleRate)); };
+    int64_t clipCount = 0;
+    bool hasOneGain = true;
+    for (auto && [columnAddress, clips] : columnsWithFile(clip->filePath)) {
+        clipCount += std::ranges::count(clips, clip->filePath, &AudioClip::filePath);
+        hasOneGain = hasOneGain && std::ranges::all_of(clips, [&clip](auto && other) { return other.filePath != clip->filePath || other.gainTenths == clip->gainTenths; });
+    }
+    return { { "gainTenths", clip->gainTenths }, { "fadeInMs", milliseconds(clip->fadeInFrames) }, { "fadeOutMs", milliseconds(clip->fadeOutFrames) }, { "durationMs", milliseconds(clip->frameCount) }, { "hasOtherClips", clipCount > 1 }, { "hasOneGain", hasOneGain } };
+}
+
+void AudioClipService::setAudioClipLevels(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int gainTenths, bool allClips, int fadeInMs, int fadeOutMs)
+{
+    const auto clip = findAudioClip(currentColumnAddress(trackIndex, columnIndex), clipId);
+    if (!clip) {
+        return;
+    }
+    const auto frames = [&clip](int milliseconds) { return static_cast<uint64_t>(std::llround(std::max(milliseconds, 0) * static_cast<double>(clip->sampleRate) / 1000.0)); };
+    const auto gain = std::clamp(gainTenths, MinAudioClipGainTenths, MaxAudioClipGainTenths);
+    auto changes = columnsWithFile(clip->filePath);
+    if (allClips) {
+        setGain(changes, clip->filePath, gain);
+    }
+    for (auto && [columnAddress, clips] : changes) {
+        if (const auto it = std::ranges::find(clips, clipId, &AudioClip::id); it != clips.end()) {
+            it->gainTenths = gain;
+            it->fadeInFrames = frames(fadeInMs);
+            it->fadeOutFrames = frames(fadeOutMs);
+        }
+    }
+    m_editorService->setAudioClips(changes);
+}
+
+int AudioClipService::minGainTenths() const
+{
+    return MinAudioClipGainTenths;
+}
+
+int AudioClipService::maxGainTenths() const
+{
+    return MaxAudioClipGainTenths;
 }
 
 void AudioClipService::autoTrimAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)

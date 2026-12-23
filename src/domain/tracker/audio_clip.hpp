@@ -50,7 +50,15 @@ struct AudioClip
     uint64_t frameCount { 0 };
     uint32_t sampleRate { 0 };
 
+    //! In tenths of a decibel
+    int gainTenths { 0 };
+    //! From the ends of what is played inwards, in the file's frames
+    uint64_t fadeInFrames { 0 };
+    uint64_t fadeOutFrames { 0 };
+
     double durationSeconds() const;
+    //! The gain as a factor
+    double gain() const;
     //! How many frames of the file one line lasts
     double framesPerLine(double beatsPerMinute, size_t linesPerBeat) const;
 
@@ -84,7 +92,7 @@ struct AudioClipTiming
 
 //! @p clips with @p newClip added, in the order they start. The new clip replaces whatever it
 //! overlaps: a clip under it is trimmed, removed, or split in two when it reaches past both ends.
-//! A part split off takes its id from @p nextFreeId.
+//! A part split off takes its id from @p nextFreeId. A cut takes with it what it covers of a fade.
 AudioClipList placeAudioClip(const AudioClipList & clips, const AudioClip & newClip, const AudioClipTiming & timing, uint64_t nextFreeId);
 
 } // namespace noteahead

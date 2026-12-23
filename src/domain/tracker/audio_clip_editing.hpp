@@ -65,6 +65,14 @@ AudioClipList nudgedAudioClips(const AudioClipList & clips, const std::string & 
 //! silent. What is silent is judged against @p peak, the loudest sample of the whole recording.
 std::optional<SoundRange> findSound(std::span<const float> samples, size_t channelCount, float peak);
 
+//! What brings audio that peaks at @p peak to the level recordings are normalized to, in tenths of a
+//! decibel, or nothing if it is silent.
+std::optional<int> normalizingGainTenths(float peak);
+
+//! The gains a clip can have, in tenths of a decibel
+constexpr int MinAudioClipGainTenths { -600 };
+constexpr int MaxAudioClipGainTenths { 400 };
+
 //! @p clip without the silence around @p sound, which is in frames from the start of the clip. The
 //! audio stays where it is, and a moment is kept before it.
 AudioClip trimmedAudioClip(const AudioClip & clip, const SoundRange & sound, const AudioClipTiming & timing);

@@ -104,6 +104,21 @@ QString xmlKeyAudioClipFilePath()
     return "filePath";
 }
 
+QString xmlKeyAudioClipFadeInFrames()
+{
+    return "fadeInFrames";
+}
+
+QString xmlKeyAudioClipFadeOutFrames()
+{
+    return "fadeOutFrames";
+}
+
+QString xmlKeyAudioClipGainTenths()
+{
+    return "gainTenths";
+}
+
 QString xmlKeyAudioClipFrameCount()
 {
     return "frameCount";

@@ -37,6 +37,11 @@ double AudioClip::durationSeconds() const
     return sampleRate ? static_cast<double>(frameCount) / sampleRate : 0.0;
 }
 
+double AudioClip::gain() const
+{
+    return std::pow(10.0, gainTenths / 200.0);
+}
+
 double AudioClip::framesPerLine(double beatsPerMinute, size_t linesPerBeat) const
 {
     return beatsPerMinute > 0.0 && linesPerBeat ? sampleRate * 60.0 / (beatsPerMinute * static_cast<double>(linesPerBeat)) : 0.0;
@@ -55,6 +60,15 @@ void AudioClip::serializeToXml(ProjectWriter & writer) const
     writer.writeAttribute(Xml::xmlKeyAudioClipStartFrame(), QString::number(startFrame));
     writer.writeAttribute(Xml::xmlKeyAudioClipFrameCount(), QString::number(frameCount));
     writer.writeAttribute(Xml::xmlKeySampleRate(), QString::number(sampleRate));
+    if (gainTenths) {
+        writer.writeAttribute(Xml::xmlKeyAudioClipGainTenths(), QString::number(gainTenths));
+    }
+    if (fadeInFrames) {
+        writer.writeAttribute(Xml::xmlKeyAudioClipFadeInFrames(), QString::number(fadeInFrames));
+    }
+    if (fadeOutFrames) {
+        writer.writeAttribute(Xml::xmlKeyAudioClipFadeOutFrames(), QString::number(fadeOutFrames));
+    }
     writer.writeEndElement();
 }
 
@@ -69,6 +83,9 @@ AudioClip AudioClip::deserializeFromXml(ProjectReader & reader)
     clip.startFrame = reader.attribute(Xml::xmlKeyAudioClipStartFrame()).toString().toLongLong();
     clip.frameCount = reader.attribute(Xml::xmlKeyAudioClipFrameCount()).toString().toULongLong();
     clip.sampleRate = reader.attribute(Xml::xmlKeySampleRate()).toString().toUInt();
+    clip.gainTenths = reader.attribute(Xml::xmlKeyAudioClipGainTenths()).toString().toInt();
+    clip.fadeInFrames = reader.attribute(Xml::xmlKeyAudioClipFadeInFrames()).toString().toULongLong();
+    clip.fadeOutFrames = reader.attribute(Xml::xmlKeyAudioClipFadeOutFrames()).toString().toULongLong();
     return clip;
 }
 
@@ -104,6 +121,7 @@ AudioClipList placeAudioClip(const AudioClipList & clips, const AudioClip & newC
         if (keepsHead) {
             auto head = clip;
             head.frameCount = std::min(clip.frameCount, static_cast<uint64_t>(std::llround((newStart - start) * clip.sampleRate)));
+            head.fadeOutFrames -= std::min(head.fadeOutFrames, clip.frameCount - head.frameCount);
             result.push_back(head);
         }
         if (end > newEnd) {
@@ -118,6 +136,7 @@ AudioClipList placeAudioClip(const AudioClipList & clips, const AudioClip & newC
                 tail.delayTicks = tick % timing.ticksPerLine;
                 tail.startFrame += static_cast<int64_t>(skipped);
                 tail.frameCount -= skipped;
+                tail.fadeInFrames -= std::min(tail.fadeInFrames, skipped);
                 result.push_back(tail);
             }
         }

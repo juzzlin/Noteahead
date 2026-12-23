@@ -46,6 +46,8 @@ private slots:
     void test_findSound_shouldLeaveOutTheSilence();
     void test_findSound_silent_shouldFindNothing();
     void test_trimmedAudioClip_shouldKeepTheAudioInPlace();
+    void test_placeAudioClip_overAFade_shouldTakeThatPartOfIt();
+    void test_normalizingGainTenths_shouldReachTheTarget();
 };
 
 } // namespace noteahead

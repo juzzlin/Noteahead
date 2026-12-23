@@ -60,6 +60,14 @@ FittedMenu {
         text: qsTr("Trim silence")
         onTriggered: audioClipService.autoTrimAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
     }
+    MenuItem {
+        text: qsTr("Normalize")
+        onTriggered: audioClipService.normalizeAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
+    MenuItem {
+        text: qsTr("Level and fades...")
+        onTriggered: UiService.requestAudioClipLevelDialog(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
     MenuSeparator {}
     // A clip can cover the whole column, which would leave no place to open the usual menu from
     MenuItem {

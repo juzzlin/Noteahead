@@ -272,6 +272,64 @@ void AudioClipServiceTest::test_autoTrimAudioClip_shouldTrimTheSilence()
     QVERIFY(std::abs(static_cast<double>(ticks) * framesPerTick - static_cast<double>(trimmed.startFrame)) < 1.0);
 }
 
+void AudioClipServiceTest::test_normalizeAudioClip_shouldGiveTheRecordingOneGain()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    const auto filePath = writeAudioFile(directory);
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 4, filePath));
+    QVERIFY(service.addAudioClip({ 0, 1, 0 }, 4, filePath));
+    // The one has the silent half only, the other the half that peaks at 0.5
+    auto silent = editorService->audioClips({ 0, 0, 0 });
+    silent.at(0).frameCount = 1000;
+    editorService->setAudioClips({ 0, 0, 0 }, silent);
+
+    service.normalizeAudioClip(0, 0, silent.at(0).id);
+
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).at(0).gainTenths, 0);
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }).at(0).gainTenths, 0);
+
+    // A peak at 0.5 is where it is to be, so what the gain was does not matter
+    auto clips = editorService->audioClips({ 0, 1, 0 });
+    clips.at(0).gainTenths = 70;
+    editorService->setAudioClips({ 0, 1, 0 }, clips);
+    service.normalizeAudioClip(0, 0, silent.at(0).id);
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }).at(0).gainTenths, 0);
+    editorService->undo();
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }).at(0).gainTenths, 70);
+}
+
+void AudioClipServiceTest::test_setAudioClipLevels_shouldFadeTheOneClipOnly()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 4, 0) });
+    editorService->setAudioClips({ 0, 1, 0 }, { makeClip(2, 4, 0) });
+
+    service.setAudioClipLevels(0, 0, 1, -35, true, 10, 20);
+    auto clip = editorService->audioClips({ 0, 0, 0 }).at(0);
+    QCOMPARE(clip.gainTenths, -35);
+    QCOMPARE(clip.fadeInFrames, uint64_t { 480 });
+    QCOMPARE(clip.fadeOutFrames, uint64_t { 960 });
+    auto expected = makeClip(2, 4, 0);
+    expected.gainTenths = -35;
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }), (AudioClipList { expected }));
+
+    const auto levels = service.audioClipLevels(0, 0, 1);
+    QCOMPARE(levels.value("gainTenths").toInt(), -35);
+    QCOMPARE(levels.value("fadeInMs").toInt(), 10);
+    QCOMPARE(levels.value("fadeOutMs").toInt(), 20);
+    QCOMPARE(levels.value("durationMs").toInt(), 100);
+    QVERIFY(levels.value("hasOtherClips").toBool());
+    QVERIFY(levels.value("hasOneGain").toBool());
+
+    service.setAudioClipLevels(0, 0, 1, 20, false, 0, 0);
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).at(0).gainTenths, 20);
+    QVERIFY(!service.audioClipLevels(0, 0, 1).value("hasOneGain").toBool());
+    QCOMPARE(editorService->audioClips({ 0, 1, 0 }), (AudioClipList { expected }));
+}
+
 void AudioClipServiceTest::test_pasteColumn_shouldBringTheClips()
 {
     const auto editorService = makeEditorService();

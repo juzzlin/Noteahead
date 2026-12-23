@@ -17,6 +17,7 @@
 
 #include "../../../application/models/note_column_model.hpp"
 #include "../../../common/constants/ui_keys.hpp"
+#include "../../../domain/dsp/audio_clip_player.hpp"
 
 #include <QAbstractListModel>
 #include <QFontMetricsF>
@@ -503,8 +504,9 @@ void NoteColumnRenderer::paintAudioClips(QPainter * painter, const std::vector<N
                 const double firstFrame = std::max(clip.startFrame, centerFrame - reach);
                 const double lastFrame = std::min(endFrame, centerFrame + reach);
                 if (const auto peak = clip.waveform->peak(firstFrame, lastFrame); peak) {
-                    const qreal left = centerX + std::clamp(static_cast<double>(peak->min), -1.0, 0.0) * amplitude;
-                    const qreal right = centerX + std::clamp(static_cast<double>(peak->max), 0.0, 1.0) * amplitude;
+                    const double level = clip.gain * AudioClipPlayer::fadeLevel(centerFrame, clip.startFrame, endFrame, clip.fadeInFrames, clip.fadeOutFrames);
+                    const qreal left = centerX + std::clamp(peak->min * level, -1.0, 0.0) * amplitude;
+                    const qreal right = centerX + std::clamp(peak->max * level, 0.0, 1.0) * amplitude;
                     // At least a pixel wide, so that silence is a line down the middle
                     painter->fillRect(QRectF(left, y, std::max(1.0, right - left), 1.0), color);
                 }

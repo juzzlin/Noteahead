@@ -286,6 +286,33 @@ void AudioClipTest::test_trimmedAudioClip_shouldKeepTheAudioInPlace()
     QCOMPARE(trimmedAudioClip(clip, { 100, clip.frameCount }, Timing), clip);
 }
 
+void AudioClipTest::test_placeAudioClip_overAFade_shouldTakeThatPartOfIt()
+{
+    auto clip = makeClip(1, 0, 8);
+    clip.fadeInFrames = 3 * FramesPerLine;
+    clip.fadeOutFrames = 3 * FramesPerLine;
+
+    const auto clips = placeAudioClip({ clip }, makeClip(2, 2, 4), Timing, 3);
+    QCOMPARE(clips.size(), size_t { 3 });
+    QCOMPARE(clips.at(0).fadeInFrames, 3 * FramesPerLine);
+    QCOMPARE(clips.at(0).fadeOutFrames, uint64_t { 0 });
+    QCOMPARE(clips.at(2).fadeInFrames, uint64_t { 0 });
+    QCOMPARE(clips.at(2).fadeOutFrames, 3 * FramesPerLine);
+}
+
+void AudioClipTest::test_normalizingGainTenths_shouldReachTheTarget()
+{
+    QCOMPARE(normalizingGainTenths(1.0f), std::optional { -60 });
+    QCOMPARE(normalizingGainTenths(0.1f), std::optional { 140 });
+    QCOMPARE(normalizingGainTenths(0.0001f), std::optional { MaxAudioClipGainTenths });
+    QVERIFY(!normalizingGainTenths(0.0f));
+
+    AudioClip clip;
+    QCOMPARE(clip.gain(), 1.0);
+    clip.gainTenths = 200;
+    QVERIFY(std::abs(clip.gain() - 10.0) < 1.0e-9);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(audio_clip_test, noteahead::AudioClipTest)

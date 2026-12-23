@@ -197,7 +197,7 @@ NoteColumnModel::AudioClipRowsList NoteColumnModel::audioClips(int startRow, int
             const double start = rowOfLine0 + static_cast<double>(clip.line) + static_cast<double>(clip.delayTicks) / ticksPerLine;
             const double end = std::min(start + static_cast<double>(clip.frameCount) / framesPerRow, static_cast<double>(rowOfLine0 + sourceLineCount));
             if (end > start && end > startRow && start < endRow + 1) {
-                result.push_back({ clip.id, start, end, static_cast<double>(clip.startFrame), framesPerRow, clip.sampleRate, isGhost, m_audioClipService->waveform(clip.filePath) });
+                result.push_back({ clip.id, start, end, static_cast<double>(clip.startFrame), framesPerRow, clip.sampleRate, isGhost, m_audioClipService->waveform(clip.filePath), clip.gain(), static_cast<double>(clip.fadeInFrames), static_cast<double>(clip.fadeOutFrames) });
             }
         }
     };

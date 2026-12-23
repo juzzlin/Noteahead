@@ -30,6 +30,7 @@ QtObject {
     signal columnVelocityScaleDialogRequested(int trackIndex, int columnIndex)
     signal contextMenuRequested(int globalX, int globalY)
     signal audioClipImportRequested
+    signal audioClipLevelDialogRequested(int trackIndex, int columnIndex, int audioClipId)
     signal audioClipNudgeDialogRequested(int trackIndex, int columnIndex, int audioClipId)
     signal audioClipMenuRequested(int trackIndex, int columnIndex, int audioClipId, int globalX, int globalY)
     signal automationCurveMenuRequested(int kind, int automationId, int globalX, int globalY)
@@ -573,6 +574,9 @@ QtObject {
     //! What can be done to one audio clip: what a right click on it in the editor opens.
     function requestAudioClipMenu(trackIndex: int, columnIndex: int, audioClipId: int, globalX: int, globalY: int): void {
         audioClipMenuRequested(trackIndex, columnIndex, audioClipId, globalX, globalY);
+    }
+    function requestAudioClipLevelDialog(trackIndex: int, columnIndex: int, audioClipId: int): void {
+        audioClipLevelDialogRequested(trackIndex, columnIndex, audioClipId);
     }
     function requestAudioClipNudgeDialog(trackIndex: int, columnIndex: int, audioClipId: int): void {
         audioClipNudgeDialogRequested(trackIndex, columnIndex, audioClipId);

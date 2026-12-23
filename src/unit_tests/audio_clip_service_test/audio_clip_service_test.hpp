@@ -36,6 +36,8 @@ private slots:
     void test_moveAudioClipToCursor_shouldKeepItsOffset();
     void test_nudgeAudioClip_shouldNudgeTheTakeInOneUndo();
     void test_autoTrimAudioClip_shouldTrimTheSilence();
+    void test_normalizeAudioClip_shouldGiveTheRecordingOneGain();
+    void test_setAudioClipLevels_shouldFadeTheOneClipOnly();
     void test_pasteColumn_shouldBringTheClips();
     void test_pastePattern_shouldBringTheClips();
     void test_cutPattern_shouldTakeTheClipsInOneUndo();

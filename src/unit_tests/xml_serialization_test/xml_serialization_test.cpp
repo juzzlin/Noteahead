@@ -7789,6 +7789,9 @@ void XmlSerializationTest::test_toXmlFromXml_audioClips_shouldBeCorrect()
     second.id = 2;
     second.line = 32;
     second.startFrame = -120;
+    second.gainTenths = -35;
+    second.fadeInFrames = 480;
+    second.fadeOutFrames = 960;
     second.delayTicks = 0;
     editorServiceOut->setAudioClips({ 0, 2, 0 }, { first, second });
 

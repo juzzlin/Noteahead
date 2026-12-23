@@ -1520,9 +1520,11 @@ void Song::renderAudioClips(AudioClipStartList & starts, size_t position, size_t
                     auto & previousClip = previous->data.clip;
                     const auto previousEnd = previousClip.startFrame + static_cast<int64_t>(previousClip.frameCount);
                     const bool sameSound = previousClip.filePath == clip.filePath && previousClip.sampleRate == clip.sampleRate
+                      && previousClip.gainTenths == clip.gainTenths && !previousClip.fadeOutFrames && !clip.fadeInFrames
                       && previousEnd <= clip.startFrame + roundingFrames && clip.startFrame <= previousEnd + roundingFrames;
                     if (sameSound && previousClip.frameCount + static_cast<uint64_t>(roundingFrames) >= framesInTicks(clip, startTick - previous->tick)) {
                         previousClip.frameCount = static_cast<uint64_t>(clip.startFrame - previousClip.startFrame) + data.clip.frameCount;
+                        previousClip.fadeOutFrames = clip.fadeOutFrames;
                         continue;
                     }
                 }

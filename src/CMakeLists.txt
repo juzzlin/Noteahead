@@ -124,6 +124,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/LoudnessReportDialog.qml
     ${QML_BASE_DIR}/Dialogs/AudioAnalysisDialog.qml
     ${QML_BASE_DIR}/Dialogs/AudioAnalysisDialog_Side.qml
+    ${QML_BASE_DIR}/Dialogs/AudioClipLevelDialog.qml
     ${QML_BASE_DIR}/Dialogs/AudioClipNudgeDialog.qml
     ${QML_BASE_DIR}/Dialogs/AudioRenderDialog.qml
     ${QML_BASE_DIR}/Dialogs/ColumnSettingsDialog.qml
