@@ -170,6 +170,59 @@ AutomationService::AutomationCurveList NoteColumnModel::automationCurves(int sta
     return curves;
 }
 
+void NoteColumnModel::setAudioClipService(AudioClipServiceS audioClipService)
+{
+    m_audioClipService = std::move(audioClipService);
+}
+
+NoteColumnModel::AudioClipRowsList NoteColumnModel::audioClips(int startRow, int endRow) const
+{
+    if (endRow < startRow || m_lines.empty() || !m_audioClipService) {
+        return {};
+    }
+
+    AudioClipRowsList result;
+    const auto [pattern, track, column] = m_columnAddress;
+    const auto bpm = static_cast<double>(m_editorService->beatsPerMinute());
+    const auto linesPerBeat = m_editorService->linesPerBeat();
+    const auto ticksPerLine = static_cast<double>(m_editorService->ticksPerLine());
+
+    // Mapped to the rows as in automationCurves()
+    const auto collect = [&](quint64 sourcePattern, int rowOfLine0, int sourceLineCount, bool isGhost) {
+        for (const auto & clip : m_editorService->audioClips({ sourcePattern, track, column })) {
+            const double framesPerRow = clip.framesPerLine(bpm, linesPerBeat);
+            if (framesPerRow <= 0.0) {
+                continue;
+            }
+            const double start = rowOfLine0 + static_cast<double>(clip.line) + static_cast<double>(clip.delayTicks) / ticksPerLine;
+            const double end = std::min(start + static_cast<double>(clip.frameCount) / framesPerRow, static_cast<double>(rowOfLine0 + sourceLineCount));
+            if (end > start && end > startRow && start < endRow + 1) {
+                result.push_back({ clip.id, start, end, static_cast<double>(clip.startFrame), framesPerRow, clip.sampleRate, isGhost, m_audioClipService->waveform(clip.filePath) });
+            }
+        }
+    };
+
+    const auto positionBarLine = static_cast<int>(m_editorService->positionBarLine());
+    const auto lineCount = static_cast<int>(m_lines.size());
+    const auto previousLineCount = static_cast<int>(m_previousLines.size());
+    if (m_previousPattern.has_value()) {
+        collect(*m_previousPattern, positionBarLine - previousLineCount, previousLineCount, true);
+    }
+    collect(pattern, positionBarLine, lineCount, false);
+    if (m_nextPattern.has_value()) {
+        collect(*m_nextPattern, positionBarLine + lineCount, static_cast<int>(m_nextLines.size()), true);
+    }
+    return result;
+}
+
+void NoteColumnModel::updateAudioClips()
+{
+    // All rows, as a clip can be on any of them, those of the neighboring patterns included
+    if (const int rows = rowCount(); rows > 0) {
+        emit dataChanged(index(0), index(rows - 1));
+    }
+}
+
 QVariant NoteColumnModel::lineColor(quint64 lineIndex) const
 {
     const auto [pattern, track, column] = m_columnAddress;

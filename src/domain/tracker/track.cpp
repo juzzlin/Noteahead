@@ -323,6 +323,30 @@ Track::LineList Track::lines(const Position & position) const
     return columnByIndexThrow(position.column)->lines();
 }
 
+AudioClipList Track::audioClips(size_t columnIndex) const
+{
+    const auto column = columnByIndex(columnIndex);
+    return column ? column->audioClips() : AudioClipList {};
+}
+
+void Track::setAudioClips(size_t columnIndex, AudioClipList audioClips)
+{
+    if (const auto column = columnByIndex(columnIndex); column) {
+        column->setAudioClips(std::move(audioClips));
+    }
+}
+
+void Track::visitAudioClips(const AudioClipVisitor & visitor)
+{
+    for (const auto * columns : { &m_columnOrder, &m_deletedColumns }) {
+        for (auto && column : *columns) {
+            auto audioClips = column->audioClips();
+            std::ranges::for_each(audioClips, visitor);
+            column->setAudioClips(std::move(audioClips));
+        }
+    }
+}
+
 bool Track::hasData() const
 {
     return std::ranges::any_of(m_columnOrder, [](auto && column) {

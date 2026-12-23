@@ -53,6 +53,11 @@ namespace noteahead {
 
 static const auto TAG = "DeviceService";
 
+namespace {
+constexpr int CountInBeatsPerBar { 4 };
+constexpr double CountInLevel { 0.5 };
+} // namespace
+
 template<typename Getter, typename Setter>
 bool invertDeviceFlag(const DeviceService & service, size_t slotIndex, Getter get, Setter set)
 {
@@ -562,6 +567,22 @@ std::optional<uint64_t> DeviceService::frameForTime(std::chrono::steady_clock::t
         return static_cast<uint64_t>(frame);
     }
     return std::nullopt;
+}
+
+void DeviceService::startCountInClick(std::chrono::steady_clock::time_point firstBeat, int beats)
+{
+    if (const auto frame = frameForTime(firstBeat); frame) {
+        m_audioEngine->metronome().setBeatsPerBar(CountInBeatsPerBar);
+        m_audioEngine->metronome().setLevel(CountInLevel);
+        m_audioEngine->metronome().startCountInAt(*frame, beats);
+    }
+}
+
+void DeviceService::stopCountInClick()
+{
+    if (m_audioEngine) {
+        m_audioEngine->metronome().stopCountIn();
+    }
 }
 
 std::optional<std::chrono::steady_clock::duration> DeviceService::scheduleLookahead() const

@@ -20,6 +20,7 @@
 #include <optional>
 #include <vector>
 
+#include "audio_clip.hpp"
 #include "mixer_unit.hpp"
 #include "note_data.hpp"
 
@@ -102,6 +103,11 @@ public:
     using ColumnSettingsS = std::shared_ptr<ColumnSettings>;
     ColumnSettingsS columnSettings(size_t columnIndex) const;
     void setColumnSettings(size_t columnIndex, ColumnSettingsS settings);
+
+    AudioClipList audioClips(size_t columnIndex) const;
+    void setAudioClips(size_t columnIndex, AudioClipList audioClips);
+    //! Calls @p visitor for every clip, those of the deleted columns included: they are saved as well.
+    void visitAudioClips(const AudioClipVisitor & visitor);
 
     using InstrumentSettingsS = std::shared_ptr<InstrumentSettings>;
     InstrumentSettingsS instrumentSettingsAtPosition(const Position & position) const;

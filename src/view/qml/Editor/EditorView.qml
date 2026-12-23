@@ -64,6 +64,10 @@ FocusScope {
         anchors.topMargin: Constants.trackHeaderHeight + Constants.columnHeaderHeight
         anchors.right: parent.right
     }
+    CountInOverlay {
+        anchors.fill: trackArea
+        z: 20
+    }
     KeyboardHandler {
         id: keyboardHandler
     }

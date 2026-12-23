@@ -15,7 +15,7 @@ namespace noteahead {
 
 static const auto TAG = "NoteColumnModelHandler";
 
-NoteColumnModelHandler::NoteColumnModelHandler(EditorServiceS editorService, SelectionServiceS selectionService, AutomationServiceS automationService, SettingsServiceS settingsService, KeyServiceS keyService, QObject * parent)
+NoteColumnModelHandler::NoteColumnModelHandler(EditorServiceS editorService, SelectionServiceS selectionService, AutomationServiceS automationService, SettingsServiceS settingsService, KeyServiceS keyService, AudioClipServiceS audioClipService, QObject * parent)
   : QObject { parent }
   , m_editorService { editorService }
   , m_selectionService { selectionService }
@@ -24,6 +24,7 @@ NoteColumnModelHandler::NoteColumnModelHandler(EditorServiceS editorService, Sel
       m_automationService, m_editorService, m_selectionService, settingsService, std::make_unique<UtilService>()) }
   , m_settingsService { settingsService }
   , m_keyService { std::move(keyService) }
+  , m_audioClipService { std::move(audioClipService) }
 {
     connect(m_automationService.get(), &AutomationService::lineDataChanged, this, &NoteColumnModelHandler::updateIndexHighlightAtPosition);
 
@@ -40,6 +41,14 @@ NoteColumnModelHandler::NoteColumnModelHandler(EditorServiceS editorService, Sel
     connect(m_editorService.get(), &EditorService::songPositionChanged, this, &NoteColumnModelHandler::updateSpellingKeys);
     if (m_keyService) {
         connect(m_keyService.get(), &KeyService::spellingChanged, this, &NoteColumnModelHandler::updateSpellingKeys);
+    }
+
+    if (m_audioClipService) {
+        connect(m_audioClipService.get(), &AudioClipService::waveformsChanged, this, &NoteColumnModelHandler::updateAudioClips);
+        connect(m_editorService.get(), &EditorService::audioClipsChanged, this, &NoteColumnModelHandler::updateAudioClips);
+        // The tempo is what says how many lines a clip covers
+        connect(m_editorService.get(), &EditorService::beatsPerMinuteChanged, this, &NoteColumnModelHandler::updateAudioClips);
+        connect(m_editorService.get(), &EditorService::linesPerBeatChanged, this, &NoteColumnModelHandler::updateAudioClips);
     }
 
     connect(m_selectionService.get(), &SelectionService::selectionCleared, this, &NoteColumnModelHandler::updateIndexHighlightRange);
@@ -155,6 +164,7 @@ QAbstractListModel * NoteColumnModelHandler::columnModel(quint64 pattern, quint6
     if (const auto columnAddress = ColumnAddress { pattern, track, column }; !m_noteColumnModels.contains(columnAddress)) {
         juzzlin::L(TAG).debug() << "Creating note column model for pattern=" << pattern << ", track=" << track << ", column=" << column;
         const auto model = new NoteColumnModel { columnAddress, m_editorService, m_helper, m_settingsService, this };
+        model->setAudioClipService(m_audioClipService);
         connectColumnModel(model);
         model->setColumnData(m_editorService->columnData(columnAddress));
 
@@ -184,6 +194,13 @@ void NoteColumnModelHandler::updateSpellingKeys()
 {
     for (auto && [address, model] : m_noteColumnModels) {
         model->setSpellingKey(spellingKey(std::get<0>(address)));
+    }
+}
+
+void NoteColumnModelHandler::updateAudioClips()
+{
+    for (auto && [address, model] : m_noteColumnModels) {
+        model->updateAudioClips();
     }
 }
 

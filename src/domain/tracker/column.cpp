@@ -62,7 +62,7 @@ Column::ColumnSettingsS Column::settings() const
 
 bool Column::hasData() const
 {
-    return !name().empty() || m_settings->isEnabled() || std::ranges::any_of(m_lines, [](auto && line) {
+    return !name().empty() || m_settings->isEnabled() || !m_audioClips.empty() || std::ranges::any_of(m_lines, [](auto && line) {
         return line->hasData();
     });
 }
@@ -244,6 +244,16 @@ void Column::setInstrumentSettings(const Position & position, InstrumentSettings
     m_lines.at(position.line)->setLineEvent(lineEvent);
 }
 
+const AudioClipList & Column::audioClips() const
+{
+    return m_audioClips;
+}
+
+void Column::setAudioClips(AudioClipList audioClips)
+{
+    m_audioClips = std::move(audioClips);
+}
+
 void Column::serializeToXml(ProjectWriter & writer) const
 {
     if (!hasData()) {
@@ -268,6 +278,15 @@ void Column::serializeToXml(ProjectWriter & writer) const
     }
 
     writer.writeEndElement(); // Lines
+
+    if (!m_audioClips.empty()) {
+        writer.writeStartElement(Constants::NahdXml::xmlKeyAudioClips());
+        for (auto && audioClip : m_audioClips) {
+            audioClip.serializeToXml(writer);
+        }
+        writer.writeEndElement(); // AudioClips
+    }
+
     writer.writeEndElement(); // Column
 }
 
@@ -289,12 +308,26 @@ Column::ColumnU Column::deserializeFromXml(ProjectReader & reader, size_t trackI
                 deserializeLines(reader, trackIndex, *column);
             } else if (!reader.name().compare(Constants::NahdXml::xmlKeyColumnSettings())) {
                 column->setSettings(ColumnSettings::deserializeFromXml(reader));
+            } else if (!reader.name().compare(Constants::NahdXml::xmlKeyAudioClips())) {
+                column->setAudioClips(deserializeAudioClips(reader));
             }
         }
         reader.readNext();
     }
     juzzlin::L(TAG).trace() << "Reading Column ended";
     return column;
+}
+
+AudioClipList Column::deserializeAudioClips(ProjectReader & reader)
+{
+    AudioClipList audioClips;
+    while (!(reader.isEndElement() && !reader.name().compare(Constants::NahdXml::xmlKeyAudioClips()))) {
+        if (reader.isStartElement() && !reader.name().compare(Constants::NahdXml::xmlKeyAudioClip())) {
+            audioClips.push_back(AudioClip::deserializeFromXml(reader));
+        }
+        reader.readNext();
+    }
+    return audioClips;
 }
 
 void Column::deserializeLines(ProjectReader & reader, size_t trackIndex, Column & column)

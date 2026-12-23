@@ -16,6 +16,8 @@
 #ifndef NOTE_COLUMN_RENDERER_HPP
 #define NOTE_COLUMN_RENDERER_HPP
 
+#include "../../../application/models/note_column_model.hpp"
+
 #include <QColor>
 #include <QFont>
 #include <QList>
@@ -51,6 +53,7 @@ class NoteColumnRenderer : public QQuickPaintedItem
     //! Colours the automation curves cycle through, so several automations on one column stay apart.
     Q_PROPERTY(QVariantList automationCurveColors READ automationCurveColors WRITE setAutomationCurveColors NOTIFY automationCurveColorsChanged)
     Q_PROPERTY(QColor automationCurveCenterLineColor READ automationCurveCenterLineColor WRITE setAutomationCurveCenterLineColor NOTIFY automationCurveCenterLineColorChanged)
+    Q_PROPERTY(QColor audioClipColor READ audioClipColor WRITE setAudioClipColor NOTIFY audioClipColorChanged)
     //! Whether the mouse is over a curve that a click would open
     Q_PROPERTY(bool automationCurveHovered READ automationCurveHovered NOTIFY automationCurveHoveredChanged)
 
@@ -71,6 +74,8 @@ public:
     //! Only in Curve display mode, and only this pattern's curves: the ghosts in the offset areas
     //! belong to a neighbor. The nearest wins where curves cross.
     Q_INVOKABLE QVariantMap automationCurveAt(qreal x, qreal y) const;
+    //! The id of the audio clip under @p y, or zero. Only this pattern's clips, as with the curves.
+    Q_INVOKABLE quint64 audioClipAt(qreal y) const;
     //! Highlights the curve under the mouse, repainting only when that changes.
     Q_INVOKABLE void setHoverPosition(qreal x, qreal y);
     Q_INVOKABLE void clearHover();
@@ -109,6 +114,9 @@ public:
     QColor automationCurveCenterLineColor() const;
     void setAutomationCurveCenterLineColor(const QColor & automationCurveCenterLineColor);
 
+    QColor audioClipColor() const;
+    void setAudioClipColor(const QColor & audioClipColor);
+
     void paint(QPainter * painter) override;
 
 signals:
@@ -123,6 +131,7 @@ signals:
     void textColorGhostChanged();
     void automationCurveColorsChanged();
     void automationCurveCenterLineColorChanged();
+    void audioClipColorChanged();
     void automationCurveHoveredChanged();
 
 private:
@@ -137,6 +146,7 @@ private:
     QColor m_textColorGhost { "#444444" };
     QList<QColor> m_automationCurveColors;
     QColor m_automationCurveCenterLineColor { "#808080" };
+    QColor m_audioClipColor { "#4fb3d9" };
     //! Set until the requested full repaint has actually been painted. QQuickPaintedItem keeps a
     //! single dirty rect, so a partial update issued afterwards would silently shrink it to that row.
     bool m_fullRepaintPending { true };
@@ -171,6 +181,7 @@ private:
     qreal curveMargin() const;
     //! What both painting and hit testing work from, so a click lands on exactly what is drawn.
     std::vector<CurveGeometry> automationCurveGeometry(int startRow, int endRow, qreal rowHeight) const;
+    void paintAudioClips(QPainter * painter, const std::vector<NoteColumnModel::AudioClipRows> & clips, qreal rowHeight) const;
     void paintAutomationCurves(QPainter * painter, int startRow, int endRow, qreal rowHeight);
 
     //! Marks the whole column dirty and remembers it until it has been painted.

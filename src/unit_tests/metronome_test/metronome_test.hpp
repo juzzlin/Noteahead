@@ -33,6 +33,9 @@ private slots:
     void test_countIn_zeroBeats_shouldStartFinished();
     void test_start_afterStopping_shouldClickImmediately();
     void test_setBpm_shouldChangeTheBeatSpacing();
+
+    void test_startCountInAt_shouldClickFromTheFrameAndStop();
+    void test_stopCountIn_otherClicking_shouldLeaveItRunning();
 };
 
 } // namespace noteahead

@@ -41,6 +41,9 @@ private slots:
     void test_lookahead_externalInstruments_shouldStayZero();
     void test_lookahead_internalInstruments_shouldRunAhead();
     void test_lookahead_engineCannotSay_shouldNotRunAhead();
+
+    void test_countIn_shouldCountDownBeforeTheSong();
+    void test_countIn_stopped_shouldNotStartTheSong();
 };
 
 } // namespace noteahead

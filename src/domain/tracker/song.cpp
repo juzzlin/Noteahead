@@ -38,6 +38,7 @@
 #include "track.hpp"
 
 #include <algorithm>
+#include <filesystem>
 #include <numeric>
 #include <set>
 #include <tuple>
@@ -937,6 +938,54 @@ Song::ColumnSettingsS Song::columnSettings(size_t trackIndex, size_t columnIndex
 void Song::setColumnSettings(size_t trackIndex, size_t columnIndex, ColumnSettingsS settings)
 {
     masterPattern()->setColumnSettings(trackIndex, columnIndex, settings);
+}
+
+AudioClipList Song::audioClips(size_t patternIndex, size_t trackIndex, size_t columnIndex) const
+{
+    const auto it = m_patterns.find(patternIndex);
+    return it != m_patterns.end() ? it->second->audioClips(trackIndex, columnIndex) : AudioClipList {};
+}
+
+void Song::setAudioClips(size_t patternIndex, size_t trackIndex, size_t columnIndex, AudioClipList audioClips)
+{
+    if (const auto it = m_patterns.find(patternIndex); it != m_patterns.end()) {
+        it->second->setAudioClips(trackIndex, columnIndex, std::move(audioClips));
+    }
+}
+
+void Song::visitAudioClips(const AudioClipVisitor & visitor)
+{
+    for (auto && [index, pattern] : m_patterns) {
+        pattern->visitAudioClips(visitor);
+    }
+}
+
+uint64_t Song::nextFreeAudioClipId()
+{
+    uint64_t nextId = 1;
+    visitAudioClips([&nextId](AudioClip & clip) { nextId = std::max(nextId, clip.id + 1); });
+    return nextId;
+}
+
+void Song::makeAudioClipPathsRelative(const std::string & projectDirectory)
+{
+    visitAudioClips([&projectDirectory](AudioClip & clip) {
+        if (std::filesystem::path { clip.filePath }.is_absolute()) {
+            // Empty when there is no way from one to the other, as between two drives
+            if (const auto relative = std::filesystem::path { clip.filePath }.lexically_relative(projectDirectory); !relative.empty()) {
+                clip.filePath = relative.generic_string();
+            }
+        }
+    });
+}
+
+void Song::makeAudioClipPathsAbsolute(const std::string & projectDirectory)
+{
+    visitAudioClips([&projectDirectory](AudioClip & clip) {
+        if (!clip.filePath.empty() && std::filesystem::path { clip.filePath }.is_relative()) {
+            clip.filePath = (std::filesystem::path { projectDirectory } / clip.filePath).lexically_normal().generic_string();
+        }
+    });
 }
 
 std::string Song::fileName() const

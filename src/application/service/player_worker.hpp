@@ -76,15 +76,27 @@ public:
 
     void setJackBpmSyncEnabled(bool enabled);
 
+    //! How many beats the next play() counts before the song starts. Used up by it.
+    void setCountInBeats(int beats);
+
 signals:
     void isPlayingChanged();
     void songEnded();
     void tickUpdated(quint64 tick);
 
+    //! Emitted on the worker's thread, ahead of the first beat.
+    void countInStarted(std::chrono::steady_clock::time_point firstBeat, int beats);
+    //! The beat that is being counted, down to 1, and 0 as the song starts. Nothing after a stop.
+    void countInBeatChanged(int beat);
+
 private:
     quint64 effectiveTick(quint64 tick, quint64 minTick, quint64 maxTick) const;
 
     void processEvents();
+    //! Counts the beats up to where the song starts. False if stopped on the way.
+    bool countIn(int beats, std::chrono::steady_clock::time_point firstBeat, std::chrono::steady_clock::duration beatDuration);
+    //! False if stopped before @p time
+    bool waitUntil(std::chrono::steady_clock::time_point time);
 
     void setIsPlaying(bool isPlaying);
 
@@ -140,6 +152,7 @@ private:
     std::atomic_bool m_isPlaying = false;
     std::atomic_bool m_isLooping = false;
     std::atomic_bool m_jackBpmSyncEnabled = false;
+    std::atomic_int m_countInBeats = 0;
 
     std::condition_variable m_cv;
     std::mutex m_mutex;

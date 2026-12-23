@@ -260,7 +260,7 @@ void KeyboardService::handleSpace()
 {
     m_selectionService->clear();
     if (!m_playerService->isPlaying()) {
-        m_playerService->play();
+        m_playerService->playWithCountIn();
     } else {
         m_playerService->stop();
     }
@@ -289,7 +289,8 @@ void KeyboardService::handleNoteTriggered(int key, int modifiers, bool isAutoRep
 
     if (m_applicationService->editMode()) {
         if (m_editorService->isAtNoteColumn()) {
-            if (const auto note = effectiveNote(key)) {
+            // Nothing to record on yet while counting in: it would all land on the first line
+            if (const auto note = effectiveNote(key); note && !m_playerService->isCountingIn()) {
                 const auto octave = effectiveOctave(key);
                 if (m_noteRecordingService) {
                     const bool isLive { m_playerService->isPlaying() };

@@ -219,6 +219,8 @@ private slots:
     void test_clipper_legacyNames_shouldLoadCorrectly();
     void test_reverb_legacyNames_shouldLoadCorrectly();
     void test_allPassFilter_legacyNames_shouldLoadCorrectly();
+
+    void test_toXmlFromXml_audioClips_shouldBeCorrect();
 };
 
 } // namespace noteahead

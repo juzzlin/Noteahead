@@ -139,6 +139,9 @@ public:
     //! so that it can send the event the immediate way instead of holding it for a frame that will
     //! never be reached.
     std::optional<uint64_t> frameForTime(std::chrono::steady_clock::time_point time) const;
+    //! Clicks a count-in of @p beats, the first of them at @p firstBeat. Called from the player's thread.
+    void startCountInClick(std::chrono::steady_clock::time_point firstBeat, int beats);
+    void stopCountInClick();
 
     //! How far ahead of a note's own moment it has to be handed over to land on its frame.
     //!

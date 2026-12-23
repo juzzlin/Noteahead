@@ -29,6 +29,8 @@ QtObject {
     signal columnVelocityInterpolationDialogRequested
     signal columnVelocityScaleDialogRequested(int trackIndex, int columnIndex)
     signal contextMenuRequested(int globalX, int globalY)
+    signal audioClipImportRequested
+    signal audioClipMenuRequested(int trackIndex, int columnIndex, int audioClipId, int globalX, int globalY)
     signal automationCurveMenuRequested(int kind, int automationId, int globalX, int globalY)
     signal languageMenuRequested(int globalX, int globalY)
     signal delayCalculatorDialogRequested
@@ -165,7 +167,7 @@ QtObject {
     }
     function requestPlay(): bool {
         uiLogger.debug(_tag, "Requesting play");
-        return playerService.play();
+        return playerService.playWithCountIn();
     }
     function requestStop(): void {
         uiLogger.debug(_tag, "Requesting stop");
@@ -179,7 +181,7 @@ QtObject {
         if (isPlaying()) {
             requestStop();
             editorService.setSongPosition(index);
-            requestPlay();
+            playerService.play(); // The song is under way, so no count-in
         } else {
             editorService.setSongPosition(index);
         }
@@ -562,6 +564,14 @@ QtObject {
         if (!isPlaying()) {
             automationCurveMenuRequested(kind, automationId, globalX, globalY);
         }
+    }
+    //! Asks for an audio file to put on the current column, from the cursor on.
+    function requestAudioClipImport(): void {
+        audioClipImportRequested();
+    }
+    //! What can be done to one audio clip: what a right click on it in the editor opens.
+    function requestAudioClipMenu(trackIndex: int, columnIndex: int, audioClipId: int, globalX: int, globalY: int): void {
+        audioClipMenuRequested(trackIndex, columnIndex, audioClipId, globalX, globalY);
     }
     function requestLanguageMenu(globalX: int, globalY: int): void {
         languageMenuRequested(globalX, globalY);

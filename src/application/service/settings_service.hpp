@@ -37,6 +37,7 @@ class SettingsService : public QObject
     Q_PROPERTY(int trackHeaderFontSize READ trackHeaderFontSize WRITE setTrackHeaderFontSize NOTIFY trackHeaderFontSizeChanged)
     Q_PROPERTY(bool autoTrackCount READ autoTrackCount WRITE setAutoTrackCount NOTIFY autoTrackCountChanged)
     Q_PROPERTY(bool recordingEnabled READ recordingEnabled WRITE setRecordingEnabled NOTIFY recordingEnabledChanged)
+    Q_PROPERTY(int countInBeats READ countInBeats WRITE setCountInBeats NOTIFY countInBeatsChanged)
     Q_PROPERTY(int audioBackend READ audioBackend WRITE setAudioBackend NOTIFY audioBackendChanged)
     Q_PROPERTY(bool multiThreadedPlaybackEnabled READ multiThreadedPlaybackEnabled WRITE setMultiThreadedPlaybackEnabled NOTIFY multiThreadedPlaybackEnabledChanged)
     Q_PROPERTY(bool jackSyncEnabled READ jackSyncEnabled WRITE setJackSyncEnabled NOTIFY jackSyncEnabledChanged)
@@ -127,6 +128,10 @@ public:
 
     virtual Q_INVOKABLE bool autoTrackCount() const;
     virtual Q_INVOKABLE void setAutoTrackCount(bool autoTrackCount);
+
+    //! Beats counted before a recorded song starts. Zero for none.
+    int countInBeats() const;
+    void setCountInBeats(int beats);
 
     virtual Q_INVOKABLE bool recordingEnabled() const;
     virtual Q_INVOKABLE void setRecordingEnabled(bool enabled);
@@ -258,6 +263,7 @@ signals:
     void trackHeaderFontSizeChanged();
     void autoTrackCountChanged();
     void recordingEnabledChanged();
+    void countInBeatsChanged();
     void audioBackendChanged();
     void multiThreadedPlaybackEnabledChanged();
     void jackSyncEnabledChanged();
@@ -307,6 +313,7 @@ private:
     bool m_autoTrackCount;
 
     bool m_recordingEnabled;
+    int m_countInBeats;
     int m_audioBackend;
     int m_audioBufferSize;
     int m_audioInputDeviceId;

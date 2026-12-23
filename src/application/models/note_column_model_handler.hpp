@@ -15,6 +15,7 @@ class QAbstractListModel;
 
 namespace noteahead {
 
+class AudioClipService;
 class AutomationService;
 class EditorService;
 class KeyService;
@@ -36,8 +37,9 @@ public:
     using SelectionServiceS = std::shared_ptr<SelectionService>;
     using AutomationServiceS = std::shared_ptr<AutomationService>;
     using KeyServiceS = std::shared_ptr<KeyService>;
+    using AudioClipServiceS = std::shared_ptr<AudioClipService>;
     using NoteColumnLineContainerHelperS = std::shared_ptr<NoteColumnLineContainerHelper>;
-    explicit NoteColumnModelHandler(EditorServiceS editorService, SelectionServiceS selectionService, AutomationServiceS automationService, SettingsServiceS settingsService, KeyServiceS keyService = nullptr, QObject * parent = nullptr);
+    explicit NoteColumnModelHandler(EditorServiceS editorService, SelectionServiceS selectionService, AutomationServiceS automationService, SettingsServiceS settingsService, KeyServiceS keyService = nullptr, AudioClipServiceS audioClipService = nullptr, QObject * parent = nullptr);
     virtual ~NoteColumnModelHandler() override;
 
     Q_INVOKABLE QAbstractListModel * columnModel(quint64 pattern, quint64 track, quint64 column);
@@ -71,6 +73,7 @@ private:
     //! The key the notes of @p pattern are written by: none, meaning sharps, unless the setting is on.
     std::optional<MusicalKey> spellingKey(quint64 pattern) const;
     void updateSpellingKeys();
+    void updateAudioClips();
 
     EditorServiceS m_editorService;
     SelectionServiceS m_selectionService;
@@ -78,6 +81,7 @@ private:
     NoteColumnLineContainerHelperS m_helper;
     SettingsServiceS m_settingsService;
     KeyServiceS m_keyService;
+    AudioClipServiceS m_audioClipService;
 
     using NoteColumnModelMap = std::map<ColumnAddress, NoteColumnModelP>;
     NoteColumnModelMap m_noteColumnModels;

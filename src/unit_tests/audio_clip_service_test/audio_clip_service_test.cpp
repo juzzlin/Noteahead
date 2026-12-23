@@ -1,0 +1,178 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+#include "audio_clip_service_test.hpp"
+
+#include "../../application/service/audio_clip_service.hpp"
+#include "../../application/service/automation_service.hpp"
+#include "../../application/service/editor_service.hpp"
+#include "../../application/service/property_service.hpp"
+#include "../../application/service/selection_service.hpp"
+#include "../../application/service/settings_service.hpp"
+#include "../../infra/audio/backend/sndfile_reader.hpp"
+#include "../../infra/data_service.hpp"
+#include "unit_tests/runner/test_runner.hpp"
+
+#include <QDir>
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <sndfile.h>
+
+namespace noteahead {
+
+namespace {
+
+std::shared_ptr<EditorService> makeEditorService()
+{
+    return std::make_shared<EditorService>(std::make_shared<SelectionService>(), std::make_shared<SettingsService>(),
+                                           std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>());
+}
+
+//! A stereo file: silence, and then the left at 0.5 and the right at -0.25, a thousand frames each
+QString writeAudioFile(const QTemporaryDir & directory)
+{
+    const auto filePath = directory.filePath("bass take.wav");
+    std::vector<float> samples(4000, 0.0f);
+    for (size_t frame = 1000; frame < 2000; frame++) {
+        samples[frame * 2] = 0.5f;
+        samples[frame * 2 + 1] = -0.25f;
+    }
+    SndFileReader writer;
+    AudioFileReader::Info info;
+    info.samplerate = 48000;
+    info.channels = 2;
+    info.format = SF_FORMAT_WAV | SF_FORMAT_FLOAT;
+    writer.open(filePath.toStdString(), AudioFileReader::Mode::Write, info);
+    writer.writeFloat(samples);
+    writer.close();
+    return filePath;
+}
+
+} // namespace
+
+void AudioClipServiceTest::test_importAudioClip_shouldPlaceTheFileAtTheCursor()
+{
+    const QTemporaryDir directory;
+    const auto filePath = writeAudioFile(directory);
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->requestPosition(0, 1, 0, 8, 0);
+
+    service.importAudioClip(QUrl::fromLocalFile(filePath));
+
+    const auto clips = editorService->audioClips({ 0, 1, 0 });
+    QCOMPARE(clips.size(), size_t { 1 });
+    QCOMPARE(clips.at(0).line, size_t { 8 });
+    QCOMPARE(clips.at(0).name, std::string { "bass take" });
+    QCOMPARE(clips.at(0).frameCount, uint64_t { 2000 });
+    QCOMPARE(clips.at(0).sampleRate, uint32_t { 48000 });
+}
+
+void AudioClipServiceTest::test_importAudioClip_notAudio_shouldReportAnError()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    QSignalSpy errorSpy { &service, &AudioClipService::errorTextRequested };
+
+    service.importAudioClip(QUrl::fromLocalFile(directory.filePath("missing.wav")));
+
+    QCOMPARE(errorSpy.count(), 1);
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+}
+
+void AudioClipServiceTest::test_deleteAudioClip_shouldBeUndoable()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 4, writeAudioFile(directory)));
+    const auto clips = editorService->audioClips({ 0, 0, 0 });
+    QSignalSpy changedSpy { editorService.get(), &EditorService::audioClipsChanged };
+
+    service.deleteAudioClip(0, 0, clips.at(0).id);
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+
+    editorService->undo();
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), clips);
+
+    editorService->undo();
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+    QCOMPARE(changedSpy.count(), 3);
+}
+
+void AudioClipServiceTest::test_waveform_shouldHaveTheExtremesOfAllChannels()
+{
+    const QTemporaryDir directory;
+    AudioClipService service { makeEditorService() };
+    const auto filePath = writeAudioFile(directory).toStdString();
+    QSignalSpy changedSpy { &service, &AudioClipService::waveformsChanged };
+
+    QVERIFY(!service.waveform(filePath));
+    QVERIFY(changedSpy.wait());
+
+    const auto waveform = service.waveform(filePath);
+    QVERIFY(waveform);
+    const auto silence = waveform->peak(0.0, 800.0);
+    QVERIFY(silence);
+    QCOMPARE(silence->max, 0.0f);
+    const auto tone = waveform->peak(1200.0, 1800.0);
+    QVERIFY(tone);
+    QCOMPARE(tone->max, 0.5f);
+    QCOMPARE(tone->min, -0.25f);
+    QVERIFY(!waveform->peak(3000.0, 4000.0));
+}
+
+void AudioClipServiceTest::test_waveform_missingFile_shouldHaveNoPeaks()
+{
+    const QTemporaryDir directory;
+    AudioClipService service { makeEditorService() };
+    const auto filePath = directory.filePath("missing.wav").toStdString();
+    QSignalSpy changedSpy { &service, &AudioClipService::waveformsChanged };
+
+    QVERIFY(!service.waveform(filePath));
+    QVERIFY(changedSpy.wait());
+
+    const auto waveform = service.waveform(filePath);
+    QVERIFY(waveform);
+    QVERIFY(waveform->peaks.empty());
+}
+
+void AudioClipServiceTest::test_save_projectMovedWithItsAudio_shouldFindTheFile()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 0, writeAudioFile(directory)));
+    const auto pathBefore = editorService->audioClips({ 0, 0, 0 }).at(0).filePath;
+
+    editorService->saveAs(directory.filePath("song.nahd"));
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).at(0).filePath, pathBefore);
+
+    const QTemporaryDir otherDirectory;
+    const auto movedProject = otherDirectory.filePath("song.nahd");
+    QVERIFY(QFile::copy(directory.filePath("song.nahd"), movedProject));
+    const auto otherEditorService = makeEditorService();
+    otherEditorService->load(movedProject);
+
+    QCOMPARE(QString::fromStdString(otherEditorService->audioClips({ 0, 0, 0 }).at(0).filePath), otherDirectory.filePath("bass take.wav"));
+}
+
+} // namespace noteahead
+
+NOTEAHEAD_GUILESS_TEST_MAIN(audio_clip_service_test, noteahead::AudioClipServiceTest)

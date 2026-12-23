@@ -79,6 +79,13 @@ void PlayerService::initializeWorker()
         emit tickUpdated(tick); }, Qt::QueuedConnection);
     connect(m_playerWorker.get(), &PlayerWorker::isPlayingChanged, this, &PlayerService::isPlayingChanged, Qt::QueuedConnection);
     connect(m_playerWorker.get(), &PlayerWorker::songEnded, this, &PlayerService::songEnded, Qt::QueuedConnection);
+    connect(m_playerWorker.get(), &PlayerWorker::countInStarted, this, &PlayerService::countInStarted, Qt::DirectConnection);
+    connect(m_playerWorker.get(), &PlayerWorker::countInBeatChanged, this, [this](int beat) {
+        // A beat can still be on its way here when the count-in is stopped
+        if (m_isCountingIn) {
+            setCountInBeat(beat);
+            setIsCountingIn(beat > 0);
+        } }, Qt::QueuedConnection);
     m_playerWorker->moveToThread(&m_playerWorkerThread);
     m_playerWorkerThread.start(QThread::HighestPriority);
 }
@@ -144,6 +151,59 @@ bool PlayerService::play()
     return false;
 }
 
+bool PlayerService::playWithCountIn()
+{
+    if (isPlaying()) {
+        return true;
+    }
+
+    const int beats = countInBeatsForPlay();
+    m_playerWorker->setCountInBeats(beats);
+    // Before the worker starts, so that whoever hears of the playback knows it is only counting
+    setIsCountingIn(beats > 0);
+    if (!play()) {
+        m_playerWorker->setCountInBeats(0);
+        setIsCountingIn(false);
+        return false;
+    }
+    return true;
+}
+
+int PlayerService::countInBeatsForPlay() const
+{
+    // JACK's transport does not wait for a count-in, so a song following it cannot either
+    if (!m_settingsService || !m_settingsService->recordingEnabled() || m_settingsService->jackSyncEnabled()) {
+        return 0;
+    }
+    return m_settingsService->countInBeats();
+}
+
+int PlayerService::countInBeat() const
+{
+    return m_countInBeat;
+}
+
+void PlayerService::setCountInBeat(int beat)
+{
+    if (m_countInBeat != beat) {
+        m_countInBeat = beat;
+        emit countInBeatChanged();
+    }
+}
+
+bool PlayerService::isCountingIn() const
+{
+    return m_isCountingIn;
+}
+
+void PlayerService::setIsCountingIn(bool isCountingIn)
+{
+    if (m_isCountingIn != isCountingIn) {
+        m_isCountingIn = isCountingIn;
+        emit isCountingInChanged();
+    }
+}
+
 bool PlayerService::isPlaying() const
 {
     return m_playerWorker->isPlaying();
@@ -154,6 +214,8 @@ void PlayerService::stop()
     juzzlin::L(TAG).debug() << "Stop requested";
     stopWorker();
     m_song.reset();
+    setCountInBeat(0);
+    setIsCountingIn(false);
     emit playbackStopped();
 }
 

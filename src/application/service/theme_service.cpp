@@ -568,6 +568,11 @@ QVariantList ThemeService::automationCurveColors() const
     return colors;
 }
 
+QColor ThemeService::audioClipColor() const
+{
+    return QColor { "#4fb3d9" };
+}
+
 QColor ThemeService::automationCurveCenterLineColor() const
 {
     return QColor { "#808080" };

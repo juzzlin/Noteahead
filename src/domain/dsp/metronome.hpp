@@ -38,7 +38,12 @@ class Metronome : public DspComponent
 public:
     //! Beats counted before countInFinished() turns true. Zero starts the clicking straight away.
     void start(int countInBeats);
+    //! Clicks a pre-count of @p beats from @p startFrame of the engine's timeline, and then stops by
+    //! itself: the song starts where the next click would have been.
+    void startCountInAt(uint64_t startFrame, int beats);
     void stop();
+    //! Stops a pre-count started with startCountInAt(), and leaves any other clicking alone.
+    void stopCountIn();
     bool running() const;
 
     //! True once the pre-count has been clicked through. False while it runs, and while stopped.
@@ -55,7 +60,8 @@ public:
     //! Audio-thread: adds the click to an interleaved stereo buffer. A no-op while stopped.
     //!
     //! Centred rather than panned: a click is a reference, not part of the mix.
-    void render(std::span<double> interleavedStereo, uint32_t frameCount, uint32_t sampleRate);
+    //! @p blockStartFrame is where the buffer is on the engine's timeline, for startCountInAt().
+    void render(std::span<double> interleavedStereo, uint32_t frameCount, uint32_t sampleRate, uint64_t blockStartFrame = 0);
 
     void reset();
 
@@ -78,6 +84,11 @@ private:
     std::atomic<double> m_level { 0.5 };
     std::atomic<int> m_countInBeatsRemaining { 0 };
     std::atomic<bool> m_countInFinished { false };
+    //! Whether this run is only a pre-count, which ends by itself
+    std::atomic<bool> m_countInOnly { false };
+    //! Set until the audio thread has taken m_scheduledFrame into use
+    std::atomic<bool> m_startScheduled { false };
+    std::atomic<uint64_t> m_scheduledFrame { 0 };
 
     //! Audio-thread only, from here down.
     double m_framesToNextBeat { 0.0 };

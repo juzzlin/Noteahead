@@ -21,6 +21,7 @@
 #include <optional>
 #include <vector>
 
+#include "audio_clip.hpp"
 #include "column_settings.hpp"
 #include "mixer_unit.hpp"
 #include "note_data.hpp"
@@ -77,6 +78,9 @@ public:
     InstrumentSettingsS instrumentSettings(const Position & position) const;
     void setInstrumentSettings(const Position & position, InstrumentSettingsS instrumentSettings);
 
+    const AudioClipList & audioClips() const;
+    void setAudioClips(AudioClipList audioClips);
+
     void serializeToXml(ProjectWriter & writer) const;
     using ColumnU = std::unique_ptr<Column>;
     static ColumnU deserializeFromXml(ProjectReader & reader, size_t trackIndex);
@@ -84,6 +88,7 @@ public:
 private:
     PositionList addChangedPosition(const Column::PositionList & changedPositions, const Position & position, size_t line) const;
 
+    static AudioClipList deserializeAudioClips(ProjectReader & reader);
     static void deserializeLines(ProjectReader & reader, size_t trackIndex, Column & column);
 
     void initialize(size_t length);
@@ -91,6 +96,7 @@ private:
     size_t m_virtualLineCount = 0;
     LineList m_lines;
     ColumnSettingsS m_settings;
+    AudioClipList m_audioClips;
 };
 
 } // namespace noteahead

@@ -5,6 +5,10 @@ Release date:
 
 New features:
 
+* Audio clips: import an audio file on a column, drawn as a waveform down its lines (not played yet)
+
+* Audio recording: count in before the song starts, with a click and big numbers over the editor
+
 Bug fixes:
 
 Other:

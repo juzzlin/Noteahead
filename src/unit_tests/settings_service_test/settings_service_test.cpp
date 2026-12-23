@@ -127,14 +127,17 @@ void SettingsServiceTest::test_getters_shouldBeServedFromMembers()
 {
     SettingsService settingsService;
     settingsService.setRecordingEnabled(true);
+    settingsService.setCountInBeats(8);
     settingsService.setMidiSyncEnabled(true);
     settingsService.setVisibleLines(24);
 
     Settings::setRecordingEnabled(false);
+    Settings::setCountInBeats(0);
     Settings::setMidiSyncEnabled(false);
     Settings::setVisibleLines(64);
 
     QCOMPARE(settingsService.recordingEnabled(), true);
+    QCOMPARE(settingsService.countInBeats(), 8);
     QCOMPARE(settingsService.midiSyncEnabled(), true);
     QCOMPARE(settingsService.visibleLines(), 24);
 }

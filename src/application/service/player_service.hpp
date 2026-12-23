@@ -18,6 +18,7 @@
 
 #include <QObject>
 #include <QThread>
+#include <chrono>
 #include <map>
 #include <memory>
 
@@ -38,6 +39,7 @@ class PlayerService : public QObject
     Q_PROPERTY(bool isPlaying READ isPlaying NOTIFY isPlayingChanged)
     Q_PROPERTY(bool isLooping READ isLooping WRITE setIsLooping NOTIFY isLoopingChanged)
     Q_PROPERTY(double beatsPerMinute READ beatsPerMinute NOTIFY beatsPerMinuteChanged)
+    Q_PROPERTY(int countInBeat READ countInBeat NOTIFY countInBeatChanged)
 
 public:
     using SettingsServiceS = std::shared_ptr<SettingsService>;
@@ -58,6 +60,9 @@ public:
     ~PlayerService() override;
 
     virtual Q_INVOKABLE bool play();
+    //! Plays like play(), counting in first if the settings ask for it. For a play the user asked
+    //! for: a jump in a song that already plays, or a start from outside, must not be held up.
+    Q_INVOKABLE bool playWithCountIn();
     virtual Q_INVOKABLE bool isPlaying() const;
     virtual Q_INVOKABLE void stop();
     virtual Q_INVOKABLE void prev();
@@ -66,6 +71,11 @@ public:
     Q_INVOKABLE void setIsLooping(bool isLooping);
 
     Q_INVOKABLE double beatsPerMinute() const;
+
+    //! The beat of the count-in, down to 1. Zero when nothing is being counted.
+    int countInBeat() const;
+    //! True from the play that counts in until the song starts
+    bool isCountingIn() const;
 
     quint64 tick() const;
 
@@ -85,6 +95,12 @@ signals:
     void isPlayingChanged();
     void isLoopingChanged();
 
+    //! Emitted on the player's thread, ahead of the first beat of a count-in.
+    void countInStarted(std::chrono::steady_clock::time_point firstBeat, int beats);
+    void countInBeatChanged();
+    //! Counting in started, or ended because the song started or was stopped
+    void isCountingInChanged();
+
     void songEnded();
 
     void songRequested();
@@ -93,6 +109,10 @@ signals:
     void beatsPerMinuteChanged();
 
 private:
+    int countInBeatsForPlay() const;
+    void setCountInBeat(int beat);
+    void setIsCountingIn(bool isCountingIn);
+
     void initializeWorker();
     void initializeWorkerWithSongData();
     //! Where each port's counting device belongs when playback starts from m_songPosition.
@@ -116,6 +136,8 @@ private:
 
     quint64 m_songPosition = 0;
     quint64 m_tick = 0;
+    int m_countInBeat = 0;
+    bool m_isCountingIn = false;
 };
 
 } // namespace noteahead

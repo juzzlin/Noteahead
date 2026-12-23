@@ -35,6 +35,8 @@ constexpr double RowFontShare { 0.8 };
 constexpr int LineTextCharacters { 14 };
 //! Kept clear either side of the text, so that it does not touch the next column
 constexpr qreal CellMarginPx { 2.0 };
+//! What a pixel of an audio clip covers at least, a cycle of a low note: with less, a bass draws as a comb
+constexpr double MinWaveformPixelSeconds { 0.02 };
 
 } // namespace
 
@@ -215,6 +217,35 @@ void NoteColumnRenderer::setAutomationCurveCenterLineColor(const QColor & automa
         emit automationCurveCenterLineColorChanged();
         requestFullRepaint();
     }
+}
+
+QColor NoteColumnRenderer::audioClipColor() const
+{
+    return m_audioClipColor;
+}
+
+void NoteColumnRenderer::setAudioClipColor(const QColor & audioClipColor)
+{
+    if (m_audioClipColor != audioClipColor) {
+        m_audioClipColor = audioClipColor;
+        emit audioClipColorChanged();
+        requestFullRepaint();
+    }
+}
+
+quint64 NoteColumnRenderer::audioClipAt(qreal y) const
+{
+    const auto model = qobject_cast<NoteColumnModel *>(m_model.data());
+    if (!model || rowHeight() <= 0.0) {
+        return 0;
+    }
+    const double row = m_scrollOffset + y / rowHeight();
+    for (const auto & clip : model->audioClips(startRow(), endRow())) {
+        if (!clip.isGhost && row >= clip.startRow && row < clip.endRow) {
+            return clip.id;
+        }
+    }
+    return 0;
 }
 
 void NoteColumnRenderer::requestFullRepaint()
@@ -412,6 +443,55 @@ void NoteColumnRenderer::setHoveredCurve(std::optional<CurveKey> curve)
     }
 }
 
+void NoteColumnRenderer::paintAudioClips(QPainter * painter, const std::vector<NoteColumnModel::AudioClipRows> & clips, qreal rowHeight) const
+{
+    const qreal margin = curveMargin();
+    const qreal centerX = width() / 2.0;
+    const qreal amplitude = std::max(1.0, centerX - margin);
+    for (const auto & clip : clips) {
+        const qreal top = (clip.startRow - m_scrollOffset) * rowHeight;
+        const qreal bottom = (clip.endRow - m_scrollOffset) * rowHeight;
+        const qreal visibleTop = std::max(top, 0.0);
+        const qreal visibleBottom = std::min(bottom, height());
+        if (visibleBottom <= visibleTop) {
+            continue;
+        }
+
+        const double strength = clip.isGhost ? 0.4 : 1.0;
+        const auto shade = [&](double alpha) {
+            QColor color = m_audioClipColor;
+            color.setAlphaF(static_cast<float>(alpha * strength));
+            return color;
+        };
+        painter->fillRect(QRectF(0.0, visibleTop, width(), visibleBottom - visibleTop), shade(0.15));
+
+        if (clip.waveform && clip.waveform->peaks.empty()) {
+            // The file is missing or cannot be read
+            painter->fillRect(QRectF(0.0, visibleTop, width(), visibleBottom - visibleTop), QBrush { shade(0.5), Qt::BDiagPattern });
+        } else if (clip.waveform) {
+            const QColor color = shade(0.7);
+            const double framesPerPixel = clip.framesPerRow / rowHeight;
+            const double reach = std::max(framesPerPixel, MinWaveformPixelSeconds * clip.sampleRate) / 2.0;
+            const double endFrame = clip.startFrame + (clip.endRow - clip.startRow) * clip.framesPerRow;
+            for (int y = static_cast<int>(visibleTop); y < visibleBottom; y++) {
+                const double centerFrame = clip.startFrame + (y + 0.5 - top) * framesPerPixel;
+                const double firstFrame = std::max(clip.startFrame, centerFrame - reach);
+                const double lastFrame = std::min(endFrame, centerFrame + reach);
+                if (const auto peak = clip.waveform->peak(firstFrame, lastFrame); peak) {
+                    const qreal left = centerX + std::clamp(static_cast<double>(peak->min), -1.0, 0.0) * amplitude;
+                    const qreal right = centerX + std::clamp(static_cast<double>(peak->max), 0.0, 1.0) * amplitude;
+                    // At least a pixel wide, so that silence is a line down the middle
+                    painter->fillRect(QRectF(left, y, std::max(1.0, right - left), 1.0), color);
+                }
+            }
+        }
+
+        // Where the clip starts and ends, on the very moment rather than on the line
+        painter->fillRect(QRectF(0.0, top, width(), 1.0), shade(1.0));
+        painter->fillRect(QRectF(0.0, bottom - 1.0, width(), 1.0), shade(1.0));
+    }
+}
+
 void NoteColumnRenderer::paintAutomationCurves(QPainter * painter, int startRow, int endRow, qreal rowHeight)
 {
     const auto & palette = m_automationCurveColors;
@@ -517,6 +597,21 @@ void NoteColumnRenderer::paint(QPainter * painter)
 
     const auto * noteModel = qobject_cast<const NoteColumnModel *>(m_model.data());
 
+    // The clips go between the backgrounds and the texts, which are therefore painted apart. Empty
+    // lines write no placeholders over a clip.
+    const auto audioClips = noteModel ? noteModel->audioClips(startRow, endRow) : NoteColumnModel::AudioClipRowsList {};
+    if (!audioClips.empty()) {
+        for (int i = startRow; i < endRow; i++) {
+            if (const auto rowData = noteModel->rowPaintData(i); !rowData.isVirtualRow || rowData.isGhostRow) {
+                painter->fillRect(QRectF(0, (i - m_scrollOffset) * rowHeight, width(), rowHeight), rowData.bgColor);
+            }
+        }
+        paintAudioClips(painter, audioClips, rowHeight);
+    }
+    const auto isOnClip = [&audioClips](int row) {
+        return std::ranges::any_of(audioClips, [row](auto && clip) { return row + 1 > clip.startRow && row < clip.endRow; });
+    };
+
     for (int i = startRow; i < endRow; ++i) {
         bool isGhostRow = false;
         bool isFocused = false;
@@ -563,7 +658,9 @@ void NoteColumnRenderer::paint(QPainter * painter)
         const qreal y = (i - m_scrollOffset) * rowHeight;
 
         // Background
-        painter->fillRect(QRectF(0, y, width(), rowHeight), bgColor);
+        if (audioClips.empty()) {
+            painter->fillRect(QRectF(0, y, width(), rowHeight), bgColor);
+        }
 
         // Text
         const QColor & rowTextColor = isGhostRow ? m_textColorGhost : (hasNote ? m_textColor : m_textColorEmpty);
@@ -571,7 +668,9 @@ void NoteColumnRenderer::paint(QPainter * painter)
             painter->setPen(rowTextColor);
             currentPenColor = rowTextColor;
         }
-        painter->drawText(QPointF(textX, y + textYOffset), lineText);
+        if (hasNote || isFocused || !isOnClip(i)) {
+            painter->drawText(QPointF(textX, y + textYOffset), lineText);
+        }
 
         // Ghost rows are a non-interactive preview: never draw the focus overlay
         if (isGhostRow) {

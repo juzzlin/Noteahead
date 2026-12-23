@@ -43,6 +43,7 @@ const auto newDeviceFaderPositionKey = "newDeviceFaderPosition";
 const auto newDeviceSendTapKey = "newDeviceSendTap";
 const auto idleTimeoutMinutesKey = "idleTimeoutMinutes";
 const auto recordingEnabledKey = "recordingEnabled";
+const auto countInBeatsKey = "countInBeats";
 const auto jackSyncEnabledKey = "jackSyncEnabled";
 const auto multiThreadedPlaybackEnabledKey = "multiThreadedPlaybackEnabled";
 const auto jackBpmSyncEnabledKey = "jackBpmSyncEnabled";
@@ -422,6 +423,23 @@ void setRecordingEnabled(bool enabled)
     QSettings settings;
     settings.beginGroup(settingsGroupAudio);
     settings.setValue(recordingEnabledKey, enabled);
+    settings.endGroup();
+}
+
+int countInBeats()
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    const auto beats = settings.value(countInBeatsKey, 4).toInt();
+    settings.endGroup();
+    return beats;
+}
+
+void setCountInBeats(int beats)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    settings.setValue(countInBeatsKey, beats);
     settings.endGroup();
 }
 

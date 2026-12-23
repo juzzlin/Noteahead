@@ -21,6 +21,7 @@
 #include <unordered_set>
 
 #include "../../domain/tracker/musical_key.hpp"
+#include "../service/audio_clip_service.hpp"
 #include "../service/automation_service.hpp"
 
 #include <QAbstractListModel>
@@ -103,6 +104,29 @@ public:
     //! The returned values are aligned to the row range, with the rows carrying no line left unset.
     //! The offset areas contribute the neighboring patterns' own curves, marked as ghosts.
     AutomationService::AutomationCurveList automationCurves(int startRow, int endRow) const;
+
+    //! An audio clip as it falls on the rows.
+    struct AudioClipRows
+    {
+        uint64_t id { 0 };
+        //! Where the clip starts and ends, in rows and parts of them. Ends with its pattern at the latest.
+        double startRow { 0.0 };
+        double endRow { 0.0 };
+        //! The frame of the file at startRow, and how many of them a row lasts
+        double startFrame { 0.0 };
+        double framesPerRow { 0.0 };
+        uint32_t sampleRate { 0 };
+        bool isGhost { false };
+        //! Nothing while the file is being read
+        AudioClipService::WaveformS waveform;
+    };
+
+    using AudioClipRowsList = std::vector<AudioClipRows>;
+    using AudioClipServiceS = std::shared_ptr<AudioClipService>;
+    void setAudioClipService(AudioClipServiceS audioClipService);
+    //! The clips reaching the given rows, the neighboring patterns' own as ghosts.
+    AudioClipRowsList audioClips(int startRow, int endRow) const;
+    void updateAudioClips();
     void clear();
 
     void setLineFocused(quint64 line, quint64 column);
@@ -135,6 +159,7 @@ private:
     EditorServiceS m_editorService;
     NoteColumnLineContainerHelperS m_helper;
     SettingsServiceS m_settingsService;
+    AudioClipServiceS m_audioClipService;
 
     LineList m_lines;
     LineList m_previousLines; //!< Tail of the previous play order neighbor, drawn as a ghost in the top offset area

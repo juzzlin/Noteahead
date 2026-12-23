@@ -54,6 +54,7 @@ SettingsService::SettingsService()
   , m_trackHeaderFontSize { Settings::trackHeaderFontSize(20) }
   , m_autoTrackCount { Settings::autoTrackCount() }
   , m_recordingEnabled { Settings::recordingEnabled() }
+  , m_countInBeats { Settings::countInBeats() }
   , m_audioBackend { static_cast<int>(Settings::audioBackend()) }
   , m_audioBufferSize { Settings::audioBufferSize() }
   , m_audioInputDeviceId { Settings::audioInputDeviceId() }
@@ -250,6 +251,20 @@ void SettingsService::setRecordingEnabled(bool enabled)
         m_recordingEnabled = enabled;
         Settings::setRecordingEnabled(enabled);
         emit recordingEnabledChanged();
+    }
+}
+
+int SettingsService::countInBeats() const
+{
+    return m_countInBeats;
+}
+
+void SettingsService::setCountInBeats(int beats)
+{
+    if (m_countInBeats != beats) {
+        m_countInBeats = beats;
+        Settings::setCountInBeats(beats);
+        emit countInBeatsChanged();
     }
 }
 

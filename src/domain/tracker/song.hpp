@@ -29,6 +29,7 @@
 #include <QString>
 
 #include "../../application/position.hpp"
+#include "audio_clip.hpp"
 #include "instrument.hpp"
 #include "metadata.hpp"
 #include "musical_key.hpp"
@@ -232,6 +233,15 @@ public:
     using ColumnSettingsS = std::shared_ptr<ColumnSettings>;
     ColumnSettingsS columnSettings(size_t trackIndex, size_t columnIndex) const;
     void setColumnSettings(size_t trackIndex, size_t columnIndex, ColumnSettingsS settings);
+
+    AudioClipList audioClips(size_t patternIndex, size_t trackIndex, size_t columnIndex) const;
+    void setAudioClips(size_t patternIndex, size_t trackIndex, size_t columnIndex, AudioClipList audioClips);
+    void visitAudioClips(const AudioClipVisitor & visitor);
+    uint64_t nextFreeAudioClipId();
+    //! The clips name their files relative to the project in the project file, so that the two can be
+    //! moved together, and absolutely while the song is open, whatever it is then saved as.
+    void makeAudioClipPathsRelative(const std::string & projectDirectory);
+    void makeAudioClipPathsAbsolute(const std::string & projectDirectory);
 
     std::string fileName() const;
     void setFileName(std::string fileName);

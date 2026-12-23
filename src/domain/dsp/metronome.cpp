@@ -23,6 +23,8 @@ namespace noteahead {
 
 void Metronome::start(int countInBeats)
 {
+    m_countInOnly.store(false);
+    m_startScheduled.store(false);
     m_countInBeatsRemaining.store(std::max(0, countInBeats));
     m_countInFinished.store(countInBeats <= 0);
     // Reset before running rather than after stopping, so a metronome started again lands its first
@@ -31,9 +33,32 @@ void Metronome::start(int countInBeats)
     m_running.store(true);
 }
 
+void Metronome::startCountInAt(uint64_t startFrame, int beats)
+{
+    if (beats <= 0) {
+        return;
+    }
+    m_running.store(false);
+    m_countInBeatsRemaining.store(beats);
+    m_countInFinished.store(false);
+    m_countInOnly.store(true);
+    m_scheduledFrame.store(startFrame);
+    m_startScheduled.store(true);
+    m_running.store(true);
+}
+
+void Metronome::stopCountIn()
+{
+    if (m_countInOnly.load()) {
+        stop();
+    }
+}
+
 void Metronome::stop()
 {
     m_running.store(false);
+    m_countInOnly.store(false);
+    m_startScheduled.store(false);
     m_countInBeatsRemaining.store(0);
     m_countInFinished.store(false);
 }
@@ -79,7 +104,7 @@ void Metronome::trigger(bool accent)
     m_voiceDecayPerFrame = std::pow(0.001, 1.0 / (ClickDecaySeconds * rate));
 }
 
-void Metronome::render(std::span<double> interleavedStereo, uint32_t frameCount, uint32_t sampleRate)
+void Metronome::render(std::span<double> interleavedStereo, uint32_t frameCount, uint32_t sampleRate, uint64_t blockStartFrame)
 {
     if (!m_running.load() || !frameCount || !sampleRate) {
         return;
@@ -91,11 +116,21 @@ void Metronome::render(std::span<double> interleavedStereo, uint32_t frameCount,
         setSampleRate(static_cast<double>(sampleRate));
     }
 
+    if (m_startScheduled.exchange(false)) {
+        reset();
+        // Negative when the block is already past it: the first click is then late, the rest are not
+        m_framesToNextBeat = static_cast<double>(static_cast<int64_t>(m_scheduledFrame.load() - blockStartFrame));
+    }
+
     const auto framesPerBeat = m_sampleRate * 60.0 / m_bpm.load();
     const auto beatsPerBar = m_beatsPerBar.load();
 
     for (uint32_t frame = 0; frame < frameCount; frame++) {
         if (m_framesToNextBeat <= 0.0) {
+            if (m_countInOnly.load() && m_countInFinished.load()) {
+                stop();
+                return;
+            }
             trigger(m_beatInBar == 0);
             m_beatInBar = (m_beatInBar + 1) % beatsPerBar;
             // Counted as the beat sounds, so a pre-count of four is through on the fourth click and

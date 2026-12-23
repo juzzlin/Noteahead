@@ -22,6 +22,7 @@
 #include <set>
 #include <vector>
 
+#include "audio_clip.hpp"
 #include "note_data.hpp"
 
 namespace noteahead {
@@ -116,6 +117,10 @@ public:
     using ColumnSettingsS = std::shared_ptr<ColumnSettings>;
     ColumnSettingsS columnSettings(size_t trackIndex, size_t columnIndex) const;
     void setColumnSettings(size_t trackIndex, size_t columnIndex, ColumnSettingsS settings);
+
+    AudioClipList audioClips(size_t trackIndex, size_t columnIndex) const;
+    void setAudioClips(size_t trackIndex, size_t columnIndex, AudioClipList audioClips);
+    void visitAudioClips(const AudioClipVisitor & visitor);
 
     using NoteDataS = std::shared_ptr<NoteData>;
     NoteDataS noteDataAtPosition(const Position & position) const;

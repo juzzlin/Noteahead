@@ -1,0 +1,48 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+import QtQuick.Controls 2.15
+import QtQuick.Controls.Universal 2.15
+import ".."
+import "../Components"
+
+//! What a right click on an audio clip in the editor offers for that clip.
+FittedMenu {
+    id: root
+
+    property int trackIndex: 0
+    property int columnIndex: 0
+    property int audioClipId: 0
+
+    function openFor(trackIndex: int, columnIndex: int, audioClipId: int, globalX: int, globalY: int): void {
+        root.trackIndex = trackIndex;
+        root.columnIndex = columnIndex;
+        root.audioClipId = audioClipId;
+        root.x = globalX;
+        root.y = globalY;
+        root.open();
+    }
+
+    MenuItem {
+        text: qsTr("Delete")
+        onTriggered: audioClipService.deleteAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
+    MenuSeparator {}
+    // A clip can cover the whole column, which would leave no place to open the usual menu from
+    MenuItem {
+        text: qsTr("Editor menu...")
+        onTriggered: UiService.requestContextMenu(root.x, root.y)
+    }
+}

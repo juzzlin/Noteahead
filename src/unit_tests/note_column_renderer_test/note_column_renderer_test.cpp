@@ -17,6 +17,7 @@
 
 #include "../../application/models/note_column_line_container_helper.hpp"
 #include "../../application/models/note_column_model.hpp"
+#include "../../application/service/audio_clip_service.hpp"
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/editor_service.hpp"
 #include "../../application/service/property_service.hpp"
@@ -366,6 +367,42 @@ void NoteColumnRendererTest::test_rowPaintData_shouldMatchModelRoles()
     p2.end();
 
     QCOMPARE(first, second);
+}
+
+void NoteColumnRendererTest::test_audioClip_shouldBeDrawnFromItsStartToItsEnd()
+{
+    CurveColumn column;
+    const auto audioClipService = std::make_shared<AudioClipService>(column.editorService);
+    column.model.setAudioClipService(audioClipService);
+    column.renderer.setAudioClipColor(QColor { "#0000ff" });
+
+    // Three lines, starting halfway through line 2. The file is missing, which draws the block alone.
+    AudioClip clip;
+    clip.id = 7;
+    clip.filePath = "/nonexistent/take.wav";
+    clip.line = 2;
+    clip.delayTicks = column.editorService->ticksPerLine() / 2;
+    clip.sampleRate = 48000;
+    clip.frameCount = static_cast<uint64_t>(3 * clip.framesPerLine(static_cast<double>(column.editorService->beatsPerMinute()), column.editorService->linesPerBeat()));
+    column.editorService->setAudioClips({ 0, 0, 0 }, { clip });
+
+    const auto yOf = [](double line) { return (rowForLine(0) + line) * rowHeight; };
+    QCOMPARE(column.renderer.audioClipAt(yOf(2.4)), quint64 { 0 });
+    QCOMPARE(column.renderer.audioClipAt(yOf(2.6)), quint64 { 7 });
+    QCOMPARE(column.renderer.audioClipAt(yOf(5.4)), quint64 { 7 });
+    QCOMPARE(column.renderer.audioClipAt(yOf(5.6)), quint64 { 0 });
+
+    QImage image { imageWidth, imageHeight, QImage::Format_ARGB32 };
+    image.fill(Qt::black);
+    QPainter painter { &image };
+    column.renderer.paint(&painter);
+    painter.end();
+
+    const auto blueAt = [&](double line) { return qBlue(image.pixel(1, static_cast<int>(yOf(line)))) - qRed(image.pixel(1, static_cast<int>(yOf(line)))); };
+    QVERIFY(blueAt(2.2) < 10);
+    QVERIFY(blueAt(2.7) > 20);
+    QVERIFY(blueAt(5.2) > 20);
+    QVERIFY(blueAt(5.7) < 10);
 }
 
 } // namespace noteahead

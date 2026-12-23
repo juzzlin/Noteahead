@@ -1,4 +1,5 @@
 set(HEADER_FILES
+    command/audio_clips_command.hpp
     command/automation_command.hpp
     command/composite_command.hpp
     command/note_edit_command.hpp
@@ -36,6 +37,7 @@ set(HEADER_FILES
     service/gallery_search.hpp
     service/key_service.hpp
     service/mixing_overview_service.hpp
+    service/audio_clip_service.hpp
     service/audio_service.hpp
     service/drum_hit_preview.hpp
     service/dummy_audio_service.hpp
@@ -87,6 +89,7 @@ set(HEADER_FILES
 )
 
 set(SOURCE_FILES
+    command/audio_clips_command.cpp
     command/automation_command.cpp
     command/composite_command.cpp
     command/note_edit_command.cpp
@@ -122,6 +125,7 @@ set(SOURCE_FILES
     service/gallery_search.cpp
     service/key_service.cpp
     service/mixing_overview_service.cpp
+    service/audio_clip_service.cpp
     service/audio_service.cpp
     service/drum_hit_preview.cpp
     service/dummy_audio_service.cpp

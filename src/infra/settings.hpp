@@ -84,6 +84,10 @@ void setUiUpdatesDisabledDuringPlayback(bool disabled);
 bool recordingEnabled();
 void setRecordingEnabled(bool enabled);
 
+//! Beats counted before a recorded song starts. Zero for none.
+int countInBeats();
+void setCountInBeats(int beats);
+
 bool multiThreadedPlaybackEnabled();
 void setMultiThreadedPlaybackEnabled(bool enabled);
 

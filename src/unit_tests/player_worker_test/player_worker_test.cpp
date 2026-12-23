@@ -566,6 +566,54 @@ void PlayerWorkerTest::test_lookahead_engineCannotSay_shouldNotRunAhead()
     QCOMPARE(context.worker.lookahead(), std::chrono::steady_clock::duration::zero());
 }
 
+void PlayerWorkerTest::test_countIn_shouldCountDownBeforeTheSong()
+{
+    auto context = createWorkerContext();
+    context.mixerService->setTrackIndices({ 0 });
+    context.mixerService->setColumnIndices(0, { 0 });
+    // A beat is 100 ms
+    context.worker.initialize({ makeNoteOnEvent(makeInstrument()) }, PlayerWorker::Timing { 600, 4, 6 });
+
+    std::vector<int> beats;
+    std::vector<int> notesAtBeat;
+    connect(&context.worker, &PlayerWorker::countInBeatChanged, this, [&](int beat) {
+        beats.push_back(beat);
+        notesAtBeat.push_back(context.midiService->playNoteCallCount); }, Qt::DirectConnection);
+    const auto started = std::chrono::steady_clock::now();
+    context.worker.setCountInBeats(4);
+    context.worker.play();
+    const auto elapsed = std::chrono::steady_clock::now() - started;
+
+    QCOMPARE(beats, (std::vector<int> { 4, 3, 2, 1, 0 }));
+    QCOMPARE(notesAtBeat, (std::vector<int> { 0, 0, 0, 0, 0 }));
+    QCOMPARE(context.midiService->playNoteCallCount, 1);
+    QVERIFY(elapsed >= std::chrono::milliseconds { 400 });
+
+    // Used up: the next play starts at once
+    beats.clear();
+    context.worker.play();
+    QVERIFY(beats.empty());
+}
+
+void PlayerWorkerTest::test_countIn_stopped_shouldNotStartTheSong()
+{
+    auto context = createWorkerContext();
+    context.mixerService->setTrackIndices({ 0 });
+    context.mixerService->setColumnIndices(0, { 0 });
+    context.worker.initialize({ makeNoteOnEvent(makeInstrument()) }, PlayerWorker::Timing { 120, 4, 6 });
+
+    std::vector<int> beats;
+    connect(&context.worker, &PlayerWorker::countInBeatChanged, this, [&](int beat) { beats.push_back(beat); }, Qt::DirectConnection);
+    context.worker.setCountInBeats(4);
+    std::thread playThread { [&] { context.worker.play(); } };
+    std::this_thread::sleep_for(std::chrono::milliseconds { 100 });
+    context.worker.stop();
+    playThread.join();
+
+    QCOMPARE(beats, (std::vector<int> { 4 }));
+    QCOMPARE(context.midiService->playNoteCallCount, 0);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(player_worker_test, noteahead::PlayerWorkerTest)

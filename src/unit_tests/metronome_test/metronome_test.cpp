@@ -226,6 +226,44 @@ void MetronomeTest::test_setBpm_shouldChangeTheBeatSpacing()
     QVERIFY2(fast.at(1) - fast.at(0) >= 12000 && fast.at(1) - fast.at(0) <= 12002, qPrintable(QString::number(fast.at(1))));
 }
 
+void MetronomeTest::test_startCountInAt_shouldClickFromTheFrameAndStop()
+{
+    Metronome metronome;
+    metronome.setSampleRate(SampleRate);
+    metronome.setBpm(120.0);
+    metronome.startCountInAt(100'000, 4);
+
+    // Blocks on the engine's timeline, the first of them well before the count-in
+    constexpr uint32_t BlockSize { 512 };
+    constexpr uint64_t FirstFrame { 90'000 };
+    std::vector<double> out;
+    for (uint64_t frame = FirstFrame; frame < FirstFrame + 3 * SampleRate; frame += BlockSize) {
+        std::vector<double> block(BlockSize * 2, 0.0);
+        metronome.render(block, BlockSize, SampleRate, frame);
+        out.insert(out.end(), block.begin(), block.end());
+    }
+
+    // A sine starts from zero, so an onset is seen a frame or so late
+    const auto onsets = clickOnsets(out);
+    QCOMPARE(onsets.size(), size_t { 4 });
+    for (size_t i = 0; i < onsets.size(); i++) {
+        QVERIFY(std::abs(static_cast<double>(onsets[i]) - (10'000.0 + static_cast<double>(i) * 24'000.0)) <= 2.0);
+    }
+    QVERIFY(!metronome.running());
+}
+
+void MetronomeTest::test_stopCountIn_otherClicking_shouldLeaveItRunning()
+{
+    Metronome metronome;
+    metronome.start(4);
+    metronome.stopCountIn();
+    QVERIFY(metronome.running());
+
+    metronome.startCountInAt(0, 4);
+    metronome.stopCountIn();
+    QVERIFY(!metronome.running());
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(metronome_test, noteahead::MetronomeTest)

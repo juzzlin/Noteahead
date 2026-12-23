@@ -83,6 +83,7 @@
 #include "note_converter.hpp"
 #include "service/application_service.hpp"
 #include "service/audio_analysis_service.hpp"
+#include "service/audio_clip_service.hpp"
 #include "service/audio_overview_service.hpp"
 #include "service/audio_service.hpp"
 #include "service/automation_service.hpp"
@@ -269,6 +270,7 @@ Application::Application(int & argc, char ** argv)
   , m_keyService { std::make_shared<KeyService>(m_editorService, m_deviceService, m_settingsService) }
   , m_versionHistoryService { createVersionHistoryService() }
   , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService) }
+  , m_audioClipService { std::make_shared<AudioClipService>(m_editorService) }
   , m_noteRecordingService { std::make_shared<NoteRecordingService>(m_editorService, m_settingsService) }
   , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService, m_noteRecordingService) }
   , m_xyPadRecordingService { std::make_shared<XyPadRecordingService>(m_deviceService, m_editorService, m_automationService) }
@@ -292,7 +294,7 @@ Application::Application(int & argc, char ** argv)
   , m_audioSettingsModel { std::make_unique<AudioSettingsModel>(m_audioService, m_settingsService) }
   , m_noteColumnLineContainerHelper { std::make_shared<NoteColumnLineContainerHelper>(
       m_automationService, m_editorService, m_selectionService, m_settingsService, m_utilService) }
-  , m_noteColumnModelHandler { std::make_unique<NoteColumnModelHandler>(m_editorService, m_selectionService, m_automationService, m_settingsService, m_keyService) }
+  , m_noteColumnModelHandler { std::make_unique<NoteColumnModelHandler>(m_editorService, m_selectionService, m_automationService, m_settingsService, m_keyService, m_audioClipService) }
   , m_engine { std::make_unique<QQmlApplicationEngine>() }
 {
     EffectFactory::init();
@@ -417,6 +419,7 @@ void Application::registerTypes()
 void Application::setContextProperties()
 {
     m_engine->rootContext()->setContextProperty("applicationService", m_applicationService.get());
+    m_engine->rootContext()->setContextProperty("audioClipService", m_audioClipService.get());
     m_engine->rootContext()->setContextProperty("audioService", m_audioService.get());
     m_engine->rootContext()->setContextProperty("audioSettingsModel", m_audioSettingsModel.get());
     m_engine->rootContext()->setContextProperty("automationService", m_automationService.get());
@@ -673,6 +676,7 @@ void Application::connectDeviceService()
 
 void Application::connectAudioService()
 {
+    connect(m_audioClipService.get(), &AudioClipService::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioService.get(), &AudioService::errorOccurred, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioService.get(), &AudioService::latestRecordingFileNameChanged, this, [this]() {
         m_editorService->setIsModified(true);
@@ -914,7 +918,7 @@ void Application::connectMidiService()
 
     // Note insertion via a MIDI controller
     connect(m_midiService.get(), &MidiService::noteOnReceived, this, [this](const auto &, const auto & data) {
-        if (m_applicationService->editMode() && m_editorService->isAtNoteColumn()) {
+        if (m_applicationService->editMode() && m_editorService->isAtNoteColumn() && !m_playerService->isCountingIn()) {
             const auto [key, octave] = NoteConverter::midiToKeyAndOctave(data.note());
             const auto isLive = m_playerService->isPlaying();
             const auto velocity = m_settingsService->recordingVelocity(isLive, data.velocity());
@@ -1040,11 +1044,12 @@ void Application::connectPlayerService()
     });
 
     const auto armRecording = [this] {
-        const bool armed = m_playerService->isPlaying() && m_applicationService->editMode();
+        const bool armed = m_playerService->isPlaying() && !m_playerService->isCountingIn() && m_applicationService->editMode();
         m_xyPadRecordingService->setArmed(armed);
         m_midiRecordingService->setArmed(armed);
     };
     connect(m_playerService.get(), &PlayerService::isPlayingChanged, this, armRecording);
+    connect(m_playerService.get(), &PlayerService::isCountingInChanged, this, armRecording);
     connect(m_applicationService.get(), &ApplicationService::editModeChanged, this, armRecording);
     connect(m_deviceService.get(), &DeviceService::xyPadPressed, m_xyPadRecordingService.get(), &XyPadRecordingService::startTake);
     connect(m_midiService.get(), &MidiService::controlChangeReceived, this, [this](const auto &, quint8 controller, quint8 value) {
@@ -1065,6 +1070,7 @@ void Application::connectPlayerService()
     // starts the next pattern from the set values rather than from wherever the last one's
     // automation had taken them. A save stores the set values either way.
     connect(m_playerService.get(), &PlayerService::playbackStopped, this, [this]() {
+        m_deviceService->stopCountInClick();
         m_deviceService->clearAutomation();
     });
 
@@ -1083,13 +1089,23 @@ void Application::connectPlayerService()
             // starts over with the song rather than carrying whatever was auditioned beforehand.
             m_deviceService->resetLoudnessMeters();
         }
-        if (m_settingsService->recordingEnabled()) {
+        if (m_settingsService->recordingEnabled() && !m_playerService->isCountingIn()) {
             applyAudioRecording(isPlaying, m_playerService->tick());
         }
     });
 
+    // The take starts with the song, not with the count-in
+    connect(m_playerService.get(), &PlayerService::isCountingInChanged, this, [this]() {
+        if (!m_playerService->isCountingIn() && m_playerService->isPlaying() && m_settingsService->recordingEnabled()) {
+            applyAudioRecording(true, m_playerService->tick());
+        }
+    });
+
+    // On the player's own thread: the first click is only a lookahead away
+    connect(m_playerService.get(), &PlayerService::countInStarted, m_deviceService.get(), &DeviceService::startCountInClick, Qt::DirectConnection);
+
     connect(m_settingsService.get(), &SettingsService::recordingEnabledChanged, this, [this]() {
-        if (m_playerService->isPlaying()) {
+        if (m_playerService->isPlaying() && !m_playerService->isCountingIn()) {
             applyAudioRecording(m_settingsService->recordingEnabled(), m_playerService->tick());
         }
     });

@@ -420,6 +420,26 @@ void Pattern::setColumnSettings(size_t trackIndex, size_t columnIndex, ColumnSet
     trackByIndexThrow(trackIndex)->setColumnSettings(columnIndex, settings);
 }
 
+AudioClipList Pattern::audioClips(size_t trackIndex, size_t columnIndex) const
+{
+    const auto track = trackByIndex(trackIndex);
+    return track ? track->audioClips(columnIndex) : AudioClipList {};
+}
+
+void Pattern::setAudioClips(size_t trackIndex, size_t columnIndex, AudioClipList audioClips)
+{
+    if (const auto track = trackByIndex(trackIndex); track) {
+        track->setAudioClips(columnIndex, std::move(audioClips));
+    }
+}
+
+void Pattern::visitAudioClips(const AudioClipVisitor & visitor)
+{
+    for (auto && track : m_trackOrder) {
+        track->visitAudioClips(visitor);
+    }
+}
+
 Pattern::NoteDataS Pattern::noteDataAtPosition(const Position & position) const
 {
     return trackByIndexThrow(position.track)->noteDataAtPosition(position);

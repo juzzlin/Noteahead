@@ -264,8 +264,40 @@ void PlayerWorker::setJackBpmSyncEnabled(bool enabled)
     m_jackBpmSyncEnabled = enabled;
 }
 
+void PlayerWorker::setCountInBeats(int beats)
+{
+    m_countInBeats = beats;
+}
+
+bool PlayerWorker::waitUntil(std::chrono::steady_clock::time_point time)
+{
+    std::unique_lock<std::mutex> lock { m_mutex };
+    m_cv.wait_until(lock, time, [this] { return !m_isPlaying; });
+    return m_isPlaying;
+}
+
+bool PlayerWorker::countIn(int beats, std::chrono::steady_clock::time_point firstBeat, std::chrono::steady_clock::duration beatDuration)
+{
+    juzzlin::L(TAG).info() << "Counting in " << beats << " beats";
+
+    emit countInStarted(firstBeat, beats);
+    for (int i = 0; i < beats; i++) {
+        if (!waitUntil(firstBeat + i * beatDuration)) {
+            return false;
+        }
+        emit countInBeatChanged(beats - i);
+    }
+    // The song's first tick is sent ahead of its moment like all the others
+    if (!waitUntil(firstBeat + beats * beatDuration - m_scheduleLookahead)) {
+        return false;
+    }
+    emit countInBeatChanged(0);
+    return true;
+}
+
 void PlayerWorker::processEvents()
 {
+    const int countInBeats = m_countInBeats.exchange(0);
     if (m_eventMap.empty()) {
         juzzlin::L(TAG).debug() << "No events";
         return;
@@ -288,7 +320,7 @@ void PlayerWorker::processEvents()
     // lookahead before each tick. The waiting is therefore exactly what it always was, and every
     // tick -- the first included -- names a moment that has yet to be rendered. Playback starts that
     // much later, which at a few tens of milliseconds nobody can hear.
-    const auto timelineStart = startTime + m_scheduleLookahead;
+    auto timelineStart = startTime + m_scheduleLookahead;
 
     const auto timeForTickOffset = [&](quint64 offset) {
         if (m_jackBpmSyncEnabled) {
@@ -303,6 +335,16 @@ void PlayerWorker::processEvents()
         const auto tickDuration = std::chrono::duration<double> { tickDurationS };
         return timelineStart + std::chrono::duration_cast<std::chrono::steady_clock::duration>(offset * tickDuration);
     };
+
+    if (countInBeats > 0) {
+        // The click comes from the engine whatever plays the song, so it needs the engine's lookahead
+        // even when the song itself does not run ahead
+        const auto engineLookahead = m_midiService ? m_midiService->scheduleLookahead() : std::nullopt;
+        const auto firstBeat = startTime + std::max(m_scheduleLookahead, engineLookahead.value_or(std::chrono::steady_clock::duration::zero()));
+        const auto beatDuration = timeForTickOffset(m_timing.linesPerBeat * m_timing.ticksPerLine) - timelineStart;
+        timelineStart = firstBeat + countInBeats * beatDuration;
+        countIn(countInBeats, firstBeat, beatDuration);
+    }
 
     auto tick = minTick;
     seekDevices();

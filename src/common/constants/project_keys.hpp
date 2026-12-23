@@ -43,6 +43,13 @@ QString xmlKeyBeatsPerMinute();
 QString xmlKeyChannel();
 QString xmlKeyGroup();
 
+//! Audio placed on a column, inside the Column it belongs to
+QString xmlKeyAudioClip();
+QString xmlKeyAudioClips();
+QString xmlKeyAudioClipFilePath();
+QString xmlKeyAudioClipFrameCount();
+QString xmlKeyAudioClipStartFrame();
+
 QString xmlKeyColumn();
 QString xmlKeyColumns();
 QString xmlKeyColumnCount();

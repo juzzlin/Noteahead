@@ -17,6 +17,7 @@
 #define EDITOR_SERVICE_HPP
 
 #include "../../common/constants/ui_keys.hpp"
+#include "../../domain/tracker/audio_clip.hpp"
 #include "../position.hpp"
 #include "copy_manager.hpp"
 
@@ -156,7 +157,8 @@ public:
     void saveAs(QString fileName);
     void saveAsTemplate(QString fileName);
 
-    void fromXml(QString xml);
+    //! @p projectDirectory is what the relative paths of the audio clips are relative to.
+    void fromXml(QString xml, QString projectDirectory = {});
     QString toXml();
     QString toXmlAsTemplate();
 
@@ -474,6 +476,11 @@ public:
     using LineList = std::vector<LineS>;
     virtual LineList columnData(ColumnAddress columnAddress) const;
 
+    AudioClipList audioClips(ColumnAddress columnAddress) const;
+    //! Replaces the clips of a column as an undoable step.
+    void setAudioClips(ColumnAddress columnAddress, AudioClipList clips);
+    uint64_t nextFreeAudioClipId() const;
+
     using InstrumentS = std::shared_ptr<Instrument>;
     virtual InstrumentS instrument(quint64 trackIndex) const;
     virtual Q_INVOKABLE QString instrumentPortName(quint64 trackIndex) const;
@@ -584,6 +591,7 @@ signals:
     void songLengthChanged();
     void skippedChanged();
     void positionMutesChanged();
+    void audioClipsChanged();
 
     void errorTextRequested(QString text);
     void statusTextRequested(QString text);

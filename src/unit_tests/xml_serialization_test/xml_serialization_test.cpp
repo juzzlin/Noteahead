@@ -7766,6 +7766,37 @@ void XmlSerializationTest::test_fromXml_automationService_parameter_withoutOwner
     QCOMPARE(automationServiceIn.parameterAutomations().at(0).target().ownerId, std::string { "effect-id" });
 }
 
+void XmlSerializationTest::test_toXmlFromXml_audioClips_shouldBeCorrect()
+{
+    const auto makeEditorService = [] {
+        return std::make_unique<EditorService>(std::make_shared<SelectionService>(), std::make_shared<SettingsService>(),
+                                               std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>());
+    };
+    const auto editorServiceOut = makeEditorService();
+    QVERIFY(!editorServiceOut->toXml().contains(Constants::NahdXml::xmlKeyAudioClips()));
+
+    AudioClip first;
+    first.id = 1;
+    first.filePath = "/audio/bass.wav";
+    first.name = "Bass & <friends>";
+    first.line = 4;
+    first.delayTicks = 3;
+    first.startFrame = 1234;
+    first.frameCount = 56789;
+    first.sampleRate = 44100;
+    auto second = first;
+    second.id = 2;
+    second.line = 32;
+    second.delayTicks = 0;
+    editorServiceOut->setAudioClips({ 0, 2, 0 }, { first, second });
+
+    const auto editorServiceIn = makeEditorService();
+    editorServiceIn->fromXml(editorServiceOut->toXml());
+
+    QCOMPARE(editorServiceIn->audioClips({ 0, 2, 0 }), (AudioClipList { first, second }));
+    QVERIFY(editorServiceIn->audioClips({ 0, 1, 0 }).empty());
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(xml_serialization_test, noteahead::XmlSerializationTest)

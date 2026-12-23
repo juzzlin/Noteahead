@@ -43,6 +43,8 @@ private slots:
     void test_setHoverPosition_awayFromTrace_shouldClearHover();
     void test_setAutomationDisplayMode_tint_shouldClearHover();
     void test_rowPaintData_shouldMatchModelRoles();
+
+    void test_audioClip_shouldBeDrawnFromItsStartToItsEnd();
 };
 
 } // namespace noteahead

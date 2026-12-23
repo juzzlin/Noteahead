@@ -1451,7 +1451,7 @@ void AudioEngine::process(AudioContext & context)
     // and it has no business in an exported file.
     if (!m_isExclusive.load()) {
         m_metronome.setBpm(context.bpm);
-        m_metronome.render(context.buffer, context.frameCount, context.sampleRate);
+        m_metronome.render(context.buffer, context.frameCount, context.sampleRate, context.startFrame);
     }
 
     // Whole-callback load. Over 100% is what the listener hears as a dropout, so the meter counts

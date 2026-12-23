@@ -121,6 +121,7 @@ Item {
             textColor: themeService.noteColumnTextColor
             textColorEmpty: themeService.noteColumnTextColorEmpty
             textColorGhost: themeService.noteColumnTextColorGhost
+            audioClipColor: themeService.audioClipColor
             automationCurveColors: themeService.automationCurveColors
             automationCurveCenterLineColor: themeService.automationCurveCenterLineColor
         }
@@ -200,6 +201,12 @@ Item {
                     const curve = _pressedCurve;
                     _pressedCurve = {};
                     UiService.requestAutomationCurveMenu(curve.kind, curve.id, globalPos.x, globalPos.y);
+                    return;
+                }
+                // And on an audio clip, to that clip
+                const audioClipId = _renderer && !UiService.isPlaying() ? _renderer.audioClipAt(mouse.y) : 0;
+                if (audioClipId) {
+                    UiService.requestAudioClipMenu(_trackIndex, _index, audioClipId, globalPos.x, globalPos.y);
                     return;
                 }
                 uiLogger.info(_tag, `Column ${rootItem._index} right clicked on line ${effectiveLineIndex}`);

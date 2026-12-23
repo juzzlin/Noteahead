@@ -237,6 +237,14 @@ ApplicationWindow {
         }
     }
     FileDialog {
+        id: importAudioClipDialog
+        title: qsTr("Import Audio")
+        fileMode: FileDialog.OpenFile
+        currentFolder: StandardPaths.standardLocations(StandardPaths.MusicLocation)[0]
+        nameFilters: [qsTr("Audio files") + " (*.wav *.flac *.aif *.aiff *.ogg)", qsTr("All files") + " (*)"]
+        onAccepted: audioClipService.importAudioClip(selectedFile)
+    }
+    FileDialog {
         id: importDeviceSettingsDialog
         title: qsTr("Import Device Settings")
         fileMode: FileDialog.OpenFile
@@ -830,6 +838,9 @@ ApplicationWindow {
     MainContextMenu {
         id: contextMenu
         width: parent.width * 0.25
+    }
+    AudioClipMenu {
+        id: audioClipMenu
     }
     AutomationCurveMenu {
         id: automationCurveMenu
@@ -1584,6 +1595,8 @@ ApplicationWindow {
             contextMenu.y = y;
             contextMenu.open();
         });
+        UiService.audioClipImportRequested.connect(() => importAudioClipDialog.open());
+        UiService.audioClipMenuRequested.connect((trackIndex, columnIndex, audioClipId, x, y) => audioClipMenu.openFor(trackIndex, columnIndex, audioClipId, x, y));
         UiService.automationCurveMenuRequested.connect((kind, automationId, x, y) => automationCurveMenu.openFor(kind, automationId, x, y));
         UiService.languageMenuRequested.connect((x, y) => {
             // Right-aligned to the selector that asked for it, so the menu stays inside the window.

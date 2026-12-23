@@ -89,6 +89,31 @@ QString xmlKeyGroup()
     return "group";
 }
 
+QString xmlKeyAudioClip()
+{
+    return "AudioClip";
+}
+
+QString xmlKeyAudioClips()
+{
+    return "AudioClips";
+}
+
+QString xmlKeyAudioClipFilePath()
+{
+    return "filePath";
+}
+
+QString xmlKeyAudioClipFrameCount()
+{
+    return "frameCount";
+}
+
+QString xmlKeyAudioClipStartFrame()
+{
+    return "startFrame";
+}
+
 QString xmlKeyColumn()
 {
     return "Column";

@@ -43,6 +43,7 @@
 #include "../../infra/settings.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "../command/audio_clips_command.hpp"
 #include "../command/automation_command.hpp"
 #include "../command/composite_command.hpp"
 #include "../command/note_edit_command.hpp"
@@ -304,7 +305,7 @@ EditorService::SongS EditorService::deserializeProject(ProjectReader & reader, Q
     }
 }
 
-void EditorService::fromXml(QString xml)
+void EditorService::fromXml(QString xml, QString projectDirectory)
 {
     emit aboutToChangeSong();
 
@@ -323,6 +324,9 @@ void EditorService::fromXml(QString xml)
                 // setSong() resets the transient editor state, so the date the project was created
                 // is carried over the top of it. Without this the project would be stamped as
                 // created today on the next save, every time it was opened.
+                if (!projectDirectory.isEmpty()) {
+                    song->makeAudioClipPathsAbsolute(projectDirectory.toStdString());
+                }
                 setSong(song);
                 m_createdDate = createdDate;
                 setSavedWith(savedWith);
@@ -370,7 +374,7 @@ void EditorService::load(QString fileName)
 {
     if (QFile file { fileName }; file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         emit projectPathChanged(QFileInfo { fileName }.absolutePath().toStdString());
-        fromXml(file.readAll());
+        fromXml(file.readAll(), QFileInfo { fileName }.absolutePath());
         m_song->setFileName(fileName.toStdString());
         const auto message = QString { "Project successfully loaded from: %1 " }.arg(fileName);
         juzzlin::L(TAG).info() << message.toStdString();
@@ -420,7 +424,7 @@ void EditorService::loadUnnamedXml(QString xml, QString loadedMessage)
 void EditorService::loadVersion(QString xml)
 {
     const auto fileName = m_song->fileName();
-    fromXml(xml);
+    fromXml(xml, fileName.empty() ? QString {} : QFileInfo { QString::fromStdString(fileName) }.absolutePath());
     m_song->setFileName(fileName);
     setIsModified(true);
     emit canBeSavedChanged();
@@ -461,7 +465,15 @@ QString EditorService::toXml()
     const auto audioRecorderSerializationCallback = [this](ProjectWriter & writer) {
         emit audioRecorderSerializationRequested(writer);
     };
+    // A song that has no place yet has nothing for the paths to be relative to
+    const auto projectDirectory = m_song->fileName().empty() ? std::string {} : QFileInfo { QString::fromStdString(m_song->fileName()) }.absolutePath().toStdString();
+    if (!projectDirectory.empty()) {
+        m_song->makeAudioClipPathsRelative(projectDirectory);
+    }
     m_song->serializeToXml(writer, mixerSerializationCallback, automationSerializationCallback, devicesSerializationCallback, sideChainSerializationCallback, audioRecorderSerializationCallback);
+    if (!projectDirectory.empty()) {
+        m_song->makeAudioClipPathsAbsolute(projectDirectory);
+    }
 
     // Beside the song rather than in it: the panel is how the project is played, not part of the music
     emit performancePanelSerializationRequested(writer);
@@ -2639,6 +2651,33 @@ EditorService::LineList EditorService::columnData(ColumnAddress columnAddress) c
     const auto [patternIndex, trackIndex, columnIndex] = columnAddress;
     juzzlin::L(TAG).trace() << "Requesting line data for patternIndex=" << patternIndex << ", trackIndex=" << trackIndex << ", columnIndex=" << columnIndex;
     return m_song->lines({ patternIndex, trackIndex, columnIndex, 0 });
+}
+
+AudioClipList EditorService::audioClips(ColumnAddress columnAddress) const
+{
+    const auto [patternIndex, trackIndex, columnIndex] = columnAddress;
+    return m_song->audioClips(patternIndex, trackIndex, columnIndex);
+}
+
+void EditorService::setAudioClips(ColumnAddress columnAddress, AudioClipList clips)
+{
+    const auto before = audioClips(columnAddress);
+    if (clips == before) {
+        return;
+    }
+    m_undoStack->push(std::make_shared<AudioClipsCommand>([this, columnAddress](const AudioClipList & newClips) {
+        // Does nothing on a column deleted since
+        const auto [patternIndex, trackIndex, columnIndex] = columnAddress;
+        m_song->setAudioClips(patternIndex, trackIndex, columnIndex, newClips);
+        setIsModified(true);
+        emit audioClipsChanged();
+    },
+                                                          before, std::move(clips)));
+}
+
+uint64_t EditorService::nextFreeAudioClipId() const
+{
+    return m_song->nextFreeAudioClipId();
 }
 
 bool EditorService::hasColumnToPaste() const

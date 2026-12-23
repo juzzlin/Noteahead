@@ -200,6 +200,25 @@ SectionBox {
                         }
                     }
                 }
+
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        text: qsTr("Count-in before recording:")
+                    }
+                    ComboBox {
+                        readonly property var beatCounts: [0, 4, 8]
+                        Layout.fillWidth: true
+                        enabled: settingsService.recordingEnabled
+                        model: [qsTr("Off"), qsTr("%1 beats").arg(4), qsTr("%1 beats").arg(8)]
+                        currentIndex: beatCounts.indexOf(settingsService.countInBeats)
+                        ToolTip.delay: Constants.toolTipDelay
+                        ToolTip.timeout: Constants.toolTipTimeout
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Count beats before the song starts when audio recording is enabled")
+                        onActivated: index => settingsService.countInBeats = beatCounts[index]
+                    }
+                }
             }
         }
 
