@@ -62,6 +62,11 @@ QString juSynthDeviceName()
     return "Noteahead JuSynth";
 }
 
+QString audioTrackDeviceName()
+{
+    return "Noteahead AudioTrack";
+}
+
 QString pianoSynthDeviceName()
 {
     return "Noteahead PianoSynth";

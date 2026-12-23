@@ -18,9 +18,11 @@
 
 #include "../../common/audio_backend.hpp"
 #include "../../domain/utility/stereo_level_meter.hpp"
+#include "audio_capture_clock.hpp"
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -56,9 +58,15 @@ public:
 
     virtual uint32_t sampleRate();
 
+    //! When the first frame of the current or last recording was captured, if any was.
+    virtual std::optional<AudioCaptureClock::TimePoint> captureStart() const;
+    //! How long audio takes from the input to this recorder, as far as the backend knows.
+    virtual double latencySeconds();
+
 protected:
     AudioEngineS m_audioEngine;
     StereoLevelMeter m_inputMeter;
+    AudioCaptureClock m_captureClock;
 };
 
 } // namespace noteahead

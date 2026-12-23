@@ -593,6 +593,7 @@ void DeviceRackControllerTest::test_availableDevices_shouldReturnCorrectList()
 
     // In the order of the names, the devices that register themselves among the rest
     const QStringList expected {
+        "Audio Track",
         "Bass Synth",
         "Bass Synth TD",
         "Bass Synth TD V2",

@@ -16,6 +16,8 @@
 #include "player_service.hpp"
 
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
+#include "../../domain/tracker/audio_clip.hpp"
+#include "../../domain/tracker/event.hpp"
 #include "../../domain/tracker/song.hpp"
 #include "jack_service.hpp"
 #include "midi_service.hpp"
@@ -79,6 +81,7 @@ void PlayerService::initializeWorker()
         emit tickUpdated(tick); }, Qt::QueuedConnection);
     connect(m_playerWorker.get(), &PlayerWorker::isPlayingChanged, this, &PlayerService::isPlayingChanged, Qt::QueuedConnection);
     connect(m_playerWorker.get(), &PlayerWorker::songEnded, this, &PlayerService::songEnded, Qt::QueuedConnection);
+    connect(m_playerWorker.get(), &PlayerWorker::timelineStarted, this, &PlayerService::timelineStarted, Qt::QueuedConnection);
     connect(m_playerWorker.get(), &PlayerWorker::countInStarted, this, &PlayerService::countInStarted, Qt::DirectConnection);
     connect(m_playerWorker.get(), &PlayerWorker::countInBeatChanged, this, [this](int beat) {
         // A beat can still be on its way here when the count-in is stopped
@@ -110,11 +113,27 @@ void PlayerService::initializeWorkerWithSongData()
     const PlayerWorker::Timing timing { m_song->beatsPerMinute(), m_song->linesPerBeat(), m_song->ticksPerLine() };
     m_playerWorker->setJackBpmSyncEnabled(m_settingsService->jackSyncEnabled() && m_settingsService->jackBpmSyncEnabled());
     const auto seek = deviceSeek();
-    if (m_playerWorker->isLooping()) {
-        m_playerWorker->initialize(m_song->renderToEvents(m_automationService, m_sideChainService, m_songPosition, m_songPosition + 1), timing, seek);
-    } else {
-        m_playerWorker->initialize(m_song->renderToEvents(m_automationService, m_sideChainService, m_songPosition), timing, seek);
+    auto events = m_playerWorker->isLooping()
+      ? m_song->renderToEvents(m_automationService, m_sideChainService, m_songPosition, m_songPosition + 1)
+      : m_song->renderToEvents(m_automationService, m_sideChainService, m_songPosition);
+    if (m_recordedColumn) {
+        // What the take is about to replace is not to be played along with
+        std::erase_if(events, [this](auto && event) {
+            const auto clip = event->audioClipData();
+            return clip && clip->track == m_recordedColumn->first && clip->column == m_recordedColumn->second;
+        });
     }
+    m_playerWorker->initialize(events, timing, seek);
+}
+
+quint64 PlayerService::songPosition() const
+{
+    return m_songPosition;
+}
+
+void PlayerService::setRecordedColumn(std::optional<std::pair<quint64, quint64>> column)
+{
+    m_recordedColumn = column;
 }
 
 void PlayerService::startWorker()

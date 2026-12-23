@@ -56,6 +56,11 @@ bool AudioPlayer::isFinished() const
     return false;
 }
 
+double AudioPlayer::latencySeconds()
+{
+    return 0.0;
+}
+
 uint32_t AudioPlayer::sampleRate()
 {
     return static_cast<uint32_t>(Constants::defaultSampleRate());

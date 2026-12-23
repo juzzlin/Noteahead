@@ -84,6 +84,7 @@ class MidiSettingsModel;
 class MixerService;
 class NoteColumnLineContainerHelper;
 class NoteColumnModelHandler;
+class AudioClipRecordingService;
 class AudioClipService;
 class NoteRecordingService;
 class ParameterAutomationsModel;
@@ -129,7 +130,11 @@ private:
     void applyAllInstruments();
     void applyAllMidiCcSettings();
     void applyAudioRecording(bool isPlaying, quint64 startTick);
-    QString buildAudioFileName() const;
+    //! Starts recording onto the armed column, if there is one.
+    void beginAudioClipTake();
+    //! The tracks heard, with their soloed columns, for naming a recording
+    QString activeTrackNames() const;
+    QString buildAudioFileName(const QString & sourceName) const;
     void applyInstrument(size_t trackIndex, const Instrument & instrument);
     void applyMidiCcSettings(const Instrument & instrument);
     void applyMidiController();
@@ -247,6 +252,7 @@ private:
     std::shared_ptr<VersionHistoryService> m_versionHistoryService;
     std::shared_ptr<SongOverviewController> m_songOverviewController;
     std::shared_ptr<AudioClipService> m_audioClipService;
+    std::unique_ptr<AudioClipRecordingService> m_audioClipRecordingService;
     std::shared_ptr<NoteRecordingService> m_noteRecordingService;
     std::shared_ptr<KeyboardService> m_keyboardService;
     std::shared_ptr<XyPadRecordingService> m_xyPadRecordingService;

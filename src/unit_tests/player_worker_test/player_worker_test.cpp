@@ -28,6 +28,7 @@
 
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <thread>
 
 namespace noteahead {
@@ -580,6 +581,10 @@ void PlayerWorkerTest::test_countIn_shouldCountDownBeforeTheSong()
         beats.push_back(beat);
         notesAtBeat.push_back(context.midiService->playNoteCallCount); }, Qt::DirectConnection);
     const auto started = std::chrono::steady_clock::now();
+    std::optional<std::chrono::steady_clock::duration> songStart;
+    connect(&context.worker, &PlayerWorker::timelineStarted, this, [&](std::chrono::steady_clock::time_point start, quint64 tickCount) {
+        QCOMPARE(tickCount, quint64 { 1 });
+        songStart = start - started; }, Qt::DirectConnection);
     context.worker.setCountInBeats(4);
     context.worker.play();
     const auto elapsed = std::chrono::steady_clock::now() - started;
@@ -588,6 +593,7 @@ void PlayerWorkerTest::test_countIn_shouldCountDownBeforeTheSong()
     QCOMPARE(notesAtBeat, (std::vector<int> { 0, 0, 0, 0, 0 }));
     QCOMPARE(context.midiService->playNoteCallCount, 1);
     QVERIFY(elapsed >= std::chrono::milliseconds { 400 });
+    QVERIFY(songStart && *songStart >= std::chrono::milliseconds { 400 } && *songStart <= elapsed + std::chrono::milliseconds { 50 });
 
     // Used up: the next play starts at once
     beats.clear();

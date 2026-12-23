@@ -100,6 +100,7 @@ set(HEADER_FILES
     dsp/tracking_bell_bank.hpp
     dsp/transistor_ladder_filter.hpp
     dsp/true_peak_limiter_core.hpp
+    dsp/audio_clip_player.hpp
     dsp/true_stereo_panner.hpp
     dsp/upsampler.hpp
     dsp/vc340_formant_bank.hpp
@@ -129,6 +130,7 @@ set(HEADER_FILES
     midi/pitch_bend_data.hpp
     tracker/arpeggiator.hpp
     tracker/audio_clip.hpp
+    tracker/audio_take.hpp
     tracker/auto_note_off_offset.hpp
     tracker/automation.hpp
     tracker/automation_curve.hpp
@@ -287,6 +289,7 @@ set(SOURCE_FILES
     dsp/tracking_bell_bank.cpp
     dsp/transistor_ladder_filter.cpp
     dsp/true_peak_limiter_core.cpp
+    dsp/audio_clip_player.cpp
     dsp/true_stereo_panner.cpp
     dsp/upsampler.cpp
     dsp/vc340_formant_bank.cpp
@@ -311,6 +314,7 @@ set(SOURCE_FILES
     midi/pitch_bend_data.cpp
     tracker/arpeggiator.cpp
     tracker/audio_clip.cpp
+    tracker/audio_take.cpp
     tracker/auto_note_off_offset.cpp
     tracker/automation.cpp
     tracker/automation_curve.cpp

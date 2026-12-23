@@ -1253,6 +1253,11 @@ QString embeddedDataFileSuffix()
     return ".flac";
 }
 
+QString xmlValueSamplers()
+{
+    return "Samplers";
+}
+
 QString xmlValueSynths()
 {
     return "Synths";

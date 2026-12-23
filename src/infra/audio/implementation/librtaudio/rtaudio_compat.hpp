@@ -53,6 +53,15 @@ std::vector<AudioDevice> devices(RtAudio & rtAudio, Accept && accept)
     return devices;
 }
 
+//! What the backend reports of the open stream, 0 without one. PulseAudio reports nothing.
+inline double latencySeconds(RtAudio & rtAudio)
+{
+    if (!rtAudio.isStreamOpen() || !rtAudio.getStreamSampleRate()) {
+        return 0.0;
+    }
+    return static_cast<double>(rtAudio.getStreamLatency()) / rtAudio.getStreamSampleRate();
+}
+
 //! Runs one of RtAudio's stream calls and throws std::runtime_error carrying RtAudio's own message
 //! when it fails.
 //!

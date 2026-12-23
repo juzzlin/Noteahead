@@ -27,8 +27,10 @@
 #include "../../domain/effects/effect_rack.hpp"
 #include "../../domain/effects/loudness_meter_resettable.hpp"
 #include "../../domain/midi/midi_cc_data.hpp"
+#include "../../domain/tracker/audio_clip.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/parameter_data.hpp"
+#include "../../infra/audio/audio_clip_library.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../infra/midi/midi_cc_mapping.hpp"
@@ -98,6 +100,7 @@ static std::vector<size_t> defaultSlotOrder()
 DeviceService::DeviceService(AudioEngineS audioEngine, DataServiceS dataService, QObject * parent)
   : QObject { parent }
   , m_audioEngine { std::move(audioEngine) }
+  , m_audioClipLibrary { std::make_unique<AudioClipLibrary>() }
   , m_dataService { std::move(dataService) }
   , m_internalDevicePortPrefix { Constants::internalDevicePortPrefix() }
 {
@@ -660,6 +663,44 @@ void DeviceService::clearScheduledEvents()
     for (auto && device : m_deviceCache) {
         if (device) {
             device->clearScheduledEvents();
+        }
+    }
+}
+
+void DeviceService::prepareAudioClips(const std::vector<std::string> & filePaths)
+{
+    m_audioClipLibrary->prepare(filePaths);
+}
+
+void DeviceService::playAudioClip(const QString & portName, const AudioClipEventData & data, double gain, std::optional<uint64_t> frame)
+{
+    if (const auto dev = deviceForPort(portName); dev) {
+        const AudioClipPlayer::Start start { { data.track, data.column }, m_audioClipLibrary->source(data.clip.filePath), data.clip.startFrame, data.clip.frameCount, gain };
+        if (frame) {
+            Device::ScheduledEvent event;
+            event.type = Device::ScheduledEvent::Type::AudioClipStart;
+            event.frame = *frame;
+            event.audioClip = start;
+            dev->scheduleMidiEvent(event);
+        } else {
+            dev->playAudioClip(start);
+        }
+    }
+}
+
+void DeviceService::stopAudioClip(const QString & portName, size_t track, size_t column)
+{
+    if (const auto dev = deviceForPort(portName); dev) {
+        dev->stopAudioClip({ track, column });
+    }
+}
+
+void DeviceService::stopAudioClips()
+{
+    const std::lock_guard<std::mutex> lock { m_deviceCacheMutex };
+    for (auto && device : m_deviceCache) {
+        if (device) {
+            device->stopAudioClips();
         }
     }
 }

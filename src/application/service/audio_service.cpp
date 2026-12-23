@@ -112,13 +112,14 @@ void AudioService::initializeWorker()
     });
     connect(m_audioWorker.get(), &AudioWorker::playbackFinished, this, &AudioService::stopPlayback);
     connect(m_audioWorker.get(), &AudioWorker::recordingStarted, this, &AudioService::recordingStarted);
-    connect(m_audioWorker.get(), &AudioWorker::recordingStopped, this, [this] {
+    connect(m_audioWorker.get(), &AudioWorker::recordingStopped, this, [this](std::optional<std::chrono::steady_clock::time_point> captureStart, double latencySeconds) {
         // The file this take wrote, not the song's latest recording: a Sampler pad take never becomes
         // that, and reading it from there handed the sampler the wrong file the moment it did not.
         if (!m_finishedRecordingFileName.isEmpty()) {
             const auto finished = m_finishedRecordingFileName;
             m_finishedRecordingFileName.clear();
             emit recordingFinished(finished);
+            emit recordingTimed(finished, captureStart, latencySeconds);
         }
     });
 

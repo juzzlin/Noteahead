@@ -72,6 +72,11 @@ Item {
         id: columnHeader
         anchors.top: parent.top
         width: parent.width
+        armed: {
+            audioClipRecordingService.armedRevision;
+            return audioClipRecordingService.isArmed(rootItem._trackIndex, rootItem._index);
+        }
+        onDisarmRequested: audioClipRecordingService.toggleArmed(rootItem._trackIndex, rootItem._index)
     }
     NoteColumn_LineContainer {
         id: lineContainer

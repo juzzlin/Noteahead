@@ -1037,6 +1037,10 @@ void RenderWorker::handleEvent(const Event & event)
                     }
                 }
             }
+        } else if constexpr (std::is_same_v<T, AudioClipEventData>) {
+            if (auto && instrument = event.instrument(); instrument && m_mixerService->shouldColumnPlay(data.track, data.column)) {
+                m_deviceService->playAudioClip(instrument->midiAddress().portName(), data, m_mixerService->effectiveVelocity(data.track, data.column, 127) / 127.0, std::nullopt);
+            }
         } else if constexpr (std::is_same_v<T, MidiCcData>) {
             if (auto && instrument = event.instrument(); instrument) {
                 if (const auto portName = instrument->midiAddress().portName(); m_deviceService->isInternalDevice(portName)) {

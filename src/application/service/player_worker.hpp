@@ -84,6 +84,8 @@ signals:
     void songEnded();
     void tickUpdated(quint64 tick);
 
+    //! When the first tick is due, and how many ticks there are until the song ends or loops.
+    void timelineStarted(std::chrono::steady_clock::time_point start, quint64 tickCount);
     //! Emitted on the worker's thread, ahead of the first beat.
     void countInStarted(std::chrono::steady_clock::time_point firstBeat, int beats);
     //! The beat that is being counted, down to 1, and 0 as the song starts. Nothing after a stop.
@@ -148,6 +150,16 @@ private:
     };
 
     std::map<InstrumentS, std::vector<ActiveNote>> m_activeNotes;
+
+    //! The last clip started in each column, so that muting the column silences it.
+    struct ActiveAudioClip
+    {
+        InstrumentS instrument;
+        size_t track;
+        size_t column;
+    };
+
+    std::vector<ActiveAudioClip> m_activeAudioClips;
 
     std::atomic_bool m_isPlaying = false;
     std::atomic_bool m_isLooping = false;

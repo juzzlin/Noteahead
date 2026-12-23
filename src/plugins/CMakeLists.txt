@@ -146,6 +146,7 @@ function(_noteahead_generate_registrations)
     _noteahead_write_plugin_autogen_manifest(${ViewLibName} NOTEAHEAD_PLUGIN_VIEW_SOURCES view_plugin_autogen_manifest.hpp)
 endfunction()
 
+add_subdirectory(devices/audio_track)
 add_subdirectory(devices/bass_synth)
 add_subdirectory(devices/bass_synth_td)
 add_subdirectory(devices/bass_synth_td_v2)

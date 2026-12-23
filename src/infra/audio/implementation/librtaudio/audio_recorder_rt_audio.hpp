@@ -41,6 +41,7 @@ public:
     void setInputDevice(uint32_t deviceId) override;
 
     uint32_t sampleRate() override;
+    double latencySeconds() override;
 
 private:
     static int recordCallback(void * outputBuffer, void * inputBuffer,

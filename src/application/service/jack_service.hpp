@@ -18,12 +18,14 @@
 
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #ifdef HAVE_JACK
 #include <jack/jack.h>
 #endif
 
+#include "../../infra/audio/audio_capture_clock.hpp"
 #include "../../infra/audio/audio_file_recorder.hpp"
 #include "../../infra/audio/audio_file_streamer.hpp"
 
@@ -54,6 +56,11 @@ public:
     void startRecording(const QString & filePath);
     void stopRecording();
     bool isRecording() const;
+    //! When the first frame of the current or last recording was captured, if any was.
+    std::optional<AudioCaptureClock::TimePoint> captureStart() const;
+    //! How long audio takes between the ports and the hardware they are connected to.
+    double inputLatencySeconds() const;
+    double outputLatencySeconds() const;
 
     void startPlayback(const QString & filePath);
     void stopPlayback();
@@ -92,6 +99,7 @@ private:
 
     std::atomic<bool> m_isRecording { false };
     AudioFileRecorder m_recorder;
+    AudioCaptureClock m_captureClock;
 
     std::atomic<bool> m_isPlayingPlayback { false };
     AudioFileStreamer m_streamer;

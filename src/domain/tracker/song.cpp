@@ -1373,6 +1373,16 @@ Song::EventList Song::applyInstrumentsOnEvents(EventListCR events) const
             if (const auto data = event->midiCcData(); data) {
                 event->setInstrument(instrument(data->track()));
             }
+        } else if (event->type() == Event::Type::AudioClipData) {
+            if (const auto data = event->audioClipData(); data) {
+                event->setInstrument(instrument(data->track));
+                // Moved as the notes are, so that the clip stays where it is against them
+                auto delay = event->instrument() ? event->instrument()->settings().timing.delay : std::chrono::milliseconds { 0 };
+                if (const auto colSettings = columnSettings(data->track, data->column)) {
+                    delay += colSettings->delay;
+                }
+                event->applyDelay(delay - delayOffset, msPerTick);
+            }
         } else if (event->type() == Event::Type::PitchBendData) {
             if (const auto data = event->pitchBendData(); data) {
                 event->setInstrument(instrument(data->track()));
@@ -1466,10 +1476,56 @@ Song::EventList Song::applyPositionMutes(EventListCR events, size_t position, si
     return processedEvents;
 }
 
+void Song::renderAudioClips(AudioClipStartList & starts, size_t position, size_t startTick) const
+{
+    const AudioClipTiming timing { static_cast<double>(m_beatsPerMinute), m_linesPerBeat, m_ticksPerLine };
+    const auto patternIndex = m_playOrder->positionToPattern(position);
+    const auto & pattern = m_patterns.at(patternIndex);
+    const size_t patternTicks = pattern->lineCount() * m_ticksPerLine;
+    const auto framesInTicks = [&timing](const AudioClip & clip, size_t ticks) {
+        return static_cast<uint64_t>(std::llround(static_cast<double>(ticks) * timing.secondsPerTick() * clip.sampleRate));
+    };
+    // Cutting a take at pattern boundaries rounds each cut to a whole frame
+    constexpr uint64_t roundingFrames = 2;
+
+    for (auto && trackIndex : trackIndices()) {
+        for (auto && columnIndex : columnIndices(trackIndex)) {
+            if (isColumnSilencedAtPosition(position, trackIndex, columnIndex)) {
+                continue;
+            }
+            for (auto && clip : pattern->audioClips(trackIndex, columnIndex)) {
+                const size_t offset = clip.line * m_ticksPerLine + clip.delayTicks;
+                if (offset >= patternTicks) {
+                    continue;
+                }
+                AudioClipEventData data { trackIndex, columnIndex, clip };
+                data.clip.frameCount = std::min(clip.frameCount, framesInTicks(clip, patternTicks - offset));
+
+                // The rest of a take that crosses into this pattern plays on without a seam
+                const auto previous = std::ranges::find_if(starts.rbegin(), starts.rend(), [&](auto && start) {
+                    return start.data.track == trackIndex && start.data.column == columnIndex;
+                });
+                if (!offset && previous != starts.rend()) {
+                    auto & previousClip = previous->data.clip;
+                    const auto previousEnd = previousClip.startFrame + previousClip.frameCount;
+                    const bool sameSound = previousClip.filePath == clip.filePath && previousClip.sampleRate == clip.sampleRate
+                      && previousEnd <= clip.startFrame + roundingFrames && clip.startFrame <= previousEnd + roundingFrames;
+                    if (sameSound && previousClip.frameCount + roundingFrames >= framesInTicks(clip, startTick - previous->tick)) {
+                        previousClip.frameCount = clip.startFrame + data.clip.frameCount - previousClip.startFrame;
+                        continue;
+                    }
+                }
+                starts.push_back({ startTick + offset, data });
+            }
+        }
+    }
+}
+
 Song::EventsAndTick Song::renderPatterns(AutomationServiceS automationService, EventListCR eventList, size_t tick, size_t startPosition, size_t endPosition) const
 {
     m_tickToSongPositionMap.clear();
     Song::EventList processedEventList { eventList };
+    AudioClipStartList audioClipStarts;
     for (size_t songPosition = startPosition; songPosition < length() && songPosition < endPosition; songPosition++) {
         if (m_playOrder->isSkipped(songPosition)) {
             continue;
@@ -1482,8 +1538,12 @@ Song::EventsAndTick Song::renderPatterns(AutomationServiceS automationService, E
             patternEventList = applyPositionMutes(patternEventList, songPosition, tick);
         }
         std::ranges::copy(patternEventList, std::back_inserter(processedEventList));
+        renderAudioClips(audioClipStarts, songPosition, tick);
         updateTickToSongPositionMapping(tick, songPosition, patternIndex, pattern->lineCount());
         tick += pattern->lineCount() * m_ticksPerLine;
+    }
+    for (auto && [startTick, data] : audioClipStarts) {
+        processedEventList.push_back(std::make_shared<Event>(startTick, data));
     }
     return { processedEventList, tick };
 }

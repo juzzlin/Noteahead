@@ -22,7 +22,9 @@
 #include <QVariantList>
 
 #include <RtAudio.h>
+#include <chrono>
 #include <memory>
+#include <optional>
 
 namespace noteahead {
 
@@ -77,7 +79,9 @@ signals:
     //!
     //! stopRecording() is queued onto this thread, so anything that wants to read what was
     //! recorded has to wait for this rather than for the call that asked for the stop.
-    void recordingStopped();
+    //! Carries when its first frame was captured, if any arrived, and how much later than it is
+    //! played what is played along to the song comes in.
+    void recordingStopped(std::optional<std::chrono::steady_clock::time_point> captureStart, double latencySeconds);
 
 private slots:
     void onStatusTimerTimeout();

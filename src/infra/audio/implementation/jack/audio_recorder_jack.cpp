@@ -54,6 +54,16 @@ void AudioRecorderJack::setInputDevice(uint32_t /*deviceId*/)
     // Implementation for setting input device if applicable for JACK
 }
 
+std::optional<AudioCaptureClock::TimePoint> AudioRecorderJack::captureStart() const
+{
+    return m_jackService ? m_jackService->captureStart() : std::nullopt;
+}
+
+double AudioRecorderJack::latencySeconds()
+{
+    return m_jackService ? m_jackService->inputLatencySeconds() : 0.0;
+}
+
 uint32_t AudioRecorderJack::sampleRate()
 {
     return m_jackService ? m_jackService->sampleRate() : static_cast<uint32_t>(Constants::defaultSampleRate());

@@ -1,0 +1,12 @@
+noteahead_add_device(
+    DOMAIN_SOURCES
+        audio_track_device.cpp
+        audio_track_device.hpp
+        audio_track_registration.cpp
+    VIEW_SOURCES
+        audio_track_dialog_model.cpp
+        audio_track_dialog_model.hpp
+        audio_track_view_registration.cpp
+    QML_FILES
+        AudioTrackDialog.qml
+)

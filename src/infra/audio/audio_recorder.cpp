@@ -52,6 +52,16 @@ void AudioRecorder::setInputDevice(uint32_t)
 {
 }
 
+std::optional<AudioCaptureClock::TimePoint> AudioRecorder::captureStart() const
+{
+    return m_captureClock.start();
+}
+
+double AudioRecorder::latencySeconds()
+{
+    return 0.0;
+}
+
 uint32_t AudioRecorder::sampleRate()
 {
     return static_cast<uint32_t>(Constants::defaultSampleRate());

@@ -61,8 +61,10 @@ void AudioWorker::startRecording(QString filePath, quint32 bufferSize)
 
 void AudioWorker::stopRecording()
 {
+    // Asked while the streams are open
+    const double latencySeconds = m_audioRecorder->latencySeconds() + m_audioPlayer->latencySeconds();
     m_audioRecorder->stop();
-    emit recordingStopped();
+    emit recordingStopped(m_audioRecorder->captureStart(), latencySeconds);
 }
 
 void AudioWorker::startPlayback(QString filePath, quint32 bufferSize)

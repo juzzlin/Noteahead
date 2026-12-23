@@ -37,6 +37,9 @@ Rectangle {
     signal velocityScaleRequested
     property bool _focused: false
     property int _index: 0
+    //! Armed for recording audio clips
+    property bool armed: false
+    signal disarmRequested
     function setFocused(focused: bool): void {
         _focused = focused;
     }
@@ -90,6 +93,31 @@ Rectangle {
                 setImageSource("../Graphics/settings.png");
             }
         }
+        Item {
+            id: armedIndicator
+            visible: rootItem.armed
+            height: parent.height
+            width: height / 2
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width * 0.7
+                height: width
+                radius: width / 2
+                color: "#ff0000"
+            }
+            MouseArea {
+                id: armedMouseArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: if (!UiService.isPlaying()) {
+                    rootItem.disarmRequested();
+                }
+            }
+            ToolTip.delay: Constants.toolTipDelay
+            ToolTip.timeout: Constants.toolTipTimeout
+            ToolTip.visible: armedMouseArea.containsMouse
+            ToolTip.text: qsTr("Armed for recording: playing the song records onto this column. Click to disarm.")
+        }
         TextField {
             id: nameField
             color: _focused ? "black" : themeService.trackHeaderTextColors[_index % themeService.trackHeaderTextColors.length]
@@ -101,7 +129,7 @@ Rectangle {
             font.pixelSize: settingsService.trackHeaderFontSize
             font.family: "sans"
             height: parent.height
-            width: Math.max(0, parent.width - muteSoloButtons.width - velocityScaleWidget.width - columnSettingsButton.width)
+            width: Math.max(0, parent.width - muteSoloButtons.width - velocityScaleWidget.width - columnSettingsButton.width - (armedIndicator.visible ? armedIndicator.width : 0))
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
             padding: 0  // Remove default padding

@@ -37,6 +37,7 @@
 
 namespace noteahead {
 
+class AudioClipLibrary;
 class AudioEngine;
 class AudioFileReader;
 class DataService;
@@ -46,6 +47,8 @@ class ParameterData;
 class ProjectReader;
 class ProjectWriter;
 class SynthDevice;
+
+struct AudioClipEventData;
 
 class DeviceService : public QObject
 {
@@ -155,6 +158,13 @@ public:
     void scheduleMidiPitchBend(const QString & portName, uint16_t value, uint8_t channel, uint64_t frame);
     //! Drops what every device is still holding, so a stop leaves nothing queued to sound later.
     void clearScheduledEvents();
+
+    //! Reads the files of the clips a song is about to play into memory, and lets go of all others.
+    void prepareAudioClips(const std::vector<std::string> & filePaths);
+    //! Starts a clip on the device behind the port, at @p frame or right away.
+    void playAudioClip(const QString & portName, const AudioClipEventData & data, double gain, std::optional<uint64_t> frame);
+    void stopAudioClip(const QString & portName, size_t track, size_t column);
+    void stopAudioClips();
     void processMidiCc(const QString & portName, uint8_t controller, uint8_t value, uint8_t channel);
     void processMidiPitchBend(const QString & portName, uint16_t value, uint8_t channel);
     void processMidiProgramChange(const QString & portName, uint8_t program, uint8_t channel);
@@ -402,6 +412,7 @@ private:
     float legacyPresetParameterValue(ProjectReader & reader, const std::string & paramName, const QString & xmlValue) const;
 
     AudioEngineS m_audioEngine;
+    std::unique_ptr<AudioClipLibrary> m_audioClipLibrary;
     DataServiceS m_dataService;
 
     //! The devices by slot, kept in step with the engine's own map.

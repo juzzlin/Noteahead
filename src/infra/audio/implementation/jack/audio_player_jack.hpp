@@ -42,6 +42,7 @@ public:
     bool isFinished() const override;
 
     uint32_t sampleRate() override;
+    double latencySeconds() override;
 
 private:
     JackServiceS m_jackService;

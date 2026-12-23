@@ -29,6 +29,7 @@ QString bassSynthTdV2DeviceName();
 QString drumSynthDeviceName();
 QString drumSynthV2DeviceName();
 QString juSynthDeviceName();
+QString audioTrackDeviceName();
 QString pianoSynthDeviceName();
 QString pianoSynthV2DeviceName();
 QString pianoSynthV3DeviceName();

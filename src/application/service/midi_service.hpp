@@ -26,12 +26,14 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <vector>
 
 #include "../instrument_request.hpp"
 
 namespace noteahead {
 
 class DeviceService;
+struct AudioClipEventData;
 class Instrument;
 class MidiAddress;
 class MidiBackendOut;
@@ -77,6 +79,12 @@ public:
 
     //! Drops what the internal devices are still holding, so a stop leaves nothing to sound later.
     void clearScheduledEvents();
+
+    //! Audio clips play on internal devices only. See DeviceService.
+    void prepareAudioClips(const std::vector<std::string> & filePaths);
+    void playAudioClip(InstrumentW instrument, const AudioClipEventData & data, double gain, std::optional<std::chrono::steady_clock::time_point> when);
+    void stopAudioClip(InstrumentW instrument, size_t track, size_t column);
+    void stopAudioClips();
 
     //! Plays a note at the moment it is written for, rather than whenever the next block starts.
     //!

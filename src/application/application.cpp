@@ -83,6 +83,7 @@
 #include "note_converter.hpp"
 #include "service/application_service.hpp"
 #include "service/audio_analysis_service.hpp"
+#include "service/audio_clip_recording_service.hpp"
 #include "service/audio_clip_service.hpp"
 #include "service/audio_overview_service.hpp"
 #include "service/audio_service.hpp"
@@ -271,6 +272,7 @@ Application::Application(int & argc, char ** argv)
   , m_versionHistoryService { createVersionHistoryService() }
   , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService) }
   , m_audioClipService { std::make_shared<AudioClipService>(m_editorService) }
+  , m_audioClipRecordingService { std::make_unique<AudioClipRecordingService>(m_editorService, m_deviceService, m_settingsService) }
   , m_noteRecordingService { std::make_shared<NoteRecordingService>(m_editorService, m_settingsService) }
   , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService, m_noteRecordingService) }
   , m_xyPadRecordingService { std::make_shared<XyPadRecordingService>(m_deviceService, m_editorService, m_automationService) }
@@ -420,6 +422,7 @@ void Application::setContextProperties()
 {
     m_engine->rootContext()->setContextProperty("applicationService", m_applicationService.get());
     m_engine->rootContext()->setContextProperty("audioClipService", m_audioClipService.get());
+    m_engine->rootContext()->setContextProperty("audioClipRecordingService", m_audioClipRecordingService.get());
     m_engine->rootContext()->setContextProperty("audioService", m_audioService.get());
     m_engine->rootContext()->setContextProperty("audioSettingsModel", m_audioSettingsModel.get());
     m_engine->rootContext()->setContextProperty("automationService", m_automationService.get());
@@ -677,6 +680,7 @@ void Application::connectDeviceService()
 void Application::connectAudioService()
 {
     connect(m_audioClipService.get(), &AudioClipService::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
+    connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioService.get(), &AudioService::errorOccurred, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioService.get(), &AudioService::latestRecordingFileNameChanged, this, [this]() {
         m_editorService->setIsModified(true);
@@ -1079,6 +1083,12 @@ void Application::connectPlayerService()
     connect(m_playerService.get(), &PlayerService::playbackStarting, this, [this]() {
         m_deviceService->clearAutomation();
         syncMasterSongContext();
+        m_audioClipRecordingService->beginRun(m_playerService->songPosition(), m_playerService->isLooping());
+        // Before the count-in, so that the input is open and running when the song starts
+        if (m_settingsService->recordingEnabled()) {
+            beginAudioClipTake();
+        }
+        m_playerService->setRecordedColumn(m_audioClipRecordingService->takeColumn());
     });
 
     connect(m_playerService.get(), &PlayerService::isPlayingChanged, this, [this]() {
@@ -1089,22 +1099,38 @@ void Application::connectPlayerService()
             // starts over with the song rather than carrying whatever was auditioned beforehand.
             m_deviceService->resetLoudnessMeters();
         }
-        if (m_settingsService->recordingEnabled() && !m_playerService->isCountingIn()) {
+        if (m_audioClipRecordingService->armedColumn() || m_audioClipRecordingService->takeColumn()) {
+            if (!isPlaying) {
+                m_audioClipRecordingService->endTake(std::chrono::steady_clock::now(), m_playerService->isLooping());
+            }
+        } else if (m_settingsService->recordingEnabled() && !m_playerService->isCountingIn()) {
             applyAudioRecording(isPlaying, m_playerService->tick());
         }
     });
 
     // The take starts with the song, not with the count-in
     connect(m_playerService.get(), &PlayerService::isCountingInChanged, this, [this]() {
-        if (!m_playerService->isCountingIn() && m_playerService->isPlaying() && m_settingsService->recordingEnabled()) {
+        if (!m_playerService->isCountingIn() && m_playerService->isPlaying() && m_settingsService->recordingEnabled() && !m_audioClipRecordingService->armedColumn()) {
             applyAudioRecording(true, m_playerService->tick());
         }
     });
+
+    connect(m_playerService.get(), &PlayerService::timelineStarted, m_audioClipRecordingService.get(), &AudioClipRecordingService::setRunTimeline);
+    connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::startRecordingRequested, this, [this](QString filePath) {
+        m_audioService->startSampleRecording(filePath, static_cast<uint32_t>(m_settingsService->audioBufferSize()));
+    });
+    connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::stopRecordingRequested, this, [this]() {
+        m_audioService->stopRecording(m_playerService->tick());
+    });
+    connect(m_audioService.get(), &AudioService::recordingTimed, m_audioClipRecordingService.get(), &AudioClipRecordingService::finishTake);
 
     // On the player's own thread: the first click is only a lookahead away
     connect(m_playerService.get(), &PlayerService::countInStarted, m_deviceService.get(), &DeviceService::startCountInClick, Qt::DirectConnection);
 
     connect(m_settingsService.get(), &SettingsService::recordingEnabledChanged, this, [this]() {
+        if (m_audioClipRecordingService->armedColumn() || m_audioClipRecordingService->takeColumn()) {
+            return;
+        }
         if (m_playerService->isPlaying() && !m_playerService->isCountingIn()) {
             applyAudioRecording(m_settingsService->recordingEnabled(), m_playerService->tick());
         }
@@ -1121,42 +1147,66 @@ static QString sanitizeFileName(const QString & name)
     return std::regex_replace(name.toStdString(), re, "_").c_str();
 }
 
-QString Application::buildAudioFileName() const
+QString Application::activeTrackNames() const
 {
-    if (const auto projectFileName = m_editorService->currentFileName(); !projectFileName.isEmpty()) {
-        QStringList activeTrackAndSoloedColumnNames;
-        for (auto trackIndex : m_editorService->trackIndices()) {
-            if (m_mixerService->shouldTrackPlay(trackIndex)) {
-                QStringList soloedColumnNames;
-                if (m_mixerService->hasSoloedColumns(trackIndex)) {
-                    for (auto && columnIndex : m_editorService->columnIndices(trackIndex)) {
-                        if (m_mixerService->isColumnSoloed(trackIndex, columnIndex)) {
-                            if (const auto & columnName = m_editorService->columnName(trackIndex, columnIndex); !columnName.isEmpty()) {
-                                soloedColumnNames << columnName;
-                            }
+    QStringList activeTrackAndSoloedColumnNames;
+    for (auto trackIndex : m_editorService->trackIndices()) {
+        if (m_mixerService->shouldTrackPlay(trackIndex)) {
+            QStringList soloedColumnNames;
+            if (m_mixerService->hasSoloedColumns(trackIndex)) {
+                for (auto && columnIndex : m_editorService->columnIndices(trackIndex)) {
+                    if (m_mixerService->isColumnSoloed(trackIndex, columnIndex)) {
+                        if (const auto & columnName = m_editorService->columnName(trackIndex, columnIndex); !columnName.isEmpty()) {
+                            soloedColumnNames << columnName;
                         }
                     }
                 }
-
-                auto trackName = m_editorService->trackName(trackIndex);
-                if (!soloedColumnNames.isEmpty()) {
-                    trackName += "_" + soloedColumnNames.join("_");
-                }
-                activeTrackAndSoloedColumnNames << trackName;
             }
+
+            auto trackName = m_editorService->trackName(trackIndex);
+            if (!soloedColumnNames.isEmpty()) {
+                trackName += "_" + soloedColumnNames.join("_");
+            }
+            activeTrackAndSoloedColumnNames << trackName;
         }
+    }
+    return activeTrackAndSoloedColumnNames.join("_");
+}
+
+QString Application::buildAudioFileName(const QString & sourceName) const
+{
+    if (const auto projectFileName = m_editorService->currentFileName(); !projectFileName.isEmpty()) {
         const auto date = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
         // The build that made the recording, so that it can be reproduced with the same code
-        return QString { "%1_%2_%3_%4.wav" }.arg(projectFileName, sanitizeFileName(activeTrackAndSoloedColumnNames.join("_")), date, Constants::applicationVersionWithCommit());
+        const auto baseName = QString { "%1_%2_%3_%4" }.arg(projectFileName, sanitizeFileName(sourceName), date, Constants::applicationVersionWithCommit());
+        // Two takes can start within a second, and a clip may be playing the first
+        auto fileName = baseName + ".wav";
+        for (int i = 2; QFile::exists(fileName); i++) {
+            fileName = baseName + "_" + QString::number(i) + ".wav";
+        }
+        return fileName;
     }
 
     return {};
 }
 
+void Application::beginAudioClipTake()
+{
+    if (const auto column = m_audioClipRecordingService->armedColumn(); column) {
+        const auto columnName = m_editorService->columnName(column->first, column->second);
+        const auto trackName = m_editorService->trackName(column->first);
+        if (const auto audioFileName = buildAudioFileName(columnName.isEmpty() ? trackName : trackName + "_" + columnName); !audioFileName.isEmpty()) {
+            m_audioClipRecordingService->beginTake(audioFileName);
+        } else {
+            m_applicationService->requestAlertDialog(tr("The project needs to be saved before audio can be recorded."));
+        }
+    }
+}
+
 void Application::applyAudioRecording(bool isPlaying, quint64 startTick)
 {
     if (isPlaying) {
-        if (const auto audioFileName = buildAudioFileName(); !audioFileName.isEmpty()) {
+        if (const auto audioFileName = buildAudioFileName(activeTrackNames()); !audioFileName.isEmpty()) {
             juzzlin::L(TAG).info() << "Recording audio to " << std::quoted(audioFileName.toStdString());
             m_audioService->startRecording(audioFileName, static_cast<uint32_t>(m_settingsService->audioBufferSize()), startTick);
         } else {

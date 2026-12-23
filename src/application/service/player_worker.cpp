@@ -53,12 +53,21 @@ void PlayerWorker::initialize(const EventList & events, const Timing & timing, c
         m_eventMap.clear();
         m_allInstruments.clear();
         m_activeNotes.clear();
+        m_activeAudioClips.clear();
 
+        std::vector<std::string> audioClipFiles;
         for (auto && event : events) {
             m_eventMap[event->tick()].push_back(event);
             if (auto && instrument = event->instrument(); instrument) {
                 m_allInstruments.insert(instrument);
             }
+            if (const auto audioClip = event->audioClipData(); audioClip) {
+                audioClipFiles.push_back(audioClip->clip.filePath);
+            }
+        }
+        // Read here, as there is no time for it once the song runs
+        if (m_midiService) {
+            m_midiService->prepareAudioClips(audioClipFiles);
         }
 
         // Only a song played entirely by internal devices runs ahead. See m_scheduleLookahead.
@@ -89,6 +98,13 @@ void PlayerWorker::checkMixerState()
             return false;
         });
     }
+    std::erase_if(m_activeAudioClips, [&](const ActiveAudioClip & clip) {
+        if (!m_mixerService->shouldColumnPlay(clip.track, clip.column)) {
+            m_midiService->stopAudioClip(clip.instrument, clip.track, clip.column);
+            return true;
+        }
+        return false;
+    });
 }
 
 void PlayerWorker::play()
@@ -121,6 +137,10 @@ void PlayerWorker::stop(Ending ending)
     stopTransport();
     if (m_midiService) {
         m_midiService->clearScheduledEvents();
+        // At the end of the song the clips end by themselves, up to a lookahead from now
+        if (ending == Ending::Stopped) {
+            m_midiService->stopAudioClips();
+        }
     }
 }
 
@@ -185,6 +205,12 @@ void PlayerWorker::handleEvent(const Event & event, std::optional<std::chrono::s
                         m_activeNotes[instrument].push_back({ data.track(), data.column(), *data.note() });
                     }
                 }
+            }
+        } else if constexpr (std::is_same_v<T, AudioClipEventData>) {
+            if (auto && instrument = event.instrument(); instrument && shouldEventPlay(data.track, data.column)) {
+                m_midiService->playAudioClip(instrument, data, m_mixerService->effectiveVelocity(data.track, data.column, 127) / 127.0, when);
+                std::erase_if(m_activeAudioClips, [&data](const ActiveAudioClip & clip) { return clip.track == data.track && clip.column == data.column; });
+                m_activeAudioClips.push_back({ instrument, data.track, data.column });
             }
         } else if constexpr (std::is_same_v<T, MidiCcData>) {
             if (event.instrument()) {
@@ -343,7 +369,10 @@ void PlayerWorker::processEvents()
         const auto firstBeat = startTime + std::max(m_scheduleLookahead, engineLookahead.value_or(std::chrono::steady_clock::duration::zero()));
         const auto beatDuration = timeForTickOffset(m_timing.linesPerBeat * m_timing.ticksPerLine) - timelineStart;
         timelineStart = firstBeat + countInBeats * beatDuration;
+        emit timelineStarted(timelineStart, maxTick - minTick + 1);
         countIn(countInBeats, firstBeat, beatDuration);
+    } else {
+        emit timelineStarted(timelineStart, maxTick - minTick + 1);
     }
 
     auto tick = minTick;

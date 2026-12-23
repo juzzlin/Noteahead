@@ -22,6 +22,7 @@
 #include "../../domain/midi/midi_cc_data.hpp"
 #include "../../domain/midi/midi_note_data.hpp"
 #include "../../domain/midi/pitch_bend_data.hpp"
+#include "../../domain/tracker/audio_clip.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/parameter_data.hpp"
 #include "../../infra/midi/midi_cc_mapping.hpp"
@@ -234,6 +235,34 @@ void MidiService::clearScheduledEvents()
 {
     if (m_deviceService) {
         m_deviceService->clearScheduledEvents();
+    }
+}
+
+void MidiService::prepareAudioClips(const std::vector<std::string> & filePaths)
+{
+    if (m_deviceService) {
+        m_deviceService->prepareAudioClips(filePaths);
+    }
+}
+
+void MidiService::playAudioClip(InstrumentW instrument, const AudioClipEventData & data, double gain, std::optional<std::chrono::steady_clock::time_point> when)
+{
+    if (const auto instr = instrument.lock(); instr && m_deviceService) {
+        m_deviceService->playAudioClip(instr->midiAddress().portName(), data, gain, when ? m_deviceService->frameForTime(*when) : std::nullopt);
+    }
+}
+
+void MidiService::stopAudioClip(InstrumentW instrument, size_t track, size_t column)
+{
+    if (const auto instr = instrument.lock(); instr && m_deviceService) {
+        m_deviceService->stopAudioClip(instr->midiAddress().portName(), track, column);
+    }
+}
+
+void MidiService::stopAudioClips()
+{
+    if (m_deviceService) {
+        m_deviceService->stopAudioClips();
     }
 }
 

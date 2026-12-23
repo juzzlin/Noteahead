@@ -1,0 +1,39 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+#include "audio_track_device.hpp"
+#include "audio_track_dialog_model.hpp"
+
+#include "../../../view/plugins/plugin_catalog.hpp"
+
+#include <QQmlEngine>
+
+namespace noteahead {
+
+void registerAudioTrackDeviceView()
+{
+    PluginCatalog::addDevice({
+      .name = "Audio Track",
+      .typeId = AudioTrackDevice::typeIdString(),
+      .category = PluginCatalog::DeviceCategory::Samplers,
+      .keywords = { "clip", "recording", "waveform", "instrument", "vocal" },
+      .dialogFile = "AudioTrackDialog.qml",
+      .controllerProperty = "audioTrackController",
+      .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<AudioTrackDialogModel>(std::make_shared<AudioTrackDevice>("Default AudioTrack")); },
+      .registerQmlTypes = [] { qmlRegisterType<AudioTrackDialogModel>("Noteahead", 1, 0, "AudioTrackDialogModel"); },
+    });
+}
+
+} // namespace noteahead

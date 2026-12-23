@@ -45,6 +45,7 @@ public:
     bool isFinished() const override;
 
     uint32_t sampleRate() override;
+    double latencySeconds() override;
 
 private:
     static int playCallback(void * outputBuffer, void * inputBuffer,
@@ -60,6 +61,7 @@ private:
     //! Whether the latency in the environment is one we put there, so that reopening the stream at
     //! a different buffer size replaces it while a value from outside is still left alone.
     bool m_pulseLatencyRequested = false;
+    double m_pulseLatencySeconds = 0.0;
 
     RtAudio m_rtAudio;
 

@@ -37,6 +37,8 @@ public:
     void setInputDevice(uint32_t deviceId) override;
 
     uint32_t sampleRate() override;
+    std::optional<AudioCaptureClock::TimePoint> captureStart() const override;
+    double latencySeconds() override;
 
 private:
     JackServiceS m_jackService;

@@ -25,6 +25,7 @@
 
 #include "../midi/midi_cc_data.hpp"
 #include "../midi/pitch_bend_data.hpp"
+#include "audio_clip.hpp"
 #include "note_data.hpp"
 #include "parameter_data.hpp"
 
@@ -41,6 +42,7 @@ class Event
 public:
     enum class Type
     {
+        AudioClipData,
         EndOfSong,
         InstrumentSettings,
         MidiCcData,
@@ -78,7 +80,8 @@ public:
       InstrumentSettingsS,
       StartOfSong,
       EndOfSong,
-      MidiClockOut>;
+      MidiClockOut,
+      AudioClipEventData>;
 
     //! Builds a default None event.
     explicit Event(size_t tick);
@@ -98,6 +101,10 @@ public:
     using ParameterDataCR = const ParameterData &;
     //! Builds a parameter automation event.
     Event(size_t tick, ParameterDataCR parameterData);
+
+    using AudioClipEventDataCR = const AudioClipEventData &;
+    //! Builds an audio clip start event.
+    Event(size_t tick, AudioClipEventDataCR audioClipData);
 
     //! Builds an instrument settings event.
     Event(size_t tick, InstrumentSettingsS instrumentSettings);
@@ -163,6 +170,9 @@ public:
 
     using ParameterDataOpt = std::optional<ParameterData>;
     ParameterDataOpt parameterData() const;
+
+    using AudioClipEventDataOpt = std::optional<AudioClipEventData>;
+    AudioClipEventDataOpt audioClipData() const;
 
     using InstrumentS = std::shared_ptr<Instrument>;
     InstrumentS instrument() const;

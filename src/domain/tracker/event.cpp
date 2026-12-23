@@ -50,6 +50,13 @@ Event::Event(size_t tick, ParameterDataCR parameterData)
 {
 }
 
+Event::Event(size_t tick, AudioClipEventDataCR audioClipData)
+  : m_tick { tick }
+  , m_type { Event::Type::AudioClipData }
+  , m_data { audioClipData }
+{
+}
+
 Event::Event(size_t tick, InstrumentSettingsS instrumentSettings)
   : m_tick { tick }
   , m_type { Event::Type::InstrumentSettings }
@@ -180,6 +187,14 @@ Event::ParameterDataOpt Event::parameterData() const
 {
     if (auto parameterData = std::get_if<ParameterData>(&m_data)) {
         return *parameterData;
+    }
+    return std::nullopt;
+}
+
+Event::AudioClipEventDataOpt Event::audioClipData() const
+{
+    if (auto audioClipData = std::get_if<AudioClipEventData>(&m_data)) {
+        return *audioClipData;
     }
     return std::nullopt;
 }

@@ -178,7 +178,7 @@ void processDeviceTask(void * context, size_t deviceSnapshotIndex, size_t worker
         });
     };
 
-    if (!device->hasActiveAudio() && !device->hasScheduledEvents() && !deviceContext.deviceActiveFlags->at(deviceSnapshotIndex) && device->insertEffectsSettled() && !sideChainFeedingInserts()) {
+    if (!device->hasActiveAudio() && !device->hasActiveAudioClips() && !device->hasScheduledEvents() && !deviceContext.deviceActiveFlags->at(deviceSnapshotIndex) && device->insertEffectsSettled() && !sideChainFeedingInserts()) {
         deviceContext.deviceRanFlags->at(deviceSnapshotIndex) = 0;
         if (deviceContext.deviceOutputBuffersMutable) {
             const auto slotIndex = deviceContext.slotSnapshot->at(deviceSnapshotIndex);
@@ -1202,7 +1202,7 @@ void AudioEngine::process(AudioContext & context)
         // song leaves every device silent, and the callback keeps running to stay ready.
         size_t activeDeviceCount = 0;
         for (size_t i = 0; i < m_deviceSnapshot.size(); i++) {
-            if (m_deviceSnapshot[i]->hasActiveAudio() || m_deviceActiveFlags[i]) {
+            if (m_deviceSnapshot[i]->hasActiveAudio() || m_deviceSnapshot[i]->hasActiveAudioClips() || m_deviceActiveFlags[i]) {
                 activeDeviceCount++;
             }
         }

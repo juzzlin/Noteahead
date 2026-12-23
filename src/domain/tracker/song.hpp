@@ -372,6 +372,15 @@ private:
     EventList applyPositionMutes(EventListCR events, size_t position, size_t startTick) const;
     PitchClassHistogram pitchClassHistogram(size_t position, const KeyDetectionOptions & options) const;
 
+    struct AudioClipStart
+    {
+        size_t tick { 0 };
+        AudioClipEventData data;
+    };
+
+    using AudioClipStartList = std::vector<AudioClipStart>;
+    //! Adds the clips of a play order position, joining those that carry on from the position before.
+    void renderAudioClips(AudioClipStartList & starts, size_t position, size_t startTick) const;
     EventsAndTick renderPatterns(AutomationServiceS automationService, EventListCR eventList, size_t tick, size_t startPosition, size_t endPosition) const;
     EventList renderContent(AutomationServiceS automationService, SideChainServiceS sideChainService, size_t startPosition, size_t endPosition) const;
 

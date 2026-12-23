@@ -23,6 +23,7 @@
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../infra/data_service.hpp"
+#include "../../plugins/devices/audio_track/audio_track_device.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QCoreApplication>
@@ -40,6 +41,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <numbers>
 #include <optional>
 #include <sndfile.h>
 #include <span>
@@ -1611,6 +1613,130 @@ void RenderServiceTest::test_renderMaster_elapsedSeconds_shouldAdvanceAndResetOn
     renderService.renderMaster(path2);
     QCOMPARE(elapsedWhenSecondRenderStarts, 0);
     waitForRenders(finishSpy, 2);
+}
+
+namespace {
+
+struct AudioClipRender
+{
+    std::vector<float> samples;
+    size_t channels { 1 };
+    int sampleRate { 0 };
+
+    float at(double seconds) const
+    {
+        const auto index = static_cast<size_t>(std::llround(seconds * sampleRate)) * channels;
+        return index < samples.size() ? samples[index] : 0.0f;
+    }
+};
+
+//! Two patterns of a second each at 120 BPM, played by an Audio Track device.
+std::shared_ptr<Song> createAudioClipSong(size_t firstPatternLines)
+{
+    auto song = std::make_shared<Song>();
+    song->setBeatsPerMinute(120);
+    song->setLinesPerBeat(4);
+    song->createPattern(1);
+    song->setLineCount(0, firstPatternLines);
+    song->setLineCount(1, 8);
+    song->setLength(2);
+    song->setPatternAtSongPosition(1, 1);
+    song->setInstrument(0, std::make_shared<Instrument>(Constants::internalDevicePortPrefix() + " 1"));
+    return song;
+}
+
+std::string writeSine(const QString & filePath, int sampleRate, double seconds)
+{
+    std::vector<float> samples;
+    for (int i = 0; i < static_cast<int>(seconds * sampleRate); i++) {
+        samples.push_back(static_cast<float>(0.5 * std::sin(2.0 * std::numbers::pi * 110.0 * i / sampleRate)));
+    }
+    SndFileReader writer;
+    AudioFileReader::Info info {};
+    info.samplerate = sampleRate;
+    info.channels = 1;
+    info.format = SF_FORMAT_WAV | SF_FORMAT_FLOAT;
+    writer.open(filePath.toStdString(), AudioFileReader::Mode::Write, info);
+    writer.writeFloat(samples);
+    writer.close();
+    return filePath.toStdString();
+}
+
+AudioClipRender renderAudioClipSong(const std::shared_ptr<Song> & song, const QString & filePath)
+{
+    auto audioEngine = std::make_shared<AudioEngine>();
+    auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    deviceService->setDevice(0, std::make_shared<AudioTrackDevice>("Audio Track"));
+    auto editorService = std::make_shared<MockEditorService>();
+    editorService->setSong(song);
+    editorService->setTrackIndices({ 0 });
+    editorService->setInstrumentPort(0, Constants::internalDevicePortPrefix() + " 1");
+    RenderService renderService { audioEngine, deviceService, std::make_shared<MixerService>(), editorService,
+                                  std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<SideChainService>() };
+    QSignalSpy spy { &renderService, &RenderService::renderingFinished };
+    renderService.renderMaster(filePath);
+    waitForRenders(spy, 1);
+
+    SndFileReader reader;
+    AudioFileReader::Info info {};
+    AudioClipRender result;
+    if (reader.open(filePath.toStdString(), AudioFileReader::Mode::Read, info)) {
+        result.channels = static_cast<size_t>(info.channels);
+        result.sampleRate = info.samplerate;
+        result.samples.resize(static_cast<size_t>(info.frames * info.channels));
+        reader.readFloat(result.samples);
+    }
+    return result;
+}
+
+AudioClip sineClip(const std::string & filePath, uint64_t id, uint64_t startFrame, uint64_t frameCount)
+{
+    AudioClip clip;
+    clip.id = id;
+    clip.filePath = filePath;
+    clip.startFrame = startFrame;
+    clip.frameCount = frameCount;
+    clip.sampleRate = 48000;
+    return clip;
+}
+
+} // namespace
+
+void RenderServiceTest::test_renderMaster_audioClips_takeOverPatternBoundary_shouldPlayWithoutASeam()
+{
+    QTemporaryDir tempDir;
+    const auto filePath = writeSine(tempDir.filePath("take.wav"), 48000, 2.0);
+    const auto song = createAudioClipSong(8);
+    song->setAudioClips(0, 0, 0, { sineClip(filePath, 1, 0, 48000) });
+    song->setAudioClips(1, 0, 0, { sineClip(filePath, 2, 48000, 48000) });
+
+    const auto render = renderAudioClipSong(song, tempDir.filePath("render.wav"));
+    QVERIFY(render.sampleRate > 0);
+    double worst = 0.0;
+    for (double seconds = 0.9; seconds < 1.1; seconds += 0.0001) {
+        const auto rounded = std::llround(seconds * render.sampleRate) / static_cast<double>(render.sampleRate);
+        worst = std::max(worst, std::abs(render.at(seconds) - 0.5 * std::sin(2.0 * std::numbers::pi * 110.0 * rounded)));
+    }
+    QVERIFY2(worst < 0.002, qPrintable(QString::number(worst)));
+}
+
+void RenderServiceTest::test_renderMaster_audioClips_shortenedPattern_shouldCutTheClip()
+{
+    QTemporaryDir tempDir;
+    const auto filePath = writeSine(tempDir.filePath("take.wav"), 48000, 2.0);
+    const auto song = createAudioClipSong(4);
+    song->setAudioClips(0, 0, 0, { sineClip(filePath, 1, 0, 96000) });
+
+    const auto render = renderAudioClipSong(song, tempDir.filePath("render.wav"));
+    const auto peak = [&render](double from, double to) {
+        float peak = 0.0f;
+        for (double seconds = from; seconds < to; seconds += 0.0005) {
+            peak = std::max(peak, std::abs(render.at(seconds)));
+        }
+        return peak;
+    };
+    QVERIFY(peak(0.4, 0.49) > 0.4f);
+    QVERIFY(peak(0.51, 1.0) < 0.001f);
 }
 
 } // namespace noteahead

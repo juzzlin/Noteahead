@@ -1,0 +1,245 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+#include "audio_clip_recording_service_test.hpp"
+
+#include "../../application/service/audio_clip_recording_service.hpp"
+#include "../../application/service/automation_service.hpp"
+#include "../../application/service/device_service.hpp"
+#include "../../application/service/editor_service.hpp"
+#include "../../application/service/property_service.hpp"
+#include "../../application/service/selection_service.hpp"
+#include "../../application/service/settings_service.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../domain/tracker/instrument.hpp"
+#include "../../infra/audio/audio_engine.hpp"
+#include "../../infra/audio/backend/sndfile_reader.hpp"
+#include "../../infra/data_service.hpp"
+#include "../../plugins/devices/audio_track/audio_track_device.hpp"
+#include "unit_tests/runner/test_runner.hpp"
+
+#include <QCoreApplication>
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <sndfile.h>
+
+namespace noteahead {
+
+namespace {
+
+using TimePoint = AudioClipRecordingService::TimePoint;
+using namespace std::chrono_literals;
+
+struct Fixture
+{
+    std::shared_ptr<SettingsService> settingsService { std::make_shared<SettingsService>() };
+    std::shared_ptr<EditorService> editorService { std::make_shared<EditorService>(std::make_shared<SelectionService>(), settingsService,
+                                                                                   std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>()) };
+    std::shared_ptr<DeviceService> deviceService { std::make_shared<DeviceService>(std::make_shared<AudioEngine>(), std::make_shared<DataService>()) };
+    AudioClipRecordingService service { editorService, deviceService, settingsService };
+    QTemporaryDir directory;
+
+    Fixture()
+    {
+        // Settings of its own, as the tests run in parallel
+        QCoreApplication::setApplicationName("audio_clip_recording_service_test");
+        settingsService->setRecordingEnabled(false);
+        settingsService->setRecordingLatencyCompensation(0);
+        editorService->setBeatsPerMinute(120);
+        editorService->setLinesPerBeat(4);
+    }
+
+    QString writeAudioFile(const QString & name, double seconds)
+    {
+        const auto filePath = directory.filePath(name);
+        SndFileReader writer;
+        AudioFileReader::Info info {};
+        info.samplerate = 48000;
+        info.channels = 1;
+        info.format = SF_FORMAT_WAV | SF_FORMAT_PCM_24;
+        writer.open(filePath.toStdString(), AudioFileReader::Mode::Write, info);
+        writer.writeFloat(std::vector<float>(static_cast<size_t>(seconds * 48000), 0.5f));
+        writer.close();
+        return filePath;
+    }
+
+    double patternSeconds() const
+    {
+        return static_cast<double>(editorService->lineCount(0)) / 8.0;
+    }
+
+    quint64 patternTicks() const
+    {
+        return editorService->lineCount(0) * editorService->ticksPerLine();
+    }
+};
+
+} // namespace
+
+void AudioClipRecordingServiceTest::test_toggleArmed_trackWithoutInstrument_shouldAddAnAudioTrackDevice()
+{
+    Fixture f;
+    f.service.toggleArmed(2, 0);
+    QVERIFY(f.service.isArmed(2, 0));
+    QVERIFY(!f.service.isArmed(1, 0));
+    QVERIFY(f.settingsService->recordingEnabled());
+    QVERIFY(std::dynamic_pointer_cast<AudioTrackDevice>(f.deviceService->device(size_t { 0 })));
+    QCOMPARE(f.editorService->instrument(2)->midiAddress().portName(), Constants::internalDevicePortPrefix() + " 1");
+
+    f.service.toggleArmed(2, 0);
+    QVERIFY(!f.service.armedColumn());
+    QVERIFY(!f.settingsService->recordingEnabled());
+
+    // The device is there already
+    f.service.toggleArmed(2, 0);
+    QVERIFY(!f.deviceService->device(size_t { 1 }));
+}
+
+void AudioClipRecordingServiceTest::test_toggleArmed_externalInstrument_shouldRefuse()
+{
+    Fixture f;
+    f.editorService->setInstrumentPortName(0, "USB MIDI 1");
+    QSignalSpy spy { &f.service, &AudioClipRecordingService::errorTextRequested };
+    f.service.toggleArmed(0, 0);
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(!f.service.armedColumn());
+}
+
+void AudioClipRecordingServiceTest::test_toggleArmed_recordingAlreadyEnabled_shouldLeaveItEnabled()
+{
+    Fixture f;
+    f.settingsService->setRecordingEnabled(true);
+    f.service.toggleArmed(0, 0);
+    f.service.toggleArmed(0, 0);
+    QVERIFY(f.settingsService->recordingEnabled());
+    f.settingsService->setRecordingEnabled(false);
+}
+
+void AudioClipRecordingServiceTest::test_finishTake_shouldPlaceAClipOnEachPattern()
+{
+    Fixture f;
+    f.editorService->setSongLength(2);
+    f.editorService->setPatternAtSongPosition(1, 1);
+    f.service.toggleArmed(1, 0);
+
+    // The recording starts a second ahead of the song, which is heard and played 50 ms late
+    const TimePoint captureStart { 100s };
+    const auto songStart = captureStart + 1s;
+    const auto filePath = f.writeAudioFile("take.wav", 2 * f.patternSeconds() + 2.0);
+    QSignalSpy startSpy { &f.service, &AudioClipRecordingService::startRecordingRequested };
+    f.service.beginRun(0, false);
+    f.service.beginTake(filePath);
+    QCOMPARE(startSpy.count(), 1);
+    QCOMPARE(f.service.takeColumn(), (std::optional<AudioClipRecordingService::ColumnId> { { 1, 0 } }));
+    f.service.setRunTimeline(songStart, 2 * f.patternTicks() + 1);
+    const auto songEnd = songStart + std::chrono::duration_cast<TimePoint::duration>(std::chrono::duration<double>(2 * f.patternSeconds()));
+    f.service.endTake(songEnd - 40ms, false);
+    f.service.finishTake(filePath, captureStart, 0.05);
+
+    const auto patternFrames = static_cast<uint64_t>(f.patternSeconds() * 48000);
+    const auto first = f.editorService->audioClips({ 0, 1, 0 });
+    const auto second = f.editorService->audioClips({ 1, 1, 0 });
+    QCOMPARE(first.size(), size_t { 1 });
+    QCOMPARE(second.size(), size_t { 1 });
+    QCOMPARE(first.at(0).startFrame, uint64_t { 50400 });
+    QCOMPARE(first.at(0).frameCount, patternFrames);
+    QCOMPARE(second.at(0).startFrame, 50400 + patternFrames);
+    QCOMPARE(second.at(0).frameCount, patternFrames);
+    QVERIFY(first.at(0).id != second.at(0).id);
+
+    // One take, one undo
+    f.editorService->undo();
+    QVERIFY(f.editorService->audioClips({ 0, 1, 0 }).empty());
+    QVERIFY(f.editorService->audioClips({ 1, 1, 0 }).empty());
+}
+
+void AudioClipRecordingServiceTest::test_finishTake_loop_shouldKeepTheLastRound()
+{
+    Fixture f;
+    f.service.toggleArmed(0, 0);
+    const TimePoint start { 100s };
+    const auto filePath = f.writeAudioFile("take.wav", 3 * f.patternSeconds());
+    f.service.beginRun(0, true);
+    f.service.beginTake(filePath);
+    f.service.setRunTimeline(start, f.patternTicks() + 1);
+    const auto stop = start + std::chrono::duration_cast<TimePoint::duration>(std::chrono::duration<double>(2.5 * f.patternSeconds()));
+    f.service.endTake(stop, true);
+    f.service.finishTake(filePath, start, 0.0);
+
+    // The third round reached the middle, so the rest of the pattern is still the second
+    const auto clips = f.editorService->audioClips({ 0, 0, 0 });
+    QCOMPARE(clips.size(), size_t { 2 });
+    const auto patternFrames = static_cast<uint64_t>(f.patternSeconds() * 48000);
+    QVERIFY(clips.at(0).startFrame > 2 * patternFrames);
+    QVERIFY(clips.at(1).startFrame > patternFrames && clips.at(1).startFrame < 2 * patternFrames);
+    QVERIFY(clips.at(0).id != clips.at(1).id);
+}
+
+void AudioClipRecordingServiceTest::test_finishTake_stoppedInCountIn_shouldRemoveTheFile()
+{
+    Fixture f;
+    f.service.toggleArmed(0, 0);
+    const TimePoint start { 100s };
+    const auto filePath = f.writeAudioFile("take.wav", 1.0);
+    f.service.beginRun(0, false);
+    f.service.beginTake(filePath);
+    f.service.setRunTimeline(start + 2s, f.patternTicks() + 1);
+    f.service.endTake(start + 1s, false);
+    f.service.finishTake(filePath, start, 0.0);
+    QVERIFY(f.editorService->audioClips({ 0, 0, 0 }).empty());
+    QVERIFY(!QFile::exists(filePath));
+}
+
+void AudioClipRecordingServiceTest::test_finishTake_otherRecording_shouldBeIgnored()
+{
+    Fixture f;
+    f.service.toggleArmed(0, 0);
+    f.service.beginRun(0, false);
+    const auto filePath = f.writeAudioFile("pad.wav", 1.0);
+    f.service.finishTake(filePath, TimePoint { 1s }, 0.0);
+    QVERIFY(QFile::exists(filePath));
+    QVERIFY(f.editorService->audioClips({ 0, 0, 0 }).empty());
+}
+
+void AudioClipRecordingServiceTest::test_beginRun_tailStillRecording_shouldStopItFirst()
+{
+    Fixture f;
+    f.service.toggleArmed(0, 0);
+    QSignalSpy stopSpy { &f.service, &AudioClipRecordingService::stopRecordingRequested };
+    f.service.beginRun(0, false);
+    f.service.beginTake("first.wav");
+    f.service.endTake(TimePoint { 1s }, false);
+    QCOMPARE(stopSpy.count(), 0);
+    f.service.beginRun(0, false);
+    QCOMPARE(stopSpy.count(), 1);
+    QVERIFY(!f.service.takeColumn());
+    f.service.beginTake("second.wav");
+    QVERIFY(f.service.takeColumn());
+}
+
+void AudioClipRecordingServiceTest::test_songChanged_shouldDisarm()
+{
+    Fixture f;
+    f.service.toggleArmed(0, 0);
+    f.editorService->initialize();
+    QVERIFY(!f.service.armedColumn());
+}
+
+} // namespace noteahead
+
+NOTEAHEAD_GUILESS_TEST_MAIN(audio_clip_recording_service_test, noteahead::AudioClipRecordingServiceTest)

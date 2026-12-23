@@ -16,7 +16,9 @@
 #ifndef AUDIO_SERVICE_HPP
 #define AUDIO_SERVICE_HPP
 
+#include <chrono>
 #include <memory>
+#include <optional>
 
 #include <QObject>
 #include <QString>
@@ -121,6 +123,8 @@ signals:
     //! Not the same moment as isRecordingChanged(), which is emitted as soon as the stop is asked
     //! for: the worker still has the file open then, so anything that reads it belongs here.
     void recordingFinished(QString filePath);
+    //! Emitted with recordingFinished(). See AudioWorker::recordingStopped() for the timing.
+    void recordingTimed(QString filePath, std::optional<std::chrono::steady_clock::time_point> captureStart, double latencySeconds);
     void reinitialized();
     void errorOccurred(QString message);
 

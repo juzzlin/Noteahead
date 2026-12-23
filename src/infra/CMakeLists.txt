@@ -1,6 +1,8 @@
 set(HEADER_FILES
     audio/audio_engine.hpp
     audio/audio_file_recorder.hpp
+    audio/audio_capture_clock.hpp
+    audio/audio_clip_library.hpp
     audio/audio_file_streamer.hpp
     audio/audio_player.hpp
     audio/audio_recorder.hpp
@@ -34,6 +36,8 @@ set(HEADER_FILES
 set(SOURCE_FILES
     audio/audio_engine.cpp
     audio/audio_file_recorder.cpp
+    audio/audio_capture_clock.cpp
+    audio/audio_clip_library.cpp
     audio/audio_file_streamer.cpp
     audio/audio_player.cpp
     audio/audio_recorder.cpp

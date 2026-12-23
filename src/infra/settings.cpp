@@ -44,6 +44,7 @@ const auto newDeviceSendTapKey = "newDeviceSendTap";
 const auto idleTimeoutMinutesKey = "idleTimeoutMinutes";
 const auto recordingEnabledKey = "recordingEnabled";
 const auto countInBeatsKey = "countInBeats";
+const auto recordingLatencyCompensationKey = "recordingLatencyCompensation";
 const auto jackSyncEnabledKey = "jackSyncEnabled";
 const auto multiThreadedPlaybackEnabledKey = "multiThreadedPlaybackEnabled";
 const auto jackBpmSyncEnabledKey = "jackBpmSyncEnabled";
@@ -440,6 +441,23 @@ void setCountInBeats(int beats)
     QSettings settings;
     settings.beginGroup(settingsGroupAudio);
     settings.setValue(countInBeatsKey, beats);
+    settings.endGroup();
+}
+
+int recordingLatencyCompensation()
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    const auto milliseconds = settings.value(recordingLatencyCompensationKey, 0).toInt();
+    settings.endGroup();
+    return milliseconds;
+}
+
+void setRecordingLatencyCompensation(int milliseconds)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    settings.setValue(recordingLatencyCompensationKey, milliseconds);
     settings.endGroup();
 }
 

@@ -52,6 +52,7 @@
 #include "../../infra/data_service.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "../../plugins/devices/audio_track/audio_track_device.hpp"
 #include "../../plugins/devices/bass_synth_td/bass_synth_td_device.hpp"
 #include "../../plugins/devices/bass_synth_td_v2/bass_synth_td_v2_device.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_constants.hpp"
@@ -7795,6 +7796,28 @@ void XmlSerializationTest::test_toXmlFromXml_audioClips_shouldBeCorrect()
 
     QCOMPARE(editorServiceIn->audioClips({ 0, 2, 0 }), (AudioClipList { first, second }));
     QVERIFY(editorServiceIn->audioClips({ 0, 1, 0 }).empty());
+}
+
+void XmlSerializationTest::test_toXmlFromXml_audioTrackDevice_shouldLoadCorrectly()
+{
+    DeviceFactory::init();
+    DeviceService deviceServiceOut { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    const auto audioTrack = std::make_shared<AudioTrackDevice>("Audio Track");
+    audioTrack->setPan(0.25f);
+    deviceServiceOut.setDevice(1, audioTrack);
+
+    EditorService editorServiceOut { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceOut, &EditorService::devicesSerializationRequested, &deviceServiceOut, &DeviceService::serializeToXml);
+    const auto xml = editorServiceOut.toXml();
+
+    DeviceService deviceServiceIn { std::make_shared<AudioEngine>(), std::make_shared<DataService>() };
+    EditorService editorServiceIn { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
+    connect(&editorServiceIn, &EditorService::devicesDeserializationRequested, &deviceServiceIn, &DeviceService::deserializeFromXml);
+    editorServiceIn.fromXml(xml);
+
+    const auto loaded = std::dynamic_pointer_cast<AudioTrackDevice>(deviceServiceIn.device(size_t { 1 }));
+    QVERIFY(loaded);
+    QCOMPARE(loaded->pan(), 0.25f);
 }
 
 } // namespace noteahead

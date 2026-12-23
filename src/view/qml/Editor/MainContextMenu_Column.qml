@@ -74,10 +74,25 @@ Menu {
         }
         delegate: MenuItemDelegate {}
     }
-    Action {
-        text: qsTr("Import audio...")
-        enabled: !UiService.isPlaying()
-        onTriggered: UiService.requestAudioClipImport()
+    Menu {
+        title: qsTr("Audio clips")
+        width: rootItem.width
+        // Not checkable, as with the position mute above
+        Action {
+            readonly property bool armed: {
+                audioClipRecordingService.armedRevision;
+                return audioClipRecordingService.isArmed(editorService.position.track, editorService.position.column);
+            }
+            text: armed ? qsTr("Disarm recording") : qsTr("Arm for recording")
+            enabled: !UiService.isPlaying()
+            onTriggered: audioClipRecordingService.toggleArmed(editorService.position.track, editorService.position.column)
+        }
+        Action {
+            text: qsTr("Import audio...")
+            enabled: !UiService.isPlaying()
+            onTriggered: UiService.requestAudioClipImport()
+        }
+        delegate: MenuItemDelegate {}
     }
     Action {
         text: qsTr("Split by note...")

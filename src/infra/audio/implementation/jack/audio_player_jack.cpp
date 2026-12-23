@@ -60,6 +60,11 @@ bool AudioPlayerJack::isFinished() const
     return m_jackService->isPlayingPlaybackFinished();
 }
 
+double AudioPlayerJack::latencySeconds()
+{
+    return m_jackService ? m_jackService->outputLatencySeconds() : 0.0;
+}
+
 uint32_t AudioPlayerJack::sampleRate()
 {
     return m_jackService->sampleRate();

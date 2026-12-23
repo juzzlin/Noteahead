@@ -32,6 +32,7 @@
 #include "../../infra/midi/midi_cc_mapping.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "../../plugins/devices/audio_track/audio_track_device.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_constants.hpp"
 #include "../../plugins/devices/drum_synth/drum_synth_device.hpp"
 #include "../../plugins/devices/lfo/lfo_device.hpp"
@@ -732,7 +733,7 @@ void DeviceServiceTest::test_modulationWheel_everyDevice_shouldOpenItsTargetUnde
     const auto wheel = static_cast<uint8_t>(MidiCcMapping::Controller::ModulationWheelMSB);
     const auto resetAll = static_cast<uint8_t>(MidiCcMapping::Controller::ResetAllControllers);
     // They play no notes, so there is no wheel to play them with
-    const std::set<std::string> withoutWheel { SubMixerDevice::typeIdString(), LfoDevice::typeIdString(), XyPadDevice::typeIdString() };
+    const std::set<std::string> withoutWheel { AudioTrackDevice::typeIdString(), SubMixerDevice::typeIdString(), LfoDevice::typeIdString(), XyPadDevice::typeIdString() };
 
     for (auto && typeId : DeviceFactory::typeIds()) {
         const auto device = DeviceFactory::createDevice(typeId, "WheelTest");

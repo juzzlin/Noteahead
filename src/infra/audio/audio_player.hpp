@@ -47,6 +47,9 @@ public:
 
     virtual uint32_t sampleRate();
 
+    //! How long audio takes from the engine to the output, as far as the backend knows.
+    virtual double latencySeconds();
+
 protected:
     AudioEngineS m_audioEngine;
 };

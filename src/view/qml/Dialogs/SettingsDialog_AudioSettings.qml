@@ -219,6 +219,25 @@ SectionBox {
                         onActivated: index => settingsService.countInBeats = beatCounts[index]
                     }
                 }
+
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        text: qsTr("Recording latency compensation (ms):")
+                        Layout.fillWidth: true
+                    }
+                    SpinBox {
+                        from: -200
+                        to: 500
+                        editable: true
+                        value: settingsService.recordingLatencyCompensation
+                        ToolTip.delay: Constants.toolTipDelay
+                        ToolTip.timeout: Constants.toolTipTimeout
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Raise this if recorded clips play late against the song. The latency the audio driver reports is taken into account already.")
+                        onValueModified: settingsService.recordingLatencyCompensation = value
+                    }
+                }
             }
         }
 

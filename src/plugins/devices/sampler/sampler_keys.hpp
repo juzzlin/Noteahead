@@ -39,7 +39,6 @@ QString xmlKeyChokeGroup();
 QString xmlKeyMono();
 
 QString embeddedDataPathPrefix();
-QString xmlValueSamplers();
 
 } // namespace NahdXml
 

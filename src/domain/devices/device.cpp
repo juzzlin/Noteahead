@@ -37,6 +37,7 @@
 #include <cmath>
 #include <format>
 #include <limits>
+#include <numbers>
 
 namespace noteahead {
 
@@ -1149,6 +1150,7 @@ void Device::resetAudio()
         // A reset device has forgotten what it was sent, so the next value has to go through
         m_modulatorMidiValues.clear();
         m_nextNoteBeats.reset();
+        m_audioClipPlayer.reset();
     }
     clearActiveNotes();
     m_insertEffectRack.reset();
@@ -1250,6 +1252,7 @@ void Device::renderBlock(AudioContext & context)
             piece.deviceOutputBuffers = m_pieceDeviceOutputBuffers;
         }
         processAudio(piece);
+        renderAudioClips(piece);
 
         rendered = until;
     }
@@ -1319,6 +1322,9 @@ void Device::applyScheduledEvents(uint64_t frame)
             clearActiveNotes();
             processMidiAllNotesOff();
             break;
+        case ScheduledEvent::Type::AudioClipStart:
+            m_audioClipPlayer.start(due->audioClip);
+            break;
         }
         due++;
     }
@@ -1357,6 +1363,42 @@ bool Device::hasScheduledEvents() const
     const std::lock_guard<std::recursive_mutex> lock { m_mutex };
     // A modulation counts: a silent device still has to take it, or its next note starts unmodulated
     return !m_scheduledEvents.empty() || !m_scheduledModulations.empty();
+}
+
+void Device::playAudioClip(const AudioClipPlayer::Start & start)
+{
+    const std::lock_guard<std::recursive_mutex> lock { m_mutex };
+    m_audioClipPlayer.start(start);
+}
+
+void Device::stopAudioClip(const AudioClipPlayer::Column & column)
+{
+    const std::lock_guard<std::recursive_mutex> lock { m_mutex };
+    m_audioClipPlayer.stop(column);
+}
+
+void Device::stopAudioClips()
+{
+    const std::lock_guard<std::recursive_mutex> lock { m_mutex };
+    m_audioClipPlayer.stopAll();
+}
+
+bool Device::hasActiveAudioClips() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { m_mutex };
+    return m_audioClipPlayer.isActive();
+}
+
+void Device::renderAudioClips(AudioContext & context)
+{
+    const std::lock_guard<std::recursive_mutex> lock { m_mutex };
+    if (!m_audioClipPlayer.isActive()) {
+        return;
+    }
+    // Constant power as in the devices, but with a clip in the centre left at its own level
+    const double angle = static_cast<double>(pan()) * std::numbers::pi * 0.5;
+    const double gain = std::numbers::sqrt2 * static_cast<double>(linearGain());
+    m_audioClipPlayer.process(context.buffer, context.frameCount, context.sampleRate, std::cos(angle) * gain, std::sin(angle) * gain);
 }
 
 void Device::scheduleModulation(const ScheduledModulation & modulation)

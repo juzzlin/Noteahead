@@ -2661,18 +2661,29 @@ AudioClipList EditorService::audioClips(ColumnAddress columnAddress) const
 
 void EditorService::setAudioClips(ColumnAddress columnAddress, AudioClipList clips)
 {
-    const auto before = audioClips(columnAddress);
-    if (clips == before) {
-        return;
+    setAudioClips(ColumnAudioClips { { columnAddress, std::move(clips) } });
+}
+
+void EditorService::setAudioClips(const ColumnAudioClips & columnClips)
+{
+    CompositeCommand::CommandList commands;
+    for (auto && [address, clips] : columnClips) {
+        const auto before = audioClips(address);
+        if (clips == before) {
+            continue;
+        }
+        commands.push_back(std::make_shared<AudioClipsCommand>([this, columnAddress = address](const AudioClipList & newClips) {
+            // Does nothing on a column deleted since
+            const auto [patternIndex, trackIndex, columnIndex] = columnAddress;
+            m_song->setAudioClips(patternIndex, trackIndex, columnIndex, newClips);
+            setIsModified(true);
+            emit audioClipsChanged();
+        },
+                                                               before, clips));
     }
-    m_undoStack->push(std::make_shared<AudioClipsCommand>([this, columnAddress](const AudioClipList & newClips) {
-        // Does nothing on a column deleted since
-        const auto [patternIndex, trackIndex, columnIndex] = columnAddress;
-        m_song->setAudioClips(patternIndex, trackIndex, columnIndex, newClips);
-        setIsModified(true);
-        emit audioClipsChanged();
-    },
-                                                          before, std::move(clips)));
+    if (!commands.empty()) {
+        m_undoStack->push(std::make_shared<CompositeCommand>(std::move(commands)));
+    }
 }
 
 uint64_t EditorService::nextFreeAudioClipId() const

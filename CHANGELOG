@@ -5,7 +5,9 @@ Release date:
 
 New features:
 
-* Audio clips: import an audio file on a column, drawn as a waveform down its lines (not played yet)
+* Audio clips: record or import audio on a column, drawn as a waveform down its lines and played through the inserts and sends of the track
+
+* Audio Track: add a device for tracks that only play audio clips
 
 * Audio recording: count in before the song starts, with a click and big numbers over the editor
 

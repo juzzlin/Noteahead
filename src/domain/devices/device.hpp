@@ -19,6 +19,7 @@
 #include <QObject>
 
 #include "../../common/constants/audio_keys.hpp"
+#include "../dsp/audio_clip_player.hpp"
 #include "../dsp/audio_context.hpp"
 #include "../dsp/pan_aware_width.hpp"
 #include "../effects/effect_rack.hpp"
@@ -308,7 +309,8 @@ public:
             Cc,
             PitchBend,
             ProgramChange,
-            AllNotesOff
+            AllNotesOff,
+            AudioClipStart
         };
 
         Type type {};
@@ -324,6 +326,7 @@ public:
         //! How long the note lasts, in beats. Unused by every type but NoteOn, and unset whenever
         //! the caller has no timeline to measure it against.
         std::optional<double> noteBeats;
+        AudioClipPlayer::Start audioClip;
     };
 
     //! Queues an event to take effect at its own frame. Called off the audio thread.
@@ -348,6 +351,13 @@ public:
     //! Whether anything is queued. What tells the engine that a device which is silent now is not
     //! finished: skipping it would drop the note it is holding rather than merely save the work.
     bool hasScheduledEvents() const;
+
+    //! Plays an audio clip of the track the device is on, together with what the device itself plays
+    //! and through the same inserts and sends. Called off the audio thread.
+    void playAudioClip(const AudioClipPlayer::Start & start);
+    void stopAudioClip(const AudioClipPlayer::Column & column);
+    void stopAudioClips();
+    bool hasActiveAudioClips() const;
 
     //! A modulation step for this block, held back until its frame as a scheduled event is.
     struct ScheduledModulation
@@ -814,6 +824,9 @@ private:
     ClipDetector m_clipDetector;
 
     std::vector<ScheduledEvent> m_scheduledEvents;
+
+    void renderAudioClips(AudioContext & context);
+    AudioClipPlayer m_audioClipPlayer;
     //! Not in time order across sources, so it is searched rather than walked from the front.
     std::vector<ScheduledModulation> m_scheduledModulations;
     void applyScheduledModulations(uint64_t frame);

@@ -25,6 +25,7 @@
 #include <jack/thread.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 namespace noteahead {
@@ -186,7 +187,8 @@ void JackService::startRecording(const QString & filePath)
 
     try {
         // 2 seconds buffer
-        m_recorder.start(filePath.toStdString(), sampleRate(), 2, sampleRate() * 2 * 2);
+        m_recorder.start(filePath.toStdString(), sampleRate(), 2, sampleRate() * 2 * 2, BitDepth::PCM_24);
+        m_captureClock.reset();
         m_isRecording = true;
         juzzlin::L(TAG).info() << "JACK recording started: " << filePath.toStdString();
     } catch (const std::exception & e) {
@@ -205,6 +207,31 @@ void JackService::stopRecording()
     m_isRecording = false;
     m_recorder.stop();
     juzzlin::L(TAG).info() << "JACK recording stopped";
+}
+
+static double portLatencySeconds(jack_port_t * port, jack_latency_callback_mode_t mode, uint32_t sampleRate)
+{
+    if (!port || !sampleRate) {
+        return 0.0;
+    }
+    jack_latency_range_t range {};
+    jack_port_get_latency_range(port, mode, &range);
+    return static_cast<double>(range.max) / sampleRate;
+}
+
+double JackService::inputLatencySeconds() const
+{
+    return m_client ? portLatencySeconds(m_inputPortL, JackCaptureLatency, sampleRate()) : 0.0;
+}
+
+double JackService::outputLatencySeconds() const
+{
+    return m_client ? portLatencySeconds(m_outputPortL, JackPlaybackLatency, sampleRate()) : 0.0;
+}
+
+std::optional<AudioCaptureClock::TimePoint> JackService::captureStart() const
+{
+    return m_captureClock.start();
 }
 
 bool JackService::isRecording() const
@@ -276,6 +303,7 @@ int JackService::processCallback(jack_nframes_t frameCount, void * arg)
     }
 
     if (self->m_isRecording) {
+        self->m_captureClock.addBlock(std::chrono::steady_clock::now(), frameCount, self->sampleRate());
         auto inL = static_cast<jack_default_audio_sample_t *>(jack_port_get_buffer(self->m_inputPortL, frameCount));
         auto inR = static_cast<jack_default_audio_sample_t *>(jack_port_get_buffer(self->m_inputPortR, frameCount));
 

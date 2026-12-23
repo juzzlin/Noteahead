@@ -1,0 +1,277 @@
+// This file is part of Noteahead.
+// Copyright (C) 2026 Jussi Lind <jussi.lind@iki.fi>
+//
+// Noteahead is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// Noteahead is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
+
+#include "audio_clip_recording_service.hpp"
+
+#include "../../contrib/SimpleLogger/src/simple_logger.hpp"
+#include "../../domain/tracker/instrument.hpp"
+#include "../../infra/audio/backend/sndfile_reader.hpp"
+#include "../../plugins/devices/audio_track/audio_track_device.hpp"
+#include "device_service.hpp"
+#include "editor_service.hpp"
+#include "settings_service.hpp"
+
+#include <QFile>
+#include <QFileInfo>
+
+#include <algorithm>
+#include <utility>
+
+namespace noteahead {
+
+static const auto TAG = "AudioClipRecordingService";
+
+namespace {
+double secondsBetween(AudioClipRecordingService::TimePoint from, AudioClipRecordingService::TimePoint to)
+{
+    return std::chrono::duration<double>(to - from).count();
+}
+} // namespace
+
+AudioClipRecordingService::AudioClipRecordingService(EditorServiceS editorService, DeviceServiceS deviceService, SettingsServiceS settingsService, QObject * parent)
+  : QObject { parent }
+  , m_editorService { std::move(editorService) }
+  , m_deviceService { std::move(deviceService) }
+  , m_settingsService { std::move(settingsService) }
+{
+    m_tailTimer.setSingleShot(true);
+    connect(&m_tailTimer, &QTimer::timeout, this, &AudioClipRecordingService::stopRecording);
+
+    connect(m_editorService.get(), &EditorService::songChanged, this, [this] {
+        m_takes.clear();
+        disarm();
+    });
+    connect(m_editorService.get(), &EditorService::trackDeleted, this, [this](quint64 trackIndex) {
+        if (m_armedColumn && m_armedColumn->first == trackIndex) {
+            disarm();
+        }
+    });
+    connect(m_editorService.get(), &EditorService::columnDeleted, this, [this](quint64 trackIndex) {
+        if (m_armedColumn && m_armedColumn->first == trackIndex) {
+            if (const auto columns = m_editorService->columnIndices(trackIndex); std::ranges::find(columns, m_armedColumn->second) == columns.end()) {
+                disarm();
+            }
+        }
+    });
+}
+
+AudioClipRecordingService::~AudioClipRecordingService() = default;
+
+int AudioClipRecordingService::armedRevision() const
+{
+    return m_armedRevision;
+}
+
+std::optional<AudioClipRecordingService::ColumnId> AudioClipRecordingService::armedColumn() const
+{
+    return m_armedColumn;
+}
+
+bool AudioClipRecordingService::isArmed(quint64 trackIndex, quint64 columnIndex) const
+{
+    return m_armedColumn == ColumnId { trackIndex, columnIndex };
+}
+
+void AudioClipRecordingService::toggleArmed(quint64 trackIndex, quint64 columnIndex)
+{
+    if (isArmed(trackIndex, columnIndex)) {
+        disarm();
+    } else if (ensureInternalDevice(trackIndex)) {
+        setArmedColumn(ColumnId { trackIndex, columnIndex });
+        if (!m_settingsService->recordingEnabled()) {
+            m_enabledRecording = true;
+            m_settingsService->setRecordingEnabled(true);
+        }
+    }
+}
+
+void AudioClipRecordingService::disarm()
+{
+    if (m_armedColumn) {
+        setArmedColumn({});
+        if (std::exchange(m_enabledRecording, false)) {
+            m_settingsService->setRecordingEnabled(false);
+        }
+    }
+}
+
+void AudioClipRecordingService::setArmedColumn(std::optional<ColumnId> column)
+{
+    m_armedColumn = column;
+    m_armedRevision++;
+    emit armedColumnChanged();
+}
+
+bool AudioClipRecordingService::ensureInternalDevice(quint64 trackIndex)
+{
+    if (const auto instrument = m_editorService->instrument(trackIndex); instrument && !instrument->midiAddress().portName().isEmpty()) {
+        if (m_deviceService->isInternalDevice(instrument->midiAddress().portName())) {
+            return true;
+        }
+        emit errorTextRequested(tr("The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument."));
+        return false;
+    }
+    for (size_t slot = 0; slot < Constants::deviceRackSize(); slot++) {
+        if (!m_deviceService->device(slot)) {
+            const auto name = Constants::internalDevicePortPrefix() + " " + QString::number(slot + 1);
+            m_deviceService->addDevice(slot, std::make_shared<AudioTrackDevice>(name.toStdString()));
+            m_editorService->setInstrumentPortName(trackIndex, name);
+            return true;
+        }
+    }
+    emit errorTextRequested(tr("The device rack has no free slot for an Audio Track device."));
+    return false;
+}
+
+void AudioClipRecordingService::beginRun(quint64 songPosition, bool isLooping)
+{
+    // The last take was still recording its tail
+    if (m_tailTimer.isActive()) {
+        m_tailTimer.stop();
+        stopRecording();
+    }
+
+    m_run = std::make_shared<Run>();
+    m_run->isLooping = isLooping;
+    m_run->timing = { static_cast<double>(m_editorService->beatsPerMinute()), m_editorService->linesPerBeat(), m_editorService->ticksPerLine() };
+    const auto end = isLooping ? songPosition + 1 : m_editorService->songLength();
+    for (auto position = songPosition; position < end; position++) {
+        const auto pattern = m_editorService->patternAtSongPosition(position);
+        m_run->positions.push_back({ pattern, m_editorService->lineCount(pattern) });
+    }
+}
+
+void AudioClipRecordingService::setRunTimeline(TimePoint start, quint64 tickCount)
+{
+    if (m_run) {
+        m_run->start = start;
+        m_run->tickCount = tickCount;
+    }
+}
+
+void AudioClipRecordingService::beginTake(const QString & filePath)
+{
+    if (!m_armedColumn || !m_run || !m_currentTake.isEmpty()) {
+        return;
+    }
+    m_currentTake = filePath;
+    m_takes[filePath] = { *m_armedColumn, m_run, {} };
+    emit startRecordingRequested(filePath);
+}
+
+std::optional<AudioClipRecordingService::ColumnId> AudioClipRecordingService::takeColumn() const
+{
+    if (const auto it = m_takes.find(m_currentTake); it != m_takes.end()) {
+        return it->second.column;
+    }
+    return {};
+}
+
+void AudioClipRecordingService::endTake(TimePoint stop, bool isLooping)
+{
+    if (m_currentTake.isEmpty() || m_tailTimer.isActive()) {
+        return;
+    }
+    if (const auto it = m_takes.find(m_currentTake); it != m_takes.end()) {
+        it->second.stop = stop;
+        it->second.run->isLooping |= isLooping;
+    }
+    // Longer than the latency of any usable setup
+    constexpr int tailMilliseconds = 400;
+    m_tailTimer.start(tailMilliseconds + std::max(0, m_settingsService->recordingLatencyCompensation()));
+}
+
+void AudioClipRecordingService::stopRecording()
+{
+    m_currentTake.clear();
+    emit stopRecordingRequested();
+}
+
+void AudioClipRecordingService::finishTake(const QString & filePath, std::optional<TimePoint> captureStart, double latencySeconds)
+{
+    const auto it = m_takes.find(filePath);
+    if (it == m_takes.end()) {
+        return;
+    }
+    const auto take = it->second;
+    m_takes.erase(it);
+    if (m_currentTake == filePath) {
+        m_currentTake.clear();
+        m_tailTimer.stop();
+    }
+
+    const auto & run = *take.run;
+    if (!run.start || (take.stop && *take.stop <= *run.start)) {
+        juzzlin::L(TAG).info() << "Stopped before the song started, removing the recording";
+        QFile::remove(filePath);
+        return;
+    }
+
+    SndFileReader reader;
+    AudioFileReader::Info info;
+    if (!captureStart || !reader.open(filePath.toStdString(), AudioFileReader::Mode::Read, info) || info.frames <= 0 || info.samplerate <= 0) {
+        emit errorTextRequested(tr("Nothing was recorded. Check the audio input device in the settings."));
+        return;
+    }
+    reader.close();
+
+    AudioTake audioTake;
+    const QFileInfo fileInfo { filePath };
+    audioTake.filePath = fileInfo.absoluteFilePath().toStdString();
+    audioTake.name = fileInfo.completeBaseName().toStdString();
+    audioTake.frameCount = static_cast<uint64_t>(info.frames);
+    audioTake.sampleRate = static_cast<uint32_t>(info.samplerate);
+    audioTake.positions = run.positions;
+    if (run.isLooping) {
+        audioTake.loopTicks = run.tickCount;
+    }
+    audioTake.songStartSeconds = secondsBetween(*captureStart, *run.start) + latencySeconds + m_settingsService->recordingLatencyCompensation() / 1000.0;
+    if (take.stop) {
+        // The player is done with the song a little before its end is heard
+        constexpr double lookaheadSeconds = 0.5;
+        const double played = secondsBetween(*run.start, *take.stop);
+        if (run.isLooping || played + lookaheadSeconds < static_cast<double>(run.tickCount) * run.timing.secondsPerTick()) {
+            audioTake.songSeconds = played;
+        }
+    }
+    juzzlin::L(TAG).info() << "The song starts " << audioTake.songStartSeconds << " s into " << filePath.toStdString() << ", of which latency " << latencySeconds << " s";
+
+    placeClips(take.column, splitAudioTake(audioTake, run.timing), run.timing);
+}
+
+void AudioClipRecordingService::placeClips(const ColumnId & column, const PatternAudioClipList & clips, const AudioClipTiming & timing)
+{
+    auto nextId = m_editorService->nextFreeAudioClipId();
+    std::map<size_t, AudioClipList> clipsByPattern;
+    for (auto && [pattern, clip] : clips) {
+        const auto [it, added] = clipsByPattern.try_emplace(pattern);
+        if (added) {
+            it->second = m_editorService->audioClips({ pattern, column.first, column.second });
+        }
+        auto newClip = clip;
+        newClip.id = nextId++;
+        it->second = placeAudioClip(it->second, newClip, timing, nextId);
+        for (auto && placed : it->second) {
+            nextId = std::max(nextId, placed.id + 1);
+        }
+    }
+    EditorService::ColumnAudioClips columnClips;
+    for (auto && [pattern, patternClips] : clipsByPattern) {
+        columnClips.push_back({ { pattern, column.first, column.second }, patternClips });
+    }
+    m_editorService->setAudioClips(columnClips);
+}
+
+} // namespace noteahead

@@ -88,6 +88,10 @@ void setRecordingEnabled(bool enabled);
 int countInBeats();
 void setCountInBeats(int beats);
 
+//! How much later than the driver reports a recording comes in, in milliseconds.
+int recordingLatencyCompensation();
+void setRecordingLatencyCompensation(int milliseconds);
+
 bool multiThreadedPlaybackEnabled();
 void setMultiThreadedPlaybackEnabled(bool enabled);
 

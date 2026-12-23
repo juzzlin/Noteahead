@@ -479,6 +479,9 @@ public:
     AudioClipList audioClips(ColumnAddress columnAddress) const;
     //! Replaces the clips of a column as an undoable step.
     void setAudioClips(ColumnAddress columnAddress, AudioClipList clips);
+    using ColumnAudioClips = std::vector<std::pair<ColumnAddress, AudioClipList>>;
+    //! Changes several columns as one step to undo.
+    void setAudioClips(const ColumnAudioClips & columnClips);
     uint64_t nextFreeAudioClipId() const;
 
     using InstrumentS = std::shared_ptr<Instrument>;

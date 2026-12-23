@@ -55,6 +55,7 @@ SettingsService::SettingsService()
   , m_autoTrackCount { Settings::autoTrackCount() }
   , m_recordingEnabled { Settings::recordingEnabled() }
   , m_countInBeats { Settings::countInBeats() }
+  , m_recordingLatencyCompensation { Settings::recordingLatencyCompensation() }
   , m_audioBackend { static_cast<int>(Settings::audioBackend()) }
   , m_audioBufferSize { Settings::audioBufferSize() }
   , m_audioInputDeviceId { Settings::audioInputDeviceId() }
@@ -265,6 +266,20 @@ void SettingsService::setCountInBeats(int beats)
         m_countInBeats = beats;
         Settings::setCountInBeats(beats);
         emit countInBeatsChanged();
+    }
+}
+
+int SettingsService::recordingLatencyCompensation() const
+{
+    return m_recordingLatencyCompensation;
+}
+
+void SettingsService::setRecordingLatencyCompensation(int milliseconds)
+{
+    if (m_recordingLatencyCompensation != milliseconds) {
+        m_recordingLatencyCompensation = milliseconds;
+        Settings::setRecordingLatencyCompensation(milliseconds);
+        emit recordingLatencyCompensationChanged();
     }
 }
 

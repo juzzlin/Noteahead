@@ -94,11 +94,6 @@ QString embeddedDataPathPrefix()
     return "nahd://";
 }
 
-QString xmlValueSamplers()
-{
-    return "Samplers";
-}
-
 } // namespace NahdXml
 
 } // namespace noteahead::Constants

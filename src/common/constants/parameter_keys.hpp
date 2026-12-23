@@ -297,6 +297,7 @@ QString xmlKeyShowGuides();
 QString xmlKeyFftRate();
 QString xmlKeyGraphStyle();
 QString embeddedDataFileSuffix();
+QString xmlValueSamplers();
 QString xmlValueSynths();
 QString xmlValueModulators();
 QString xmlValueDrums();

@@ -21,6 +21,8 @@
 #include <chrono>
 #include <map>
 #include <memory>
+#include <optional>
+#include <utility>
 
 namespace noteahead {
 
@@ -74,6 +76,12 @@ public:
 
     //! The beat of the count-in, down to 1. Zero when nothing is being counted.
     int countInBeat() const;
+
+    //! The play order position playback starts from
+    quint64 songPosition() const;
+
+    //! The column being recorded onto, whose clips are left out of the next play().
+    void setRecordedColumn(std::optional<std::pair<quint64, quint64>> column);
     //! True from the play that counts in until the song starts
     bool isCountingIn() const;
 
@@ -96,6 +104,8 @@ signals:
     void isLoopingChanged();
 
     //! Emitted on the player's thread, ahead of the first beat of a count-in.
+    //! See PlayerWorker::timelineStarted().
+    void timelineStarted(std::chrono::steady_clock::time_point start, quint64 tickCount);
     void countInStarted(std::chrono::steady_clock::time_point firstBeat, int beats);
     void countInBeatChanged();
     //! Counting in started, or ended because the song started or was stopped
@@ -135,6 +145,7 @@ private:
     QThread m_playerWorkerThread;
 
     quint64 m_songPosition = 0;
+    std::optional<std::pair<quint64, quint64>> m_recordedColumn; // Track, column
     quint64 m_tick = 0;
     int m_countInBeat = 0;
     bool m_isCountingIn = false;

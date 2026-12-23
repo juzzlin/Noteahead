@@ -59,6 +59,14 @@ struct AudioClip
     bool operator==(const AudioClip &) const = default;
 };
 
+//! A clip as the player gets it: cut to its pattern, and joined with the clips that carry on from it.
+struct AudioClipEventData
+{
+    size_t track { 0 };
+    size_t column { 0 };
+    AudioClip clip;
+};
+
 using AudioClipList = std::vector<AudioClip>;
 using AudioClipVisitor = std::function<void(AudioClip &)>;
 

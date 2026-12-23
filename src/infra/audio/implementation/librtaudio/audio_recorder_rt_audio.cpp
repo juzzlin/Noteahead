@@ -21,6 +21,7 @@
 #include "rtaudio_compat.hpp"
 
 #include <algorithm>
+#include <chrono>
 
 #include <iostream>
 
@@ -42,6 +43,8 @@ int AudioRecorderRtAudio::recordCallback(void *, void * inputBuffer,
     if (!inputBuffer || !self->m_running) {
         return 0;
     }
+
+    self->m_captureClock.addBlock(std::chrono::steady_clock::now(), frameCount, self->m_sampleRate);
 
     const auto in = static_cast<int32_t *>(inputBuffer);
     const size_t totalSamples = frameCount * self->m_channels;
@@ -85,6 +88,11 @@ std::vector<AudioDevice> AudioRecorderRtAudio::getInputDevices()
     return RtAudioCompat::devices(m_rtAudio, [](const RtAudio::DeviceInfo & info) {
         return info.inputChannels > 0;
     });
+}
+
+double AudioRecorderRtAudio::latencySeconds()
+{
+    return RtAudioCompat::latencySeconds(m_rtAudio);
 }
 
 uint32_t AudioRecorderRtAudio::sampleRate()
@@ -179,8 +187,9 @@ void AudioRecorderRtAudio::start(const std::string & fileName, uint32_t bufferSi
         juzzlin::L(TAG).info() << "Buffer size: " << (actualBufferSize == 0 ? "Default" : std::to_string(actualBufferSize));
 
         // 2 seconds buffer
-        m_recorder.start(fileName, actualSampleRate, channelCount, actualSampleRate * channelCount * 2);
+        m_recorder.start(fileName, actualSampleRate, channelCount, actualSampleRate * channelCount * 2, BitDepth::PCM_24);
 
+        m_captureClock.reset();
         m_running = true;
     } catch (...) {
         stop();

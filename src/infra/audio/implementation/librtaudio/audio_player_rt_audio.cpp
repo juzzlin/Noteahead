@@ -103,6 +103,13 @@ std::vector<AudioDevice> AudioPlayerRtAudio::getOutputDevices()
     });
 }
 
+double AudioPlayerRtAudio::latencySeconds()
+{
+    // PulseAudio's is not reported, but it is close to what was asked for
+    const auto reported = RtAudioCompat::latencySeconds(m_rtAudio);
+    return reported > 0.0 ? reported : m_pulseLatencySeconds;
+}
+
 uint32_t AudioPlayerRtAudio::sampleRate()
 {
     if (m_rtAudio.isStreamOpen()) {
@@ -137,6 +144,7 @@ void AudioPlayerRtAudio::requestPulseLatency(uint32_t sampleRate, uint32_t buffe
     const auto milliseconds = std::max(1, static_cast<int>(std::ceil(static_cast<double>(bufferSize) * Constants::pulseLatencyBufferCount() * 1000.0 / sampleRate)));
     qputenv(variable.constData(), QByteArray::number(milliseconds));
     m_pulseLatencyRequested = true;
+    m_pulseLatencySeconds = milliseconds / 1000.0;
 
     juzzlin::L(TAG).info() << "Requesting a PulseAudio latency of " << milliseconds << " ms for "
                            << bufferSize << " frames at " << sampleRate << " Hz";
