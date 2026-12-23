@@ -849,6 +849,10 @@ ApplicationWindow {
         id: audioClipNudgeDialog
         anchors.centerIn: parent
     }
+    RecordingLatencyDialog {
+        id: recordingLatencyDialog
+        anchors.centerIn: parent
+    }
     AudioClipMenu {
         id: audioClipMenu
     }
@@ -1608,6 +1612,7 @@ ApplicationWindow {
         UiService.audioClipImportRequested.connect(() => importAudioClipDialog.open());
         UiService.audioClipLevelDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipLevelDialog.openFor(trackIndex, columnIndex, audioClipId));
         UiService.audioClipNudgeDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipNudgeDialog.openFor(trackIndex, columnIndex, audioClipId));
+        UiService.recordingLatencyDialogRequested.connect(() => recordingLatencyDialog.open());
         UiService.audioClipMenuRequested.connect((trackIndex, columnIndex, audioClipId, x, y) => audioClipMenu.openFor(trackIndex, columnIndex, audioClipId, x, y));
         UiService.automationCurveMenuRequested.connect((kind, automationId, x, y) => automationCurveMenu.openFor(kind, automationId, x, y));
         UiService.languageMenuRequested.connect((x, y) => {

@@ -237,6 +237,12 @@ SectionBox {
                         ToolTip.text: qsTr("Raise this if recorded clips play late against the song. The latency the audio driver reports is taken into account already.")
                         onValueModified: settingsService.recordingLatencyCompensation = value
                     }
+                    AppButton {
+                        text: qsTr("Measure...")
+                        onClicked: UiService.requestRecordingLatencyDialog()
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Measure the latency with a cable from an output to an input")
+                    }
                 }
             }
         }

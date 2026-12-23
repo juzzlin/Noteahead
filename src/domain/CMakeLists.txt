@@ -76,6 +76,7 @@ set(HEADER_FILES
     dsp/ensemble_phaser.hpp
     dsp/piano_soundboard.hpp
     dsp/poly_blep_oscillator.hpp
+    dsp/recording_latency.hpp
     dsp/reduction_averager.hpp
     dsp/sallen_key_filter.hpp
     dsp/saturating_svf.hpp
@@ -266,6 +267,7 @@ set(SOURCE_FILES
     dsp/ensemble_phaser.cpp
     dsp/piano_soundboard.cpp
     dsp/poly_blep_oscillator.cpp
+    dsp/recording_latency.cpp
     dsp/reduction_averager.cpp
     dsp/sallen_key_filter.cpp
     dsp/saturating_svf.cpp

@@ -108,6 +108,7 @@
 #include "service/preset_service.hpp"
 #include "service/property_service.hpp"
 #include "service/recent_files_manager.hpp"
+#include "service/recording_latency_service.hpp"
 #include "service/render_service.hpp"
 #include "service/render_worker.hpp"
 #include "service/selection_service.hpp"
@@ -273,6 +274,7 @@ Application::Application(int & argc, char ** argv)
   , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService) }
   , m_audioClipService { std::make_shared<AudioClipService>(m_editorService) }
   , m_audioClipRecordingService { std::make_unique<AudioClipRecordingService>(m_editorService, m_deviceService, m_settingsService) }
+  , m_recordingLatencyService { std::make_unique<RecordingLatencyService>(m_settingsService) }
   , m_noteRecordingService { std::make_shared<NoteRecordingService>(m_editorService, m_settingsService) }
   , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService, m_noteRecordingService) }
   , m_xyPadRecordingService { std::make_shared<XyPadRecordingService>(m_deviceService, m_editorService, m_automationService) }
@@ -423,6 +425,7 @@ void Application::setContextProperties()
     m_engine->rootContext()->setContextProperty("applicationService", m_applicationService.get());
     m_engine->rootContext()->setContextProperty("audioClipService", m_audioClipService.get());
     m_engine->rootContext()->setContextProperty("audioClipRecordingService", m_audioClipRecordingService.get());
+    m_engine->rootContext()->setContextProperty("recordingLatencyService", m_recordingLatencyService.get());
     m_engine->rootContext()->setContextProperty("audioService", m_audioService.get());
     m_engine->rootContext()->setContextProperty("audioSettingsModel", m_audioSettingsModel.get());
     m_engine->rootContext()->setContextProperty("automationService", m_automationService.get());
@@ -1083,6 +1086,7 @@ void Application::connectPlayerService()
     connect(m_playerService.get(), &PlayerService::playbackStarting, this, [this]() {
         m_deviceService->clearAutomation();
         syncMasterSongContext();
+        m_recordingLatencyService->cancel();
         m_audioClipRecordingService->beginRun(m_playerService->songPosition(), m_playerService->isLooping());
         // Before the count-in, so that the input is open and running when the song starts
         if (m_settingsService->recordingEnabled()) {
@@ -1127,6 +1131,23 @@ void Application::connectPlayerService()
         m_audioService->stopRecording(m_playerService->tick());
     });
     connect(m_audioService.get(), &AudioService::recordingTimed, m_audioClipRecordingService.get(), &AudioClipRecordingService::finishTake);
+
+    connect(m_recordingLatencyService.get(), &RecordingLatencyService::startRecordingRequested, this, [this](QString filePath) {
+        if (m_playerService->isPlaying() || m_audioService->isRecording()) {
+            m_recordingLatencyService->refuse(tr("Stop the song before measuring."));
+        } else {
+            m_audioService->startSampleRecording(filePath, 0);
+        }
+    });
+    connect(m_recordingLatencyService.get(), &RecordingLatencyService::stopRecordingRequested, this, [this]() {
+        m_audioService->stopRecording(m_playerService->tick());
+    });
+    connect(m_recordingLatencyService.get(), &RecordingLatencyService::clickRequested, m_deviceService.get(), [this](std::chrono::steady_clock::time_point time) {
+        m_deviceService->startCountInClick(time, 1);
+    });
+    connect(m_audioService.get(), &AudioService::recordingStarted, m_recordingLatencyService.get(), &RecordingLatencyService::beginClicks);
+    connect(m_audioService.get(), &AudioService::recordingTimed, m_recordingLatencyService.get(), &RecordingLatencyService::finish);
+    connect(m_audioService.get(), &AudioService::errorOccurred, m_recordingLatencyService.get(), &RecordingLatencyService::fail);
 
     // On the player's own thread: the first click is only a lookahead away
     connect(m_playerService.get(), &PlayerService::countInStarted, m_deviceService.get(), &DeviceService::startCountInClick, Qt::DirectConnection);

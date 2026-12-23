@@ -94,6 +94,7 @@ class SongOverviewController;
 class XyPadRecordingService;
 class SessionTimerService;
 class PropertyService;
+class RecordingLatencyService;
 class RecentFilesManager;
 class RecentFilesModel;
 class RenderSettingsModel;
@@ -253,6 +254,7 @@ private:
     std::shared_ptr<SongOverviewController> m_songOverviewController;
     std::shared_ptr<AudioClipService> m_audioClipService;
     std::unique_ptr<AudioClipRecordingService> m_audioClipRecordingService;
+    std::unique_ptr<RecordingLatencyService> m_recordingLatencyService;
     std::shared_ptr<NoteRecordingService> m_noteRecordingService;
     std::shared_ptr<KeyboardService> m_keyboardService;
     std::shared_ptr<XyPadRecordingService> m_xyPadRecordingService;

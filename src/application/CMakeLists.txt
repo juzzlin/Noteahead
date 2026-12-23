@@ -71,6 +71,7 @@ set(HEADER_FILES
     service/property_service.hpp
     service/random_service.hpp
     service/recent_files_manager.hpp
+    service/recording_latency_service.hpp
     service/render_service.hpp
     service/render_worker.hpp
     service/selection_service.hpp
@@ -160,6 +161,7 @@ set(SOURCE_FILES
     service/property_service.cpp
     service/random_service.cpp
     service/recent_files_manager.cpp
+    service/recording_latency_service.cpp
     service/render_service.cpp
     service/render_worker.cpp
     service/selection_service.cpp

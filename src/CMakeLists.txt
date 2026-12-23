@@ -177,6 +177,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/ParameterAutomationModel.qml
     ${QML_BASE_DIR}/Dialogs/ParameterAutomationTargets.js
     ${QML_BASE_DIR}/Dialogs/PitchBendAutomationModel.qml
+    ${QML_BASE_DIR}/Dialogs/RecordingLatencyDialog.qml
     ${QML_BASE_DIR}/Dialogs/RecentFilesDialog.qml
     ${QML_BASE_DIR}/Dialogs/RenderProgressDialog.qml
     ${QML_BASE_DIR}/Dialogs/RtaDialog.qml
