@@ -76,7 +76,7 @@ Item {
             audioClipRecordingService.armedRevision;
             return audioClipRecordingService.isArmed(rootItem._trackIndex, rootItem._index);
         }
-        onDisarmRequested: audioClipRecordingService.toggleArmed(rootItem._trackIndex, rootItem._index)
+        onDisarmRequested: audioClipRecordingService.disarm()
     }
     NoteColumn_LineContainer {
         id: lineContainer

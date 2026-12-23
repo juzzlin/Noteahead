@@ -30,12 +30,15 @@ StereoLevelMeter & AudioRecorder::inputMeter()
     return m_inputMeter;
 }
 
-const StereoLevelMeter & AudioRecorder::inputMeter() const
+void AudioRecorder::start(const std::string &, uint32_t, AudioInputChannels)
 {
-    return m_inputMeter;
 }
 
-void AudioRecorder::start(const std::string &, uint32_t)
+void AudioRecorder::startMonitoring(uint32_t, AudioInputChannels)
+{
+}
+
+void AudioRecorder::stopMonitoring()
 {
 }
 

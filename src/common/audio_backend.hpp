@@ -26,6 +26,14 @@ enum class AudioBackend
     Jack = 3
 };
 
+//! What of the input device is recorded. Saved in the settings, so new values go last.
+enum class AudioInputChannels
+{
+    Stereo = 0,
+    Input1 = 1,
+    Input2 = 2
+};
+
 enum class AudioFormat
 {
     Wav = 0,

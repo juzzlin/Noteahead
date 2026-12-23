@@ -77,16 +77,27 @@ Menu {
     Menu {
         title: qsTr("Audio clips")
         width: rootItem.width
-        // Not checkable, as with the position mute above
         Action {
-            readonly property bool armed: {
-                audioClipRecordingService.armedRevision;
-                return audioClipRecordingService.isArmed(editorService.position.track, editorService.position.column);
-            }
-            text: armed ? qsTr("Disarm recording") : qsTr("Arm for recording")
+            text: qsTr("Record from input 1")
             enabled: !UiService.isPlaying()
-            onTriggered: audioClipRecordingService.toggleArmed(editorService.position.track, editorService.position.column)
+            onTriggered: audioClipRecordingService.armInput1(editorService.position.track, editorService.position.column)
         }
+        Action {
+            text: qsTr("Record from input 2")
+            enabled: !UiService.isPlaying()
+            onTriggered: audioClipRecordingService.armInput2(editorService.position.track, editorService.position.column)
+        }
+        Action {
+            text: qsTr("Record in stereo from inputs 1+2")
+            enabled: !UiService.isPlaying()
+            onTriggered: audioClipRecordingService.armStereo(editorService.position.track, editorService.position.column)
+        }
+        Action {
+            text: qsTr("Disarm recording")
+            enabled: !UiService.isPlaying() && audioClipRecordingService.hasArmedColumn
+            onTriggered: audioClipRecordingService.disarm()
+        }
+        MenuSeparator {}
         Action {
             text: qsTr("Import audio...")
             enabled: !UiService.isPlaying()

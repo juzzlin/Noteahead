@@ -73,6 +73,7 @@ Rectangle {
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: !inputLevelView.visible
             opacity: !UiService.isPlaying() ? 1.0 : 0.5
 
             WaveformView {
@@ -120,6 +121,13 @@ Rectangle {
                 font.bold: true
                 visible: audioService.isRecording
             }
+        }
+
+        InputLevelView {
+            id: inputLevelView
+            visible: audioClipRecordingService.hasArmedColumn
+            Layout.fillWidth: true
+            Layout.fillHeight: true
         }
 
         Button {

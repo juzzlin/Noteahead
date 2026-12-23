@@ -56,6 +56,7 @@ SettingsService::SettingsService()
   , m_recordingEnabled { Settings::recordingEnabled() }
   , m_countInBeats { Settings::countInBeats() }
   , m_recordingLatencyCompensation { Settings::recordingLatencyCompensation() }
+  , m_recordingInputChannels { static_cast<AudioInputChannels>(std::clamp(Settings::recordingInputChannels(), 0, static_cast<int>(AudioInputChannels::Input2))) }
   , m_audioBackend { static_cast<int>(Settings::audioBackend()) }
   , m_audioBufferSize { Settings::audioBufferSize() }
   , m_audioInputDeviceId { Settings::audioInputDeviceId() }
@@ -280,6 +281,19 @@ void SettingsService::setRecordingLatencyCompensation(int milliseconds)
         m_recordingLatencyCompensation = milliseconds;
         Settings::setRecordingLatencyCompensation(milliseconds);
         emit recordingLatencyCompensationChanged();
+    }
+}
+
+AudioInputChannels SettingsService::recordingInputChannels() const
+{
+    return m_recordingInputChannels;
+}
+
+void SettingsService::setRecordingInputChannels(AudioInputChannels channels)
+{
+    if (m_recordingInputChannels != channels) {
+        m_recordingInputChannels = channels;
+        Settings::setRecordingInputChannels(static_cast<int>(channels));
     }
 }
 

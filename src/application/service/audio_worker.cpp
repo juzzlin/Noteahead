@@ -49,10 +49,24 @@ void AudioWorker::initializeRealTimeStream(quint32 bufferSize)
     }
 }
 
-void AudioWorker::startRecording(QString filePath, quint32 bufferSize)
+void AudioWorker::startInputMonitoring(quint32 bufferSize, AudioInputChannels channels)
 {
     try {
-        m_audioRecorder->start(filePath.toStdString(), bufferSize);
+        m_audioRecorder->startMonitoring(bufferSize, channels);
+    } catch (const std::exception & e) {
+        emit errorOccurred(QString::fromStdString(e.what()));
+    }
+}
+
+void AudioWorker::stopInputMonitoring()
+{
+    m_audioRecorder->stopMonitoring();
+}
+
+void AudioWorker::startRecording(QString filePath, quint32 bufferSize, AudioInputChannels channels)
+{
+    try {
+        m_audioRecorder->start(filePath.toStdString(), bufferSize, channels);
         emit recordingStarted();
     } catch (const std::exception & e) {
         emit errorOccurred(QString::fromStdString(e.what()));
@@ -129,7 +143,12 @@ QVariantList AudioWorker::getInputDevices() const
 
 void AudioWorker::setInputDevice(int deviceId)
 {
-    m_audioRecorder->setInputDevice(static_cast<uint32_t>(deviceId));
+    // Reopens the input if it is being monitored
+    try {
+        m_audioRecorder->setInputDevice(static_cast<uint32_t>(deviceId));
+    } catch (const std::exception & e) {
+        emit errorOccurred(QString::fromStdString(e.what()));
+    }
 }
 
 QVariantList AudioWorker::getOutputDevices() const

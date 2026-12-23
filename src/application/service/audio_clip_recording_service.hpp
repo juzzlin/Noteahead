@@ -16,6 +16,7 @@
 #ifndef AUDIO_CLIP_RECORDING_SERVICE_HPP
 #define AUDIO_CLIP_RECORDING_SERVICE_HPP
 
+#include "../../common/audio_backend.hpp"
 #include "../../domain/tracker/audio_clip.hpp"
 #include "../../domain/tracker/audio_take.hpp"
 
@@ -45,6 +46,10 @@ class AudioClipRecordingService : public QObject
 
     //! Changes with the armed column, for bindings that call isArmed()
     Q_PROPERTY(int armedRevision READ armedRevision NOTIFY armedColumnChanged)
+    Q_PROPERTY(bool hasArmedColumn READ hasArmedColumn NOTIFY armedColumnChanged)
+    Q_PROPERTY(bool isStereo READ isStereo NOTIFY armedColumnChanged)
+    //! The armed column and its input in words
+    Q_PROPERTY(QString armedText READ armedText NOTIFY armedColumnChanged)
 
 public:
     using DeviceServiceS = std::shared_ptr<DeviceService>;
@@ -59,9 +64,18 @@ public:
     int armedRevision() const;
     std::optional<ColumnId> armedColumn() const;
     Q_INVOKABLE bool isArmed(quint64 trackIndex, quint64 columnIndex) const;
-    //! Arms the column, or disarms it if it is the armed one. A track without an instrument gets an
-    //! Audio Track device to play its clips.
-    Q_INVOKABLE void toggleArmed(quint64 trackIndex, quint64 columnIndex);
+    bool hasArmedColumn() const;
+    //! What the armed column records
+    AudioInputChannels inputChannels() const;
+    bool isStereo() const;
+    QString armedText() const;
+    //! Arms the column to record the input. A track without an instrument gets an Audio Track device
+    //! to play its clips.
+    void arm(quint64 trackIndex, quint64 columnIndex, AudioInputChannels channels);
+    Q_INVOKABLE void armInput1(quint64 trackIndex, quint64 columnIndex);
+    Q_INVOKABLE void armInput2(quint64 trackIndex, quint64 columnIndex);
+    Q_INVOKABLE void armStereo(quint64 trackIndex, quint64 columnIndex);
+    Q_INVOKABLE void disarm();
 
     //! The song is about to play from the position.
     void beginRun(quint64 songPosition, bool isLooping);
@@ -80,7 +94,7 @@ public:
 
 signals:
     void armedColumnChanged();
-    void startRecordingRequested(QString filePath);
+    void startRecordingRequested(QString filePath, AudioInputChannels channels);
     void stopRecordingRequested();
     void errorTextRequested(QString text);
 
@@ -102,7 +116,6 @@ private:
         std::optional<TimePoint> stop;
     };
 
-    void disarm();
     void setArmedColumn(std::optional<ColumnId> column);
     bool ensureInternalDevice(quint64 trackIndex);
     void stopRecording();

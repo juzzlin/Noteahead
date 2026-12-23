@@ -97,6 +97,9 @@ void AudioService::reinitialize()
 
     m_audioWorker = std::make_unique<AudioWorker>(std::move(audioRecorder), std::move(audioPlayer), m_audioEngine);
     initializeWorker();
+    if (m_monitoredInput) {
+        applyInputMonitoring();
+    }
 
     emit reinitialized();
 }
@@ -148,16 +151,16 @@ void AudioService::onErrorOccurred(QString message)
 
 void AudioService::startRecording(QString filePath, quint32 bufferSize, quint64 startTick)
 {
-    startRecording(filePath, bufferSize, startTick, true);
+    startRecording(filePath, bufferSize, startTick, true, AudioInputChannels::Stereo);
 }
 
-void AudioService::startSampleRecording(QString filePath, quint32 bufferSize)
+void AudioService::startSampleRecording(QString filePath, quint32 bufferSize, AudioInputChannels channels)
 {
     // No start tick: a pad take has no place on the song's timeline.
-    startRecording(filePath, bufferSize, 0, false);
+    startRecording(filePath, bufferSize, 0, false, channels);
 }
 
-void AudioService::startRecording(QString filePath, quint32 bufferSize, quint64 startTick, bool songTake)
+void AudioService::startRecording(QString filePath, quint32 bufferSize, quint64 startTick, bool songTake, AudioInputChannels channels)
 {
     // Zero means "whatever is configured". The sampler has no reason to know about buffer sizes,
     // and a zero handed to RtAudio asks it to open a stream of no length.
@@ -169,10 +172,7 @@ void AudioService::startRecording(QString filePath, quint32 bufferSize, quint64 
     m_currentRecordingFileName = filePath;
     m_currentRecordingStartTick = startTick;
     m_currentRecordingIsSongTake = songTake;
-    const auto functionName = "startRecording";
-    if (const bool invoked = QMetaObject::invokeMethod(m_audioWorker.get(), functionName, Q_ARG(QString, filePath), Q_ARG(quint32, bufferSize)); !invoked) {
-        juzzlin::L(TAG).error() << "Invoking a method failed!: " << functionName;
-    }
+    QMetaObject::invokeMethod(m_audioWorker.get(), [worker = m_audioWorker.get(), filePath, bufferSize, channels] { worker->startRecording(filePath, bufferSize, channels); });
 }
 
 void AudioService::stopRecording(quint64 stopTick)
@@ -298,9 +298,34 @@ QVariantMap AudioService::inputLevels() const
 
 void AudioService::setInputMeterActive(bool active)
 {
+    m_inputMeterActive = active;
     if (const auto meter = m_audioWorker ? m_audioWorker->inputMeter() : nullptr; meter) {
-        meter->setActive(active);
+        meter->setActive(active || m_monitoredInput);
     }
+}
+
+void AudioService::setInputMonitoring(std::optional<AudioInputChannels> channels)
+{
+    if (m_monitoredInput != channels) {
+        m_monitoredInput = channels;
+        applyInputMonitoring();
+    }
+}
+
+void AudioService::applyInputMonitoring()
+{
+    if (!m_audioWorker) {
+        return;
+    }
+    setInputMeterActive(m_inputMeterActive);
+    const auto bufferSize = static_cast<quint32>(m_settingsService->audioBufferSize());
+    QMetaObject::invokeMethod(m_audioWorker.get(), [worker = m_audioWorker.get(), channels = m_monitoredInput, bufferSize] {
+        if (channels) {
+            worker->startInputMonitoring(bufferSize, *channels);
+        } else {
+            worker->stopInputMonitoring();
+        }
+    });
 }
 
 QVariantList AudioService::getInputDevices()

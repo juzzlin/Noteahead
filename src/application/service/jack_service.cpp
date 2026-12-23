@@ -20,6 +20,7 @@
 #include "../../common/denormal_protection.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../infra/audio/audio_engine.hpp"
+#include "../../infra/audio/audio_input_channels.hpp"
 
 #include "settings_service.hpp"
 #include <jack/thread.h>
@@ -175,7 +176,7 @@ jack_nframes_t JackService::currentFrame() const
     return m_lastFrame;
 }
 
-void JackService::startRecording(const QString & filePath)
+void JackService::startRecording(const QString & filePath, AudioInputChannels channels)
 {
     if (!m_client || filePath.isEmpty()) {
         return;
@@ -187,7 +188,9 @@ void JackService::startRecording(const QString & filePath)
 
     try {
         // 2 seconds buffer
-        m_recorder.start(filePath.toStdString(), sampleRate(), 2, sampleRate() * 2 * 2, BitDepth::PCM_24);
+        m_inputChannels = channels;
+        const auto channelCount = recordedChannelCount(channels, 2);
+        m_recorder.start(filePath.toStdString(), sampleRate(), channelCount, sampleRate() * channelCount * 2, BitDepth::PCM_24);
         m_captureClock.reset();
         m_isRecording = true;
         juzzlin::L(TAG).info() << "JACK recording started: " << filePath.toStdString();
@@ -232,6 +235,16 @@ double JackService::outputLatencySeconds() const
 std::optional<AudioCaptureClock::TimePoint> JackService::captureStart() const
 {
     return m_captureClock.start();
+}
+
+void JackService::setInputChannels(AudioInputChannels channels)
+{
+    m_inputChannels = channels;
+}
+
+StereoLevelMeter & JackService::inputMeter()
+{
+    return m_inputMeter;
 }
 
 bool JackService::isRecording() const
@@ -302,8 +315,8 @@ int JackService::processCallback(jack_nframes_t frameCount, void * arg)
         return 0;
     }
 
-    if (self->m_isRecording) {
-        self->m_captureClock.addBlock(std::chrono::steady_clock::now(), frameCount, self->sampleRate());
+    const bool metersInput = self->m_inputMeter.active();
+    if (self->m_isRecording || metersInput) {
         auto inL = static_cast<jack_default_audio_sample_t *>(jack_port_get_buffer(self->m_inputPortL, frameCount));
         auto inR = static_cast<jack_default_audio_sample_t *>(jack_port_get_buffer(self->m_inputPortR, frameCount));
 
@@ -313,12 +326,23 @@ int JackService::processCallback(jack_nframes_t frameCount, void * arg)
         }
 
         for (jack_nframes_t i = 0; i < frameCount; i++) {
-            self->m_recordingInterleavedBuffer[i * 2] = static_cast<int32_t>(inL[i] * 2147483647.0f);
-            self->m_recordingInterleavedBuffer[i * 2 + 1] = static_cast<int32_t>(inR[i] * 2147483647.0f);
+            self->m_recordingInterleavedBuffer[i * 2] = static_cast<int32_t>(std::clamp(inL[i], -1.0f, 1.0f) * 2147483520.0f);
+            self->m_recordingInterleavedBuffer[i * 2 + 1] = static_cast<int32_t>(std::clamp(inR[i], -1.0f, 1.0f) * 2147483520.0f);
         }
 
-        if (!self->m_recorder.push(self->m_recordingInterleavedBuffer.data(), totalSamples)) {
-            // Under PipeWire, we might want to log this but very carefully (not in RT thread)
+        const auto selected = selectInputChannels({ self->m_recordingInterleavedBuffer.data(), totalSamples }, 2, self->m_inputChannels, self->m_selectedInputBuffer);
+        if (metersInput && frameCount) {
+            if (self->m_inputMeterBuffer.size() < selected.size()) {
+                self->m_inputMeterBuffer.resize(selected.size());
+            }
+            std::ranges::transform(selected, self->m_inputMeterBuffer.begin(), [](int32_t sample) { return sample / 2147483648.0; });
+            self->m_inputMeter.write(self->m_inputMeterBuffer.data(), frameCount, self->sampleRate(), static_cast<uint32_t>(selected.size() / frameCount));
+        }
+        if (self->m_isRecording) {
+            self->m_captureClock.addBlock(std::chrono::steady_clock::now(), frameCount, self->sampleRate());
+            if (!self->m_recorder.push(selected.data(), selected.size())) {
+                // Under PipeWire, we might want to log this but very carefully (not in RT thread)
+            }
         }
     }
 

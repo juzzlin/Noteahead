@@ -92,6 +92,10 @@ void setCountInBeats(int beats);
 int recordingLatencyCompensation();
 void setRecordingLatencyCompensation(int milliseconds);
 
+//! AudioInputChannels as an integer: what audio clips were last recorded from.
+int recordingInputChannels();
+void setRecordingInputChannels(int channels);
+
 bool multiThreadedPlaybackEnabled();
 void setMultiThreadedPlaybackEnabled(bool enabled);
 

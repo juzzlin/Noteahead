@@ -25,14 +25,15 @@ class AudioClipRecordingServiceTest : public QObject
     Q_OBJECT
 
 private slots:
-    void test_toggleArmed_trackWithoutInstrument_shouldAddAnAudioTrackDevice();
-    void test_toggleArmed_externalInstrument_shouldRefuse();
-    void test_toggleArmed_recordingAlreadyEnabled_shouldLeaveItEnabled();
+    void test_arm_trackWithoutInstrument_shouldAddAnAudioTrackDevice();
+    void test_arm_externalInstrument_shouldRefuse();
+    void test_arm_recordingAlreadyEnabled_shouldLeaveItEnabled();
     void test_finishTake_shouldPlaceAClipOnEachPattern();
     void test_finishTake_loop_shouldKeepTheLastRound();
     void test_finishTake_stoppedInCountIn_shouldRemoveTheFile();
     void test_finishTake_otherRecording_shouldBeIgnored();
     void test_beginRun_tailStillRecording_shouldStopItFirst();
+    void test_arm_input_shouldBeRecordedAndRemembered();
     void test_songChanged_shouldDisarm();
 };
 

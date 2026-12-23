@@ -84,17 +84,66 @@ bool AudioClipRecordingService::isArmed(quint64 trackIndex, quint64 columnIndex)
     return m_armedColumn == ColumnId { trackIndex, columnIndex };
 }
 
-void AudioClipRecordingService::toggleArmed(quint64 trackIndex, quint64 columnIndex)
+bool AudioClipRecordingService::hasArmedColumn() const
 {
-    if (isArmed(trackIndex, columnIndex)) {
-        disarm();
-    } else if (ensureInternalDevice(trackIndex)) {
-        setArmedColumn(ColumnId { trackIndex, columnIndex });
-        if (!m_settingsService->recordingEnabled()) {
-            m_enabledRecording = true;
-            m_settingsService->setRecordingEnabled(true);
-        }
+    return m_armedColumn.has_value();
+}
+
+AudioInputChannels AudioClipRecordingService::inputChannels() const
+{
+    return m_settingsService->recordingInputChannels();
+}
+
+bool AudioClipRecordingService::isStereo() const
+{
+    return inputChannels() == AudioInputChannels::Stereo;
+}
+
+QString AudioClipRecordingService::armedText() const
+{
+    if (!m_armedColumn) {
+        return {};
     }
+    const auto columnName = m_editorService->columnName(m_armedColumn->first, m_armedColumn->second);
+    const auto trackName = m_editorService->trackName(m_armedColumn->first);
+    const auto name = columnName.isEmpty() ? trackName : trackName + " / " + columnName;
+    switch (inputChannels()) {
+    case AudioInputChannels::Input1:
+        return tr("%1: input 1").arg(name);
+    case AudioInputChannels::Input2:
+        return tr("%1: input 2").arg(name);
+    case AudioInputChannels::Stereo:
+        break;
+    }
+    return tr("%1: inputs 1+2").arg(name);
+}
+
+void AudioClipRecordingService::arm(quint64 trackIndex, quint64 columnIndex, AudioInputChannels channels)
+{
+    if (!ensureInternalDevice(trackIndex)) {
+        return;
+    }
+    m_settingsService->setRecordingInputChannels(channels);
+    setArmedColumn(ColumnId { trackIndex, columnIndex });
+    if (!m_settingsService->recordingEnabled()) {
+        m_enabledRecording = true;
+        m_settingsService->setRecordingEnabled(true);
+    }
+}
+
+void AudioClipRecordingService::armInput1(quint64 trackIndex, quint64 columnIndex)
+{
+    arm(trackIndex, columnIndex, AudioInputChannels::Input1);
+}
+
+void AudioClipRecordingService::armInput2(quint64 trackIndex, quint64 columnIndex)
+{
+    arm(trackIndex, columnIndex, AudioInputChannels::Input2);
+}
+
+void AudioClipRecordingService::armStereo(quint64 trackIndex, quint64 columnIndex)
+{
+    arm(trackIndex, columnIndex, AudioInputChannels::Stereo);
 }
 
 void AudioClipRecordingService::disarm()
@@ -168,7 +217,7 @@ void AudioClipRecordingService::beginTake(const QString & filePath)
     }
     m_currentTake = filePath;
     m_takes[filePath] = { *m_armedColumn, m_run, {} };
-    emit startRecordingRequested(filePath);
+    emit startRecordingRequested(filePath, inputChannels());
 }
 
 std::optional<AudioClipRecordingService::ColumnId> AudioClipRecordingService::takeColumn() const

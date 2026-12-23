@@ -1116,8 +1116,12 @@ void Application::connectPlayerService()
     });
 
     connect(m_playerService.get(), &PlayerService::timelineStarted, m_audioClipRecordingService.get(), &AudioClipRecordingService::setRunTimeline);
-    connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::startRecordingRequested, this, [this](QString filePath) {
-        m_audioService->startSampleRecording(filePath, static_cast<uint32_t>(m_settingsService->audioBufferSize()));
+    connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::startRecordingRequested, this, [this](QString filePath, AudioInputChannels channels) {
+        m_audioService->startSampleRecording(filePath, static_cast<uint32_t>(m_settingsService->audioBufferSize()), channels);
+    });
+    // The input is open for as long as a column is armed, so that its level can be set before a take
+    connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::armedColumnChanged, this, [this]() {
+        m_audioService->setInputMonitoring(m_audioClipRecordingService->armedColumn() ? std::optional { m_audioClipRecordingService->inputChannels() } : std::nullopt);
     });
     connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::stopRecordingRequested, this, [this]() {
         m_audioService->stopRecording(m_playerService->tick());
@@ -1377,6 +1381,7 @@ void Application::retranslateUi()
     }
     m_effectRackController->retranslate();
     m_tipService->retranslate();
+    emit m_audioClipRecordingService->armedColumnChanged();
 }
 
 void Application::initializeApplicationEngine()

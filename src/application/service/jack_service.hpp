@@ -25,6 +25,8 @@
 #include <jack/jack.h>
 #endif
 
+#include "../../common/audio_backend.hpp"
+#include "../../domain/utility/stereo_level_meter.hpp"
 #include "../../infra/audio/audio_capture_clock.hpp"
 #include "../../infra/audio/audio_file_recorder.hpp"
 #include "../../infra/audio/audio_file_streamer.hpp"
@@ -53,9 +55,12 @@ public:
     double bpm() const;
     uint32_t sampleRate() const;
 
-    void startRecording(const QString & filePath);
+    void startRecording(const QString & filePath, AudioInputChannels channels);
     void stopRecording();
     bool isRecording() const;
+    //! What is metered, and recorded unless a recording says otherwise. Not during a recording.
+    void setInputChannels(AudioInputChannels channels);
+    StereoLevelMeter & inputMeter();
     //! When the first frame of the current or last recording was captured, if any was.
     std::optional<AudioCaptureClock::TimePoint> captureStart() const;
     //! How long audio takes between the ports and the hardware they are connected to.
@@ -100,6 +105,10 @@ private:
     std::atomic<bool> m_isRecording { false };
     AudioFileRecorder m_recorder;
     AudioCaptureClock m_captureClock;
+    std::atomic<AudioInputChannels> m_inputChannels { AudioInputChannels::Stereo };
+    StereoLevelMeter m_inputMeter;
+    std::vector<int32_t> m_selectedInputBuffer;
+    std::vector<double> m_inputMeterBuffer;
 
     std::atomic<bool> m_isPlayingPlayback { false };
     AudioFileStreamer m_streamer;

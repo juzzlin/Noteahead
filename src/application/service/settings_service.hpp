@@ -18,7 +18,9 @@
 
 #include <optional>
 
+#include "../../common/audio_backend.hpp"
 #include <QDateTime>
+
 #include <QObject>
 #include <QSize>
 
@@ -137,6 +139,10 @@ public:
     //! How much later than the driver reports a recording comes in, in milliseconds.
     int recordingLatencyCompensation() const;
     void setRecordingLatencyCompensation(int milliseconds);
+
+    //! What audio clips were last recorded from
+    AudioInputChannels recordingInputChannels() const;
+    void setRecordingInputChannels(AudioInputChannels channels);
 
     virtual Q_INVOKABLE bool recordingEnabled() const;
     virtual Q_INVOKABLE void setRecordingEnabled(bool enabled);
@@ -321,6 +327,7 @@ private:
     bool m_recordingEnabled;
     int m_countInBeats;
     int m_recordingLatencyCompensation;
+    AudioInputChannels m_recordingInputChannels;
     int m_audioBackend;
     int m_audioBufferSize;
     int m_audioInputDeviceId;

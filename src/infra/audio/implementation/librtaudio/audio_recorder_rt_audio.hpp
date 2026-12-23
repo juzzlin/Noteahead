@@ -34,8 +34,11 @@ public:
     explicit AudioRecorderRtAudio(AudioEngineS audioEngine = nullptr, RtAudio::Api api = RtAudio::UNSPECIFIED);
     ~AudioRecorderRtAudio() override;
 
-    void start(const std::string & fileName, uint32_t bufferSize) override;
+    void start(const std::string & fileName, uint32_t bufferSize, AudioInputChannels channels) override;
     void stop() override;
+
+    void startMonitoring(uint32_t bufferSize, AudioInputChannels channels) override;
+    void stopMonitoring() override;
 
     std::vector<AudioDevice> getInputDevices() override;
     void setInputDevice(uint32_t deviceId) override;
@@ -50,9 +53,19 @@ private:
 
     uint32_t initializeSoundStream(uint32_t deviceId, uint32_t channelCount, uint32_t sampleRate, uint32_t bufferSize);
 
+    void openInput(uint32_t bufferSize);
+    void closeInput();
+
     RtAudio m_rtAudio;
 
+    //! Whether the input is open, and whether what comes in goes to the file as well
     std::atomic_bool m_running = false;
+    std::atomic_bool m_recording = false;
+    std::atomic<AudioInputChannels> m_inputChannels { AudioInputChannels::Stereo };
+    //! What is monitored between recordings, if anything
+    std::optional<AudioInputChannels> m_monitoredChannels;
+    uint32_t m_monitoringBufferSize = 0;
+    std::vector<int32_t> m_selectedBuffer;
     //! Counted rather than logged where it happens: the callback is the audio thread, and logging
     //! there takes the logger's lock and formats a stream, which is what turns one late block into
     //! several. Reported when the stream stops.

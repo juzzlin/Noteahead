@@ -30,8 +30,13 @@ public:
     explicit AudioRecorderJack(JackServiceS jackService);
     ~AudioRecorderJack() override;
 
-    void start(const std::string & fileName, uint32_t bufferSize) override;
+    StereoLevelMeter & inputMeter() override;
+
+    void start(const std::string & fileName, uint32_t bufferSize, AudioInputChannels channels) override;
     void stop() override;
+
+    void startMonitoring(uint32_t bufferSize, AudioInputChannels channels) override;
+    void stopMonitoring() override;
 
     std::vector<AudioDevice> getInputDevices() override;
     void setInputDevice(uint32_t deviceId) override;
@@ -42,6 +47,7 @@ public:
 
 private:
     JackServiceS m_jackService;
+    std::optional<AudioInputChannels> m_monitoredChannels;
 };
 
 } // namespace noteahead

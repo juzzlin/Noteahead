@@ -45,6 +45,7 @@ const auto idleTimeoutMinutesKey = "idleTimeoutMinutes";
 const auto recordingEnabledKey = "recordingEnabled";
 const auto countInBeatsKey = "countInBeats";
 const auto recordingLatencyCompensationKey = "recordingLatencyCompensation";
+const auto recordingInputChannelsKey = "recordingInputChannels";
 const auto jackSyncEnabledKey = "jackSyncEnabled";
 const auto multiThreadedPlaybackEnabledKey = "multiThreadedPlaybackEnabled";
 const auto jackBpmSyncEnabledKey = "jackBpmSyncEnabled";
@@ -458,6 +459,23 @@ void setRecordingLatencyCompensation(int milliseconds)
     QSettings settings;
     settings.beginGroup(settingsGroupAudio);
     settings.setValue(recordingLatencyCompensationKey, milliseconds);
+    settings.endGroup();
+}
+
+int recordingInputChannels()
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    const auto channels = settings.value(recordingInputChannelsKey, 0).toInt();
+    settings.endGroup();
+    return channels;
+}
+
+void setRecordingInputChannels(int channels)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupAudio);
+    settings.setValue(recordingInputChannelsKey, channels);
     settings.endGroup();
 }
 

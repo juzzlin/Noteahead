@@ -18,6 +18,7 @@
 #include "../../../../common/constants/audio_keys.hpp"
 #include "../../../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../audio_engine.hpp"
+#include "../../audio_input_channels.hpp"
 #include "rtaudio_compat.hpp"
 
 #include <algorithm>
@@ -40,30 +41,32 @@ int AudioRecorderRtAudio::recordCallback(void *, void * inputBuffer,
         self->m_xrunCount.fetch_add(1, std::memory_order_relaxed);
     }
 
-    if (!inputBuffer || !self->m_running) {
+    if (!inputBuffer || !frameCount || !self->m_running) {
         return 0;
     }
 
-    self->m_captureClock.addBlock(std::chrono::steady_clock::now(), frameCount, self->m_sampleRate);
-
-    const auto in = static_cast<int32_t *>(inputBuffer);
-    const size_t totalSamples = frameCount * self->m_channels;
+    const auto interleaved = selectInputChannels({ static_cast<int32_t *>(inputBuffer), static_cast<size_t>(frameCount) * self->m_channels },
+                                                 self->m_channels, self->m_inputChannels, self->m_selectedBuffer);
+    const auto channels = static_cast<uint32_t>(interleaved.size() / frameCount);
 
     // Metered here rather than off the ring buffer: this is what arrived, whether or not the writer
     // keeps up with it. A no-op unless a meter is on screen, and the scratch buffer is sized once.
     if (self->m_inputMeter.active()) {
         constexpr double toUnity = 1.0 / 2147483648.0; // int32 full scale
-        if (self->m_meterBuffer.size() < totalSamples) {
-            self->m_meterBuffer.resize(totalSamples);
+        if (self->m_meterBuffer.size() < interleaved.size()) {
+            self->m_meterBuffer.resize(interleaved.size());
         }
-        for (size_t i = 0; i < totalSamples; i++) {
-            self->m_meterBuffer[i] = static_cast<double>(in[i]) * toUnity;
+        for (size_t i = 0; i < interleaved.size(); i++) {
+            self->m_meterBuffer[i] = static_cast<double>(interleaved[i]) * toUnity;
         }
-        self->m_inputMeter.write(self->m_meterBuffer.data(), frameCount, self->m_sampleRate, self->m_channels);
+        self->m_inputMeter.write(self->m_meterBuffer.data(), frameCount, self->m_sampleRate, channels);
     }
 
-    if (!self->m_recorder.push(in, totalSamples)) {
-        self->m_overflowCount.fetch_add(1, std::memory_order_relaxed);
+    if (self->m_recording) {
+        self->m_captureClock.addBlock(std::chrono::steady_clock::now(), frameCount, self->m_sampleRate);
+        if (!self->m_recorder.push(interleaved.data(), interleaved.size())) {
+            self->m_overflowCount.fetch_add(1, std::memory_order_relaxed);
+        }
     }
 
     return 0;
@@ -80,7 +83,10 @@ AudioRecorderRtAudio::AudioRecorderRtAudio(AudioEngineS audioEngine, RtAudio::Ap
 
 void AudioRecorderRtAudio::setInputDevice(uint32_t deviceId)
 {
-    m_inputDeviceId = deviceId;
+    if (m_inputDeviceId.exchange(deviceId) != deviceId && m_monitoredChannels && !m_recording) {
+        closeInput();
+        openInput(m_monitoringBufferSize);
+    }
 }
 
 std::vector<AudioDevice> AudioRecorderRtAudio::getInputDevices()
@@ -105,6 +111,7 @@ uint32_t AudioRecorderRtAudio::sampleRate()
 
 AudioRecorderRtAudio::~AudioRecorderRtAudio()
 {
+    m_monitoredChannels.reset();
     AudioRecorderRtAudio::stop();
 }
 
@@ -141,56 +148,81 @@ uint32_t AudioRecorderRtAudio::initializeSoundStream(uint32_t deviceId, uint32_t
     return m_rtAudio.getStreamSampleRate();
 }
 
-void AudioRecorderRtAudio::start(const std::string & fileName, uint32_t bufferSize)
+void AudioRecorderRtAudio::openInput(uint32_t bufferSize)
 {
-    if (m_running) {
+    uint32_t sampleRate = static_cast<uint32_t>(Constants::defaultSampleRate());
+    uint32_t channelCount = 2;
+    uint32_t deviceId = 0;
+    std::string deviceName = "JACK System";
+    uint32_t actualBufferSize = bufferSize;
+
+    if (m_rtAudio.getCurrentApi() == RtAudio::UNIX_JACK) {
+        juzzlin::L(TAG).info() << "JACK backend detected, skipping device probe.";
+        deviceId = m_rtAudio.getDefaultInputDevice();
+        const auto deviceInfo = m_rtAudio.getDeviceInfo(deviceId);
+        sampleRate = deviceInfo.preferredSampleRate;
+        deviceName = deviceInfo.name;
+        actualBufferSize = 0; // Let JACK decide
+    } else {
+        if (m_rtAudio.getDeviceCount() < 1) {
+            throw std::runtime_error("No audio devices found!");
+        }
+
+        deviceId = m_inputDeviceId.load();
+        const auto deviceInfo = m_rtAudio.getDeviceInfo(deviceId);
+        sampleRate = deviceInfo.preferredSampleRate ? deviceInfo.preferredSampleRate : static_cast<uint32_t>(Constants::defaultSampleRate());
+        channelCount = std::min(deviceInfo.inputChannels, 2u);
+        deviceName = deviceInfo.name;
+        if (!channelCount) {
+            throw std::runtime_error { "Device " + std::to_string(deviceId) + " has no inputs to record from" };
+        }
+    }
+
+    m_channels = channelCount;
+    const uint32_t actualSampleRate = initializeSoundStream(deviceId, channelCount, sampleRate, actualBufferSize);
+    // What the stream actually opened at, not what was asked for: the meter's peak fallback and
+    // RMS window are in seconds, so a wrong rate makes both of them wrong.
+    m_sampleRate = actualSampleRate;
+    m_meterBuffer.assign(static_cast<size_t>(actualBufferSize ? actualBufferSize : 4096) * channelCount, 0.0);
+
+    juzzlin::L(TAG).info() << "Input open: " << deviceName << ", " << actualSampleRate << " Hz, " << channelCount << " channels";
+    juzzlin::L(TAG).info() << "Buffer size: " << (actualBufferSize == 0 ? "Default" : std::to_string(actualBufferSize));
+    m_selectedBuffer.resize(m_meterBuffer.size());
+    m_running = true;
+}
+
+void AudioRecorderRtAudio::closeInput()
+{
+    m_running = false;
+    try {
+        if (m_rtAudio.isStreamOpen()) {
+            m_rtAudio.closeStream();
+        }
+    } catch (const std::exception & e) {
+        juzzlin::L(TAG).error() << e.what();
+    }
+}
+
+void AudioRecorderRtAudio::start(const std::string & fileName, uint32_t bufferSize, AudioInputChannels channels)
+{
+    if (m_recording) {
         stop();
     }
 
     try {
-        uint32_t sampleRate = static_cast<uint32_t>(Constants::defaultSampleRate());
-        uint32_t channelCount = 2;
-        uint32_t deviceId = 0;
-        std::string deviceName = "JACK System";
-        uint32_t actualBufferSize = bufferSize;
-
-        if (m_rtAudio.getCurrentApi() == RtAudio::UNIX_JACK) {
-            juzzlin::L(TAG).info() << "JACK backend detected, skipping device probe.";
-            deviceId = m_rtAudio.getDefaultInputDevice();
-            const auto deviceInfo = m_rtAudio.getDeviceInfo(deviceId);
-            sampleRate = deviceInfo.preferredSampleRate;
-            deviceName = deviceInfo.name;
-            actualBufferSize = 0; // Let JACK decide
-        } else {
-            if (m_rtAudio.getDeviceCount() < 1) {
-                throw std::runtime_error("No audio devices found!");
-            }
-
-            deviceId = m_inputDeviceId.load();
-            const auto deviceInfo = m_rtAudio.getDeviceInfo(deviceId);
-            sampleRate = deviceInfo.preferredSampleRate ? deviceInfo.preferredSampleRate : static_cast<uint32_t>(Constants::defaultSampleRate());
-            channelCount = std::min(deviceInfo.inputChannels, 2u);
-            deviceName = deviceInfo.name;
-            if (!channelCount) {
-                throw std::runtime_error { "Device " + std::to_string(deviceId) + " has no inputs to record from" };
-            }
+        if (!m_running) {
+            openInput(bufferSize);
         }
-
-        m_channels = channelCount;
-        const uint32_t actualSampleRate = initializeSoundStream(deviceId, channelCount, sampleRate, actualBufferSize);
-        // What the stream actually opened at, not what was asked for: the meter's peak fallback and
-        // RMS window are in seconds, so a wrong rate makes both of them wrong.
-        m_sampleRate = actualSampleRate;
-        m_meterBuffer.assign(static_cast<size_t>(actualBufferSize ? actualBufferSize : 4096) * channelCount, 0.0);
-
-        juzzlin::L(TAG).info() << "Recording from device: " << deviceName << ", " << actualSampleRate << " Hz, " << channelCount << " channels (24-bit WAV)";
-        juzzlin::L(TAG).info() << "Buffer size: " << (actualBufferSize == 0 ? "Default" : std::to_string(actualBufferSize));
-
+        m_inputChannels = channels;
+        const auto channelCount = recordedChannelCount(channels, m_channels);
         // 2 seconds buffer
-        m_recorder.start(fileName, actualSampleRate, channelCount, actualSampleRate * channelCount * 2, BitDepth::PCM_24);
-
+        m_recorder.start(fileName, m_sampleRate, channelCount, m_sampleRate * channelCount * 2, BitDepth::PCM_24);
         m_captureClock.reset();
-        m_running = true;
+        // Those counted while only monitoring did the take no harm
+        m_xrunCount = 0;
+        m_overflowCount = 0;
+        m_recording = true;
+        juzzlin::L(TAG).info() << "Recording " << channelCount << " channel(s) as 24-bit WAV";
     } catch (...) {
         stop();
         throw;
@@ -199,20 +231,16 @@ void AudioRecorderRtAudio::start(const std::string & fileName, uint32_t bufferSi
 
 void AudioRecorderRtAudio::stop()
 {
-    const bool wasRunning = m_running;
-    m_running = false;
-
-    try {
-        if (m_rtAudio.isStreamOpen()) {
-            m_rtAudio.closeStream();
-        }
-    } catch (const std::exception & e) {
-        juzzlin::L(TAG).error() << e.what();
+    const bool wasRecording = m_recording.exchange(false);
+    if (m_monitoredChannels) {
+        m_inputChannels = *m_monitoredChannels;
+    } else {
+        closeInput();
     }
 
     m_recorder.stop();
 
-    if (wasRunning) {
+    if (wasRecording) {
         if (const auto xruns = m_xrunCount.exchange(0); xruns) {
             juzzlin::L(TAG).warning() << "Stream under/overflows detected during recording: " << xruns;
         }
@@ -220,6 +248,26 @@ void AudioRecorderRtAudio::stop()
             juzzlin::L(TAG).error() << "Ring buffer overflows, data lost: " << overflows;
         }
         juzzlin::L(TAG).info() << "Recording stopped";
+    }
+}
+
+void AudioRecorderRtAudio::startMonitoring(uint32_t bufferSize, AudioInputChannels channels)
+{
+    m_monitoredChannels = channels;
+    m_monitoringBufferSize = bufferSize;
+    if (!m_recording) {
+        m_inputChannels = channels;
+        if (!m_running) {
+            openInput(bufferSize);
+        }
+    }
+}
+
+void AudioRecorderRtAudio::stopMonitoring()
+{
+    m_monitoredChannels.reset();
+    if (!m_recording) {
+        closeInput();
     }
 }
 

@@ -30,6 +30,13 @@ Item {
     property bool showMarker: true
     property bool smooth: false
     property string toolTipPrefix: qsTr("Pre-insert level")
+    //! What the tooltip says; a meter of something else gives its own
+    property string toolTipText: {
+        const peakText = root.peakDb <= root.minimumDb ? "-∞" : root.peakDb.toFixed(1);
+        const rmsText = root.rmsDb <= root.minimumDb ? "-∞" : root.rmsDb.toFixed(1);
+        const baseText = qsTr("%1: %2 dBFS peak, %3 dBFS RMS.").arg(root.toolTipPrefix).arg(peakText).arg(rmsText);
+        return root.showMarker ? baseText + " " + qsTr("The marker is %1 dBFS.").arg(root.markerDb) : baseText;
+    }
 
     implicitHeight: 18
 
@@ -101,12 +108,7 @@ Item {
 
     ToolTip.visible: hoverArea.containsMouse
     ToolTip.delay: Constants.toolTipDelay
-    ToolTip.text: {
-        const peakText = root.peakDb <= root.minimumDb ? "-∞" : root.peakDb.toFixed(1);
-        const rmsText = root.rmsDb <= root.minimumDb ? "-∞" : root.rmsDb.toFixed(1);
-        const baseText = qsTr("%1: %2 dBFS peak, %3 dBFS RMS.").arg(root.toolTipPrefix).arg(peakText).arg(rmsText);
-        return root.showMarker ? baseText + " " + qsTr("The marker is %1 dBFS.").arg(root.markerDb) : baseText;
-    }
+    ToolTip.text: root.toolTipText
 
     MouseArea {
         id: hoverArea

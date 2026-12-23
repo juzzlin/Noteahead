@@ -47,11 +47,14 @@ public:
     //!
     //! On the base rather than on a backend, so that asking for the input level does not mean knowing
     //! which backend is open. A backend that has no per-buffer hook to fill it leaves it silent.
-    StereoLevelMeter & inputMeter();
-    const StereoLevelMeter & inputMeter() const;
+    virtual StereoLevelMeter & inputMeter();
 
-    virtual void start(const std::string & fileName, uint32_t bufferSize);
+    virtual void start(const std::string & fileName, uint32_t bufferSize, AudioInputChannels channels);
     virtual void stop();
+
+    //! Keeps the input open between recordings, so that its level can be read before one.
+    virtual void startMonitoring(uint32_t bufferSize, AudioInputChannels channels);
+    virtual void stopMonitoring();
 
     virtual std::vector<AudioDevice> getInputDevices();
     virtual void setInputDevice(uint32_t deviceId);

@@ -117,8 +117,10 @@ ApplicationWindow {
     }
     AudioWaveView {
         id: audioWaveView
-        height: settingsService.waveViewEnabled ? bottomBar.height : 0
-        visible: settingsService.waveViewEnabled
+        // Shown for the input level while a column is armed, whatever the setting
+        readonly property bool shown: settingsService.waveViewEnabled || audioClipRecordingService.hasArmedColumn
+        height: shown ? bottomBar.height : 0
+        visible: shown
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right

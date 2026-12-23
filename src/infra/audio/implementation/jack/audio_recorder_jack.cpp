@@ -28,10 +28,15 @@ AudioRecorderJack::AudioRecorderJack(JackServiceS jackService)
 
 AudioRecorderJack::~AudioRecorderJack() = default;
 
-void AudioRecorderJack::start(const std::string & fileName, uint32_t /*bufferSize*/)
+StereoLevelMeter & AudioRecorderJack::inputMeter()
+{
+    return m_jackService ? m_jackService->inputMeter() : AudioRecorder::inputMeter();
+}
+
+void AudioRecorderJack::start(const std::string & fileName, uint32_t /*bufferSize*/, AudioInputChannels channels)
 {
     if (m_jackService) {
-        m_jackService->startRecording(QString::fromStdString(fileName));
+        m_jackService->startRecording(QString::fromStdString(fileName), channels);
     }
 }
 
@@ -39,7 +44,24 @@ void AudioRecorderJack::stop()
 {
     if (m_jackService) {
         m_jackService->stopRecording();
+        if (m_monitoredChannels) {
+            m_jackService->setInputChannels(*m_monitoredChannels);
+        }
     }
+}
+
+void AudioRecorderJack::startMonitoring(uint32_t /*bufferSize*/, AudioInputChannels channels)
+{
+    // The ports are always open, so there is only the choice of what to meter
+    m_monitoredChannels = channels;
+    if (m_jackService && !m_jackService->isRecording()) {
+        m_jackService->setInputChannels(channels);
+    }
+}
+
+void AudioRecorderJack::stopMonitoring()
+{
+    m_monitoredChannels.reset();
 }
 
 std::vector<AudioDevice> AudioRecorderJack::getInputDevices()

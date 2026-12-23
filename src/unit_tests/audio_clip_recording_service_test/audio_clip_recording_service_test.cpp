@@ -91,41 +91,41 @@ struct Fixture
 
 } // namespace
 
-void AudioClipRecordingServiceTest::test_toggleArmed_trackWithoutInstrument_shouldAddAnAudioTrackDevice()
+void AudioClipRecordingServiceTest::test_arm_trackWithoutInstrument_shouldAddAnAudioTrackDevice()
 {
     Fixture f;
-    f.service.toggleArmed(2, 0);
+    f.service.armInput1(2, 0);
     QVERIFY(f.service.isArmed(2, 0));
     QVERIFY(!f.service.isArmed(1, 0));
     QVERIFY(f.settingsService->recordingEnabled());
     QVERIFY(std::dynamic_pointer_cast<AudioTrackDevice>(f.deviceService->device(size_t { 0 })));
     QCOMPARE(f.editorService->instrument(2)->midiAddress().portName(), Constants::internalDevicePortPrefix() + " 1");
 
-    f.service.toggleArmed(2, 0);
+    f.service.disarm();
     QVERIFY(!f.service.armedColumn());
     QVERIFY(!f.settingsService->recordingEnabled());
 
     // The device is there already
-    f.service.toggleArmed(2, 0);
+    f.service.armInput1(2, 0);
     QVERIFY(!f.deviceService->device(size_t { 1 }));
 }
 
-void AudioClipRecordingServiceTest::test_toggleArmed_externalInstrument_shouldRefuse()
+void AudioClipRecordingServiceTest::test_arm_externalInstrument_shouldRefuse()
 {
     Fixture f;
     f.editorService->setInstrumentPortName(0, "USB MIDI 1");
     QSignalSpy spy { &f.service, &AudioClipRecordingService::errorTextRequested };
-    f.service.toggleArmed(0, 0);
+    f.service.armInput1(0, 0);
     QCOMPARE(spy.count(), 1);
     QVERIFY(!f.service.armedColumn());
 }
 
-void AudioClipRecordingServiceTest::test_toggleArmed_recordingAlreadyEnabled_shouldLeaveItEnabled()
+void AudioClipRecordingServiceTest::test_arm_recordingAlreadyEnabled_shouldLeaveItEnabled()
 {
     Fixture f;
     f.settingsService->setRecordingEnabled(true);
-    f.service.toggleArmed(0, 0);
-    f.service.toggleArmed(0, 0);
+    f.service.armInput1(0, 0);
+    f.service.disarm();
     QVERIFY(f.settingsService->recordingEnabled());
     f.settingsService->setRecordingEnabled(false);
 }
@@ -135,7 +135,7 @@ void AudioClipRecordingServiceTest::test_finishTake_shouldPlaceAClipOnEachPatter
     Fixture f;
     f.editorService->setSongLength(2);
     f.editorService->setPatternAtSongPosition(1, 1);
-    f.service.toggleArmed(1, 0);
+    f.service.armInput1(1, 0);
 
     // The recording starts a second ahead of the song, which is heard and played 50 ms late
     const TimePoint captureStart { 100s };
@@ -171,7 +171,7 @@ void AudioClipRecordingServiceTest::test_finishTake_shouldPlaceAClipOnEachPatter
 void AudioClipRecordingServiceTest::test_finishTake_loop_shouldKeepTheLastRound()
 {
     Fixture f;
-    f.service.toggleArmed(0, 0);
+    f.service.armInput1(0, 0);
     const TimePoint start { 100s };
     const auto filePath = f.writeAudioFile("take.wav", 3 * f.patternSeconds());
     f.service.beginRun(0, true);
@@ -193,7 +193,7 @@ void AudioClipRecordingServiceTest::test_finishTake_loop_shouldKeepTheLastRound(
 void AudioClipRecordingServiceTest::test_finishTake_stoppedInCountIn_shouldRemoveTheFile()
 {
     Fixture f;
-    f.service.toggleArmed(0, 0);
+    f.service.armInput1(0, 0);
     const TimePoint start { 100s };
     const auto filePath = f.writeAudioFile("take.wav", 1.0);
     f.service.beginRun(0, false);
@@ -208,7 +208,7 @@ void AudioClipRecordingServiceTest::test_finishTake_stoppedInCountIn_shouldRemov
 void AudioClipRecordingServiceTest::test_finishTake_otherRecording_shouldBeIgnored()
 {
     Fixture f;
-    f.service.toggleArmed(0, 0);
+    f.service.armInput1(0, 0);
     f.service.beginRun(0, false);
     const auto filePath = f.writeAudioFile("pad.wav", 1.0);
     f.service.finishTake(filePath, TimePoint { 1s }, 0.0);
@@ -219,7 +219,7 @@ void AudioClipRecordingServiceTest::test_finishTake_otherRecording_shouldBeIgnor
 void AudioClipRecordingServiceTest::test_beginRun_tailStillRecording_shouldStopItFirst()
 {
     Fixture f;
-    f.service.toggleArmed(0, 0);
+    f.service.armInput1(0, 0);
     QSignalSpy stopSpy { &f.service, &AudioClipRecordingService::stopRecordingRequested };
     f.service.beginRun(0, false);
     f.service.beginTake("first.wav");
@@ -232,10 +232,29 @@ void AudioClipRecordingServiceTest::test_beginRun_tailStillRecording_shouldStopI
     QVERIFY(f.service.takeColumn());
 }
 
+void AudioClipRecordingServiceTest::test_arm_input_shouldBeRecordedAndRemembered()
+{
+    Fixture f;
+    f.service.armInput2(0, 0);
+    QCOMPARE(f.service.inputChannels(), AudioInputChannels::Input2);
+    QVERIFY(!f.service.isStereo());
+    QVERIFY(f.service.armedText().endsWith("input 2"));
+    QCOMPARE(SettingsService {}.recordingInputChannels(), AudioInputChannels::Input2);
+
+    // Another input on the armed column
+    f.service.armStereo(0, 0);
+    QVERIFY(f.service.isArmed(0, 0));
+    std::optional<AudioInputChannels> recorded;
+    connect(&f.service, &AudioClipRecordingService::startRecordingRequested, this, [&](QString, AudioInputChannels channels) { recorded = channels; });
+    f.service.beginRun(0, false);
+    f.service.beginTake("take.wav");
+    QCOMPARE(recorded, std::optional { AudioInputChannels::Stereo });
+}
+
 void AudioClipRecordingServiceTest::test_songChanged_shouldDisarm()
 {
     Fixture f;
-    f.service.toggleArmed(0, 0);
+    f.service.armInput1(0, 0);
     f.editorService->initialize();
     QVERIFY(!f.service.armedColumn());
 }

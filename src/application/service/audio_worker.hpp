@@ -44,7 +44,9 @@ public:
 
     Q_INVOKABLE void initializeRealTimeStream(quint32 bufferSize);
 
-    Q_INVOKABLE void startRecording(QString filePath, quint32 bufferSize);
+    void startRecording(QString filePath, quint32 bufferSize, AudioInputChannels channels);
+    void startInputMonitoring(quint32 bufferSize, AudioInputChannels channels);
+    void stopInputMonitoring();
     Q_INVOKABLE void stopRecording();
 
     //! The recorder's input level tap, or nullptr when there is no recorder.
