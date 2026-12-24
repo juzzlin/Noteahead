@@ -283,8 +283,7 @@ void DrumPadDialogModel::renderWaveform()
             m_waveformDuration = preview.durationSeconds;
             m_audibleLength = preview.audibleSeconds;
             m_waveformEnvelope = envelope;
-            emit waveformChanged();
-        }, Qt::QueuedConnection);
+            emit waveformChanged(); }, Qt::QueuedConnection);
     });
 }
 
