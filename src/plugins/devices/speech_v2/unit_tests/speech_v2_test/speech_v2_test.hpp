@@ -39,6 +39,8 @@ private slots:
     void test_midiPitchBend_shouldShiftPitchByConfiguredRange();
     void test_panSpread_shouldWidenToStereoAndStayBalanced();
     void test_dialogModel_roundTripAndRequestSettings();
+    void test_textToPhonemesV2_incredible_shouldStressCredFlapDAndReduceIble();
+    void test_sequencerV2_fitModeStretch_shouldNotStretchPlosivesOrFricatives();
 };
 
 } // namespace noteahead
