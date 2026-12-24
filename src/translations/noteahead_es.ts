@@ -680,6 +680,83 @@
     </message>
 </context>
 <context>
+    <name>AudioClipLevelDialog</name>
+    <message>
+        <source>Audio clip level and fades</source>
+        <translation>Nivel y fundidos del clip de audio</translation>
+    </message>
+    <message>
+        <source>Gain (dB):</source>
+        <translation>Ganancia (dB):</translation>
+    </message>
+    <message>
+        <source>Same gain for every clip of this recording</source>
+        <translation>La misma ganancia para todos los clips de esta grabación</translation>
+    </message>
+    <message>
+        <source>Fade in (ms):</source>
+        <translation>Fundido de entrada (ms):</translation>
+    </message>
+    <message>
+        <source>Fade out (ms):</source>
+        <translation>Desvanecimiento (ms):</translation>
+    </message>
+</context>
+<context>
+    <name>AudioClipMenu</name>
+    <message>
+        <source>Cut</source>
+        <translation>Cortar</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Move to cursor line</source>
+        <translation>Mover a la línea del cursor</translation>
+    </message>
+    <message>
+        <source>Nudge...</source>
+        <translation>Desplazar ligeramente...</translation>
+    </message>
+    <message>
+        <source>Trim silence</source>
+        <translation>Recortar silencio</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Normalizar</translation>
+    </message>
+    <message>
+        <source>Level and fades...</source>
+        <translation>Nivel y fundidos...</translation>
+    </message>
+    <message>
+        <source>Editor menu...</source>
+        <translation>Menú del editor...</translation>
+    </message>
+</context>
+<context>
+    <name>AudioClipNudgeDialog</name>
+    <message>
+        <source>Nudge audio clip</source>
+        <translation>Desplazar ligeramente el clip de audio</translation>
+    </message>
+    <message>
+        <source>Milliseconds:</source>
+        <translation>Milisegundos:</translation>
+    </message>
+    <message>
+        <source>Negative is earlier. Moves every clip of the same recording, so that a take over several patterns stays whole.</source>
+        <translation>Un valor negativo adelanta. Mueve todos los clips de la misma grabación, para que una toma repartida en varios patrones siga entera.</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -967,6 +1044,33 @@
     <message>
         <source>Renders the devices on all cores instead of one. Much faster, but not deterministic: the same song renders to a file that differs in the last bits every time. Leave this off when you need two renders to be identical.</source>
         <translation>Renderiza los dispositivos en todos los núcleos en lugar de uno. Mucho más rápido, pero no determinista: la misma canción produce cada vez un archivo que difiere en los últimos bits. Déjalo desactivado cuando necesites que dos renderizados sean idénticos.</translation>
+    </message>
+</context>
+<context>
+    <name>AudioTrackDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Plays the audio clips on its track.</source>
+        <translation>Reproduce los clips de audio de su pista.</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Ganancia</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Paneo</translation>
     </message>
 </context>
 <context>
@@ -6313,6 +6417,21 @@
     </message>
 </context>
 <context>
+    <name>InputLevelView</name>
+    <message>
+        <source>Recording</source>
+        <translation>Grabando</translation>
+    </message>
+    <message>
+        <source>Input level. Leave some room at the top: a take that reaches 0 dBFS is distorted.</source>
+        <translation>Nivel de entrada. Deja algo de margen arriba: una toma que llega a 0 dBFS se distorsiona.</translation>
+    </message>
+    <message>
+        <source>Highest peak. Click to reset.</source>
+        <translation>Pico más alto. Haz clic para restablecer.</translation>
+    </message>
+</context>
+<context>
     <name>IntegerInputDialog</name>
     <message>
         <source>Choose a value (%1-%2):</source>
@@ -8892,6 +9011,14 @@
         <translation>Ajustes de dispositivo de Noteahead</translation>
     </message>
     <message>
+        <source>Import Audio</source>
+        <translation>Importar audio</translation>
+    </message>
+    <message>
+        <source>Audio files</source>
+        <translation>Archivos de audio</translation>
+    </message>
+    <message>
         <source>Import Device Settings</source>
         <translation>Importar ajustes de dispositivo</translation>
     </message>
@@ -9212,6 +9339,34 @@
     <message>
         <source>In all patterns</source>
         <translation>En todos los patrones</translation>
+    </message>
+    <message>
+        <source>Audio clips</source>
+        <translation>Clips de audio</translation>
+    </message>
+    <message>
+        <source>Record from input 1</source>
+        <translation>Grabar de la entrada 1</translation>
+    </message>
+    <message>
+        <source>Record from input 2</source>
+        <translation>Grabar de la entrada 2</translation>
+    </message>
+    <message>
+        <source>Record in stereo from inputs 1+2</source>
+        <translation>Grabar en estéreo de las entradas 1+2</translation>
+    </message>
+    <message>
+        <source>Disarm recording</source>
+        <translation>Desarmar la grabación</translation>
+    </message>
+    <message>
+        <source>Paste audio clip</source>
+        <translation>Pegar clip de audio</translation>
+    </message>
+    <message>
+        <source>Import audio...</source>
+        <translation>Importar audio...</translation>
     </message>
     <message>
         <source>Split by note...</source>
@@ -9738,6 +9893,10 @@
     <message>
         <source>Delete unused patterns</source>
         <translation>Eliminar patrones sin usar</translation>
+    </message>
+    <message>
+        <source>Clean up recordings...</source>
+        <translation>Limpiar grabaciones...</translation>
     </message>
     <message>
         <source>Reset instruments</source>
@@ -11412,6 +11571,10 @@
     <message>
         <source>Open column settings</source>
         <translation>Abrir los ajustes de la columna</translation>
+    </message>
+    <message>
+        <source>Armed for recording: playing the song records onto this column. Click to disarm.</source>
+        <translation>Armada para grabar: al reproducir la canción se graba en esta columna. Haz clic para desarmar.</translation>
     </message>
     <message>
         <source>Set column name</source>
@@ -14355,6 +14518,56 @@
     </message>
 </context>
 <context>
+    <name>RecordingFilesDialog</name>
+    <message>
+        <source>Clean up recordings</source>
+        <translation>Limpiar grabaciones</translation>
+    </message>
+    <message>
+        <source>Recordings next to the project file that the project does not need. Recordings of the whole song are listed too, so select only what you want to remove.</source>
+        <translation>Grabaciones junto al archivo del proyecto que el proyecto no necesita. También aparecen las grabaciones de la canción entera, así que selecciona solo lo que quieras quitar.</translation>
+    </message>
+    <message>
+        <source>There is nothing to clean up.</source>
+        <translation>No hay nada que limpiar.</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Seleccionar todo</translation>
+    </message>
+    <message>
+        <source>Move to trash</source>
+        <translation>Mover a la papelera</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingLatencyDialog</name>
+    <message>
+        <source>Measure recording latency</source>
+        <translation>Medir la latencia de grabación</translation>
+    </message>
+    <message>
+        <source>Connect an output of the audio interface to one of its inputs with a cable, and turn the headphones and speakers down. Five clicks are played.</source>
+        <translation>Conecta con un cable una salida de la interfaz de audio a una de sus entradas y baja el volumen de los auriculares y altavoces. Suenan cinco clics.</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation>Medir</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Usar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
     <name>ReferenceDialog</name>
     <message>
         <source>Reference (Slot %1)</source>
@@ -15487,6 +15700,38 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
         <translation>Actualizar la lista de dispositivos de entrada</translation>
     </message>
     <message>
+        <source>Count-in before recording:</source>
+        <translation>Cuenta previa antes de grabar:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 pulsos</translation>
+    </message>
+    <message>
+        <source>Count beats before the song starts when audio recording is enabled</source>
+        <translation>Contar pulsos antes de que empiece la canción cuando la grabación de audio está activada</translation>
+    </message>
+    <message>
+        <source>Recording latency compensation (ms):</source>
+        <translation>Compensación de latencia de grabación (ms):</translation>
+    </message>
+    <message>
+        <source>Raise this if recorded clips play late against the song. The latency the audio driver reports is taken into account already.</source>
+        <translation>Súbelo si los clips grabados suenan tarde respecto a la canción. La latencia que indica el controlador de audio ya se tiene en cuenta.</translation>
+    </message>
+    <message>
+        <source>Measure...</source>
+        <translation>Medir...</translation>
+    </message>
+    <message>
+        <source>Measure the latency with a cable from an output to an input</source>
+        <translation>Medir la latencia con un cable de una salida a una entrada</translation>
+    </message>
+    <message>
         <source>Output</source>
         <translation>Salida</translation>
     </message>
@@ -16334,6 +16579,14 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
     <message>
         <source>Paste the copied selection</source>
         <translation>Pegar la selección copiada</translation>
+    </message>
+    <message>
+        <source>Ctrl + drag</source>
+        <translation>Ctrl + arrastrar</translation>
+    </message>
+    <message>
+        <source>Move an audio clip, or trim it from an end; with Shift, off the lines</source>
+        <translation>Mover un clip de audio o recortarlo por un extremo; con Shift, sin ajustarse a las líneas</translation>
     </message>
     <message>
         <source>Alt + F9</source>
@@ -23175,12 +23428,58 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
         <translation>El proyecto se cargó, pero no se pudieron leer estas muestras:</translation>
     </message>
     <message>
+        <source>Stop the song before measuring.</source>
+        <translation>Detén la canción antes de medir.</translation>
+    </message>
+    <message>
         <source>The project needs to be saved before audio can be recorded.</source>
         <translation>Hay que guardar el proyecto antes de poder grabar audio.</translation>
     </message>
     <message>
         <source>MIDI is not available on this system, so external MIDI devices cannot be used. Internal devices work as usual.</source>
         <translation>MIDI no está disponible en este sistema, por lo que no se pueden usar dispositivos MIDI externos. Los dispositivos internos funcionan como siempre.</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::AudioClipRecordingService</name>
+    <message>
+        <source>%1: input 1</source>
+        <translation>%1: entrada 1</translation>
+    </message>
+    <message>
+        <source>%1: input 2</source>
+        <translation>%1: entrada 2</translation>
+    </message>
+    <message>
+        <source>%1: inputs 1+2</source>
+        <translation>%1: entradas 1+2</translation>
+    </message>
+    <message>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
+        <translation>La pista usa un dispositivo MIDI externo, que no puede reproducir clips de audio. Graba en una pista con un dispositivo interno o sin instrumento.</translation>
+    </message>
+    <message>
+        <source>The device rack has no free slot for an Audio Track device.</source>
+        <translation>El rack de dispositivos no tiene ningún hueco libre para un dispositivo Audio Track.</translation>
+    </message>
+    <message>
+        <source>Nothing was recorded. Check the audio input device in the settings.</source>
+        <translation>No se grabó nada. Comprueba el dispositivo de entrada de audio en los ajustes.</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::AudioClipService</name>
+    <message>
+        <source>The project loaded, but the audio of these clips is missing:</source>
+        <translation>El proyecto se cargó, pero falta el audio de estos clips:</translation>
+    </message>
+    <message>
+        <source>The project was saved without the audio of these clips, as their files are missing:</source>
+        <translation>El proyecto se guardó sin el audio de estos clips, porque faltan sus archivos:</translation>
+    </message>
+    <message>
+        <source>Cannot read audio file: %1</source>
+        <translation>No se puede leer el archivo de audio: %1</translation>
     </message>
 </context>
 <context>
@@ -24531,6 +24830,46 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
     <message>
         <source>-</source>
         <translation>-</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::RecordingFilesModel</name>
+    <message>
+        <source>These files could not be moved to the trash:</source>
+        <translation>No se pudieron mover a la papelera estos archivos:</translation>
+    </message>
+    <message>
+        <source>Selected: %1 of %2 (%3)</source>
+        <translation>Seleccionadas: %1 de %2 (%3)</translation>
+    </message>
+    <message>
+        <source>The audio is saved in the project</source>
+        <translation>El audio está guardado en el proyecto</translation>
+    </message>
+    <message>
+        <source>Not used in the project</source>
+        <translation>No se usa en el proyecto</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::RecordingLatencyService</name>
+    <message>
+        <source>Measuring...</source>
+        <translation>Midiendo...</translation>
+    </message>
+    <message>
+        <source>The clicks were not heard. Check the cable, the input level and the input device.</source>
+        <translation>No se oyeron los clics. Comprueba el cable, el nivel de entrada y el dispositivo de entrada.</translation>
+    </message>
+    <message>
+        <source>The clicks came in unevenly, by %1 ms. Try again, or with a larger buffer.</source>
+        <translation>Los clics llegaron de forma irregular, con %1 ms de diferencia. Inténtalo de nuevo o con un búfer mayor.</translation>
+    </message>
+    <message>
+        <source>Measured latency: %1 ms, of which the audio driver reports %2 ms.
+Compensation needed: %3 ms.</source>
+        <translation>Latencia medida: %1 ms, de los cuales el controlador de audio indica %2 ms.
+Compensación necesaria: %3 ms.</translation>
     </message>
 </context>
 <context>

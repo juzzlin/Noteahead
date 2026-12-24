@@ -680,6 +680,83 @@
     </message>
 </context>
 <context>
+    <name>AudioClipLevelDialog</name>
+    <message>
+        <source>Audio clip level and fades</source>
+        <translation>Niveau en fades van audioclip</translation>
+    </message>
+    <message>
+        <source>Gain (dB):</source>
+        <translation>Gain (dB):</translation>
+    </message>
+    <message>
+        <source>Same gain for every clip of this recording</source>
+        <translation>Dezelfde gain voor elke clip van deze opname</translation>
+    </message>
+    <message>
+        <source>Fade in (ms):</source>
+        <translation>Infaden (ms):</translation>
+    </message>
+    <message>
+        <source>Fade out (ms):</source>
+        <translation>Uitfaden (ms):</translation>
+    </message>
+</context>
+<context>
+    <name>AudioClipMenu</name>
+    <message>
+        <source>Cut</source>
+        <translation>Knippen</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopiëren</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Move to cursor line</source>
+        <translation>Naar cursorregel verplaatsen</translation>
+    </message>
+    <message>
+        <source>Nudge...</source>
+        <translation>Iets verschuiven...</translation>
+    </message>
+    <message>
+        <source>Trim silence</source>
+        <translation>Stilte wegknippen</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Normaliseren</translation>
+    </message>
+    <message>
+        <source>Level and fades...</source>
+        <translation>Niveau en fades...</translation>
+    </message>
+    <message>
+        <source>Editor menu...</source>
+        <translation>Editormenu...</translation>
+    </message>
+</context>
+<context>
+    <name>AudioClipNudgeDialog</name>
+    <message>
+        <source>Nudge audio clip</source>
+        <translation>Audioclip iets verschuiven</translation>
+    </message>
+    <message>
+        <source>Milliseconds:</source>
+        <translation>Milliseconden:</translation>
+    </message>
+    <message>
+        <source>Negative is earlier. Moves every clip of the same recording, so that a take over several patterns stays whole.</source>
+        <translation>Negatief is eerder. Verschuift elke clip van dezelfde opname, zodat een opname over meerdere patronen heel blijft.</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -967,6 +1044,33 @@
     <message>
         <source>Renders the devices on all cores instead of one. Much faster, but not deterministic: the same song renders to a file that differs in the last bits every time. Leave this off when you need two renders to be identical.</source>
         <translation>Rendert de apparaten op alle cores in plaats van op één. Veel sneller, maar niet deterministisch: hetzelfde nummer levert elke keer een bestand op dat in de laatste bits verschilt. Laat dit uit staan wanneer twee renders identiek moeten zijn.</translation>
+    </message>
+</context>
+<context>
+    <name>AudioTrackDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuleren</translation>
+    </message>
+    <message>
+        <source>Plays the audio clips on its track.</source>
+        <translation>Speelt de audioclips op zijn track af.</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panning</translation>
     </message>
 </context>
 <context>
@@ -6313,6 +6417,21 @@
     </message>
 </context>
 <context>
+    <name>InputLevelView</name>
+    <message>
+        <source>Recording</source>
+        <translation>Opname</translation>
+    </message>
+    <message>
+        <source>Input level. Leave some room at the top: a take that reaches 0 dBFS is distorted.</source>
+        <translation>Ingangsniveau. Laat bovenaan wat ruimte: een opname die 0 dBFS bereikt, is vervormd.</translation>
+    </message>
+    <message>
+        <source>Highest peak. Click to reset.</source>
+        <translation>Hoogste piek. Klik om te resetten.</translation>
+    </message>
+</context>
+<context>
     <name>IntegerInputDialog</name>
     <message>
         <source>Choose a value (%1-%2):</source>
@@ -8892,6 +9011,14 @@
         <translation>Noteahead-apparaatinstellingen</translation>
     </message>
     <message>
+        <source>Import Audio</source>
+        <translation>Audio importeren</translation>
+    </message>
+    <message>
+        <source>Audio files</source>
+        <translation>Audiobestanden</translation>
+    </message>
+    <message>
         <source>Import Device Settings</source>
         <translation>Apparaatinstellingen importeren</translation>
     </message>
@@ -9212,6 +9339,34 @@
     <message>
         <source>In all patterns</source>
         <translation>In alle patronen</translation>
+    </message>
+    <message>
+        <source>Audio clips</source>
+        <translation>Audioclips</translation>
+    </message>
+    <message>
+        <source>Record from input 1</source>
+        <translation>Opnemen van ingang 1</translation>
+    </message>
+    <message>
+        <source>Record from input 2</source>
+        <translation>Opnemen van ingang 2</translation>
+    </message>
+    <message>
+        <source>Record in stereo from inputs 1+2</source>
+        <translation>In stereo opnemen van ingangen 1+2</translation>
+    </message>
+    <message>
+        <source>Disarm recording</source>
+        <translation>Opname uitschakelen</translation>
+    </message>
+    <message>
+        <source>Paste audio clip</source>
+        <translation>Audioclip plakken</translation>
+    </message>
+    <message>
+        <source>Import audio...</source>
+        <translation>Audio importeren...</translation>
     </message>
     <message>
         <source>Split by note...</source>
@@ -9738,6 +9893,10 @@
     <message>
         <source>Delete unused patterns</source>
         <translation>Ongebruikte patronen verwijderen</translation>
+    </message>
+    <message>
+        <source>Clean up recordings...</source>
+        <translation>Opnamen opruimen...</translation>
     </message>
     <message>
         <source>Reset instruments</source>
@@ -11412,6 +11571,10 @@
     <message>
         <source>Open column settings</source>
         <translation>Kolominstellingen openen</translation>
+    </message>
+    <message>
+        <source>Armed for recording: playing the song records onto this column. Click to disarm.</source>
+        <translation>Klaar voor opname: het afspelen van de song neemt op in deze kolom. Klik om uit te schakelen.</translation>
     </message>
     <message>
         <source>Set column name</source>
@@ -14355,6 +14518,56 @@
     </message>
 </context>
 <context>
+    <name>RecordingFilesDialog</name>
+    <message>
+        <source>Clean up recordings</source>
+        <translation>Opnamen opruimen</translation>
+    </message>
+    <message>
+        <source>Recordings next to the project file that the project does not need. Recordings of the whole song are listed too, so select only what you want to remove.</source>
+        <translation>Opnamen naast het projectbestand die het project niet nodig heeft. Ook opnamen van de hele song staan erbij, dus selecteer alleen wat je wilt verwijderen.</translation>
+    </message>
+    <message>
+        <source>There is nothing to clean up.</source>
+        <translation>Er is niets op te ruimen.</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Alles selecteren</translation>
+    </message>
+    <message>
+        <source>Move to trash</source>
+        <translation>Naar prullenbak verplaatsen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sluiten</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingLatencyDialog</name>
+    <message>
+        <source>Measure recording latency</source>
+        <translation>Opnamelatentie meten</translation>
+    </message>
+    <message>
+        <source>Connect an output of the audio interface to one of its inputs with a cable, and turn the headphones and speakers down. Five clicks are played.</source>
+        <translation>Verbind een uitgang van de audio-interface met een kabel met een van de ingangen en zet de koptelefoon en luidsprekers zachter. Er worden vijf klikken afgespeeld.</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation>Meten</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Gebruiken</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuleren</translation>
+    </message>
+</context>
+<context>
     <name>ReferenceDialog</name>
     <message>
         <source>Reference (Slot %1)</source>
@@ -15487,6 +15700,38 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Lijst met invoerapparaten vernieuwen</translation>
     </message>
     <message>
+        <source>Count-in before recording:</source>
+        <translation>Aftellen voor de opname:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Uit</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 tellen</translation>
+    </message>
+    <message>
+        <source>Count beats before the song starts when audio recording is enabled</source>
+        <translation>Aftellen voordat de song begint als audio-opname is ingeschakeld</translation>
+    </message>
+    <message>
+        <source>Recording latency compensation (ms):</source>
+        <translation>Compensatie van opnamelatentie (ms):</translation>
+    </message>
+    <message>
+        <source>Raise this if recorded clips play late against the song. The latency the audio driver reports is taken into account already.</source>
+        <translation>Verhoog dit als opgenomen clips achterlopen op de song. Met de latentie die het audiostuurprogramma meldt, is al rekening gehouden.</translation>
+    </message>
+    <message>
+        <source>Measure...</source>
+        <translation>Meten...</translation>
+    </message>
+    <message>
+        <source>Measure the latency with a cable from an output to an input</source>
+        <translation>De latentie meten met een kabel van een uitgang naar een ingang</translation>
+    </message>
+    <message>
         <source>Output</source>
         <translation>Uitgang</translation>
     </message>
@@ -16334,6 +16579,14 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     <message>
         <source>Paste the copied selection</source>
         <translation>Gekopieerde selectie plakken</translation>
+    </message>
+    <message>
+        <source>Ctrl + drag</source>
+        <translation>Ctrl + slepen</translation>
+    </message>
+    <message>
+        <source>Move an audio clip, or trim it from an end; with Shift, off the lines</source>
+        <translation>Een audioclip verplaatsen of aan een uiteinde inkorten; met Shift los van de regels</translation>
     </message>
     <message>
         <source>Alt + F9</source>
@@ -23175,12 +23428,58 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <translation>Het project is geladen, maar deze samples konden niet worden gelezen:</translation>
     </message>
     <message>
+        <source>Stop the song before measuring.</source>
+        <translation>Stop de song voordat je meet.</translation>
+    </message>
+    <message>
         <source>The project needs to be saved before audio can be recorded.</source>
         <translation>Het project moet worden opgeslagen voordat audio kan worden opgenomen.</translation>
     </message>
     <message>
         <source>MIDI is not available on this system, so external MIDI devices cannot be used. Internal devices work as usual.</source>
         <translation>MIDI is niet beschikbaar op dit systeem, waardoor externe MIDI-apparaten niet gebruikt kunnen worden. Interne apparaten werken zoals gewoonlijk.</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::AudioClipRecordingService</name>
+    <message>
+        <source>%1: input 1</source>
+        <translation>%1: ingang 1</translation>
+    </message>
+    <message>
+        <source>%1: input 2</source>
+        <translation>%1: ingang 2</translation>
+    </message>
+    <message>
+        <source>%1: inputs 1+2</source>
+        <translation>%1: ingangen 1+2</translation>
+    </message>
+    <message>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
+        <translation>De track speelt een extern MIDI-apparaat, dat geen audioclips kan afspelen. Neem op op een track met een intern apparaat of zonder instrument.</translation>
+    </message>
+    <message>
+        <source>The device rack has no free slot for an Audio Track device.</source>
+        <translation>Het apparaatrack heeft geen vrije plaats voor een Audio Track-apparaat.</translation>
+    </message>
+    <message>
+        <source>Nothing was recorded. Check the audio input device in the settings.</source>
+        <translation>Er is niets opgenomen. Controleer het audio-invoerapparaat in de instellingen.</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::AudioClipService</name>
+    <message>
+        <source>The project loaded, but the audio of these clips is missing:</source>
+        <translation>Het project is geladen, maar de audio van deze clips ontbreekt:</translation>
+    </message>
+    <message>
+        <source>The project was saved without the audio of these clips, as their files are missing:</source>
+        <translation>Het project is opgeslagen zonder de audio van deze clips, omdat hun bestanden ontbreken:</translation>
+    </message>
+    <message>
+        <source>Cannot read audio file: %1</source>
+        <translation>Kan audiobestand niet lezen: %1</translation>
     </message>
 </context>
 <context>
@@ -24531,6 +24830,46 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>-</source>
         <translation>-</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::RecordingFilesModel</name>
+    <message>
+        <source>These files could not be moved to the trash:</source>
+        <translation>Deze bestanden konden niet naar de prullenbak worden verplaatst:</translation>
+    </message>
+    <message>
+        <source>Selected: %1 of %2 (%3)</source>
+        <translation>Geselecteerd: %1 van %2 (%3)</translation>
+    </message>
+    <message>
+        <source>The audio is saved in the project</source>
+        <translation>De audio is in het project opgeslagen</translation>
+    </message>
+    <message>
+        <source>Not used in the project</source>
+        <translation>Niet gebruikt in het project</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::RecordingLatencyService</name>
+    <message>
+        <source>Measuring...</source>
+        <translation>Meten...</translation>
+    </message>
+    <message>
+        <source>The clicks were not heard. Check the cable, the input level and the input device.</source>
+        <translation>De klikken zijn niet gehoord. Controleer de kabel, het ingangsniveau en het invoerapparaat.</translation>
+    </message>
+    <message>
+        <source>The clicks came in unevenly, by %1 ms. Try again, or with a larger buffer.</source>
+        <translation>De klikken kwamen onregelmatig binnen, met %1 ms verschil. Probeer het opnieuw of met een grotere buffer.</translation>
+    </message>
+    <message>
+        <source>Measured latency: %1 ms, of which the audio driver reports %2 ms.
+Compensation needed: %3 ms.</source>
+        <translation>Gemeten latentie: %1 ms, waarvan het audiostuurprogramma %2 ms meldt.
+Benodigde compensatie: %3 ms.</translation>
     </message>
 </context>
 <context>

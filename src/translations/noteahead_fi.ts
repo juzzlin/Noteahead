@@ -680,6 +680,83 @@
     </message>
 </context>
 <context>
+    <name>AudioClipLevelDialog</name>
+    <message>
+        <source>Audio clip level and fades</source>
+        <translation>Ääniklipin taso ja häivytykset</translation>
+    </message>
+    <message>
+        <source>Gain (dB):</source>
+        <translation>Vahvistus (dB):</translation>
+    </message>
+    <message>
+        <source>Same gain for every clip of this recording</source>
+        <translation>Sama vahvistus kaikille tämän nauhoituksen klipeille</translation>
+    </message>
+    <message>
+        <source>Fade in (ms):</source>
+        <translation>Sisäänhäivytys (ms):</translation>
+    </message>
+    <message>
+        <source>Fade out (ms):</source>
+        <translation>Häivytys (ms):</translation>
+    </message>
+</context>
+<context>
+    <name>AudioClipMenu</name>
+    <message>
+        <source>Cut</source>
+        <translation>Leikkaa</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopioi</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Move to cursor line</source>
+        <translation>Siirrä kohdistimen riville</translation>
+    </message>
+    <message>
+        <source>Nudge...</source>
+        <translation>Hienosiirto...</translation>
+    </message>
+    <message>
+        <source>Trim silence</source>
+        <translation>Rajaa hiljaisuus pois</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Normalisoi</translation>
+    </message>
+    <message>
+        <source>Level and fades...</source>
+        <translation>Taso ja häivytykset...</translation>
+    </message>
+    <message>
+        <source>Editor menu...</source>
+        <translation>Editorin valikko...</translation>
+    </message>
+</context>
+<context>
+    <name>AudioClipNudgeDialog</name>
+    <message>
+        <source>Nudge audio clip</source>
+        <translation>Ääniklipin hienosiirto</translation>
+    </message>
+    <message>
+        <source>Milliseconds:</source>
+        <translation>Millisekunnit:</translation>
+    </message>
+    <message>
+        <source>Negative is earlier. Moves every clip of the same recording, so that a take over several patterns stays whole.</source>
+        <translation>Negatiivinen on aiemmin. Siirtää kaikkia saman nauhoituksen klippejä, jotta usean kuvion mittainen otto pysyy ehjänä.</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -967,6 +1044,33 @@
     <message>
         <source>Renders the devices on all cores instead of one. Much faster, but not deterministic: the same song renders to a file that differs in the last bits every time. Leave this off when you need two renders to be identical.</source>
         <translation>Renderöi laitteet kaikilla ytimillä yhden sijaan. Paljon nopeampi mutta ei deterministinen: sama kappale renderöityy joka kerta tiedostoksi, joka poikkeaa viimeisiltä biteiltään. Jätä pois päältä, kun kahden renderöinnin on oltava identtiset.</translation>
+    </message>
+</context>
+<context>
+    <name>AudioTrackDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>Plays the audio clips on its track.</source>
+        <translation>Toistaa raitansa ääniklipit.</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
     </message>
 </context>
 <context>
@@ -6313,6 +6417,21 @@
     </message>
 </context>
 <context>
+    <name>InputLevelView</name>
+    <message>
+        <source>Recording</source>
+        <translation>Nauhoitetaan</translation>
+    </message>
+    <message>
+        <source>Input level. Leave some room at the top: a take that reaches 0 dBFS is distorted.</source>
+        <translation>Sisääntulon taso. Jätä yläpäähän tilaa: 0 dBFS:ään yltävä otto säröytyy.</translation>
+    </message>
+    <message>
+        <source>Highest peak. Click to reset.</source>
+        <translation>Korkein huippu. Nollaa napsauttamalla.</translation>
+    </message>
+</context>
+<context>
     <name>IntegerInputDialog</name>
     <message>
         <source>Choose a value (%1-%2):</source>
@@ -8892,6 +9011,14 @@
         <translation>Noteaheadin laiteasetukset</translation>
     </message>
     <message>
+        <source>Import Audio</source>
+        <translation>Tuo ääni</translation>
+    </message>
+    <message>
+        <source>Audio files</source>
+        <translation>Äänitiedostot</translation>
+    </message>
+    <message>
         <source>Import Device Settings</source>
         <translation>Tuo laiteasetukset</translation>
     </message>
@@ -9212,6 +9339,34 @@
     <message>
         <source>In all patterns</source>
         <translation>Kaikissa kuvioissa</translation>
+    </message>
+    <message>
+        <source>Audio clips</source>
+        <translation>Ääniklipit</translation>
+    </message>
+    <message>
+        <source>Record from input 1</source>
+        <translation>Nauhoita sisääntulosta 1</translation>
+    </message>
+    <message>
+        <source>Record from input 2</source>
+        <translation>Nauhoita sisääntulosta 2</translation>
+    </message>
+    <message>
+        <source>Record in stereo from inputs 1+2</source>
+        <translation>Nauhoita stereona sisääntuloista 1+2</translation>
+    </message>
+    <message>
+        <source>Disarm recording</source>
+        <translation>Poista nauhoitusvalmius</translation>
+    </message>
+    <message>
+        <source>Paste audio clip</source>
+        <translation>Liitä ääniklippi</translation>
+    </message>
+    <message>
+        <source>Import audio...</source>
+        <translation>Tuo ääni...</translation>
     </message>
     <message>
         <source>Split by note...</source>
@@ -9738,6 +9893,10 @@
     <message>
         <source>Delete unused patterns</source>
         <translation>Poista käyttämättömät kuviot</translation>
+    </message>
+    <message>
+        <source>Clean up recordings...</source>
+        <translation>Siivoa nauhoitukset...</translation>
     </message>
     <message>
         <source>Reset instruments</source>
@@ -11412,6 +11571,10 @@
     <message>
         <source>Open column settings</source>
         <translation>Avaa sarakkeen asetukset</translation>
+    </message>
+    <message>
+        <source>Armed for recording: playing the song records onto this column. Click to disarm.</source>
+        <translation>Valmiina nauhoitukseen: kappaleen toisto nauhoittaa tähän sarakkeeseen. Poista valmius napsauttamalla.</translation>
     </message>
     <message>
         <source>Set column name</source>
@@ -14355,6 +14518,56 @@
     </message>
 </context>
 <context>
+    <name>RecordingFilesDialog</name>
+    <message>
+        <source>Clean up recordings</source>
+        <translation>Siivoa nauhoitukset</translation>
+    </message>
+    <message>
+        <source>Recordings next to the project file that the project does not need. Recordings of the whole song are listed too, so select only what you want to remove.</source>
+        <translation>Projektitiedoston vieressä olevat nauhoitukset, joita projekti ei tarvitse. Mukana ovat myös koko kappaleen nauhoitukset, joten valitse vain ne, jotka haluat poistaa.</translation>
+    </message>
+    <message>
+        <source>There is nothing to clean up.</source>
+        <translation>Ei mitään siivottavaa.</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Valitse kaikki</translation>
+    </message>
+    <message>
+        <source>Move to trash</source>
+        <translation>Siirrä roskakoriin</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sulje</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingLatencyDialog</name>
+    <message>
+        <source>Measure recording latency</source>
+        <translation>Mittaa nauhoituksen latenssi</translation>
+    </message>
+    <message>
+        <source>Connect an output of the audio interface to one of its inputs with a cable, and turn the headphones and speakers down. Five clicks are played.</source>
+        <translation>Yhdistä äänikortin ulostulo johdolla johonkin sen sisääntuloista ja käännä kuulokkeet ja kaiuttimet hiljaisemmalle. Viisi naksahdusta toistetaan.</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation>Mittaa</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Käytä</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
     <name>ReferenceDialog</name>
     <message>
         <source>Reference (Slot %1)</source>
@@ -15487,6 +15700,38 @@ Audio files will appear next to the current project file.</source>
         <translation>Päivitä sisääntulolaitteiden luettelo</translation>
     </message>
     <message>
+        <source>Count-in before recording:</source>
+        <translation>Alkulaskenta ennen nauhoitusta:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 iskua</translation>
+    </message>
+    <message>
+        <source>Count beats before the song starts when audio recording is enabled</source>
+        <translation>Laske iskut ennen kappaleen alkua, kun äänen nauhoitus on käytössä</translation>
+    </message>
+    <message>
+        <source>Recording latency compensation (ms):</source>
+        <translation>Nauhoituslatenssin kompensointi (ms):</translation>
+    </message>
+    <message>
+        <source>Raise this if recorded clips play late against the song. The latency the audio driver reports is taken into account already.</source>
+        <translation>Suurenna tätä, jos nauhoitetut klipit soivat kappaletta jäljessä. Ääniajurin ilmoittama latenssi on jo otettu huomioon.</translation>
+    </message>
+    <message>
+        <source>Measure...</source>
+        <translation>Mittaa...</translation>
+    </message>
+    <message>
+        <source>Measure the latency with a cable from an output to an input</source>
+        <translation>Mittaa latenssi johdolla ulostulosta sisääntuloon</translation>
+    </message>
+    <message>
         <source>Output</source>
         <translation>Ulostulo</translation>
     </message>
@@ -16334,6 +16579,14 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Paste the copied selection</source>
         <translation>Liitä kopioitu valinta</translation>
+    </message>
+    <message>
+        <source>Ctrl + drag</source>
+        <translation>Ctrl + vedä</translation>
+    </message>
+    <message>
+        <source>Move an audio clip, or trim it from an end; with Shift, off the lines</source>
+        <translation>Siirrä ääniklippiä tai rajaa sitä päästä; Shift-näppäimellä riveistä riippumatta</translation>
     </message>
     <message>
         <source>Alt + F9</source>
@@ -23175,12 +23428,58 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>Projekti ladattiin, mutta näitä sampleja ei voitu lukea:</translation>
     </message>
     <message>
+        <source>Stop the song before measuring.</source>
+        <translation>Pysäytä kappale ennen mittausta.</translation>
+    </message>
+    <message>
         <source>The project needs to be saved before audio can be recorded.</source>
         <translation>Projekti täytyy tallentaa ennen kuin ääntä voi nauhoittaa.</translation>
     </message>
     <message>
         <source>MIDI is not available on this system, so external MIDI devices cannot be used. Internal devices work as usual.</source>
         <translation>MIDI ei ole käytettävissä tässä järjestelmässä, joten ulkoisia MIDI-laitteita ei voida käyttää. Sisäiset laitteet toimivat normaalisti.</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::AudioClipRecordingService</name>
+    <message>
+        <source>%1: input 1</source>
+        <translation>%1: sisääntulo 1</translation>
+    </message>
+    <message>
+        <source>%1: input 2</source>
+        <translation>%1: sisääntulo 2</translation>
+    </message>
+    <message>
+        <source>%1: inputs 1+2</source>
+        <translation>%1: sisääntulot 1+2</translation>
+    </message>
+    <message>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
+        <translation>Raita soittaa ulkoista MIDI-laitetta, joka ei voi toistaa ääniklippejä. Nauhoita raidalle, jolla on sisäinen laite tai ei soitinta.</translation>
+    </message>
+    <message>
+        <source>The device rack has no free slot for an Audio Track device.</source>
+        <translation>Laiteräkissä ei ole vapaata paikkaa Audio Track -laitteelle.</translation>
+    </message>
+    <message>
+        <source>Nothing was recorded. Check the audio input device in the settings.</source>
+        <translation>Mitään ei nauhoitettu. Tarkista äänen sisääntulolaite asetuksista.</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::AudioClipService</name>
+    <message>
+        <source>The project loaded, but the audio of these clips is missing:</source>
+        <translation>Projekti ladattiin, mutta näiden klippien ääni puuttuu:</translation>
+    </message>
+    <message>
+        <source>The project was saved without the audio of these clips, as their files are missing:</source>
+        <translation>Projekti tallennettiin ilman näiden klippien ääntä, koska niiden tiedostot puuttuvat:</translation>
+    </message>
+    <message>
+        <source>Cannot read audio file: %1</source>
+        <translation>Äänitiedostoa ei voi lukea: %1</translation>
     </message>
 </context>
 <context>
@@ -24531,6 +24830,46 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>-</source>
         <translation>-</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::RecordingFilesModel</name>
+    <message>
+        <source>These files could not be moved to the trash:</source>
+        <translation>Näitä tiedostoja ei voitu siirtää roskakoriin:</translation>
+    </message>
+    <message>
+        <source>Selected: %1 of %2 (%3)</source>
+        <translation>Valittu: %1/%2 (%3)</translation>
+    </message>
+    <message>
+        <source>The audio is saved in the project</source>
+        <translation>Ääni on tallennettu projektiin</translation>
+    </message>
+    <message>
+        <source>Not used in the project</source>
+        <translation>Ei käytössä projektissa</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::RecordingLatencyService</name>
+    <message>
+        <source>Measuring...</source>
+        <translation>Mitataan...</translation>
+    </message>
+    <message>
+        <source>The clicks were not heard. Check the cable, the input level and the input device.</source>
+        <translation>Naksahduksia ei kuulunut. Tarkista johto, sisääntulon taso ja sisääntulolaite.</translation>
+    </message>
+    <message>
+        <source>The clicks came in unevenly, by %1 ms. Try again, or with a larger buffer.</source>
+        <translation>Naksahdukset tulivat epätasaisesti, %1 ms:n vaihtelulla. Yritä uudelleen tai suuremmalla puskurilla.</translation>
+    </message>
+    <message>
+        <source>Measured latency: %1 ms, of which the audio driver reports %2 ms.
+Compensation needed: %3 ms.</source>
+        <translation>Mitattu latenssi: %1 ms, josta ääniajuri ilmoittaa %2 ms.
+Tarvittava kompensointi: %3 ms.</translation>
     </message>
 </context>
 <context>

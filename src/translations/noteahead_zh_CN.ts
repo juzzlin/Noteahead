@@ -680,6 +680,83 @@
     </message>
 </context>
 <context>
+    <name>AudioClipLevelDialog</name>
+    <message>
+        <source>Audio clip level and fades</source>
+        <translation>音频片段电平与淡入淡出</translation>
+    </message>
+    <message>
+        <source>Gain (dB):</source>
+        <translation>增益 (dB)：</translation>
+    </message>
+    <message>
+        <source>Same gain for every clip of this recording</source>
+        <translation>此录音的所有片段使用相同增益</translation>
+    </message>
+    <message>
+        <source>Fade in (ms):</source>
+        <translation>淡入 (ms)：</translation>
+    </message>
+    <message>
+        <source>Fade out (ms):</source>
+        <translation>淡出 (ms)：</translation>
+    </message>
+</context>
+<context>
+    <name>AudioClipMenu</name>
+    <message>
+        <source>Cut</source>
+        <translation>剪切</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Move to cursor line</source>
+        <translation>移动到光标所在行</translation>
+    </message>
+    <message>
+        <source>Nudge...</source>
+        <translation>微移...</translation>
+    </message>
+    <message>
+        <source>Trim silence</source>
+        <translation>裁剪静音</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>归一化</translation>
+    </message>
+    <message>
+        <source>Level and fades...</source>
+        <translation>电平与淡入淡出...</translation>
+    </message>
+    <message>
+        <source>Editor menu...</source>
+        <translation>编辑器菜单...</translation>
+    </message>
+</context>
+<context>
+    <name>AudioClipNudgeDialog</name>
+    <message>
+        <source>Nudge audio clip</source>
+        <translation>微移音频片段</translation>
+    </message>
+    <message>
+        <source>Milliseconds:</source>
+        <translation>毫秒：</translation>
+    </message>
+    <message>
+        <source>Negative is earlier. Moves every clip of the same recording, so that a take over several patterns stays whole.</source>
+        <translation>负值表示提前。会移动同一录音的所有片段，使跨多个模式的录音保持完整。</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -967,6 +1044,33 @@
     <message>
         <source>Renders the devices on all cores instead of one. Much faster, but not deterministic: the same song renders to a file that differs in the last bits every time. Leave this off when you need two renders to be identical.</source>
         <translation>在所有内核上渲染设备，而不是只用一个。速度快得多，但不具确定性：同一首乐曲每次生成的文件在最后几位上都会有差异。当两次渲染必须完全一致时，请不要启用。</translation>
+    </message>
+</context>
+<context>
+    <name>AudioTrackDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Plays the audio clips on its track.</source>
+        <translation>播放其轨道上的音频片段。</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>增益</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>推子</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
     </message>
 </context>
 <context>
@@ -6312,6 +6416,21 @@
     </message>
 </context>
 <context>
+    <name>InputLevelView</name>
+    <message>
+        <source>Recording</source>
+        <translation>正在录制</translation>
+    </message>
+    <message>
+        <source>Input level. Leave some room at the top: a take that reaches 0 dBFS is distorted.</source>
+        <translation>输入电平。请在顶部留出余量：达到 0 dBFS 的录音会失真。</translation>
+    </message>
+    <message>
+        <source>Highest peak. Click to reset.</source>
+        <translation>最高峰值。单击可重置。</translation>
+    </message>
+</context>
+<context>
     <name>IntegerInputDialog</name>
     <message>
         <source>Choose a value (%1-%2):</source>
@@ -8891,6 +9010,14 @@
         <translation>Noteahead 设备设置</translation>
     </message>
     <message>
+        <source>Import Audio</source>
+        <translation>导入音频</translation>
+    </message>
+    <message>
+        <source>Audio files</source>
+        <translation>音频文件</translation>
+    </message>
+    <message>
         <source>Import Device Settings</source>
         <translation>导入设备设置</translation>
     </message>
@@ -9211,6 +9338,34 @@
     <message>
         <source>In all patterns</source>
         <translation>在所有模式中</translation>
+    </message>
+    <message>
+        <source>Audio clips</source>
+        <translation>音频片段</translation>
+    </message>
+    <message>
+        <source>Record from input 1</source>
+        <translation>从输入 1 录制</translation>
+    </message>
+    <message>
+        <source>Record from input 2</source>
+        <translation>从输入 2 录制</translation>
+    </message>
+    <message>
+        <source>Record in stereo from inputs 1+2</source>
+        <translation>从输入 1+2 录制立体声</translation>
+    </message>
+    <message>
+        <source>Disarm recording</source>
+        <translation>取消录制准备</translation>
+    </message>
+    <message>
+        <source>Paste audio clip</source>
+        <translation>粘贴音频片段</translation>
+    </message>
+    <message>
+        <source>Import audio...</source>
+        <translation>导入音频...</translation>
     </message>
     <message>
         <source>Split by note...</source>
@@ -9737,6 +9892,10 @@
     <message>
         <source>Delete unused patterns</source>
         <translation>删除未使用的模式</translation>
+    </message>
+    <message>
+        <source>Clean up recordings...</source>
+        <translation>清理录音...</translation>
     </message>
     <message>
         <source>Reset instruments</source>
@@ -11411,6 +11570,10 @@
     <message>
         <source>Open column settings</source>
         <translation>打开列设置</translation>
+    </message>
+    <message>
+        <source>Armed for recording: playing the song records onto this column. Click to disarm.</source>
+        <translation>已准备录制：播放歌曲时会录制到此列。单击可取消。</translation>
     </message>
     <message>
         <source>Set column name</source>
@@ -14354,6 +14517,56 @@
     </message>
 </context>
 <context>
+    <name>RecordingFilesDialog</name>
+    <message>
+        <source>Clean up recordings</source>
+        <translation>清理录音</translation>
+    </message>
+    <message>
+        <source>Recordings next to the project file that the project does not need. Recordings of the whole song are listed too, so select only what you want to remove.</source>
+        <translation>项目文件旁边项目不需要的录音。整首歌曲的录音也会列出，因此请只选择要移除的内容。</translation>
+    </message>
+    <message>
+        <source>There is nothing to clean up.</source>
+        <translation>没有需要清理的内容。</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>全选</translation>
+    </message>
+    <message>
+        <source>Move to trash</source>
+        <translation>移到回收站</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingLatencyDialog</name>
+    <message>
+        <source>Measure recording latency</source>
+        <translation>测量录制延迟</translation>
+    </message>
+    <message>
+        <source>Connect an output of the audio interface to one of its inputs with a cable, and turn the headphones and speakers down. Five clicks are played.</source>
+        <translation>用线缆将音频接口的一个输出连接到它的一个输入，并调低耳机和扬声器音量。将播放五次咔嗒声。</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation>测量</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>使用</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
     <name>ReferenceDialog</name>
     <message>
         <source>Reference (Slot %1)</source>
@@ -15485,6 +15698,38 @@ Audio files will appear next to the current project file.</source>
         <translation>刷新输入设备列表</translation>
     </message>
     <message>
+        <source>Count-in before recording:</source>
+        <translation>录制前预备拍：</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 拍</translation>
+    </message>
+    <message>
+        <source>Count beats before the song starts when audio recording is enabled</source>
+        <translation>启用音频录制时，在歌曲开始前数预备拍</translation>
+    </message>
+    <message>
+        <source>Recording latency compensation (ms):</source>
+        <translation>录制延迟补偿 (ms)：</translation>
+    </message>
+    <message>
+        <source>Raise this if recorded clips play late against the song. The latency the audio driver reports is taken into account already.</source>
+        <translation>如果录制的片段比歌曲滞后，请调高此值。音频驱动报告的延迟已计算在内。</translation>
+    </message>
+    <message>
+        <source>Measure...</source>
+        <translation>测量...</translation>
+    </message>
+    <message>
+        <source>Measure the latency with a cable from an output to an input</source>
+        <translation>用一根从输出到输入的线缆测量延迟</translation>
+    </message>
+    <message>
         <source>Output</source>
         <translation>输出</translation>
     </message>
@@ -16332,6 +16577,14 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Paste the copied selection</source>
         <translation>粘贴已复制的选区</translation>
+    </message>
+    <message>
+        <source>Ctrl + drag</source>
+        <translation>Ctrl + 拖动</translation>
+    </message>
+    <message>
+        <source>Move an audio clip, or trim it from an end; with Shift, off the lines</source>
+        <translation>移动音频片段，或从一端裁剪；按住 Shift 则不对齐到行</translation>
     </message>
     <message>
         <source>Alt + F9</source>
@@ -23167,12 +23420,58 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>项目已加载，但无法读取以下采样：</translation>
     </message>
     <message>
+        <source>Stop the song before measuring.</source>
+        <translation>测量前请先停止歌曲。</translation>
+    </message>
+    <message>
         <source>The project needs to be saved before audio can be recorded.</source>
         <translation>必须先保存项目才能录制音频。</translation>
     </message>
     <message>
         <source>MIDI is not available on this system, so external MIDI devices cannot be used. Internal devices work as usual.</source>
         <translation>当前系统不支持 MIDI，因此无法使用外部 MIDI 设备。内置设备仍可正常工作。</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::AudioClipRecordingService</name>
+    <message>
+        <source>%1: input 1</source>
+        <translation>%1：输入 1</translation>
+    </message>
+    <message>
+        <source>%1: input 2</source>
+        <translation>%1：输入 2</translation>
+    </message>
+    <message>
+        <source>%1: inputs 1+2</source>
+        <translation>%1：输入 1+2</translation>
+    </message>
+    <message>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
+        <translation>该轨道使用外部 MIDI 设备，无法播放音频片段。请在使用内部设备或没有乐器的轨道上录制。</translation>
+    </message>
+    <message>
+        <source>The device rack has no free slot for an Audio Track device.</source>
+        <translation>设备机架没有空位可放置 Audio Track 设备。</translation>
+    </message>
+    <message>
+        <source>Nothing was recorded. Check the audio input device in the settings.</source>
+        <translation>未录制到任何内容。请在设置中检查音频输入设备。</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::AudioClipService</name>
+    <message>
+        <source>The project loaded, but the audio of these clips is missing:</source>
+        <translation>项目已加载，但缺少以下片段的音频：</translation>
+    </message>
+    <message>
+        <source>The project was saved without the audio of these clips, as their files are missing:</source>
+        <translation>项目已保存，但不包含以下片段的音频，因为其文件缺失：</translation>
+    </message>
+    <message>
+        <source>Cannot read audio file: %1</source>
+        <translation>无法读取音频文件：%1</translation>
     </message>
 </context>
 <context>
@@ -24523,6 +24822,46 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>-</source>
         <translation>-</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::RecordingFilesModel</name>
+    <message>
+        <source>These files could not be moved to the trash:</source>
+        <translation>无法将以下文件移到回收站：</translation>
+    </message>
+    <message>
+        <source>Selected: %1 of %2 (%3)</source>
+        <translation>已选择：%1 / %2 (%3)</translation>
+    </message>
+    <message>
+        <source>The audio is saved in the project</source>
+        <translation>音频已保存在项目中</translation>
+    </message>
+    <message>
+        <source>Not used in the project</source>
+        <translation>项目中未使用</translation>
+    </message>
+</context>
+<context>
+    <name>noteahead::RecordingLatencyService</name>
+    <message>
+        <source>Measuring...</source>
+        <translation>正在测量...</translation>
+    </message>
+    <message>
+        <source>The clicks were not heard. Check the cable, the input level and the input device.</source>
+        <translation>未检测到咔嗒声。请检查线缆、输入电平和输入设备。</translation>
+    </message>
+    <message>
+        <source>The clicks came in unevenly, by %1 ms. Try again, or with a larger buffer.</source>
+        <translation>咔嗒声到达不均匀，相差 %1 ms。请重试，或使用更大的缓冲区。</translation>
+    </message>
+    <message>
+        <source>Measured latency: %1 ms, of which the audio driver reports %2 ms.
+Compensation needed: %3 ms.</source>
+        <translation>测得延迟：%1 ms，其中音频驱动报告 %2 ms。
+所需补偿：%3 ms。</translation>
     </message>
 </context>
 <context>
