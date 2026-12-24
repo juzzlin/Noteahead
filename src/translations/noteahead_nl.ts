@@ -12841,6 +12841,26 @@
         <translation>Spreiding</translation>
     </message>
     <message>
+        <source>Bass Multiply</source>
+        <translation>Basvermenigvuldiger</translation>
+    </message>
+    <message>
+        <source>HF Damping</source>
+        <translation>HF-demping</translation>
+    </message>
+    <message>
+        <source>Diffusion</source>
+        <translation>Diffusie</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Spin</translation>
+    </message>
+    <message>
+        <source>Wander</source>
+        <translation>Wander</translation>
+    </message>
+    <message>
         <source>Close Level</source>
         <translation>Nabij-niveau</translation>
     </message>
@@ -14020,6 +14040,133 @@
     <message>
         <source>Note</source>
         <translation>Noot</translation>
+    </message>
+</context>
+<context>
+    <name>RandomHallDialog</name>
+    <message>
+        <source>Reverb Random Hall (Slot %1)</source>
+        <translation>Reverb Random Hall (Slot %1)</translation>
+    </message>
+    <message>
+        <source>Lush concert hall reverb with non-periodic Spin/Wander tank modulation, Shape/Spread onset bloom, two-band RT60 decay, and optional Vintage converter stage.</source>
+        <translation>Weelderige concertzaalgalm met niet-periodieke Spin/Wander-tankmodulatie, Shape/Spread-inschakeling, tweebands RT60-uitklinktijd en optionele Vintage-convertertrap.</translation>
+    </message>
+    <message>
+        <source>Mid %1 s | Bass %2 s</source>
+        <translation>Midden %1 s | Bas %2 s</translation>
+    </message>
+    <message>
+        <source>Space &amp; Bloom</source>
+        <translation>Ruimte &amp; Opbouw</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Grootte</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>Pre-delay</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Vorm</translation>
+    </message>
+    <message>
+        <source>Sculpts attack contour from immediate hall onset to a slow enveloping bloom</source>
+        <translation>Vormt de aanzetcontour van directe zaalinzet naar een langzaam omhullende opbouw</translation>
+    </message>
+    <message>
+        <source>Spread</source>
+        <translation>Spreiding</translation>
+    </message>
+    <message>
+        <source>Time window over which the Shape bloom builds</source>
+        <translation>Tijdvenster waarover de Shape-opbouw wordt gevormd</translation>
+    </message>
+    <message>
+        <source>Decay &amp; Damping</source>
+        <translation>Uitklink &amp; Demping</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Bass Multiply</source>
+        <translation>Basvermenigvuldiger</translation>
+    </message>
+    <message>
+        <source>Crossover</source>
+        <translation>Crossover</translation>
+    </message>
+    <message>
+        <source>HF Damping</source>
+        <translation>HF-demping</translation>
+    </message>
+    <message>
+        <source>Density &amp; Random Modulation</source>
+        <translation>Dichtheid &amp; Willekeurige Modulatie</translation>
+    </message>
+    <message>
+        <source>Diffusion</source>
+        <translation>Diffusie</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Spin</translation>
+    </message>
+    <message>
+        <source>Rate of non-periodic random delay motion inside the tank</source>
+        <translation>Snelheid van de niet-periodieke willekeurige vertragingsbeweging in de tank</translation>
+    </message>
+    <message>
+        <source>Wander</source>
+        <translation>Wander</translation>
+    </message>
+    <message>
+        <source>Depth of random modulation that breaks up metallic ringing without chorus warble</source>
+        <translation>Diepte van de willekeurige modulatie die metaalachtige resonanties doorbreekt zonder chorus-zweving</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Diepte</translation>
+    </message>
+    <message>
+        <source>Balances early reflections against the late reverb tail</source>
+        <translation>Brengt vroege reflecties en de late galmstaart in balans</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Uitgang</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Breedte</translation>
+    </message>
+    <message>
+        <source>Low Cut</source>
+        <translation>Low cut</translation>
+    </message>
+    <message>
+        <source>High Cut</source>
+        <translation>High cut</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+    <message>
+        <source>Vintage</source>
+        <translation>Vintage</translation>
+    </message>
+    <message>
+        <source>Adds subtle 480L converter warmth and gentle 14.5 kHz top-end roll-off</source>
+        <translation>Voegt subtiele 480L-converterwarmte en een zachte hoogafval vanaf 14,5 kHz toe</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>Solo</translation>
     </message>
 </context>
 <context>

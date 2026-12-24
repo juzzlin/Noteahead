@@ -586,11 +586,11 @@
     <name>AudioAnalysis</name>
     <message>
         <source>Failed to open &apos;%1&apos;</source>
-        <translation>无法打开 '%1'</translation>
+        <translation>无法打开 &apos;%1&apos;</translation>
     </message>
     <message>
         <source>&apos;%1&apos; holds no audio</source>
-        <translation>'%1' 不包含音频</translation>
+        <translation>&apos;%1&apos; 不包含音频</translation>
     </message>
 </context>
 <context>
@@ -8797,7 +8797,7 @@
     </message>
     <message>
         <source>A preset named &apos;%1&apos; already exists. Replace it?</source>
-        <translation>已存在名为 '%1' 的预设。要替换吗？</translation>
+        <translation>已存在名为 &apos;%1&apos; 的预设。要替换吗？</translation>
     </message>
     <message>
         <source>Replace Preset</source>
@@ -8849,7 +8849,7 @@
     </message>
     <message>
         <source>Delete the preset &apos;%1&apos;?</source>
-        <translation>删除预设 '%1'？</translation>
+        <translation>删除预设 &apos;%1&apos;？</translation>
     </message>
     <message>
         <source>The file contains settings for &apos;%1&apos; but the current effect is &apos;%2&apos;. Replace it anyway?</source>
@@ -12313,23 +12313,23 @@
     </message>
     <message>
         <source>Male 8&apos;</source>
-        <translation>男声 8'</translation>
+        <translation>男声 8&apos;</translation>
     </message>
     <message>
         <source>Male 4&apos;</source>
-        <translation>男声 4'</translation>
+        <translation>男声 4&apos;</translation>
     </message>
     <message>
         <source>Upper Male 8&apos;</source>
-        <translation>高音男声 8'</translation>
+        <translation>高音男声 8&apos;</translation>
     </message>
     <message>
         <source>Female 8&apos;</source>
-        <translation>女声 8'</translation>
+        <translation>女声 8&apos;</translation>
     </message>
     <message>
         <source>Female 4&apos;</source>
-        <translation>女声 4'</translation>
+        <translation>女声 4&apos;</translation>
     </message>
     <message>
         <source>Voice Attack</source>
@@ -12341,11 +12341,11 @@
     </message>
     <message>
         <source>Strings 8&apos;</source>
-        <translation>弦乐 8'</translation>
+        <translation>弦乐 8&apos;</translation>
     </message>
     <message>
         <source>Strings 4&apos;</source>
-        <translation>弦乐 4'</translation>
+        <translation>弦乐 4&apos;</translation>
     </message>
     <message>
         <source>Strings Tone</source>
@@ -12838,6 +12838,26 @@
     <message>
         <source>Spread</source>
         <translation>扩散度</translation>
+    </message>
+    <message>
+        <source>Bass Multiply</source>
+        <translation>低频倍率</translation>
+    </message>
+    <message>
+        <source>HF Damping</source>
+        <translation>高频阻尼</translation>
+    </message>
+    <message>
+        <source>Diffusion</source>
+        <translation>扩散</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Spin 调制速率</translation>
+    </message>
+    <message>
+        <source>Wander</source>
+        <translation>Wander 调制深度</translation>
     </message>
     <message>
         <source>Close Level</source>
@@ -14022,6 +14042,133 @@
     </message>
 </context>
 <context>
+    <name>RandomHallDialog</name>
+    <message>
+        <source>Reverb Random Hall (Slot %1)</source>
+        <translation>Reverb Random Hall（插槽 %1）</translation>
+    </message>
+    <message>
+        <source>Lush concert hall reverb with non-periodic Spin/Wander tank modulation, Shape/Spread onset bloom, two-band RT60 decay, and optional Vintage converter stage.</source>
+        <translation>饱满的音乐厅混响，具备非周期性 Spin/Wander 混响腔调制、Shape/Spread 起始渐强包络、双频段 RT60 衰减以及可选的复古转换器染色。</translation>
+    </message>
+    <message>
+        <source>Mid %1 s | Bass %2 s</source>
+        <translation>中频 %1 s | 低频 %2 s</translation>
+    </message>
+    <message>
+        <source>Space &amp; Bloom</source>
+        <translation>空间与渐强</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>预延迟</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>形状</translation>
+    </message>
+    <message>
+        <source>Sculpts attack contour from immediate hall onset to a slow enveloping bloom</source>
+        <translation>塑造起音轮廓，从即时厅堂混响到缓慢包裹式渐强</translation>
+    </message>
+    <message>
+        <source>Spread</source>
+        <translation>扩散度</translation>
+    </message>
+    <message>
+        <source>Time window over which the Shape bloom builds</source>
+        <translation>Shape 渐强包络建立的时间窗口</translation>
+    </message>
+    <message>
+        <source>Decay &amp; Damping</source>
+        <translation>衰减与阻尼</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>衰减</translation>
+    </message>
+    <message>
+        <source>Bass Multiply</source>
+        <translation>低频倍率</translation>
+    </message>
+    <message>
+        <source>Crossover</source>
+        <translation>分频点</translation>
+    </message>
+    <message>
+        <source>HF Damping</source>
+        <translation>高频阻尼</translation>
+    </message>
+    <message>
+        <source>Density &amp; Random Modulation</source>
+        <translation>密度与随机调制</translation>
+    </message>
+    <message>
+        <source>Diffusion</source>
+        <translation>扩散</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Spin 调制速率</translation>
+    </message>
+    <message>
+        <source>Rate of non-periodic random delay motion inside the tank</source>
+        <translation>混响腔内非周期性随机延迟变化的速率</translation>
+    </message>
+    <message>
+        <source>Wander</source>
+        <translation>Wander 调制深度</translation>
+    </message>
+    <message>
+        <source>Depth of random modulation that breaks up metallic ringing without chorus warble</source>
+        <translation>在不产生合唱颤音的前提下打破金属共鸣的随机调制深度</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>深度</translation>
+    </message>
+    <message>
+        <source>Balances early reflections against the late reverb tail</source>
+        <translation>平衡早期反射与后期混响尾音的比例</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>输出</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>宽度</translation>
+    </message>
+    <message>
+        <source>Low Cut</source>
+        <translation>低切</translation>
+    </message>
+    <message>
+        <source>High Cut</source>
+        <translation>高切</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>混合</translation>
+    </message>
+    <message>
+        <source>Vintage</source>
+        <translation>复古</translation>
+    </message>
+    <message>
+        <source>Adds subtle 480L converter warmth and gentle 14.5 kHz top-end roll-off</source>
+        <translation>添加细腻的 480L 转换器温暖感与柔和的 14.5 kHz 高频滚降</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>独奏</translation>
+    </message>
+</context>
+<context>
     <name>RecentFilesDialog</name>
     <message>
         <source>Open a recent project</source>
@@ -14719,7 +14866,7 @@
     </message>
     <message>
         <source>Press and hold pad to play, release to stop. Right-click to load, change or clear. Assignments are saved with the song project. To use the sampler, select &apos;%1&apos; as the port in Track Settings.</source>
-        <translation>按住打击垫试听，松开停止。右键单击可加载、更换或清除。分配情况随乐曲项目保存。要使用采样器，请在“轨道设置”中选择 '%1' 作为端口。</translation>
+        <translation>按住打击垫试听，松开停止。右键单击可加载、更换或清除。分配情况随乐曲项目保存。要使用采样器，请在“轨道设置”中选择 &apos;%1&apos; 作为端口。</translation>
     </message>
 </context>
 <context>
