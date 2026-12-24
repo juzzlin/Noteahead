@@ -15,7 +15,9 @@
 
 #include "flanger.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/dsp/lfo.hpp"
 #include "../../../domain/effects/effect.hpp"

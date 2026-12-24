@@ -15,10 +15,11 @@
 
 #include "synth_5_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/devices/device_parameter_display.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "synth_5_keys.hpp"
 #include "synth_5_presets.hpp"
 
 #include <QtGlobal>

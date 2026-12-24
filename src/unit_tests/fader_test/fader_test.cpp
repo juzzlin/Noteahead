@@ -15,7 +15,9 @@
 
 #include "fader_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/project_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../domain/devices/device_factory.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"

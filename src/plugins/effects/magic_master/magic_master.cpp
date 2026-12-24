@@ -15,10 +15,12 @@
 
 #include "magic_master.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "magic_master_calibrator.hpp"
+#include "magic_master_keys.hpp"
 #include "magic_master_presets.hpp"
 
 #include <QCoreApplication>

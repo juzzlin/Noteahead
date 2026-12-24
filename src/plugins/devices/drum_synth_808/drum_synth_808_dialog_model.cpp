@@ -15,8 +15,9 @@
 
 #include "drum_synth_808_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "drum_synth_808_device.hpp"
+#include "drum_synth_808_keys.hpp"
 
 #include <QCoreApplication>
 #include <QVariantMap>

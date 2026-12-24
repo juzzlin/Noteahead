@@ -15,7 +15,7 @@
 
 #include "device_octave_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/devices/device_factory.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"

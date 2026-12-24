@@ -15,12 +15,13 @@
 
 #include "eq_32_band_graphical_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/graphic_eq_designer.hpp"
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../../../../domain/effects/effect_rack.hpp"
 #include "../../eq_32_band_graphical.hpp"
+#include "../../eq_32_band_graphical_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

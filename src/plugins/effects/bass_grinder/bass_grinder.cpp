@@ -15,10 +15,12 @@
 
 #include "bass_grinder.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/upsampler.hpp"
+#include "bass_grinder_keys.hpp"
 
 #include <algorithm>
 #include <array>

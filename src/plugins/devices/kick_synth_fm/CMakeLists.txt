@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         kick_synth_fm_device.cpp
         kick_synth_fm_device.hpp
+        kick_synth_fm_keys.cpp
+        kick_synth_fm_keys.hpp
         kick_synth_fm_presets.cpp
         kick_synth_fm_presets.hpp
         kick_synth_fm_registration.cpp

@@ -6,6 +6,8 @@ noteahead_add_effect(
         room_convolver.hpp
         room_mics.cpp
         room_mics.hpp
+        room_mics_keys.cpp
+        room_mics_keys.hpp
         room_mics_registration.cpp
         room_tail.cpp
         room_tail.hpp

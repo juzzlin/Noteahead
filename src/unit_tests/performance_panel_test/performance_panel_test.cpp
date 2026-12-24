@@ -17,7 +17,8 @@
 
 #include "../../application/models/performance_panel_model.hpp"
 #include "../../application/service/device_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../domain/utility/dbtp_meter.hpp"
 #include "../../domain/utility/lufs_meter.hpp"
 #include "../../domain/utility/rta.hpp"
@@ -30,6 +31,7 @@
 #include "../../plugins/devices/xy_pad/xy_pad_device.hpp"
 #include "../../plugins/devices/xy_pad/xy_pad_dialog_model.hpp"
 #include "../../plugins/effects/magic_master/magic_master.hpp"
+#include "../../plugins/effects/magic_master/magic_master_keys.hpp"
 #include "../../plugins/effects/magic_master/magic_master_panel_renderer.hpp"
 #include "../../plugins/effects/panner/panner.hpp"
 #include "../../view/controllers/performance_panel_controller.hpp"

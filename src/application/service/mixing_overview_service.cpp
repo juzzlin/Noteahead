@@ -15,7 +15,10 @@
 
 #include "mixing_overview_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/plugin_type_keys.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/devices/modulation_source.hpp"

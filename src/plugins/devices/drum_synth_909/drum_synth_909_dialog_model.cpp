@@ -15,7 +15,7 @@
 
 #include "drum_synth_909_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "drum_synth_909_device.hpp"
 
 #include <QCoreApplication>

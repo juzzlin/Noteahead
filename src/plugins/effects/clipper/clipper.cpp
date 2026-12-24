@@ -14,7 +14,8 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "clipper.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "../../../domain/dsp/upsampler.hpp"

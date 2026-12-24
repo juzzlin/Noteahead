@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         phase_scope.cpp
         phase_scope.hpp
+        phase_scope_keys.cpp
+        phase_scope_keys.hpp
         phase_scope_registration.cpp
     VIEW_SOURCES
         phase_scope_dialog_model.cpp

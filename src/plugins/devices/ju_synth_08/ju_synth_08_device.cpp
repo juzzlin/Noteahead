@@ -14,12 +14,14 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "ju_synth_08_device.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/devices/device_parameter_display.hpp"
 #include "../../../domain/dsp/cascaded_svf.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "ju_synth_08_keys.hpp"
 #include "ju_synth_08_presets.hpp"
 
 #include <algorithm>

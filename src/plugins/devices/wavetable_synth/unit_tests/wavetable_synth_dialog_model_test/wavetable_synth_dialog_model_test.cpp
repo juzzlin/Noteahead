@@ -16,7 +16,7 @@
 #include "wavetable_synth_dialog_model_test.hpp"
 
 #include "../../../../../application/service/preset_service.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../../../domain/dsp/lfo.hpp"
 #include "../../wavetable_synth_device.hpp"
 #include "../../wavetable_synth_dialog_model.hpp"

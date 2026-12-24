@@ -15,7 +15,8 @@
 
 #include "drum_synth_808_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/dsp/drum/clap_808_engine.hpp"
 #include "../../../domain/dsp/drum/drum_808_parts.hpp"
@@ -25,6 +26,7 @@
 #include "../../../domain/dsp/drum/snare_808_engine.hpp"
 #include "../../../domain/dsp/drum/tom_808_engine.hpp"
 #include "../../../domain/tracker/parameter_display.hpp"
+#include "drum_synth_808_keys.hpp"
 
 #include <QtGlobal>
 

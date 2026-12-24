@@ -15,7 +15,7 @@
 
 #include "effect.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 
 #include <vector>
 

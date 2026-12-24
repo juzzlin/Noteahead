@@ -15,7 +15,8 @@
 
 #include "effects_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../common/utils.hpp"
 #include "../../domain/dsp/audio_context.hpp"
@@ -33,8 +34,10 @@
 #include "../../plugins/effects/early_reflections/early_reflections.hpp"
 #include "../../plugins/effects/endless_reverb/endless_reverb.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
+#include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric_keys.hpp"
 #include "../../plugins/effects/limiter/limiter.hpp"
 #include "../../plugins/effects/reverb/reverb.hpp"
+#include "../../plugins/effects/reverb/reverb_keys.hpp"
 #include "../../plugins/effects/saturator/saturator.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

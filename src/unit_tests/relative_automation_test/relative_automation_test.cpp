@@ -17,7 +17,7 @@
 
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../domain/effects/effect_factory.hpp"
 #include "../../domain/tracker/parameter_data.hpp"
 #include "../../domain/tracker/parameter_modulation.hpp"

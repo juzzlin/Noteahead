@@ -15,9 +15,11 @@
 
 #include "stereo_percussions_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "stereo_percussions_keys.hpp"
 #include "stereo_percussions_presets.hpp"
 
 #include <QtGlobal>

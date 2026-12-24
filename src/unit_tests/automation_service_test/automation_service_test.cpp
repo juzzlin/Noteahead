@@ -19,7 +19,7 @@
 #include "../../application/position.hpp"
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/property_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/project_keys.hpp"
 #include "../../domain/midi/midi_cc_automation.hpp"
 #include "../../domain/midi/pitch_bend_automation.hpp"
 #include "../../domain/tracker/interpolator.hpp"

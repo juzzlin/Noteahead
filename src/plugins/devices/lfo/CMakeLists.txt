@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         lfo_device.cpp
         lfo_device.hpp
+        lfo_keys.cpp
+        lfo_keys.hpp
         lfo_registration.cpp
     VIEW_SOURCES
         lfo_dialog_model.cpp

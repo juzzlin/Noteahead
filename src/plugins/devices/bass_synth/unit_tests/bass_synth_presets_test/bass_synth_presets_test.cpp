@@ -15,7 +15,6 @@
 
 #include "bass_synth_presets_test.hpp"
 
-#include "../../../../../common/constants.hpp"
 #include "../../bass_synth_device.hpp"
 #include "../../bass_synth_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"

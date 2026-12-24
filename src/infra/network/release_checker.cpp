@@ -15,7 +15,7 @@
 
 #include "release_checker.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 
 #include <QJsonDocument>

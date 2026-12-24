@@ -15,7 +15,6 @@
 
 #include "speech_v2_test.hpp"
 
-#include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/fft.hpp"
 #include "../../../../../domain/dsp/speech/speech_sequencer.hpp"
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"

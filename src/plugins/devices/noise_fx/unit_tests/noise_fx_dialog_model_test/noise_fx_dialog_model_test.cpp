@@ -15,7 +15,8 @@
 
 #include "noise_fx_dialog_model_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../bass_synth/bass_synth_device.hpp"
 #include "../../noise_fx_device.hpp"
 #include "../../noise_fx_dialog_model.hpp"

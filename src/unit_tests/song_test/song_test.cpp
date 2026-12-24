@@ -19,7 +19,7 @@
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/property_service.hpp"
 #include "../../application/service/side_chain_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
 #include "../../domain/midi/midi_cc_data.hpp"
 #include "../../domain/tracker/auto_note_off_offset.hpp"
 #include "../../domain/tracker/column_settings.hpp"

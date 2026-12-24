@@ -4,6 +4,8 @@ noteahead_add_device(
         drum_synth_v2_constants.hpp
         drum_synth_v2_device.cpp
         drum_synth_v2_device.hpp
+        drum_synth_v2_keys.cpp
+        drum_synth_v2_keys.hpp
         drum_synth_v2_registration.cpp
     VIEW_SOURCES
         drum_synth_v2_dialog_model.cpp

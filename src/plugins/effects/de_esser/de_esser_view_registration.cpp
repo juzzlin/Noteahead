@@ -16,10 +16,11 @@
 #include "de_esser.hpp"
 #include "de_esser_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/effects/effect.hpp"
 #include "../../../view/plugins/effect_summary.hpp"
 #include "../../../view/plugins/plugin_catalog.hpp"
+#include "de_esser_keys.hpp"
 
 #include <QQmlEngine>
 

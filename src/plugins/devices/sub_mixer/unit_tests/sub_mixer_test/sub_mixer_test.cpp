@@ -16,7 +16,6 @@
 #include "sub_mixer_test.hpp"
 
 #include "../../../../../application/service/device_service.hpp"
-#include "../../../../../common/constants.hpp"
 #include "../../../../../domain/devices/device.hpp"
 #include "../../../../../domain/effects/effect.hpp"
 #include "../../../../../domain/effects/effect_rack.hpp"

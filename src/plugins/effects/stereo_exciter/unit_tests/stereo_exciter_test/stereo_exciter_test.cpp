@@ -15,8 +15,9 @@
 
 #include "stereo_exciter_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../stereo_exciter.hpp"
+#include "../../stereo_exciter_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

@@ -17,7 +17,9 @@
 #include "device_rack_controller.hpp"
 
 #include "../../application/service/preset_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../common/utils.hpp"
 #include "../../domain/devices/device.hpp"
 

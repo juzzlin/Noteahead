@@ -15,7 +15,8 @@
 
 #include "true_peak_limiter.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "true_peak_limiter_presets.hpp"

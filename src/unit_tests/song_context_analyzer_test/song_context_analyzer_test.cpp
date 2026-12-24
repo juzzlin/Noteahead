@@ -19,7 +19,7 @@
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/side_chain_service.hpp"
 #include "../../application/service/song_context_analyzer.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
 #include "../../domain/devices/device_factory.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/note_data.hpp"

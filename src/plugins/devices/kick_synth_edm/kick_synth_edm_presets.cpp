@@ -15,9 +15,10 @@
 
 #include "kick_synth_edm_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/dsp/lfo.hpp"
 #include "kick_synth_edm_device.hpp"
+#include "kick_synth_edm_keys.hpp"
 
 #include <algorithm>
 #include <functional>

@@ -15,8 +15,9 @@
 
 #include "synth_5_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/dsp/synth_5_voice.hpp"
+#include "synth_5_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

@@ -15,8 +15,9 @@
 
 #include "kick_synth_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "kick_synth_device.hpp"
+#include "kick_synth_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

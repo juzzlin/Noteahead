@@ -15,7 +15,8 @@
 
 #include "fm_drums_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../domain/devices/drum_pad_device.hpp"
 #include "../../../view/controllers/fm_drum_operator_controller.hpp"
 #include "../fm_synth/fm_synth_device.hpp"

@@ -15,10 +15,13 @@
 
 #include "multiband_compressor.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
+#include "../../../common/constants/song_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
+#include "multiband_compressor_keys.hpp"
 
 #include <algorithm>
 

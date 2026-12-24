@@ -15,12 +15,13 @@
 
 #include "room_mics_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../room_acoustics.hpp"
 #include "../../room_convolver.hpp"
 #include "../../room_mics.hpp"
+#include "../../room_mics_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

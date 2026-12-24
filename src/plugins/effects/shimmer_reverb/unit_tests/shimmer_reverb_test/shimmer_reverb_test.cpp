@@ -15,7 +15,7 @@
 
 #include "shimmer_reverb_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/shimmer_reverb_core.hpp"
 #include "../../shimmer_reverb.hpp"

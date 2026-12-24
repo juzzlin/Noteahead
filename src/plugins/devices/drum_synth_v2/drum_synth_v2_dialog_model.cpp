@@ -15,9 +15,11 @@
 
 #include "drum_synth_v2_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "drum_synth_v2_constants.hpp"
 #include "drum_synth_v2_device.hpp"
+#include "drum_synth_v2_keys.hpp"
 
 #include <cmath>
 

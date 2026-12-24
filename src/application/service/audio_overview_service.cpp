@@ -15,7 +15,8 @@
 
 #include "audio_overview_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/plugin_type_keys.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/devices/modulation_source.hpp"
 #include "../../domain/effects/effect.hpp"

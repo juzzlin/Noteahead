@@ -16,10 +16,12 @@
 #include "phase_scope.hpp"
 #include "phase_scope_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/effects/effect.hpp"
 #include "../../../view/plugins/effect_summary.hpp"
 #include "../../../view/plugins/plugin_catalog.hpp"
+#include "phase_scope_keys.hpp"
 
 #include <cmath>
 

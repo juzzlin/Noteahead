@@ -15,7 +15,7 @@
 
 #include "lfo_dialog_model_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../synth/synth_device.hpp"
 #include "../../lfo_device.hpp"
 #include "../../lfo_dialog_model.hpp"

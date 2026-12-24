@@ -15,7 +15,7 @@
 
 #include "string_voice_v4_dialog_model_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../string_voice_v4_device.hpp"
 #include "../../string_voice_v4_dialog_model.hpp"
 #include "../../string_voice_v4_presets.hpp"

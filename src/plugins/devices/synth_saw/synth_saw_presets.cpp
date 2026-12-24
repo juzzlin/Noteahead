@@ -15,7 +15,8 @@
 
 #include "synth_saw_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "synth_saw_keys.hpp"
 
 namespace noteahead {
 

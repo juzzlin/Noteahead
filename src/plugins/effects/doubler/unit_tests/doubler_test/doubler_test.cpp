@@ -15,7 +15,7 @@
 
 #include "doubler_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../doubler.hpp"
 #include "unit_tests/runner/test_runner.hpp"

@@ -16,10 +16,12 @@
 #include "reverb.hpp"
 #include "reverb_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
+#include "reverb_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

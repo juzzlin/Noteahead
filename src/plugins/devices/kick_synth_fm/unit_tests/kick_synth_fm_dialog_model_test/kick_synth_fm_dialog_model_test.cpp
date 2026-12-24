@@ -16,11 +16,12 @@
 #include "kick_synth_fm_dialog_model_test.hpp"
 
 #include "../../../../../application/service/preset_service.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../view/controllers/drum_hit_waveform_model.hpp"
 #include "../../kick_synth_fm_device.hpp"
 #include "../../kick_synth_fm_dialog_model.hpp"
+#include "../../kick_synth_fm_keys.hpp"
 #include "../../kick_synth_fm_operator_controller.hpp"
 #include "../../kick_synth_fm_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"

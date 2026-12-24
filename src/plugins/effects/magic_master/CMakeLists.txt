@@ -4,6 +4,8 @@ noteahead_add_effect(
         magic_master.hpp
         magic_master_calibrator.cpp
         magic_master_calibrator.hpp
+        magic_master_keys.cpp
+        magic_master_keys.hpp
         magic_master_presets.cpp
         magic_master_presets.hpp
         magic_master_profile_learner.cpp

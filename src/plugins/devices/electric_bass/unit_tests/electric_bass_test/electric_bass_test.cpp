@@ -15,7 +15,7 @@
 
 #include "electric_bass_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/modal_bass_string.hpp"
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"

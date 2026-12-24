@@ -15,10 +15,12 @@
 
 #include "space_fx_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/devices/device_parameter_display.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "space_fx_keys.hpp"
 #include "space_fx_presets.hpp"
 
 #include <algorithm>

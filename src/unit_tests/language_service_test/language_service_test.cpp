@@ -17,7 +17,7 @@
 
 #include "../../application/service/language_service.hpp"
 #include "../../application/service/settings_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/language_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QFile>

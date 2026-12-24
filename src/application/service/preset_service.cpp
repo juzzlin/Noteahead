@@ -15,7 +15,9 @@
 
 #include "preset_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/project_keys.hpp"
 #include "../../common/xml/application_attributes.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../domain/devices/device.hpp"

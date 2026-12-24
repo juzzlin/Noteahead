@@ -15,7 +15,8 @@
 
 #include "kick_synth_edm_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/cascaded_svf.hpp"
 #include "../../../../../domain/utility/spectrum_taps.hpp"
@@ -23,6 +24,7 @@
 #include "../../kick_edm_layer.hpp"
 #include "../../kick_synth_edm_device.hpp"
 #include "../../kick_synth_edm_dialog_model.hpp"
+#include "../../kick_synth_edm_keys.hpp"
 #include "../../kick_synth_edm_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

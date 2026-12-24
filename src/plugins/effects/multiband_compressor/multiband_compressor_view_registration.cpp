@@ -16,7 +16,8 @@
 #include "multiband_compressor.hpp"
 #include "multiband_compressor_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/devices/device.hpp"
 #include "../../../domain/effects/effect.hpp"

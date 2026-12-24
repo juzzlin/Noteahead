@@ -15,7 +15,7 @@
 
 #include "audio_recorder_rt_audio.hpp"
 
-#include "../../../../common/constants.hpp"
+#include "../../../../common/constants/audio_keys.hpp"
 #include "../../../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../audio_engine.hpp"
 #include "rtaudio_compat.hpp"

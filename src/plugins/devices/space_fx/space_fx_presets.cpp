@@ -15,9 +15,10 @@
 
 #include "space_fx_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "space_fx_device.hpp"
+#include "space_fx_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

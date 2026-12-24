@@ -17,7 +17,8 @@
 
 #include <QtGlobal>
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 
 #include <algorithm>

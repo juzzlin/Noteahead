@@ -15,7 +15,7 @@
 
 #include "auto_ducker_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../auto_ducker.hpp"
 #include "unit_tests/runner/test_runner.hpp"

@@ -1,5 +1,12 @@
 set(HEADER_FILES
-    constants.hpp
+    constants/application_keys.hpp
+    constants/audio_keys.hpp
+    constants/language_keys.hpp
+    constants/parameter_keys.hpp
+    constants/plugin_type_keys.hpp
+    constants/project_keys.hpp
+    constants/song_keys.hpp
+    constants/ui_keys.hpp
     denormal_protection.hpp
     git_revision.hpp
     parameter_mapper.hpp
@@ -13,7 +20,14 @@ set(HEADER_FILES
 )
 
 set(SOURCE_FILES
-    constants.cpp
+    constants/application_keys.cpp
+    constants/audio_keys.cpp
+    constants/language_keys.cpp
+    constants/parameter_keys.cpp
+    constants/plugin_type_keys.cpp
+    constants/project_keys.cpp
+    constants/song_keys.cpp
+    constants/ui_keys.cpp
     parameter_mapper.cpp
     semantic_version.cpp
     utils.cpp

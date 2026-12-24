@@ -15,7 +15,7 @@
 
 #include "wavetable_synth_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../domain/dsp/lfo.hpp"
 #include "wavetable_synth_device.hpp"
 #include "wavetable_synth_presets.hpp"

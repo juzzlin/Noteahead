@@ -16,11 +16,12 @@
 #include "dynamic_eq.hpp"
 #include "dynamic_eq_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/devices/device.hpp"
 #include "../../../domain/effects/effect.hpp"
 #include "../../../view/plugins/effect_summary.hpp"
 #include "../../../view/plugins/plugin_catalog.hpp"
+#include "dynamic_eq_keys.hpp"
 
 #include <cmath>
 

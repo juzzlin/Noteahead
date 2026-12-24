@@ -15,7 +15,7 @@
 
 #include "opto_compressor_core.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

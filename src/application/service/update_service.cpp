@@ -15,7 +15,7 @@
 
 #include "update_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
 #include "../../common/semantic_version.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../infra/network/release_checker.hpp"

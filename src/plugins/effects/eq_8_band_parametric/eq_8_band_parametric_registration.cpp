@@ -15,7 +15,7 @@
 
 #include "eq_8_band_parametric.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/effects/effect_factory.hpp"
 
 namespace noteahead {

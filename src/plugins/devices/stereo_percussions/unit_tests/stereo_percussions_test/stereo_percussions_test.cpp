@@ -15,10 +15,11 @@
 
 #include "stereo_percussions_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../stereo_percussions_device.hpp"
 #include "../../stereo_percussions_dialog_model.hpp"
+#include "../../stereo_percussions_keys.hpp"
 #include "../../stereo_percussions_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

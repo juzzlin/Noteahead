@@ -15,7 +15,7 @@
 
 #include "gain_staging_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "device_service.hpp"
 #include "settings_service.hpp"

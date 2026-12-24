@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         synth_saw_device.cpp
         synth_saw_device.hpp
+        synth_saw_keys.cpp
+        synth_saw_keys.hpp
         synth_saw_oscillator.cpp
         synth_saw_oscillator.hpp
         synth_saw_presets.cpp

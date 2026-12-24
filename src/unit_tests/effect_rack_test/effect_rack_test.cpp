@@ -14,7 +14,10 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "effect_rack_test.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/plugin_type_keys.hpp"
+#include "../../common/constants/project_keys.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/devices/device_factory.hpp"
 #include "../../domain/dsp/audio_context.hpp"

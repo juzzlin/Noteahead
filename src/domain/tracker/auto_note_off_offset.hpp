@@ -22,7 +22,7 @@
 
 #include <QString>
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/song_keys.hpp"
 
 namespace noteahead {
 

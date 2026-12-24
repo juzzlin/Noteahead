@@ -14,14 +14,16 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "effect_oversampling_test.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../plugins/effects/analog_bus/analog_bus.hpp"
 #include "../../plugins/effects/analog_fuzz/analog_fuzz.hpp"
 #include "../../plugins/effects/bass_grinder/bass_grinder.hpp"
+#include "../../plugins/effects/bass_grinder/bass_grinder_keys.hpp"
 #include "../../plugins/effects/clipper/clipper.hpp"
 #include "../../plugins/effects/drive/drive.hpp"
 #include "../../plugins/effects/saturator/saturator.hpp"
 #include "../../plugins/effects/stereo_exciter/stereo_exciter.hpp"
+#include "../../plugins/effects/stereo_exciter/stereo_exciter_keys.hpp"
 #include "../../plugins/effects/tube_stage/tube_stage.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

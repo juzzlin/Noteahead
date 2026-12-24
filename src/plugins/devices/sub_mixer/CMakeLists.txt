@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         sub_mixer_device.cpp
         sub_mixer_device.hpp
+        sub_mixer_keys.cpp
+        sub_mixer_keys.hpp
     QML_FILES
         SubMixerDialog.qml
 )

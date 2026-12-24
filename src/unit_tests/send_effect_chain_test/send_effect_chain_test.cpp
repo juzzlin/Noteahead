@@ -20,7 +20,7 @@
 #include "../../domain/effects/effect_rack.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

@@ -15,7 +15,7 @@
 
 #include "song_settings.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/project_keys.hpp"
 #include "../../common/xml/project_writer.hpp"
 
 namespace noteahead {

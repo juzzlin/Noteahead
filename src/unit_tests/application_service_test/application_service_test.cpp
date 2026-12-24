@@ -20,7 +20,7 @@
 #include "../../application/service/player_service.hpp"
 #include "../../application/service/recent_files_manager.hpp"
 #include "../../application/state_machine.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
 
 #include "../../application/note_converter.hpp"
 #include "../../domain/midi/midi_note_data.hpp"

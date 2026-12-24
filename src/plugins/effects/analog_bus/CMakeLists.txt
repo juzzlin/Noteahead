@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         analog_bus.cpp
         analog_bus.hpp
+        analog_bus_keys.cpp
+        analog_bus_keys.hpp
         analog_bus_presets.cpp
         analog_bus_presets.hpp
         analog_bus_registration.cpp

@@ -17,7 +17,7 @@
 
 #include "multiband_compressor.hpp"
 
-#include "../../../common/constants.hpp"
+#include "multiband_compressor_keys.hpp"
 
 namespace noteahead {
 

@@ -15,7 +15,7 @@
 
 #include "synth_5_voice.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
 
 #include <algorithm>
 #include <array>

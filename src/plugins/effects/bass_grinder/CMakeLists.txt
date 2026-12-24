@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         bass_grinder.cpp
         bass_grinder.hpp
+        bass_grinder_keys.cpp
+        bass_grinder_keys.hpp
         bass_grinder_registration.cpp
     VIEW_SOURCES
         bass_grinder_dialog_model.cpp

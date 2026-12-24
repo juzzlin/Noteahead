@@ -15,7 +15,7 @@
 
 #include "session_timer_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../domain/tracker/song.hpp"
 #include "editor_service.hpp"
 #include "settings_service.hpp"

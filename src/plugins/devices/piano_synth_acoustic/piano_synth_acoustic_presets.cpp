@@ -15,7 +15,7 @@
 
 #include "piano_synth_acoustic_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 
 #include <algorithm>
 #include <map>

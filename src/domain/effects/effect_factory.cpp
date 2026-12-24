@@ -15,7 +15,7 @@
 
 #include "effect_factory.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/plugin_type_keys.hpp"
 #include "../utility/dbtp_meter.hpp"
 #include "../utility/lufs_meter.hpp"
 #include "../utility/rta.hpp"

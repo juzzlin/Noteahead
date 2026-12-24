@@ -15,8 +15,10 @@
 
 #include "air_band_eq.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
+#include "air_band_eq_keys.hpp"
 #include "air_band_eq_presets.hpp"
 
 #include <algorithm>

@@ -15,12 +15,15 @@
 
 #include "lfo_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../common/xml/project_reader.hpp"
 #include "../../../common/xml/project_writer.hpp"
 #include "../../../domain/tracker/parameter_display.hpp"
+#include "lfo_keys.hpp"
 
 #include <QtGlobal>
 

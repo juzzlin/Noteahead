@@ -15,7 +15,6 @@
 
 #include "bass_synth_td_test.hpp"
 
-#include "../../../../../common/constants.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../bass_synth_td_device.hpp"

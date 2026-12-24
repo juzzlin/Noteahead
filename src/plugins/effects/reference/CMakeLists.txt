@@ -4,6 +4,8 @@ noteahead_add_effect(
         reference.hpp
         reference_environments.cpp
         reference_environments.hpp
+        reference_keys.cpp
+        reference_keys.hpp
         reference_presets.cpp
         reference_presets.hpp
         reference_registration.cpp

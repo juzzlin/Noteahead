@@ -15,8 +15,9 @@
 
 #include "shimmer_reverb.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
+#include "shimmer_reverb_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

@@ -15,8 +15,9 @@
 
 #include "synth_d_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/dsp/synth_d_voice.hpp"
+#include "synth_d_keys.hpp"
 
 #include <algorithm>
 #include <array>

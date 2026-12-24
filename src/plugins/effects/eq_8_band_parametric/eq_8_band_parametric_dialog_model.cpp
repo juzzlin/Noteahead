@@ -17,7 +17,7 @@
 
 #include "eq_8_band_parametric.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 
 #include <cmath>
 

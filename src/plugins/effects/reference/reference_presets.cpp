@@ -15,8 +15,9 @@
 
 #include "reference_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "reference_environments.hpp"
+#include "reference_keys.hpp"
 
 namespace noteahead {
 

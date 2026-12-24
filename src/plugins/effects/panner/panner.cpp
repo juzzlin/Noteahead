@@ -15,7 +15,8 @@
 
 #include "panner.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/tracker/parameter.hpp"
 
 namespace noteahead {

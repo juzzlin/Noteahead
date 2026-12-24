@@ -17,7 +17,9 @@
 
 #include "../../application/models/performance_panel_model.hpp"
 #include "../../application/service/device_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/song_keys.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../domain/tracker/parameter_automation.hpp"
 #include "../../domain/utility/dbtp_meter.hpp"

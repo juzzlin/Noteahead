@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         multiband_compressor.cpp
         multiband_compressor.hpp
+        multiband_compressor_keys.cpp
+        multiband_compressor_keys.hpp
         multiband_compressor_registration.cpp
     VIEW_SOURCES
         multiband_compressor_dialog_model.cpp

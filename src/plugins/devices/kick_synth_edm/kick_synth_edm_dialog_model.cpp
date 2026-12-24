@@ -17,9 +17,12 @@
 
 #include "../../../application/note_tuning.hpp"
 #include "../../../application/service/drum_hit_preview.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../domain/dsp/lfo.hpp"
 #include "kick_synth_edm_device.hpp"
+#include "kick_synth_edm_keys.hpp"
 #include "kick_synth_edm_presets.hpp"
 
 #include <QCoreApplication>

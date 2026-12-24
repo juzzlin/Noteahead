@@ -15,10 +15,11 @@
 
 #include "phase_scope_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect_factory.hpp"
 #include "../../phase_scope.hpp"
+#include "../../phase_scope_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

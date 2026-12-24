@@ -15,7 +15,7 @@
 
 #include "side_chain_audio_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/dsp/volume.hpp"
 #include "../../domain/utility/rta.hpp"
@@ -26,8 +26,10 @@
 #include "../../plugins/effects/ambience/ambience.hpp"
 #include "../../plugins/effects/auto_ducker/auto_ducker.hpp"
 #include "../../plugins/effects/compressor/compressor.hpp"
+#include "../../plugins/effects/compressor/compressor_keys.hpp"
 #include "../../plugins/effects/delay/delay.hpp"
 #include "../../plugins/effects/dynamic_eq/dynamic_eq.hpp"
+#include "../../plugins/effects/dynamic_eq/dynamic_eq_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QByteArray>

@@ -15,7 +15,8 @@
 
 #include "parameter_modulation_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../domain/tracker/parameter.hpp"
 #include "../../domain/tracker/parameter_modulation.hpp"

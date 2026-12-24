@@ -21,7 +21,7 @@
 #include "../service/settings_service.hpp"
 #include "../service/util_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/ui_keys.hpp"
 
 #include <QColor>
 

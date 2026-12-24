@@ -15,7 +15,7 @@
 
 #include "divide_down_generator_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
 #include "../../domain/dsp/divide_down_generator.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

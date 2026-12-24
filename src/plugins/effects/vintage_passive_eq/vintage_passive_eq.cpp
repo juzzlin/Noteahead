@@ -15,9 +15,11 @@
 
 #include "vintage_passive_eq.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
+#include "vintage_passive_eq_keys.hpp"
 
 #include <algorithm>
 #include <array>

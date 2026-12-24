@@ -15,7 +15,7 @@
 
 #include "fm_synth_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../domain/dsp/lfo.hpp"
 #include "../../../view/controllers/fm_operator_controller.hpp"
 #include "../../effects/delay/delay.hpp"

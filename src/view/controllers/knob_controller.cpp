@@ -14,7 +14,7 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "knob_controller.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 
 #include <QRegularExpression>

@@ -16,7 +16,7 @@
 #ifndef EDITOR_SERVICE_HPP
 #define EDITOR_SERVICE_HPP
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../position.hpp"
 #include "copy_manager.hpp"
 

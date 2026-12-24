@@ -15,7 +15,8 @@
 
 #include "wavetable_synth_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/audio_keys.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../common/utils.hpp"
 #include "../../../../../domain/dsp/lfo.hpp"
@@ -24,6 +25,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../wavetable_synth_device.hpp"
+#include "../../wavetable_synth_keys.hpp"
 #include "../../wavetable_synth_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

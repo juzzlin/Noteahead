@@ -1,4 +1,3 @@
-#include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/drum/tom_engine.hpp"
 #include "../../drum_synth_device.hpp"
 #include <QTest>

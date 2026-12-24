@@ -15,7 +15,7 @@
 
 #include "fm_drum_operator_controller.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../domain/dsp/drum/fm_drum_engine.hpp"
 #include "../../plugins/devices/fm_drums/fm_drums_dialog_model.hpp"
 #include "../../plugins/devices/fm_synth/fm_synth_device.hpp"

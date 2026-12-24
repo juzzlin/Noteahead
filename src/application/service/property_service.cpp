@@ -15,7 +15,7 @@
 
 #include "property_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "../../domain/effects/effect.hpp"
 #include "../../domain/tracker/parameter_automation.hpp"
 #include "../../infra/midi/midi_cc_mapping.hpp"

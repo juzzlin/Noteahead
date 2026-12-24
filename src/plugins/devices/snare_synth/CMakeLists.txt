@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         snare_synth_device.cpp
         snare_synth_device.hpp
+        snare_synth_keys.cpp
+        snare_synth_keys.hpp
         snare_synth_presets.cpp
         snare_synth_presets.hpp
         snare_synth_registration.cpp

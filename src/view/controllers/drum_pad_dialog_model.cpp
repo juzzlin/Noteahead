@@ -19,7 +19,9 @@
 
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/drum_voice_preview.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../domain/devices/drum_pad_device.hpp"
 #include "../../plugins/devices/drum_synth_v2/drum_synth_v2_constants.hpp"

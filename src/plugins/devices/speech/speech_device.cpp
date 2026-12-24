@@ -18,11 +18,13 @@
 #include "../../../domain/devices/device_parameter_display.hpp"
 #include <QtGlobal>
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/xml/project_reader.hpp"
 #include "../../../common/xml/project_writer.hpp"
 #include "../../../domain/dsp/speech/text_to_phonemes.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "speech_keys.hpp"
 #include <QVariant>
 
 #include <algorithm>

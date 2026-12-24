@@ -14,10 +14,12 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "ju_synth_08_test.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/audio_keys.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../ju_synth_08_device.hpp"
+#include "../../ju_synth_08_keys.hpp"
 #include "../../ju_synth_08_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

@@ -15,7 +15,7 @@
 
 #include "de_esser_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../de_esser.hpp"
 #include "../../de_esser_presets.hpp"
