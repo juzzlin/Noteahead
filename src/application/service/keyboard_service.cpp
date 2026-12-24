@@ -15,8 +15,8 @@
 
 #include "keyboard_service.hpp"
 
-#include "application_service.hpp"
 #include "../note_converter.hpp"
+#include "application_service.hpp"
 #include "editor_service.hpp"
 #include "note_recording_service.hpp"
 #include "player_service.hpp"

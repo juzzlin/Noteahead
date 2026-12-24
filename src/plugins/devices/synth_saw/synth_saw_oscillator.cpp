@@ -189,7 +189,7 @@ void SynthSawTableBank::rebuild(const SynthSawTableParams & params)
 }
 
 double SynthSawTableBank::sampleMipTable(const std::array<std::array<double, TableSize>, MipCount> & tables,
-                                          double phase, double phaseStep, double curve)
+                                         double phase, double phaseStep, double curve)
 {
     const double wrapped { wrapPhase(phase) };
     const double delta { std::clamp(curve, 0.0, 1.0) - 0.5 };

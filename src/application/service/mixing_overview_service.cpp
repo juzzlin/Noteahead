@@ -751,7 +751,7 @@ double estimateSynthDPanSpreadSkewDb(const Device & device, double & panSpreadOu
     vco2EffOut = vco2;
 
     const auto panSpreadMode { static_cast<SynthDVoice::PanSpreadMode>(
-        std::clamp(static_cast<int>(std::lround(deviceParamNormalized(device, C::xmlKeyPanSpreadMode(), static_cast<double>(SynthDVoice::PanSpreadMode::Oscillators)))), 0, 1)) };
+      std::clamp(static_cast<int>(std::lround(deviceParamNormalized(device, C::xmlKeyPanSpreadMode(), static_cast<double>(SynthDVoice::PanSpreadMode::Oscillators)))), 0, 1)) };
     if (panSpreadOut <= 0.05 || panSpreadMode == SynthDVoice::PanSpreadMode::Alternating) {
         return 0.0;
     }

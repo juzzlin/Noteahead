@@ -107,6 +107,7 @@ public:
         size_t matched { 0 };
         size_t unmatched { 0 };
     };
+
     //! Counts how many modulation slots across rack ModulationSources targeting @p oldDeviceUuid
     //! can be mapped onto @p newDevice versus how many cannot.
     ModulationMigrationSummary inspectDeviceModulationMigration(const std::string & oldDeviceUuid, const Device & newDevice) const;

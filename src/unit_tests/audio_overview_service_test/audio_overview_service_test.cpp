@@ -557,8 +557,8 @@ void AudioOverviewServiceTest::test_liveTelemetry_andAudioEngineSendMasterMeters
     QCOMPARE(tel.edgeLevels.size(), graph.edges.size());
 
     const auto masterIdx { static_cast<size_t>(std::distance(graph.nodes.begin(), std::ranges::find_if(graph.nodes, [](const auto & n) {
-        return n.kind == AudioOverviewService::NodeKind::Master;
-    }))) };
+                                                                 return n.kind == AudioOverviewService::NodeKind::Master;
+                                                             }))) };
     QVERIFY(tel.nodes[masterIdx].clipping);
     QVERIFY(tel.nodes[masterIdx].peakDb > -3.0f);
 
@@ -675,14 +675,14 @@ void AudioOverviewServiceTest::test_lastPlayedNote_andEffectSummaries_shouldPopu
 
     const auto graph { fixture.service->build() };
     const auto devPos = std::distance(graph.nodes.begin(), std::ranges::find_if(graph.nodes, [](const auto & n) {
-        return n.kind == AudioOverviewService::NodeKind::Device;
-    }));
+                                          return n.kind == AudioOverviewService::NodeKind::Device;
+                                      }));
     const auto sendPos = std::distance(graph.nodes.begin(), std::ranges::find_if(graph.nodes, [](const auto & n) {
-        return n.kind == AudioOverviewService::NodeKind::SendEffect;
-    }));
+                                           return n.kind == AudioOverviewService::NodeKind::SendEffect;
+                                       }));
     const auto masterPos = std::distance(graph.nodes.begin(), std::ranges::find_if(graph.nodes, [](const auto & n) {
-        return n.kind == AudioOverviewService::NodeKind::Master;
-    }));
+                                             return n.kind == AudioOverviewService::NodeKind::Master;
+                                         }));
 
     const auto nodes = controller.nodes();
     const auto devMap { nodes.at(devPos).toMap() };

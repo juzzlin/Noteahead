@@ -824,7 +824,6 @@ private:
     bool m_active_pad_dummy { false };
 
 public:
-
     std::string category() const override
     {
         return "Test";
