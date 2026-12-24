@@ -39,6 +39,9 @@ public:
     virtual MidiPortS portByIndex(size_t index) const;
     virtual MidiPortS portByName(const std::string & name) const;
 
+    //! Whether the system offers MIDI at all. Without it there are no ports, now or later.
+    virtual bool isAvailable() const;
+
     //! \returns e.g. "ALSA"
     virtual std::string midiApiName() const;
 

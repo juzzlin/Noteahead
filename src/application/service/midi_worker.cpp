@@ -20,6 +20,7 @@
 #include "../../infra/midi/midi_backend.hpp"
 
 #include <chrono>
+#include <exception>
 
 #include <QTimer>
 
@@ -43,62 +44,76 @@ void MidiWorker::initializeScanTimer()
         m_midiScanTimer = std::make_unique<QTimer>();
         m_midiScanTimer->setInterval(2500ms);
         connect(m_midiScanTimer.get(), &QTimer::timeout, this, [this] {
-            if (!isPlaying()) {
-                const auto oldPortNames = Utils::Misc::stdStringVectorToQStringList(m_midiBackend->portNames());
-                const auto availablePortNames = Utils::Misc::stdStringVectorToQStringList(m_midiBackend->availablePortNames());
-                if (oldPortNames != availablePortNames || oldPortNames.empty()) {
-                    QStringList newPortNames;
-                    for (auto && portName : availablePortNames) {
-                        if (!oldPortNames.contains(portName)) {
-                            newPortNames << portName;
-                        }
-                    }
-                    QStringList offlinePortNames;
-                    for (auto && portName : oldPortNames) {
-                        if (!availablePortNames.contains(portName)) {
-                            offlinePortNames << portName;
-                        }
-                    }
-
-                    if (!offlinePortNames.isEmpty()) {
-                        for (auto && portName : offlinePortNames) {
-                            if (const auto port = m_midiBackend->portByName(portName.toStdString()); port) {
-                                juzzlin::L(TAG).info() << QString { "Closing MIDI %1 port " }.arg(m_role).toStdString() << portName.toStdString();
-                                m_midiBackend->closePort(*port);
-                            }
-                        }
-                    }
-
-                    updatePorts();
-
-                    if (!newPortNames.isEmpty()) {
-                        for (auto && portName : newPortNames) {
-                            juzzlin::L(TAG).info() << QString { "Detected MIDI %1 port " }.arg(m_role).toStdString() << portName.toStdString();
-                        }
-                        if (newPortNames.size() <= 3) {
-                            emit statusTextRequested(tr("New MIDI %1 ports found: ").arg(m_role) + newPortNames.join(","));
-                        } else {
-                            emit statusTextRequested(tr("New MIDI %1 port(s) found").arg(m_role));
-                        }
-                    }
-                    if (!offlinePortNames.isEmpty()) {
-                        if (newPortNames.size() <= 3) {
-                            emit statusTextRequested(tr("MIDI %1 ports went offline: ").arg(m_role) + offlinePortNames.join(","));
-                        } else {
-                            emit statusTextRequested(tr("MIDI %1 port(s) went offline ").arg(m_role));
-                        }
-                    }
-
-                    emit portsChanged(availablePortNames);
-                    emit portsAppeared(newPortNames);
-                    emit portsDisappeared(offlinePortNames);
-
-                    handlePortsChanged();
-                }
+            try {
+                scanPorts();
+            } catch (const std::exception & e) {
+                juzzlin::L(TAG).error() << "Scanning MIDI ports failed: " << e.what();
             }
         });
         m_midiScanTimer->start();
     }
+}
+
+void MidiWorker::scanPorts()
+{
+    if (!isPlaying()) {
+        const auto oldPortNames = Utils::Misc::stdStringVectorToQStringList(m_midiBackend->portNames());
+        const auto availablePortNames = Utils::Misc::stdStringVectorToQStringList(m_midiBackend->availablePortNames());
+        if (oldPortNames != availablePortNames || oldPortNames.empty()) {
+            QStringList newPortNames;
+            for (auto && portName : availablePortNames) {
+                if (!oldPortNames.contains(portName)) {
+                    newPortNames << portName;
+                }
+            }
+            QStringList offlinePortNames;
+            for (auto && portName : oldPortNames) {
+                if (!availablePortNames.contains(portName)) {
+                    offlinePortNames << portName;
+                }
+            }
+
+            if (!offlinePortNames.isEmpty()) {
+                for (auto && portName : offlinePortNames) {
+                    if (const auto port = m_midiBackend->portByName(portName.toStdString()); port) {
+                        juzzlin::L(TAG).info() << QString { "Closing MIDI %1 port " }.arg(m_role).toStdString() << portName.toStdString();
+                        m_midiBackend->closePort(*port);
+                    }
+                }
+            }
+
+            updatePorts();
+
+            if (!newPortNames.isEmpty()) {
+                for (auto && portName : newPortNames) {
+                    juzzlin::L(TAG).info() << QString { "Detected MIDI %1 port " }.arg(m_role).toStdString() << portName.toStdString();
+                }
+                if (newPortNames.size() <= 3) {
+                    emit statusTextRequested(tr("New MIDI %1 ports found: ").arg(m_role) + newPortNames.join(","));
+                } else {
+                    emit statusTextRequested(tr("New MIDI %1 port(s) found").arg(m_role));
+                }
+            }
+            if (!offlinePortNames.isEmpty()) {
+                if (newPortNames.size() <= 3) {
+                    emit statusTextRequested(tr("MIDI %1 ports went offline: ").arg(m_role) + offlinePortNames.join(","));
+                } else {
+                    emit statusTextRequested(tr("MIDI %1 port(s) went offline ").arg(m_role));
+                }
+            }
+
+            emit portsChanged(availablePortNames);
+            emit portsAppeared(newPortNames);
+            emit portsDisappeared(offlinePortNames);
+
+            handlePortsChanged();
+        }
+    }
+}
+
+bool MidiWorker::isMidiAvailable() const
+{
+    return m_midiBackend->isAvailable();
 }
 
 void MidiWorker::setIsPlaying(bool isPlaying)

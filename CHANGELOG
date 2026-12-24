@@ -13,6 +13,8 @@ New features:
 
 Bug fixes:
 
+* MIDI: start with a warning instead of quitting when the system has no MIDI support
+
 Other:
 
 14.1.0

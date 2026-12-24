@@ -25,8 +25,21 @@ namespace noteahead {
 
 static const auto TAG = "MidiInRtMidi";
 
+MidiInRtMidi::MidiInRtMidi()
+{
+    try {
+        m_apiName = RtMidi::getApiDisplayName(RtMidiIn {}.getCurrentApi());
+    } catch (const RtMidiError & e) {
+        juzzlin::L(TAG).error() << "MIDI is not available: " << e.what();
+    }
+}
+
 void MidiInRtMidi::updatePorts()
 {
+    if (!isAvailable()) {
+        return;
+    }
+
     PortList ports = {};
     PortNameList portNameList;
     RtMidiIn tempMidiIn; // Temporary instance to list ports
@@ -40,6 +53,10 @@ void MidiInRtMidi::updatePorts()
 
 MidiBackend::PortNameList MidiInRtMidi::availablePortNames() const
 {
+    if (!isAvailable()) {
+        return {};
+    }
+
     PortNameList portNameList;
     RtMidiIn tempMidiIn; // Temporary instance to list ports
     const size_t portCount = tempMidiIn.getPortCount();
@@ -53,11 +70,16 @@ MidiBackend::PortNameList MidiInRtMidi::availablePortNames() const
 void MidiInRtMidi::openPort(MidiPortCR port)
 {
     if (!m_openedPorts.contains(port.name())) {
-        if (auto && midiIn = std::make_unique<RtMidiIn>(); port.index() >= midiIn->getPortCount()) {
-            throw std::runtime_error { "Invalid MIDI port index: " + std::to_string(port.index()) };
-        } else {
-            midiIn->openPort(static_cast<uint8_t>(port.index()));
-            m_openedPorts[port.name()] = std::move(midiIn);
+        // RtMidiError is not a std::runtime_error, which is what the callers handle
+        try {
+            if (auto && midiIn = std::make_unique<RtMidiIn>(); port.index() >= midiIn->getPortCount()) {
+                throw std::runtime_error { "Invalid MIDI port index: " + std::to_string(port.index()) };
+            } else {
+                midiIn->openPort(static_cast<uint8_t>(port.index()));
+                m_openedPorts[port.name()] = std::move(midiIn);
+            }
+        } catch (const RtMidiError & e) {
+            throw std::runtime_error { "Failed to open MIDI port: " + std::string { e.what() } };
         }
     }
 }
@@ -76,9 +98,14 @@ bool MidiInRtMidi::isPortOpen(MidiPortCR port) const
     return m_openedPorts.contains(port.name());
 }
 
+bool MidiInRtMidi::isAvailable() const
+{
+    return m_apiName.has_value();
+}
+
 std::string MidiInRtMidi::midiApiName() const
 {
-    return RtMidi::getApiDisplayName(RtMidiIn {}.getCurrentApi());
+    return m_apiName.value_or("");
 }
 
 void MidiInRtMidi::setCallbackForPort(const MidiPort & port, InputCallback callback)

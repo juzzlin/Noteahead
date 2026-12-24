@@ -117,6 +117,12 @@ void MidiService::initializeOutputWorker()
     // No thread moving for output worker
 }
 
+bool MidiService::isMidiAvailable() const
+{
+    // The dummy service has no workers, and nothing to warn about
+    return (!m_inputWorker || m_inputWorker->isMidiAvailable()) && (!m_outputWorker || m_outputWorker->isMidiAvailable());
+}
+
 QStringList MidiService::outputPorts() const
 {
     auto ports = m_outputPorts;

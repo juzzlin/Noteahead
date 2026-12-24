@@ -35,6 +35,9 @@ public:
     explicit MidiWorker(MidiBackendS midiBackend, QString role, QObject * parent = nullptr);
     virtual ~MidiWorker() override;
 
+    //! Whether the system offers MIDI at all.
+    bool isMidiAvailable() const;
+
     Q_INVOKABLE void setIsPlaying(bool isPlaying);
 
 signals:
@@ -54,6 +57,7 @@ protected:
 
 private:
     void initializeScanTimer();
+    void scanPorts();
 
     std::atomic_bool m_isPlaying = false;
     std::unique_ptr<QTimer> m_midiScanTimer;
