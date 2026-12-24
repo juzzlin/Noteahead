@@ -15,7 +15,8 @@
 
 #include "application_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/plugin_type_keys.hpp"
 #include "../../common/utils.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../domain/midi/midi_note_data.hpp"

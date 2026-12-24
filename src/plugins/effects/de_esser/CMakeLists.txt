@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         de_esser.cpp
         de_esser.hpp
+        de_esser_keys.cpp
+        de_esser_keys.hpp
         de_esser_presets.cpp
         de_esser_presets.hpp
         de_esser_registration.cpp

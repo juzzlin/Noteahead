@@ -15,7 +15,7 @@
 
 #include "lfo_modulation_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../infra/audio/audio_engine.hpp"
 #include "../../../../effects/gain/gain.hpp"
 #include "../../../synth/synth_device.hpp"

@@ -17,7 +17,7 @@
 
 #include "../../../../../application/service/device_service.hpp"
 #include "../../../../../application/service/editor_service.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/opto_compressor_core.hpp"
 #include "../../../../../domain/effects/effect_factory.hpp"
@@ -26,6 +26,7 @@
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
 #include "../../compressor_2a.hpp"
 #include "../../compressor_2a_dialog_model.hpp"
+#include "../../compressor_2a_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

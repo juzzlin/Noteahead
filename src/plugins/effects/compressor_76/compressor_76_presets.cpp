@@ -15,7 +15,7 @@
 
 #include "compressor_76_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "compressor_76.hpp"
 
 #include <map>

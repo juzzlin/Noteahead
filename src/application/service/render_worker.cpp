@@ -15,6 +15,7 @@
 
 #include "render_worker.hpp"
 
+#include "../../common/constants/song_keys.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../domain/dsp/dither.hpp"
 #include "../../domain/effects/effect.hpp"

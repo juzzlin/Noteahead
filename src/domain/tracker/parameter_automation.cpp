@@ -15,7 +15,8 @@
 
 #include "parameter_automation.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/project_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../common/utils.hpp"
 #include "../../common/xml/project_reader.hpp"

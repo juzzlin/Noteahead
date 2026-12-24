@@ -15,13 +15,14 @@
 
 #include "spectrum_taps_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../domain/dsp/audio_context.hpp"
 #include "../../domain/utility/rta_core.hpp"
 #include "../../domain/utility/spectrum_taps.hpp"
 #include "../../plugins/effects/air_band_eq/air_band_eq.hpp"
 #include "../../plugins/effects/dynamic_eq/dynamic_eq.hpp"
 #include "../../plugins/effects/eq_32_band_graphical/eq_32_band_graphical.hpp"
+#include "../../plugins/effects/eq_32_band_graphical/eq_32_band_graphical_keys.hpp"
 #include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

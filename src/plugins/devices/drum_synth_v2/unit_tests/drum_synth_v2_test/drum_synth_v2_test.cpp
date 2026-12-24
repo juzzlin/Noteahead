@@ -16,7 +16,7 @@
 #include "drum_synth_v2_test.hpp"
 
 #include "../../../../../application/service/drum_voice_preview.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../domain/dsp/drum/crash_engine.hpp"
 #include "../../../../../domain/dsp/fft.hpp"
@@ -25,6 +25,7 @@
 #include "../../../drum_synth/drum_synth_device.hpp"
 #include "../../drum_synth_v2_constants.hpp"
 #include "../../drum_synth_v2_device.hpp"
+#include "../../drum_synth_v2_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>

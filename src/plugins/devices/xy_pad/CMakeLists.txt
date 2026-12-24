@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         xy_pad_device.cpp
         xy_pad_device.hpp
+        xy_pad_keys.cpp
+        xy_pad_keys.hpp
         xy_pad_registration.cpp
     APPLICATION_SOURCES
         xy_pad_recording_service.cpp

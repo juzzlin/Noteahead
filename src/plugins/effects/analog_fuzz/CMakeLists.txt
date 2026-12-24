@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         analog_fuzz.cpp
         analog_fuzz.hpp
+        analog_fuzz_keys.cpp
+        analog_fuzz_keys.hpp
         analog_fuzz_registration.cpp
     VIEW_SOURCES
         analog_fuzz_dialog_model.cpp

@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         stereo_enhancer.cpp
         stereo_enhancer.hpp
+        stereo_enhancer_keys.cpp
+        stereo_enhancer_keys.hpp
         stereo_enhancer_registration.cpp
     VIEW_SOURCES
         stereo_enhancer_view_registration.cpp

@@ -15,10 +15,12 @@
 
 #include "kick_synth_fm_operator_controller.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../domain/dsp/drum/fm_drum_engine.hpp"
 #include "../fm_synth/fm_synth_device.hpp"
 #include "kick_synth_fm_dialog_model.hpp"
+#include "kick_synth_fm_keys.hpp"
 
 #include <algorithm>
 

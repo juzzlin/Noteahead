@@ -15,7 +15,8 @@
 
 #include "noise_fx_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "noise_fx_device.hpp"
 #include "noise_fx_presets.hpp"
 #include "noise_fx_sweep_controller.hpp"

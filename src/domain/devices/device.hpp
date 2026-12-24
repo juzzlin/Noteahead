@@ -18,6 +18,7 @@
 
 #include <QObject>
 
+#include "../../common/constants/audio_keys.hpp"
 #include "../dsp/audio_context.hpp"
 #include "../dsp/pan_aware_width.hpp"
 #include "../effects/effect_rack.hpp"

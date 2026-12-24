@@ -15,7 +15,9 @@
 
 #include "kick_808_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "kick_808_device.hpp"
 #include "kick_808_presets.hpp"
 

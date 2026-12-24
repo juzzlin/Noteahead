@@ -15,7 +15,7 @@
 
 #include "language_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/language_keys.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "settings_service.hpp"
 

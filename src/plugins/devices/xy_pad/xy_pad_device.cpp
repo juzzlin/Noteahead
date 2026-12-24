@@ -15,12 +15,14 @@
 
 #include "xy_pad_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../common/xml/project_reader.hpp"
 #include "../../../common/xml/project_writer.hpp"
 #include "../../../domain/tracker/parameter_display.hpp"
+#include "xy_pad_keys.hpp"
 
 #include <QtGlobal>
 

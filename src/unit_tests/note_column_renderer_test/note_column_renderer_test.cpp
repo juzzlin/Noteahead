@@ -23,7 +23,7 @@
 #include "../../application/service/selection_service.hpp"
 #include "../../application/service/settings_service.hpp"
 #include "../../application/service/util_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../domain/tracker/line.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../view/qml/Editor/note_column_renderer.hpp"

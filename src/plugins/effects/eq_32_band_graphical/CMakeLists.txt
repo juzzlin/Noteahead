@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         eq_32_band_graphical.cpp
         eq_32_band_graphical.hpp
+        eq_32_band_graphical_keys.cpp
+        eq_32_band_graphical_keys.hpp
         eq_32_band_graphical_presets.cpp
         eq_32_band_graphical_presets.hpp
         eq_32_band_graphical_registration.cpp

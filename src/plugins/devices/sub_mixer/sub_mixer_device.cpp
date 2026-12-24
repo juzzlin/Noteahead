@@ -15,13 +15,15 @@
 
 #include "sub_mixer_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../common/xml/project_reader.hpp"
 #include "../../../common/xml/project_writer.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "../../../domain/dsp/true_stereo_panner.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "sub_mixer_keys.hpp"
 
 #include <algorithm>
 

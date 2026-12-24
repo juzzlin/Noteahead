@@ -15,7 +15,7 @@
 
 #include "drum_voice_preview.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../domain/devices/drum_pad_device.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"

@@ -15,7 +15,7 @@
 
 #include "synth_saw_test.hpp"
 
-#include "common/constants.hpp"
+#include "common/constants/parameter_keys.hpp"
 #include "domain/devices/device_factory.hpp"
 #include "domain/dsp/audio_context.hpp"
 #include "domain/dsp/sallen_key_filter.hpp"
@@ -24,6 +24,7 @@
 #include "infra/xml/nahd_xml_writer.hpp"
 #include "plugins/devices/synth_saw/synth_saw_device.hpp"
 #include "plugins/devices/synth_saw/synth_saw_dialog_model.hpp"
+#include "plugins/devices/synth_saw/synth_saw_keys.hpp"
 #include "plugins/devices/synth_saw/synth_saw_oscillator.hpp"
 #include "plugins/devices/synth_saw/synth_saw_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"

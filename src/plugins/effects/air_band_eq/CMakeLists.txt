@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         air_band_eq.cpp
         air_band_eq.hpp
+        air_band_eq_keys.cpp
+        air_band_eq_keys.hpp
         air_band_eq_presets.cpp
         air_band_eq_presets.hpp
         air_band_eq_registration.cpp

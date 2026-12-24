@@ -16,7 +16,7 @@
 #include "note_column_renderer.hpp"
 
 #include "../../../application/models/note_column_model.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 
 #include <QAbstractListModel>
 #include <QFontMetricsF>

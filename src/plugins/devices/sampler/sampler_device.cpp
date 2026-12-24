@@ -19,7 +19,10 @@
 
 #include <sndfile.h>
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
+#include "../../../common/constants/song_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../common/xml/project_reader.hpp"
@@ -27,6 +30,7 @@
 #include "../../../infra/audio/backend/audio_file_reader.hpp"
 #include "../../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "sampler_keys.hpp"
 
 #include "../../../contrib/SimpleLogger/src/simple_logger.hpp"
 

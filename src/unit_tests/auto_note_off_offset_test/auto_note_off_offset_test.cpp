@@ -15,7 +15,8 @@
 
 #include "auto_note_off_offset_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/project_keys.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "../../domain/tracker/auto_note_off_offset.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"

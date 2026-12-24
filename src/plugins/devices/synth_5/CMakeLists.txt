@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         synth_5_device.cpp
         synth_5_device.hpp
+        synth_5_keys.cpp
+        synth_5_keys.hpp
         synth_5_presets.cpp
         synth_5_presets.hpp
         synth_5_registration.cpp

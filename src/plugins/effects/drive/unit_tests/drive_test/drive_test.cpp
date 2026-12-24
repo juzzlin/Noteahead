@@ -14,7 +14,7 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "drive_test.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../drive.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

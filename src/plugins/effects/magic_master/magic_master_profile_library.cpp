@@ -15,7 +15,8 @@
 
 #include "magic_master_profile_library.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/application_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/utility/loudness_analyzer.hpp"
 #include "../../../domain/utility/spectrum_analyzer.hpp"
 #include "../../../domain/utility/stereo_analyzer.hpp"

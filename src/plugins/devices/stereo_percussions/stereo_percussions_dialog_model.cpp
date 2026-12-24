@@ -15,9 +15,11 @@
 
 #include "stereo_percussions_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "stereo_percussion_hit.hpp"
 #include "stereo_percussions_device.hpp"
+#include "stereo_percussions_keys.hpp"
 #include "stereo_percussions_presets.hpp"
 
 #include <QCoreApplication>

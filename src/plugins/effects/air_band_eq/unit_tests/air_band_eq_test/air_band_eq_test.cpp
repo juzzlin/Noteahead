@@ -15,9 +15,10 @@
 
 #include "air_band_eq_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../air_band_eq.hpp"
+#include "../../air_band_eq_keys.hpp"
 #include "../../air_band_eq_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

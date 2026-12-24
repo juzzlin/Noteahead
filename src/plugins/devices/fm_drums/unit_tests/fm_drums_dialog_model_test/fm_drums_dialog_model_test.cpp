@@ -16,7 +16,9 @@
 #include "fm_drums_dialog_model_test.hpp"
 
 #include "../../../../../application/service/device_service.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/plugin_type_keys.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../../../infra/audio/audio_engine.hpp"
 #include "../../../../../infra/data_service.hpp"
 #include "../../../../../view/controllers/fm_drum_operator_controller.hpp"

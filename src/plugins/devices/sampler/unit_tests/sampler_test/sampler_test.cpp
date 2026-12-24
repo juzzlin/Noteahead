@@ -14,7 +14,10 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "sampler_test.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/audio_keys.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/plugin_type_keys.hpp"
+#include "../../../../../common/constants/project_keys.hpp"
 #include "../../../../../domain/effects/effect_factory.hpp"
 #include "../../../../../domain/effects/effect_rack.hpp"
 #include "../../../../../infra/audio/backend/audio_file_reader.hpp"
@@ -22,8 +25,10 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../../../effects/dynamic_eq/dynamic_eq.hpp"
+#include "../../../../effects/dynamic_eq/dynamic_eq_keys.hpp"
 #include "../../../../effects/reverb/reverb.hpp"
 #include "../../sampler_device.hpp"
+#include "../../sampler_keys.hpp"
 
 #include "../../../../../infra/audio/backend/sndfile_reader.hpp"
 #include "unit_tests/runner/test_runner.hpp"

@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         fm_synth_device.cpp
         fm_synth_device.hpp
+        fm_synth_keys.cpp
+        fm_synth_keys.hpp
         fm_synth_presets.cpp
         fm_synth_presets.hpp
         fm_synth_registration.cpp

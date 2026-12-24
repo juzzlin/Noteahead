@@ -16,7 +16,8 @@
 #include "theme_service_test.hpp"
 
 #include "../../application/service/theme_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../infra/settings.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

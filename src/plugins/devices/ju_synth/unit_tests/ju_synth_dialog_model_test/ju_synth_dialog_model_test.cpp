@@ -15,7 +15,7 @@
 
 #include "ju_synth_dialog_model_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../bass_synth/bass_synth_device.hpp"
 #include "../../ju_synth_device.hpp"
 #include "../../ju_synth_dialog_model.hpp"

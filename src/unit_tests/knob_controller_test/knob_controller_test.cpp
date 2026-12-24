@@ -14,7 +14,6 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "knob_controller_test.hpp"
-#include "../../common/constants.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "../../plugins/effects/auto_filter/auto_filter.hpp"
 #include "../../view/controllers/knob_controller.hpp"

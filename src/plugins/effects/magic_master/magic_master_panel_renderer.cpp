@@ -17,7 +17,8 @@
 
 #include "magic_master.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "magic_master_keys.hpp"
 
 #include <QFontMetricsF>
 #include <QPainter>

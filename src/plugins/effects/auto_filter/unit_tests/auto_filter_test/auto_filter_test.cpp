@@ -15,7 +15,7 @@
 
 #include "auto_filter_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../auto_filter.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

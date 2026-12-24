@@ -17,7 +17,7 @@
 
 #include "eq_32_band_graphical.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 
 namespace noteahead {
 

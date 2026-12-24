@@ -18,7 +18,8 @@
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
 #include "../../application/service/gain_staging_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../domain/devices/device.hpp"
 
 namespace noteahead {

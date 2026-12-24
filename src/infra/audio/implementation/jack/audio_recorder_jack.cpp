@@ -15,7 +15,7 @@
 
 #include "audio_recorder_jack.hpp"
 #include "../../../../application/service/jack_service.hpp"
-#include "../../../../common/constants.hpp"
+#include "../../../../common/constants/audio_keys.hpp"
 
 #include <QString>
 

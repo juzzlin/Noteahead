@@ -15,10 +15,12 @@
 
 #include "lfo_device_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/plugin_type_keys.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../lfo_device.hpp"
+#include "../../lfo_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>

@@ -15,7 +15,8 @@
 
 #include "tube_stage.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/upsampler.hpp"
 

@@ -16,7 +16,7 @@
 #include "render_settings_test.hpp"
 
 #include "../../common/audio_backend.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/project_keys.hpp"
 #include "../../domain/tracker/metadata.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"

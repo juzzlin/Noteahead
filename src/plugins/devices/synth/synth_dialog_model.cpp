@@ -16,7 +16,8 @@
 #include "synth_dialog_model.hpp"
 
 #include "../../../application/service/device_service.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/poly_blep_oscillator.hpp"
 #include "synth_device.hpp"

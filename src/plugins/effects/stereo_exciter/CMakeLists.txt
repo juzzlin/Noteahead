@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         stereo_exciter.cpp
         stereo_exciter.hpp
+        stereo_exciter_keys.cpp
+        stereo_exciter_keys.hpp
         stereo_exciter_registration.cpp
     VIEW_SOURCES
         stereo_exciter_dialog_model.cpp

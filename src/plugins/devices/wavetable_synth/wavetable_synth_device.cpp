@@ -20,10 +20,13 @@
 #include "wavetable_synth_presets.hpp"
 #include <QtGlobal>
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "wavetable_synth_keys.hpp"
 
 #include <algorithm>
 #include <array>

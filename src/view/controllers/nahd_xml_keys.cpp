@@ -15,7 +15,30 @@
 
 #include "nahd_xml_keys.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../plugins/devices/kick_synth_edm/kick_synth_edm_keys.hpp"
+#include "../../plugins/effects/air_band_eq/air_band_eq_keys.hpp"
+#include "../../plugins/effects/ambience/ambience_keys.hpp"
+#include "../../plugins/effects/analog_bus/analog_bus_keys.hpp"
+#include "../../plugins/effects/analog_fuzz/analog_fuzz_keys.hpp"
+#include "../../plugins/effects/bass_grinder/bass_grinder_keys.hpp"
+#include "../../plugins/effects/compressor/compressor_keys.hpp"
+#include "../../plugins/effects/compressor_2a/compressor_2a_keys.hpp"
+#include "../../plugins/effects/dynamic_eq/dynamic_eq_keys.hpp"
+#include "../../plugins/effects/eq_32_band_graphical/eq_32_band_graphical_keys.hpp"
+#include "../../plugins/effects/eq_8_band_parametric/eq_8_band_parametric_keys.hpp"
+#include "../../plugins/effects/magic_master/magic_master_keys.hpp"
+#include "../../plugins/effects/multiband_compressor/multiband_compressor_keys.hpp"
+#include "../../plugins/effects/phase_scope/phase_scope_keys.hpp"
+#include "../../plugins/effects/reference/reference_keys.hpp"
+#include "../../plugins/effects/resonance_tamer/resonance_tamer_keys.hpp"
+#include "../../plugins/effects/reverb/reverb_keys.hpp"
+#include "../../plugins/effects/reverb_224/reverb_224_keys.hpp"
+#include "../../plugins/effects/room_mics/room_mics_keys.hpp"
+#include "../../plugins/effects/stereo_enhancer/stereo_enhancer_keys.hpp"
+#include "../../plugins/effects/stereo_exciter/stereo_exciter_keys.hpp"
+#include "../../plugins/effects/stereo_widener/stereo_widener_keys.hpp"
+#include "../../plugins/effects/vintage_passive_eq/vintage_passive_eq_keys.hpp"
 
 namespace noteahead {
 

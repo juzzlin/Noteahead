@@ -15,7 +15,8 @@
 
 #include "snare_synth_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "snare_synth_device.hpp"
 #include "snare_synth_presets.hpp"
 

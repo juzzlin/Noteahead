@@ -15,7 +15,6 @@
 
 #include "piano_synth_v3_test.hpp"
 
-#include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/modal_piano_string.hpp"
 #include "../../../../../domain/dsp/modal_piano_string_v3.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"

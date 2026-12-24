@@ -4,6 +4,8 @@ noteahead_add_device(
         kick_edm_layer.hpp
         kick_synth_edm_device.cpp
         kick_synth_edm_device.hpp
+        kick_synth_edm_keys.cpp
+        kick_synth_edm_keys.hpp
         kick_synth_edm_presets.cpp
         kick_synth_edm_presets.hpp
         kick_synth_edm_registration.cpp

@@ -17,7 +17,7 @@
 
 #include "../../application/service/settings_service.hpp"
 #include "../../application/service/update_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
 #include "../../common/semantic_version.hpp"
 #include "../../infra/network/release_checker.hpp"
 #include "unit_tests/runner/test_runner.hpp"

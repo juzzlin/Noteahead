@@ -15,7 +15,7 @@
 
 #include "string_voice_v2_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "string_voice_v2_device.hpp"
 
 #include <cmath>

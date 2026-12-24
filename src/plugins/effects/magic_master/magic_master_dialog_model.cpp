@@ -15,7 +15,7 @@
 
 #include "magic_master_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../view/controllers/effect_rack_controller.hpp"
 #include "magic_master.hpp"
 #include "magic_master_profile_learner.hpp"

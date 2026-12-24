@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         string_voice_device.cpp
         string_voice_device.hpp
+        string_voice_keys.cpp
+        string_voice_keys.hpp
         string_voice_registration.cpp
     VIEW_SOURCES
         string_voice_dialog_model.cpp

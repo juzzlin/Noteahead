@@ -14,10 +14,11 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "data_service_test.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../infra/xml/nahd_xml_writer.hpp"
+#include "../../plugins/devices/sampler/sampler_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QDir>

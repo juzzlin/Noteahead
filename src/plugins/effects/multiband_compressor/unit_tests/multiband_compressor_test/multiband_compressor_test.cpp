@@ -17,7 +17,7 @@
 
 #include "../../../../../application/service/device_service.hpp"
 #include "../../../../../application/service/editor_service.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../common/utils.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
@@ -28,6 +28,7 @@
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
 #include "../../multiband_compressor.hpp"
 #include "../../multiband_compressor_dialog_model.hpp"
+#include "../../multiband_compressor_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

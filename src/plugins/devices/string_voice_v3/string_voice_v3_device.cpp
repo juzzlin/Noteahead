@@ -18,7 +18,9 @@
 #include "../../../domain/devices/device_parameter_display.hpp"
 #include <QtGlobal>
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
+#include "../../../common/constants/song_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../../infra/data_service.hpp"

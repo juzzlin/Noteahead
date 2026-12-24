@@ -15,7 +15,8 @@
 
 #include "speech_v2_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/xml/project_reader.hpp"
 #include "../../../common/xml/project_writer.hpp"
 #include "../../../domain/devices/device_parameter_display.hpp"

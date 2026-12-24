@@ -16,7 +16,7 @@
 #include "xy_pad_dialog_model_test.hpp"
 
 #include "../../../../../application/service/device_service.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../infra/audio/audio_engine.hpp"
 #include "../../../../../infra/data_service.hpp"
 #include "../../../lfo/lfo_device.hpp"
@@ -25,6 +25,7 @@
 #include "../../../synth/synth_device.hpp"
 #include "../../xy_pad_device.hpp"
 #include "../../xy_pad_dialog_model.hpp"
+#include "../../xy_pad_keys.hpp"
 #include "../../xy_pad_panel_controller.hpp"
 #include "../../xy_pad_renderer.hpp"
 #include "unit_tests/runner/test_runner.hpp"

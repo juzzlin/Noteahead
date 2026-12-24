@@ -15,8 +15,10 @@
 
 #include "synth_d_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "synth_d_device.hpp"
+#include "synth_d_keys.hpp"
 #include "synth_d_presets.hpp"
 
 #include <cmath>

@@ -26,6 +26,7 @@
 #include "../../../../../infra/audio/audio_engine.hpp"
 #include "../../../../../infra/data_service.hpp"
 #include "../../xy_pad_device.hpp"
+#include "../../xy_pad_keys.hpp"
 #include "../../xy_pad_recording_service.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

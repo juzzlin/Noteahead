@@ -16,7 +16,7 @@
 #include "application.hpp"
 
 #include "../common/audio_backend.hpp"
-#include "../common/constants.hpp"
+#include "../common/constants/application_keys.hpp"
 #include "../common/semantic_version.hpp"
 #include "../common/utils.hpp"
 #include "../common/xml/project_writer.hpp"

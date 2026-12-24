@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         reverb.cpp
         reverb.hpp
+        reverb_keys.cpp
+        reverb_keys.hpp
         reverb_presets.cpp
         reverb_presets.hpp
         reverb_registration.cpp

@@ -15,7 +15,7 @@
 
 #include "kick_808_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

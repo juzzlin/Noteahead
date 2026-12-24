@@ -16,7 +16,8 @@
 #include "fm_drums_device.hpp"
 #include "fm_drums_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/tracker/parameter_display.hpp"
 #include "../fm_synth/fm_synth_device.hpp"

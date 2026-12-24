@@ -14,7 +14,9 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "settings_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/song_keys.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../infra/midi/midi_output_queue.hpp"
 #include "../../infra/settings.hpp"

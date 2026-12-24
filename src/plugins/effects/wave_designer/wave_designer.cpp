@@ -15,7 +15,8 @@
 
 #include "wave_designer.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/utils.hpp"
 
 #include <algorithm>

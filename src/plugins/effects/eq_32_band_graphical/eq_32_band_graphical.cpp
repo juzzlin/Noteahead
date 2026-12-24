@@ -17,8 +17,10 @@
 
 #include <QtGlobal>
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
+#include "eq_32_band_graphical_keys.hpp"
 #include "eq_32_band_graphical_presets.hpp"
 
 #include <algorithm>

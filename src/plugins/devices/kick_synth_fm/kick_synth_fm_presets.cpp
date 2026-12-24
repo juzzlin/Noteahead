@@ -15,10 +15,11 @@
 
 #include "kick_synth_fm_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/tracker/parameter_display.hpp"
 #include "kick_synth_fm_device.hpp"
+#include "kick_synth_fm_keys.hpp"
 
 #include <algorithm>
 #include <array>

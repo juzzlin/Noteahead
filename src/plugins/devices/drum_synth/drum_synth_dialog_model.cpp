@@ -18,7 +18,8 @@
 #include <QVariant>
 
 #include "../../../application/service/device_service.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "drum_synth_device.hpp"
 

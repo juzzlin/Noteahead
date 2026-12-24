@@ -15,10 +15,12 @@
 
 #include "synth_5_dialog_model_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../bass_synth/bass_synth_device.hpp"
 #include "../../synth_5_device.hpp"
 #include "../../synth_5_dialog_model.hpp"
+#include "../../synth_5_keys.hpp"
 #include "../../synth_5_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

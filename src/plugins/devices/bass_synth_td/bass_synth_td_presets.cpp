@@ -15,7 +15,7 @@
 
 #include "bass_synth_td_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/dsp/poly_blep_oscillator.hpp"
 

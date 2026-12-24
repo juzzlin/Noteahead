@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         electric_bass_device.cpp
         electric_bass_device.hpp
+        electric_bass_keys.cpp
+        electric_bass_keys.hpp
         electric_bass_presets.cpp
         electric_bass_presets.hpp
         electric_bass_registration.cpp

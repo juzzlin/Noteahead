@@ -15,7 +15,10 @@
 
 #include "fm_drums_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/audio_keys.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/plugin_type_keys.hpp"
+#include "../../../../../common/constants/project_keys.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../../drum_synth_v2/drum_synth_v2_device.hpp"

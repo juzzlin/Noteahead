@@ -16,7 +16,7 @@
 #include "gain.hpp"
 #include "gain_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/effects/effect.hpp"
 #include "../../../view/plugins/effect_summary.hpp"
 #include "../../../view/plugins/plugin_catalog.hpp"

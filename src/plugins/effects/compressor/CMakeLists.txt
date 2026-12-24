@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         compressor.cpp
         compressor.hpp
+        compressor_keys.cpp
+        compressor_keys.hpp
         compressor_presets.cpp
         compressor_presets.hpp
         compressor_registration.cpp

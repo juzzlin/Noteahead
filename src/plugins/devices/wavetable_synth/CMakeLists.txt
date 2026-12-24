@@ -4,6 +4,8 @@ noteahead_add_device(
         wavetable_oscillator_stage.hpp
         wavetable_synth_device.cpp
         wavetable_synth_device.hpp
+        wavetable_synth_keys.cpp
+        wavetable_synth_keys.hpp
         wavetable_synth_presets.cpp
         wavetable_synth_presets.hpp
         wavetable_synth_registration.cpp

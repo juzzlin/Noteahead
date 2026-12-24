@@ -15,7 +15,7 @@
 
 #include "electric_bass_preview.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../infra/xml/nahd_xml_writer.hpp"

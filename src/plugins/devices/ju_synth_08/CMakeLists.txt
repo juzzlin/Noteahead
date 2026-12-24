@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         ju_synth_08_device.cpp
         ju_synth_08_device.hpp
+        ju_synth_08_keys.cpp
+        ju_synth_08_keys.hpp
         ju_synth_08_presets.cpp
         ju_synth_08_presets.hpp
         ju_synth_08_registration.cpp

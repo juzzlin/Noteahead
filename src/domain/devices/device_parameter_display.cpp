@@ -17,7 +17,7 @@
 
 #include <QtGlobal>
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../tracker/parameter_container.hpp"
 #include "../tracker/parameter_display.hpp"
 

@@ -15,8 +15,9 @@
 
 #include "electric_bass_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "electric_bass_device.hpp"
+#include "electric_bass_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

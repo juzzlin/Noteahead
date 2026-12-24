@@ -15,7 +15,7 @@
 
 #include "drum_synth_808_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/drum/clap_808_engine.hpp"
 #include "../../../../../domain/dsp/drum/kick_808_engine.hpp"
@@ -26,6 +26,7 @@
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../drum_synth_808_device.hpp"
+#include "../../drum_synth_808_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

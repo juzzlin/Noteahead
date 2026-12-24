@@ -15,7 +15,7 @@
 
 #include "piano_synth_acoustic_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/modal_grand_string.hpp"
 #include "../../../../../domain/dsp/piano_soundboard.hpp"

@@ -15,7 +15,7 @@
 
 #include "eq_32_band_graphical_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "eq_32_band_graphical.hpp"
 
 #include <cmath>

@@ -15,7 +15,7 @@
 
 #include "analog_fuzz.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/effects/effect_factory.hpp"
 
 namespace noteahead {

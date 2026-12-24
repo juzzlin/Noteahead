@@ -17,7 +17,8 @@
 
 #include "../../../../../application/service/device_service.hpp"
 #include "../../../../../application/service/editor_service.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/plugin_type_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect_factory.hpp"
 #include "../../../../../domain/utility/loudness_analyzer.hpp"

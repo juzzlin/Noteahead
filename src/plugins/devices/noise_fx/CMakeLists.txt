@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         noise_fx_device.cpp
         noise_fx_device.hpp
+        noise_fx_keys.cpp
+        noise_fx_keys.hpp
         noise_fx_presets.cpp
         noise_fx_presets.hpp
         noise_fx_registration.cpp

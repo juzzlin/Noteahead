@@ -15,10 +15,12 @@
 
 #include "stereo_exciter.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/upsampler.hpp"
+#include "stereo_exciter_keys.hpp"
 
 #include <algorithm>
 #include <array>

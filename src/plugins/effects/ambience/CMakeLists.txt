@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         ambience.cpp
         ambience.hpp
+        ambience_keys.cpp
+        ambience_keys.hpp
         ambience_registration.cpp
     VIEW_SOURCES
         ambience_view_registration.cpp

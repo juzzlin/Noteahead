@@ -16,10 +16,11 @@
 #include "resonance_tamer.hpp"
 #include "resonance_tamer_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/effects/effect.hpp"
 #include "../../../view/plugins/effect_summary.hpp"
 #include "../../../view/plugins/plugin_catalog.hpp"
+#include "resonance_tamer_keys.hpp"
 
 #include <cmath>
 

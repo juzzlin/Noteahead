@@ -14,7 +14,7 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "application/application.hpp"
-#include "common/constants.hpp"
+#include "common/constants/application_keys.hpp"
 #include "simple_logger.hpp"
 
 #include <cstdlib>

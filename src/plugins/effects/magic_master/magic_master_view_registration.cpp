@@ -17,10 +17,13 @@
 #include "magic_master_dialog_model.hpp"
 #include "magic_master_panel_renderer.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../domain/effects/effect.hpp"
 #include "../../../view/plugins/effect_summary.hpp"
 #include "../../../view/plugins/plugin_catalog.hpp"
+#include "magic_master_keys.hpp"
 
 #include <QQmlEngine>
 

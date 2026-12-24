@@ -15,7 +15,8 @@
 
 #include "bass_synth_td_v2_dialog_model_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/audio_keys.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../bass_synth_td_v2_device.hpp"

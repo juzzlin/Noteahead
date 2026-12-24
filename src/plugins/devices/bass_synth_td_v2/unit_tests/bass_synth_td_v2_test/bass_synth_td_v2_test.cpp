@@ -15,7 +15,6 @@
 
 #include "bass_synth_td_v2_test.hpp"
 
-#include "../../../../../common/constants.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../acb_control_circuit.hpp"

@@ -4,6 +4,8 @@ noteahead_add_device(
         stereo_percussion_hit.hpp
         stereo_percussions_device.cpp
         stereo_percussions_device.hpp
+        stereo_percussions_keys.cpp
+        stereo_percussions_keys.hpp
         stereo_percussions_presets.cpp
         stereo_percussions_presets.hpp
         stereo_percussions_registration.cpp

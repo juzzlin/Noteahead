@@ -15,8 +15,9 @@
 
 #include "stereo_percussions_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "stereo_percussions_device.hpp"
+#include "stereo_percussions_keys.hpp"
 
 #include <algorithm>
 

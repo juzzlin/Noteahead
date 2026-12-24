@@ -16,7 +16,7 @@
 #include "settings_service_test.hpp"
 
 #include "../../application/service/settings_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../infra/settings.hpp"
 #include "unit_tests/runner/test_runner.hpp"

@@ -15,7 +15,8 @@
 
 #include "eq_8_band_parametric.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../domain/effects/effect.hpp"
 #include "../../../view/plugins/effect_summary.hpp"
 #include "eq_8_band_parametric_dialog_model.hpp"

@@ -16,7 +16,8 @@
 #include "preset_service_test.hpp"
 
 #include "../../application/service/preset_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
 #include "../../plugins/devices/synth/synth_device.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

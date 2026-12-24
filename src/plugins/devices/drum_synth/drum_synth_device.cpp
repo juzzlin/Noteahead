@@ -16,7 +16,9 @@
 #include "drum_synth_device.hpp"
 #include "../../../domain/devices/drum_voice_parameter_display.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
+#include "../../../common/constants/song_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../common/xml/project_reader.hpp"
 #include "../../../common/xml/project_writer.hpp"

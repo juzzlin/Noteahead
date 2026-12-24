@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         shimmer_reverb.cpp
         shimmer_reverb.hpp
+        shimmer_reverb_keys.cpp
+        shimmer_reverb_keys.hpp
         shimmer_reverb_registration.cpp
     VIEW_SOURCES
         shimmer_reverb_view_registration.cpp

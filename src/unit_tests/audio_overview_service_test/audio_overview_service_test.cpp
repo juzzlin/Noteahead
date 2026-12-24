@@ -18,6 +18,8 @@
 #include "../../application/service/audio_overview_service.hpp"
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/project_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/effects/effect_factory.hpp"
 #include "../../domain/effects/effect_rack.hpp"

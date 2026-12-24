@@ -15,7 +15,7 @@
 
 #include "magic_master_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../../../../domain/utility/loudness_analyzer.hpp"
@@ -23,6 +23,7 @@
 #include "../../../../../domain/utility/spectrum_analyzer.hpp"
 #include "../../magic_master.hpp"
 #include "../../magic_master_calibrator.hpp"
+#include "../../magic_master_keys.hpp"
 #include "../../magic_master_profile_learner.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

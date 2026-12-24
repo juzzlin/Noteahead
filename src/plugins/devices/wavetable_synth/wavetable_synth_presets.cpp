@@ -15,9 +15,11 @@
 
 #include "wavetable_synth_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "wavetable_synth_device.hpp"
+#include "wavetable_synth_keys.hpp"
 
 #include <cmath>
 

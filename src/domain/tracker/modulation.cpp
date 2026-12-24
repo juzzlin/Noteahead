@@ -15,7 +15,7 @@
 
 #include "modulation.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/project_keys.hpp"
 
 namespace noteahead {
 

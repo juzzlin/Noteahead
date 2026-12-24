@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         sampler_device.cpp
         sampler_device.hpp
+        sampler_keys.cpp
+        sampler_keys.hpp
         sampler_registration.cpp
     APPLICATION_SOURCES
         sampler_model.cpp

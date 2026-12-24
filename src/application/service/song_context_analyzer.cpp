@@ -15,7 +15,7 @@
 
 #include "song_context_analyzer.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/plugin_type_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/effects/effect.hpp"
 #include "../../domain/effects/effect_rack.hpp"

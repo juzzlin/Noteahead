@@ -15,7 +15,8 @@
 
 #include "kick_909_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/drum/kick_909_engine.hpp"
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"

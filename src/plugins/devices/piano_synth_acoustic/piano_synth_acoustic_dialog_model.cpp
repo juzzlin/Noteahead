@@ -15,7 +15,8 @@
 
 #include "piano_synth_acoustic_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "piano_synth_acoustic_device.hpp"
 #include "piano_synth_acoustic_presets.hpp"
 

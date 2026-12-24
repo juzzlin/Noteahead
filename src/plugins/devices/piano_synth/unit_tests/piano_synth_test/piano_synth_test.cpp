@@ -15,7 +15,6 @@
 
 #include "piano_synth_test.hpp"
 
-#include "../../../../../common/constants.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"

@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         resonance_tamer.cpp
         resonance_tamer.hpp
+        resonance_tamer_keys.cpp
+        resonance_tamer_keys.hpp
         resonance_tamer_registration.cpp
     VIEW_SOURCES
         resonance_tamer_dialog_model.cpp

@@ -15,7 +15,8 @@
 
 #include "xy_pad_device_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/plugin_type_keys.hpp"
 #include "../../../../../common/utils.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/effects/effect_rack.hpp"
@@ -28,6 +29,7 @@
 #include "../../../lfo/lfo_device.hpp"
 #include "../../../synth/synth_device.hpp"
 #include "../../xy_pad_device.hpp"
+#include "../../xy_pad_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QRegularExpression>

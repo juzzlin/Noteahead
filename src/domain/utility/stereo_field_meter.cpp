@@ -15,7 +15,8 @@
 
 #include "stereo_field_meter.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/plugin_type_keys.hpp"
 #include "../../common/utils.hpp"
 #include "../dsp/audio_context.hpp"
 

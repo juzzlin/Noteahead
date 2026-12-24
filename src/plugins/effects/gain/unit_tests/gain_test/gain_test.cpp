@@ -14,7 +14,7 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "gain_test.hpp"
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../common/utils.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../gain.hpp"

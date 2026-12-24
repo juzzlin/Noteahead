@@ -17,7 +17,8 @@
 
 #include "analog_bus.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "analog_bus_keys.hpp"
 
 #include <map>
 #include <string>

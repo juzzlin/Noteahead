@@ -17,10 +17,13 @@
 
 #include "../../../application/note_converter.hpp"
 #include "../../../application/service/drum_hit_preview.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../fm_synth/fm_synth_device.hpp"
 #include "kick_synth_fm_device.hpp"
+#include "kick_synth_fm_keys.hpp"
 #include "kick_synth_fm_operator_controller.hpp"
 #include "kick_synth_fm_presets.hpp"
 

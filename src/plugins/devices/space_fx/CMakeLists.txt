@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         space_fx_device.cpp
         space_fx_device.hpp
+        space_fx_keys.cpp
+        space_fx_keys.hpp
         space_fx_presets.cpp
         space_fx_presets.hpp
         space_fx_registration.cpp

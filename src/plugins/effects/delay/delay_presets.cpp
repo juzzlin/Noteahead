@@ -15,7 +15,7 @@
 
 #include "delay_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "delay.hpp"
 
 #include <algorithm>

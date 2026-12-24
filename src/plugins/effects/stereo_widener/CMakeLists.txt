@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         stereo_widener.cpp
         stereo_widener.hpp
+        stereo_widener_keys.cpp
+        stereo_widener_keys.hpp
         stereo_widener_registration.cpp
     VIEW_SOURCES
         stereo_widener_dialog_model.cpp

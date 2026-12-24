@@ -15,7 +15,8 @@
 
 #include "application_attributes.hpp"
 
-#include "../constants.hpp"
+#include "../constants/application_keys.hpp"
+#include "../constants/project_keys.hpp"
 #include "project_writer.hpp"
 
 #include <QString>

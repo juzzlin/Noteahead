@@ -15,7 +15,7 @@
 
 #include "dimension_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../dimension.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

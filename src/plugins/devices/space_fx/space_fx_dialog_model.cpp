@@ -15,7 +15,8 @@
 
 #include "space_fx_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "space_fx_device.hpp"
 #include "space_fx_presets.hpp"
 #include "space_fx_sweep_controller.hpp"

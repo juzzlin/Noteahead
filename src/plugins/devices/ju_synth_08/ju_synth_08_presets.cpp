@@ -14,8 +14,9 @@
 // along with Noteahead. If not, see <http://www.gnu.org/licenses/>.
 
 #include "ju_synth_08_presets.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
+#include "ju_synth_08_keys.hpp"
 
 #include <algorithm>
 #include <cmath>

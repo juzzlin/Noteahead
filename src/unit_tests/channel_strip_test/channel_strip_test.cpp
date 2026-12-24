@@ -15,7 +15,8 @@
 
 #include "channel_strip_test.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/project_keys.hpp"
 #include "../../common/parameter_mapper.hpp"
 #include "../../domain/effects/effect.hpp"
 #include "../../infra/midi/midi_cc_mapping.hpp"

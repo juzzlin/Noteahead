@@ -15,7 +15,8 @@
 
 #include "theme_service.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/ui_keys.hpp"
 #include "../../infra/settings.hpp"
 
 #include <algorithm>

@@ -15,7 +15,7 @@
 
 #include "lufs_meter.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/plugin_type_keys.hpp"
 #include "../dsp/audio_context.hpp"
 
 namespace noteahead {

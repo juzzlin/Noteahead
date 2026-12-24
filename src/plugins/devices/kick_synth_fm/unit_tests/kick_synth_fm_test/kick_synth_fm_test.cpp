@@ -15,12 +15,14 @@
 
 #include "kick_synth_fm_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/plugin_type_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../kick_synth_fm_device.hpp"
+#include "../../kick_synth_fm_keys.hpp"
 #include "../../kick_synth_fm_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 

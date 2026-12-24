@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         dynamic_eq.cpp
         dynamic_eq.hpp
+        dynamic_eq_keys.cpp
+        dynamic_eq_keys.hpp
         dynamic_eq_registration.cpp
     VIEW_SOURCES
         dynamic_eq_dialog_model.cpp

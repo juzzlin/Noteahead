@@ -17,9 +17,9 @@
 #include "room_mics_dialog_model.hpp"
 #include "room_view_renderer.hpp"
 
-#include "../../../common/constants.hpp"
 #include "../../../domain/effects/effect.hpp"
 #include "../../../view/plugins/plugin_catalog.hpp"
+#include "room_mics_keys.hpp"
 
 #include <QQmlEngine>
 

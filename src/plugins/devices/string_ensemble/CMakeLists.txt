@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         string_ensemble_device.cpp
         string_ensemble_device.hpp
+        string_ensemble_keys.cpp
+        string_ensemble_keys.hpp
         string_ensemble_registration.cpp
     VIEW_SOURCES
         string_ensemble_dialog_model.cpp

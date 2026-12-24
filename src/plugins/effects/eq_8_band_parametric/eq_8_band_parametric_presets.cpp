@@ -15,7 +15,7 @@
 
 #include "eq_8_band_parametric_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/dsp/svf_filter.hpp"
 

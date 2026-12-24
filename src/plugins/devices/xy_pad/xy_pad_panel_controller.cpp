@@ -16,9 +16,11 @@
 #include "xy_pad_panel_controller.hpp"
 
 #include "../../../application/service/device_service.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "xy_pad_device.hpp"
 #include "xy_pad_dialog_model.hpp"
+#include "xy_pad_keys.hpp"
 
 #include <cmath>
 

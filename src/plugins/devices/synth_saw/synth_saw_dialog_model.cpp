@@ -15,8 +15,10 @@
 
 #include "synth_saw_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "synth_saw_device.hpp"
+#include "synth_saw_keys.hpp"
 #include "synth_saw_presets.hpp"
 
 #include <cmath>

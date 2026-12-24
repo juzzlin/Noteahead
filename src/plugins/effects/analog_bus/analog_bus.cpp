@@ -16,10 +16,13 @@
 #include "analog_bus.hpp"
 #include "analog_bus_presets.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
 #include "../../../domain/dsp/upsampler.hpp"
+#include "analog_bus_keys.hpp"
 
 #include <QtGlobal>
 

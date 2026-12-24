@@ -15,7 +15,7 @@
 
 #include "bass_synth_td_v2_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "../../../common/utils.hpp"
 #include "bass_synth_td_v2_device.hpp"
 #include "bass_synth_td_v2_presets.hpp"

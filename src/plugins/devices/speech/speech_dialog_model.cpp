@@ -15,7 +15,7 @@
 
 #include "speech_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "speech_device.hpp"
 
 #include <cmath>

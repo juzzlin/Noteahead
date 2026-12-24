@@ -2,6 +2,8 @@ noteahead_add_device(
     DOMAIN_SOURCES
         drum_synth_808_device.cpp
         drum_synth_808_device.hpp
+        drum_synth_808_keys.cpp
+        drum_synth_808_keys.hpp
         drum_synth_808_registration.cpp
     VIEW_SOURCES
         drum_synth_808_dialog_model.cpp

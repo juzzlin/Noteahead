@@ -15,7 +15,9 @@
 
 #include "song_diff.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/project_keys.hpp"
 
 #include <QMap>
 #include <QXmlStreamReader>

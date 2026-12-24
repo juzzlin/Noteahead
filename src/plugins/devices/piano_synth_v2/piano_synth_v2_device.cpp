@@ -18,7 +18,8 @@
 #include "../../../domain/devices/device_parameter_display.hpp"
 #include <QtGlobal>
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
 
 #include <algorithm>

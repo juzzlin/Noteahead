@@ -15,7 +15,10 @@
 
 #include "effect_rack.hpp"
 
-#include "../../common/constants.hpp"
+#include "../../common/constants/application_keys.hpp"
+#include "../../common/constants/parameter_keys.hpp"
+#include "../../common/constants/project_keys.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "../../common/utils.hpp"
 #include "../../common/xml/application_attributes.hpp"
 #include "../../common/xml/project_reader.hpp"

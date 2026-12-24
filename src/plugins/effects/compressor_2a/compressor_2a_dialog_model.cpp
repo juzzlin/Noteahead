@@ -17,7 +17,7 @@
 
 #include "compressor_2a.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
 
 namespace noteahead {
 

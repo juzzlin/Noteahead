@@ -2,6 +2,8 @@ noteahead_add_effect(
     DOMAIN_SOURCES
         eq_8_band_parametric.cpp
         eq_8_band_parametric.hpp
+        eq_8_band_parametric_keys.cpp
+        eq_8_band_parametric_keys.hpp
         eq_8_band_parametric_presets.cpp
         eq_8_band_parametric_presets.hpp
         eq_8_band_parametric_registration.cpp

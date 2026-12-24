@@ -15,8 +15,6 @@
 
 #include "automation.hpp"
 
-#include "../../common/constants.hpp"
-
 namespace noteahead {
 
 Automation::Automation() = default;

@@ -17,7 +17,7 @@
 
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
-#include "../../common/constants.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 

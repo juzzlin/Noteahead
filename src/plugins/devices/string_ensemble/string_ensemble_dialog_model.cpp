@@ -15,7 +15,7 @@
 
 #include "string_ensemble_dialog_model.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "string_ensemble_device.hpp"
 
 #include <cmath>

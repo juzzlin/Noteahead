@@ -15,7 +15,8 @@
 
 #include "fm_synth_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/audio_keys.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../domain/dsp/lfo.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"

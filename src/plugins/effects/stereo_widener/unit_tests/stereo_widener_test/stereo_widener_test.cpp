@@ -15,8 +15,9 @@
 
 #include "stereo_widener_test.hpp"
 
-#include "../../../../../common/constants.hpp"
+#include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../stereo_widener.hpp"
+#include "../../stereo_widener_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QTest>

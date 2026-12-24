@@ -16,9 +16,11 @@
 #include "lfo_panel_controller.hpp"
 
 #include "../../../application/service/device_service.hpp"
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/ui_keys.hpp"
 #include "lfo_device.hpp"
 #include "lfo_dialog_model.hpp"
+#include "lfo_keys.hpp"
 
 #include <cmath>
 

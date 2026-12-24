@@ -15,7 +15,9 @@
 
 #include "drum_synth_v2_device.hpp"
 
-#include "../../../common/constants.hpp"
+#include "../../../common/constants/parameter_keys.hpp"
+#include "../../../common/constants/plugin_type_keys.hpp"
+#include "drum_synth_v2_keys.hpp"
 
 #include "../../../domain/dsp/drum/clap_engine.hpp"
 
