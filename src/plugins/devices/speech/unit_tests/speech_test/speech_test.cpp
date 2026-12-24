@@ -1834,6 +1834,21 @@ void SpeechTest::test_device_lfoLed_idle_shouldGoDark()
     QCOMPARE(device.lfoLed(0), -1.0f);
 }
 
+void SpeechTest::test_textToPhonemes_ibleSuffix_shouldReduceToSchwa()
+{
+    const auto incredible { textToPhonemes("incredible") };
+    QCOMPARE(QString::fromStdString(phonemeNames(incredible)), QString { "IH N K R EH D AX B AX L" });
+    QVERIFY(!incredible.at(0).stressed);
+    QVERIFY(incredible.at(4).stressed); // EH in CRED
+
+    const auto possible { textToPhonemes("possible") };
+    QVERIFY(QString::fromStdString(phonemeNames(possible)).endsWith("AX B AX L"));
+
+    // "bible" has no vowel before -ible, so the suffix rule does not match.
+    const auto bible { textToPhonemes("bible") };
+    QCOMPARE(QString::fromStdString(phonemeNames(bible)), QString { "B IH B AX L" });
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(speech_test, noteahead::SpeechTest)

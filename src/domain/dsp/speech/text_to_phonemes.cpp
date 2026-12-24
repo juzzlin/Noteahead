@@ -565,6 +565,7 @@ constexpr LetterRule Rules[] {
     { "", "IGN", " ", "AY N" },
     { "", "IGN", "^", "AY N" },
     { "", "IQUE", "", "IY K" },
+    { "#:", "IBLE", "", "AH B AH L" },
     { "", "I", "", "IH" },
 
     { "", "J", "", "JH" },

@@ -140,15 +140,35 @@ void SpeechSequencerV2::computeDurations(size_t from, size_t to)
         break;
 
     case SyncMode::Fit: {
-        double nominalTotal = 0.0;
-        for (size_t i = from; i < to; i++) {
-            nominalTotal += static_cast<double>(nominalFrames(m_phonemes[i]));
+        const auto isFixedConsonant = [](PhonemeType type) {
+            return type == PhonemeType::Plosive || type == PhonemeType::Fricative;
+        };
+        double nominalTotal { 0.0 };
+        double fixedNominal { 0.0 };
+        double stretchableNominal { 0.0 };
+        for (size_t i { from }; i < to; i++) {
+            const double nominal { static_cast<double>(nominalFrames(m_phonemes[i])) };
+            nominalTotal += nominal;
+            if (isFixedConsonant(m_phonemes[i].spec->type)) {
+                fixedNominal += nominal;
+            } else {
+                stretchableNominal += nominal;
+            }
         }
-        const bool followsNote = m_triggerMode == TriggerMode::Line && m_noteBeats.has_value();
-        const double target = (followsNote ? *m_noteBeats : m_lengthBeats) * beatFrames();
-        const double scale = nominalTotal > 0.0 ? target / nominalTotal : 1.0;
-        for (size_t i = from; i < to; i++) {
-            m_durations[i] = clampDuration(nominalFrames(m_phonemes[i]) * scale);
+        const bool followsNote { m_triggerMode == TriggerMode::Line && m_noteBeats.has_value() };
+        const double target { (followsNote ? *m_noteBeats : m_lengthBeats) * beatFrames() };
+        if (target > nominalTotal && stretchableNominal > 0.0 && target > fixedNominal) {
+            const double stretchScale { (target - fixedNominal) / stretchableNominal };
+            for (size_t i { from }; i < to; i++) {
+                const double nominal { static_cast<double>(nominalFrames(m_phonemes[i])) };
+                const bool fixed { isFixedConsonant(m_phonemes[i].spec->type) };
+                m_durations[i] = clampDuration(fixed ? nominal : nominal * stretchScale);
+            }
+        } else {
+            const double scale { nominalTotal > 0.0 ? target / nominalTotal : 1.0 };
+            for (size_t i { from }; i < to; i++) {
+                m_durations[i] = clampDuration(nominalFrames(m_phonemes[i]) * scale);
+            }
         }
         break;
     }

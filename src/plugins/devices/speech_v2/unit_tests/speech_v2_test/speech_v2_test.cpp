@@ -17,6 +17,8 @@
 
 #include "../../../../../domain/dsp/fft.hpp"
 #include "../../../../../domain/dsp/speech/speech_sequencer.hpp"
+#include "../../../../../domain/dsp/speech/speech_sequencer_v2.hpp"
+#include "../../../../../domain/dsp/speech/text_to_phonemes_v2.hpp"
 #include "../../../../../infra/midi/midi_cc_mapping.hpp"
 #include "../../../speech/speech_device.hpp"
 #include "../../speech_v2_device.hpp"
@@ -609,6 +611,72 @@ void SpeechV2Test::test_dialogModel_roundTripAndRequestSettings()
     QCOMPARE(phraseSpy.count(), 1);
     QCOMPARE(rateSpy.count(), 1);
     QCOMPARE(pbSpy.count(), 1);
+}
+
+void SpeechV2Test::test_textToPhonemesV2_incredible_shouldStressCredFlapDAndReduceIble()
+{
+    const auto events { textToPhonemesV2("Incredible times.") };
+    const auto names { QString::fromStdString(phonemeNames(events)) };
+    QVERIFY2(names.contains("K R EH DX AX B AX L"), qPrintable(names));
+
+    const auto ehIt { std::ranges::find_if(events, [](const PhonemeEvent & e) { return e.spec->name == "EH"; }) };
+    QVERIFY(ehIt != events.end());
+    QVERIFY(ehIt->stressed);
+    QVERIFY(!events.at(0).stressed);
+}
+
+void SpeechV2Test::test_sequencerV2_fitModeStretch_shouldNotStretchPlosivesOrFricatives()
+{
+    const auto events { textToPhonemesV2("Incredible times.") };
+    double nominalSeconds { 0.0 };
+    for (const auto & e : events) {
+        nominalSeconds += e.spec->nominalMs * e.lengthScale / 1000.0;
+    }
+
+    SpeechSequencerV2 sequencer;
+    sequencer.setSampleRate(SampleRate);
+    sequencer.setBpm(120.0);
+    sequencer.setPhonemes(events);
+    sequencer.setTriggerMode(SpeechSequencer::TriggerMode::Phrase);
+    sequencer.setSyncMode(SpeechSequencer::SyncMode::Fit);
+    sequencer.setLengthBeats(6.0); // 3.0 s, longer than natural "Incredible times." (~1.3 s)
+    sequencer.trigger();
+
+    bool sawFricative { false };
+    size_t totalFrames { 0 };
+    while (sequencer.isActive()) {
+        const size_t idx { sequencer.currentIndex() };
+        const double actualMs { sequencer.phonemeSeconds() * 1000.0 };
+        const double nominalMs { events[idx].spec->nominalMs * events[idx].lengthScale };
+        const auto type { events[idx].spec->type };
+        if (type == PhonemeType::Plosive || type == PhonemeType::Fricative) {
+            if (type == PhonemeType::Fricative) {
+                sawFricative = true;
+            }
+            QVERIFY2(actualMs <= nominalMs + 0.1, qPrintable(QString { "%1: %2 ms vs nominal %3 ms" }.arg(events[idx].spec->name.data()).arg(actualMs).arg(nominalMs)));
+        } else if (type == PhonemeType::Vowel) {
+            QVERIFY(actualMs > nominalMs);
+        }
+        // Advance one full phoneme block
+        const size_t phonemeFrames { static_cast<size_t>(std::llround(sequencer.phonemeSeconds() * SampleRate)) };
+        totalFrames += phonemeFrames;
+        for (size_t f { 0 }; f < phonemeFrames && sequencer.isActive(); f++) {
+            sequencer.advance();
+        }
+        if (sequencer.currentIndex() == idx && sequencer.isActive()) {
+            // In case rounding left 1 frame
+            while (sequencer.isActive() && sequencer.currentIndex() == idx) {
+                sequencer.advance();
+                totalFrames++;
+            }
+        }
+    }
+
+    const double expectedFrames { 6.0 * 60.0 / 120.0 * SampleRate };
+    QVERIFY(sawFricative);
+    QVERIFY(nominalSeconds < 2.0);
+    QVERIFY2(std::abs(static_cast<double>(totalFrames) - expectedFrames) / expectedFrames < 0.02,
+             qPrintable(QString::number(totalFrames) + " vs " + QString::number(expectedFrames)));
 }
 
 } // namespace noteahead
