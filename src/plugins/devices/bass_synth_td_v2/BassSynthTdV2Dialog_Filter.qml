@@ -65,5 +65,34 @@ SectionBox {
             onMoved: v => bassSynthTdV2Controller.decay = v
             Layout.fillWidth: true
         }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 4
+
+            Knob {
+                label: qsTr("Amp Decay")
+                suffix: "ms"
+                mapping: "exponential"
+                mapMin: 30
+                mapMax: 10000
+                value: bassSynthTdV2Controller.ampDecay
+                opacity: bassSynthTdV2Controller.ampDecayLink ? 0.5 : 1.0
+                onMoved: v => {
+                    if (bassSynthTdV2Controller.ampDecayLink) {
+                        bassSynthTdV2Controller.ampDecayLink = false;
+                    }
+                    bassSynthTdV2Controller.ampDecay = v;
+                }
+                Layout.fillWidth: true
+            }
+
+            CheckBox {
+                text: qsTr("Link")
+                checked: bassSynthTdV2Controller.ampDecayLink
+                onToggled: bassSynthTdV2Controller.ampDecayLink = checked
+                Layout.alignment: Qt.AlignHCenter
+            }
+        }
     }
 }

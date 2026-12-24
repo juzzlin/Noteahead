@@ -175,7 +175,7 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
 - Bass Synth TD
   - TB-303 / TD-3-MO inspired monophonic acid bass synthesizer kept separate from Bass Synth: asymmetric pitch-dependent square shaper, coupled 18 dB/oct diode ladder filter, exponential envelopes with decoupled VCA decay, post-VCA asymmetric overdrive, true legato slide, accent sweep and 15+ presets.
 - Bass Synth TD V2
-  - Circuit-modeled (ACB-style) TB-303 / TD-3-MO acid bass synthesizer kept separate from Bass Synth TD: per-stage nonlinear diode ladder solved with Newton-Raphson, RC+diode control circuit with consecutive-accent stacking and EnvMod baseline shift, CV-domain pitch slide, BA662-style VCA soft saturation, and 15+ presets.
+  - Circuit-modeled (ACB-style) TB-303 / TD-3-MO acid bass synthesizer kept separate from Bass Synth TD: per-stage nonlinear diode ladder solved with Newton-Raphson, RC+diode control circuit with consecutive-accent stacking, EnvMod baseline shift, and independent Amp Decay (30 ms–10 s) with a Link switch, CV-domain pitch slide, BA662-style VCA soft saturation, and 15+ presets.
 - Electric Bass
   - Physically modelled 5-string electric bass, played with the fingers. Every note goes to a string and fret as a bassist would play it, overlapping notes become hammer-ons and pull-offs, and Pitch Bend bends. The pluck position, the finger, the strings, two Jazz-style pickups and a passive tone control are modelled per partial, fitted to recordings of a 5-string and a Jazz Bass.
 - Drum Synth

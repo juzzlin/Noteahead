@@ -40,6 +40,8 @@ class BassSynthTdV2DialogModel : public DeviceDialogModel
     Q_PROPERTY(int hpfCutoff READ hpfCutoff WRITE setHpfCutoff NOTIFY hpfCutoffChanged)
     Q_PROPERTY(int envMod READ envMod WRITE setEnvMod NOTIFY envModChanged)
     Q_PROPERTY(int decay READ decay WRITE setDecay NOTIFY decayChanged)
+    Q_PROPERTY(int ampDecay READ ampDecay WRITE setAmpDecay NOTIFY ampDecayChanged)
+    Q_PROPERTY(bool ampDecayLink READ ampDecayLink WRITE setAmpDecayLink NOTIFY ampDecayLinkChanged)
 
     // Global / Modifiers
     Q_PROPERTY(int accent READ accent WRITE setAccent NOTIFY accentChanged)
@@ -83,6 +85,10 @@ public:
     void setEnvMod(int m);
     int decay() const;
     void setDecay(int d);
+    int ampDecay() const;
+    void setAmpDecay(int d);
+    bool ampDecayLink() const;
+    void setAmpDecayLink(bool linked);
 
     int accent() const;
     void setAccent(int a);
@@ -111,6 +117,8 @@ signals:
     void hpfCutoffChanged();
     void envModChanged();
     void decayChanged();
+    void ampDecayChanged();
+    void ampDecayLinkChanged();
     void accentChanged();
     void slideChanged();
     void pitchBendRangeChanged();

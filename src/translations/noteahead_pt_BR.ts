@@ -1652,6 +1652,14 @@
         <source>Decay</source>
         <translation>Decaimento</translation>
     </message>
+    <message>
+        <source>Amp Decay</source>
+        <translation>Decaimento de amp.</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Vincular</translation>
+    </message>
 </context>
 <context>
     <name>BassSynthTdV2Dialog_Global</name>

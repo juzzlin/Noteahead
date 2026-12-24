@@ -22,6 +22,7 @@
 #include "../../bass_synth_td_v2_device.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
+#include <QRegularExpression>
 #include <QTest>
 
 #include <algorithm>
@@ -146,6 +147,8 @@ void BassSynthTdV2Test::test_serialization_shouldRestoreParameters()
     synth.setWaveform(PolyBlepOscillator::Waveform::Square);
     synth.setSubLevel(0.5f);
     synth.setPitchBendRange(7);
+    synth.setAmpDecay(0.25f);
+    synth.setAmpDecayLink(false);
 
     QString xml;
     NahdXmlWriter writer { xml };
@@ -161,6 +164,8 @@ void BassSynthTdV2Test::test_serialization_shouldRestoreParameters()
     QCOMPARE(static_cast<int>(synth2.waveform()), static_cast<int>(PolyBlepOscillator::Waveform::Square));
     QCOMPARE(synth2.subLevel(), 0.5f);
     QCOMPARE(synth2.pitchBendRange(), 7);
+    QVERIFY(std::abs(synth2.ampDecay() - 0.25f) < 0.002f);
+    QCOMPARE(synth2.ampDecayLink(), false);
 }
 
 void BassSynthTdV2Test::test_midiProcessing_shouldTriggerAudio()
@@ -1042,6 +1047,97 @@ void BassSynthTdV2Test::test_td3moResonanceSweepCalibration()
     QVERIFY2(boost_5 > 2.0 && boost_5 < 7.0, QString("Expected Res 0.5 peak boost near +2.5..+5 dB, got %1 dB").arg(boost_5).toUtf8().constData());
     QVERIFY2(boost_10 > 8.5 && boost_10 < 15.0, QString("Expected Res 1.0 peak boost near +10..+13 dB, got %1 dB").arg(boost_10).toUtf8().constData());
     Q_UNUSED(boost_0);
+}
+
+void BassSynthTdV2Test::test_ampDecayUnlinked_shouldAllowTightPluckAndIndependentFilterDecay()
+{
+    constexpr uint32_t SampleRate { 48000 };
+
+    // 1. Short Amp Decay (0.0f -> 30 ms) with long filter Decay (0.8f): plucks tightly to silence
+    BassSynthTdV2Device pluck { "Pluck" };
+    pluck.setSampleRate(SampleRate);
+    pluck.setWaveform(PolyBlepOscillator::Waveform::Sine);
+    pluck.setLpfCutoff(1.0f);
+    pluck.setEnvMod(0.0f);
+    pluck.setDecay(0.8f);
+    pluck.setAmpDecayLink(false);
+    pluck.setAmpDecay(0.0f);
+    pluck.setAccent(0.0f);
+    pluck.setVolume(1.0f);
+    pluck.setGain(0.5f);
+    pluck.processMidiNoteOn(48, 100);
+
+    const auto pluckAudio { renderLeft(pluck, 0.12, SampleRate) };
+    const double earlyPeak { peakRange(pluckAudio, 0, static_cast<size_t>(0.01 * SampleRate)) };
+    const double latePeak { peakRange(pluckAudio, static_cast<size_t>(0.06 * SampleRate), pluckAudio.size()) };
+    QVERIFY(earlyPeak > 0.3);
+    QVERIFY2(latePeak < 0.01, QString("Expected unlinked 30 ms amp decay to fall below 0.01 by 60 ms, got %1").arg(latePeak).toUtf8().constData());
+
+    // 2. Long Amp Decay (0.8f) with short filter Decay (0.0f): sustains amp tail past 200 ms
+    BassSynthTdV2Device longBody { "LongBody" };
+    longBody.setSampleRate(SampleRate);
+    longBody.setWaveform(PolyBlepOscillator::Waveform::Sine);
+    longBody.setLpfCutoff(0.6f);
+    longBody.setEnvMod(0.4f);
+    longBody.setDecay(0.0f);
+    longBody.setAmpDecayLink(false);
+    longBody.setAmpDecay(0.8f);
+    longBody.setAccent(0.0f);
+    longBody.setVolume(1.0f);
+    longBody.setGain(0.5f);
+    longBody.processMidiNoteOn(48, 100);
+
+    const auto longAudio { renderLeft(longBody, 0.25, SampleRate) };
+    const double tailRms { rmsRange(longAudio, static_cast<size_t>(0.20 * SampleRate), longAudio.size()) };
+    QVERIFY2(tailRms > 0.15, QString("Expected long unlinked amp decay to remain audible at 200 ms, got %1").arg(tailRms).toUtf8().constData());
+}
+
+void BassSynthTdV2Test::test_ampDecayLegacyXml_shouldPreserveBitIdenticalLinkedBehavior()
+{
+    constexpr uint32_t SampleRate { 48000 };
+
+    for (const float decayVal : { 0.0f, 0.7f }) {
+        BassSynthTdV2Device reference { "Reference" };
+        reference.setSampleRate(SampleRate);
+        reference.setDecay(decayVal);
+        reference.setEnvMod(0.6f);
+        reference.setLpfResonance(0.4f);
+        reference.setAccent(0.5f);
+        reference.setVolume(1.0f);
+        reference.setGain(0.5f);
+
+        QString xml;
+        NahdXmlWriter writer { xml };
+        reference.serializeToXml(writer);
+
+        // Strip ampDecay and ampDecayLink to simulate a pre-feature saved project
+        const QString legacyXml {
+            QString { xml }.remove(QRegularExpression { R"(\s*<Parameter\s+name="ampDecay(?:Link)?"[^>]*/>\s*\n?)" })
+        };
+        QVERIFY(legacyXml != xml);
+
+        BassSynthTdV2Device legacy { "Legacy" };
+        legacy.setSampleRate(SampleRate);
+
+        NahdXmlReader reader { legacyXml };
+        QVERIFY(reader.readNextStartElement());
+        legacy.deserializeFromXml(reader);
+
+        QCOMPARE(legacy.ampDecayLink(), true);
+
+        reference.processMidiNoteOn(40, 110);
+        legacy.processMidiNoteOn(40, 110);
+
+        const auto refAudio { renderLeft(reference, 0.25, SampleRate) };
+        const auto legAudio { renderLeft(legacy, 0.25, SampleRate) };
+        QCOMPARE(legAudio.size(), refAudio.size());
+
+        double maxDiff { 0.0 };
+        for (size_t i { 0 }; i < refAudio.size(); i++) {
+            maxDiff = std::max(maxDiff, std::abs(refAudio[i] - legAudio[i]));
+        }
+        QVERIFY2(maxDiff == 0.0, QString("Legacy XML diverged for decay=%1: maxDiff=%2").arg(decayVal).arg(maxDiff).toUtf8().constData());
+    }
 }
 
 } // namespace noteahead
