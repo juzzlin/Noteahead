@@ -131,6 +131,38 @@ void TremoloTest::test_stereoPhase_shouldDuckTheChannelsApart()
     QVERIFY2(largestDifference > 0.1, qPrintable(QString::number(largestDifference)));
 }
 
+void TremoloTest::test_sawAndSquare_shouldNotClickOnLfoEdges()
+{
+    constexpr size_t frames { static_cast<size_t>(SampleRate) };
+
+    for (const auto waveform : { Lfo::Waveform::Saw, Lfo::Waveform::Square }) {
+        Tremolo effect;
+        setParameter(effect, Constants::NahdXml::xmlKeyWaveform(), static_cast<float>(waveform));
+        setParameter(effect, Constants::NahdXml::xmlKeyIntensity(), 1.0f);
+        setParameter(effect, Constants::NahdXml::xmlKeyRate(), 0.5f);
+
+        const std::vector<double> input(frames * 2, 1.0);
+        const auto output { render(effect, input) };
+
+        double maxJump { 0.0 };
+        double minL { 1.0 };
+        double maxL { 0.0 };
+        for (size_t i = 0; i < frames; i++) {
+            const double l { output[i * 2] };
+            const double r { output[i * 2 + 1] };
+            minL = std::min(minL, l);
+            maxL = std::max(maxL, l);
+            if (i > 0) {
+                const double jumpL { std::abs(l - output[(i - 1) * 2]) };
+                const double jumpR { std::abs(r - output[(i - 1) * 2 + 1]) };
+                maxJump = std::max({ maxJump, jumpL, jumpR });
+            }
+        }
+        QVERIFY2(maxJump < 0.02, qPrintable(QString { "Waveform %1 jumped by %2" }.arg(static_cast<int>(waveform)).arg(maxJump)));
+        QVERIFY2(minL < 0.05 && maxL > 0.95, qPrintable(QString { "Waveform %1 depth min=%2 max=%3" }.arg(static_cast<int>(waveform)).arg(minL).arg(maxL)));
+    }
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(tremolo_test, noteahead::TremoloTest)

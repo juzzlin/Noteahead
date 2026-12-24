@@ -25,6 +25,10 @@
 
 namespace noteahead {
 
+namespace {
+constexpr double GainSmoothTimeSeconds { 0.0025 };
+} // namespace
+
 Tremolo::Tremolo()
 {
     addParameter(Parameter { Constants::NahdXml::xmlKeyWaveform().toStdString(), 3.0f, 0, 4, 3, 1, Parameter::Type::Discrete });
@@ -34,6 +38,10 @@ Tremolo::Tremolo()
     addParameter(Parameter { Constants::NahdXml::xmlKeyDelaySyncDivision().toStdString(), 0.25f, 0, 100, 25 });
     addParameter(Parameter { Constants::NahdXml::xmlKeyRateDivider().toStdString(), 1.0f, 1, maxRateDivider(), 1, 1, Parameter::Type::Discrete });
     addParameter(Parameter { Constants::NahdXml::xmlKeyStereoPhase().toStdString(), 0.0f, 0, 180, 0 });
+    m_lfoLeft.setSampleRate(m_sampleRate);
+    m_lfoRight.setSampleRate(m_sampleRate);
+    updateSmoothCoeff();
+    Tremolo::sync();
 }
 
 int Tremolo::maxRateDivider()
@@ -62,25 +70,43 @@ void Tremolo::processSample(double & left, double & right)
     // loudest the tremolo ever is equals the signal that went in. Modulating either side of unity
     // instead makes turning the depth up turn the track up, which is heard as the effect being
     // louder rather than deeper.
-    const double depthLeft = (1.0 - m_lfoLeft.nextSample()) * 0.5;
-    const double depthRight = (1.0 - m_lfoRight.nextSample()) * 0.5;
+    const double depthLeft { (1.0 - m_lfoLeft.nextSample()) * 0.5 };
+    const double depthRight { (1.0 - m_lfoRight.nextSample()) * 0.5 };
+    const double targetGainL { 1.0 - m_intensity * depthLeft };
+    const double targetGainR { 1.0 - m_intensity * depthRight };
 
-    left *= 1.0 - m_intensity * depthLeft;
-    right *= 1.0 - m_intensity * depthRight;
+    if (!m_smoothedInitialized) {
+        m_smoothedGainL = targetGainL;
+        m_smoothedGainR = targetGainR;
+        m_smoothedInitialized = true;
+    } else {
+        m_smoothedGainL += (targetGainL - m_smoothedGainL) * m_smoothAlpha;
+        m_smoothedGainR += (targetGainR - m_smoothedGainR) * m_smoothAlpha;
+    }
+
+    left *= m_smoothedGainL;
+    right *= m_smoothedGainR;
 }
 
 void Tremolo::processBlock(AudioContext & context)
 {
     if (m_sampleRate != context.sampleRate) {
-        m_sampleRate = context.sampleRate;
-        m_lfoLeft.setSampleRate(context.sampleRate);
-        m_lfoRight.setSampleRate(context.sampleRate);
-        updateLfoFrequency();
+        setSampleRate(context.sampleRate);
     }
 
     for (uint32_t i = 0; i < context.frameCount; i++) {
         processSample(context.buffer[i * 2], context.buffer[i * 2 + 1]);
     }
+}
+
+void Tremolo::setSampleRate(double sampleRate)
+{
+    Effect::setSampleRate(sampleRate);
+    m_sampleRate = sampleRate;
+    m_lfoLeft.setSampleRate(sampleRate);
+    m_lfoRight.setSampleRate(sampleRate);
+    updateSmoothCoeff();
+    updateLfoFrequency();
 }
 
 void Tremolo::sync()
@@ -124,6 +150,14 @@ void Tremolo::reset()
     m_lfoLeft.reset();
     m_lfoRight.reset();
     m_lfoRight.setPhase(m_stereoPhase / 360.0);
+    m_smoothedGainL = 1.0;
+    m_smoothedGainR = 1.0;
+    m_smoothedInitialized = false;
+}
+
+void Tremolo::updateSmoothCoeff()
+{
+    m_smoothAlpha = 1.0 - std::exp(-1.0 / (GainSmoothTimeSeconds * std::max(1.0, m_sampleRate)));
 }
 
 void Tremolo::updateLfoFrequency()

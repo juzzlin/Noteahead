@@ -15,6 +15,8 @@ New features:
 
 Bug fixes:
 
+* Auto Panner & Tremolo: smooth LFO gain transitions to eliminate clicks on sharp Saw/Square/Random edges
+
 * MIDI: start with a warning instead of quitting when the system has no MIDI support
 
 Other:

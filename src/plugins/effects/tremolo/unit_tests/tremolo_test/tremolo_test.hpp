@@ -29,6 +29,7 @@ private slots:
     void test_depth_shouldOnlyEverTakeLevelAway();
     void test_fullDepth_shouldReachSilence();
     void test_stereoPhase_shouldDuckTheChannelsApart();
+    void test_sawAndSquare_shouldNotClickOnLfoEdges();
 };
 
 } // namespace noteahead

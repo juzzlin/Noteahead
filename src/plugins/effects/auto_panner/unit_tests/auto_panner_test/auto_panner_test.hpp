@@ -31,6 +31,7 @@ private slots:
     void test_rateDivider_shouldStretchTheSweep();
     void test_waveform_everyChoice_shouldSurviveXml();
     void test_waveform_olderProject_shouldLoadAsItPlayed();
+    void test_sawAndSquare_shouldNotClickOnLfoWrap();
 };
 
 } // namespace noteahead
