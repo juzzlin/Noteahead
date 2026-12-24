@@ -139,6 +139,7 @@ public:
     };
 
     static constexpr double MaxRelativeScale { 2.0 };
+
     static constexpr double maxValueForMode(Mode mode)
     {
         return mode == Mode::Relative ? MaxRelativeScale : 1.0;

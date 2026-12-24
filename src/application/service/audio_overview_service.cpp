@@ -15,7 +15,6 @@
 
 #include "audio_overview_service.hpp"
 
-#include "audio_overview_layout_optimizer.hpp"
 #include "../../common/constants.hpp"
 #include "../../domain/devices/device.hpp"
 #include "../../domain/devices/modulation_source.hpp"
@@ -26,6 +25,7 @@
 #include "../../domain/utility/load_meter.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../note_converter.hpp"
+#include "audio_overview_layout_optimizer.hpp"
 #include "device_service.hpp"
 #include "editor_service.hpp"
 

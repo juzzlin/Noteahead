@@ -287,11 +287,11 @@ void SynthSawTest::test_filterModelsAndModulation_shouldAffectOutputWithoutInsta
         synth.setKnob("filter_width", 0.35f);
         synth.setChoice("mod1_source", 1); // BPM Sync LFO
         synth.setKnob("mod1_rate", 0.5f);
-        synth.setChoice("mod1_dest", 1);   // Cutoff
+        synth.setChoice("mod1_dest", 1); // Cutoff
         synth.setKnob("mod1_amount", 0.85f);
         synth.setChoice("mod2_source", 2); // Mod Envelope
         synth.setKnob("mod2_rate", 0.3f);
-        synth.setChoice("mod2_dest", 3);   // Model Morph
+        synth.setChoice("mod2_dest", 3); // Model Morph
         synth.setKnob("mod2_amount", 0.9f);
 
         synth.processMidiNoteOn(48, 120);

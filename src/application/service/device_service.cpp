@@ -49,7 +49,7 @@ namespace noteahead {
 
 static const auto TAG = "DeviceService";
 
-template <typename Getter, typename Setter>
+template<typename Getter, typename Setter>
 bool invertDeviceFlag(const DeviceService & service, size_t slotIndex, Getter get, Setter set)
 {
     const auto target = service.device(slotIndex);

@@ -96,29 +96,29 @@ public:
 
     struct Settings
     {
-        double modelMorph { 0.0 };   // 0..3
-        double character { 0.0 };    // 0..1
+        double modelMorph { 0.0 }; // 0..3
+        double character { 0.0 }; // 0..1
         double spectralTilt { 0.5 }; // 0..1
         double harmonicLimit { 1.0 }; // 0..1
-        double curve { 0.5 };        // 0..1
-        double oddEven { 0.5 };      // 0..1
-        double subLevel { 0.0 };     // 0..1
+        double curve { 0.5 }; // 0..1
+        double oddEven { 0.5 }; // 0..1
+        double subLevel { 0.0 }; // 0..1
         SubWaveform subWaveform { SubWaveform::Sine };
         PhaseMode phaseMode { PhaseMode::Retrigger };
         double phaseRandom { 0.35 }; // 0..1
 
-        int unisonVoices { 4 };      // 1..8
+        int unisonVoices { 4 }; // 1..8
         double unisonDetune { 0.25 };
         double unisonWidth { 0.75 };
         double unisonBlend { 0.85 };
         double analogDrift { 0.15 };
 
         FilterModel filterModel { FilterModel::Ladder };
-        double cutoff { 0.75 };      // 0..1 exponential
-        double resonance { 0.15 };   // 0..1
-        double filterDrive { 0.1 };  // 0..1
-        double filterWidth { 0.0 };  // 0..1
-        double keyTracking { 0.5 };  // 0..1
+        double cutoff { 0.75 }; // 0..1 exponential
+        double resonance { 0.15 }; // 0..1
+        double filterDrive { 0.1 }; // 0..1
+        double filterWidth { 0.0 }; // 0..1
+        double keyTracking { 0.5 }; // 0..1
         double filterEnvAmount { 0.35 }; // -1..+1
         double velocityToFilter { 0.25 }; // 0..1
 
@@ -137,8 +137,8 @@ public:
         std::array<ModSlotSettings, ModSlotCount> modSlots {};
 
         double tuneSemitones { 0.0 }; // -2..+2
-        int octave { 0 };             // -2..+2
-        double glide { 0.0 };         // 0..1
+        int octave { 0 }; // -2..+2
+        double glide { 0.0 }; // 0..1
         double pitchBendSemitones { 0.0 };
         double velocitySensitivity { 0.5 };
         double bpm { 120.0 };

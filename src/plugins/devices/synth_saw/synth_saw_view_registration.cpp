@@ -31,9 +31,7 @@ void registerSynthSawDeviceView()
       .keywords = { "sawtooth", "supersaw", "polyphonic", "unison", "pluck", "lead", "bass", "pad", "morph" },
       .dialogFile = "SynthSawDialog.qml",
       .controllerProperty = "synthSawController",
-      .createDialogModel = [](const PluginCatalog::DeviceServiceS &) {
-          return std::make_shared<SynthSawDialogModel>(std::make_shared<SynthSawDevice>("Default Synth Saw"));
-      },
+      .createDialogModel = [](const PluginCatalog::DeviceServiceS &) { return std::make_shared<SynthSawDialogModel>(std::make_shared<SynthSawDevice>("Default Synth Saw")); },
       .registerQmlTypes = [] { qmlRegisterType<SynthSawDialogModel>("Noteahead", 1, 0, "SynthSawDialogModel"); },
     });
 }
