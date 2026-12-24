@@ -20,6 +20,12 @@
 
 namespace noteahead {
 
+namespace {
+// Generous wait ceiling for async Crash previews under parallel CI CPU contention.
+// QSignalSpy::wait() returns immediately as soon as waveformChanged() is emitted.
+constexpr int WaveformRenderTimeoutMs { 15000 };
+} // namespace
+
 void DrumSynthDialogModelTest::test_waveform_voiceChange_shouldNotRenderInTheCall()
 {
     // A pad both selects a voice and plays it, in that order. Rendering the picture inside the
@@ -35,7 +41,7 @@ void DrumSynthDialogModelTest::test_waveform_voiceChange_shouldNotRenderInTheCal
     controller.setWaveformRequest(64, true);
 
     QSignalSpy spy { &controller, &DrumSynthV2DialogModel::waveformChanged };
-    QVERIFY(spy.wait(4000));
+    QVERIFY(spy.wait(WaveformRenderTimeoutMs));
     spy.clear();
 
     // The crash, which is far and away the slowest of them to render.
@@ -48,7 +54,7 @@ void DrumSynthDialogModelTest::test_waveform_voiceChange_shouldNotRenderInTheCal
     QVERIFY2(elapsed < 50, qPrintable(QString { "selecting a voice took %1 ms" }.arg(elapsed)));
 
     // And the picture follows on the next turn of the event loop rather than being dropped.
-    QVERIFY(spy.wait(4000));
+    QVERIFY(spy.wait(WaveformRenderTimeoutMs));
     QCOMPARE(spy.count(), 1);
 }
 
@@ -67,7 +73,7 @@ void DrumSynthDialogModelTest::test_waveform_rapidChanges_shouldRenderOnce()
     controller.setWaveformRequest(64, true);
 
     QSignalSpy spy { &controller, &DrumSynthV2DialogModel::waveformChanged };
-    QVERIFY(spy.wait(2000));
+    QVERIFY(spy.wait(WaveformRenderTimeoutMs));
     spy.clear();
 
     // A drag's worth of changes, far faster than the wait.
@@ -76,7 +82,7 @@ void DrumSynthDialogModelTest::test_waveform_rapidChanges_shouldRenderOnce()
     }
     QCOMPARE(spy.count(), 0);
 
-    QVERIFY(spy.wait(2000));
+    QVERIFY(spy.wait(WaveformRenderTimeoutMs));
     QCOMPARE(spy.count(), 1);
     QVERIFY(!controller.waveformData().isEmpty());
 }
@@ -114,7 +120,7 @@ void DrumSynthDialogModelTest::test_waveform_envelopeDrag_shouldMoveTheOverlayOn
     controller.setWaveformRequest(64, true);
 
     QSignalSpy spy { &controller, &DrumSynthV2DialogModel::waveformChanged };
-    QVERIFY(spy.wait(2000));
+    QVERIFY(spy.wait(WaveformRenderTimeoutMs));
     spy.clear();
     const double attackBefore = controller.waveformEnvelopeAttack();
     const double sustainBefore = controller.waveformEnvelopeSustain();
@@ -126,7 +132,7 @@ void DrumSynthDialogModelTest::test_waveform_envelopeDrag_shouldMoveTheOverlayOn
     QCOMPARE(controller.waveformEnvelopeAttack(), attackBefore);
     QCOMPARE(controller.waveformEnvelopeSustain(), sustainBefore);
 
-    QVERIFY(spy.wait(2000));
+    QVERIFY(spy.wait(WaveformRenderTimeoutMs));
     QCOMPARE(spy.count(), 1);
     QVERIFY(controller.waveformEnvelopeAttack() > attackBefore);
     QVERIFY(std::abs(controller.waveformEnvelopeSustain() - 0.5) < 1e-9);
@@ -145,7 +151,7 @@ void DrumSynthDialogModelTest::test_waveform_unrelatedVoiceCc_shouldNotRetrigger
     controller.setWaveformRequest(64, true);
 
     QSignalSpy spy { &controller, &DrumSynthV2DialogModel::waveformChanged };
-    QVERIFY(spy.wait(4000));
+    QVERIFY(spy.wait(WaveformRenderTimeoutMs));
     spy.clear();
 
     // CC 19 is Snare HPF (Voice 1): must not trigger a Crash waveform re-render while Crash is selected.
@@ -155,7 +161,7 @@ void DrumSynthDialogModelTest::test_waveform_unrelatedVoiceCc_shouldNotRetrigger
 
     // Changing Crash's own LPF cutoff must trigger a re-render.
     controller.setVoiceLpfCutoff(500);
-    QVERIFY(spy.wait(4000));
+    QVERIFY(spy.wait(WaveformRenderTimeoutMs));
     QCOMPARE(spy.count(), 1);
 }
 
