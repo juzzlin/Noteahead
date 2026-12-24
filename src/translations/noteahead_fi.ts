@@ -62,19 +62,19 @@
     <name>AddParameterAutomationDialog</name>
     <message>
         <source>Copy automation...</source>
-        <translation type="unfinished">Kopioi automaatio...</translation>
+        <translation>Kopioi automaatio...</translation>
     </message>
     <message>
         <source>Fill these fields from an automation that already exists</source>
-        <translation type="unfinished">Täytä kentät olemassa olevasta automaatiosta</translation>
+        <translation>Täytä kentät olemassa olevasta automaatiosta</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Ok</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
 </context>
 <context>
@@ -170,99 +170,99 @@
     <name>AmbienceDialog</name>
     <message>
         <source>Ambience (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ambience (Paikka %1)</translation>
     </message>
     <message>
         <source>A short, dense space to glue a mix and take the dryness off, rather than a tail to be heard. Use it on a send, or low on an insert.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyhyt, tiheä tila, joka liimaa miksauksen yhteen ja poistaa kuivuuden pikemminkin kuin jättää kuultavan kaiunhännän. Käytä lähdössä tai maltillisena inserttinä.</translation>
     </message>
     <message>
         <source>Space</source>
-        <translation type="unfinished">Tila</translation>
+        <translation>Tila</translation>
     </message>
     <message>
         <source>Size</source>
-        <translation type="unfinished">Koko</translation>
+        <translation>Koko</translation>
     </message>
     <message>
         <source>Pre-Delay</source>
-        <translation type="unfinished">Esiviive</translation>
+        <translation>Esiviive</translation>
     </message>
     <message>
         <source>Diffusion</source>
-        <translation type="unfinished">Diffuusio</translation>
+        <translation>Diffuusio</translation>
     </message>
     <message>
         <source>How much a transient is smeared before the space reflects it: a burst of noise rather than a slap</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon transientti pehmenee ennen tilan heijastuksia: kohinapurskahdus yksittäisen läiskäyksen sijaan</translation>
     </message>
     <message>
         <source>Shape</source>
-        <translation type="unfinished">Muoto</translation>
+        <translation>Muoto</translation>
     </message>
     <message>
         <source>The envelope of the early reflections: fading away at the bottom, even in the middle, building up at the top</source>
-        <translation type="unfinished"></translation>
+        <translation>Varhaisten heijastusten verhokäyrä: alhaalla hiipuva, keskellä tasainen, ylhäällä voimistuva</translation>
     </message>
     <message>
         <source>Early/Late</source>
-        <translation type="unfinished"></translation>
+        <translation>Varhaiset/Myöhäiset</translation>
     </message>
     <message>
         <source>The balance of the early reflections against the tail</source>
-        <translation type="unfinished"></translation>
+        <translation>Varhaisten heijastusten ja jälkikaiun hännän välinen tasapaino</translation>
     </message>
     <message>
         <source>Tail</source>
-        <translation type="unfinished"></translation>
+        <translation>Häntä</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Damping</source>
-        <translation type="unfinished">Vaimennus</translation>
+        <translation>Vaimennus</translation>
     </message>
     <message>
         <source>Mod Rate</source>
-        <translation type="unfinished">Modulaation nopeus</translation>
+        <translation>Modulaation nopeus</translation>
     </message>
     <message>
         <source>Mod Depth</source>
-        <translation type="unfinished">Modulaation syvyys</translation>
+        <translation>Modulaation syvyys</translation>
     </message>
     <message>
         <source>How far the tail drifts. A few cents at most: what keeps a short decay from ringing metallic</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon häntä huojuu. Enintään muutama sentti: estää lyhyttä kaikua soimasta metallisesti</translation>
     </message>
     <message>
         <source>Output</source>
-        <translation type="unfinished">Ulostulo</translation>
+        <translation>Ulostulo</translation>
     </message>
     <message>
         <source>Low Cut</source>
-        <translation type="unfinished">Alaleikkuri</translation>
+        <translation>Alaleikkuri</translation>
     </message>
     <message>
         <source>High Cut</source>
-        <translation type="unfinished">Yläleikkuri</translation>
+        <translation>Yläleikkuri</translation>
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished">Leveys</translation>
+        <translation>Leveys</translation>
     </message>
     <message>
         <source>Mix</source>
-        <translation type="unfinished">Mix</translation>
+        <translation>Mix</translation>
     </message>
     <message>
         <source>Solo</source>
-        <translation type="unfinished">Soolo</translation>
+        <translation>Soolo</translation>
     </message>
     <message>
         <source>Pass only the space, so it can be heard without the source</source>
-        <translation type="unfinished"></translation>
+        <translation>Päästä läpi vain tila, jotta sen kuulee ilman lähdettä</translation>
     </message>
 </context>
 <context>
@@ -579,37 +579,37 @@
     <name>AnalysisReport</name>
     <message>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Huomiot</translation>
     </message>
 </context>
 <context>
     <name>AudioAnalysis</name>
     <message>
         <source>Failed to open &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiedoston &apos;%1&apos; avaaminen epäonnistui</translation>
     </message>
     <message>
         <source>&apos;%1&apos; holds no audio</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; ei sisällä ääntä</translation>
     </message>
 </context>
 <context>
     <name>AudioAnalysisDialog</name>
     <message>
         <source>Analyse audio files</source>
-        <translation type="unfinished"></translation>
+        <translation>Analysoi äänitiedostoja</translation>
     </message>
     <message>
         <source>Swap</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda</translation>
     </message>
     <message>
         <source>Save report...</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna raportti...</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Lähi</translation>
+        <translation>Sulje</translation>
     </message>
     <message>
         <source>A</source>
@@ -617,15 +617,15 @@
     </message>
     <message>
         <source>B</source>
-        <translation type="unfinished"></translation>
+        <translation>B</translation>
     </message>
     <message>
         <source>Third-octave balance. Bars are B - A: above the line B has more, and that is the cut B needs to match A.</source>
-        <translation type="unfinished"></translation>
+        <translation>Terssikaistatasapaino. Palkit ovat B - A: viivan yläpuolella B:ssä on enemmän, ja juuri sen verran B:tä täytyy vaimentaa vastatakseen A:ta.</translation>
     </message>
     <message>
         <source>Open audio file A</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa äänitiedosto A</translation>
     </message>
     <message>
         <source>Audio files</source>
@@ -645,26 +645,26 @@
     </message>
     <message>
         <source>Open audio file B</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa äänitiedosto B</translation>
     </message>
     <message>
         <source>Save analysis report</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna analyysiraportti</translation>
     </message>
     <message>
         <source>Text files</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekstitiedostot</translation>
     </message>
     <message>
         <source>Failed to save the report.</source>
-        <translation type="unfinished"></translation>
+        <translation>Raportin tallentaminen epäonnistui.</translation>
     </message>
 </context>
 <context>
     <name>AudioAnalysisDialog_Side</name>
     <message>
         <source>No file</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei tiedostoa</translation>
     </message>
     <message>
         <source>Open...</source>
@@ -676,7 +676,7 @@
     </message>
     <message>
         <source>Open a WAV or FLAC file to analyse it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa WAV- tai FLAC-tiedosto analysoitavaksi.</translation>
     </message>
 </context>
 <context>
@@ -690,8 +690,52 @@
         <translation>OK</translation>
     </message>
     <message>
-        <source>Signal flow as the engine runs it. Each device&apos;s chain is drawn in its real order, so a device whose fader sits after its inserts reads differently from one whose fader comes first. Click a box to open its editor.</source>
-        <translation>Signaalitie sellaisena kuin moottori sen ajaa. Kunkin laitteen ketju piirretään todellisessa järjestyksessään, joten laite jonka liuku on inserttien jälkeen näyttää erilaiselta kuin sellainen jonka liuku on ensin. Napsauta laatikkoa avataksesi sen editorin.</translation>
+        <source>Signal flow as the engine runs it. Drag to pan, Ctrl+wheel to zoom, Space to play/stop, click a box to edit.</source>
+        <translation>Signaalitie sellaisena kuin äänimoottori sen ajaa. Vedä panoroidaksesi, zoomaa Ctrl+rullalla, toista/pysäytä välilyönnillä ja muokkaa laatikkoa napsauttamalla.</translation>
+    </message>
+    <message>
+        <source>Pulses</source>
+        <translation>Pulssit</translation>
+    </message>
+    <message>
+        <source>Sidechains</source>
+        <translation>Sivuketjut</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Modulaatio</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation>CPU</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Loitonna</translation>
+    </message>
+    <message>
+        <source>Reset zoom to 100%</source>
+        <translation>Palauta zoomaus 100 %:iin</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Lähennä</translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation>Sovita</translation>
+    </message>
+    <message>
+        <source>Fit graph to view</source>
+        <translation>Sovita kaavio näkymään</translation>
+    </message>
+    <message>
+        <source>Stop playing</source>
+        <translation>Lopeta toisto</translation>
+    </message>
+    <message>
+        <source>Start playing from the current position</source>
+        <translation>Aloita toisto nykyisestä kohdasta</translation>
     </message>
 </context>
 <context>
@@ -914,7 +958,7 @@
     </message>
     <message>
         <source>Rendering canceled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Renderöinti peruutettu.</translation>
     </message>
     <message>
         <source>Fast render</source>
@@ -996,11 +1040,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished">Laite %1: %2</translation>
+        <translation>Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished">Laite %1: %2 — %3</translation>
+        <translation>Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>LPF</source>
@@ -1399,19 +1443,19 @@
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>A monophonic bass synthesizer with accent and slide</source>
-        <translation type="unfinished"></translation>
+        <translation>Monofoninen bassosyntetisaattori aksentilla ja liu&apos;ulla</translation>
     </message>
 </context>
 <context>
@@ -1694,19 +1738,19 @@
     <name>BitCrusherDialog</name>
     <message>
         <source>Bit Crusher (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bit Crusher (Paikka %1)</translation>
     </message>
     <message>
         <source>Throws away word length and sample rate, separately. Fewer bits is grit that follows the signal; a lower rate folds everything above its Nyquist back down as aliases, which is the metallic half of the sound. Neither is oversampled, because here the aliases are the point.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pudottaa sananpituutta ja näytteenottotaajuutta erikseen. Vähemmän bittejä tuo signaalia seuraavaa rosoa; matalampi taajuus laskostaa kaiken Nyquist-rajan yläpuolelta aliaksiksi, mikä tuottaa metallisen sävyn. Kumpaakaan ei ylinäytteistetä, koska aliakset ovat tässä tarkoituksellisia.</translation>
     </message>
     <message>
         <source>Bit Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>Bittisyvyys</translation>
     </message>
     <message>
         <source>Word length. The quantisation error follows the signal, which is the grit riding on top of it</source>
-        <translation type="unfinished"></translation>
+        <translation>Sananpituus. Kvantisointivirhe seuraa signaalia, mikä kuuluu sen päällä ratsastavana rosona</translation>
     </message>
     <message>
         <source>Rate</source>
@@ -1714,7 +1758,7 @@
     </message>
     <message>
         <source>Samples are held at this rate. Everything above its Nyquist folds back as aliases, which is the metallic half of the sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Näytteet pidetään tällä taajuudella. Kaikki sen Nyquist-rajan yläpuolinen laskostuu aliaksiksi, mikä on äänen metallinen puolisko</translation>
     </message>
     <message>
         <source>Mix</source>
@@ -1722,7 +1766,7 @@
     </message>
     <message>
         <source>How much of the crushed signal is heard against the clean one</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon murskattua signaalia kuuluu puhtaan rinnalla</translation>
     </message>
 </context>
 <context>
@@ -1998,67 +2042,67 @@
     <name>ColumnSplitDialog</name>
     <message>
         <source>Split column by note</source>
-        <translation type="unfinished"></translation>
+        <translation>Jaa sarake sävelen mukaan</translation>
     </message>
     <message>
         <source>Split</source>
-        <translation type="unfinished">Jako</translation>
+        <translation>Jaa</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuviot</translation>
     </message>
     <message>
         <source>All patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikki kuviot</translation>
     </message>
     <message>
         <source>This pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämä kuvio</translation>
     </message>
     <message>
         <source>Notes to move to a new column</source>
-        <translation type="unfinished"></translation>
+        <translation>Uuteen sarakkeeseen siirrettävät sävelet</translation>
     </message>
     <message>
         <source>The column has no notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sarakkeessa ei ole säveliä.</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished">Valinnat</translation>
+        <translation>Valinnat</translation>
     </message>
     <message>
         <source>A column for each note</source>
-        <translation type="unfinished"></translation>
+        <translation>Oma sarake kullekin sävelelle</translation>
     </message>
     <message>
         <source>Each note picked gets a new column of its own instead of all of them sharing one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jokainen valittu sävel saa oman uuden sarakkeen sen sijaan, että kaikki jakaisivat yhden.</translation>
     </message>
     <message>
         <source>Keep note lengths</source>
-        <translation type="unfinished"></translation>
+        <translation>Säilytä sävelten pituudet</translation>
     </message>
     <message>
         <source>Moves note-offs with their notes and adds one wherever another note used to cut a note off, so every note still ends where it did. Off, only the notes move, and a note that another one used to cut off rings on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Siirtää note-off-komennot sävelten mukana ja lisää sellaisen aina kohtaan, jossa toinen sävel aiemmin katkaisi edellisen, joten jokainen sävel päättyy edelleen samassa kohdassa. Pois päältä vain sävelet siirtyvät, ja aiemmin katkennut sävel jää soimaan.</translation>
     </message>
     <message>
         <source>Column names</source>
-        <translation type="unfinished"></translation>
+        <translation>Sarakkeiden nimet</translation>
     </message>
     <message>
         <source>This column</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämä sarake</translation>
     </message>
     <message>
         <source>New column %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Uusi sarake %1</translation>
     </message>
 </context>
 <context>
@@ -2132,19 +2176,19 @@
     </message>
     <message>
         <source>Low Cut</source>
-        <translation type="unfinished">Alaleikkuri</translation>
+        <translation>Alaleikkuri</translation>
     </message>
     <message>
         <source>Keeps sub-bass out of the detector without filtering the audio. Fully down it is off</source>
-        <translation type="unfinished">Pitää alabasson poissa ilmaisimelta suodattamatta ääntä. Täysin alhaalla pois päältä</translation>
+        <translation>Pitää alabasson poissa ilmaisimelta suodattamatta ääntä. Täysin alhaalla pois päältä</translation>
     </message>
     <message>
         <source>Stereo Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Stereolinkitys</translation>
     </message>
     <message>
         <source>Link left and right detectors so one side cannot pull the stereo image off center</source>
-        <translation type="unfinished"></translation>
+        <translation>Linkitä vasen ja oikea ilmaisin, jotta toinen puoli ei vedä stereokuvaa sivuun keskiöstä</translation>
     </message>
     <message>
         <source>Solo</source>
@@ -2175,11 +2219,11 @@
     </message>
     <message>
         <source>Stereo Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Stereolinkitys</translation>
     </message>
     <message>
         <source>Link left and right detectors so one side cannot pull the stereo image off center</source>
-        <translation type="unfinished"></translation>
+        <translation>Linkitä vasen ja oikea ilmaisin, jotta toinen puoli ei vedä stereokuvaa sivuun keskiöstä</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -2286,7 +2330,7 @@
     </message>
     <message>
         <source>Auto Release:</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto Release:</translation>
     </message>
     <message>
         <source>Side Chain Source:</source>
@@ -2302,15 +2346,15 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished">Laite %1: %2</translation>
+        <translation>Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished">Laite %1: %2 — %3</translation>
+        <translation>Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>HPF</source>
-        <translation type="unfinished">HPF</translation>
+        <translation>HPF</translation>
     </message>
     <message>
         <source>LPF</source>
@@ -2325,79 +2369,79 @@
     <name>CompressorVcaDialog</name>
     <message>
         <source>Compressor VCA (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Compressor VCA (Paikka %1)</translation>
     </message>
     <message>
         <source>A bus glue VCA compressor with stepped attack and ratio controls, Classic or BPM-synced dual-stage Auto release, internal sidechain high-pass, and VCA output Drive.</source>
-        <translation type="unfinished"></translation>
+        <translation>Väyliä liimaava VCA-kompressori porrastetuilla attack- ja suhdesäätimillä, Classic- tai BPM-tahdistetulla kaksivaiheisella Auto release -palautumisella, sisäisen sivuketjun ylipäästöllä ja VCA-ulostulon Drive-säröllä.</translation>
     </message>
     <message>
         <source>Ratio</source>
-        <translation type="unfinished">Suhde</translation>
+        <translation>Suhde</translation>
     </message>
     <message>
         <source>Stereo Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Stereolinkitys</translation>
     </message>
     <message>
         <source>Link left and right RMS detectors for cohesive bus gluing, or disable for dual-mono operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Linkitä vasen ja oikea RMS-ilmaisin yhtenäistä väyläliimausta varten, tai poista käytöstä kaksoismonotilaa varten</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Release Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Release-tila</translation>
     </message>
     <message>
         <source>Classic Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Classic Auto</translation>
     </message>
     <message>
         <source>BPM-synced Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>BPM-tahdistettu Auto</translation>
     </message>
     <message>
         <source>Manual</source>
-        <translation type="unfinished">Manuaali</translation>
+        <translation>Manuaali</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
     <message>
         <source>Gain Reduction</source>
-        <translation type="unfinished">Vaimennus</translation>
+        <translation>Vaimennus</translation>
     </message>
     <message>
         <source>Threshold</source>
-        <translation type="unfinished">Kynnys</translation>
+        <translation>Kynnys</translation>
     </message>
     <message>
         <source>Makeup</source>
-        <translation type="unfinished">Makeup</translation>
+        <translation>Makeup</translation>
     </message>
     <message>
         <source>Drive</source>
-        <translation type="unfinished">Drive</translation>
+        <translation>Drive</translation>
     </message>
     <message>
         <source>Amount of VCA core and transformer output saturation</source>
-        <translation type="unfinished"></translation>
+        <translation>VCA-ytimen ja muuntajaulostulon saturaation määrä</translation>
     </message>
     <message>
         <source>Low Cut</source>
-        <translation type="unfinished">Alaleikkuri</translation>
+        <translation>Alaleikkuri</translation>
     </message>
     <message>
         <source>Keeps sub-bass out of the detector without filtering the audio. Fully down it is off</source>
-        <translation type="unfinished">Pitää alabasson poissa ilmaisimelta suodattamatta ääntä. Täysin alhaalla pois päältä</translation>
+        <translation>Pitää alabasson poissa ilmaisimelta suodattamatta ääntä. Täysin alhaalla pois päältä</translation>
     </message>
     <message>
         <source>Mix</source>
-        <translation type="unfinished">Mix</translation>
+        <translation>Mix</translation>
     </message>
 </context>
 <context>
@@ -2537,11 +2581,11 @@
     <name>CrossfeedDialog</name>
     <message>
         <source>Crossfeed (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Crossfeed (Paikka %1)</translation>
     </message>
     <message>
         <source>Gives each ear a little of the other channel, late and dark, the way a pair of speakers does. For headphones: it pulls a hard-panned part out of the middle of the head. Heard only, never rendered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Antaa kummallekin korvalle hieman toista kanavaa, viiveellä ja tummennettuna, kuten kaiutinpari tekee. Kuulokkeille: vetää äärilaitaan panoroidun raidan ulos pään keskeltä. Vain kuuntelua varten, ei koskaan renderöidä.</translation>
     </message>
     <message>
         <source>Amount</source>
@@ -2549,7 +2593,7 @@
     </message>
     <message>
         <source>How much of the difference between the channels is moved to the middle</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon kanavien välisestä erotuksesta tuodaan keskelle</translation>
     </message>
     <message>
         <source>Delay</source>
@@ -2557,11 +2601,11 @@
     </message>
     <message>
         <source>us</source>
-        <translation type="unfinished"></translation>
+        <translation>μs</translation>
     </message>
     <message>
         <source>How much later the far ear hears it: the time sound takes to travel around a head</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon myöhemmin kauempi korva kuulee sen: aika, jonka ääni kulkee pään ympäri</translation>
     </message>
     <message>
         <source>Cutoff</source>
@@ -2569,7 +2613,7 @@
     </message>
     <message>
         <source>Above this the head shadows the far ear, so nothing crosses over</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän yläpuolella pää varjostaa kauemman korvan, joten mitään ei vuoda yli</translation>
     </message>
     <message>
         <source>Output</source>
@@ -2944,11 +2988,11 @@
     </message>
     <message>
         <source>Send Chain: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähtöketju: %1</translation>
     </message>
     <message>
         <source>Send Chain</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähtöketju</translation>
     </message>
     <message>
         <source>Sends</source>
@@ -3016,7 +3060,7 @@
     </message>
     <message>
         <source>How much of this goes to each global send effect. Click a send&apos;s name to open it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon tästä menee kuhunkin yleiseen lähtöefektiin. Avaa lähtö napsauttamalla sen nimeä.</translation>
     </message>
     <message>
         <source>Insert effects are processed in order. Dry/Wet mix is handled by each effect.</source>
@@ -3027,11 +3071,11 @@
     <name>DeviceMenuButton</name>
     <message>
         <source>Device...</source>
-        <translation type="unfinished"></translation>
+        <translation>Laite...</translation>
     </message>
     <message>
         <source>Settings, effects and patch files of this device</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän laitteen asetukset, efektit ja patch-tiedostot</translation>
     </message>
     <message>
         <source>Settings...</source>
@@ -3043,7 +3087,7 @@
     </message>
     <message>
         <source>Sends...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähdöt...</translation>
     </message>
     <message>
         <source>Import Settings...</source>
@@ -3110,7 +3154,7 @@
     </message>
     <message>
         <source>To assign an internal device to a track, select its name from the port list in the Track Settings dialog, or click the faded device icon in the track header.</source>
-        <translation type="unfinished"></translation>
+        <translation>Liittääksesi sisäisen laitteen raitaan valitse sen nimi porttilistasta Raidan asetukset -ikkunasta tai napsauta haaleaa laitekuvaketta raidan otsikossa.</translation>
     </message>
     <message>
         <source>Insert effects of this device</source>
@@ -3424,11 +3468,11 @@
     <name>DrumPad</name>
     <message>
         <source>FX</source>
-        <translation type="unfinished">FX</translation>
+        <translation>FX</translation>
     </message>
     <message>
         <source>Insert effects and sends for this voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän äänen insert-efektit ja lähdöt</translation>
     </message>
 </context>
 <context>
@@ -3443,7 +3487,7 @@
     </message>
     <message>
         <source>How long the voice takes to reach full level. At zero it opens on the strike, which is what a drum does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka kauan ääni kestää saavuttaa täyden tason. Nollassa se avautuu heti iskusta, kuten rumpu tekee.</translation>
     </message>
     <message>
         <source>Hold</source>
@@ -3451,7 +3495,7 @@
     </message>
     <message>
         <source>How long it stays at full before the decay begins. Pulling this down is how a drum is tightened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka kauan ääni pysyy täydellä tasolla ennen decay-vaiheen alkua. Tätä lyhentämällä rumpua tiivistetään.</translation>
     </message>
     <message>
         <source>Decay</source>
@@ -3459,23 +3503,23 @@
     </message>
     <message>
         <source>How long it takes to fall from full to the Sustain level. Nothing to hear while Sustain is at full, because the level never leaves the top.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka kauan tasolta kestää laskea täydestä Sustain-tasolle. Vaikutusta ei kuulu, kun Sustain on täysillä, koska taso ei laske huipusta.</translation>
     </message>
     <message>
         <source>Sustain</source>
-        <translation type="unfinished">Sustain</translation>
+        <translation>Sustain</translation>
     </message>
     <message>
         <source>Where the decay lands. At zero the voice decays to silence as a one-shot drum does; at full the envelope stops shaping the voice at all, which is what makes V2 sound exactly like V1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mihin decay asettuu. Nollassa ääni vaimenee hiljaisuuteen kuten one-shot-rumpu; täysillä verhokäyrä ei muokkaa ääntä lainkaan, jolloin V2 kuulostaa täsmälleen samalta kuin V1.</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
     <message>
         <source>How the voice falls away once the note ends. Nothing to hear unless Sustain is above zero, since a voice with none has already gone quiet by then.</source>
-        <translation type="unfinished"></translation>
+        <translation>Miten ääni vaimenee nuotin päättyessä. Vaikutusta ei kuulu, ellei Sustain ole nollan yläpuolella, sillä muuten ääni on jo vaimentunut siihen mennessä.</translation>
     </message>
     <message>
         <source>Curve</source>
@@ -3483,7 +3527,7 @@
     </message>
     <message>
         <source>Bend of the attack and the decay. At zero they are straight lines; above it most of the travel happens at the start of the segment.</source>
-        <translation type="unfinished"></translation>
+        <translation>Attack- ja decay-vaiheiden kaarevuus. Nollassa ne ovat suoria viivoja; sen yläpuolella suurin osa muutoksesta tapahtuu segmentin alussa.</translation>
     </message>
 </context>
 <context>
@@ -3702,19 +3746,19 @@
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply every voice&apos;s low pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished">Kuinka jyrkästi kunkin äänen alipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
+        <translation>Kuinka jyrkästi kunkin äänen alipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply every voice&apos;s high pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished">Kuinka jyrkästi kunkin äänen ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
+        <translation>Kuinka jyrkästi kunkin äänen ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
     <message>
         <source>Voices</source>
@@ -3805,19 +3849,19 @@
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply every voice&apos;s low pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished">Kuinka jyrkästi kunkin äänen alipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
+        <translation>Kuinka jyrkästi kunkin äänen alipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply every voice&apos;s high pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished">Kuinka jyrkästi kunkin äänen ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
+        <translation>Kuinka jyrkästi kunkin äänen ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
     <message>
         <source>Voices</source>
@@ -3865,7 +3909,7 @@
     </message>
     <message>
         <source>Click</source>
-        <translation type="unfinished">Napsahdus</translation>
+        <translation>Napsahdus</translation>
     </message>
     <message>
         <source>Snappy</source>
@@ -3884,90 +3928,90 @@
     <name>DrumSynthV2Dialog_Presets</name>
     <message>
         <source>Kit:</source>
-        <translation type="unfinished">Setti:</translation>
+        <translation>Setti:</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Tallenna</translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
 </context>
 <context>
     <name>DynamicEqDialog</name>
     <message>
         <source>Dynamic EQ (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Dynamic EQ (Paikka %1)</translation>
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished">Tyyppi</translation>
+        <translation>Tyyppi</translation>
     </message>
     <message>
         <source>Bell</source>
-        <translation type="unfinished">Kello</translation>
+        <translation>Kello</translation>
     </message>
     <message>
         <source>Low Shelf</source>
-        <translation type="unfinished">Alahylly</translation>
+        <translation>Alahylly</translation>
     </message>
     <message>
         <source>High Shelf</source>
-        <translation type="unfinished">Ylähylly</translation>
+        <translation>Ylähylly</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished">Tasainen</translation>
+        <translation>Tasainen</translation>
     </message>
     <message>
         <source>Flat moves the whole signal rather than a band of it, which makes a ducker driven by what the detector hears</source>
-        <translation type="unfinished"></translation>
+        <translation>Tasainen liikuttaa koko signaalia yksittäisen kaistan sijaan, mikä tekee siitä ilmaisimen ohjaaman vaimentimen</translation>
     </message>
     <message>
         <source>Stereo Mode</source>
-        <translation type="unfinished">Stereotila</translation>
+        <translation>Stereotila</translation>
     </message>
     <message>
         <source>Stereo</source>
-        <translation type="unfinished">Stereo</translation>
+        <translation>Stereo</translation>
     </message>
     <message>
         <source>Mid</source>
-        <translation type="unfinished">Keskialue</translation>
+        <translation>Keskialue</translation>
     </message>
     <message>
         <source>Side</source>
-        <translation type="unfinished">Sivu</translation>
+        <translation>Sivu</translation>
     </message>
     <message>
         <source>Listen</source>
-        <translation type="unfinished">Kuuntele</translation>
+        <translation>Kuuntele</translation>
     </message>
     <message>
         <source>Play what the detector hears instead of the output, to find the frequency to react to</source>
-        <translation type="unfinished"></translation>
+        <translation>Toista ulostulon sijaan se, mitä ilmaisin kuulee, jotta löydät taajuuden, johon reagoidaan</translation>
     </message>
     <message>
         <source>Gain now</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistus nyt</translation>
     </message>
     <message>
         <source>Gain</source>
-        <translation type="unfinished">Vahvistus</translation>
+        <translation>Vahvistus</translation>
     </message>
     <message>
         <source>Detector</source>
-        <translation type="unfinished">Ilmaisin</translation>
+        <translation>Ilmaisin</translation>
     </message>
     <message>
         <source>Spectrum</source>
@@ -3983,91 +4027,91 @@
     </message>
     <message>
         <source>What the detector hears, against the threshold in white. The band moves only while this is over the line.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mitä ilmaisin kuulee verrattuna valkoiseen kynnysarvoon. Kaista liikkuu vain kun tämä ylittää viivan.</translation>
     </message>
     <message>
         <source>Freq</source>
-        <translation type="unfinished">Taaj.</translation>
+        <translation>Taaj.</translation>
     </message>
     <message>
         <source>Q</source>
-        <translation type="unfinished">Q</translation>
+        <translation>Q</translation>
     </message>
     <message>
         <source>How far the band can move: negative cuts what gets too loud, positive brings it up</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka pitkälle kaista voi liikkua: negatiivinen leikkaa liian voimakkaita kohtia, positiivinen nostaa niitä esiin</translation>
     </message>
     <message>
         <source>Output</source>
-        <translation type="unfinished">Ulostulo</translation>
+        <translation>Ulostulo</translation>
     </message>
     <message>
         <source>Threshold</source>
-        <translation type="unfinished">Kynnys</translation>
+        <translation>Kynnys</translation>
     </message>
     <message>
         <source>Ratio</source>
-        <translation type="unfinished">Suhde</translation>
+        <translation>Suhde</translation>
     </message>
     <message>
         <source>Knee</source>
-        <translation type="unfinished">Knee</translation>
+        <translation>Knee</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
     <message>
         <source>Detector:</source>
-        <translation type="unfinished">Ilmaisin:</translation>
+        <translation>Ilmaisin:</translation>
     </message>
     <message>
         <source>Self</source>
-        <translation type="unfinished"></translation>
+        <translation>Itse</translation>
     </message>
     <message>
         <source>Side Chain</source>
-        <translation type="unfinished"></translation>
+        <translation>Sivuketju</translation>
     </message>
     <message>
         <source>Band only</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain kaista</translation>
     </message>
     <message>
         <source>Full range</source>
-        <translation type="unfinished"></translation>
+        <translation>Koko alue</translation>
     </message>
     <message>
         <source>Band only hears what is around the band&apos;s frequency, through a band-pass of the same Freq and Q; Full range hears the whole signal</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain kaista kuuntelee kaistan taajuuden ympäristöä saman Taaj.- ja Q-arvon kaistanpäästösuotimen läpi; Koko alue kuuntelee koko signaalia</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Ei mitään</translation>
+        <translation>Ei mitään</translation>
     </message>
     <message>
         <source>Device %1</source>
-        <translation type="unfinished">Laite %1</translation>
+        <translation>Laite %1</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished">Laite %1: %2</translation>
+        <translation>Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished">Laite %1: %2 — %3</translation>
+        <translation>Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>LPF</source>
-        <translation type="unfinished">LPF</translation>
+        <translation>LPF</translation>
     </message>
     <message>
         <source>Low-pass the detector, so that it reacts to the low end and ignores the top</source>
-        <translation type="unfinished"></translation>
+        <translation>Alipäästä ilmaisin, jotta se reagoi mataliin taajuuksiin ja jättää ylätaajuudet huomiotta</translation>
     </message>
 </context>
 <context>
@@ -4295,7 +4339,7 @@
     <name>EditParameterAutomationsDelegate</name>
     <message>
         <source>Pattern: %1, Track: %2, Column: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuvio: %1, Raita: %2, Sarake: %3</translation>
     </message>
     <message>
         <source>Draw parameter automation curve</source>
@@ -4303,79 +4347,79 @@
     </message>
     <message>
         <source>Enabled</source>
-        <translation type="unfinished">Käytössä</translation>
+        <translation>Käytössä</translation>
     </message>
     <message>
         <source>Missing target: this automation does nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Puuttuva kohde: tämä automaatio ei tee mitään</translation>
     </message>
     <message>
         <source>Interpolation</source>
-        <translation type="unfinished">Interpolointi</translation>
+        <translation>Interpolointi</translation>
     </message>
     <message>
         <source>Start line</source>
-        <translation type="unfinished">Aloitusrivi</translation>
+        <translation>Aloitusrivi</translation>
     </message>
     <message>
         <source>End line</source>
-        <translation type="unfinished">Lopetusrivi</translation>
+        <translation>Lopetusrivi</translation>
     </message>
     <message>
         <source>Curve</source>
-        <translation type="unfinished">Käyrä</translation>
+        <translation>Käyrä</translation>
     </message>
     <message>
         <source>Mode</source>
-        <translation type="unfinished">Tila</translation>
+        <translation>Tila</translation>
     </message>
     <message>
         <source>Absolute</source>
-        <translation type="unfinished">Absoluuttinen</translation>
+        <translation>Absoluuttinen</translation>
     </message>
     <message>
         <source>Relative</source>
-        <translation type="unfinished">Suhteellinen</translation>
+        <translation>Suhteellinen</translation>
     </message>
     <message>
         <source>Start value</source>
-        <translation type="unfinished">Aloitusarvo</translation>
+        <translation>Aloitusarvo</translation>
     </message>
     <message>
         <source>End value</source>
-        <translation type="unfinished">Lopetusarvo</translation>
+        <translation>Lopetusarvo</translation>
     </message>
     <message>
         <source>At the current setting: %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyisellä asetuksella: %1 – %2</translation>
     </message>
     <message>
         <source>Modulation</source>
-        <translation type="unfinished">Modulaatio</translation>
+        <translation>Modulaatio</translation>
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished">Tyyppi</translation>
+        <translation>Tyyppi</translation>
     </message>
     <message>
         <source>Cycles</source>
-        <translation type="unfinished">Jaksot</translation>
+        <translation>Jaksot</translation>
     </message>
     <message>
         <source>Amplitude (%)</source>
-        <translation type="unfinished">Amplitudi (%)</translation>
+        <translation>Amplitudi (%)</translation>
     </message>
     <message>
         <source>Offset (%)</source>
-        <translation type="unfinished">Siirtymä (%)</translation>
+        <translation>Siirtymä (%)</translation>
     </message>
     <message>
         <source>Sine Wave</source>
-        <translation type="unfinished">Siniaalto</translation>
+        <translation>Siniaalto</translation>
     </message>
     <message>
         <source>Random</source>
-        <translation type="unfinished">Satunnainen</translation>
+        <translation>Satunnainen</translation>
     </message>
     <message>
         <source>Half Sine</source>
@@ -4383,19 +4427,19 @@
     </message>
     <message>
         <source>Inverted</source>
-        <translation type="unfinished">Käännetty</translation>
+        <translation>Käännetty</translation>
     </message>
     <message>
         <source>Comment</source>
-        <translation type="unfinished">Kommentti</translation>
+        <translation>Kommentti</translation>
     </message>
     <message>
         <source>Copy...</source>
-        <translation type="unfinished">Kopioi...</translation>
+        <translation>Kopioi...</translation>
     </message>
     <message>
         <source>Replace this automation with the settings of another one</source>
-        <translation type="unfinished">Korvaa tämä automaatio toisen asetuksilla</translation>
+        <translation>Korvaa tämä automaatio toisen asetuksilla</translation>
     </message>
     <message>
         <source>Draw curve...</source>
@@ -4407,14 +4451,14 @@
     </message>
     <message>
         <source>Delete this automation</source>
-        <translation type="unfinished">Poista tämä automaatio</translation>
+        <translation>Poista tämä automaatio</translation>
     </message>
 </context>
 <context>
     <name>EditParameterAutomationsDialog</name>
     <message>
         <source>No parameter automations added</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei lisättyjä parametriautomaatioita</translation>
     </message>
 </context>
 <context>
@@ -4720,23 +4764,23 @@
     <name>EffectSendsView</name>
     <message>
         <source>Routing: %1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Reititys: %1 %2</translation>
     </message>
     <message>
         <source>Routing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Reititys: %1</translation>
     </message>
     <message>
         <source>Send %1: %2 %3</source>
-        <translation type="unfinished">Lähtö %1: %2 %3</translation>
+        <translation>Lähtö %1: %2 %3</translation>
     </message>
     <message>
         <source>Open this send effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa tämä lähtöefekti</translation>
     </message>
     <message>
         <source>Nothing to send to yet: add an effect to the master send rack first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei vielä lähetyskohdetta: lisää ensin efekti masterin lähtöräkkiin.</translation>
     </message>
 </context>
 <context>
@@ -4747,7 +4791,7 @@
     </message>
     <message>
         <source>bits</source>
-        <translation type="unfinished"></translation>
+        <translation>bittiä</translation>
     </message>
     <message>
         <source>Peak</source>
@@ -4759,11 +4803,11 @@
     </message>
     <message>
         <source>amount</source>
-        <translation type="unfinished"></translation>
+        <translation>määrä</translation>
     </message>
     <message>
         <source>Bell</source>
-        <translation type="unfinished">Kello</translation>
+        <translation>Kello</translation>
     </message>
     <message>
         <source>Split-Band</source>
@@ -4775,19 +4819,19 @@
     </message>
     <message>
         <source>Low Shelf</source>
-        <translation type="unfinished">Alahylly</translation>
+        <translation>Alahylly</translation>
     </message>
     <message>
         <source>High Shelf</source>
-        <translation type="unfinished">Ylähylly</translation>
+        <translation>Ylähylly</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished">Tasainen</translation>
+        <translation>Tasainen</translation>
     </message>
     <message>
         <source>sidechain</source>
-        <translation type="unfinished"></translation>
+        <translation>sivuketju</translation>
     </message>
     <message>
         <source>on</source>
@@ -4799,7 +4843,7 @@
     </message>
     <message>
         <source>Stereo</source>
-        <translation type="unfinished">Stereo</translation>
+        <translation>Stereo</translation>
     </message>
     <message>
         <source>Mid</source>
@@ -4811,7 +4855,7 @@
     </message>
     <message>
         <source>Linear Phase</source>
-        <translation type="unfinished"></translation>
+        <translation>Lineaarinen vaihe</translation>
     </message>
     <message>
         <source>Mid + Side</source>
@@ -4839,35 +4883,35 @@
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished">Vasen</translation>
+        <translation>Vasen</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished">Oikea</translation>
+        <translation>Oikea</translation>
     </message>
     <message>
         <source>Swap</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda L/R</translation>
     </message>
     <message>
         <source>Mono</source>
-        <translation type="unfinished">Mono</translation>
+        <translation>Mono</translation>
     </message>
     <message>
         <source>width</source>
-        <translation type="unfinished"></translation>
+        <translation>leveys</translation>
     </message>
     <message>
         <source>bass mono</source>
-        <translation type="unfinished"></translation>
+        <translation>bassomono</translation>
     </message>
     <message>
         <source>delay</source>
-        <translation type="unfinished"></translation>
+        <translation>viive</translation>
     </message>
     <message>
         <source>neutral</source>
-        <translation type="unfinished"></translation>
+        <translation>neutraali</translation>
     </message>
     <message>
         <source>selectivity</source>
@@ -5163,50 +5207,50 @@
     </message>
     <message>
         <source>Solo</source>
-        <translation type="unfinished">Soolo</translation>
+        <translation>Soolo</translation>
     </message>
     <message>
         <source>Pass only the reverb, so the tail can be heard without the source</source>
-        <translation type="unfinished">Päästä läpi vain kaiku, jotta hännän kuulee ilman lähdettä</translation>
+        <translation>Päästä läpi vain kaiku, jotta hännän kuulee ilman lähdettä</translation>
     </message>
 </context>
 <context>
     <name>Eq32BandGraphicalDialog</name>
     <message>
         <source>EQ 32-Band Graphical (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>EQ 32-kaistainen graafinen (Paikka %1)</translation>
     </message>
     <message>
         <source>Stereo Mode</source>
-        <translation type="unfinished">Stereotila</translation>
+        <translation>Stereotila</translation>
     </message>
     <message>
         <source>Stereo</source>
-        <translation type="unfinished">Stereo</translation>
+        <translation>Stereo</translation>
     </message>
     <message>
         <source>Mid</source>
-        <translation type="unfinished">Keskialue</translation>
+        <translation>Keskialue</translation>
     </message>
     <message>
         <source>Side</source>
-        <translation type="unfinished">Sivu</translation>
+        <translation>Sivu</translation>
     </message>
     <message>
         <source>Linear Phase</source>
-        <translation type="unfinished"></translation>
+        <translation>Lineaarinen vaihe</translation>
     </message>
     <message>
         <source>Shape the sound without shifting the phase of any frequency against the others, at the cost of delaying the output by %1 ms. Nothing makes up for that delay while playing, so use it on the master, where the whole mix is late together; a rendered file is put back in time.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa ääntä siirtämättä yhdenkään taajuuden vaihetta suhteessa muihin, mikä viivästää ulostuloa %1 ms. Mikään ei kompensoi tätä viivettä toiston aikana, joten käytä sitä masterissa, jossa koko miksaus viivästyy yhdessä; renderöity tiedosto ajastetaan takaisin kohdalleen.</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished">Tasainen</translation>
+        <translation>Tasainen</translation>
     </message>
     <message>
         <source>Every slider back to 0 dB</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikki liu&apos;ut takaisin 0 dB:iin</translation>
     </message>
     <message>
         <source>Spectrum</source>
@@ -5214,7 +5258,7 @@
     </message>
     <message>
         <source>Output</source>
-        <translation type="unfinished">Ulostulo</translation>
+        <translation>Ulostulo</translation>
     </message>
 </context>
 <context>
@@ -5393,11 +5437,11 @@
     <name>FlangerDialog</name>
     <message>
         <source>Flanger (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Flanger (Paikka %1)</translation>
     </message>
     <message>
         <source>A swept short delay summed back with the dry signal. The fixed time offset combs at harmonically spaced notches and sweeping it drags the whole series along, which the ear follows as one moving resonance -- the jet whoosh a phaser cannot do, because its notches are not harmonically related.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyyhkäistävä lyhyt viive summattuna kuivaan signaaliin. Kiinteä aikasiirtymä muodostaa harmonisesti jakautuneita kampasuodinkuoppia, ja pyyhkäisy vetää koko sarjaa mukanaan, minkä korva kuulee yhtenä liikkuvana resonanssina — suihkukonemaisena humauksena, johon phaser ei pysty, koska sen kuopat eivät ole harmonisessa suhteessa.</translation>
     </message>
     <message>
         <source>Mode</source>
@@ -5409,7 +5453,7 @@
     </message>
     <message>
         <source>How fast the sweep runs. In BPM mode it reads in beat divisions instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka nopeasti pyyhkäisy kulkee. BPM-tilassa lukema näytetään iskun jakoina</translation>
     </message>
     <message>
         <source>Rate Divider</source>
@@ -5417,7 +5461,7 @@
     </message>
     <message>
         <source>Divides the rate, so the sweep can crawl over several bars instead of over a second</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden, jotta pyyhkäisy voi ryömiä useiden tahtien yli sekunnin sijaan</translation>
     </message>
     <message>
         <source>Delay</source>
@@ -5425,7 +5469,7 @@
     </message>
     <message>
         <source>Shortest delay the sweep reaches. Past ten milliseconds the copy stops combing and is heard as a chorus</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyhin viive, johon pyyhkäisy yltää. Kymmenen millisekunnin jälkeen kopio lakkaa kampasuodattamasta ja kuuluu choruksena</translation>
     </message>
     <message>
         <source>Depth</source>
@@ -5433,7 +5477,7 @@
     </message>
     <message>
         <source>How far above the Delay setting the sweep travels</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka pitkälle Delay-asetuksen yläpuolelle pyyhkäisy kulkee</translation>
     </message>
     <message>
         <source>Feedback</source>
@@ -5441,7 +5485,7 @@
     </message>
     <message>
         <source>Sharpens the peaks between the notches. The sign matters as much as the amount: the two polarities comb at different frequencies</source>
-        <translation type="unfinished"></translation>
+        <translation>Terävöittää kuoppien välisiä huippuja. Etumerkki vaikuttaa yhtä paljon kuin määrä: eri polariteetit kampasuodattavat eri taajuuksilla</translation>
     </message>
     <message>
         <source>Stereo Phase</source>
@@ -5449,7 +5493,7 @@
     </message>
     <message>
         <source>How far apart the two channels sweep</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka kaukana toisistaan molemmat kanavat pyyhkäisevät</translation>
     </message>
     <message>
         <source>Mix</source>
@@ -5457,214 +5501,214 @@
     </message>
     <message>
         <source>The comb is the sum of the dry and the delayed copy, so this is the depth of the notches rather than a convenience</source>
-        <translation type="unfinished"></translation>
+        <translation>Kampasuoto on kuivan ja viivästetyn kopion summa, joten tämä säätää suoraan kuoppien syvyyttä</translation>
     </message>
 </context>
 <context>
     <name>FmDrumsDialog</name>
     <message>
         <source>Ok</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Voices</source>
-        <translation type="unfinished">Äänet</translation>
+        <translation>Äänet</translation>
     </message>
     <message>
         <source>Mix</source>
-        <translation type="unfinished">Mix</translation>
+        <translation>Mix</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished">Taso</translation>
+        <translation>Taso</translation>
     </message>
     <message>
         <source>Pan</source>
-        <translation type="unfinished">Panorointi</translation>
+        <translation>Panorointi</translation>
     </message>
     <message>
         <source>LPF</source>
-        <translation type="unfinished">LPF</translation>
+        <translation>LPF</translation>
     </message>
     <message>
         <source>HPF</source>
-        <translation type="unfinished">HPF</translation>
+        <translation>HPF</translation>
     </message>
     <message>
         <source>Global</source>
-        <translation type="unfinished">Yleiset</translation>
+        <translation>Yleiset</translation>
     </message>
     <message>
         <source>Gain</source>
-        <translation type="unfinished">Vahvistus</translation>
+        <translation>Vahvistus</translation>
     </message>
     <message>
         <source>Fader</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply every voice&apos;s low pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished">Kuinka jyrkästi kunkin äänen alipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
+        <translation>Kuinka jyrkästi kunkin äänen alipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply every voice&apos;s high pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished">Kuinka jyrkästi kunkin äänen ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
+        <translation>Kuinka jyrkästi kunkin äänen ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
 </context>
 <context>
     <name>FmDrumsDialog_Noise</name>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">Kohina</translation>
+        <translation>Kohina</translation>
     </message>
     <message>
         <source>Filter</source>
-        <translation type="unfinished">Suodin</translation>
+        <translation>Suodin</translation>
     </message>
     <message>
         <source>FM Target</source>
-        <translation type="unfinished">FM-kohde</translation>
+        <translation>FM-kohde</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished">Taso</translation>
+        <translation>Taso</translation>
     </message>
     <message>
         <source>FM</source>
-        <translation type="unfinished">FM</translation>
+        <translation>FM</translation>
     </message>
     <message>
         <source>How much the noise modulates the target operator&apos;s phase.</source>
-        <translation type="unfinished">Kuinka paljon kohina moduloi kohdeoperaattorin vaihetta.</translation>
+        <translation>Kuinka paljon kohina moduloi kohdeoperaattorin vaihetta.</translation>
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
     <message>
         <source>Reso</source>
-        <translation type="unfinished">Reso</translation>
+        <translation>Reso</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Curve</source>
-        <translation type="unfinished">Käyrä</translation>
+        <translation>Käyrä</translation>
     </message>
 </context>
 <context>
     <name>FmDrumsDialog_Operator</name>
     <message>
         <source>Carrier</source>
-        <translation type="unfinished">Kantoaalto</translation>
+        <translation>Kantoaalto</translation>
     </message>
     <message>
         <source>Modulator</source>
-        <translation type="unfinished">Modulaattori</translation>
+        <translation>Modulaattori</translation>
     </message>
     <message>
         <source>Modulated by</source>
-        <translation type="unfinished">Moduloija</translation>
+        <translation>Moduloija</translation>
     </message>
     <message>
         <source>Not modulated</source>
-        <translation type="unfinished">Ei moduloitu</translation>
+        <translation>Ei moduloitu</translation>
     </message>
     <message>
         <source>Ratio</source>
-        <translation type="unfinished">Suhde</translation>
+        <translation>Suhde</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished">Taso</translation>
+        <translation>Taso</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Curve</source>
-        <translation type="unfinished">Käyrä</translation>
+        <translation>Käyrä</translation>
     </message>
 </context>
 <context>
     <name>FmDrumsDialog_Presets</name>
     <message>
         <source>Kit:</source>
-        <translation type="unfinished">Setti:</translation>
+        <translation>Setti:</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Tallenna</translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
 </context>
 <context>
     <name>FmDrumsDialog_Voice</name>
     <message>
         <source>Voice</source>
-        <translation type="unfinished">Ääni</translation>
+        <translation>Ääni</translation>
     </message>
     <message>
         <source>Sound</source>
-        <translation type="unfinished">Ääni</translation>
+        <translation>Soundi</translation>
     </message>
     <message>
         <source>Load a sound...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lataa soundi...</translation>
     </message>
     <message>
         <source>Algorithm</source>
-        <translation type="unfinished">Algoritmi</translation>
+        <translation>Algoritmi</translation>
     </message>
     <message>
         <source>Pitch</source>
-        <translation type="unfinished">Sävelkorkeus</translation>
+        <translation>Sävelkorkeus</translation>
     </message>
     <message>
         <source>Feedback</source>
-        <translation type="unfinished">Takaisinkytkentä</translation>
+        <translation>Takaisinkytkentä</translation>
     </message>
     <message>
         <source>P.Depth</source>
-        <translation type="unfinished">P.syvyys</translation>
+        <translation>P.syvyys</translation>
     </message>
     <message>
         <source>P.Decay</source>
-        <translation type="unfinished">P.decay</translation>
+        <translation>P.decay</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
@@ -5672,15 +5716,15 @@
     </message>
     <message>
         <source>How much quieter a soft hit is than a hard one.</source>
-        <translation type="unfinished">Kuinka paljon hiljaisempi pehmeä isku on kovaan verrattuna.</translation>
+        <translation>Kuinka paljon hiljaisempi pehmeä isku on kovaan verrattuna.</translation>
     </message>
     <message>
         <source>Vel &gt; FM</source>
-        <translation type="unfinished">Vel &gt; FM</translation>
+        <translation>Vel &gt; FM</translation>
     </message>
     <message>
         <source>How much duller a soft hit is than a hard one: velocity scales how deep the operators modulate.</source>
-        <translation type="unfinished">Kuinka paljon tummempi pehmeä isku on kovaan verrattuna: velocity skaalaa operaattoreiden modulaatiosyvyyttä.</translation>
+        <translation>Kuinka paljon tummempi pehmeä isku on kovaan verrattuna: velocity skaalaa operaattoreiden modulaatiosyvyyttä.</translation>
     </message>
 </context>
 <context>
@@ -5695,7 +5739,7 @@
     </message>
     <message>
         <source>Operators</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattorit</translation>
     </message>
     <message>
         <source>Filter / Envelopes</source>
@@ -5718,14 +5762,14 @@
     </message>
     <message>
         <source>Feedback is on operator</source>
-        <translation type="unfinished"></translation>
+        <translation>Takaisinkytkentä operaattorilla</translation>
     </message>
 </context>
 <context>
     <name>FmSynthDialog_AmpEg</name>
     <message>
         <source>Amp EG</source>
-        <translation type="unfinished"></translation>
+        <translation>Amp EG</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -5803,11 +5847,11 @@
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply the low pass rolls off. The gentler one keeps the top of a sound where the steeper one takes it away.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi alipäästö vaimentaa. Loivempi säilyttää äänen yläpään siinä missä jyrkempi leikkaa sen pois.</translation>
     </message>
     <message>
         <source>HPF Cutoff</source>
@@ -5815,11 +5859,11 @@
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply the high pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
 </context>
 <context>
@@ -5834,11 +5878,11 @@
     </message>
     <message>
         <source>Phase Randomness</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaiheen satunnaisuus</translation>
     </message>
     <message>
         <source>How random each note&apos;s starting phases are. 100% starts every voice somewhere new, so notes of a unison stack differ in loudness; 0% starts every note from the same spread, so each is as loud as the next.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka satunnaisia kunkin nuotin aloitusvaiheet ovat. 100 % aloittaa jokaisen äänen uudesta kohdasta, joten unisonopinon nuotit vaihtelevat äänekkyydeltään; 0 % aloittaa jokaisen nuotin samasta hajonnasta, jolloin kaikki soivat yhtä kovaa.</translation>
     </message>
     <message>
         <source>Portamento</source>
@@ -5885,11 +5929,11 @@
     </message>
     <message>
         <source>Rate Divider</source>
-        <translation type="unfinished">Nopeuden jakaja</translation>
+        <translation>Nopeuden jakaja</translation>
     </message>
     <message>
         <source>Divides the Rate by up to %1, in both modes: a tempo-locked LFO stretched over several bars, a free-running one over minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden enintään luvulla %1 molemmissa tiloissa: tempoon lukittu LFO venyy useiden tahtien yli ja vapaasti juokseva minuuttien yli.</translation>
     </message>
     <message>
         <source>Intensity</source>
@@ -5901,7 +5945,7 @@
     </message>
     <message>
         <source>Fade</source>
-        <translation type="unfinished"></translation>
+        <translation>Häivytys</translation>
     </message>
 </context>
 <context>
@@ -5924,11 +5968,11 @@
     </message>
     <message>
         <source>Rate Divider</source>
-        <translation type="unfinished">Nopeuden jakaja</translation>
+        <translation>Nopeuden jakaja</translation>
     </message>
     <message>
         <source>Divides the Rate by up to %1, in both modes: a tempo-locked LFO stretched over several bars, a free-running one over minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden enintään luvulla %1 molemmissa tiloissa: tempoon lukittu LFO venyy useiden tahtien yli ja vapaasti juokseva minuuttien yli.</translation>
     </message>
     <message>
         <source>Intensity</source>
@@ -5940,7 +5984,7 @@
     </message>
     <message>
         <source>Fade</source>
-        <translation type="unfinished"></translation>
+        <translation>Häivytys</translation>
     </message>
 </context>
 <context>
@@ -5974,19 +6018,19 @@
     <name>FmSynthDialog_Operator</name>
     <message>
         <source>Carrier</source>
-        <translation type="unfinished">Kantoaalto</translation>
+        <translation>Kantoaalto</translation>
     </message>
     <message>
         <source>Modulator</source>
-        <translation type="unfinished">Modulaattori</translation>
+        <translation>Modulaattori</translation>
     </message>
     <message>
         <source>Modulated by</source>
-        <translation type="unfinished">Moduloija</translation>
+        <translation>Moduloija</translation>
     </message>
     <message>
         <source>Not modulated</source>
-        <translation type="unfinished">Ei moduloitu</translation>
+        <translation>Ei moduloitu</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -6006,7 +6050,7 @@
     </message>
     <message>
         <source>Key Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Kosketinskaalaus</translation>
     </message>
     <message>
         <source>Envelope</source>
@@ -6033,7 +6077,7 @@
     </message>
     <message>
         <source>Randomize</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvo</translation>
     </message>
     <message>
         <source>Save</source>
@@ -6041,19 +6085,19 @@
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>Four operators, eight algorithms</source>
-        <translation type="unfinished"></translation>
+        <translation>Neljä operaattoria, kahdeksan algoritmia</translation>
     </message>
 </context>
 <context>
@@ -6094,11 +6138,11 @@
     <name>GateDialog</name>
     <message>
         <source>Gate (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Gate (Paikka %1)</translation>
     </message>
     <message>
         <source>Pulls the quiet parts further down and lets the loud ones through: a gate for tightening drums or removing a noise floor, and a downward expander when Ratio is low. Hold and the six dB hysteresis are what keep it from chattering on a level sitting near the threshold.</source>
-        <translation type="unfinished"></translation>
+        <translation>Painaa hiljaisia kohtia alemmas ja päästää voimakkaat läpi: portti rumpujen tiivistämiseen tai pohjakohinan poistamiseen, ja alaspäin laajentaja kun Suhde on pieni. Hold ja kuuden dB:n hystereesi estävät porttia räpättämästä kynnyksen tuntumassa.</translation>
     </message>
     <message>
         <source>Threshold</source>
@@ -6106,7 +6150,7 @@
     </message>
     <message>
         <source>Below this the gate closes. It opens again six dB higher, so a level wobbling about it cannot rattle the gate</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän alapuolella portti sulkeutuu. Se avautuu uudelleen kuusi dB ylempänä, joten kynnyksen ympärillä huojuva taso ei saa porttia räpättämään</translation>
     </message>
     <message>
         <source>Ratio</source>
@@ -6114,15 +6158,15 @@
     </message>
     <message>
         <source>How steeply the level falls away below the threshold. Low is an expander leaning on the quiet parts, high is a gate that slams</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi taso putoaa kynnyksen alapuolella. Matala toimii hiljaisia kohtia painavana expanderina, korkea sulkee portin napakasti</translation>
     </message>
     <message>
         <source>Range</source>
-        <translation type="unfinished">Alue</translation>
+        <translation>Alue</translation>
     </message>
     <message>
         <source>How far down it is allowed to go at all, so a drum can be tightened rather than silenced</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka alas vaimennuksen sallitaan mennä, jotta rumpua voi tiivistää hiljentämättä sitä kokonaan</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -6130,7 +6174,7 @@
     </message>
     <message>
         <source>How fast it opens. Slow enough and the front of every hit is swallowed</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka nopeasti se avautuu. Riittävän hitaalla asetuksella jokaisen iskun alku nielaistaan</translation>
     </message>
     <message>
         <source>Hold</source>
@@ -6138,7 +6182,7 @@
     </message>
     <message>
         <source>How long it stays open after the level falls away, which is what stops it chattering</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka kauan se pysyy auki tason laskettua, mikä estää räpättämisen</translation>
     </message>
     <message>
         <source>Release</source>
@@ -6146,7 +6190,7 @@
     </message>
     <message>
         <source>How fast it closes once the hold has run out</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka nopeasti se sulkeutuu Hold-ajan kuluttua loppuun</translation>
     </message>
 </context>
 <context>
@@ -6218,23 +6262,23 @@
     <name>JuSynth08Dialog</name>
     <message>
         <source>Ok</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Oscillators</source>
-        <translation type="unfinished">Oskillaattorit</translation>
+        <translation>Oskillaattorit</translation>
     </message>
     <message>
         <source>Filter</source>
-        <translation type="unfinished">Suodin</translation>
+        <translation>Suodin</translation>
     </message>
     <message>
         <source>Amp / Delay</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistin / Delay</translation>
     </message>
     <message>
         <source>Effects</source>
@@ -6276,197 +6320,197 @@
     <name>JuSynth08Dialog_Delay</name>
     <message>
         <source>Delay</source>
-        <translation type="unfinished">Delay</translation>
+        <translation>Delay</translation>
     </message>
     <message>
         <source>Time</source>
-        <translation type="unfinished">Aika</translation>
+        <translation>Aika</translation>
     </message>
     <message>
         <source>Feedback</source>
-        <translation type="unfinished">Takaisinkytkentä</translation>
+        <translation>Takaisinkytkentä</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished">Taso</translation>
+        <translation>Taso</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Env1</name>
     <message>
         <source>ENV-1 (Mod)</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV-1 (Mod)</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Sustain</source>
-        <translation type="unfinished">Sustain</translation>
+        <translation>Sustain</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
     <message>
         <source>Key Follow</source>
-        <translation type="unfinished"></translation>
+        <translation>Koskettimen seuranta</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Env2</name>
     <message>
         <source>ENV-2 (Amp)</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV-2 (Vahv.)</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Sustain</source>
-        <translation type="unfinished">Sustain</translation>
+        <translation>Sustain</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
     <message>
         <source>Key Follow</source>
-        <translation type="unfinished"></translation>
+        <translation>Koskettimen seuranta</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Global</name>
     <message>
         <source>Global</source>
-        <translation type="unfinished">Yleiset</translation>
+        <translation>Yleiset</translation>
     </message>
     <message>
         <source>Voice Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Äänitila</translation>
     </message>
     <message>
         <source>Poly</source>
-        <translation type="unfinished">Poly</translation>
+        <translation>Poly</translation>
     </message>
     <message>
         <source>Solo</source>
-        <translation type="unfinished">Soolo</translation>
+        <translation>Soolo</translation>
     </message>
     <message>
         <source>Unison</source>
-        <translation type="unfinished">Unisono</translation>
+        <translation>Unisono</translation>
     </message>
     <message>
         <source>Unison Detune</source>
-        <translation type="unfinished">Unisonon viritysero</translation>
+        <translation>Unisonon viritysero</translation>
     </message>
     <message>
         <source>Portamento</source>
-        <translation type="unfinished">Portamento</translation>
+        <translation>Portamento</translation>
     </message>
     <message>
         <source>Pan Spread</source>
-        <translation type="unfinished">Panoroinnin levitys</translation>
+        <translation>Panoroinnin levitys</translation>
     </message>
     <message>
         <source>Pitch Bend Range</source>
-        <translation type="unfinished">Pitch bend -alue</translation>
+        <translation>Pitch bend -alue</translation>
     </message>
     <message>
         <source>Gain</source>
-        <translation type="unfinished">Vahvistus</translation>
+        <translation>Vahvistus</translation>
     </message>
     <message>
         <source>Fader</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>Pan</source>
-        <translation type="unfinished">Panorointi</translation>
+        <translation>Panorointi</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Hpf</name>
     <message>
         <source>HPF</source>
-        <translation type="unfinished">HPF</translation>
+        <translation>HPF</translation>
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Lfo</name>
     <message>
         <source>LFO</source>
-        <translation type="unfinished">LFO</translation>
+        <translation>LFO</translation>
     </message>
     <message>
         <source>Sine</source>
-        <translation type="unfinished">Sini</translation>
+        <translation>Sini</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished">Kolmio</translation>
+        <translation>Kolmio</translation>
     </message>
     <message>
         <source>Saw</source>
-        <translation type="unfinished">Saha</translation>
+        <translation>Saha</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Kanttiaalto</translation>
+        <translation>Kanttiaalto</translation>
     </message>
     <message>
         <source>S&amp;H</source>
-        <translation type="unfinished"></translation>
+        <translation>S&amp;H</translation>
     </message>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">Kohina</translation>
+        <translation>Kohina</translation>
     </message>
     <message>
         <source>Rate</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>Delay</source>
-        <translation type="unfinished">Delay</translation>
+        <translation>Delay</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Presets</name>
     <message>
         <source>Preset:</source>
-        <translation type="unfinished">Esiasetus:</translation>
+        <translation>Esiasetus:</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Tallenna</translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>An eight-voice polysynth after the Jupiter-8</source>
@@ -6477,195 +6521,195 @@
     <name>JuSynth08Dialog_Vca</name>
     <message>
         <source>VCA</source>
-        <translation type="unfinished">VCA</translation>
+        <translation>VCA</translation>
     </message>
     <message>
         <source>Mode</source>
-        <translation type="unfinished">Tila</translation>
+        <translation>Tila</translation>
     </message>
     <message>
         <source>ENV-2</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV-2</translation>
     </message>
     <message>
         <source>Gate</source>
-        <translation type="unfinished">Portti</translation>
+        <translation>Portti</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
-        <translation type="unfinished">Voimakkuusherkkyys</translation>
+        <translation>Voimakkuusherkkyys</translation>
     </message>
     <message>
         <source>LFO Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO-mod</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Vcf</name>
     <message>
         <source>VCF</source>
-        <translation type="unfinished">VCF</translation>
+        <translation>VCF</translation>
     </message>
     <message>
         <source>Slope</source>
-        <translation type="unfinished">Jyrkkyys</translation>
+        <translation>Jyrkkyys</translation>
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
     <message>
         <source>Resonance</source>
-        <translation type="unfinished">Resonanssi</translation>
+        <translation>Resonanssi</translation>
     </message>
     <message>
         <source>Env Mod</source>
-        <translation type="unfinished">Verhokäyrämodulaatio</translation>
+        <translation>Verhokäyrämodulaatio</translation>
     </message>
     <message>
         <source>Invert</source>
-        <translation type="unfinished">Käännä</translation>
+        <translation>Käännä</translation>
     </message>
     <message>
         <source>Env Source</source>
-        <translation type="unfinished"></translation>
+        <translation>Verhokäyrälähde</translation>
     </message>
     <message>
         <source>Vel to VCF</source>
-        <translation type="unfinished"></translation>
+        <translation>Voimakkuus VCF:ään</translation>
     </message>
     <message>
         <source>LFO Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO-mod</translation>
     </message>
     <message>
         <source>Key Track</source>
-        <translation type="unfinished">Koskettimen seuranta</translation>
+        <translation>Koskettimen seuranta</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Vco1</name>
     <message>
         <source>VCO 1</source>
-        <translation type="unfinished">VCO 1</translation>
+        <translation>VCO 1</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished">Kolmio</translation>
+        <translation>Kolmio</translation>
     </message>
     <message>
         <source>Saw</source>
-        <translation type="unfinished">Saha</translation>
+        <translation>Saha</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Kanttiaalto</translation>
+        <translation>Kanttiaalto</translation>
     </message>
     <message>
         <source>Sine</source>
-        <translation type="unfinished">Sini</translation>
+        <translation>Sini</translation>
     </message>
     <message>
         <source>Cross Mod (FM)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ristimodulaatio (FM)</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished">Taso</translation>
+        <translation>Taso</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_Vco2</name>
     <message>
         <source>VCO 2</source>
-        <translation type="unfinished">VCO 2</translation>
+        <translation>VCO 2</translation>
     </message>
     <message>
         <source>Saw</source>
-        <translation type="unfinished">Saha</translation>
+        <translation>Saha</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Kanttiaalto</translation>
+        <translation>Kanttiaalto</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished">Kolmio</translation>
+        <translation>Kolmio</translation>
     </message>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">Kohina</translation>
+        <translation>Kohina</translation>
     </message>
     <message>
         <source>Low</source>
-        <translation type="unfinished">Ala</translation>
+        <translation>Matala</translation>
     </message>
     <message>
         <source>Coarse Tune</source>
-        <translation type="unfinished"></translation>
+        <translation>Karkeaviritys</translation>
     </message>
     <message>
         <source>Fine Tune</source>
-        <translation type="unfinished">Hienoviritys</translation>
+        <translation>Hienoviritys</translation>
     </message>
     <message>
         <source>Sync</source>
-        <translation type="unfinished">Sync</translation>
+        <translation>Sync</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished">Taso</translation>
+        <translation>Taso</translation>
     </message>
 </context>
 <context>
     <name>JuSynth08Dialog_VcoMod</name>
     <message>
         <source>VCO Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO-mod</translation>
     </message>
     <message>
         <source>LFO Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO-mod</translation>
     </message>
     <message>
         <source>Env Mod</source>
-        <translation type="unfinished">Verhokäyrämodulaatio</translation>
+        <translation>Verhokäyrämodulaatio</translation>
     </message>
     <message>
         <source>Env Target</source>
-        <translation type="unfinished"></translation>
+        <translation>Verhokäyräkohde</translation>
     </message>
     <message>
         <source>VCO 1</source>
-        <translation type="unfinished">VCO 1</translation>
+        <translation>VCO 1</translation>
     </message>
     <message>
         <source>VCO 2</source>
-        <translation type="unfinished">VCO 2</translation>
+        <translation>VCO 2</translation>
     </message>
     <message>
         <source>Both</source>
-        <translation type="unfinished">Molemmat</translation>
+        <translation>Molemmat</translation>
     </message>
     <message>
         <source>PWM Source</source>
-        <translation type="unfinished">PWM-lähde</translation>
+        <translation>PWM-lähde</translation>
     </message>
     <message>
         <source>Manual</source>
-        <translation type="unfinished">Manuaali</translation>
+        <translation>Manuaali</translation>
     </message>
     <message>
         <source>LFO</source>
-        <translation type="unfinished">LFO</translation>
+        <translation>LFO</translation>
     </message>
     <message>
         <source>ENV-1</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV-1</translation>
     </message>
     <message>
         <source>Pulse Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulssinleveys</translation>
     </message>
 </context>
 <context>
@@ -6717,7 +6761,7 @@
     </message>
     <message>
         <source>Range</source>
-        <translation type="unfinished">Alue</translation>
+        <translation>Alue</translation>
     </message>
     <message>
         <source>Saw</source>
@@ -6749,15 +6793,15 @@
     </message>
     <message>
         <source>LFO Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO-mod</translation>
     </message>
     <message>
         <source>Sub Level</source>
-        <translation type="unfinished">Sub-taso</translation>
+        <translation>Sub-taso</translation>
     </message>
     <message>
         <source>Noise Level</source>
-        <translation type="unfinished">Kohinan taso</translation>
+        <translation>Kohinan taso</translation>
     </message>
 </context>
 <context>
@@ -6822,7 +6866,7 @@
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
 </context>
 <context>
@@ -6852,15 +6896,15 @@
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>A six-voice polysynth after the Juno-60, with its chorus</source>
@@ -6875,7 +6919,7 @@
     </message>
     <message>
         <source>Mode</source>
-        <translation type="unfinished">Tila</translation>
+        <translation>Tila</translation>
     </message>
     <message>
         <source>Env</source>
@@ -6887,7 +6931,7 @@
     </message>
     <message>
         <source>Velocity Sensitivity</source>
-        <translation type="unfinished">Voimakkuusherkkyys</translation>
+        <translation>Voimakkuusherkkyys</translation>
     </message>
 </context>
 <context>
@@ -6898,27 +6942,27 @@
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
     <message>
         <source>Resonance</source>
-        <translation type="unfinished">Resonanssi</translation>
+        <translation>Resonanssi</translation>
     </message>
     <message>
         <source>Env Mod</source>
-        <translation type="unfinished">Verhokäyrämodulaatio</translation>
+        <translation>Verhokäyrämodulaatio</translation>
     </message>
     <message>
         <source>Vel to VCF</source>
-        <translation type="unfinished"></translation>
+        <translation>Voimakkuus VCF:ään</translation>
     </message>
     <message>
         <source>LFO Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO-mod</translation>
     </message>
     <message>
         <source>Key Track</source>
-        <translation type="unfinished">Koskettimen seuranta</translation>
+        <translation>Koskettimen seuranta</translation>
     </message>
     <message>
         <source>Invert</source>
@@ -6940,31 +6984,31 @@
     <name>Kick808Dialog_Envelope</name>
     <message>
         <source>Amp Envelope</source>
-        <translation type="unfinished">Amplitudiverhokäyrä</translation>
+        <translation>Amplitudiverhokäyrä</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Hold</source>
-        <translation type="unfinished">Hold</translation>
+        <translation>Hold</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Sustain</source>
-        <translation type="unfinished">Sustain</translation>
+        <translation>Sustain</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
     <message>
         <source>Curve</source>
-        <translation type="unfinished">Käyrä</translation>
+        <translation>Käyrä</translation>
     </message>
 </context>
 <context>
@@ -7052,27 +7096,27 @@
     <name>Kick808Dialog_Presets</name>
     <message>
         <source>Preset:</source>
-        <translation type="unfinished">Esiasetus:</translation>
+        <translation>Esiasetus:</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Tallenna</translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>The TR-808 bass drum, with Drive and pitch controls added</source>
-        <translation type="unfinished"></translation>
+        <translation>TR-808-bassorumpu, johon on lisätty Drive- ja sävelkorkeussäätimet</translation>
     </message>
 </context>
 <context>
@@ -7188,7 +7232,7 @@
     </message>
     <message>
         <source>The click at the start of the drum, from a subtle tick at 0 to a hard click 6.7 dB over the body at 10.</source>
-        <translation type="unfinished"></translation>
+        <translation>Napsahdus rummun alussa, hienovaraisesta näpäyksestä arvossa 0 kovaan napsahdukseen 6,7 dB rungon yli arvossa 10.</translation>
     </message>
     <message>
         <source>How long the drum sounds: ~0.10 to 0.44 s in Authentic mode, ~0.23 to 1.74 s in Enhanced mode. Use the amp envelope for longer.</source>
@@ -8096,78 +8140,78 @@
     <name>LfoDialog</name>
     <message>
         <source>Ok</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
 </context>
 <context>
     <name>LfoDialog_Lfo</name>
     <message>
         <source>Free</source>
-        <translation type="unfinished">Vapaa</translation>
+        <translation>Vapaa</translation>
     </message>
     <message>
         <source>Sync</source>
-        <translation type="unfinished">Sync</translation>
+        <translation>Sync</translation>
     </message>
     <message>
         <source>One-shot</source>
-        <translation type="unfinished"></translation>
+        <translation>Kertatoisto</translation>
     </message>
     <message>
         <source>Bipolar</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaksisuuntainen</translation>
     </message>
     <message>
         <source>Unipolar</source>
-        <translation type="unfinished"></translation>
+        <translation>Yksisuuntainen</translation>
     </message>
     <message>
         <source>Tremolo</source>
-        <translation type="unfinished"></translation>
+        <translation>Tremolo</translation>
     </message>
     <message>
         <source>Bipolar swings either way of the setting. Unipolar moves from the setting towards the control&apos;s rest. Tremolo scales a fader&apos;s gain, like Expression.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaksisuuntainen heilahtelee asetuksen molemmin puolin. Yksisuuntainen liikkuu asetuksesta kohti säätimen lepotilaa. Tremolo skaalaa liu&apos;un vahvistusta ilmaisusäädön tavoin.</translation>
     </message>
     <message>
         <source>Rate</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>Rate Divider</source>
-        <translation type="unfinished">Nopeuden jakaja</translation>
+        <translation>Nopeuden jakaja</translation>
     </message>
     <message>
         <source>Divides the Rate by up to %1, in both modes: a tempo-locked LFO stretched over several bars, a free-running one over minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden enintään luvulla %1 molemmissa tiloissa: tempoon lukittu LFO venyy useiden tahtien yli ja vapaasti juokseva minuuttien yli.</translation>
     </message>
     <message>
         <source>Depth</source>
-        <translation type="unfinished">Syvyys</translation>
+        <translation>Syvyys</translation>
     </message>
     <message>
         <source>Phase</source>
-        <translation type="unfinished">Vaihe</translation>
+        <translation>Vaihe</translation>
     </message>
     <message>
         <source>Smoothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Pehmennys</translation>
     </message>
     <message>
         <source>Rounds off the steps of Square and Random, which otherwise click.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyöristää kanttiaallon ja satunnaisaallon portaat, jotka muuten napsahtaisivat.</translation>
     </message>
     <message>
         <source>Delay</source>
-        <translation type="unfinished">Delay</translation>
+        <translation>Delay</translation>
     </message>
     <message>
         <source>Fade</source>
-        <translation type="unfinished"></translation>
+        <translation>Häivytys</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
@@ -8175,15 +8219,15 @@
     </message>
     <message>
         <source>How much a softer note on this device&apos;s track lessens the depth.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon hiljaisempi nuotti tämän laitteen raidalla pienentää syvyyttä.</translation>
     </message>
     <message>
         <source>Restart on note</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita alusta nuotista</translation>
     </message>
     <message>
         <source>Notes on this device&apos;s track start the LFO over. One-shot always does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän laitteen raidan nuotit käynnistävät LFO:n alusta. Kertatoisto tekee niin aina.</translation>
     </message>
 </context>
 <context>
@@ -8232,15 +8276,15 @@
     <name>LoudnessReadout</name>
     <message>
         <source>Output loudness of this device: %1 LUFS integrated since the mixer was opened or reset, %2 LUFS short-term.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän laitteen ulostulon äänekkyys: %1 LUFS integroitu mikserin avaamisesta tai nollauksesta alkaen, %2 LUFS lyhytaikainen.</translation>
     </message>
     <message>
         <source>Two devices are balanced by the difference between their integrated readings. Silence is gated out, so this is how loud the device is when it plays, not how often it plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaksi laitetta tasapainotetaan niiden integroitujen lukemien erotuksen perusteella. Hiljaisuus rajataan pois, joten lukema kertoo kuinka kovaa laite soi silloin kun se soi, ei kuinka usein se soi.</translation>
     </message>
     <message>
         <source>Measured after the insert effects, the fader and the pan. What the device sends to a send effect returns on the send bus and is not counted here, and a device inside a SubMixer is measured before the SubMixer&apos;s own strip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mitattu insert-efektien, liu&apos;un ja panoroinnin jälkeen. Laitteen lähtöefektiin lähettämä signaali palaa lähtöväylään eikä sitä lasketa tähän, ja alimikserin sisällä oleva laite mitataan ennen alimikserin omaa kanavaa.</translation>
     </message>
 </context>
 <context>
@@ -8525,19 +8569,19 @@
     </message>
     <message>
         <source>Limiter</source>
-        <translation type="unfinished"></translation>
+        <translation>Rajoitin</translation>
     </message>
     <message>
         <source>TP: On</source>
-        <translation type="unfinished"></translation>
+        <translation>TP: Päällä</translation>
     </message>
     <message>
         <source>TP: Off</source>
-        <translation type="unfinished"></translation>
+        <translation>TP: Pois</translation>
     </message>
     <message>
         <source>Toggle 4x True-Peak (streaming-safe) vs Sample-Peak (punchier club output, inter-sample peaks allowed).</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda 4x True-Peak (suoratoistoturvallinen) ja Sample-Peak (iskevämpi klubiulostulo, näytteidenväliset huiput sallitaan) välillä.</translation>
     </message>
     <message>
         <source>Tame: Off</source>
@@ -8754,19 +8798,19 @@
     </message>
     <message>
         <source>A preset named &apos;%1&apos; already exists. Replace it?</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetus nimeltä &apos;%1&apos; on jo olemassa. Korvataanko se?</translation>
     </message>
     <message>
         <source>Replace Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Korvaa esiasetus</translation>
     </message>
     <message>
         <source>Delete Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Poista esiasetus</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Assign Instrument Port</source>
@@ -8802,11 +8846,11 @@
     </message>
     <message>
         <source>Parameter automation added</source>
-        <translation type="unfinished"></translation>
+        <translation>Parametriautomaatio lisätty</translation>
     </message>
     <message>
         <source>Delete the preset &apos;%1&apos;?</source>
-        <translation type="unfinished"></translation>
+        <translation>Poistetaanko esiasetus &apos;%1&apos;?</translation>
     </message>
     <message>
         <source>The file contains settings for &apos;%1&apos; but the current effect is &apos;%2&apos;. Replace it anyway?</source>
@@ -8854,7 +8898,7 @@
     </message>
     <message>
         <source>Copy parameter automation</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopioi parametriautomaatio</translation>
     </message>
     <message>
         <source>Copy Pitch Bend automation</source>
@@ -8898,7 +8942,7 @@
     </message>
     <message>
         <source>Edit MIDI CC automations by selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa MIDI CC -automaatioita valinnan mukaan</translation>
     </message>
     <message>
         <source>Add Pitch Bend automation</source>
@@ -8926,46 +8970,46 @@
     </message>
     <message>
         <source>Edit Pitch Bend automations by selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa Pitch Bend -automaatioita valinnan mukaan</translation>
     </message>
     <message>
         <source>Add parameter automation</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää parametriautomaatio</translation>
     </message>
     <message>
         <source>Edit parameter automations</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa parametriautomaatioita</translation>
     </message>
     <message>
         <source>Edit parameter automations by line</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa parametriautomaatioita riveittäin</translation>
     </message>
     <message>
         <source>Edit parameter automations by column</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa parametriautomaatioita sarakkeittain</translation>
     </message>
     <message>
         <source>Edit parameter automations by track</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa parametriautomaatioita raidoittain</translation>
     </message>
     <message>
         <source>Edit parameter automations by selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa parametriautomaatioita valinnan mukaan</translation>
     </message>
     <message>
         <source>Edit parameter automations by pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa parametriautomaatioita kuvioittain</translation>
     </message>
 </context>
 <context>
     <name>MainContextMenu</name>
     <message>
         <source>Assign a device...</source>
-        <translation type="unfinished"></translation>
+        <translation>Liitä laite...</translation>
     </message>
     <message>
         <source>Automation</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaatio</translation>
     </message>
     <message>
         <source>Add MIDI CC automation...</source>
@@ -9024,15 +9068,15 @@
     </message>
     <message>
         <source>In all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Split by note...</source>
-        <translation type="unfinished"></translation>
+        <translation>Jaa sävelen mukaan...</translation>
     </message>
     <message>
         <source>Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponoi</translation>
     </message>
     <message>
         <source>Transpose &lt;b&gt;+1&lt;/b&gt; semitones</source>
@@ -9068,7 +9112,7 @@
     </message>
     <message>
         <source>Transpose in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponoi kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Add Note OFF</source>
@@ -9104,7 +9148,7 @@
     </message>
     <message>
         <source>Automation</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaatio</translation>
     </message>
     <message>
         <source>Add MIDI CC automation...</source>
@@ -9151,7 +9195,7 @@
     </message>
     <message>
         <source>Automation</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaatio</translation>
     </message>
     <message>
         <source>Add MIDI CC automation...</source>
@@ -9194,7 +9238,7 @@
     </message>
     <message>
         <source>Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponoi</translation>
     </message>
     <message>
         <source>Transpose &lt;b&gt;+1&lt;/b&gt; semitones</source>
@@ -9234,7 +9278,7 @@
     </message>
     <message>
         <source>Automation</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaatio</translation>
     </message>
     <message>
         <source>Edit MIDI CC automations...</source>
@@ -9273,7 +9317,7 @@
     </message>
     <message>
         <source>Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponoi</translation>
     </message>
     <message>
         <source>Transpose &lt;b&gt;+1&lt;/b&gt; semitones</source>
@@ -9309,11 +9353,11 @@
     </message>
     <message>
         <source>Edit MIDI CC automations...</source>
-        <translation type="unfinished">Muokkaa MIDI CC -automaatioita...</translation>
+        <translation>Muokkaa MIDI CC -automaatioita...</translation>
     </message>
     <message>
         <source>Edit Pitch Bend automations...</source>
-        <translation type="unfinished">Muokkaa Pitch Bend -automaatioita...</translation>
+        <translation>Muokkaa Pitch Bend -automaatioita...</translation>
     </message>
     <message>
         <source>Interpolate velocity...</source>
@@ -9325,7 +9369,7 @@
     </message>
     <message>
         <source>Automation</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaatio</translation>
     </message>
     <message>
         <source>Add MIDI CC automation...</source>
@@ -9364,7 +9408,7 @@
     </message>
     <message>
         <source>Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponoi</translation>
     </message>
     <message>
         <source>Transpose &lt;b&gt;+1&lt;/b&gt; semitones</source>
@@ -9431,11 +9475,11 @@
     </message>
     <message>
         <source>In all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponoi</translation>
     </message>
     <message>
         <source>Transpose &lt;b&gt;+1&lt;/b&gt; semitones</source>
@@ -9471,7 +9515,7 @@
     </message>
     <message>
         <source>Transpose in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponoi kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Add Note OFF</source>
@@ -9507,7 +9551,7 @@
     </message>
     <message>
         <source>Automation</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaatio</translation>
     </message>
     <message>
         <source>Edit MIDI CC automations...</source>
@@ -9714,7 +9758,7 @@
     </message>
     <message>
         <source>Analyse audio files...</source>
-        <translation type="unfinished"></translation>
+        <translation>Analysoi äänitiedostoja...</translation>
     </message>
 </context>
 <context>
@@ -9882,11 +9926,11 @@
     </message>
     <message>
         <source>Chain</source>
-        <translation type="unfinished"></translation>
+        <translation>Ketju</translation>
     </message>
     <message>
         <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää efektejä tämän lähdön jälkeen muokataksesi sen paluusignaalia. Itse lähtö pitää edelleen kuivan signaalin poissa paluusta.</translation>
     </message>
     <message>
         <source>Manage</source>
@@ -10156,91 +10200,91 @@
     <name>MixAdvice</name>
     <message>
         <source>Overall the mix leans down %1 dB per octave. That is its tone rather than a fault, and everything below is read against that lean.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaisuutena miksaus kallistuu alaspäin %1 dB oktaavia kohden. Tämä on sen sointiväri pikemminkin kuin vika, ja kaikkea alla olevaa tulkitaan tätä kallistumaa vasten.</translation>
     </message>
     <message>
         <source>Overall the mix leans up %1 dB per octave, brighter than pink noise. Everything below is read against that lean.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaisuutena miksaus kallistuu ylöspäin %1 dB oktaavia kohden, kirkkaampana kuin vaaleanpunainen kohina. Kaikkea alla olevaa tulkitaan tätä kallistumaa vasten.</translation>
     </message>
     <message>
         <source>Overall the mix sits level with pink noise. Everything below is read against that line.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaisuutena miksaus kulkee samassa tasossa vaaleanpunaisen kohinan kanssa. Kaikkea alla olevaa tulkitaan tätä linjaa vasten.</translation>
     </message>
     <message>
         <source>True peak reaches %1 dBTP, at or over full scale. It clips as it is, and again through any lossy encoder.</source>
-        <translation type="unfinished"></translation>
+        <translation>True peak yltää arvoon %1 dBTP, täydessä asteikossa tai sen yli. Se leikkautuu jo sellaisenaan ja uudelleen jokaisessa häviöllisessä pakkauksessa.</translation>
     </message>
     <message>
         <source>True peak reaches %1 dBTP, under a decibel of headroom. A lossy encoder rebuilds peaks above the samples it was given, so this can clip on playback.</source>
-        <translation type="unfinished"></translation>
+        <translation>True peak yltää arvoon %1 dBTP, alle desibelin päähän täydestä asteikosta. Häviöllinen pakkaus rakentaa huiput annettujen näytteiden yläpuolelle, joten tämä voi leikkautua toistossa.</translation>
     </message>
     <message>
         <source>Nothing stands out: every region sits close to the mix&apos;s own tilt.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikään ei pistä esiin: jokainen alue asettuu lähelle miksauksen omaa kallistumaa.</translation>
     </message>
     <message>
         <source>Below 50 Hz sits %1 dB above the tilt. Most speakers will not reproduce it, and a limiter spends its headroom on it anyway.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle 50 Hz on %1 dB kallistuman yläpuolella. Useimmat kaiuttimet eivät toista sitä, ja rajoitin tuhlaa siihen silti pelivaraansa.</translation>
     </message>
     <message>
         <source>Below 50 Hz sits %1 dB under the tilt. The bottom octave is thin, and on a big system the mix will sound smaller than it does here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle 50 Hz on %1 dB kallistuman alapuolella. Alin oktaavi on ohut, ja isolla äänentoistolla miksaus kuulostaa pienemmältä kuin tässä.</translation>
     </message>
     <message>
         <source>50-125 Hz sits %1 dB above the tilt, where bass and kick share the room. A mix that piles up here reads as boomy.</source>
-        <translation type="unfinished"></translation>
+        <translation>50–125 Hz on %1 dB kallistuman yläpuolella, missä basso ja bassorumpu jakavat tilan. Tähän kasaantuva miksaus kuulostaa kumisevalta.</translation>
     </message>
     <message>
         <source>50-125 Hz sits %1 dB under the tilt. Bass and kick are thin against the rest of the mix.</source>
-        <translation type="unfinished"></translation>
+        <translation>50–125 Hz on %1 dB kallistuman alapuolella. Basso ja bassorumpu jäävät ohuiksi muuhun miksaukseen verrattuna.</translation>
     </message>
     <message>
         <source>125-400 Hz sits %1 dB above the tilt. This is where a mix reads as thick or muddy, and it is the first thing heard on small speakers.</source>
-        <translation type="unfinished"></translation>
+        <translation>125–400 Hz on %1 dB kallistuman yläpuolella. Tällä alueella miksaus muuttuu paksuksi tai mutaiseksi, ja se kuuluu ensimmäisenä pienistä kaiuttimista.</translation>
     </message>
     <message>
         <source>125-400 Hz sits %1 dB under the tilt. Most instruments lose their body, and the mix reads as lean.</source>
-        <translation type="unfinished"></translation>
+        <translation>125–400 Hz on %1 dB kallistuman alapuolella. Useimmat soittimet menettävät runkonsa, ja miksaus kuulostaa kapealta.</translation>
     </message>
     <message>
         <source>400 Hz - 1.25 kHz sits %1 dB above the tilt. This is the boxy region: it makes a mix sound like it is being played through something.</source>
-        <translation type="unfinished"></translation>
+        <translation>400 Hz – 1,25 kHz on %1 dB kallistuman yläpuolella. Tämä on laatikkomainen alue: se saa miksauksen kuulostamaan kuin se soisi jonkin läpi.</translation>
     </message>
     <message>
         <source>400 Hz - 1.25 kHz sits %1 dB under the tilt. A scooped middle is impressive on a first listen and empty on a fifth.</source>
-        <translation type="unfinished"></translation>
+        <translation>400 Hz – 1,25 kHz on %1 dB kallistuman alapuolella. Koverrettu keskialue tekee vaikutuksen ensikuuntelulla mutta tuntuu tyhjältä viidennellä.</translation>
     </message>
     <message>
         <source>1.25-4 kHz sits %1 dB above the tilt. Leads cut through easily here, and the same region turns harsh at listening level.</source>
-        <translation type="unfinished"></translation>
+        <translation>1,25–4 kHz on %1 dB kallistuman yläpuolella. Liidit leikkaavat täällä helposti läpi, ja sama alue muuttuu kovemmalla kuuntelutasolla karkeaksi.</translation>
     </message>
     <message>
         <source>1.25-4 kHz sits %1 dB under the tilt. Leads sit behind the rest of the mix, and detail reads as distant.</source>
-        <translation type="unfinished"></translation>
+        <translation>1,25–4 kHz on %1 dB kallistuman alapuolella. Liidit jäävät muun miksauksen taakse ja yksityiskohdat tuntuvat etäisiltä.</translation>
     </message>
     <message>
         <source>4-10 kHz sits %1 dB above the tilt. Cymbals and sibilance are forward, which tires the ear over a long listen.</source>
-        <translation type="unfinished"></translation>
+        <translation>4–10 kHz on %1 dB kallistuman yläpuolella. Symbaalit ja sibilanssi työntyvät eteen, mikä väsyttää korvaa pitkässä kuuntelussa.</translation>
     </message>
     <message>
         <source>4-10 kHz sits %1 dB under the tilt. The mix reads as dull and closed-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>4–10 kHz on %1 dB kallistuman alapuolella. Miksaus kuulostaa tunkkaiselta ja sulkeutuneelta.</translation>
     </message>
     <message>
         <source>Above 10 kHz sits %1 dB above the tilt. Plenty of air, to the point of reading as brittle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yli 10 kHz on %1 dB kallistuman yläpuolella. Runsaasti ilmaa, jopa hauraan kuuloisuuteen asti.</translation>
     </message>
     <message>
         <source>Above 10 kHz sits %1 dB under the tilt. The top octave is closed in, and the sense of space goes before anything else does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yli 10 kHz on %1 dB kallistuman alapuolella. Ylin oktaavi on sulkeutunut, ja tilan tuntu katoaa ennen kaikkea muuta.</translation>
     </message>
     <message>
         <source>Presence sits %1 dB under the highs. That is the number a hollow mix gives itself away by: brightness with nothing under it reads as thin rather than as clear.</source>
-        <translation type="unfinished"></translation>
+        <translation>Läsnäoloalue on %1 dB ylätaajuuksia alempana. Siitä ontto miksaus paljastuu: kirkkaus ilman tukea kuulostaa ohuelta pikemminkin kuin selkeältä.</translation>
     </message>
     <message>
         <source>The %1 band stands %2 dB above both of its neighbours. Usually one sustained note or a resonance rather than the balance of the mix.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaista %1 on %2 dB molempia naapureitaan korkeammalla. Yleensä kyseessä on yksi pitkä sävel tai resonanssi pikemminkin kuin koko miksauksen tasapaino.</translation>
     </message>
     <message>
         <source>Left sits %1 dB louder than right across the mix. Check panning, stereo effects, and oscillator pan spread.</source>
@@ -10275,11 +10319,11 @@
     </message>
     <message>
         <source>Reset loudness</source>
-        <translation type="unfinished"></translation>
+        <translation>Nollaa äänekkyys</translation>
     </message>
     <message>
         <source>Start every device&apos;s integrated loudness measurement over</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita jokaisen laitteen integroitu äänekkyysmittaus alusta</translation>
     </message>
     <message>
         <source>Ok</source>
@@ -10347,7 +10391,7 @@
     </message>
     <message>
         <source>IN meters the level Gain is set against. OUT is the loudness the device finally contributes: to place one device 2 dB under another, aim for an integrated reading 2 LU lower.</source>
-        <translation type="unfinished"></translation>
+        <translation>IN mittaa tason, jota vasten Vahvistus asetetaan. OUT on äänekkyys, jonka laite lopulta tuo miksaukseen: asettaaksesi laitteen 2 dB toista hiljaisemmalle, tähtää 2 LU alempaan integroituun lukemaan.</translation>
     </message>
     <message>
         <source>Width narrows it towards mono where it is placed.</source>
@@ -10794,11 +10838,11 @@
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished">Laite %1: %2</translation>
+        <translation>Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished">Laite %1: %2 — %3</translation>
+        <translation>Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>Low</source>
@@ -10868,11 +10912,11 @@
     <name>NoiseFxDialog</name>
     <message>
         <source>Ok</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Sound</source>
@@ -10880,30 +10924,30 @@
     </message>
     <message>
         <source>Modulation</source>
-        <translation type="unfinished">Modulaatio</translation>
+        <translation>Modulaatio</translation>
     </message>
 </context>
 <context>
     <name>NoiseFxDialog_Amp</name>
     <message>
         <source>Amp</source>
-        <translation type="unfinished">Vahvistin</translation>
+        <translation>Vahvistin</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Sustain</source>
-        <translation type="unfinished">Sustain</translation>
+        <translation>Sustain</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
@@ -10922,69 +10966,69 @@
     <name>NoiseFxDialog_Filter</name>
     <message>
         <source>Filter</source>
-        <translation type="unfinished">Suodin</translation>
+        <translation>Suodin</translation>
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished">Tyyppi</translation>
+        <translation>Tyyppi</translation>
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
     <message>
         <source>Resonance</source>
-        <translation type="unfinished">Resonanssi</translation>
+        <translation>Resonanssi</translation>
     </message>
     <message>
         <source>Drive</source>
-        <translation type="unfinished">Drive</translation>
+        <translation>Drive</translation>
     </message>
     <message>
         <source>Key Track</source>
-        <translation type="unfinished">Koskettimen seuranta</translation>
+        <translation>Koskettimen seuranta</translation>
     </message>
 </context>
 <context>
     <name>NoiseFxDialog_Gate</name>
     <message>
         <source>Gate</source>
-        <translation type="unfinished">Portti</translation>
+        <translation>Portti</translation>
     </message>
     <message>
         <source>Rate</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>Depth</source>
-        <translation type="unfinished">Syvyys</translation>
+        <translation>Syvyys</translation>
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished">Leveys</translation>
+        <translation>Leveys</translation>
     </message>
     <message>
         <source>Smoothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Pehmennys</translation>
     </message>
 </context>
 <context>
     <name>NoiseFxDialog_Global</name>
     <message>
         <source>Global</source>
-        <translation type="unfinished">Yleiset</translation>
+        <translation>Yleiset</translation>
     </message>
     <message>
         <source>Gain</source>
-        <translation type="unfinished">Vahvistus</translation>
+        <translation>Vahvistus</translation>
     </message>
     <message>
         <source>Fader</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>Pan</source>
-        <translation type="unfinished">Panorointi</translation>
+        <translation>Panorointi</translation>
     </message>
     <message>
         <source>LPF Cutoff</source>
@@ -11007,31 +11051,31 @@
     <name>NoiseFxDialog_Lfo</name>
     <message>
         <source>LFO</source>
-        <translation type="unfinished">LFO</translation>
+        <translation>LFO</translation>
     </message>
     <message>
         <source>Waveform</source>
-        <translation type="unfinished">Aaltomuoto</translation>
+        <translation>Aaltomuoto</translation>
     </message>
     <message>
         <source>Saw</source>
-        <translation type="unfinished">Saha</translation>
+        <translation>Saha</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished">Kolmio</translation>
+        <translation>Kolmio</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Kanttiaalto</translation>
+        <translation>Kanttiaalto</translation>
     </message>
     <message>
         <source>Sine</source>
-        <translation type="unfinished">Sini</translation>
+        <translation>Sini</translation>
     </message>
     <message>
         <source>Random</source>
-        <translation type="unfinished">Satunnainen</translation>
+        <translation>Satunnainen</translation>
     </message>
     <message>
         <source>Smooth Random</source>
@@ -11039,18 +11083,18 @@
     </message>
     <message>
         <source>Sync</source>
-        <translation type="unfinished">Sync</translation>
+        <translation>Sync</translation>
     </message>
     <message>
         <source>Rate</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
 </context>
 <context>
     <name>NoiseFxDialog_Noise</name>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">Kohina</translation>
+        <translation>Kohina</translation>
     </message>
     <message>
         <source>Level</source>
@@ -11062,7 +11106,7 @@
     </message>
     <message>
         <source>S&amp;H Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>S&amp;H-nopeus</translation>
     </message>
     <message>
         <source>Crackle</source>
@@ -11070,22 +11114,22 @@
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished">Leveys</translation>
+        <translation>Leveys</translation>
     </message>
 </context>
 <context>
     <name>NoiseFxDialog_Route</name>
     <message>
         <source>None</source>
-        <translation type="unfinished">Ei mitään</translation>
+        <translation>Ei mitään</translation>
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
     <message>
         <source>Resonance</source>
-        <translation type="unfinished">Resonanssi</translation>
+        <translation>Resonanssi</translation>
     </message>
     <message>
         <source>Colour</source>
@@ -11093,27 +11137,27 @@
     </message>
     <message>
         <source>S&amp;H Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>S&amp;H-nopeus</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished">Taso</translation>
+        <translation>Taso</translation>
     </message>
     <message>
         <source>Pan</source>
-        <translation type="unfinished">Panorointi</translation>
+        <translation>Panorointi</translation>
     </message>
     <message>
         <source>Pitch</source>
-        <translation type="unfinished">Sävelkorkeus</translation>
+        <translation>Sävelkorkeus</translation>
     </message>
     <message>
         <source>Blend</source>
-        <translation type="unfinished">Sekoitus</translation>
+        <translation>Sekoitus</translation>
     </message>
     <message>
         <source>LFO Rate</source>
-        <translation type="unfinished">LFO-nopeus</translation>
+        <translation>LFO-nopeus</translation>
     </message>
     <message>
         <source>LFO Depth</source>
@@ -11125,11 +11169,11 @@
     </message>
     <message>
         <source>Target</source>
-        <translation type="unfinished">Kohde</translation>
+        <translation>Kohde</translation>
     </message>
     <message>
         <source>Depth</source>
-        <translation type="unfinished">Syvyys</translation>
+        <translation>Syvyys</translation>
     </message>
 </context>
 <context>
@@ -11144,19 +11188,19 @@
     </message>
     <message>
         <source>Mode</source>
-        <translation type="unfinished">Tila</translation>
+        <translation>Tila</translation>
     </message>
     <message>
         <source>Hold</source>
-        <translation type="unfinished">Hold</translation>
+        <translation>Hold</translation>
     </message>
     <message>
         <source>Loop</source>
-        <translation type="unfinished">Silmukka</translation>
+        <translation>Silmukka</translation>
     </message>
     <message>
         <source>Ping-Pong</source>
-        <translation type="unfinished">Ping-Pong</translation>
+        <translation>Ping-Pong</translation>
     </message>
     <message>
         <source>Start</source>
@@ -11168,11 +11212,11 @@
     </message>
     <message>
         <source>Curve</source>
-        <translation type="unfinished">Käyrä</translation>
+        <translation>Käyrä</translation>
     </message>
     <message>
         <source>Sync</source>
-        <translation type="unfinished">Sync</translation>
+        <translation>Sync</translation>
     </message>
     <message>
         <source>Length</source>
@@ -11187,35 +11231,35 @@
     </message>
     <message>
         <source>Waveform</source>
-        <translation type="unfinished">Aaltomuoto</translation>
+        <translation>Aaltomuoto</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished">Kolmio</translation>
+        <translation>Kolmio</translation>
     </message>
     <message>
         <source>Saw</source>
-        <translation type="unfinished">Saha</translation>
+        <translation>Saha</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Kanttiaalto</translation>
+        <translation>Kanttiaalto</translation>
     </message>
     <message>
         <source>Sine</source>
-        <translation type="unfinished">Sini</translation>
+        <translation>Sini</translation>
     </message>
     <message>
         <source>Pitch</source>
-        <translation type="unfinished">Sävelkorkeus</translation>
+        <translation>Sävelkorkeus</translation>
     </message>
     <message>
         <source>Blend</source>
-        <translation type="unfinished">Sekoitus</translation>
+        <translation>Sekoitus</translation>
     </message>
     <message>
         <source>Ring Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>Ring Mod</translation>
     </message>
 </context>
 <context>
@@ -11290,11 +11334,11 @@
     <name>OctaveKnob</name>
     <message>
         <source>Octave</source>
-        <translation type="unfinished">Oktaavi</translation>
+        <translation>Oktaavi</translation>
     </message>
     <message>
         <source>Plays every note this many octaves up or down. Kept with the project, not in presets.</source>
-        <translation type="unfinished"></translation>
+        <translation>Soittaa jokaisen nuotin näin monta oktaavia ylempää tai alempaa. Tallennetaan projektiin, ei esiasetuksiin.</translation>
     </message>
 </context>
 <context>
@@ -11332,26 +11376,26 @@
     </message>
     <message>
         <source>Loudness</source>
-        <translation type="unfinished"></translation>
+        <translation>Äänekkyys</translation>
     </message>
     <message>
         <source>Click to switch the reading, right-click to pick one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda lukemaa napsauttamalla, valitse oikealla napsautuksella.</translation>
     </message>
 </context>
 <context>
     <name>OutputMeter_Level</name>
     <message>
         <source>Output level of this device: %1 dBFS peak, %2 dBFS RMS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän laitteen ulostulotaso: %1 dBFS huippu, %2 dBFS RMS.</translation>
     </message>
     <message>
         <source>The peak is the headroom this device takes; the bar is a 300 ms RMS, the energy it puts into the mix. Neither is weighted, so two devices matched here are matched on energy rather than on perceived loudness.</source>
-        <translation type="unfinished"></translation>
+        <translation>Huippu kertoo laitteen vaatiman pelivaran; palkki on 300 ms RMS eli miksaukseen tuleva energia. Kumpikaan ei ole painotettu, joten tällä tasatut kaksi laitetta vastaavat toisiaan energialtaan, eivät koetulta äänekkyydeltä.</translation>
     </message>
     <message>
         <source>Measured after the insert effects, the fader and the pan. The marker is the gain staging target, %1 dBFS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mitattu insert-efektien, liu&apos;un ja panoroinnin jälkeen. Merkki on tasonhallinnan tavoite, %1 dBFS.</translation>
     </message>
 </context>
 <context>
@@ -11400,11 +11444,11 @@
     <name>ParameterAutomationModel</name>
     <message>
         <source>Target</source>
-        <translation type="unfinished">Kohde</translation>
+        <translation>Kohde</translation>
     </message>
     <message>
         <source>There is nothing to automate. Add an effect to a rack, or a device that offers parameters, first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei ole mitään automatisoitavaa. Lisää ensin efekti räkkiin tai laite, joka tarjoaa parametreja.</translation>
     </message>
     <message>
         <source>Draw parameter automation curve</source>
@@ -11412,23 +11456,23 @@
     </message>
     <message>
         <source>The track&apos;s device offers nothing to automate. Add an effect to its insert rack first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Raidan laite ei tarjoa mitään automatisoitavaa. Lisää ensin efekti sen insert-räkkiin.</translation>
     </message>
     <message>
         <source>Parameter</source>
-        <translation type="unfinished">Parametri</translation>
+        <translation>Parametri</translation>
     </message>
     <message>
         <source>Mode</source>
-        <translation type="unfinished">Tila</translation>
+        <translation>Tila</translation>
     </message>
     <message>
         <source>Absolute</source>
-        <translation type="unfinished">Absoluuttinen</translation>
+        <translation>Absoluuttinen</translation>
     </message>
     <message>
         <source>Relative</source>
-        <translation type="unfinished">Suhteellinen</translation>
+        <translation>Suhteellinen</translation>
     </message>
     <message>
         <source>Absolute sets the value itself. Relative scales the knob&apos;s own setting from 0% (rest) through 100% (current setting) up to 200%.</source>
@@ -11436,90 +11480,90 @@
     </message>
     <message>
         <source>Interpolation settings</source>
-        <translation type="unfinished">Interpoloinnin asetukset</translation>
+        <translation>Interpoloinnin asetukset</translation>
     </message>
     <message>
         <source>Start line</source>
-        <translation type="unfinished">Aloitusrivi</translation>
+        <translation>Aloitusrivi</translation>
     </message>
     <message>
         <source>End line</source>
-        <translation type="unfinished">Lopetusrivi</translation>
+        <translation>Lopetusrivi</translation>
     </message>
     <message>
         <source>Curve</source>
-        <translation type="unfinished">Käyrä</translation>
+        <translation>Käyrä</translation>
     </message>
     <message>
         <source>Start value</source>
-        <translation type="unfinished">Aloitusarvo</translation>
+        <translation>Aloitusarvo</translation>
     </message>
     <message>
         <source>End value</source>
-        <translation type="unfinished">Lopetusarvo</translation>
+        <translation>Lopetusarvo</translation>
     </message>
     <message>
         <source>At the current setting: %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyisellä asetuksella: %1 – %2</translation>
     </message>
     <message>
         <source>Output settings</source>
-        <translation type="unfinished">Ulostulon asetukset</translation>
+        <translation>Ulostulon asetukset</translation>
     </message>
     <message>
         <source>Smooth</source>
-        <translation type="unfinished">Pehmeä</translation>
+        <translation>Pehmeä</translation>
     </message>
     <message>
         <source>Move the value on every tick. Turn off to step it on the lines instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Liikuta arvoa joka tikillä. Poista käytöstä askeltaaksesi arvoa riveittäin.</translation>
     </message>
     <message>
         <source>Events per beat</source>
-        <translation type="unfinished">Tapahtumia per isku</translation>
+        <translation>Tapahtumia per isku</translation>
     </message>
     <message>
         <source>Line offset</source>
-        <translation type="unfinished">Rivisiirtymä</translation>
+        <translation>Rivisiirtymä</translation>
     </message>
     <message>
         <source>Comment</source>
-        <translation type="unfinished">Kommentti</translation>
+        <translation>Kommentti</translation>
     </message>
 </context>
 <context>
     <name>ParameterAutomationTargets</name>
     <message>
         <source>Missing target</source>
-        <translation type="unfinished"></translation>
+        <translation>Puuttuva kohde</translation>
     </message>
     <message>
         <source>Device %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Laite %1 (%2)</translation>
     </message>
     <message>
         <source>%1 on %2</source>
-        <translation type="unfinished">%1 (%2)</translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <source>Device %1 (%2) / Insert %3: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>Laite %1 (%2) / Insert %3: %4</translation>
     </message>
     <message>
         <source>Device %1 (%2) / Rack %3, insert %4: %5</source>
-        <translation type="unfinished"></translation>
+        <translation>Laite %1 (%2) / Räkki %3, insert %4: %5</translation>
     </message>
     <message>
         <source>Master / Insert %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Master / Insert %1: %2</translation>
     </message>
     <message>
         <source>Send %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähtö %1: %2</translation>
     </message>
     <message>
         <source>Send %1 / Insert %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähtö %1 / Insert %2: %3</translation>
     </message>
 </context>
 <context>
@@ -11530,7 +11574,7 @@
     </message>
     <message>
         <source>S&amp;H Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>S&amp;H-nopeus</translation>
     </message>
     <message>
         <source>Crackle</source>
@@ -11538,179 +11582,179 @@
     </message>
     <message>
         <source>Blend</source>
-        <translation type="unfinished">Sekoitus</translation>
+        <translation>Sekoitus</translation>
     </message>
     <message>
         <source>Ring Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>Ring Mod</translation>
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation type="unfinished">Taso</translation>
+        <translation>Taso</translation>
     </message>
     <message>
         <source>Pan</source>
-        <translation type="unfinished">Panorointi</translation>
+        <translation>Panorointi</translation>
     </message>
     <message>
         <source>Tune</source>
-        <translation type="unfinished">Viritys</translation>
+        <translation>Viritys</translation>
     </message>
     <message>
         <source>Tuning</source>
-        <translation type="unfinished">Viritys</translation>
+        <translation>Viritys</translation>
     </message>
     <message>
         <source>Env Mod</source>
-        <translation type="unfinished">Verhokäyrämodulaatio</translation>
+        <translation>Verhokäyrämodulaatio</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Accent</source>
-        <translation type="unfinished">Aksentti</translation>
+        <translation>Aksentti</translation>
     </message>
     <message>
         <source>Slide</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>Sub Level</source>
-        <translation type="unfinished">Sub-taso</translation>
+        <translation>Sub-taso</translation>
     </message>
     <message>
         <source>Distortion Drive</source>
-        <translation type="unfinished"></translation>
+        <translation>Särön Drive</translation>
     </message>
     <message>
         <source>Distortion Tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Särön sävy</translation>
     </message>
     <message>
         <source>Distortion Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Särön taso</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Click Tune</source>
-        <translation type="unfinished"></translation>
+        <translation>Napsahduksen viritys</translation>
     </message>
     <message>
         <source>Pitch Depth</source>
-        <translation type="unfinished">Sävelkorkeuden syvyys</translation>
+        <translation>Sävelkorkeuden syvyys</translation>
     </message>
     <message>
         <source>Pitch Decay</source>
-        <translation type="unfinished">Sävelkorkeuden vaimeneminen</translation>
+        <translation>Sävelkorkeuden vaimeneminen</translation>
     </message>
     <message>
         <source>Snappy</source>
-        <translation type="unfinished">Napakkuus</translation>
+        <translation>Napakkuus</translation>
     </message>
     <message>
         <source>Tone</source>
-        <translation type="unfinished">Sävy</translation>
+        <translation>Sävy</translation>
     </message>
     <message>
         <source>Resonance</source>
-        <translation type="unfinished">Resonanssi</translation>
+        <translation>Resonanssi</translation>
     </message>
     <message>
         <source>Amp Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistimen attack</translation>
     </message>
     <message>
         <source>Amp Hold</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistimen hold</translation>
     </message>
     <message>
         <source>Amp Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistimen decay</translation>
     </message>
     <message>
         <source>Amp Sustain</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistimen sustain</translation>
     </message>
     <message>
         <source>Amp Release</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistimen release</translation>
     </message>
     <message>
         <source>Cutoff LFO Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Cutoffin LFO-nopeus</translation>
     </message>
     <message>
         <source>Cutoff LFO Intensity</source>
-        <translation type="unfinished"></translation>
+        <translation>Cutoffin LFO-voimakkuus</translation>
     </message>
     <message>
         <source>Resonance LFO Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Resonanssin LFO-nopeus</translation>
     </message>
     <message>
         <source>Resonance LFO Intensity</source>
-        <translation type="unfinished"></translation>
+        <translation>Resonanssin LFO-voimakkuus</translation>
     </message>
     <message>
         <source>Stereo Phase</source>
-        <translation type="unfinished">Stereovaihe</translation>
+        <translation>Stereovaihe</translation>
     </message>
     <message>
         <source>Envelope Amount</source>
-        <translation type="unfinished"></translation>
+        <translation>Verhokäyrän määrä</translation>
     </message>
     <message>
         <source>Envelope Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Verhokäyrän attack</translation>
     </message>
     <message>
         <source>Envelope Release</source>
-        <translation type="unfinished"></translation>
+        <translation>Verhokäyrän release</translation>
     </message>
     <message>
         <source>Gain</source>
-        <translation type="unfinished">Vahvistus</translation>
+        <translation>Vahvistus</translation>
     </message>
     <message>
         <source>Mix</source>
-        <translation type="unfinished">Mix</translation>
+        <translation>Mix</translation>
     </message>
     <message>
         <source>LPF Cutoff</source>
-        <translation type="unfinished">LPF cutoff</translation>
+        <translation>LPF cutoff</translation>
     </message>
     <message>
         <source>LPF Resonance</source>
-        <translation type="unfinished">LPF-resonanssi</translation>
+        <translation>LPF-resonanssi</translation>
     </message>
     <message>
         <source>LFO 1 Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO 1 -nopeus</translation>
     </message>
     <message>
         <source>LFO 2 Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO 2 -nopeus</translation>
     </message>
     <message>
         <source>LFO 1 Intensity</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO 1 -voimakkuus</translation>
     </message>
     <message>
         <source>LFO 2 Intensity</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO 2 -voimakkuus</translation>
     </message>
     <message>
         <source>LPF Key Track</source>
-        <translation type="unfinished"></translation>
+        <translation>LPF koskettimen seuranta</translation>
     </message>
     <message>
         <source>Multi LPF Cutoff</source>
@@ -11734,71 +11778,71 @@
     </message>
     <message>
         <source>VCO 1 Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 1 -muoto</translation>
     </message>
     <message>
         <source>VCO 2 Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 2 -muoto</translation>
     </message>
     <message>
         <source>VCO 3 Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 3 -muoto</translation>
     </message>
     <message>
         <source>VCO 4 Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 4 -muoto</translation>
     </message>
     <message>
         <source>Multi Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-muoto</translation>
     </message>
     <message>
         <source>VPM Feedback</source>
-        <translation type="unfinished"></translation>
+        <translation>VPM-takaisinkytkentä</translation>
     </message>
     <message>
         <source>VPM Noise Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>VPM-kohinasyvyys</translation>
     </message>
     <message>
         <source>VPM Shape Mod Int</source>
-        <translation type="unfinished"></translation>
+        <translation>VPM-muotomodulaatio</translation>
     </message>
     <message>
         <source>VPM Mod Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>VPM-modulaation attack</translation>
     </message>
     <message>
         <source>VPM Mod Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>VPM-modulaation decay</translation>
     </message>
     <message>
         <source>VPM Mod Key Track</source>
-        <translation type="unfinished"></translation>
+        <translation>VPM-modulaation seuranta</translation>
     </message>
     <message>
         <source>VCO 1 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 1 -taso</translation>
     </message>
     <message>
         <source>VCO 2 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 2 -taso</translation>
     </message>
     <message>
         <source>VCO 3 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 3 -taso</translation>
     </message>
     <message>
         <source>VCO 4 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 4 -taso</translation>
     </message>
     <message>
         <source>Filter Drive</source>
-        <translation type="unfinished"></translation>
+        <translation>Suotimen Drive</translation>
     </message>
     <message>
         <source>Cross Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>Ristimodulaatio</translation>
     </message>
     <message>
         <source>Chorus Mix</source>
@@ -11814,15 +11858,15 @@
     </message>
     <message>
         <source>HPF Cutoff</source>
-        <translation type="unfinished">HPF cutoff</translation>
+        <translation>HPF cutoff</translation>
     </message>
     <message>
         <source>Frequency</source>
-        <translation type="unfinished">Taajuus</translation>
+        <translation>Taajuus</translation>
     </message>
     <message>
         <source>Q</source>
-        <translation type="unfinished">Q</translation>
+        <translation>Q</translation>
     </message>
     <message>
         <source>Range</source>
@@ -11830,63 +11874,63 @@
     </message>
     <message>
         <source>Threshold</source>
-        <translation type="unfinished">Kynnys</translation>
+        <translation>Kynnys</translation>
     </message>
     <message>
         <source>Makeup</source>
-        <translation type="unfinished">Makeup</translation>
+        <translation>Makeup</translation>
     </message>
     <message>
         <source>Ratio</source>
-        <translation type="unfinished">Suhde</translation>
+        <translation>Suhde</translation>
     </message>
     <message>
         <source>Knee</source>
-        <translation type="unfinished">Knee</translation>
+        <translation>Knee</translation>
     </message>
     <message>
         <source>Output Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Ulostulovahvistus</translation>
     </message>
     <message>
         <source>Fader</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>Fine Tune</source>
-        <translation type="unfinished">Hienoviritys</translation>
+        <translation>Hienoviritys</translation>
     </message>
     <message>
         <source>Hold</source>
-        <translation type="unfinished">Hold</translation>
+        <translation>Hold</translation>
     </message>
     <message>
         <source>Finger</source>
-        <translation type="unfinished">Sormi</translation>
+        <translation>Sormi</translation>
     </message>
     <message>
         <source>Sustain</source>
-        <translation type="unfinished">Sustain</translation>
+        <translation>Sustain</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
     <message>
         <source>Neck</source>
-        <translation type="unfinished">Kaula</translation>
+        <translation>Kaula</translation>
     </message>
     <message>
         <source>Bridge</source>
-        <translation type="unfinished">Talla</translation>
+        <translation>Talla</translation>
     </message>
     <message>
         <source>Mod EG Intensity</source>
-        <translation type="unfinished"></translation>
+        <translation>Mod EG -voimakkuus</translation>
     </message>
     <message>
         <source>Pitch</source>
-        <translation type="unfinished">Sävelkorkeus</translation>
+        <translation>Sävelkorkeus</translation>
     </message>
     <message>
         <source>Decay Mode</source>
@@ -11894,275 +11938,275 @@
     </message>
     <message>
         <source>Feedback</source>
-        <translation type="unfinished">Takaisinkytkentä</translation>
+        <translation>Takaisinkytkentä</translation>
     </message>
     <message>
         <source>Op 1 Ratio</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 1 -suhde</translation>
     </message>
     <message>
         <source>Op 1 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 1 -taso</translation>
     </message>
     <message>
         <source>Op 1 Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 1 -attack</translation>
     </message>
     <message>
         <source>Op 1 Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 1 -decay</translation>
     </message>
     <message>
         <source>Op 1 Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 1 -käyrä</translation>
     </message>
     <message>
         <source>Op 2 Ratio</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 2 -suhde</translation>
     </message>
     <message>
         <source>Op 2 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 2 -taso</translation>
     </message>
     <message>
         <source>Op 2 Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 2 -attack</translation>
     </message>
     <message>
         <source>Op 2 Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 2 -decay</translation>
     </message>
     <message>
         <source>Op 2 Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 2 -käyrä</translation>
     </message>
     <message>
         <source>Op 3 Ratio</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 3 -suhde</translation>
     </message>
     <message>
         <source>Op 3 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 3 -taso</translation>
     </message>
     <message>
         <source>Op 3 Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 3 -attack</translation>
     </message>
     <message>
         <source>Op 3 Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 3 -decay</translation>
     </message>
     <message>
         <source>Op 3 Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 3 -käyrä</translation>
     </message>
     <message>
         <source>Op 4 Ratio</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 4 -suhde</translation>
     </message>
     <message>
         <source>Op 4 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 4 -taso</translation>
     </message>
     <message>
         <source>Op 4 Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 4 -attack</translation>
     </message>
     <message>
         <source>Op 4 Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 4 -decay</translation>
     </message>
     <message>
         <source>Op 4 Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Op 4 -käyrä</translation>
     </message>
     <message>
         <source>Noise FM</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohinan FM</translation>
     </message>
     <message>
         <source>Noise Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohinan attack</translation>
     </message>
     <message>
         <source>Noise Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohinan decay</translation>
     </message>
     <message>
         <source>Noise Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohinan käyrä</translation>
     </message>
     <message>
         <source>Noise Cutoff</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohinan cutoff</translation>
     </message>
     <message>
         <source>Noise Resonance</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohinan resonanssi</translation>
     </message>
     <message>
         <source>Velocity</source>
-        <translation type="unfinished">Voimakkuus</translation>
+        <translation>Voimakkuus</translation>
     </message>
     <message>
         <source>Velocity to FM</source>
-        <translation type="unfinished"></translation>
+        <translation>Voimakkuus FM:ään</translation>
     </message>
     <message>
         <source>Delay Mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Delay mix</translation>
     </message>
     <message>
         <source>Delay Feedback</source>
-        <translation type="unfinished"></translation>
+        <translation>Delay-takaisinkytkentä</translation>
     </message>
     <message>
         <source>Voice Depth</source>
-        <translation type="unfinished">Äänten syvyys</translation>
+        <translation>Äänten syvyys</translation>
     </message>
     <message>
         <source>Pan Spread</source>
-        <translation type="unfinished">Panoroinnin levitys</translation>
+        <translation>Panoroinnin levitys</translation>
     </message>
     <message>
         <source>Operator 1 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori 1 -taso</translation>
     </message>
     <message>
         <source>Operator 2 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori 2 -taso</translation>
     </message>
     <message>
         <source>Operator 3 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori 3 -taso</translation>
     </message>
     <message>
         <source>Operator 4 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori 4 -taso</translation>
     </message>
     <message>
         <source>Operator 1 Detune</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori 1 -viritysero</translation>
     </message>
     <message>
         <source>Operator 2 Detune</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori 2 -viritysero</translation>
     </message>
     <message>
         <source>Operator 3 Detune</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori 3 -viritysero</translation>
     </message>
     <message>
         <source>Operator 4 Detune</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori 4 -viritysero</translation>
     </message>
     <message>
         <source>Drive</source>
-        <translation type="unfinished">Drive</translation>
+        <translation>Drive</translation>
     </message>
     <message>
         <source>Glide</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>Stereo Width</source>
-        <translation type="unfinished">Stereoleveys</translation>
+        <translation>Stereoleveys</translation>
     </message>
     <message>
         <source>Brightness</source>
-        <translation type="unfinished">Kirkkaus</translation>
+        <translation>Kirkkaus</translation>
     </message>
     <message>
         <source>Knock</source>
-        <translation type="unfinished">Kopahdus</translation>
+        <translation>Kopahdus</translation>
     </message>
     <message>
         <source>Inharmonicity</source>
-        <translation type="unfinished">Inharmonisuus</translation>
+        <translation>Inharmonisuus</translation>
     </message>
     <message>
         <source>Stretch</source>
-        <translation type="unfinished">Venytys</translation>
+        <translation>Venytys</translation>
     </message>
     <message>
         <source>Hammer Hardness</source>
-        <translation type="unfinished">Vasaran kovuus</translation>
+        <translation>Vasaran kovuus</translation>
     </message>
     <message>
         <source>Release Time</source>
-        <translation type="unfinished">Release-aika</translation>
+        <translation>Release-aika</translation>
     </message>
     <message>
         <source>String Detune</source>
-        <translation type="unfinished">Kielten viritysero</translation>
+        <translation>Kielten viritysero</translation>
     </message>
     <message>
         <source>Richness</source>
-        <translation type="unfinished">Rikkaus</translation>
+        <translation>Rikkaus</translation>
     </message>
     <message>
         <source>Unison Detune</source>
-        <translation type="unfinished">Unisonon viritysero</translation>
+        <translation>Unisonon viritysero</translation>
     </message>
     <message>
         <source>Double Decay</source>
-        <translation type="unfinished">Kaksoisvaimeneminen</translation>
+        <translation>Kaksoisvaimeneminen</translation>
     </message>
     <message>
         <source>Stretch Tuning</source>
-        <translation type="unfinished">Venytetty viritys</translation>
+        <translation>Venytetty viritys</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
-        <translation type="unfinished">Voimakkuusherkkyys</translation>
+        <translation>Voimakkuusherkkyys</translation>
     </message>
     <message>
         <source>Formant Shift</source>
-        <translation type="unfinished">Formanttisiirtymä</translation>
+        <translation>Formanttisiirtymä</translation>
     </message>
     <message>
         <source>Consonants</source>
-        <translation type="unfinished">Konsonantit</translation>
+        <translation>Konsonantit</translation>
     </message>
     <message>
         <source>Sibilance</source>
-        <translation type="unfinished">Sihinä</translation>
+        <translation>Sihinä</translation>
     </message>
     <message>
         <source>Breathiness</source>
-        <translation type="unfinished">Henkäyksisyys</translation>
+        <translation>Henkäyksisyys</translation>
     </message>
     <message>
         <source>Openness</source>
-        <translation type="unfinished">Avoimuus</translation>
+        <translation>Avoimuus</translation>
     </message>
     <message>
         <source>Jitter</source>
-        <translation type="unfinished">Jitter</translation>
+        <translation>Jitter</translation>
     </message>
     <message>
         <source>Intonation</source>
-        <translation type="unfinished">Intonaatio</translation>
+        <translation>Intonaatio</translation>
     </message>
     <message>
         <source>Vibrato Rate</source>
-        <translation type="unfinished">Vibraton nopeus</translation>
+        <translation>Vibraton nopeus</translation>
     </message>
     <message>
         <source>Vibrato Depth</source>
-        <translation type="unfinished">Vibraton syvyys</translation>
+        <translation>Vibraton syvyys</translation>
     </message>
     <message>
         <source>Rate</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>Depth</source>
-        <translation type="unfinished">Syvyys</translation>
+        <translation>Syvyys</translation>
     </message>
     <message>
         <source>Fade</source>
-        <translation type="unfinished"></translation>
+        <translation>Häivytys</translation>
     </message>
     <message>
         <source>Shape</source>
@@ -12170,7 +12214,7 @@
     </message>
     <message>
         <source>Phase</source>
-        <translation type="unfinished">Vaihe</translation>
+        <translation>Vaihe</translation>
     </message>
     <message>
         <source>Pitch Time</source>
@@ -12222,99 +12266,99 @@
     </message>
     <message>
         <source>Smoothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Pehmennys</translation>
     </message>
     <message>
         <source>Portamento</source>
-        <translation type="unfinished">Portamento</translation>
+        <translation>Portamento</translation>
     </message>
     <message>
         <source>Crescendo</source>
-        <translation type="unfinished">Crescendo</translation>
+        <translation>Crescendo</translation>
     </message>
     <message>
         <source>Sustain Length</source>
-        <translation type="unfinished">Sustainin pituus</translation>
+        <translation>Sustainin pituus</translation>
     </message>
     <message>
         <source>Phaser Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Phaserin väri</translation>
     </message>
     <message>
         <source>Phaser Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Phaserin nopeus</translation>
     </message>
     <message>
         <source>Volume Bass</source>
-        <translation type="unfinished">Basson voimakkuus</translation>
+        <translation>Basson voimakkuus</translation>
     </message>
     <message>
         <source>Human Voice</source>
-        <translation type="unfinished">Ihmisääni</translation>
+        <translation>Ihmisääni</translation>
     </message>
     <message>
         <source>Strings</source>
-        <translation type="unfinished">Jouset</translation>
+        <translation>Jouset</translation>
     </message>
     <message>
         <source>Vibrato Delay</source>
-        <translation type="unfinished"></translation>
+        <translation>Vibraton viive</translation>
     </message>
     <message>
         <source>Strings Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Jousien attack</translation>
     </message>
     <message>
         <source>Strings Release</source>
-        <translation type="unfinished"></translation>
+        <translation>Jousien release</translation>
     </message>
     <message>
         <source>Male 8&apos;</source>
-        <translation type="unfinished">Mies 8&apos;</translation>
+        <translation>Mies 8&apos;</translation>
     </message>
     <message>
         <source>Male 4&apos;</source>
-        <translation type="unfinished">Mies 4&apos;</translation>
+        <translation>Mies 4&apos;</translation>
     </message>
     <message>
         <source>Upper Male 8&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Ylempi mies 8&apos;</translation>
     </message>
     <message>
         <source>Female 8&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Nainen 8&apos;</translation>
     </message>
     <message>
         <source>Female 4&apos;</source>
-        <translation type="unfinished">Nainen 4&apos;</translation>
+        <translation>Nainen 4&apos;</translation>
     </message>
     <message>
         <source>Voice Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>Äänen attack</translation>
     </message>
     <message>
         <source>Voice Release</source>
-        <translation type="unfinished"></translation>
+        <translation>Äänen release</translation>
     </message>
     <message>
         <source>Strings 8&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Jouset 8&apos;</translation>
     </message>
     <message>
         <source>Strings 4&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Jouset 4&apos;</translation>
     </message>
     <message>
         <source>Strings Tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Jousien sävy</translation>
     </message>
     <message>
         <source>Osc 1 Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc 1 -sijainti</translation>
     </message>
     <message>
         <source>Osc 2 Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc 2 -sijainti</translation>
     </message>
     <message>
         <source>Osc 3 Position</source>
@@ -12322,11 +12366,11 @@
     </message>
     <message>
         <source>Osc 1 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc 1 -taso</translation>
     </message>
     <message>
         <source>Osc 2 Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc 2 -taso</translation>
     </message>
     <message>
         <source>Osc 3 Level</source>
@@ -12334,11 +12378,11 @@
     </message>
     <message>
         <source>Osc 1 Pitch</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc 1 -sävelkorkeus</translation>
     </message>
     <message>
         <source>Osc 2 Pitch</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc 2 -sävelkorkeus</translation>
     </message>
     <message>
         <source>Osc 3 Pitch</source>
@@ -12346,39 +12390,39 @@
     </message>
     <message>
         <source>Noise Level</source>
-        <translation type="unfinished">Kohinan taso</translation>
+        <translation>Kohinan taso</translation>
     </message>
     <message>
         <source>Pre-Delay</source>
-        <translation type="unfinished">Esiviive</translation>
+        <translation>Esiviive</translation>
     </message>
     <message>
         <source>Early/Late</source>
-        <translation type="unfinished"></translation>
+        <translation>Varhaiset/Myöhäiset</translation>
     </message>
     <message>
         <source>Mod Rate</source>
-        <translation type="unfinished">Modulaation nopeus</translation>
+        <translation>Modulaation nopeus</translation>
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished">Leveys</translation>
+        <translation>Leveys</translation>
     </message>
     <message>
         <source>Low Cut</source>
-        <translation type="unfinished">Alaleikkuri</translation>
+        <translation>Alaleikkuri</translation>
     </message>
     <message>
         <source>High Cut</source>
-        <translation type="unfinished">Yläleikkuri</translation>
+        <translation>Yläleikkuri</translation>
     </message>
     <message>
         <source>Bass Mono Frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>Bassomonon taajuus</translation>
     </message>
     <message>
         <source>Delay</source>
-        <translation type="unfinished">Delay</translation>
+        <translation>Delay</translation>
     </message>
     <message>
         <source>LFO Rate</source>
@@ -12394,7 +12438,7 @@
     </message>
     <message>
         <source>Velocity to VCF</source>
-        <translation type="unfinished"></translation>
+        <translation>Voimakkuus VCF:ään</translation>
     </message>
     <message>
         <source>VCF LFO</source>
@@ -12402,159 +12446,159 @@
     </message>
     <message>
         <source>Key Track</source>
-        <translation type="unfinished">Koskettimen seuranta</translation>
+        <translation>Koskettimen seuranta</translation>
     </message>
     <message>
         <source>Head Tension</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalvon kireys</translation>
     </message>
     <message>
         <source>Snare Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Maton decay</translation>
     </message>
     <message>
         <source>Snare Tension</source>
-        <translation type="unfinished"></translation>
+        <translation>Maton kireys</translation>
     </message>
     <message>
         <source>Snare Buzz</source>
-        <translation type="unfinished"></translation>
+        <translation>Maton surina</translation>
     </message>
     <message>
         <source>Pitch Drop</source>
-        <translation type="unfinished">Sävelkorkeuden lasku</translation>
+        <translation>Sävelkorkeuden lasku</translation>
     </message>
     <message>
         <source>Damping</source>
-        <translation type="unfinished">Vaimennus</translation>
+        <translation>Vaimennus</translation>
     </message>
     <message>
         <source>Ring</source>
-        <translation type="unfinished">Ring</translation>
+        <translation>Soiminen</translation>
     </message>
     <message>
         <source>Ring Decay</source>
-        <translation type="unfinished">Soimisen decay</translation>
+        <translation>Soimisen decay</translation>
     </message>
     <message>
         <source>Beater</source>
-        <translation type="unfinished">Kapula</translation>
+        <translation>Kapula</translation>
     </message>
     <message>
         <source>Click</source>
-        <translation type="unfinished">Napsahdus</translation>
+        <translation>Napsahdus</translation>
     </message>
     <message>
         <source>Front Head</source>
-        <translation type="unfinished">Etukalvo</translation>
+        <translation>Etukalvo</translation>
     </message>
     <message>
         <source>Front Tune</source>
-        <translation type="unfinished">Etukalvon viritys</translation>
+        <translation>Etukalvon viritys</translation>
     </message>
     <message>
         <source>Shell</source>
-        <translation type="unfinished">Runko</translation>
+        <translation>Runko</translation>
     </message>
     <message>
         <source>Mic</source>
-        <translation type="unfinished">Mikrofoni</translation>
+        <translation>Mikrofoni</translation>
     </message>
     <message>
         <source>Hardness</source>
-        <translation type="unfinished">Kovuus</translation>
+        <translation>Kovuus</translation>
     </message>
     <message>
         <source>Position</source>
-        <translation type="unfinished">Sijainti</translation>
+        <translation>Sijainti</translation>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished">Runko</translation>
+        <translation>Runko</translation>
     </message>
     <message>
         <source>Crack</source>
-        <translation type="unfinished"></translation>
+        <translation>Napsaus</translation>
     </message>
     <message>
         <source>Punch</source>
-        <translation type="unfinished"></translation>
+        <translation>Isku</translation>
     </message>
     <message>
         <source>Wire Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Maton leveys</translation>
     </message>
     <message>
         <source>Amp Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistimen käyrä</translation>
     </message>
     <message>
         <source>VCO 2 Fine Tune</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 2 -hienoviritys</translation>
     </message>
     <message>
         <source>Pitch Env Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>Sävelkorkeuden verhokäyräsyvyys</translation>
     </message>
     <message>
         <source>LFO Delay</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO-viive</translation>
     </message>
     <message>
         <source>Pitch LFO</source>
-        <translation type="unfinished"></translation>
+        <translation>Sävelkorkeuden LFO</translation>
     </message>
     <message>
         <source>Pulse Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulssinleveys</translation>
     </message>
     <message>
         <source>Filter LFO</source>
-        <translation type="unfinished"></translation>
+        <translation>Suotimen LFO</translation>
     </message>
     <message>
         <source>Tremolo</source>
-        <translation type="unfinished"></translation>
+        <translation>Tremolo</translation>
     </message>
     <message>
         <source>ENV 1 Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV 1 -attack</translation>
     </message>
     <message>
         <source>ENV 1 Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV 1 -decay</translation>
     </message>
     <message>
         <source>ENV 1 Sustain</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV 1 -sustain</translation>
     </message>
     <message>
         <source>ENV 1 Release</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV 1 -release</translation>
     </message>
     <message>
         <source>ENV 2 Attack</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV 2 -attack</translation>
     </message>
     <message>
         <source>ENV 2 Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV 2 -decay</translation>
     </message>
     <message>
         <source>ENV 2 Sustain</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV 2 -sustain</translation>
     </message>
     <message>
         <source>ENV 2 Release</source>
-        <translation type="unfinished"></translation>
+        <translation>ENV 2 -release</translation>
     </message>
     <message>
         <source>Delay Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Delay-aika</translation>
     </message>
     <message>
         <source>Delay Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Delay-taso</translation>
     </message>
     <message>
         <source>Drift</source>
@@ -12618,39 +12662,39 @@
     </message>
     <message>
         <source>Osc A Pulse Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc A -pulssinleveys</translation>
     </message>
     <message>
         <source>Osc B Fine</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc B -hienoviritys</translation>
     </message>
     <message>
         <source>Osc B Pulse Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc B -pulssinleveys</translation>
     </message>
     <message>
         <source>Osc A Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc A -taso</translation>
     </message>
     <message>
         <source>Osc B Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc B -taso</translation>
     </message>
     <message>
         <source>Poly-Mod Filter Env</source>
-        <translation type="unfinished"></translation>
+        <translation>Poly-Mod suodinverhokäyrä</translation>
     </message>
     <message>
         <source>Poly-Mod Osc B</source>
-        <translation type="unfinished"></translation>
+        <translation>Poly-Mod Osc B</translation>
     </message>
     <message>
         <source>Filter Env Amount</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodinverhokäyrän määrä</translation>
     </message>
     <message>
         <source>Keyboard Tracking</source>
-        <translation type="unfinished"></translation>
+        <translation>Koskettimen seuranta</translation>
     </message>
     <message>
         <source>Filter Attack</source>
@@ -12662,19 +12706,19 @@
     </message>
     <message>
         <source>Filter Release</source>
-        <translation type="unfinished"></translation>
+        <translation>Suotimen release</translation>
     </message>
     <message>
         <source>Wheel Mod Mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Wheel-Mod mix</translation>
     </message>
     <message>
         <source>Wheel Mod Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>Wheel-Mod-syvyys</translation>
     </message>
     <message>
         <source>Vintage</source>
-        <translation type="unfinished">Vintage</translation>
+        <translation>Vintage</translation>
     </message>
     <message>
         <source>Loudness Attack</source>
@@ -12850,7 +12894,7 @@
     </message>
     <message>
         <source>Offset</source>
-        <translation type="unfinished">Siirtymä</translation>
+        <translation>Siirtymä</translation>
     </message>
     <message>
         <source>Input</source>
@@ -12922,39 +12966,39 @@
     </message>
     <message>
         <source>Color</source>
-        <translation type="unfinished">Väri</translation>
+        <translation>Väri</translation>
     </message>
     <message>
         <source>Pan Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Satunnainen panorointi</translation>
     </message>
     <message>
         <source>Pitch Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Satunnainen sävelkorkeus</translation>
     </message>
     <message>
         <source>Decay Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Satunnainen decay</translation>
     </message>
     <message>
         <source>Color Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Satunnainen väri</translation>
     </message>
     <message>
         <source>Level Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Satunnainen taso</translation>
     </message>
     <message>
         <source>Timing Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Satunnainen ajoitus</translation>
     </message>
     <message>
         <source>Probability</source>
-        <translation type="unfinished">Todennäköisyys</translation>
+        <translation>Todennäköisyys</translation>
     </message>
     <message>
         <source>Ratchet</source>
-        <translation type="unfinished">Ratchet</translation>
+        <translation>Ratchet</translation>
     </message>
     <message>
         <source>Size</source>
@@ -12963,6 +13007,78 @@
     <message>
         <source>Vocoder Sibilance</source>
         <translation>Vocoder-sibilanssi</translation>
+    </message>
+    <message>
+        <source>Model Morph</source>
+        <translation>Mallin morfaus</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>Luonne</translation>
+    </message>
+    <message>
+        <source>Spectral Tilt</source>
+        <translation>Spektrin kallistus</translation>
+    </message>
+    <message>
+        <source>Harmonic Limit</source>
+        <translation>Yläsävelraja</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Käyrä</translation>
+    </message>
+    <message>
+        <source>Odd / Even</source>
+        <translation>Pariton / Parillinen</translation>
+    </message>
+    <message>
+        <source>Phase Random</source>
+        <translation>Satunnainen vaihe</translation>
+    </message>
+    <message>
+        <source>Unison Width</source>
+        <translation>Unisonon leveys</translation>
+    </message>
+    <message>
+        <source>Unison Blend</source>
+        <translation>Unisonon sekoitus</translation>
+    </message>
+    <message>
+        <source>Analog Drift</source>
+        <translation>Analoginen ajautuma</translation>
+    </message>
+    <message>
+        <source>Filter Width</source>
+        <translation>Suotimen leveys</translation>
+    </message>
+    <message>
+        <source>Key Tracking</source>
+        <translation>Koskettimen seuranta</translation>
+    </message>
+    <message>
+        <source>Velocity -&gt; Filter</source>
+        <translation>Voimakkuus -&gt; Suodin</translation>
+    </message>
+    <message>
+        <source>Filter Curve</source>
+        <translation>Suotimen käyrä</translation>
+    </message>
+    <message>
+        <source>Mod 1 Rate</source>
+        <translation>Mod 1 -nopeus</translation>
+    </message>
+    <message>
+        <source>Mod 1 Amount</source>
+        <translation>Mod 1 -määrä</translation>
+    </message>
+    <message>
+        <source>Mod 2 Rate</source>
+        <translation>Mod 2 -nopeus</translation>
+    </message>
+    <message>
+        <source>Mod 2 Amount</source>
+        <translation>Mod 2 -määrä</translation>
     </message>
 </context>
 <context>
@@ -13044,143 +13160,143 @@
     <name>PhaseScopeDialog</name>
     <message>
         <source>Phase Scope (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Phase Scope (Paikka %1)</translation>
     </message>
     <message>
         <source>Reference</source>
-        <translation type="unfinished"></translation>
+        <translation>Referenssi</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Ei mitään</translation>
+        <translation>Ei mitään</translation>
     </message>
     <message>
         <source>Device %1</source>
-        <translation type="unfinished">Laite %1</translation>
+        <translation>Laite %1</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished">Laite %1: %2</translation>
+        <translation>Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished">Laite %1: %2 — %3</translation>
+        <translation>Laite %1: %2 — %3</translation>
     </message>
     <message>
         <source>What the scope compares this signal with: usually the kick when this is the bass.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mihin oskilloskooppi vertaa tätä signaalia: yleensä bassorumpuun, kun tämä on basso.</translation>
     </message>
     <message>
         <source>Polarity</source>
-        <translation type="unfinished"></translation>
+        <translation>Polariteetti</translation>
     </message>
     <message>
         <source>Invert L</source>
-        <translation type="unfinished"></translation>
+        <translation>Käännä L</translation>
     </message>
     <message>
         <source>Invert R</source>
-        <translation type="unfinished"></translation>
+        <translation>Käännä R</translation>
     </message>
     <message>
         <source>Channels</source>
-        <translation type="unfinished">Kanavat</translation>
+        <translation>Kanavat</translation>
     </message>
     <message>
         <source>Stereo</source>
-        <translation type="unfinished">Stereo</translation>
+        <translation>Stereo</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished">Vasen</translation>
+        <translation>Vasen</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished">Oikea</translation>
+        <translation>Oikea</translation>
     </message>
     <message>
         <source>Swap</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda L/R</translation>
     </message>
     <message>
         <source>Mono</source>
-        <translation type="unfinished">Mono</translation>
+        <translation>Mono</translation>
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished">Leveys</translation>
+        <translation>Leveys</translation>
     </message>
     <message>
         <source>Bass Mono</source>
-        <translation type="unfinished"></translation>
+        <translation>Bassomono</translation>
     </message>
     <message>
         <source>Both channels carry the same signal below the frequency, so the low end cannot cancel itself when played in mono.</source>
-        <translation type="unfinished"></translation>
+        <translation>Molemmat kanavat kuljettavat samaa signaalia rajataajuuden alapuolella, jotta matalat taajuudet eivät kumoa itseään monona toistettaessa.</translation>
     </message>
     <message>
         <source>Bass Mono Frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>Bassomonon taajuus</translation>
     </message>
     <message>
         <source>Delay</source>
-        <translation type="unfinished">Delay</translation>
+        <translation>Delay</translation>
     </message>
     <message>
         <source>One sample earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>Yksi näyte aiemmin</translation>
     </message>
     <message>
         <source>%1 samples</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 näytettä</translation>
     </message>
     <message>
         <source>One sample later</source>
-        <translation type="unfinished"></translation>
+        <translation>Yksi näyte myöhemmin</translation>
     </message>
     <message>
         <source>Gain</source>
-        <translation type="unfinished">Vahvistus</translation>
+        <translation>Vahvistus</translation>
     </message>
     <message>
         <source>DC Block</source>
-        <translation type="unfinished"></translation>
+        <translation>DC-esto</translation>
     </message>
     <message>
         <source>Scope</source>
-        <translation type="unfinished">Oskilloskooppi</translation>
+        <translation>Oskilloskooppi</translation>
     </message>
     <message>
         <source>Each hit of the reference, frozen: the reference in grey, this signal in colour. Where they swing the same way they add up; where they swing apart they cancel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jokainen referenssin isku pysäytettynä: referenssi harmaana, tämä signaali värillisenä. Kun ne heilahtavat samaan suuntaan, ne vahvistavat toisiaan; vastakkaisiin suuntiin ne kumoavat toisensa.</translation>
     </message>
     <message>
         <source>Choose a reference to compare this signal with. Without one the scope shows this signal alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse referenssi, johon tätä signaalia verrataan. Ilman sitä oskilloskooppi näyttää vain tämän signaalin.</translation>
     </message>
     <message>
         <source>Correlation</source>
-        <translation type="unfinished">Korrelaatio</translation>
+        <translation>Korrelaatio</translation>
     </message>
     <message>
         <source>Summed</source>
-        <translation type="unfinished"></translation>
+        <translation>Summattu</translation>
     </message>
     <message>
         <source>Signal</source>
-        <translation type="unfinished"></translation>
+        <translation>Signaali</translation>
     </message>
     <message>
         <source>Reinforcing: the two add up when they hit together.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvistuva: nämä kaksi summautuvat yhteen iskiessään samaan aikaan.</translation>
     </message>
     <message>
         <source>Cancelling: they take each other away. Try Invert, nudge the Delay, or an All-Pass Filter before this effect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kumoava: ne syövät toisiaan. Kokeile Polariteetin kääntöä, säädä Delayta tai lisää All-Pass Filter ennen tätä efektiä.</translation>
     </message>
     <message>
         <source>Unrelated: neither adding up nor cancelling much.</source>
-        <translation type="unfinished"></translation>
+        <translation>Riippumaton: eivät juuri vahvista eivätkä kumoa toisiaan.</translation>
     </message>
 </context>
 <context>
@@ -13783,11 +13899,11 @@
     <name>PresetNameDialog</name>
     <message>
         <source>Save Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna esiasetus</translation>
     </message>
     <message>
         <source>Preset name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetuksen nimi:</translation>
     </message>
 </context>
 <context>
@@ -13802,15 +13918,15 @@
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
 </context>
 <context>
@@ -13824,7 +13940,7 @@
     <name>PropertyService</name>
     <message>
         <source>Pad %1</source>
-        <translation type="unfinished">Pad %1</translation>
+        <translation>Pad %1</translation>
     </message>
     <message>
         <source>Pitch Bend</source>
@@ -13933,15 +14049,15 @@
     <name>ReferenceDialog</name>
     <message>
         <source>Reference (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Reference (Paikka %1)</translation>
     </message>
     <message>
         <source>Plays the mix the way another system would: its band limits, its voicing, the room or box it rings in, and the compression it applies. Indicative rather than exact, and heard only: an export is never touched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Toistaa miksauksen kuten toinen äänentoistojärjestelmä: sen kaistarajat, sointibalanssin, huoneen tai kotelon resonanssit ja kompression. Suuntaa-antava eikä tarkka, ja vain kuuntelua varten: vientiin ei kosketa koskaan.</translation>
     </message>
     <message>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>Järjestelmä</translation>
     </message>
     <message>
         <source>Amount</source>
@@ -13949,23 +14065,23 @@
     </message>
     <message>
         <source>How far from this room towards that one. At zero the mix is heard as it is</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka pitkälle tästä huoneesta kohti toista järjestelmää siirrytään. Nollassa miksaus kuuluu sellaisenaan</translation>
     </message>
     <message>
         <source>Room</source>
-        <translation type="unfinished">Huone</translation>
+        <translation>Huone</translation>
     </message>
     <message>
         <source>How much of the space the system is heard in: the cabin, the club, the hall</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon järjestelmän ympäröivää tilaa kuuluu: ohjaamo, klubi, sali</translation>
     </message>
     <message>
         <source>Dynamics</source>
-        <translation type="unfinished">Dynamiikka</translation>
+        <translation>Dynamiikka</translation>
     </message>
     <message>
         <source>How much of that system&apos;s own compression and drive is applied</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon kyseisen järjestelmän omaa kompressiota ja säröä käytetään</translation>
     </message>
     <message>
         <source>Output</source>
@@ -13984,11 +14100,11 @@
     </message>
     <message>
         <source>Canceling...</source>
-        <translation type="unfinished"></translation>
+        <translation>Peruutetaan...</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
 </context>
 <context>
@@ -14265,11 +14381,11 @@
     </message>
     <message>
         <source>Solo</source>
-        <translation type="unfinished">Soolo</translation>
+        <translation>Soolo</translation>
     </message>
     <message>
         <source>Pass only the reverb, so the tail can be heard without the source</source>
-        <translation type="unfinished">Päästä läpi vain kaiku, jotta hännän kuulee ilman lähdettä</translation>
+        <translation>Päästä läpi vain kaiku, jotta hännän kuulee ilman lähdettä</translation>
     </message>
     <message>
         <source>Gate</source>
@@ -14444,11 +14560,11 @@
     </message>
     <message>
         <source>HPF</source>
-        <translation type="unfinished">HPF</translation>
+        <translation>HPF</translation>
     </message>
     <message>
         <source>LPF</source>
-        <translation type="unfinished">LPF</translation>
+        <translation>LPF</translation>
     </message>
 </context>
 <context>
@@ -14553,19 +14669,19 @@
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply every pad&apos;s low pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi jokaisen padin alipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply every pad&apos;s high pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi jokaisen padin ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
     <message>
         <source>Map pads to MIDI channels 1-16 (for MIDI CC automation only)</source>
@@ -14604,7 +14720,7 @@
     </message>
     <message>
         <source>Press and hold pad to play, release to stop. Right-click to load, change or clear. Assignments are saved with the song project. To use the sampler, select &apos;%1&apos; as the port in Track Settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidä padia pohjassa soittaaksesi ja vapauta pysäyttääksesi. Napsauta oikealla ladataksesi, vaihtaaksesi tai tyhjentääksesi. Määritykset tallennetaan kappaleprojektiin. Käyttääksesi sampleria valitse portiksi &apos;%1&apos; Raidan asetuksista.</translation>
     </message>
 </context>
 <context>
@@ -14615,7 +14731,7 @@
     </message>
     <message>
         <source>Seconds skipped at the beginning of the sample.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sekunnit, jotka ohitetaan samplen alusta.</translation>
     </message>
     <message>
         <source>End Offset:</source>
@@ -14623,7 +14739,7 @@
     </message>
     <message>
         <source>Seconds trimmed off the end of the sample.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sekunnit, jotka leikataan samplen lopusta.</translation>
     </message>
 </context>
 <context>
@@ -14638,11 +14754,11 @@
     </message>
     <message>
         <source>Hold</source>
-        <translation type="unfinished">Hold</translation>
+        <translation>Hold</translation>
     </message>
     <message>
         <source>Time at full level between the attack and the decay. At zero there is no hold stage at all, which is how every pad played before it existed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika täydellä tasolla attack- ja decay-vaiheen välissä. Nollassa Hold-vaihetta ei ole lainkaan, kuten jokainen padi soi ennen tämän olemassaoloa.</translation>
     </message>
     <message>
         <source>Decay</source>
@@ -14701,11 +14817,11 @@
     </message>
     <message>
         <source>Normalize</source>
-        <translation type="unfinished"></translation>
+        <translation>Normalisoi</translation>
     </message>
     <message>
         <source>Brings the pad&apos;s loudest peak to -6 dBFS, whatever it was recorded at. The file is left alone -- this is a gain, and it rides on top of the fader. Measured over the trimmed part, so trimming a loud click away makes the rest louder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuo padin kovimman huipun tasolle -6 dBFS riippumatta äänitystasosta. Tiedosto jätetään ennalleen — kyseessä on vahvistus, joka vaikuttaa liu&apos;un päällä. Mitataan rajatulta alueelta, joten kovan napsahduksen leikkaaminen tekee lopusta kovemman.</translation>
     </message>
     <message>
         <source>Loop</source>
@@ -14717,19 +14833,19 @@
     </message>
     <message>
         <source>Mono</source>
-        <translation type="unfinished">Mono</translation>
+        <translation>Mono</translation>
     </message>
     <message>
         <source>Sums a stereo pad to one channel before it is panned, so it sits at a point in the image instead of keeping the width it was recorded with. A mono file is unaffected.</source>
-        <translation type="unfinished"></translation>
+        <translation>Summaa stereopadin yhdeksi kanavaksi ennen panorointia, jolloin se asettuu yhteen pisteeseen stereokuvassa alkuperäisen leveyden sijaan. Monotiedostoon tällä ei ole vaikutusta.</translation>
     </message>
     <message>
         <source>Loop Start:</source>
-        <translation type="unfinished"></translation>
+        <translation>Silmukan alku:</translation>
     </message>
     <message>
         <source>Where the loop comes back round to, counted in from the beginning of the pad&apos;s range. Zero repeats the whole range; more than that plays the range once and then repeats only its tail.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohta, johon silmukka palaa laskettuna padin alueen alusta. Nolla toistaa koko alueen; suurempi arvo soittaa alueen kerran ja toistaa sen jälkeen vain sen hännän.</translation>
     </message>
     <message>
         <source>Choke Group:</source>
@@ -14752,23 +14868,23 @@
     </message>
     <message>
         <source>Insert effects and sends for this pad</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän padin insert-efektit ja lähdöt</translation>
     </message>
     <message>
         <source>Load File...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lataa tiedosto...</translation>
     </message>
     <message>
         <source>Auto-trim</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattirajaus</translation>
     </message>
     <message>
         <source>Crop to trim</source>
-        <translation type="unfinished"></translation>
+        <translation>Rajaa leikkaukseen</translation>
     </message>
     <message>
         <source>Set base note</source>
-        <translation type="unfinished"></translation>
+        <translation>Aseta perussävel</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -14787,69 +14903,69 @@
     <name>SamplerDialog_Record</name>
     <message>
         <source>Stops recording and puts what was recorded on the pad.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pysäyttää nauhoituksen ja asettaa nauhoitetun äänen padille.</translation>
     </message>
     <message>
         <source>Records the chosen input onto the selected pad. Whatever the pad held is replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nauhoittaa valitun sisääntulon valitulle padille. Padin aiempi sisältö korvataan.</translation>
     </message>
     <message>
         <source>Which input is sampled. The same one the rest of the application records from, so changing it here changes it in Settings too.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikä sisääntulo näytteistetään. Sama josta muu sovellus nauhoittaa, joten sen vaihtaminen tässä muuttaa sen myös asetuksissa.</translation>
     </message>
     <message>
         <source>Refresh</source>
-        <translation type="unfinished">Päivitä</translation>
+        <translation>Päivitä</translation>
     </message>
     <message>
         <source>Looks for inputs again, for something plugged in since the dialog was opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Etsii sisääntuloja uudelleen, jos jotain on kytketty ikkunan avaamisen jälkeen.</translation>
     </message>
     <message>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronomi</translation>
     </message>
     <message>
         <source>Clicks the song&apos;s tempo. Recording starts during the count-in, and the take is trimmed to begin on the downbeat, so nothing played early is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikkaa kappaleen tempon. Nauhoitus alkaa esilaskun aikana, ja otto rajataan alkamaan ykkösiskulta, joten etuajassa soitettu ei mene hukkaan.</translation>
     </message>
     <message>
         <source>No count</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei esilaskua</translation>
     </message>
     <message numerus="yes">
         <source>%n bar(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n tahti</numerusform>
+            <numerusform>%n tahtia</numerusform>
         </translation>
     </message>
     <message>
         <source>How many bars are counted before the take begins.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka monta tahtia lasketaan ennen oton alkua.</translation>
     </message>
     <message>
         <source>Click during take</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikki oton aikana</translation>
     </message>
     <message>
         <source>Keeps clicking through the take. Turn it off when the click is coming back into the input, as it does when a mixer feeds the output back: the count-in is trimmed off the take, so only a click heard during the take ends up in what the pad plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jatkaa klikkaamista oton läpi. Kytke pois päältä, jos klikki vuotaa takaisin sisääntuloon esimerkiksi mikserin palauttaessa ulostulon: esilasku leikataan otosta pois, joten vain oton aikana kuuluva klikki päätyy padin ääneen.</translation>
     </message>
     <message>
         <source>Recording onto the selected pad…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nauhoitetaan valitulle padille…</translation>
     </message>
     <message>
         <source>The project has not been saved, so recordings are kept only until you save it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Projektia ei ole tallennettu, joten nauhoitukset säilyvät vain kunnes tallennat sen.</translation>
     </message>
 </context>
 <context>
     <name>SamplerDialog_WaveformView</name>
     <message>
         <source>Record audio or assign a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Nauhoita ääntä tai valitse tiedosto</translation>
     </message>
 </context>
 <context>
@@ -15451,11 +15567,11 @@ Audio files will appear next to the current project file.</source>
     </message>
     <message>
         <source>Volume Meter</source>
-        <translation type="unfinished"></translation>
+        <translation>Voimakkuusmittari</translation>
     </message>
     <message>
         <source>Style:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyyli:</translation>
     </message>
     <message>
         <source>Gradient</source>
@@ -15463,11 +15579,11 @@ Audio files will appear next to the current project file.</source>
     </message>
     <message>
         <source>Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Viivat</translation>
     </message>
     <message>
         <source>Gradient draws the volume of a played line as one bar under a red-yellow-green gradient. Lines draws it as a ladder of thin lines in the accent color.</source>
-        <translation type="unfinished"></translation>
+        <translation>Liukuväri piirtää soitetun rivin voimakkuuden yhtenä palkkina punakeltavihreällä liukuvärillä. Viivat piirtää sen ohuina korostusvärisinä viivoina.</translation>
     </message>
     <message>
         <source>Note Animation</source>
@@ -16046,11 +16162,11 @@ Audio files will appear next to the current project file.</source>
     <name>SnareSynthDialog</name>
     <message>
         <source>Ok</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
 </context>
 <context>
@@ -16088,35 +16204,35 @@ Audio files will appear next to the current project file.</source>
     <name>SnareSynthDialog_Global</name>
     <message>
         <source>Global</source>
-        <translation type="unfinished">Yleiset</translation>
+        <translation>Yleiset</translation>
     </message>
     <message>
         <source>Gain</source>
-        <translation type="unfinished">Vahvistus</translation>
+        <translation>Vahvistus</translation>
     </message>
     <message>
         <source>Fader</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>Pan</source>
-        <translation type="unfinished">Panorointi</translation>
+        <translation>Panorointi</translation>
     </message>
     <message>
         <source>Pan Spread</source>
-        <translation type="unfinished">Panoroinnin levitys</translation>
+        <translation>Panoroinnin levitys</translation>
     </message>
     <message>
         <source>Drive</source>
-        <translation type="unfinished">Drive</translation>
+        <translation>Drive</translation>
     </message>
     <message>
         <source>LPF Cutoff</source>
-        <translation type="unfinished">LPF cutoff</translation>
+        <translation>LPF cutoff</translation>
     </message>
     <message>
         <source>HPF Cutoff</source>
-        <translation type="unfinished">HPF cutoff</translation>
+        <translation>HPF cutoff</translation>
     </message>
     <message>
         <source>Chromatic</source>
@@ -16131,120 +16247,120 @@ Audio files will appear next to the current project file.</source>
     <name>SnareSynthDialog_Head</name>
     <message>
         <source>Head / Membrane</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalvo</translation>
     </message>
     <message>
         <source>Tune</source>
-        <translation type="unfinished">Viritys</translation>
+        <translation>Viritys</translation>
     </message>
     <message>
         <source>Tone</source>
-        <translation type="unfinished">Sävy</translation>
+        <translation>Sävy</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Head Tension</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalvon kireys</translation>
     </message>
     <message>
         <source>Pitch Depth</source>
-        <translation type="unfinished">Sävelkorkeuden syvyys</translation>
+        <translation>Sävelkorkeuden syvyys</translation>
     </message>
     <message>
         <source>Pitch Decay</source>
-        <translation type="unfinished">Sävelkorkeuden vaimeneminen</translation>
+        <translation>Sävelkorkeuden vaimeneminen</translation>
     </message>
     <message>
         <source>Punch</source>
-        <translation type="unfinished"></translation>
+        <translation>Isku</translation>
     </message>
 </context>
 <context>
     <name>SnareSynthDialog_Presets</name>
     <message>
         <source>Preset:</source>
-        <translation type="unfinished">Esiasetus:</translation>
+        <translation>Esiasetus:</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Tallenna</translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>Acoustic physical modelling snare drum synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Akustinen fysikaalisesti mallinnettu virvelirumpusyntetisaattori</translation>
     </message>
 </context>
 <context>
     <name>SnareSynthDialog_Snares</name>
     <message>
         <source>Snare Wires</source>
-        <translation type="unfinished"></translation>
+        <translation>Matto</translation>
     </message>
     <message>
         <source>Snappy</source>
-        <translation type="unfinished">Napakkuus</translation>
+        <translation>Napakkuus</translation>
     </message>
     <message>
         <source>Snare Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Maton decay</translation>
     </message>
     <message>
         <source>Snare Tension</source>
-        <translation type="unfinished"></translation>
+        <translation>Maton kireys</translation>
     </message>
     <message>
         <source>Snare Buzz</source>
-        <translation type="unfinished"></translation>
+        <translation>Maton surina</translation>
     </message>
     <message>
         <source>Wire Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Maton leveys</translation>
     </message>
 </context>
 <context>
     <name>SnareSynthDialog_Strike</name>
     <message>
         <source>Stick &amp; Shell</source>
-        <translation type="unfinished"></translation>
+        <translation>Kapula ja runko</translation>
     </message>
     <message>
         <source>Click</source>
-        <translation type="unfinished">Napsahdus</translation>
+        <translation>Napsahdus</translation>
     </message>
     <message>
         <source>Hardness</source>
-        <translation type="unfinished">Kovuus</translation>
+        <translation>Kovuus</translation>
     </message>
     <message>
         <source>Position</source>
-        <translation type="unfinished">Sijainti</translation>
+        <translation>Sijainti</translation>
     </message>
     <message>
         <source>Crack</source>
-        <translation type="unfinished"></translation>
+        <translation>Napsaus</translation>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished">Runko</translation>
+        <translation>Runko</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
-        <translation type="unfinished">Voimakkuusherkkyys</translation>
+        <translation>Voimakkuusherkkyys</translation>
     </message>
 </context>
 <context>
@@ -17310,7 +17426,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>%1 line(s), %2 syllable(s)</source>
-        <translation type="unfinished">%1 rivi(ä), %2 tavua</translation>
+        <translation>%1 rivi(ä), %2 tavua</translation>
     </message>
     <message>
         <source>%1 syllable(s)</source>
@@ -17349,7 +17465,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>A note speaks the next line. A full stop, ! or ? starts a new one.</source>
-        <translation type="unfinished">Yksi nuotti puhuu seuraavan rivin. Piste, ! tai ? aloittaa uuden.</translation>
+        <translation>Yksi nuotti puhuu seuraavan rivin. Piste, ! tai ? aloittaa uuden.</translation>
     </message>
     <message>
         <source>Sync</source>
@@ -17381,7 +17497,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Each line fills the note that speaks it.</source>
-        <translation type="unfinished">Jokainen rivi täyttää sen puhuvan nuotin.</translation>
+        <translation>Jokainen rivi täyttää sen puhuvan nuotin.</translation>
     </message>
     <message>
         <source>Rate</source>
@@ -17393,7 +17509,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Hold a note on one column and play the melody on another: the second column moves the pitch without starting the next line.</source>
-        <translation type="unfinished">Pidä nuottia yhdessä sarakkeessa ja soita melodiaa toisessa: toinen sarake muuttaa sävelkorkeutta aloittamatta seuraavaa riviä.</translation>
+        <translation>Pidä nuottia yhdessä sarakkeessa ja soita melodiaa toisessa: toinen sarake muuttaa sävelkorkeutta aloittamatta seuraavaa riviä.</translation>
     </message>
     <message>
         <source>Length (1/16 steps)</source>
@@ -17424,31 +17540,31 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Child</source>
-        <translation type="unfinished">Lapsi</translation>
+        <translation>Lapsi</translation>
     </message>
     <message>
         <source>Deep</source>
-        <translation type="unfinished">Syvä</translation>
+        <translation>Syvä</translation>
     </message>
     <message>
         <source>Breathy</source>
-        <translation type="unfinished">Henkäilevä</translation>
+        <translation>Henkäilevä</translation>
     </message>
     <message>
         <source>Giant</source>
-        <translation type="unfinished">Jättiläinen</translation>
+        <translation>Jättiläinen</translation>
     </message>
     <message>
         <source>Elder</source>
-        <translation type="unfinished">Vanhus</translation>
+        <translation>Vanhus</translation>
     </message>
     <message>
         <source>Alien</source>
-        <translation type="unfinished">Avaruusolento</translation>
+        <translation>Avaruusolento</translation>
     </message>
     <message>
         <source>Monster</source>
-        <translation type="unfinished">Hirviö</translation>
+        <translation>Hirviö</translation>
     </message>
     <message>
         <source>Formant Shift</source>
@@ -17488,27 +17604,27 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Openness</source>
-        <translation type="unfinished">Avoimuus</translation>
+        <translation>Avoimuus</translation>
     </message>
     <message>
         <source>How long the vocal folds stay open. Down is pressed and buzzy, up is soft and breathy. Half way is what the voice type asks for.</source>
-        <translation type="unfinished">Kuinka kauan äänihuulet pysyvät auki. Alhaalla ääni on puristettu ja suriseva, ylhäällä pehmeä ja henkäyksinen. Puolivälissä on se mitä äänityyppi pyytää.</translation>
+        <translation>Kuinka kauan äänihuulet pysyvät auki. Alhaalla ääni on puristettu ja suriseva, ylhäällä pehmeä ja henkäyksinen. Puolivälissä on se mitä äänityyppi pyytää.</translation>
     </message>
     <message>
         <source>Jitter</source>
-        <translation type="unfinished">Jitter</translation>
+        <translation>Jitter</translation>
     </message>
     <message>
         <source>How unsteady the voice is from one cycle to the next. At zero it is perfectly periodic, which is what a machine sounds like.</source>
-        <translation type="unfinished">Kuinka epävakaa ääni on jaksosta seuraavaan. Nollassa se on täysin jaksollinen, miltä kone kuulostaa.</translation>
+        <translation>Kuinka epävakaa ääni on jaksosta seuraavaan. Nollassa se on täysin jaksollinen, miltä kone kuulostaa.</translation>
     </message>
     <message>
         <source>Glottal Source</source>
-        <translation type="unfinished"></translation>
+        <translation>Glottaalilähde</translation>
     </message>
     <message>
         <source>Models the vocal folds instead of the sawtooth this device used before. Off in songs saved with that older voice, so they sound as they did; turning it on changes how they sound.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mallintaa äänihuulet tämän laitteen aiemmin käyttämän saha-aallon sijaan. Pois päältä tällä vanhemmalla äänellä tallennetuissa kappaleissa, jotta ne kuulostavat ennallaan; päälle kytkeminen muuttaa niiden sointia.</translation>
     </message>
     <message>
         <source>Intonation</source>
@@ -18643,11 +18759,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished">Laite %1: %2</translation>
+        <translation>Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished">Laite %1: %2 — %3</translation>
+        <translation>Laite %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -18863,11 +18979,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished">Laite %1: %2</translation>
+        <translation>Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished">Laite %1: %2 — %3</translation>
+        <translation>Laite %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -18951,11 +19067,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Applies to the Voice section only, as on the hardware. The Strings have a chorus of their own that is always on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Koskee vain Ihmisääni-osaa, kuten laitteistossakin. Jousilla on oma choruksensa, joka on aina päällä.</translation>
     </message>
     <message>
         <source>Voice section only. The Strings have their own, always on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain Ihmisääni-osalle. Jousilla on omansa, aina päällä.</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -19091,11 +19207,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Device %1: %2</source>
-        <translation type="unfinished">Laite %1: %2</translation>
+        <translation>Laite %1: %2</translation>
     </message>
     <message>
         <source>Device %1: %2 — %3</source>
-        <translation type="unfinished">Laite %1: %2 — %3</translation>
+        <translation>Laite %1: %2 — %3</translation>
     </message>
 </context>
 <context>
@@ -19443,377 +19559,377 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>Synth5Dialog</name>
     <message>
         <source>Ok</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Oscillators</source>
-        <translation type="unfinished">Oskillaattorit</translation>
+        <translation>Oskillaattorit</translation>
     </message>
     <message>
         <source>Modulation</source>
-        <translation type="unfinished">Modulaatio</translation>
+        <translation>Modulaatio</translation>
     </message>
     <message>
         <source>Filter &amp; Envelopes</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodin ja verhokäyrät</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_Envelope</name>
     <message>
         <source>Amplifier Envelope</source>
-        <translation type="unfinished"></translation>
+        <translation>Amplitudiverhokäyrä</translation>
     </message>
     <message>
         <source>Filter Envelope</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodinverhokäyrä</translation>
     </message>
     <message>
         <source>Attack</source>
-        <translation type="unfinished">Attack</translation>
+        <translation>Attack</translation>
     </message>
     <message>
         <source>Decay</source>
-        <translation type="unfinished">Decay</translation>
+        <translation>Decay</translation>
     </message>
     <message>
         <source>Sustain</source>
-        <translation type="unfinished">Sustain</translation>
+        <translation>Sustain</translation>
     </message>
     <message>
         <source>Release</source>
-        <translation type="unfinished">Release</translation>
+        <translation>Release</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_Filter</name>
     <message>
         <source>Filter</source>
-        <translation type="unfinished">Suodin</translation>
+        <translation>Suodin</translation>
     </message>
     <message>
         <source>Rev 3 (CEM3320)</source>
-        <translation type="unfinished"></translation>
+        <translation>Rev 3 (CEM3320)</translation>
     </message>
     <message>
         <source>Rev 2 (SSM2040)</source>
-        <translation type="unfinished"></translation>
+        <translation>Rev 2 (SSM2040)</translation>
     </message>
     <message>
         <source>Cutoff</source>
-        <translation type="unfinished">Cutoff</translation>
+        <translation>Cutoff</translation>
     </message>
     <message>
         <source>Resonance</source>
-        <translation type="unfinished">Resonanssi</translation>
+        <translation>Resonanssi</translation>
     </message>
     <message>
         <source>Env Amount</source>
-        <translation type="unfinished"></translation>
+        <translation>Verhokäyrän määrä</translation>
     </message>
     <message>
         <source>Keyboard</source>
-        <translation type="unfinished">Koskettimisto</translation>
+        <translation>Koskettimisto</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_Global</name>
     <message>
         <source>Voice &amp; Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Äänet ja koskettimisto</translation>
     </message>
     <message>
         <source>Unison</source>
-        <translation type="unfinished">Unisono</translation>
+        <translation>Unisono</translation>
     </message>
     <message>
         <source>Stacks all five voices on a single note</source>
-        <translation type="unfinished"></translation>
+        <translation>Pinoaa kaikki viisi ääntä yhdelle nuotille</translation>
     </message>
     <message>
         <source>Unison Detune</source>
-        <translation type="unfinished">Unisonon viritysero</translation>
+        <translation>Unisonon viritysero</translation>
     </message>
     <message>
         <source>Priority</source>
-        <translation type="unfinished">Prioriteetti</translation>
+        <translation>Prioriteetti</translation>
     </message>
     <message>
         <source>Low</source>
-        <translation type="unfinished"></translation>
+        <translation>Matalin</translation>
     </message>
     <message>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>Korkein</translation>
     </message>
     <message>
         <source>Last</source>
-        <translation type="unfinished">Viimeisin</translation>
+        <translation>Viimeisin</translation>
     </message>
     <message>
         <source>Glide</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>Vintage</source>
-        <translation type="unfinished">Vintage</translation>
+        <translation>Vintage</translation>
     </message>
     <message>
         <source>Per-voice tolerance and analog drift across oscillators, filters, and envelopes</source>
-        <translation type="unfinished"></translation>
+        <translation>Äänikohtainen toleranssi ja analoginen ajautuma oskillaattoreissa, suotimissa ja verhokäyrissä</translation>
     </message>
     <message>
         <source>Pan Spread</source>
-        <translation type="unfinished">Panoroinnin levitys</translation>
+        <translation>Panoroinnin levitys</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
-        <translation type="unfinished">Voimakkuusherkkyys</translation>
+        <translation>Voimakkuusherkkyys</translation>
     </message>
     <message>
         <source>Pitch Bend Range</source>
-        <translation type="unfinished">Pitch bend -alue</translation>
+        <translation>Pitch bend -alue</translation>
     </message>
     <message>
         <source>Output</source>
-        <translation type="unfinished">Ulostulo</translation>
+        <translation>Ulostulo</translation>
     </message>
     <message>
         <source>LPF Cutoff</source>
-        <translation type="unfinished">LPF cutoff</translation>
+        <translation>LPF cutoff</translation>
     </message>
     <message>
         <source>HPF Cutoff</source>
-        <translation type="unfinished">HPF cutoff</translation>
+        <translation>HPF cutoff</translation>
     </message>
     <message>
         <source>Gain</source>
-        <translation type="unfinished">Vahvistus</translation>
+        <translation>Vahvistus</translation>
     </message>
     <message>
         <source>Fader</source>
-        <translation type="unfinished">Liuku</translation>
+        <translation>Liuku</translation>
     </message>
     <message>
         <source>Pan</source>
-        <translation type="unfinished">Panorointi</translation>
+        <translation>Panorointi</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_Lfo</name>
     <message>
         <source>LFO</source>
-        <translation type="unfinished">LFO</translation>
+        <translation>LFO</translation>
     </message>
     <message>
         <source>Rate</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>Saw</source>
-        <translation type="unfinished">Saha</translation>
+        <translation>Saha</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished">Kolmio</translation>
+        <translation>Kolmio</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Kanttiaalto</translation>
+        <translation>Kanttiaalto</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_Mixer</name>
     <message>
         <source>Mixer</source>
-        <translation type="unfinished">Mikseri</translation>
+        <translation>Mikseri</translation>
     </message>
     <message>
         <source>Osc A</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc A</translation>
     </message>
     <message>
         <source>Osc B</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc B</translation>
     </message>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">Kohina</translation>
+        <translation>Kohina</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_OscA</name>
     <message>
         <source>Oscillator A</source>
-        <translation type="unfinished"></translation>
+        <translation>Oskillaattori A</translation>
     </message>
     <message>
         <source>Frequency</source>
-        <translation type="unfinished">Taajuus</translation>
+        <translation>Taajuus</translation>
     </message>
     <message>
         <source>Saw</source>
-        <translation type="unfinished">Saha</translation>
+        <translation>Saha</translation>
     </message>
     <message>
         <source>Pulse</source>
-        <translation type="unfinished">Pulssi</translation>
+        <translation>Pulssi</translation>
     </message>
     <message>
         <source>Pulse Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulssinleveys</translation>
     </message>
     <message>
         <source>Sync</source>
-        <translation type="unfinished">Sync</translation>
+        <translation>Sync</translation>
     </message>
     <message>
         <source>Hard-syncs Oscillator A&apos;s phase to Oscillator B</source>
-        <translation type="unfinished"></translation>
+        <translation>Kovatahdistus: lukitsee Oskillaattori A:n vaiheen Oskillaattori B:hen</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_OscB</name>
     <message>
         <source>Oscillator B</source>
-        <translation type="unfinished"></translation>
+        <translation>Oskillaattori B</translation>
     </message>
     <message>
         <source>Frequency</source>
-        <translation type="unfinished">Taajuus</translation>
+        <translation>Taajuus</translation>
     </message>
     <message>
         <source>Fine</source>
-        <translation type="unfinished"></translation>
+        <translation>Hienoviritys</translation>
     </message>
     <message>
         <source>Saw</source>
-        <translation type="unfinished">Saha</translation>
+        <translation>Saha</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished">Kolmio</translation>
+        <translation>Kolmio</translation>
     </message>
     <message>
         <source>Pulse</source>
-        <translation type="unfinished">Pulssi</translation>
+        <translation>Pulssi</translation>
     </message>
     <message>
         <source>Pulse Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulssinleveys</translation>
     </message>
     <message>
         <source>Low Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Matala taaj.</translation>
     </message>
     <message>
         <source>Drops Oscillator B to sub-audio rates for use as a per-voice modulation source</source>
-        <translation type="unfinished"></translation>
+        <translation>Pudottaa Oskillaattori B:n kuuloalueen alapuolelle äänikohtaiseksi modulaatiolähteeksi</translation>
     </message>
     <message>
         <source>Keyboard</source>
-        <translation type="unfinished">Koskettimisto</translation>
+        <translation>Koskettimisto</translation>
     </message>
     <message>
         <source>Tracks keyboard pitch; off holds Oscillator B at a fixed pitch</source>
-        <translation type="unfinished"></translation>
+        <translation>Seuraa koskettimiston sävelkorkeutta; pois päältä pitää Oskillaattori B:n kiinteässä sävelkorkeudessa</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_PolyMod</name>
     <message>
         <source>Poly-Mod Sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Poly-Mod-lähteet</translation>
     </message>
     <message>
         <source>Filter Env</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodinverhokäyrä</translation>
     </message>
     <message>
         <source>Osc B</source>
-        <translation type="unfinished"></translation>
+        <translation>Osc B</translation>
     </message>
     <message>
         <source>Destinations</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohteet</translation>
     </message>
     <message>
         <source>Freq A</source>
-        <translation type="unfinished"></translation>
+        <translation>Taaj. A</translation>
     </message>
     <message>
         <source>PW A</source>
-        <translation type="unfinished"></translation>
+        <translation>PW A</translation>
     </message>
     <message>
         <source>Filter</source>
-        <translation type="unfinished">Suodin</translation>
+        <translation>Suodin</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_Presets</name>
     <message>
         <source>Preset:</source>
-        <translation type="unfinished">Esiasetus:</translation>
+        <translation>Esiasetus:</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Tallenna</translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>A five-voice analog synthesizer after the Prophet-5</source>
-        <translation type="unfinished"></translation>
+        <translation>Viisiääninen analogisyntetisaattori Prophet-5:n tapaan</translation>
     </message>
 </context>
 <context>
     <name>Synth5Dialog_WheelMod</name>
     <message>
         <source>Wheel-Mod</source>
-        <translation type="unfinished"></translation>
+        <translation>Wheel-Mod</translation>
     </message>
     <message>
         <source>Source Mix (LFO / Noise)</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähdesekoitus (LFO / Kohina)</translation>
     </message>
     <message>
         <source>Mod Depth</source>
-        <translation type="unfinished">Modulaation syvyys</translation>
+        <translation>Modulaation syvyys</translation>
     </message>
     <message>
         <source>Freq A</source>
-        <translation type="unfinished"></translation>
+        <translation>Taaj. A</translation>
     </message>
     <message>
         <source>Freq B</source>
-        <translation type="unfinished"></translation>
+        <translation>Taaj. B</translation>
     </message>
     <message>
         <source>PW A</source>
-        <translation type="unfinished"></translation>
+        <translation>PW A</translation>
     </message>
     <message>
         <source>PW B</source>
-        <translation type="unfinished"></translation>
+        <translation>PW B</translation>
     </message>
     <message>
         <source>Filter</source>
-        <translation type="unfinished">Suodin</translation>
+        <translation>Suodin</translation>
     </message>
 </context>
 <context>
@@ -20341,7 +20457,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Drive / Analog</source>
-        <translation type="unfinished"></translation>
+        <translation>Drive / Analoginen</translation>
     </message>
     <message>
         <source>Scope</source>
@@ -20391,15 +20507,15 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>How far the whole voice wanders out of tune. Every oscillator of the voice moves together, so this is the note drifting rather than the oscillators drifting apart.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon koko ääni vaeltaa epävireeseen. Äänen jokainen oskillaattori liikkuu yhdessä, joten kyseessä on nuotin ajautuminen eikä oskillaattoreiden irtoaminen toisistaan.</translation>
     </message>
     <message>
         <source>Instability</source>
-        <translation type="unfinished">Epävakaus</translation>
+        <translation>Epävakaus</translation>
     </message>
     <message>
         <source>How far each oscillator wanders on its own. Two of them at the same pitch then beat slowly against each other instead of summing into one waveform that never moves, which is what a stack of VCOs sounds like when none of them can hold its tuning.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon kukin oskillaattori vaeltaa omillaan. Kaksi samassa sävelkorkeudessa olevaa oskillaattoria huojuu tällöin hitaasti toisiaan vasten sen sijaan, että ne summautuisivat liikkumattomaksi aaltomuodoksi — juuri tältä VCO-pino kuulostaa, kun mikään niistä ei pidä virettään täysin.</translation>
     </message>
 </context>
 <context>
@@ -20468,7 +20584,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>SynthDialog_Drive</name>
     <message>
         <source>Filter Drive</source>
-        <translation type="unfinished"></translation>
+        <translation>Suotimen Drive</translation>
     </message>
     <message>
         <source>Drive</source>
@@ -20476,11 +20592,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>How hard the low pass is driven. The peaks and the resonance fold inside the filter rather than in front of it, so the tone thickens and the resonant peak compresses instead of tearing. At zero the filter is the clean one every patch was made on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka kovaa alipäästösuodinta ajetaan. Huiput ja resonanssi taittuvat suotimen sisällä eivätkä sen edessä, joten sävy paksunee ja resonanssihuippu kompressoituu repeämisen sijaan. Nollassa suodin on puhdas, jolla kaikki patchit alun perin tehtiin.</translation>
     </message>
     <message>
         <source>Drive works on the main low pass, not on the per-oscillator filters. The level is held roughly where it was, so the knob changes the tone rather than the balance.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drive vaikuttaa pääalipäästöön, ei oskillaattorikohtaisiin suotimiin. Taso pysyy suurin piirtein ennallaan, joten säädin muuttaa sävyä eikä äänenvoimakkuustasapainoa.</translation>
     </message>
 </context>
 <context>
@@ -20499,19 +20615,19 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply the low pass rolls off. The gentler one keeps the top of a sound where the steeper one takes it away.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi alipäästö vaimentaa. Loivempi säilyttää äänen yläpään siinä missä jyrkempi leikkaa sen pois.</translation>
     </message>
     <message>
         <source>LPF Key Track</source>
-        <translation type="unfinished"></translation>
+        <translation>LPF koskettimen seuranta</translation>
     </message>
     <message>
         <source>How far the note played moves the LPF cutoff. The high pass does not follow the keyboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon soitettu nuotti siirtää LPF:n rajataajuutta. Ylipäästö ei seuraa koskettimistoa.</translation>
     </message>
     <message>
         <source>HPF Cutoff</source>
@@ -20519,11 +20635,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply the high pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
 </context>
 <context>
@@ -20581,11 +20697,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Rate Divider</source>
-        <translation type="unfinished">Nopeuden jakaja</translation>
+        <translation>Nopeuden jakaja</translation>
     </message>
     <message>
         <source>Divides the Rate by up to %1, in both modes: a tempo-locked LFO stretched over several bars, a free-running one over minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden enintään luvulla %1 molemmissa tiloissa: tempoon lukittu LFO venyy useiden tahtien yli ja vapaasti juokseva minuuttien yli.</translation>
     </message>
     <message>
         <source>Intensity</source>
@@ -20597,7 +20713,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Fade</source>
-        <translation type="unfinished"></translation>
+        <translation>Häivytys</translation>
     </message>
 </context>
 <context>
@@ -20620,11 +20736,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Rate Divider</source>
-        <translation type="unfinished">Nopeuden jakaja</translation>
+        <translation>Nopeuden jakaja</translation>
     </message>
     <message>
         <source>Divides the Rate by up to %1, in both modes: a tempo-locked LFO stretched over several bars, a free-running one over minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden enintään luvulla %1 molemmissa tiloissa: tempoon lukittu LFO venyy useiden tahtien yli ja vapaasti juokseva minuuttien yli.</translation>
     </message>
     <message>
         <source>Intensity</source>
@@ -20636,7 +20752,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Fade</source>
-        <translation type="unfinished"></translation>
+        <translation>Häivytys</translation>
     </message>
 </context>
 <context>
@@ -20748,15 +20864,15 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>A general purpose 6-voice synthesizer</source>
@@ -20795,19 +20911,19 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Phase Randomness</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaiheen satunnaisuus</translation>
     </message>
     <message>
         <source>How random each note&apos;s starting phases are. 100% starts every voice somewhere new, so notes of a unison stack differ in loudness; 0% starts every note from the same spread, so each is as loud as the next. Off while Phase Sync is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka satunnaisia kunkin nuotin aloitusvaiheet ovat. 100 % aloittaa jokaisen äänen uudesta kohdasta, joten unisonopinon nuotit vaihtelevat äänekkyydeltään; 0 % aloittaa jokaisen nuotin samasta hajonnasta, jolloin kaikki soivat yhtä kovaa. Pois käytöstä kun Phase Sync on päällä.</translation>
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>LPF Cutoff</source>
@@ -20815,7 +20931,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Rolls the top off this oscillator alone, before it reaches the mix and the voice&apos;s own filter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Leikkaa yläpäätä vain tältä oskillaattorilta ennen kuin se saavuttaa miksauksen ja äänen oman suotimen.</translation>
     </message>
     <message>
         <source>LPF Resonance</source>
@@ -20827,7 +20943,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Thins out this oscillator alone, which is how one is made to sit under another rather than against it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohentaa vain tätä oskillaattoria, jolloin yksi oskillaattori saadaan istumaan toisen alle eikä sitä vastaan.</translation>
     </message>
     <message>
         <source>Filter</source>
@@ -20878,11 +20994,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>LPF Cutoff</source>
@@ -20890,7 +21006,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Rolls the top off this oscillator alone, before it reaches the mix and the voice&apos;s own filter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Leikkaa yläpäätä vain tältä oskillaattorilta ennen kuin se saavuttaa miksauksen ja äänen oman suotimen.</translation>
     </message>
     <message>
         <source>LPF Resonance</source>
@@ -20902,7 +21018,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Thins out this oscillator alone, which is how one is made to sit under another rather than against it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohentaa vain tätä oskillaattoria, jolloin yksi oskillaattori saadaan istumaan toisen alle eikä sitä vastaan.</translation>
     </message>
     <message>
         <source>Filter</source>
@@ -20937,11 +21053,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>LPF Cutoff</source>
@@ -20949,7 +21065,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Rolls the top off this oscillator alone, before it reaches the mix and the voice&apos;s own filter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Leikkaa yläpäätä vain tältä oskillaattorilta ennen kuin se saavuttaa miksauksen ja äänen oman suotimen.</translation>
     </message>
     <message>
         <source>LPF Resonance</source>
@@ -20961,7 +21077,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Thins out this oscillator alone, which is how one is made to sit under another rather than against it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohentaa vain tätä oskillaattoria, jolloin yksi oskillaattori saadaan istumaan toisen alle eikä sitä vastaan.</translation>
     </message>
     <message>
         <source>Filter</source>
@@ -20972,7 +21088,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>SynthDialog_Vco4</name>
     <message>
         <source>VCO 4</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO 4</translation>
     </message>
     <message>
         <source>Pitch</source>
@@ -20992,15 +21108,15 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Hard Sync to VCO3</source>
-        <translation type="unfinished"></translation>
+        <translation>Kovatahdistus VCO3:een</translation>
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>LPF Cutoff</source>
@@ -21008,7 +21124,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Rolls the top off this oscillator alone, before it reaches the mix and the voice&apos;s own filter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Leikkaa yläpäätä vain tältä oskillaattorilta ennen kuin se saavuttaa miksauksen ja äänen oman suotimen.</translation>
     </message>
     <message>
         <source>LPF Resonance</source>
@@ -21020,7 +21136,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Thins out this oscillator alone, which is how one is made to sit under another rather than against it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohentaa vain tätä oskillaattoria, jolloin yksi oskillaattori saadaan istumaan toisen alle eikä sitä vastaan.</translation>
     </message>
     <message>
         <source>Filter</source>
@@ -21079,6 +21195,470 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>SynthSawDialog</name>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>01 Fourier / Gibbs</source>
+        <translation>01 Fourier / Gibbs</translation>
+    </message>
+    <message>
+        <source>02 Lanczos Smooth</source>
+        <translation>02 Lanczos Smooth</translation>
+    </message>
+    <message>
+        <source>03 PolyBLEP</source>
+        <translation>03 PolyBLEP</translation>
+    </message>
+    <message>
+        <source>04 Curved Ramp</source>
+        <translation>04 Kaareva ramppi</translation>
+    </message>
+    <message>
+        <source>Oscillator &amp; Unison</source>
+        <translation>Oskillaattori ja unisono</translation>
+    </message>
+    <message>
+        <source>Filter &amp; Envelopes</source>
+        <translation>Suodin ja verhokäyrät</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Modulaatio</translation>
+    </message>
+    <message>
+        <source>Scope</source>
+        <translation>Oskilloskooppi</translation>
+    </message>
+</context>
+<context>
+    <name>SynthSawDialog_Envelopes</name>
+    <message>
+        <source>Amp Envelope</source>
+        <translation>Amplitudiverhokäyrä</translation>
+    </message>
+    <message>
+        <source>Attack</source>
+        <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Sustain</source>
+        <translation>Sustain</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Release</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Käyrä</translation>
+    </message>
+    <message>
+        <source>Filter Envelope</source>
+        <translation>Suodinverhokäyrä</translation>
+    </message>
+</context>
+<context>
+    <name>SynthSawDialog_Filter</name>
+    <message>
+        <source>Non-Linear Filter</source>
+        <translation>Epälineaarinen suodin</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Malli</translation>
+    </message>
+    <message>
+        <source>Ladder (24 dB)</source>
+        <translation>Ladder (24 dB)</translation>
+    </message>
+    <message>
+        <source>MS (Sallen-Key)</source>
+        <translation>MS (Sallen-Key)</translation>
+    </message>
+    <message>
+        <source>SVF (12 dB)</source>
+        <translation>SVF (12 dB)</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>Cutoff</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonanssi</translation>
+    </message>
+    <message>
+        <source>Drive</source>
+        <translation>Drive</translation>
+    </message>
+    <message>
+        <source>Stereo Width</source>
+        <translation>Stereoleveys</translation>
+    </message>
+    <message>
+        <source>Filter Mod &amp; Phase</source>
+        <translation>Suotimen modulaatio ja vaihe</translation>
+    </message>
+    <message>
+        <source>Env Amount</source>
+        <translation>Verhokäyrän määrä</translation>
+    </message>
+    <message>
+        <source>Key Tracking</source>
+        <translation>Koskettimen seuranta</translation>
+    </message>
+    <message>
+        <source>Velocity -&gt; Filter</source>
+        <translation>Voimakkuus -&gt; Suodin</translation>
+    </message>
+    <message>
+        <source>Phase Mode</source>
+        <translation>Vaihetila</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <translation>Vapaa</translation>
+    </message>
+    <message>
+        <source>Retrigger</source>
+        <translation>Uudelleenliipaisu</translation>
+    </message>
+    <message>
+        <source>Phase Random</source>
+        <translation>Satunnainen vaihe</translation>
+    </message>
+</context>
+<context>
+    <name>SynthSawDialog_Global</name>
+    <message>
+        <source>Global</source>
+        <translation>Yleiset</translation>
+    </message>
+    <message>
+        <source>Voice Mode</source>
+        <translation>Äänitila</translation>
+    </message>
+    <message>
+        <source>Poly</source>
+        <translation>Poly</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Mono</translation>
+    </message>
+    <message>
+        <source>Legato</source>
+        <translation>Legato</translation>
+    </message>
+    <message>
+        <source>Osc Octave</source>
+        <translation>Osk. oktaavi</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>Viritys</translation>
+    </message>
+    <message>
+        <source>Glide</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pitch Bend Range</source>
+        <translation>Pitch bend -alue</translation>
+    </message>
+    <message>
+        <source>Velocity Sensitivity</source>
+        <translation>Voimakkuusherkkyys</translation>
+    </message>
+    <message>
+        <source>LPF Cutoff</source>
+        <translation>LPF cutoff</translation>
+    </message>
+    <message>
+        <source>HPF Cutoff</source>
+        <translation>HPF cutoff</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Vahvistus</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Liuku</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorointi</translation>
+    </message>
+</context>
+<context>
+    <name>SynthSawDialog_Mod</name>
+    <message>
+        <source>Mod Slot %1</source>
+        <translation>Mod-paikka %1</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Lähde</translation>
+    </message>
+    <message>
+        <source>LFO Free</source>
+        <translation>LFO vapaa</translation>
+    </message>
+    <message>
+        <source>LFO Sync</source>
+        <translation>LFO Sync</translation>
+    </message>
+    <message>
+        <source>Envelope</source>
+        <translation>Verhokäyrä</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>Aalto</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation>Saha</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Kolmio</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Kanttiaalto</translation>
+    </message>
+    <message>
+        <source>Sine</source>
+        <translation>Sini</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Satunnainen</translation>
+    </message>
+    <message>
+        <source>Smooth Rnd</source>
+        <translation>Pehmeä satunn.</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Nopeus</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Kohde</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Cutoff</source>
+        <translation>Cutoff</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonanssi</translation>
+    </message>
+    <message>
+        <source>Model Morph</source>
+        <translation>Mallin morfaus</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Käyrä</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>Luonne</translation>
+    </message>
+    <message>
+        <source>Odd / Even</source>
+        <translation>Pariton / Parillinen</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Sävelkorkeus</translation>
+    </message>
+    <message>
+        <source>Unison Detune</source>
+        <translation>Unisonon viritysero</translation>
+    </message>
+    <message>
+        <source>Unison Width</source>
+        <translation>Unisonon leveys</translation>
+    </message>
+    <message>
+        <source>Amp</source>
+        <translation>Vahvistin</translation>
+    </message>
+    <message>
+        <source>Amount</source>
+        <translation>Määrä</translation>
+    </message>
+</context>
+<context>
+    <name>SynthSawDialog_Oscillator</name>
+    <message>
+        <source>Saw Oscillator</source>
+        <translation>Sahaoskillaattori</translation>
+    </message>
+    <message>
+        <source>Fourier</source>
+        <translation>Fourier</translation>
+    </message>
+    <message>
+        <source>Lanczos</source>
+        <translation>Lanczos</translation>
+    </message>
+    <message>
+        <source>PolyBLEP</source>
+        <translation>PolyBLEP</translation>
+    </message>
+    <message>
+        <source>Curved</source>
+        <translation>Kaareva</translation>
+    </message>
+    <message>
+        <source>Model Morph</source>
+        <translation>Mallin morfaus</translation>
+    </message>
+    <message>
+        <source>Crossfades seamlessly between 01 Fourier/Gibbs, 02 Lanczos Smooth, 03 PolyBLEP, and 04 Curved Ramp</source>
+        <translation>Ristihäivyttää saumattomasti mallien 01 Fourier/Gibbs, 02 Lanczos Smooth, 03 PolyBLEP ja 04 Kaareva ramppi välillä</translation>
+    </message>
+    <message>
+        <source>Gibbs Ringing</source>
+        <translation>Gibbs-soiminen</translation>
+    </message>
+    <message>
+        <source>Lanczos Smooth</source>
+        <translation>Lanczos Smooth</translation>
+    </message>
+    <message>
+        <source>Fold / Character</source>
+        <translation>Taittuminen / Luonne</translation>
+    </message>
+    <message>
+        <source>Reset Slew</source>
+        <translation>Nollauksen nousunopeus</translation>
+    </message>
+    <message>
+        <source>Curve / Tilt</source>
+        <translation>Käyrä / Kallistus</translation>
+    </message>
+    <message>
+        <source>Odd / Even</source>
+        <translation>Pariton / Parillinen</translation>
+    </message>
+    <message>
+        <source>Spectrum</source>
+        <translation>Spektri</translation>
+    </message>
+    <message>
+        <source>Spectral Tilt</source>
+        <translation>Spektrin kallistus</translation>
+    </message>
+    <message>
+        <source>Harmonic Limit</source>
+        <translation>Yläsävelraja</translation>
+    </message>
+    <message>
+        <source>Sub Oscillator (-1 Oct)</source>
+        <translation>Sub-oskillaattori (-1 okt.)</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Aaltomuoto</translation>
+    </message>
+    <message>
+        <source>Sine</source>
+        <translation>Sini</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Kolmio</translation>
+    </message>
+    <message>
+        <source>Saw</source>
+        <translation>Saha</translation>
+    </message>
+    <message>
+        <source>Sub Level</source>
+        <translation>Sub-taso</translation>
+    </message>
+</context>
+<context>
+    <name>SynthSawDialog_Presets</name>
+    <message>
+        <source>Preset:</source>
+        <translation>Esiasetus:</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Save the current settings as a preset of your own</source>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Delete the selected preset of your own</source>
+        <translation>Poista valittu oma esiasetus</translation>
+    </message>
+    <message>
+        <source>16-voice polyphonic sawtooth synthesizer with 4 morphable saw models</source>
+        <translation>16-ääninen polyfoninen saha-aaltosyntetisaattori 4 morfattavalla sahamallilla</translation>
+    </message>
+</context>
+<context>
+    <name>SynthSawDialog_Unison</name>
+    <message>
+        <source>Stereo Unison</source>
+        <translation>Stereounisono</translation>
+    </message>
+    <message>
+        <source>Voices</source>
+        <translation>Äänet</translation>
+    </message>
+    <message>
+        <source>Detune</source>
+        <translation>Viritysero</translation>
+    </message>
+    <message>
+        <source>Stereo Width</source>
+        <translation>Stereoleveys</translation>
+    </message>
+    <message>
+        <source>Blend</source>
+        <translation>Sekoitus</translation>
+    </message>
+    <message>
+        <source>Analog Drift</source>
+        <translation>Analoginen ajautuma</translation>
+    </message>
+</context>
+<context>
     <name>TrackHeader</name>
     <message>
         <source>Set velocity scale for this TRACK, 0-100 %. All note velocities will be scaled according to this setting.</source>
@@ -21090,7 +21670,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Assign a device...</source>
-        <translation type="unfinished"></translation>
+        <translation>Liitä laite...</translation>
     </message>
     <message>
         <source>Open %1</source>
@@ -21098,7 +21678,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Assign a device to this track...</source>
-        <translation type="unfinished"></translation>
+        <translation>Liitä laite tähän raitaan...</translation>
     </message>
     <message>
         <source>Track name</source>
@@ -21411,11 +21991,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>TremoloDialog</name>
     <message>
         <source>Tremolo (Slot %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tremolo (Paikka %1)</translation>
     </message>
     <message>
         <source>Level modulated by an LFO: the Auto Panner&apos;s mechanism pointed at loudness instead of position. Unlike panning it survives a fold to mono, because it genuinely takes level away and puts it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>LFO:lla moduloitu taso: Auto Pannerin mekanismi kohdistettuna äänenvoimakkuuteen sijainnin sijaan. Toisin kuin panorointi, tämä säilyy monoksi summattuna, koska se oikeasti laskee ja palauttaa tasoa.</translation>
     </message>
     <message>
         <source>Waveform</source>
@@ -21427,7 +22007,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>How much level the deepest point takes away. The loudest the tremolo ever is equals the signal that went in</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka paljon tasoa syvin kohta laskee. Tremolon kovin taso on enimmillään sama kuin sisään tullut signaali</translation>
     </message>
     <message>
         <source>Stereo Phase</source>
@@ -21435,7 +22015,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>At zero both channels duck together. At a hundred and eighty they duck in opposition, and the sound swings between the speakers</source>
-        <translation type="unfinished"></translation>
+        <translation>Nollassa molemmat kanavat vaimenevat yhdessä. Sadassakahdeksassakymmenessä asteessa ne vaimenevat vastakkain ja ääni keinuu kaiuttimien välillä</translation>
     </message>
     <message>
         <source>Rate</source>
@@ -21443,7 +22023,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Used when Sync is off</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytetään kun Sync on pois päältä</translation>
     </message>
     <message>
         <source>Rate Divider</source>
@@ -21451,7 +22031,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Divides the rate in both modes, so the tremolo can breathe over bars rather than beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden molemmissa tiloissa, jotta tremolo voi hengittää tahtien eikä vain iskujen yli</translation>
     </message>
 </context>
 <context>
@@ -21494,11 +22074,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Sample-peak detection enabled with BPM-synced dual-stage recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sample-Peak-tunnistus käytössä BPM-tahdistetulla kaksivaiheisella palautumisella.</translation>
     </message>
     <message>
         <source>Sample-peak detection enabled with manual single-stage recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sample-Peak-tunnistus käytössä manuaalisella yksivaiheisella palautumisella.</translation>
     </message>
     <message>
         <source>Reduction</source>
@@ -21688,7 +22268,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>VerticalLevelMeterBar</name>
     <message>
         <source>%1: %2 dBFS peak, %3 dBFS RMS. The marker is %4 dBFS.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 dBFS huippu, %3 dBFS RMS. Merkki on %4 dBFS.</translation>
     </message>
 </context>
 <context>
@@ -21761,7 +22341,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>WaveformView</name>
     <message>
         <source>max %1 BPM</source>
-        <translation type="unfinished"></translation>
+        <translation>maks. %1 BPM</translation>
     </message>
 </context>
 <context>
@@ -21815,7 +22395,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Velocity Sensitivity</source>
-        <translation type="unfinished">Voimakkuusherkkyys</translation>
+        <translation>Voimakkuusherkkyys</translation>
     </message>
 </context>
 <context>
@@ -21834,11 +22414,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>LPF Slope</source>
-        <translation type="unfinished">LPF-jyrkkyys</translation>
+        <translation>LPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply the low pass rolls off. The gentler one keeps the top of a sound where the steeper one takes it away.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi alipäästö vaimentaa. Loivempi säilyttää äänen yläpään siinä missä jyrkempi leikkaa sen pois.</translation>
     </message>
     <message>
         <source>HPF Cutoff</source>
@@ -21846,11 +22426,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>HPF Slope</source>
-        <translation type="unfinished">HPF-jyrkkyys</translation>
+        <translation>HPF-jyrkkyys</translation>
     </message>
     <message>
         <source>How steeply the high pass rolls off. The steeper one clears more out of the way at the same cutoff.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka jyrkästi ylipäästö vaimentaa. Jyrkempi raivaa samalla rajataajuudella enemmän tieltä.</translation>
     </message>
 </context>
 <context>
@@ -21865,11 +22445,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Phase Randomness</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaiheen satunnaisuus</translation>
     </message>
     <message>
         <source>How random each note&apos;s starting phases are. 100% starts every voice somewhere new, so notes of a unison stack differ in loudness; 0% starts every note from the same spread, so each is as loud as the next.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuinka satunnaisia kunkin nuotin aloitusvaiheet ovat. 100 % aloittaa jokaisen äänen uudesta kohdasta, joten unisonopinon nuotit vaihtelevat äänekkyydeltään; 0 % aloittaa jokaisen nuotin samasta hajonnasta, jolloin kaikki soivat yhtä kovaa.</translation>
     </message>
     <message>
         <source>Portamento</source>
@@ -21916,11 +22496,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Rate Divider</source>
-        <translation type="unfinished">Nopeuden jakaja</translation>
+        <translation>Nopeuden jakaja</translation>
     </message>
     <message>
         <source>Divides the Rate by up to %1, in both modes: a tempo-locked LFO stretched over several bars, a free-running one over minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden enintään luvulla %1 molemmissa tiloissa: tempoon lukittu LFO venyy useiden tahtien yli ja vapaasti juokseva minuuttien yli.</translation>
     </message>
     <message>
         <source>Intensity</source>
@@ -21932,7 +22512,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Fade</source>
-        <translation type="unfinished"></translation>
+        <translation>Häivytys</translation>
     </message>
 </context>
 <context>
@@ -21955,11 +22535,11 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Rate Divider</source>
-        <translation type="unfinished">Nopeuden jakaja</translation>
+        <translation>Nopeuden jakaja</translation>
     </message>
     <message>
         <source>Divides the Rate by up to %1, in both modes: a tempo-locked LFO stretched over several bars, a free-running one over minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa nopeuden enintään luvulla %1 molemmissa tiloissa: tempoon lukittu LFO venyy useiden tahtien yli ja vapaasti juokseva minuuttien yli.</translation>
     </message>
     <message>
         <source>Intensity</source>
@@ -21971,7 +22551,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Fade</source>
-        <translation type="unfinished"></translation>
+        <translation>Häivytys</translation>
     </message>
 </context>
 <context>
@@ -22105,27 +22685,27 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>WavetableSynthDialog_Presets</name>
     <message>
         <source>Preset:</source>
-        <translation type="unfinished">Esiasetus:</translation>
+        <translation>Esiasetus:</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Tallenna</translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Save the current settings as a preset of your own</source>
-        <translation type="unfinished">Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
+        <translation>Tallenna nykyiset asetukset omaksi esiasetukseksi</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Delete the selected preset of your own</source>
-        <translation type="unfinished">Poista valittu oma esiasetus</translation>
+        <translation>Poista valittu oma esiasetus</translation>
     </message>
     <message>
         <source>Eight voices, six wavetables</source>
-        <translation type="unfinished"></translation>
+        <translation>Kahdeksan ääntä, kuusi aaltotaulukkoa</translation>
     </message>
 </context>
 <context>
@@ -22189,15 +22769,15 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>noteahead::Application</name>
     <message>
         <source>This version does not know these devices, so their slots are shown as empty:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämä versio ei tunne näitä laitteita, joten niiden paikat näytetään tyhjinä:</translation>
     </message>
     <message>
         <source>Their settings are kept and saved back, so nothing is lost by working on the project here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Niiden asetukset säilytetään ja tallennetaan takaisin, joten mitään ei katoa projektia täällä muokatessa.</translation>
     </message>
     <message>
         <source>The project loaded, but these samples could not be read:</source>
-        <translation type="unfinished"></translation>
+        <translation>Projekti ladattiin, mutta näitä sampleja ei voitu lukea:</translation>
     </message>
     <message>
         <source>The project needs to be saved before audio can be recorded.</source>
@@ -22213,6 +22793,14 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>sends pre-fader</source>
         <translation>lähdöt ennen liukua</translation>
+    </message>
+    <message>
+        <source>CLIP</source>
+        <translation>CLIP</translation>
+    </message>
+    <message>
+        <source>+%1 pad FX</source>
+        <translation>+%1 pad FX</translation>
     </message>
     <message>
         <source>FADER</source>
@@ -22325,23 +22913,23 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Column cut in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Sarake leikattu kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Column copied in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Sarake kopioitu kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Copied column pasted in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopioitu sarake liitetty kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Column transposed in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Sarake transponoitu kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Column split by note</source>
-        <translation type="unfinished"></translation>
+        <translation>Sarake jaettu sävelen mukaan</translation>
     </message>
     <message>
         <source>Track cut</source>
@@ -22361,19 +22949,19 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Track cut in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Raita leikattu kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Track copied in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Raita kopioitu kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Copied track pasted in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopioitu raita liitetty kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Track transposed in all patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Raita transponoitu kaikissa kuvioissa</translation>
     </message>
     <message>
         <source>Pattern cut</source>
@@ -22420,7 +23008,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Stereo</source>
-        <translation type="unfinished">Stereo</translation>
+        <translation>Stereo</translation>
     </message>
     <message>
         <source>Dynamics</source>
@@ -22467,14 +23055,14 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>noteahead::FmDrumOperatorController</name>
     <message>
         <source>Operator</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori</translation>
     </message>
 </context>
 <context>
     <name>noteahead::FmOperatorController</name>
     <message>
         <source>Operator</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaattori</translation>
     </message>
 </context>
 <context>
@@ -22513,7 +23101,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Mod Index</source>
-        <translation type="unfinished"></translation>
+        <translation>Mod-indeksi</translation>
     </message>
     <message>
         <source>Feedback</source>
@@ -23528,7 +24116,7 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <name>noteahead::RenderWorker</name>
     <message>
         <source>Calibration canceled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrointi peruutettu.</translation>
     </message>
     <message>
         <source>Measured %1 s at 1x (%2 LUFS, %3 dBTP)</source>
@@ -23831,15 +24419,15 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     </message>
     <message>
         <source>Pitch 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Sävelkorkeus 4</translation>
     </message>
     <message>
         <source>VCO %1 LPF</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO %1 LPF</translation>
     </message>
     <message>
         <source>VCO %1 HPF</source>
-        <translation type="unfinished"></translation>
+        <translation>VCO %1 HPF</translation>
     </message>
     <message>
         <source>Multi LPF</source>
