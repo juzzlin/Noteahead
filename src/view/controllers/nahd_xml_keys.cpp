@@ -34,6 +34,7 @@
 #include "../../plugins/effects/resonance_tamer/resonance_tamer_keys.hpp"
 #include "../../plugins/effects/reverb/reverb_keys.hpp"
 #include "../../plugins/effects/reverb_224/reverb_224_keys.hpp"
+#include "../../plugins/effects/reverb_random_hall/reverb_random_hall_keys.hpp"
 #include "../../plugins/effects/room_mics/room_mics_keys.hpp"
 #include "../../plugins/effects/stereo_enhancer/stereo_enhancer_keys.hpp"
 #include "../../plugins/effects/stereo_exciter/stereo_exciter_keys.hpp"
@@ -57,6 +58,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_bassDecay { Constants::NahdXml::xmlKeyBassDecay() }
   , m_bassFreq { Constants::NahdXml::xmlKeyBassFreq() }
   , m_bassGain { Constants::NahdXml::xmlKeyBassGain() }
+  , m_bassMultiply { Constants::NahdXml::xmlKeyBassMultiply() }
   , m_beaterEnabled { Constants::NahdXml::xmlKeyBeaterEnabled() }
   , m_bias { Constants::NahdXml::xmlKeyBias() }
   , m_bitDepth { Constants::NahdXml::xmlKeyBitDepth() }
@@ -195,6 +197,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_sourceY { Constants::NahdXml::xmlKeySourceY() }
   , m_speed { Constants::NahdXml::xmlKeySpeed() }
   , m_splitFreq { Constants::NahdXml::xmlKeySplitFreq() }
+  , m_spin { Constants::NahdXml::xmlKeySpin() }
   , m_spread { Constants::NahdXml::xmlKeySpread() }
   , m_stages { Constants::NahdXml::xmlKeyStages() }
   , m_stereoMode { Constants::NahdXml::xmlKeyStereoMode() }
@@ -213,6 +216,7 @@ NahdXmlKeys::NahdXmlKeys(QObject * parent)
   , m_velocitySensitivity { Constants::NahdXml::xmlKeyVelocitySensitivity() }
   , m_vintage { Constants::NahdXml::xmlKeyVintage() }
   , m_wallMaterial { Constants::NahdXml::xmlKeyWallMaterial() }
+  , m_wander { Constants::NahdXml::xmlKeyWander() }
   , m_waveform { Constants::NahdXml::xmlKeyWaveform() }
   , m_width { Constants::NahdXml::xmlKeyWidth() }
   , m_zeroFill { Constants::NahdXml::xmlKeyZeroFill() }
