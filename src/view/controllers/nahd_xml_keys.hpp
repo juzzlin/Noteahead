@@ -40,6 +40,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString bassDecay MEMBER m_bassDecay CONSTANT)
     Q_PROPERTY(QString bassFreq MEMBER m_bassFreq CONSTANT)
     Q_PROPERTY(QString bassGain MEMBER m_bassGain CONSTANT)
+    Q_PROPERTY(QString bassMultiply MEMBER m_bassMultiply CONSTANT)
     Q_PROPERTY(QString beaterEnabled MEMBER m_beaterEnabled CONSTANT)
     Q_PROPERTY(QString bias MEMBER m_bias CONSTANT)
     Q_PROPERTY(QString bitDepth MEMBER m_bitDepth CONSTANT)
@@ -178,6 +179,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString sourceY MEMBER m_sourceY CONSTANT)
     Q_PROPERTY(QString speed MEMBER m_speed CONSTANT)
     Q_PROPERTY(QString splitFreq MEMBER m_splitFreq CONSTANT)
+    Q_PROPERTY(QString spin MEMBER m_spin CONSTANT)
     Q_PROPERTY(QString spread MEMBER m_spread CONSTANT)
     Q_PROPERTY(QString stages MEMBER m_stages CONSTANT)
     Q_PROPERTY(QString stereoMode MEMBER m_stereoMode CONSTANT)
@@ -196,6 +198,7 @@ class NahdXmlKeys : public QObject
     Q_PROPERTY(QString velocitySensitivity MEMBER m_velocitySensitivity CONSTANT)
     Q_PROPERTY(QString vintage MEMBER m_vintage CONSTANT)
     Q_PROPERTY(QString wallMaterial MEMBER m_wallMaterial CONSTANT)
+    Q_PROPERTY(QString wander MEMBER m_wander CONSTANT)
     Q_PROPERTY(QString waveform MEMBER m_waveform CONSTANT)
     Q_PROPERTY(QString width MEMBER m_width CONSTANT)
     Q_PROPERTY(QString zeroFill MEMBER m_zeroFill CONSTANT)
@@ -242,6 +245,7 @@ private:
     QString m_bassDecay;
     QString m_bassFreq;
     QString m_bassGain;
+    QString m_bassMultiply;
     QString m_beaterEnabled;
     QString m_bias;
     QString m_bitDepth;
@@ -380,6 +384,7 @@ private:
     QString m_sourceY;
     QString m_speed;
     QString m_splitFreq;
+    QString m_spin;
     QString m_spread;
     QString m_stages;
     QString m_stereoMode;
@@ -398,6 +403,7 @@ private:
     QString m_velocitySensitivity;
     QString m_vintage;
     QString m_wallMaterial;
+    QString m_wander;
     QString m_waveform;
     QString m_width;
     QString m_zeroFill;

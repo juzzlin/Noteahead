@@ -1,0 +1,12 @@
+noteahead_add_effect(
+    DOMAIN_SOURCES
+        reverb_random_hall.cpp
+        reverb_random_hall.hpp
+        reverb_random_hall_keys.cpp
+        reverb_random_hall_keys.hpp
+        reverb_random_hall_registration.cpp
+    VIEW_SOURCES
+        reverb_random_hall_view_registration.cpp
+    QML_FILES
+        RandomHallDialog.qml
+)

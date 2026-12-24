@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Reverb Random Hall: add Lexicon 480L-inspired stereo concert hall reverb with non-periodic Spin/Wander random modulation, Shape/Spread onset bloom, two-band RT60 decay + HF damping, optional Vintage converter stage, and 12 factory presets
+
 * Synth Saw: add 16-voice polyphonic sawtooth synthesizer with 4 morphable saw models (Fourier/Gibbs, Lanczos Smooth, PolyBLEP, Curved Ramp), 1-8 stereo unison layers, 3 per-voice non-linear filters (Ladder, MS Sallen-Key, SVF), 2 internal mod slots, live waveform preview & oscilloscope, and 12 factory presets
 
 * Audio Overview: add live wire flash signal pulses, track color accents, sidechain & modulation wires, per-pad sends, send effect chains, CPU/clip indicators, free 2D pan/Ctrl+wheel zoom, and Play/Stop controls
