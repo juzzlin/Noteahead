@@ -75,12 +75,16 @@ class SynthSawDialogModel : public DeviceDialogModel
     Q_PROPERTY(int mod1Rate READ mod1Rate WRITE setMod1Rate NOTIFY controlsChanged)
     Q_PROPERTY(int mod1Dest READ mod1Dest WRITE setMod1Dest NOTIFY controlsChanged)
     Q_PROPERTY(int mod1Amount READ mod1Amount WRITE setMod1Amount NOTIFY controlsChanged)
+    Q_PROPERTY(int mod1Delay READ mod1Delay WRITE setMod1Delay NOTIFY controlsChanged)
+    Q_PROPERTY(int mod1Fade READ mod1Fade WRITE setMod1Fade NOTIFY controlsChanged)
 
     Q_PROPERTY(int mod2Source READ mod2Source WRITE setMod2Source NOTIFY controlsChanged)
     Q_PROPERTY(int mod2Waveform READ mod2Waveform WRITE setMod2Waveform NOTIFY controlsChanged)
     Q_PROPERTY(int mod2Rate READ mod2Rate WRITE setMod2Rate NOTIFY controlsChanged)
     Q_PROPERTY(int mod2Dest READ mod2Dest WRITE setMod2Dest NOTIFY controlsChanged)
     Q_PROPERTY(int mod2Amount READ mod2Amount WRITE setMod2Amount NOTIFY controlsChanged)
+    Q_PROPERTY(int mod2Delay READ mod2Delay WRITE setMod2Delay NOTIFY controlsChanged)
+    Q_PROPERTY(int mod2Fade READ mod2Fade WRITE setMod2Fade NOTIFY controlsChanged)
 
     Q_PROPERTY(int voiceMode READ voiceMode WRITE setVoiceMode NOTIFY controlsChanged)
     Q_PROPERTY(int oscOctave READ oscOctave WRITE setOscOctave NOTIFY controlsChanged)
@@ -188,6 +192,10 @@ public:
     void setMod1Dest(int value);
     int mod1Amount() const;
     void setMod1Amount(int value);
+    int mod1Delay() const;
+    void setMod1Delay(int value);
+    int mod1Fade() const;
+    void setMod1Fade(int value);
 
     int mod2Source() const;
     void setMod2Source(int value);
@@ -199,6 +207,10 @@ public:
     void setMod2Dest(int value);
     int mod2Amount() const;
     void setMod2Amount(int value);
+    int mod2Delay() const;
+    void setMod2Delay(int value);
+    int mod2Fade() const;
+    void setMod2Fade(int value);
 
     int voiceMode() const;
     void setVoiceMode(int value);

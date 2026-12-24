@@ -13100,12 +13100,28 @@
         <translation>Mod 1 量</translation>
     </message>
     <message>
+        <source>Mod 1 Delay</source>
+        <translation>Mod 1 延迟</translation>
+    </message>
+    <message>
+        <source>Mod 1 Fade</source>
+        <translation>Mod 1 渐入</translation>
+    </message>
+    <message>
         <source>Mod 2 Rate</source>
         <translation>Mod 2 速率</translation>
     </message>
     <message>
         <source>Mod 2 Amount</source>
         <translation>Mod 2 量</translation>
+    </message>
+    <message>
+        <source>Mod 2 Delay</source>
+        <translation>Mod 2 延迟</translation>
+    </message>
+    <message>
+        <source>Mod 2 Fade</source>
+        <translation>Mod 2 渐入</translation>
     </message>
 </context>
 <context>
@@ -21658,6 +21674,18 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Amount</source>
         <translation>量</translation>
+    </message>
+    <message>
+        <source>LFO 1-Shot</source>
+        <translation>LFO 单次</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>延迟</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>渐入</translation>
     </message>
 </context>
 <context>

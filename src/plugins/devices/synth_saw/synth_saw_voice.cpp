@@ -15,6 +15,9 @@
 
 #include "synth_saw_voice.hpp"
 
+#include "../../../common/constants/audio_keys.hpp"
+#include "../../../common/parameter_mapper.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -32,14 +35,6 @@ double attackSeconds(double v)
 double decayReleaseSeconds(double v)
 {
     return 0.005 + std::pow(std::clamp(v, 0.0, 1.0), 2.8) * 12.0;
-}
-
-double syncBarsForNormalizedRate(double v)
-{
-    static constexpr std::array<double, 7> SyncRates { 4.0, 2.0, 1.0, 0.5, 0.25, 0.125, 0.0625 };
-    const auto idx { std::clamp(static_cast<size_t>(std::lround(std::clamp(v, 0.0, 1.0) * static_cast<double>(SyncRates.size() - 1))),
-                                size_t { 0 }, SyncRates.size() - 1) };
-    return SyncRates[idx];
 }
 
 struct UnisonLayer
@@ -150,18 +145,20 @@ void SynthSawVoice::applyModSlotParameters()
             m_modEnvs[s].setCurve(0.5);
         } else {
             m_modLfos[s].setWaveform(slot.lfoWaveform);
-            m_modLfos[s].setMode(slot.source == ModSource::LfoSync ? Lfo::Mode::BPM : Lfo::Mode::Normal);
             if (slot.source == ModSource::LfoSync) {
-                m_modLfos[s].setFrequency(std::max(20.0, m_settings.bpm), syncBarsForNormalizedRate(slot.rate));
+                m_modLfos[s].setMode(Lfo::Mode::BPM);
+                m_modLfos[s].setFrequency(std::max(20.0, m_settings.bpm), slot.rate);
             } else {
-                const double hz { 0.05 * std::pow(600.0, std::clamp(slot.rate, 0.0, 1.0)) };
-                m_modLfos[s].setFrequency(hz);
+                m_modLfos[s].setMode(slot.source == ModSource::LfoOneShot ? Lfo::Mode::OneShot : Lfo::Mode::Normal);
+                m_modLfos[s].setFrequency(ParameterMapper::mapLfoFrequency(slot.rate, 0.05, 20.0));
             }
+            m_modLfos[s].setDelayTime(ParameterMapper::mapCubic(slot.delay, 0.0, Constants::maxLfoEnvelopeTimeSeconds()));
+            m_modLfos[s].setFadeTime(ParameterMapper::mapCubic(slot.fade, 0.0, Constants::maxLfoEnvelopeTimeSeconds()));
         }
     }
 }
 
-void SynthSawVoice::trigger(uint8_t note, double velocity, uint64_t age, bool glideFromPrevious)
+void SynthSawVoice::trigger(uint8_t note, double velocity, uint64_t age, double startNote)
 {
     const bool wasActive { m_active };
     m_active = true;
@@ -170,10 +167,7 @@ void SynthSawVoice::trigger(uint8_t note, double velocity, uint64_t age, bool gl
     m_age = age;
     m_velocity = std::clamp(velocity, 0.0, 1.0);
     m_targetNote = static_cast<double>(note);
-    if (!m_hasStartedNote || !glideFromPrevious || m_settings.glide <= 1e-4) {
-        m_currentNote = m_targetNote;
-        m_hasStartedNote = true;
-    }
+    m_currentNote = m_settings.glide <= 1e-4 ? m_targetNote : startNote;
 
     if (!wasActive) {
         m_ladderL.reset();
@@ -235,7 +229,6 @@ void SynthSawVoice::reset()
 {
     m_active = false;
     m_released = false;
-    m_hasStartedNote = false;
     m_note = 0;
     m_age = 0;
     m_velocity = 0.0;
@@ -279,6 +272,11 @@ uint8_t SynthSawVoice::note() const
 uint64_t SynthSawVoice::age() const
 {
     return m_age;
+}
+
+double SynthSawVoice::currentNote() const
+{
+    return m_currentNote;
 }
 
 double SynthSawVoice::applySelectedFilter(double input, double cutoffHz, bool rightChannel)

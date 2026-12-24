@@ -13101,12 +13101,28 @@
         <translation>Quantité Mod 1</translation>
     </message>
     <message>
+        <source>Mod 1 Delay</source>
+        <translation>Delay Mod 1</translation>
+    </message>
+    <message>
+        <source>Mod 1 Fade</source>
+        <translation>Fondu Mod 1</translation>
+    </message>
+    <message>
         <source>Mod 2 Rate</source>
         <translation>Vitesse Mod 2</translation>
     </message>
     <message>
         <source>Mod 2 Amount</source>
         <translation>Quantité Mod 2</translation>
+    </message>
+    <message>
+        <source>Mod 2 Delay</source>
+        <translation>Delay Mod 2</translation>
+    </message>
+    <message>
+        <source>Mod 2 Fade</source>
+        <translation>Fondu Mod 2</translation>
     </message>
 </context>
 <context>
@@ -21666,6 +21682,18 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>Amount</source>
         <translation>Quantité</translation>
+    </message>
+    <message>
+        <source>LFO 1-Shot</source>
+        <translation>LFO 1-Shot</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Delay</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Fondu</translation>
     </message>
 </context>
 <context>

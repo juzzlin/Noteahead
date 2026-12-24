@@ -512,6 +512,26 @@ void SynthSawDialogModel::setMod1Amount(int value)
     setKnob(Xml::xmlKeyMod1Amount(), value);
 }
 
+int SynthSawDialogModel::mod1Delay() const
+{
+    return knob(Xml::xmlKeyMod1Delay());
+}
+
+void SynthSawDialogModel::setMod1Delay(int value)
+{
+    setKnob(Xml::xmlKeyMod1Delay(), value);
+}
+
+int SynthSawDialogModel::mod1Fade() const
+{
+    return knob(Xml::xmlKeyMod1Fade());
+}
+
+void SynthSawDialogModel::setMod1Fade(int value)
+{
+    setKnob(Xml::xmlKeyMod1Fade(), value);
+}
+
 int SynthSawDialogModel::mod2Source() const
 {
     return choice(Xml::xmlKeyMod2Source());
@@ -560,6 +580,26 @@ int SynthSawDialogModel::mod2Amount() const
 void SynthSawDialogModel::setMod2Amount(int value)
 {
     setKnob(Xml::xmlKeyMod2Amount(), value);
+}
+
+int SynthSawDialogModel::mod2Delay() const
+{
+    return knob(Xml::xmlKeyMod2Delay());
+}
+
+void SynthSawDialogModel::setMod2Delay(int value)
+{
+    setKnob(Xml::xmlKeyMod2Delay(), value);
+}
+
+int SynthSawDialogModel::mod2Fade() const
+{
+    return knob(Xml::xmlKeyMod2Fade());
+}
+
+void SynthSawDialogModel::setMod2Fade(int value)
+{
+    setKnob(Xml::xmlKeyMod2Fade(), value);
 }
 
 int SynthSawDialogModel::voiceMode() const

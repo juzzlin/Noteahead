@@ -13101,12 +13101,28 @@
         <translation>Mod-1-Anteil</translation>
     </message>
     <message>
+        <source>Mod 1 Delay</source>
+        <translation>Mod-1-Delay</translation>
+    </message>
+    <message>
+        <source>Mod 1 Fade</source>
+        <translation>Mod-1-Fade</translation>
+    </message>
+    <message>
         <source>Mod 2 Rate</source>
         <translation>Mod-2-Rate</translation>
     </message>
     <message>
         <source>Mod 2 Amount</source>
         <translation>Mod-2-Anteil</translation>
+    </message>
+    <message>
+        <source>Mod 2 Delay</source>
+        <translation>Mod-2-Delay</translation>
+    </message>
+    <message>
+        <source>Mod 2 Fade</source>
+        <translation>Mod-2-Fade</translation>
     </message>
 </context>
 <context>
@@ -21666,6 +21682,18 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     <message>
         <source>Amount</source>
         <translation>Anteil</translation>
+    </message>
+    <message>
+        <source>LFO 1-Shot</source>
+        <translation>LFO 1-Shot</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Delay</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Fade</translation>
     </message>
 </context>
 <context>

@@ -44,7 +44,7 @@ ColumnLayout {
         ComboBox {
             model: {
                 languageService.activeLanguage;
-                return [qsTr("LFO Free"), qsTr("LFO Sync"), qsTr("Envelope")];
+                return [qsTr("LFO Free"), qsTr("LFO Sync"), qsTr("Envelope"), qsTr("LFO 1-Shot")];
             }
             currentIndex: synthSawController[root.prefix + "Source"]
             onActivated: i => synthSawController[root.prefix + "Source"] = i
@@ -69,10 +69,29 @@ ColumnLayout {
         }
     }
     Knob {
-        label: synthSawController[root.prefix + "Source"] === 2 ? qsTr("Decay") : qsTr("Rate")
+        label: qsTr("Rate")
+        mapping: "lfoFrequency"
+        mapMin: 0.05
+        mapMax: 20.0
+        suffix: "Hz"
         value: synthSawController[root.prefix + "Rate"]
         onMoved: v => synthSawController[root.prefix + "Rate"] = v
         Layout.fillWidth: true
+        visible: synthSawController[root.prefix + "Source"] === 0 || synthSawController[root.prefix + "Source"] === 3
+    }
+    SyncSlider {
+        label: qsTr("Rate")
+        value: synthSawController[root.prefix + "Rate"]
+        onMoved: v => synthSawController[root.prefix + "Rate"] = v
+        Layout.fillWidth: true
+        visible: synthSawController[root.prefix + "Source"] === 1
+    }
+    Knob {
+        label: qsTr("Decay")
+        value: synthSawController[root.prefix + "Rate"]
+        onMoved: v => synthSawController[root.prefix + "Rate"] = v
+        Layout.fillWidth: true
+        visible: synthSawController[root.prefix + "Source"] === 2
     }
     RowLayout {
         Layout.fillWidth: true
@@ -111,5 +130,29 @@ ColumnLayout {
         value: synthSawController[root.prefix + "Amount"]
         onMoved: v => synthSawController[root.prefix + "Amount"] = v
         Layout.fillWidth: true
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        enabled: synthSawController[root.prefix + "Source"] !== 2
+        Knob {
+            label: qsTr("Delay")
+            mapping: "cubic"
+            mapMin: 0
+            mapMax: Constants.maxLfoEnvelopeTimeMs
+            suffix: "ms"
+            value: synthSawController[root.prefix + "Delay"]
+            onMoved: v => synthSawController[root.prefix + "Delay"] = v
+            Layout.fillWidth: true
+        }
+        Knob {
+            label: qsTr("Fade")
+            mapping: "cubic"
+            mapMin: 0
+            mapMax: Constants.maxLfoEnvelopeTimeMs
+            suffix: "ms"
+            value: synthSawController[root.prefix + "Fade"]
+            onMoved: v => synthSawController[root.prefix + "Fade"] = v
+            Layout.fillWidth: true
+        }
     }
 }

@@ -67,7 +67,8 @@ public:
     {
         LfoFree = 0,
         LfoSync = 1,
-        Envelope = 2
+        Envelope = 2,
+        LfoOneShot = 3
     };
 
     enum class ModDest
@@ -89,9 +90,11 @@ public:
     {
         ModSource source { ModSource::LfoFree };
         Lfo::Waveform lfoWaveform { Lfo::Waveform::Triangle };
-        double rate { 0.35 };
+        double rate { 0.5 };
         ModDest dest { ModDest::Off };
         double amount { 0.0 }; // -1..+1
+        double delay { 0.0 }; // 0..1
+        double fade { 0.0 }; // 0..1
     };
 
     struct Settings
@@ -148,7 +151,7 @@ public:
     void setSampleRate(double sampleRate);
     void setSettings(const Settings & settings);
 
-    void trigger(uint8_t note, double velocity, uint64_t age, bool glideFromPrevious);
+    void trigger(uint8_t note, double velocity, uint64_t age, double startNote);
     void glideToNote(uint8_t note, double velocity, uint64_t age);
     void release();
     void reset();
@@ -159,6 +162,7 @@ public:
     bool isReleased() const;
     uint8_t note() const;
     uint64_t age() const;
+    double currentNote() const;
 
 private:
     void applyEnvelopeParameters();
@@ -176,7 +180,6 @@ private:
     double m_velocity { 1.0 };
     double m_currentNote { 60.0 };
     double m_targetNote { 60.0 };
-    bool m_hasStartedNote { false };
 
     std::array<double, MaxUnison> m_phases {};
     PolyBlepOscillator m_subOsc {};
