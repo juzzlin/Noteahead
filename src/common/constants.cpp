@@ -3237,6 +3237,156 @@ QString xmlKeyAmpCurve()
     return "ampCurve";
 }
 
+QString xmlKeyModelMorph()
+{
+    return "modelMorph";
+}
+
+QString xmlKeyCharacter()
+{
+    return "character";
+}
+
+QString xmlKeySpectralTilt()
+{
+    return "spectralTilt";
+}
+
+QString xmlKeyHarmonicLimit()
+{
+    return "harmonicLimit";
+}
+
+QString xmlKeyOddEven()
+{
+    return "oddEven";
+}
+
+QString xmlKeyUnisonWidth()
+{
+    return "unisonWidth";
+}
+
+QString xmlKeyUnisonBlend()
+{
+    return "unisonBlend";
+}
+
+QString xmlKeyFilterWidth()
+{
+    return "filterWidth";
+}
+
+QString xmlKeyFilterEnvAmount()
+{
+    return "filterEnvAmount";
+}
+
+QString xmlKeyVelocityToFilter()
+{
+    return "velocityToFilter";
+}
+
+QString xmlKeyFilterAttack()
+{
+    return "filterAttack";
+}
+
+QString xmlKeyFilterDecay()
+{
+    return "filterDecay";
+}
+
+QString xmlKeyFilterSustain()
+{
+    return "filterSustain";
+}
+
+QString xmlKeyFilterRelease()
+{
+    return "filterRelease";
+}
+
+QString xmlKeyFilterCurve()
+{
+    return "filterCurve";
+}
+
+QString xmlKeyMod1Rate()
+{
+    return "mod1Rate";
+}
+
+QString xmlKeyMod1Amount()
+{
+    return "mod1Amount";
+}
+
+QString xmlKeyMod2Rate()
+{
+    return "mod2Rate";
+}
+
+QString xmlKeyMod2Amount()
+{
+    return "mod2Amount";
+}
+
+QString xmlKeySubWaveform()
+{
+    return "subWaveform";
+}
+
+QString xmlKeyPhaseMode()
+{
+    return "phaseMode";
+}
+
+QString xmlKeyUnisonVoices()
+{
+    return "unisonVoices";
+}
+
+QString xmlKeyFilterModel()
+{
+    return "filterModel";
+}
+
+QString xmlKeyMod1Source()
+{
+    return "mod1Source";
+}
+
+QString xmlKeyMod1Waveform()
+{
+    return "mod1Waveform";
+}
+
+QString xmlKeyMod1Dest()
+{
+    return "mod1Dest";
+}
+
+QString xmlKeyMod2Source()
+{
+    return "mod2Source";
+}
+
+QString xmlKeyMod2Waveform()
+{
+    return "mod2Waveform";
+}
+
+QString xmlKeyMod2Dest()
+{
+    return "mod2Dest";
+}
+
+QString xmlKeyOscOctave()
+{
+    return "oscOctave";
+}
+
 QString xmlKeyModAttack()
 {
     return "modAttack";

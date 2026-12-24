@@ -51,41 +51,41 @@ struct ChoiceDef
 const std::vector<KnobDef> & knobDefs()
 {
     static const std::vector<KnobDef> defs {
-        { "model_morph", 0.0f },
-        { "character", 0.0f },
-        { "spectral_tilt", 0.5f },
-        { "harmonic_limit", 1.0f },
-        { "curve", 0.5f },
-        { "odd_even", 0.5f },
-        { "sub_level", 0.0f },
-        { "phase_random", 0.35f },
-        { "unison_detune", 0.25f },
-        { "unison_width", 0.75f },
-        { "unison_blend", 0.85f },
-        { "analog_drift", 0.15f },
+        { Xml::xmlKeyModelMorph(), 0.0f },
+        { Xml::xmlKeyCharacter(), 0.0f },
+        { Xml::xmlKeySpectralTilt(), 0.5f },
+        { Xml::xmlKeyHarmonicLimit(), 1.0f },
+        { Xml::xmlKeyCurve(), 0.5f },
+        { Xml::xmlKeyOddEven(), 0.5f },
+        { Xml::xmlKeySubLevel(), 0.0f },
+        { Xml::xmlKeyPhaseRandomness(), 0.35f },
+        { Xml::xmlKeyUnisonDetune(), 0.25f },
+        { Xml::xmlKeyUnisonWidth(), 0.75f },
+        { Xml::xmlKeyUnisonBlend(), 0.85f },
+        { Xml::xmlKeyOscillatorDrift(), 0.15f },
         { Xml::xmlKeyCutoff(), 0.75f },
         { Xml::xmlKeyResonance(), 0.15f },
-        { "filter_drive", 0.10f },
-        { "filter_width", 0.0f },
-        { "filter_key_track", 0.50f },
-        { "filter_env_amount", 0.675f }, // 0.5 center -> +0.35
-        { "velocity_to_filter", 0.25f },
-        { "amp_attack", 0.0f },
-        { "amp_decay", 0.35f },
-        { "amp_sustain", 0.85f },
-        { "amp_release", 0.25f },
-        { "amp_curve", 0.50f },
-        { "filter_attack", 0.0f },
-        { "filter_decay", 0.35f },
-        { "filter_sustain", 0.30f },
-        { "filter_release", 0.25f },
-        { "filter_curve", 0.55f },
-        { "mod1_rate", 0.35f },
-        { "mod1_amount", 0.50f },
-        { "mod2_rate", 0.35f },
-        { "mod2_amount", 0.50f },
-        { "tune", 0.50f },
-        { "glide", 0.0f },
+        { Xml::xmlKeyFilterDrive(), 0.10f },
+        { Xml::xmlKeyFilterWidth(), 0.0f },
+        { Xml::xmlKeyKeyTrack(), 0.50f },
+        { Xml::xmlKeyFilterEnvAmount(), 0.675f }, // 0.5 center -> +0.35
+        { Xml::xmlKeyVelocityToFilter(), 0.25f },
+        { Xml::xmlKeyAmpAttack(), 0.0f },
+        { Xml::xmlKeyAmpDecay(), 0.35f },
+        { Xml::xmlKeyAmpSustain(), 0.85f },
+        { Xml::xmlKeyAmpRelease(), 0.25f },
+        { Xml::xmlKeyAmpCurve(), 0.50f },
+        { Xml::xmlKeyFilterAttack(), 0.0f },
+        { Xml::xmlKeyFilterDecay(), 0.35f },
+        { Xml::xmlKeyFilterSustain(), 0.30f },
+        { Xml::xmlKeyFilterRelease(), 0.25f },
+        { Xml::xmlKeyFilterCurve(), 0.55f },
+        { Xml::xmlKeyMod1Rate(), 0.35f },
+        { Xml::xmlKeyMod1Amount(), 0.50f },
+        { Xml::xmlKeyMod2Rate(), 0.35f },
+        { Xml::xmlKeyMod2Amount(), 0.50f },
+        { Xml::xmlKeyTune(), 0.50f },
+        { Xml::xmlKeyGlide(), 0.0f },
         { Xml::xmlKeyVelocitySensitivity(), 0.50f },
         { Xml::xmlKeyLpfCutoff(), 1.0f },
         { Xml::xmlKeyHpfCutoff(), 0.0f },
@@ -96,18 +96,18 @@ const std::vector<KnobDef> & knobDefs()
 const std::vector<ChoiceDef> & choiceDefs()
 {
     static const std::vector<ChoiceDef> defs {
-        { "sub_waveform", 0, 0, 2 },
-        { "phase_mode", 1, 0, 1 },
-        { "unison_voices", 4, 1, 8 },
-        { "filter_model", 0, 0, 2 },
-        { "mod1_source", 0, 0, 2 },
-        { "mod1_waveform", static_cast<int>(Lfo::Waveform::Triangle), 0, 5 },
-        { "mod1_dest", 0, 0, 10 },
-        { "mod2_source", 0, 0, 2 },
-        { "mod2_waveform", static_cast<int>(Lfo::Waveform::Triangle), 0, 5 },
-        { "mod2_dest", 0, 0, 10 },
-        { "voice_mode", 0, 0, 2 },
-        { "osc_octave", 2, 0, 4 }, // Stored 0..4 -> -2..+2
+        { Xml::xmlKeySubWaveform(), 0, 0, 2 },
+        { Xml::xmlKeyPhaseMode(), 1, 0, 1 },
+        { Xml::xmlKeyUnisonVoices(), 4, 1, 8 },
+        { Xml::xmlKeyFilterModel(), 0, 0, 2 },
+        { Xml::xmlKeyMod1Source(), 0, 0, 2 },
+        { Xml::xmlKeyMod1Waveform(), static_cast<int>(Lfo::Waveform::Triangle), 0, 5 },
+        { Xml::xmlKeyMod1Dest(), 0, 0, 10 },
+        { Xml::xmlKeyMod2Source(), 0, 0, 2 },
+        { Xml::xmlKeyMod2Waveform(), static_cast<int>(Lfo::Waveform::Triangle), 0, 5 },
+        { Xml::xmlKeyMod2Dest(), 0, 0, 10 },
+        { Xml::xmlKeyVoiceMode(), 0, 0, 2 },
+        { Xml::xmlKeyOscOctave(), 2, 0, 4 }, // Stored 0..4 -> -2..+2
         { Xml::xmlKeyPitchBendRange(), 2, 0, 24 },
     };
     return defs;
@@ -124,17 +124,17 @@ const std::vector<CcParamDef> & ccParamDefs()
 {
     using C = MidiCcMapping::Controller;
     static const std::vector<CcParamDef> defs {
-        { static_cast<uint8_t>(C::ModulationWheelMSB), "Model Morph", "model_morph" },
-        { static_cast<uint8_t>(C::SoundController1), "Character", "character" },
+        { static_cast<uint8_t>(C::ModulationWheelMSB), "Model Morph", Xml::xmlKeyModelMorph().toStdString() },
+        { static_cast<uint8_t>(C::SoundController1), "Character", Xml::xmlKeyCharacter().toStdString() },
         { static_cast<uint8_t>(C::SoundController2), "Cutoff", Xml::xmlKeyCutoff().toStdString() },
         { static_cast<uint8_t>(C::SoundController3), "Resonance", Xml::xmlKeyResonance().toStdString() },
-        { static_cast<uint8_t>(C::SoundController4), "Filter Env Amount", "filter_env_amount" },
-        { static_cast<uint8_t>(C::SoundController5), "Filter Decay", "filter_decay" },
-        { static_cast<uint8_t>(C::SoundController6), "Amp Release", "amp_release" },
-        { static_cast<uint8_t>(C::SoundController7), "Unison Detune", "unison_detune" },
-        { static_cast<uint8_t>(C::SoundController8), "Unison Width", "unison_width" },
-        { static_cast<uint8_t>(C::SoundController9), "Curve", "curve" },
-        { static_cast<uint8_t>(C::SoundController10), "Odd / Even", "odd_even" },
+        { static_cast<uint8_t>(C::SoundController4), "Filter Env Amount", Xml::xmlKeyFilterEnvAmount().toStdString() },
+        { static_cast<uint8_t>(C::SoundController5), "Filter Decay", Xml::xmlKeyFilterDecay().toStdString() },
+        { static_cast<uint8_t>(C::SoundController6), "Amp Release", Xml::xmlKeyAmpRelease().toStdString() },
+        { static_cast<uint8_t>(C::SoundController7), "Unison Detune", Xml::xmlKeyUnisonDetune().toStdString() },
+        { static_cast<uint8_t>(C::SoundController8), "Unison Width", Xml::xmlKeyUnisonWidth().toStdString() },
+        { static_cast<uint8_t>(C::SoundController9), "Curve", Xml::xmlKeyCurve().toStdString() },
+        { static_cast<uint8_t>(C::SoundController10), "Odd / Even", Xml::xmlKeyOddEven().toStdString() },
         { static_cast<uint8_t>(C::EffectControl1MSB), "Velocity Sensitivity", Xml::xmlKeyVelocitySensitivity().toStdString() },
         { static_cast<uint8_t>(C::GeneralPurpose6), "HPF", Xml::xmlKeyHpfCutoff().toStdString() },
     };
@@ -168,40 +168,40 @@ SynthSawDevice::SynthSawDevice(std::string name)
     using Display = ParameterDisplay;
     DeviceParameterDisplay::filters(*this);
     setParameterDisplay(Xml::xmlKeyCutoff().toStdString(), { .mapping = Display::Mapping::Exponential, .unit = "Hz", .min = SynthSawVoice::LowestCutoffHz, .max = SynthSawVoice::HighestCutoffHz, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Cutoff") });
-    setParameterDisplay("tune", { .mapping = Display::Mapping::Bipolar, .unit = "semitones", .min = -2.0, .max = 2.0, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Tune") });
-    setParameterDisplay("model_morph", { .mapping = Display::Mapping::Linear, .unit = "", .min = 0.0, .max = 3.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Model Morph") });
-    DeviceParameterDisplay::percent(*this, "character", QT_TRANSLATE_NOOP("ParameterDisplay", "Character"));
-    DeviceParameterDisplay::bipolar(*this, "spectral_tilt", QT_TRANSLATE_NOOP("ParameterDisplay", "Spectral Tilt"));
-    DeviceParameterDisplay::percent(*this, "harmonic_limit", QT_TRANSLATE_NOOP("ParameterDisplay", "Harmonic Limit"));
-    DeviceParameterDisplay::bipolar(*this, "curve", QT_TRANSLATE_NOOP("ParameterDisplay", "Curve"));
-    DeviceParameterDisplay::bipolar(*this, "odd_even", QT_TRANSLATE_NOOP("ParameterDisplay", "Odd / Even"));
-    DeviceParameterDisplay::percent(*this, "sub_level", QT_TRANSLATE_NOOP("ParameterDisplay", "Sub Level"));
-    DeviceParameterDisplay::percent(*this, "phase_random", QT_TRANSLATE_NOOP("ParameterDisplay", "Phase Random"));
-    DeviceParameterDisplay::percent(*this, "unison_detune", QT_TRANSLATE_NOOP("ParameterDisplay", "Unison Detune"));
-    DeviceParameterDisplay::percent(*this, "unison_width", QT_TRANSLATE_NOOP("ParameterDisplay", "Unison Width"));
-    DeviceParameterDisplay::percent(*this, "unison_blend", QT_TRANSLATE_NOOP("ParameterDisplay", "Unison Blend"));
-    DeviceParameterDisplay::percent(*this, "analog_drift", QT_TRANSLATE_NOOP("ParameterDisplay", "Analog Drift"));
+    setParameterDisplay(Xml::xmlKeyTune().toStdString(), { .mapping = Display::Mapping::Bipolar, .unit = "semitones", .min = -2.0, .max = 2.0, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Tune") });
+    setParameterDisplay(Xml::xmlKeyModelMorph().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "", .min = 0.0, .max = 3.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Model Morph") });
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyCharacter(), QT_TRANSLATE_NOOP("ParameterDisplay", "Character"));
+    DeviceParameterDisplay::bipolar(*this, Xml::xmlKeySpectralTilt(), QT_TRANSLATE_NOOP("ParameterDisplay", "Spectral Tilt"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyHarmonicLimit(), QT_TRANSLATE_NOOP("ParameterDisplay", "Harmonic Limit"));
+    DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyCurve(), QT_TRANSLATE_NOOP("ParameterDisplay", "Curve"));
+    DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyOddEven(), QT_TRANSLATE_NOOP("ParameterDisplay", "Odd / Even"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeySubLevel(), QT_TRANSLATE_NOOP("ParameterDisplay", "Sub Level"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyPhaseRandomness(), QT_TRANSLATE_NOOP("ParameterDisplay", "Phase Random"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyUnisonDetune(), QT_TRANSLATE_NOOP("ParameterDisplay", "Unison Detune"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyUnisonWidth(), QT_TRANSLATE_NOOP("ParameterDisplay", "Unison Width"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyUnisonBlend(), QT_TRANSLATE_NOOP("ParameterDisplay", "Unison Blend"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyOscillatorDrift(), QT_TRANSLATE_NOOP("ParameterDisplay", "Analog Drift"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyResonance(), QT_TRANSLATE_NOOP("ParameterDisplay", "Resonance"));
-    DeviceParameterDisplay::percent(*this, "filter_drive", QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Drive"));
-    DeviceParameterDisplay::percent(*this, "filter_width", QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Width"));
-    DeviceParameterDisplay::percent(*this, "filter_key_track", QT_TRANSLATE_NOOP("ParameterDisplay", "Key Tracking"));
-    DeviceParameterDisplay::bipolar(*this, "filter_env_amount", QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Env Amount"));
-    DeviceParameterDisplay::percent(*this, "velocity_to_filter", QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity -> Filter"));
-    DeviceParameterDisplay::percent(*this, "amp_attack", QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Attack"));
-    DeviceParameterDisplay::percent(*this, "amp_decay", QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Decay"));
-    DeviceParameterDisplay::percent(*this, "amp_sustain", QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Sustain"));
-    DeviceParameterDisplay::percent(*this, "amp_release", QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Release"));
-    DeviceParameterDisplay::percent(*this, "amp_curve", QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Curve"));
-    DeviceParameterDisplay::percent(*this, "filter_attack", QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Attack"));
-    DeviceParameterDisplay::percent(*this, "filter_decay", QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Decay"));
-    DeviceParameterDisplay::percent(*this, "filter_sustain", QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Sustain"));
-    DeviceParameterDisplay::percent(*this, "filter_release", QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Release"));
-    DeviceParameterDisplay::percent(*this, "filter_curve", QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Curve"));
-    DeviceParameterDisplay::percent(*this, "mod1_rate", QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Rate"));
-    DeviceParameterDisplay::bipolar(*this, "mod1_amount", QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Amount"));
-    DeviceParameterDisplay::percent(*this, "mod2_rate", QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Rate"));
-    DeviceParameterDisplay::bipolar(*this, "mod2_amount", QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Amount"));
-    DeviceParameterDisplay::percent(*this, "glide", QT_TRANSLATE_NOOP("ParameterDisplay", "Glide"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterDrive(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Drive"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterWidth(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Width"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyKeyTrack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Key Tracking"));
+    DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyFilterEnvAmount(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Env Amount"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyVelocityToFilter(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity -> Filter"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpAttack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Attack"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpDecay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Decay"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpSustain(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Sustain"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpRelease(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Release"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpCurve(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Curve"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterAttack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Attack"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterDecay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Decay"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterSustain(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Sustain"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterRelease(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Release"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterCurve(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Curve"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod1Rate(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Rate"));
+    DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyMod1Amount(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Amount"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod2Rate(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Rate"));
+    DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyMod2Amount(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Amount"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyGlide(), QT_TRANSLATE_NOOP("ParameterDisplay", "Glide"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyVelocitySensitivity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity Sensitivity"));
 }
 
@@ -588,65 +588,65 @@ void SynthSawDevice::syncParameters()
     };
 
     auto & s { m_voiceSettings };
-    s.modelMorph = knobValue("model_morph") * 3.0;
-    s.character = knobValue("character");
-    s.spectralTilt = knobValue("spectral_tilt");
-    s.harmonicLimit = knobValue("harmonic_limit");
-    s.curve = knobValue("curve");
-    s.oddEven = knobValue("odd_even");
-    s.subLevel = knobValue("sub_level");
-    s.subWaveform = static_cast<SynthSawVoice::SubWaveform>(choiceValue("sub_waveform", 0, 2));
-    s.phaseMode = static_cast<SynthSawVoice::PhaseMode>(choiceValue("phase_mode", 0, 1));
-    s.phaseRandom = knobValue("phase_random");
+    s.modelMorph = knobValue(Xml::xmlKeyModelMorph()) * 3.0;
+    s.character = knobValue(Xml::xmlKeyCharacter());
+    s.spectralTilt = knobValue(Xml::xmlKeySpectralTilt());
+    s.harmonicLimit = knobValue(Xml::xmlKeyHarmonicLimit());
+    s.curve = knobValue(Xml::xmlKeyCurve());
+    s.oddEven = knobValue(Xml::xmlKeyOddEven());
+    s.subLevel = knobValue(Xml::xmlKeySubLevel());
+    s.subWaveform = static_cast<SynthSawVoice::SubWaveform>(choiceValue(Xml::xmlKeySubWaveform(), 0, 2));
+    s.phaseMode = static_cast<SynthSawVoice::PhaseMode>(choiceValue(Xml::xmlKeyPhaseMode(), 0, 1));
+    s.phaseRandom = knobValue(Xml::xmlKeyPhaseRandomness());
 
-    s.unisonVoices = choiceValue("unison_voices", 1, 8);
-    s.unisonDetune = knobValue("unison_detune");
-    s.unisonWidth = knobValue("unison_width");
-    s.unisonBlend = knobValue("unison_blend");
-    s.analogDrift = knobValue("analog_drift");
+    s.unisonVoices = choiceValue(Xml::xmlKeyUnisonVoices(), 1, 8);
+    s.unisonDetune = knobValue(Xml::xmlKeyUnisonDetune());
+    s.unisonWidth = knobValue(Xml::xmlKeyUnisonWidth());
+    s.unisonBlend = knobValue(Xml::xmlKeyUnisonBlend());
+    s.analogDrift = knobValue(Xml::xmlKeyOscillatorDrift());
 
-    s.filterModel = static_cast<SynthSawVoice::FilterModel>(choiceValue("filter_model", 0, 2));
+    s.filterModel = static_cast<SynthSawVoice::FilterModel>(choiceValue(Xml::xmlKeyFilterModel(), 0, 2));
     s.cutoff = knobValue(Xml::xmlKeyCutoff());
     s.resonance = knobValue(Xml::xmlKeyResonance());
-    s.filterDrive = knobValue("filter_drive");
-    s.filterWidth = knobValue("filter_width");
-    s.keyTracking = knobValue("filter_key_track");
-    s.filterEnvAmount = bipolarValue("filter_env_amount", 1.0);
-    s.velocityToFilter = knobValue("velocity_to_filter");
+    s.filterDrive = knobValue(Xml::xmlKeyFilterDrive());
+    s.filterWidth = knobValue(Xml::xmlKeyFilterWidth());
+    s.keyTracking = knobValue(Xml::xmlKeyKeyTrack());
+    s.filterEnvAmount = bipolarValue(Xml::xmlKeyFilterEnvAmount(), 1.0);
+    s.velocityToFilter = knobValue(Xml::xmlKeyVelocityToFilter());
 
-    s.ampAttack = knobValue("amp_attack");
-    s.ampDecay = knobValue("amp_decay");
-    s.ampSustain = knobValue("amp_sustain");
-    s.ampRelease = knobValue("amp_release");
-    s.ampCurve = knobValue("amp_curve");
+    s.ampAttack = knobValue(Xml::xmlKeyAmpAttack());
+    s.ampDecay = knobValue(Xml::xmlKeyAmpDecay());
+    s.ampSustain = knobValue(Xml::xmlKeyAmpSustain());
+    s.ampRelease = knobValue(Xml::xmlKeyAmpRelease());
+    s.ampCurve = knobValue(Xml::xmlKeyAmpCurve());
 
-    s.filterAttack = knobValue("filter_attack");
-    s.filterDecay = knobValue("filter_decay");
-    s.filterSustain = knobValue("filter_sustain");
-    s.filterRelease = knobValue("filter_release");
-    s.filterCurve = knobValue("filter_curve");
+    s.filterAttack = knobValue(Xml::xmlKeyFilterAttack());
+    s.filterDecay = knobValue(Xml::xmlKeyFilterDecay());
+    s.filterSustain = knobValue(Xml::xmlKeyFilterSustain());
+    s.filterRelease = knobValue(Xml::xmlKeyFilterRelease());
+    s.filterCurve = knobValue(Xml::xmlKeyFilterCurve());
 
     s.modSlots[0] = {
-        .source = static_cast<SynthSawVoice::ModSource>(choiceValue("mod1_source", 0, 2)),
-        .lfoWaveform = static_cast<Lfo::Waveform>(choiceValue("mod1_waveform", 0, 5)),
-        .rate = knobValue("mod1_rate"),
-        .dest = static_cast<SynthSawVoice::ModDest>(choiceValue("mod1_dest", 0, 10)),
-        .amount = bipolarValue("mod1_amount", 1.0),
+        .source = static_cast<SynthSawVoice::ModSource>(choiceValue(Xml::xmlKeyMod1Source(), 0, 2)),
+        .lfoWaveform = static_cast<Lfo::Waveform>(choiceValue(Xml::xmlKeyMod1Waveform(), 0, 5)),
+        .rate = knobValue(Xml::xmlKeyMod1Rate()),
+        .dest = static_cast<SynthSawVoice::ModDest>(choiceValue(Xml::xmlKeyMod1Dest(), 0, 10)),
+        .amount = bipolarValue(Xml::xmlKeyMod1Amount(), 1.0),
     };
     s.modSlots[1] = {
-        .source = static_cast<SynthSawVoice::ModSource>(choiceValue("mod2_source", 0, 2)),
-        .lfoWaveform = static_cast<Lfo::Waveform>(choiceValue("mod2_waveform", 0, 5)),
-        .rate = knobValue("mod2_rate"),
-        .dest = static_cast<SynthSawVoice::ModDest>(choiceValue("mod2_dest", 0, 10)),
-        .amount = bipolarValue("mod2_amount", 1.0),
+        .source = static_cast<SynthSawVoice::ModSource>(choiceValue(Xml::xmlKeyMod2Source(), 0, 2)),
+        .lfoWaveform = static_cast<Lfo::Waveform>(choiceValue(Xml::xmlKeyMod2Waveform(), 0, 5)),
+        .rate = knobValue(Xml::xmlKeyMod2Rate()),
+        .dest = static_cast<SynthSawVoice::ModDest>(choiceValue(Xml::xmlKeyMod2Dest(), 0, 10)),
+        .amount = bipolarValue(Xml::xmlKeyMod2Amount(), 1.0),
     };
 
-    s.tuneSemitones = bipolarValue("tune", 2.0);
-    s.octave = choiceValue("osc_octave", 0, 4) - 2;
-    s.glide = knobValue("glide");
+    s.tuneSemitones = bipolarValue(Xml::xmlKeyTune(), 2.0);
+    s.octave = choiceValue(Xml::xmlKeyOscOctave(), 0, 4) - 2;
+    s.glide = knobValue(Xml::xmlKeyGlide());
     s.velocitySensitivity = knobValue(Xml::xmlKeyVelocitySensitivity());
 
-    m_voiceMode = static_cast<VoiceMode>(choiceValue("voice_mode", 0, 2));
+    m_voiceMode = static_cast<VoiceMode>(choiceValue(Xml::xmlKeyVoiceMode(), 0, 2));
     if (m_voiceMode != VoiceMode::Poly) {
         for (size_t i = 1; i < MaxVoices; i++) {
             m_voices[i].release();
@@ -671,18 +671,18 @@ std::vector<std::string> SynthSawDevice::modulationPriority() const
     return {
         Xml::xmlKeyCutoff().toStdString(),
         Xml::xmlKeyResonance().toStdString(),
-        "model_morph",
-        "character",
-        "curve",
-        "odd_even",
-        "spectral_tilt",
-        "harmonic_limit",
-        "unison_detune",
-        "unison_width",
-        "filter_env_amount",
-        "filter_drive",
-        "amp_decay",
-        "filter_decay",
+        Xml::xmlKeyModelMorph().toStdString(),
+        Xml::xmlKeyCharacter().toStdString(),
+        Xml::xmlKeyCurve().toStdString(),
+        Xml::xmlKeyOddEven().toStdString(),
+        Xml::xmlKeySpectralTilt().toStdString(),
+        Xml::xmlKeyHarmonicLimit().toStdString(),
+        Xml::xmlKeyUnisonDetune().toStdString(),
+        Xml::xmlKeyUnisonWidth().toStdString(),
+        Xml::xmlKeyFilterEnvAmount().toStdString(),
+        Xml::xmlKeyFilterDrive().toStdString(),
+        Xml::xmlKeyAmpDecay().toStdString(),
+        Xml::xmlKeyFilterDecay().toStdString(),
         Xml::xmlKeyLpfCutoff().toStdString(),
         Xml::xmlKeyHpfCutoff().toStdString()
     };

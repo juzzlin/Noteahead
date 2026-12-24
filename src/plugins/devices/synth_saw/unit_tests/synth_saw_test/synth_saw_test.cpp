@@ -227,14 +227,14 @@ void SynthSawTest::test_polyphonyAndUnison_shouldRenderStereoBalancedAudioAndRel
 
     // Open filter and short release for deterministic checks
     synth.setKnob(Constants::NahdXml::xmlKeyCutoff(), 0.90f);
-    synth.setKnob("amp_release", 0.05f);
-    synth.setKnob("unison_width", 0.9f);
-    synth.setKnob("unison_detune", 0.3f);
+    synth.setKnob(Constants::NahdXml::xmlKeyAmpRelease(), 0.05f);
+    synth.setKnob(Constants::NahdXml::xmlKeyUnisonWidth(), 0.9f);
+    synth.setKnob(Constants::NahdXml::xmlKeyUnisonDetune(), 0.3f);
 
     // Check L/R energy balance across odd & even unison counts (1..8)
     for (int voices : { 1, 3, 5, 8 }) {
         synth.resetAudio();
-        synth.setChoice("unison_voices", voices);
+        synth.setChoice(Constants::NahdXml::xmlKeyUnisonVoices(), voices);
         synth.processMidiNoteOn(60, 110);
         const auto stats { renderStats(synth, 128) };
         QVERIFY(stats.allFinite);
@@ -247,8 +247,8 @@ void SynthSawTest::test_polyphonyAndUnison_shouldRenderStereoBalancedAudioAndRel
 
     // Play a 4-note chord and confirm clean release to silence
     synth.resetAudio();
-    synth.setChoice("unison_voices", 4);
-    synth.setChoice("voice_mode", 0);
+    synth.setChoice(Constants::NahdXml::xmlKeyUnisonVoices(), 4);
+    synth.setChoice(Constants::NahdXml::xmlKeyVoiceMode(), 0);
     for (uint8_t n : { uint8_t { 48 }, uint8_t { 55 }, uint8_t { 60 }, uint8_t { 67 } }) {
         synth.processMidiNoteOn(n, 100);
     }
@@ -264,8 +264,8 @@ void SynthSawTest::test_polyphonyAndUnison_shouldRenderStereoBalancedAudioAndRel
 
     // Legato mode should glide smoothly without dropping active audio while keys remain held
     synth.reset();
-    synth.setChoice("voice_mode", 2);
-    synth.setKnob("glide", 0.25f);
+    synth.setChoice(Constants::NahdXml::xmlKeyVoiceMode(), 2);
+    synth.setKnob(Constants::NahdXml::xmlKeyGlide(), 0.25f);
     synth.processMidiNoteOn(48, 100);
     renderStats(synth, 2);
     synth.processMidiNoteOn(60, 100);
@@ -280,19 +280,19 @@ void SynthSawTest::test_filterModelsAndModulation_shouldAffectOutputWithoutInsta
     for (int model : { 0, 1, 2 }) {
         SynthSawDevice synth { "Synth Saw" };
         synth.setSampleRate(SampleRate);
-        synth.setChoice("filter_model", model);
+        synth.setChoice(Constants::NahdXml::xmlKeyFilterModel(), model);
         synth.setKnob(Constants::NahdXml::xmlKeyCutoff(), 0.45f);
         synth.setKnob(Constants::NahdXml::xmlKeyResonance(), 0.65f);
-        synth.setKnob("filter_drive", 0.5f);
-        synth.setKnob("filter_width", 0.35f);
-        synth.setChoice("mod1_source", 1); // BPM Sync LFO
-        synth.setKnob("mod1_rate", 0.5f);
-        synth.setChoice("mod1_dest", 1); // Cutoff
-        synth.setKnob("mod1_amount", 0.85f);
-        synth.setChoice("mod2_source", 2); // Mod Envelope
-        synth.setKnob("mod2_rate", 0.3f);
-        synth.setChoice("mod2_dest", 3); // Model Morph
-        synth.setKnob("mod2_amount", 0.9f);
+        synth.setKnob(Constants::NahdXml::xmlKeyFilterDrive(), 0.5f);
+        synth.setKnob(Constants::NahdXml::xmlKeyFilterWidth(), 0.35f);
+        synth.setChoice(Constants::NahdXml::xmlKeyMod1Source(), 1); // BPM Sync LFO
+        synth.setKnob(Constants::NahdXml::xmlKeyMod1Rate(), 0.5f);
+        synth.setChoice(Constants::NahdXml::xmlKeyMod1Dest(), 1); // Cutoff
+        synth.setKnob(Constants::NahdXml::xmlKeyMod1Amount(), 0.85f);
+        synth.setChoice(Constants::NahdXml::xmlKeyMod2Source(), 2); // Mod Envelope
+        synth.setKnob(Constants::NahdXml::xmlKeyMod2Rate(), 0.3f);
+        synth.setChoice(Constants::NahdXml::xmlKeyMod2Dest(), 3); // Model Morph
+        synth.setKnob(Constants::NahdXml::xmlKeyMod2Amount(), 0.9f);
 
         synth.processMidiNoteOn(48, 120);
         const auto stats { renderStats(synth, 16) };
@@ -306,7 +306,7 @@ void SynthSawTest::test_filterModelsAndModulation_shouldAffectOutputWithoutInsta
     SynthSawDevice autoSynth { "Synth Saw" };
     autoSynth.setSampleRate(SampleRate);
     autoSynth.setKnob(Constants::NahdXml::xmlKeyCutoff(), 0.1f);
-    autoSynth.setKnob("filter_env_amount", 0.5f);
+    autoSynth.setKnob(Constants::NahdXml::xmlKeyFilterEnvAmount(), 0.5f);
     autoSynth.processMidiNoteOn(48, 120);
     const auto darkStats { renderStats(autoSynth, 6) };
     autoSynth.processMidiCc(static_cast<uint8_t>(MidiCcMapping::Controller::SoundController2), 120, 0);
@@ -343,12 +343,12 @@ void SynthSawTest::test_presetsDialogModelAndXmlSerialization_shouldRoundTrip()
     model->setModelMorph(500);
     model->setUnisonVoices(7);
     QVERIFY(controlsSpy.count() >= 1);
-    QCOMPARE(dev->choice("unison_voices"), 7);
+    QCOMPARE(dev->choice(Constants::NahdXml::xmlKeyUnisonVoices()), 7);
 
     // XML round-trip
-    dev->setKnob("model_morph", 0.72f);
-    dev->setChoice("filter_model", 1);
-    dev->setChoice("unison_voices", 6);
+    dev->setKnob(Constants::NahdXml::xmlKeyModelMorph(), 0.72f);
+    dev->setChoice(Constants::NahdXml::xmlKeyFilterModel(), 1);
+    dev->setChoice(Constants::NahdXml::xmlKeyUnisonVoices(), 6);
     QString xml;
     {
         NahdXmlWriter writer { xml };
@@ -360,9 +360,9 @@ void SynthSawTest::test_presetsDialogModelAndXmlSerialization_shouldRoundTrip()
     }
     SynthSawDevice restored { "Restored" };
     restored.deserializeFromXml(reader);
-    QVERIFY(std::abs(restored.knob("model_morph") - 0.72f) < 0.001f);
-    QCOMPARE(restored.choice("filter_model"), 1);
-    QCOMPARE(restored.choice("unison_voices"), 6);
+    QVERIFY(std::abs(restored.knob(Constants::NahdXml::xmlKeyModelMorph()) - 0.72f) < 0.001f);
+    QCOMPARE(restored.choice(Constants::NahdXml::xmlKeyFilterModel()), 1);
+    QCOMPARE(restored.choice(Constants::NahdXml::xmlKeyUnisonVoices()), 6);
 
     DeviceFactory::clear();
 }
