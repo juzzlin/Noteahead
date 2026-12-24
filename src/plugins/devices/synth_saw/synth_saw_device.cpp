@@ -81,10 +81,14 @@ const std::vector<KnobDef> & knobDefs()
         { Xml::xmlKeyFilterSustain(), 0.30f },
         { Xml::xmlKeyFilterRelease(), 0.25f },
         { Xml::xmlKeyFilterCurve(), 0.55f },
-        { Xml::xmlKeyMod1Rate(), 0.35f },
+        { Xml::xmlKeyMod1Rate(), 0.5f },
         { Xml::xmlKeyMod1Amount(), 0.50f },
-        { Xml::xmlKeyMod2Rate(), 0.35f },
+        { Xml::xmlKeyMod1Delay(), 0.0f },
+        { Xml::xmlKeyMod1Fade(), 0.0f },
+        { Xml::xmlKeyMod2Rate(), 0.5f },
         { Xml::xmlKeyMod2Amount(), 0.50f },
+        { Xml::xmlKeyMod2Delay(), 0.0f },
+        { Xml::xmlKeyMod2Fade(), 0.0f },
         { Xml::xmlKeyTune(), 0.50f },
         { Xml::xmlKeyGlide(), 0.0f },
         { Xml::xmlKeyVelocitySensitivity(), 0.50f },
@@ -101,10 +105,10 @@ const std::vector<ChoiceDef> & choiceDefs()
         { Xml::xmlKeyPhaseMode(), 1, 0, 1 },
         { Xml::xmlKeyUnisonVoices(), 4, 1, 8 },
         { Xml::xmlKeyFilterModel(), 0, 0, 2 },
-        { Xml::xmlKeyMod1Source(), 0, 0, 2 },
+        { Xml::xmlKeyMod1Source(), 0, 0, 3 },
         { Xml::xmlKeyMod1Waveform(), static_cast<int>(Lfo::Waveform::Triangle), 0, 5 },
         { Xml::xmlKeyMod1Dest(), 0, 0, 10 },
-        { Xml::xmlKeyMod2Source(), 0, 0, 2 },
+        { Xml::xmlKeyMod2Source(), 0, 0, 3 },
         { Xml::xmlKeyMod2Waveform(), static_cast<int>(Lfo::Waveform::Triangle), 0, 5 },
         { Xml::xmlKeyMod2Dest(), 0, 0, 10 },
         { Xml::xmlKeyVoiceMode(), 0, 0, 2 },
@@ -198,10 +202,14 @@ SynthSawDevice::SynthSawDevice(std::string name)
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterSustain(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Sustain"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterRelease(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Release"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterCurve(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Curve"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod1Rate(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Rate"));
+    setParameterDisplay(Xml::xmlKeyMod1Rate().toStdString(), { .mapping = Display::Mapping::LfoFrequency, .unit = "Hz", .min = 0.05, .max = 20.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Rate") });
     DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyMod1Amount(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Amount"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod2Rate(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Rate"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod1Delay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Delay"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod1Fade(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Fade"));
+    setParameterDisplay(Xml::xmlKeyMod2Rate().toStdString(), { .mapping = Display::Mapping::LfoFrequency, .unit = "Hz", .min = 0.05, .max = 20.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Rate") });
     DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyMod2Amount(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Amount"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod2Delay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Delay"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod2Fade(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Fade"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyGlide(), QT_TRANSLATE_NOOP("ParameterDisplay", "Glide"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyVelocitySensitivity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity Sensitivity"));
 }
@@ -289,23 +297,27 @@ void SynthSawDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
 
     if (m_voiceMode == VoiceMode::Poly) {
         const size_t vi { allocateVoice(note) };
+        const double startNote { m_lastPlayedNote.value_or(static_cast<double>(note)) };
         m_voices[vi].setSampleRate(static_cast<double>(std::max<uint32_t>(1, sampleRate())));
         m_voices[vi].setSettings(m_voiceSettings);
-        m_voices[vi].trigger(note, vel, ++m_ageCounter, false);
+        m_voices[vi].trigger(note, vel, ++m_ageCounter, startNote);
+        m_lastPlayedNote = static_cast<double>(note);
         return;
     }
 
     std::erase(m_heldKeys, note);
     m_heldKeys.push_back(note);
     m_monoVelocity = vel;
-    const bool hadSounding { m_monoSoundingNote.has_value() && m_voices[0].isActive() };
+    const bool hadHeldSounding { m_monoSoundingNote.has_value() && m_voices[0].isActive() };
+    const double startNote { m_voices[0].isActive() ? m_voices[0].currentNote() : m_lastPlayedNote.value_or(static_cast<double>(note)) };
     m_monoSoundingNote = note;
+    m_lastPlayedNote = static_cast<double>(note);
     m_voices[0].setSampleRate(static_cast<double>(std::max<uint32_t>(1, sampleRate())));
     m_voices[0].setSettings(m_voiceSettings);
-    if (m_voiceMode == VoiceMode::Legato && hadSounding) {
+    if (m_voiceMode == VoiceMode::Legato && hadHeldSounding) {
         m_voices[0].glideToNote(note, vel, ++m_ageCounter);
     } else {
-        m_voices[0].trigger(note, vel, ++m_ageCounter, hadSounding);
+        m_voices[0].trigger(note, vel, ++m_ageCounter, startNote);
     }
 }
 
@@ -332,11 +344,13 @@ void SynthSawDevice::processDeviceMidiNoteOff(uint8_t note)
         m_voices[0].release();
         return;
     }
+    const double startNote { m_voices[0].isActive() ? m_voices[0].currentNote() : m_lastPlayedNote.value_or(static_cast<double>(*nextKey)) };
     m_monoSoundingNote = *nextKey;
+    m_lastPlayedNote = static_cast<double>(*nextKey);
     if (m_voiceMode == VoiceMode::Legato && m_voices[0].isActive()) {
         m_voices[0].glideToNote(*nextKey, m_monoVelocity, ++m_ageCounter);
     } else {
-        m_voices[0].trigger(*nextKey, m_monoVelocity, ++m_ageCounter, true);
+        m_voices[0].trigger(*nextKey, m_monoVelocity, ++m_ageCounter, startNote);
     }
 }
 
@@ -387,6 +401,7 @@ void SynthSawDevice::processMidiAllNotesOff()
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
     m_heldKeys.clear();
     m_monoSoundingNote.reset();
+    m_lastPlayedNote.reset();
     for (auto & voice : m_voices) {
         voice.release();
     }
@@ -475,6 +490,7 @@ void SynthSawDevice::resetDeviceAudio()
     const std::lock_guard<std::recursive_mutex> lock { mutex() };
     m_heldKeys.clear();
     m_monoSoundingNote.reset();
+    m_lastPlayedNote.reset();
     m_ageCounter = 0;
     m_monoVelocity = 0.0;
     for (auto & voice : m_voices) {
@@ -628,18 +644,22 @@ void SynthSawDevice::syncParameters()
     s.filterCurve = knobValue(Xml::xmlKeyFilterCurve());
 
     s.modSlots[0] = {
-        .source = static_cast<SynthSawVoice::ModSource>(choiceValue(Xml::xmlKeyMod1Source(), 0, 2)),
+        .source = static_cast<SynthSawVoice::ModSource>(choiceValue(Xml::xmlKeyMod1Source(), 0, 3)),
         .lfoWaveform = static_cast<Lfo::Waveform>(choiceValue(Xml::xmlKeyMod1Waveform(), 0, 5)),
         .rate = knobValue(Xml::xmlKeyMod1Rate()),
         .dest = static_cast<SynthSawVoice::ModDest>(choiceValue(Xml::xmlKeyMod1Dest(), 0, 10)),
         .amount = bipolarValue(Xml::xmlKeyMod1Amount(), 1.0),
+        .delay = knobValue(Xml::xmlKeyMod1Delay()),
+        .fade = knobValue(Xml::xmlKeyMod1Fade()),
     };
     s.modSlots[1] = {
-        .source = static_cast<SynthSawVoice::ModSource>(choiceValue(Xml::xmlKeyMod2Source(), 0, 2)),
+        .source = static_cast<SynthSawVoice::ModSource>(choiceValue(Xml::xmlKeyMod2Source(), 0, 3)),
         .lfoWaveform = static_cast<Lfo::Waveform>(choiceValue(Xml::xmlKeyMod2Waveform(), 0, 5)),
         .rate = knobValue(Xml::xmlKeyMod2Rate()),
         .dest = static_cast<SynthSawVoice::ModDest>(choiceValue(Xml::xmlKeyMod2Dest(), 0, 10)),
         .amount = bipolarValue(Xml::xmlKeyMod2Amount(), 1.0),
+        .delay = knobValue(Xml::xmlKeyMod2Delay()),
+        .fade = knobValue(Xml::xmlKeyMod2Fade()),
     };
 
     s.tuneSemitones = bipolarValue(Xml::xmlKeyTune(), 2.0);

@@ -99,6 +99,7 @@ private:
     VoiceMode m_voiceMode { VoiceMode::Poly };
     std::vector<uint8_t> m_heldKeys;
     std::optional<uint8_t> m_monoSoundingNote;
+    std::optional<double> m_lastPlayedNote {};
     double m_monoVelocity { 1.0 };
 
     CascadedSvf m_lpfL {};

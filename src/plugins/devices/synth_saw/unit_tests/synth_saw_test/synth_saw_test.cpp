@@ -37,6 +37,7 @@
 #include <limits>
 #include <numbers>
 #include <span>
+#include <tuple>
 #include <vector>
 
 namespace noteahead {
@@ -85,6 +86,66 @@ BlockStats renderStats(SynthSawDevice & device, size_t blocks)
         .peak = peak,
         .allFinite = allFinite,
     };
+}
+
+std::vector<double> renderLeftFrames(SynthSawDevice & device, size_t totalFrames, double bpm = 128.0)
+{
+    std::vector<double> out;
+    out.reserve(totalFrames);
+    std::vector<double> buf(BlockFrames * 2, 0.0);
+    size_t remaining { totalFrames };
+    while (remaining > 0) {
+        const uint32_t frames { static_cast<uint32_t>(std::min<size_t>(remaining, BlockFrames)) };
+        std::fill(buf.begin(), buf.begin() + static_cast<std::ptrdiff_t>(frames) * 2, 0.0);
+        AudioContext ctx { std::span<double>(buf.data(), frames * 2), frames, SampleRate, bpm };
+        device.processAudio(ctx);
+        for (uint32_t i = 0; i < frames; i++) {
+            out.push_back(buf[i * 2]);
+        }
+        remaining -= frames;
+    }
+    return out;
+}
+
+double estimateFundamentalHz(const std::vector<double> & samples, double minHz = 110.0, double maxHz = 300.0)
+{
+    double bestFreq { 0.0 };
+    double bestMag { -1.0 };
+    const size_t n { samples.size() };
+    const double invDenom { 1.0 / static_cast<double>(n - 1) };
+    for (double freq = minHz; freq <= maxHz; freq += 2.0) {
+        const double omega { 2.0 * std::numbers::pi * freq / static_cast<double>(SampleRate) };
+        double re { 0.0 };
+        double im { 0.0 };
+        for (size_t i = 0; i < n; i++) {
+            const double w { 0.5 * (1.0 - std::cos(2.0 * std::numbers::pi * static_cast<double>(i) * invDenom)) };
+            const double x { samples[i] * w };
+            re += x * std::cos(omega * static_cast<double>(i));
+            im -= x * std::sin(omega * static_cast<double>(i));
+        }
+        const double mag { std::hypot(re, im) };
+        if (mag > bestMag) {
+            bestMag = mag;
+            bestFreq = freq;
+        }
+    }
+    return bestFreq;
+}
+
+void configureCleanGlideSynth(SynthSawDevice & synth, int voiceMode, float glide)
+{
+    synth.reset();
+    synth.setSampleRate(SampleRate);
+    synth.setChoice(Constants::NahdXml::xmlKeyUnisonVoices(), 1);
+    synth.setKnob(Constants::NahdXml::xmlKeyOscillatorDrift(), 0.0f);
+    synth.setKnob(Constants::NahdXml::xmlKeyCutoff(), 1.0f);
+    synth.setKnob(Constants::NahdXml::xmlKeyResonance(), 0.0f);
+    synth.setKnob(Constants::NahdXml::xmlKeyModelMorph(), 2.0f / 3.0f); // PolyBLEP
+    synth.setKnob(Constants::NahdXml::xmlKeyAmpAttack(), 0.0f);
+    synth.setKnob(Constants::NahdXml::xmlKeyAmpSustain(), 1.0f);
+    synth.setKnob(Constants::NahdXml::xmlKeyAmpRelease(), 0.05f);
+    synth.setChoice(Constants::NahdXml::xmlKeyVoiceMode(), voiceMode);
+    synth.setKnob(Constants::NahdXml::xmlKeyGlide(), glide);
 }
 
 } // namespace
@@ -274,6 +335,202 @@ void SynthSawTest::test_polyphonyAndUnison_shouldRenderStereoBalancedAudioAndRel
     QVERIFY(glideStats.allFinite);
     QVERIFY(glideStats.rmsL > 0.01);
     QVERIFY(synth.hasActiveAudio());
+}
+
+void SynthSawTest::test_glide_polyMonoAndLegato_shouldSweepPitchSmoothly()
+{
+    constexpr size_t MidDelaySamples { 6144 };
+    constexpr size_t WindowSamples { 2048 };
+    constexpr size_t SettleSamples { 120000 };
+    constexpr double TargetC4Hz { 261.6256 };
+
+    const auto measureDetachedGlide = [&](int voiceMode, bool waitForSilence) {
+        SynthSawDevice synth { "Synth Saw" };
+        configureCleanGlideSynth(synth, voiceMode, 0.5f);
+
+        synth.processMidiNoteOn(48, 100);
+        renderLeftFrames(synth, 4096);
+        synth.processMidiNoteOff(48);
+        if (waitForSilence) {
+            renderLeftFrames(synth, 4096);
+            QVERIFY(!synth.hasActiveAudio());
+        } else {
+            renderLeftFrames(synth, 512);
+        }
+
+        synth.processMidiNoteOn(60, 100);
+        renderLeftFrames(synth, MidDelaySamples);
+        const double midHz { estimateFundamentalHz(renderLeftFrames(synth, WindowSamples)) };
+        QVERIFY2(midHz > 145.0 && midHz < 230.0,
+                 qPrintable(QString { "Mode=%1 expected mid-glide Hz in (145, 230), got %2" }.arg(voiceMode).arg(midHz)));
+
+        renderLeftFrames(synth, SettleSamples);
+        const double settledHz { estimateFundamentalHz(renderLeftFrames(synth, WindowSamples)) };
+        QVERIFY2(std::abs(settledHz - TargetC4Hz) < 10.0,
+                 qPrintable(QString { "Mode=%1 expected settled Hz near %2, got %3" }.arg(voiceMode).arg(TargetC4Hz).arg(settledHz)));
+    };
+
+    // 1. Poly mode detached notes (48 -> NoteOff -> 60)
+    measureDetachedGlide(0, false);
+
+    // 2. Mono mode detached notes (48 -> NoteOff -> wait until silent -> 60)
+    measureDetachedGlide(1, true);
+
+    // 3. Legato mode detached notes
+    measureDetachedGlide(2, true);
+
+    // 4. Legato mode overlapping notes should glide AND preserve active envelope without retriggering attack
+    {
+        SynthSawDevice synth { "Synth Saw" };
+        configureCleanGlideSynth(synth, 2, 0.5f);
+        synth.setKnob(Constants::NahdXml::xmlKeyAmpAttack(), 0.5f);
+
+        synth.processMidiNoteOn(48, 100);
+        renderLeftFrames(synth, 60000); // Finish slow attack on C3
+        synth.processMidiNoteOn(60, 100);
+
+        const auto early { renderLeftFrames(synth, 256) };
+        double sumSq { 0.0 };
+        for (const double s : early) {
+            sumSq += s * s;
+        }
+        const double earlyRms { std::sqrt(sumSq / static_cast<double>(early.size())) };
+        QVERIFY2(earlyRms > 0.02, qPrintable(QString { "Legato retriggered slow attack, early RMS=%1" }.arg(earlyRms)));
+
+        renderLeftFrames(synth, MidDelaySamples - 256);
+        const double midHz { estimateFundamentalHz(renderLeftFrames(synth, WindowSamples)) };
+        QVERIFY2(midHz > 145.0 && midHz < 230.0,
+                 qPrintable(QString { "Legato overlapping expected mid-glide Hz in (145, 230), got %1" }.arg(midHz)));
+    }
+
+    // 5. Glide = 0.0f should jump immediately to C4, and resetAudio() should clear glide history
+    {
+        SynthSawDevice synth { "Synth Saw" };
+        configureCleanGlideSynth(synth, 0, 0.0f);
+        synth.processMidiNoteOn(48, 100);
+        renderLeftFrames(synth, 2048);
+        synth.processMidiNoteOff(48);
+        renderLeftFrames(synth, 512);
+        synth.processMidiNoteOn(60, 100);
+        const double immediateHz { estimateFundamentalHz(renderLeftFrames(synth, WindowSamples)) };
+        QVERIFY2(std::abs(immediateHz - TargetC4Hz) < 10.0,
+                 qPrintable(QString { "Glide=0 expected immediate %1 Hz, got %2" }.arg(TargetC4Hz).arg(immediateHz)));
+
+        synth.setKnob(Constants::NahdXml::xmlKeyGlide(), 0.5f);
+        synth.resetAudio();
+        synth.processMidiNoteOn(60, 100);
+        const double afterResetHz { estimateFundamentalHz(renderLeftFrames(synth, WindowSamples)) };
+        QVERIFY2(std::abs(afterResetHz - TargetC4Hz) < 10.0,
+                 qPrintable(QString { "After resetAudio expected immediate %1 Hz, got %2" }.arg(TargetC4Hz).arg(afterResetHz)));
+    }
+}
+
+void SynthSawTest::test_lfoSyncAndDelayFade_shouldFollowBpmDivisionsAndDelayVibrato()
+{
+    const auto sliceRms = [](const std::vector<double> & buf, size_t start, size_t len) {
+        double sumSq { 0.0 };
+        for (size_t i = start; i < start + len; i++) {
+            sumSq += buf[i] * buf[i];
+        }
+        return std::sqrt(sumSq / static_cast<double>(len));
+    };
+
+    // 1. BPM sync 1/4 (0.25 -> 2 Hz at 120 BPM) and 1/2 (0.5 -> 1 Hz at 120 BPM) modulating Amp
+    for (const auto & [rate, peakSample1, troughSample, peakSample2] : std::vector<std::tuple<float, size_t, size_t, size_t>> {
+           { 0.25f, 6000, 18000, 30000 },
+           { 0.50f, 12000, 36000, 60000 },
+         }) {
+        SynthSawDevice synth { "Synth Saw" };
+        configureCleanGlideSynth(synth, 0, 0.0f);
+        synth.setChoice(Constants::NahdXml::xmlKeyMod1Source(), 1); // LFO Sync
+        synth.setChoice(Constants::NahdXml::xmlKeyMod1Waveform(), 3); // Sine
+        synth.setKnob(Constants::NahdXml::xmlKeyMod1Rate(), rate);
+        synth.setChoice(Constants::NahdXml::xmlKeyMod1Dest(), 10); // Amp
+        synth.setKnob(Constants::NahdXml::xmlKeyMod1Amount(), 1.0f); // +1.0
+        renderLeftFrames(synth, BlockFrames, 120.0); // Ensure 120 BPM is latched before NoteOn
+
+        synth.processMidiNoteOn(60, 110);
+        const auto audio { renderLeftFrames(synth, peakSample2 + 2048, 120.0) };
+        const double rPeak1 { sliceRms(audio, peakSample1 - 1024, 2048) };
+        const double rTrough { sliceRms(audio, troughSample - 1024, 2048) };
+        const double rPeak2 { sliceRms(audio, peakSample2 - 1024, 2048) };
+        QVERIFY2(rPeak1 > rTrough * 2.0, qPrintable(QString { "rate=%1 rPeak1=%2 rTrough=%3" }.arg(rate).arg(rPeak1).arg(rTrough)));
+        QVERIFY2(rPeak2 > rTrough * 2.0, qPrintable(QString { "rate=%1 rPeak2=%2 rTrough=%3" }.arg(rate).arg(rPeak2).arg(rTrough)));
+    }
+
+    // 2. Delayed + faded vibrato stays flat during Delay, then sweeps pitch after Delay + Fade
+    {
+        SynthSawDevice synth { "Synth Saw" };
+        configureCleanGlideSynth(synth, 0, 0.0f);
+        synth.setChoice(Constants::NahdXml::xmlKeyMod1Source(), 0); // LFO Free
+        synth.setChoice(Constants::NahdXml::xmlKeyMod1Waveform(), 3); // Sine
+        synth.setKnob(Constants::NahdXml::xmlKeyMod1Rate(), 0.6f); // ~5.08 Hz
+        synth.setChoice(Constants::NahdXml::xmlKeyMod1Dest(), 7); // Pitch
+        synth.setKnob(Constants::NahdXml::xmlKeyMod1Amount(), 0.75f); // +0.5 -> +/-6 st
+        synth.setKnob(Constants::NahdXml::xmlKeyMod1Delay(), 0.45f); // ~456 ms
+        synth.setKnob(Constants::NahdXml::xmlKeyMod1Fade(), 0.35f); // ~214 ms
+
+        synth.processMidiNoteOn(60, 110);
+        const auto audio { renderLeftFrames(synth, 50000, 120.0) };
+        constexpr double TargetC4Hz { 261.6256 };
+
+        const std::vector<double> early1(audio.begin() + 2400, audio.begin() + 4448);
+        const std::vector<double> early2(audio.begin() + 12000, audio.begin() + 14048);
+        QVERIFY(std::abs(estimateFundamentalHz(early1, 150.0, 420.0) - TargetC4Hz) < 8.0);
+        QVERIFY(std::abs(estimateFundamentalHz(early2, 150.0, 420.0) - TargetC4Hz) < 8.0);
+
+        double minHz { 1000.0 };
+        double maxHz { 0.0 };
+        for (size_t w = 0; w < 10; w++) {
+            const size_t start { 36000 + w * 1024 };
+            const std::vector<double> win(audio.begin() + static_cast<std::ptrdiff_t>(start),
+                                          audio.begin() + static_cast<std::ptrdiff_t>(start + 1024));
+            const double hz { estimateFundamentalHz(win, 150.0, 420.0) };
+            minHz = std::min(minHz, hz);
+            maxHz = std::max(maxHz, hz);
+        }
+        QVERIFY2(maxHz - minHz > 60.0, qPrintable(QString { "Expected vibrato sweep > 60 Hz, got min=%1 max=%2" }.arg(minHz).arg(maxHz)));
+    }
+
+    // 3. LFO 1-Shot mode + DialogModel & XML round-trip for delay/fade
+    {
+        const auto dev { std::make_shared<SynthSawDevice>("Synth Saw") };
+        dev->setSampleRate(SampleRate);
+        dev->setChoice(Constants::NahdXml::xmlKeyMod1Source(), 3); // LFO 1-Shot
+        dev->setChoice(Constants::NahdXml::xmlKeyMod1Dest(), 1); // Cutoff
+        dev->setKnob(Constants::NahdXml::xmlKeyMod1Amount(), 0.8f);
+        dev->setKnob(Constants::NahdXml::xmlKeyMod1Delay(), 0.1f);
+        dev->setKnob(Constants::NahdXml::xmlKeyMod1Fade(), 0.2f);
+        dev->processMidiNoteOn(60, 110);
+        const auto stats { renderStats(*dev, 10) };
+        QVERIFY(stats.allFinite);
+        QVERIFY(stats.rmsL > 0.01);
+
+        const auto model { std::make_shared<SynthSawDialogModel>(dev) };
+        model->setMod1Delay(250);
+        model->setMod1Fade(350);
+        model->setMod2Delay(450);
+        model->setMod2Fade(550);
+        QCOMPARE(model->mod1Delay(), 250);
+        QCOMPARE(model->mod1Fade(), 350);
+        QCOMPARE(model->mod2Delay(), 450);
+        QCOMPARE(model->mod2Fade(), 550);
+
+        QString xml;
+        {
+            NahdXmlWriter writer { xml };
+            dev->serializeToXml(writer);
+        }
+        NahdXmlReader reader { xml };
+        while (reader.readNextStartElement() && reader.name() != Constants::NahdXml::xmlKeyDevice()) {
+        }
+        SynthSawDevice restored { "Restored" };
+        restored.deserializeFromXml(reader);
+        QVERIFY(std::abs(restored.knob(Constants::NahdXml::xmlKeyMod1Delay()) - 0.25f) < 0.002f);
+        QVERIFY(std::abs(restored.knob(Constants::NahdXml::xmlKeyMod1Fade()) - 0.35f) < 0.002f);
+        QVERIFY(std::abs(restored.knob(Constants::NahdXml::xmlKeyMod2Delay()) - 0.45f) < 0.002f);
+        QVERIFY(std::abs(restored.knob(Constants::NahdXml::xmlKeyMod2Fade()) - 0.55f) < 0.002f);
+    }
 }
 
 void SynthSawTest::test_filterModelsAndModulation_shouldAffectOutputWithoutInstability()

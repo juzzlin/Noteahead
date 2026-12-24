@@ -109,6 +109,16 @@ QString xmlKeyMod1Amount()
     return "mod1Amount";
 }
 
+QString xmlKeyMod1Delay()
+{
+    return "mod1Delay";
+}
+
+QString xmlKeyMod1Fade()
+{
+    return "mod1Fade";
+}
+
 QString xmlKeyMod2Rate()
 {
     return "mod2Rate";
@@ -117,6 +127,16 @@ QString xmlKeyMod2Rate()
 QString xmlKeyMod2Amount()
 {
     return "mod2Amount";
+}
+
+QString xmlKeyMod2Delay()
+{
+    return "mod2Delay";
+}
+
+QString xmlKeyMod2Fade()
+{
+    return "mod2Fade";
 }
 
 QString xmlKeySubWaveform()

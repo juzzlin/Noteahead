@@ -13101,12 +13101,28 @@
         <translation>Cantidad Mod 1</translation>
     </message>
     <message>
+        <source>Mod 1 Delay</source>
+        <translation>Retardo Mod 1</translation>
+    </message>
+    <message>
+        <source>Mod 1 Fade</source>
+        <translation>Fundido Mod 1</translation>
+    </message>
+    <message>
         <source>Mod 2 Rate</source>
         <translation>Velocidad Mod 2</translation>
     </message>
     <message>
         <source>Mod 2 Amount</source>
         <translation>Cantidad Mod 2</translation>
+    </message>
+    <message>
+        <source>Mod 2 Delay</source>
+        <translation>Retardo Mod 2</translation>
+    </message>
+    <message>
+        <source>Mod 2 Fade</source>
+        <translation>Fundido Mod 2</translation>
     </message>
 </context>
 <context>
@@ -21666,6 +21682,18 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
     <message>
         <source>Amount</source>
         <translation>Cantidad</translation>
+    </message>
+    <message>
+        <source>LFO 1-Shot</source>
+        <translation>LFO 1 disparo</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Retardo</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Fundido</translation>
     </message>
 </context>
 <context>

@@ -180,7 +180,7 @@ const std::vector<SynthPreset> & SynthSawPresets::presets()
             { Xml::xmlKeyFilterEnvAmount().toStdString(), 0.78f },
             { Xml::xmlKeyFilterDecay().toStdString(), 0.34f },
             { Xml::xmlKeyMod1Source().toStdString(), 1.0f }, // BPM Sync
-            { Xml::xmlKeyMod1Rate().toStdString(), 0.66f },
+            { Xml::xmlKeyMod1Rate().toStdString(), 0.25f }, // 1/4
             { Xml::xmlKeyMod1Dest().toStdString(), 1.0f }, // Cutoff
             { Xml::xmlKeyMod1Amount().toStdString(), 0.68f },
           },

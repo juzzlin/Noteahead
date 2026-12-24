@@ -13101,12 +13101,28 @@
         <translation>Mod 1 -määrä</translation>
     </message>
     <message>
+        <source>Mod 1 Delay</source>
+        <translation>Mod 1 -delay</translation>
+    </message>
+    <message>
+        <source>Mod 1 Fade</source>
+        <translation>Mod 1 -häivytys</translation>
+    </message>
+    <message>
         <source>Mod 2 Rate</source>
         <translation>Mod 2 -nopeus</translation>
     </message>
     <message>
         <source>Mod 2 Amount</source>
         <translation>Mod 2 -määrä</translation>
+    </message>
+    <message>
+        <source>Mod 2 Delay</source>
+        <translation>Mod 2 -delay</translation>
+    </message>
+    <message>
+        <source>Mod 2 Fade</source>
+        <translation>Mod 2 -häivytys</translation>
     </message>
 </context>
 <context>
@@ -21666,6 +21682,18 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Amount</source>
         <translation>Määrä</translation>
+    </message>
+    <message>
+        <source>LFO 1-Shot</source>
+        <translation>LFO 1-Shot</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Delay</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Häivytys</translation>
     </message>
 </context>
 <context>
