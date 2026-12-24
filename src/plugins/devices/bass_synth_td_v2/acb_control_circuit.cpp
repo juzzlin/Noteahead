@@ -39,13 +39,15 @@ void AcbControlCircuit::setSampleRate(double sampleRate)
     m_sampleRate = std::max(sampleRate, 1.0);
 }
 
-void AcbControlCircuit::setParameters(double decayNorm, double envModNorm, double accentNorm, double slideNorm, double resonanceNorm)
+void AcbControlCircuit::setParameters(double decayNorm, double envModNorm, double accentNorm, double slideNorm, double resonanceNorm, bool ampDecayLink, double ampDecayNorm)
 {
     m_decayNorm = std::clamp(decayNorm, 0.0, 1.0);
     m_envModNorm = std::clamp(envModNorm, 0.0, 1.0);
     m_accentNorm = std::clamp(accentNorm, 0.0, 1.0);
     m_slideNorm = std::clamp(slideNorm, 0.0, 1.0);
     m_resonanceNorm = std::clamp(resonanceNorm, 0.0, 1.0);
+    m_ampDecayLink = ampDecayLink;
+    m_ampDecayNorm = std::clamp(ampDecayNorm, 0.0, 1.0);
 }
 
 void AcbControlCircuit::triggerNote(uint8_t note, bool accented, bool legatoSlide)
@@ -156,19 +158,23 @@ void AcbControlCircuit::updateCoefficients()
         m_wowDecayFactor = std::exp(-1.0 / (WowDischargeTauSeconds * m_sampleRate));
     }
 
-    if (rateChanged || std::abs(m_decayNorm - m_lastDecayNorm) >= 1.0e-6 || std::abs(m_accentNorm - m_lastAccentNorm) >= 1.0e-6 || m_accentActive != m_lastAccentActive) {
+    if (rateChanged || std::abs(m_decayNorm - m_lastDecayNorm) >= 1.0e-6 || std::abs(m_accentNorm - m_lastAccentNorm) >= 1.0e-6 || m_accentActive != m_lastAccentActive || m_ampDecayLink != m_lastAmpDecayLink || std::abs(m_ampDecayNorm - m_lastAmpDecayNorm) >= 1.0e-6) {
         const double baseDecay { ParameterMapper::mapExponential(m_decayNorm, 0.1, 10.0) };
         const double tauBase { baseDecay / 4.6 };
         const double tauFilter { m_accentActive
                                    ? std::lerp(tauBase, std::min(tauBase, AccentDecayTauSeconds), m_accentNorm)
                                    : tauBase };
-        const double tauAmp { std::max(tauBase * 1.6, 0.12) };
+        const double tauAmp { m_ampDecayLink
+                                ? std::max(tauBase * 1.6, 0.12)
+                                : ParameterMapper::mapExponential(m_ampDecayNorm, AmpDecayMinSeconds, AmpDecayMaxSeconds) / 4.6 };
         m_filterDecayAlpha = rcAlpha(tauFilter, m_sampleRate);
         m_ampDecayAlpha = rcAlpha(tauAmp, m_sampleRate);
 
         m_lastDecayNorm = m_decayNorm;
         m_lastAccentNorm = m_accentNorm;
         m_lastAccentActive = m_accentActive;
+        m_lastAmpDecayLink = m_ampDecayLink;
+        m_lastAmpDecayNorm = m_ampDecayNorm;
     }
 
     if (rateChanged || std::abs(m_slideNorm - m_lastSlideNorm) >= 1.0e-6) {

@@ -189,6 +189,30 @@ void BassSynthTdV2DialogModel::setDecay(int d)
     }
 }
 
+int BassSynthTdV2DialogModel::ampDecay() const
+{
+    return m_device ? static_cast<int>(std::round(m_device->ampDecay() * Constants::uiInternalScaling())) : 0;
+}
+
+void BassSynthTdV2DialogModel::setAmpDecay(int d)
+{
+    if (m_device) {
+        m_device->setAmpDecay(static_cast<float>(d) / Constants::uiInternalScaling());
+    }
+}
+
+bool BassSynthTdV2DialogModel::ampDecayLink() const
+{
+    return m_device ? m_device->ampDecayLink() : true;
+}
+
+void BassSynthTdV2DialogModel::setAmpDecayLink(bool linked)
+{
+    if (m_device) {
+        m_device->setAmpDecayLink(linked);
+    }
+}
+
 // Global / Modifiers
 int BassSynthTdV2DialogModel::accent() const
 {
@@ -273,6 +297,8 @@ void BassSynthTdV2DialogModel::requestSettings()
     emit hpfCutoffChanged();
     emit envModChanged();
     emit decayChanged();
+    emit ampDecayChanged();
+    emit ampDecayLinkChanged();
     emit accentChanged();
     emit slideChanged();
     emit pitchBendRangeChanged();

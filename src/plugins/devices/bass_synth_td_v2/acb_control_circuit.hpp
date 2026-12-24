@@ -36,7 +36,7 @@ public:
     };
 
     void setSampleRate(double sampleRate);
-    void setParameters(double decayNorm, double envModNorm, double accentNorm, double slideNorm, double resonanceNorm);
+    void setParameters(double decayNorm, double envModNorm, double accentNorm, double slideNorm, double resonanceNorm, bool ampDecayLink = true, double ampDecayNorm = 0.5);
 
     void triggerNote(uint8_t note, bool accented, bool legatoSlide);
     void releaseGate();
@@ -44,6 +44,8 @@ public:
 
     StepResult process();
 
+    static constexpr double AmpDecayMinSeconds { 0.03 };
+    static constexpr double AmpDecayMaxSeconds { 10.0 };
     static constexpr double AttackPulseSeconds { 0.0025 };
     static constexpr double MegAttackTauSeconds { 0.0007 };
     static constexpr double AmpAttackTauSeconds { 0.0007 };
@@ -66,6 +68,8 @@ private:
     double m_accentNorm { 0.5 };
     double m_slideNorm { 0.0 };
     double m_resonanceNorm { 0.0 };
+    bool m_ampDecayLink { true };
+    double m_ampDecayNorm { 0.5 };
 
     // Cached RC step coefficients
     double m_megAttackAlpha { 1.0 };
@@ -81,6 +85,8 @@ private:
     double m_lastAccentNorm { -1.0 };
     double m_lastSlideNorm { -1.0 };
     bool m_lastAccentActive { false };
+    bool m_lastAmpDecayLink { false };
+    double m_lastAmpDecayNorm { -1.0 };
 
     // Continuous capacitor states
     double m_vPitch { 0.0 };

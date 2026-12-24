@@ -6,6 +6,8 @@ noteahead_add_device(
         acb_diode_ladder_filter.hpp
         bass_synth_td_v2_device.cpp
         bass_synth_td_v2_device.hpp
+        bass_synth_td_v2_keys.cpp
+        bass_synth_td_v2_keys.hpp
         bass_synth_td_v2_presets.cpp
         bass_synth_td_v2_presets.hpp
         bass_synth_td_v2_registration.cpp

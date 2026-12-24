@@ -4889,6 +4889,8 @@ void XmlSerializationTest::test_toXmlFromXml_bassSynthTdV2Device_shouldLoadCorre
     bassSynth->setHpfCutoff(0.18f);
     bassSynth->setEnvMod(0.64f);
     bassSynth->setDecay(0.41f);
+    bassSynth->setAmpDecay(0.27f);
+    bassSynth->setAmpDecayLink(false);
     bassSynth->setAccent(0.73f);
     bassSynth->setSlide(0.35f);
     bassSynth->setPitchBendRange(12);
@@ -4921,6 +4923,8 @@ void XmlSerializationTest::test_toXmlFromXml_bassSynthTdV2Device_shouldLoadCorre
     QVERIFY(std::abs(restored->hpfCutoff() - 0.18f) < 0.002f);
     QVERIFY(std::abs(restored->envMod() - 0.64f) < 0.002f);
     QVERIFY(std::abs(restored->decay() - 0.41f) < 0.002f);
+    QVERIFY(std::abs(restored->ampDecay() - 0.27f) < 0.002f);
+    QCOMPARE(restored->ampDecayLink(), false);
     QVERIFY(std::abs(restored->accent() - 0.73f) < 0.002f);
     QVERIFY(std::abs(restored->slide() - 0.35f) < 0.002f);
     QCOMPARE(restored->pitchBendRange(), 12);

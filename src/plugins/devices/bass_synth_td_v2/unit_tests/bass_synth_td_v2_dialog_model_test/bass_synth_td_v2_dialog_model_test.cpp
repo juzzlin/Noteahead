@@ -160,6 +160,18 @@ void BassSynthTdV2DialogModelTest::test_properties_shouldUpdateDeviceAndEmitSign
         QCOMPARE(controller.decay(), 600);
     }
     {
+        QSignalSpy spy { &controller, &BassSynthTdV2DialogModel::ampDecayChanged };
+        controller.setAmpDecay(250);
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(controller.ampDecay(), 250);
+    }
+    {
+        QSignalSpy spy { &controller, &BassSynthTdV2DialogModel::ampDecayLinkChanged };
+        controller.setAmpDecayLink(false);
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(controller.ampDecayLink(), false);
+    }
+    {
         QSignalSpy spy { &controller, &BassSynthTdV2DialogModel::accentChanged };
         controller.setAccent(900);
         QCOMPARE(spy.count(), 1);

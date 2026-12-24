@@ -1652,6 +1652,14 @@
         <source>Decay</source>
         <translation>Opadanie</translation>
     </message>
+    <message>
+        <source>Amp Decay</source>
+        <translation>Opadanie wzm.</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Połącz</translation>
+    </message>
 </context>
 <context>
     <name>BassSynthTdV2Dialog_Global</name>

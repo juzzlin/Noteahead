@@ -85,6 +85,10 @@ public:
     void setEnvMod(float mod);
     float decay() const;
     void setDecay(float decay);
+    float ampDecay() const;
+    void setAmpDecay(float decay);
+    bool ampDecayLink() const;
+    void setAmpDecayLink(bool linked);
 
     float accent() const;
     void setAccent(float accent);
@@ -147,6 +151,8 @@ private:
     float m_hpfCutoff { 0.0f };
     float m_envMod { 0.5f };
     float m_decay { 0.5f };
+    float m_ampDecay { 0.5f };
+    bool m_ampDecayLink { true };
 
     float m_accent { 0.5f };
     float m_slide { 0.0f };

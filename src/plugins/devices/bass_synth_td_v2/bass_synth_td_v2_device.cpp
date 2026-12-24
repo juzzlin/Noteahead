@@ -20,6 +20,7 @@
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/devices/device_parameter_display.hpp"
 #include "../../../infra/midi/midi_cc_mapping.hpp"
+#include "bass_synth_td_v2_keys.hpp"
 #include "bass_synth_td_v2_presets.hpp"
 
 #include <QtGlobal>
@@ -130,6 +131,8 @@ BassSynthTdV2Device::BassSynthTdV2Device(std::string name)
     addParameter(Parameter(Constants::NahdXml::xmlKeyHpfCutoff().toStdString(), 0.0f, 0, 10000, 0, 100));
     addParameter(Parameter(Constants::NahdXml::xmlKeyEnvMod().toStdString(), 0.5f, 0, 10000, 5000, 100));
     addParameter(Parameter(Constants::NahdXml::xmlKeyDecay().toStdString(), 0.5f, 0, 10000, 5000, 100));
+    addParameter(Parameter(Constants::NahdXml::xmlKeyAmpDecay().toStdString(), 0.5f, 0, 10000, 5000, 100));
+    addParameter(Parameter(Constants::NahdXml::xmlKeyAmpDecayLink().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean));
 
     addParameter(Parameter(Constants::NahdXml::xmlKeyAccent().toStdString(), 0.5f, 0, 10000, 5000, 100));
     addParameter(Parameter(Constants::NahdXml::xmlKeySlide().toStdString(), 0.0f, 0, 10000, 0, 100));
@@ -150,6 +153,7 @@ BassSynthTdV2Device::BassSynthTdV2Device(std::string name)
     DeviceParameterDisplay::cents(*this, Constants::NahdXml::xmlKeyPitch(), QT_TRANSLATE_NOOP("ParameterDisplay", "Tuning"), 1200.0);
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyEnvMod(), QT_TRANSLATE_NOOP("ParameterDisplay", "Env Mod"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyDecay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Decay"));
+    setParameterDisplay(Constants::NahdXml::xmlKeyAmpDecay().toStdString(), { .mapping = ParameterDisplay::Mapping::Exponential, .unit = "ms", .min = AcbControlCircuit::AmpDecayMinSeconds * 1000.0, .max = AcbControlCircuit::AmpDecayMaxSeconds * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Decay") });
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeyAccent(), QT_TRANSLATE_NOOP("ParameterDisplay", "Accent"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeySlide(), QT_TRANSLATE_NOOP("ParameterDisplay", "Slide"));
     DeviceParameterDisplay::percent(*this, Constants::NahdXml::xmlKeySubLevel(), QT_TRANSLATE_NOOP("ParameterDisplay", "Sub Level"));
@@ -328,7 +332,7 @@ void BassSynthTdV2Device::processAudio(AudioContext & context)
     m_voice.lpf.setSampleRate(oversampledRate);
     m_voice.hpf.setSampleRate(oversampledRate);
     m_voice.control.setSampleRate(oversampledRate);
-    m_voice.control.setParameters(m_decay, m_envMod, m_accent, m_slide, m_lpfResonance);
+    m_voice.control.setParameters(m_decay, m_envMod, m_accent, m_slide, m_lpfResonance, m_ampDecayLink, m_ampDecay);
 
     if (std::abs(static_cast<double>(oversampledRate) - m_voice.lastAcRate) > 0.1) {
         m_voice.acCoupling.calculate(AcCouplingHz, oversampledRate);
@@ -486,7 +490,7 @@ void BassSynthTdV2Device::handleNoteOn(uint8_t note, uint8_t velocity)
     // Ensure sampleRate/params are current before computing attack pulse duration
     const uint32_t effectiveRate { std::max<uint32_t>(1u, sampleRate()) * 2u };
     m_voice.control.setSampleRate(effectiveRate);
-    m_voice.control.setParameters(m_decay, m_envMod, m_accent, m_slide, m_lpfResonance);
+    m_voice.control.setParameters(m_decay, m_envMod, m_accent, m_slide, m_lpfResonance, m_ampDecayLink, m_ampDecay);
     m_voice.control.triggerNote(note, hasAccent, legatoSlide);
 }
 
@@ -520,6 +524,10 @@ void BassSynthTdV2Device::syncParameters()
         m_envMod = p->get().value();
     if (auto p = parameter(Constants::NahdXml::xmlKeyDecay().toStdString()); p)
         m_decay = p->get().value();
+    if (auto p = parameter(Constants::NahdXml::xmlKeyAmpDecay().toStdString()); p)
+        m_ampDecay = p->get().value();
+    if (auto p = parameter(Constants::NahdXml::xmlKeyAmpDecayLink().toStdString()); p)
+        m_ampDecayLink = p->get().value() >= 0.5f;
 
     if (auto p = parameter(Constants::NahdXml::xmlKeyAccent().toStdString()); p)
         m_accent = p->get().value();
@@ -540,7 +548,7 @@ void BassSynthTdV2Device::syncParameters()
     m_subBasePitchRatio = 1.0 / std::exp2(static_cast<double>(m_subOctave));
 
     m_voice.vco.setWaveform(m_waveform);
-    m_voice.control.setParameters(m_decay, m_envMod, m_accent, m_slide, m_lpfResonance);
+    m_voice.control.setParameters(m_decay, m_envMod, m_accent, m_slide, m_lpfResonance, m_ampDecayLink, m_ampDecay);
 }
 
 PolyBlepOscillator::Waveform BassSynthTdV2Device::waveform() const
@@ -655,6 +663,26 @@ void BassSynthTdV2Device::setDecay(float decay)
     setContinuousParameterValue(Constants::NahdXml::xmlKeyDecay().toStdString(), decay);
 }
 
+float BassSynthTdV2Device::ampDecay() const
+{
+    return shownParameterValue(Constants::NahdXml::xmlKeyAmpDecay(), m_ampDecay);
+}
+
+void BassSynthTdV2Device::setAmpDecay(float decay)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpDecay().toStdString(), decay);
+}
+
+bool BassSynthTdV2Device::ampDecayLink() const
+{
+    return shownParameterValue(Constants::NahdXml::xmlKeyAmpDecayLink(), m_ampDecayLink ? 1.0f : 0.0f) >= 0.5f;
+}
+
+void BassSynthTdV2Device::setAmpDecayLink(bool linked)
+{
+    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpDecayLink().toStdString(), linked ? 1.0f : 0.0f);
+}
+
 float BassSynthTdV2Device::accent() const
 {
     return shownParameterValue(Constants::NahdXml::xmlKeyAccent(), m_accent);
@@ -730,6 +758,7 @@ std::vector<std::string> BassSynthTdV2Device::modulationPriority() const
         NahdXml::xmlKeyLpfResonance().toStdString(),
         NahdXml::xmlKeyEnvMod().toStdString(),
         NahdXml::xmlKeyDecay().toStdString(),
+        NahdXml::xmlKeyAmpDecay().toStdString(),
         NahdXml::xmlKeyAccent().toStdString(),
         NahdXml::xmlKeyDistDrive().toStdString(),
         NahdXml::xmlKeySlide().toStdString(),

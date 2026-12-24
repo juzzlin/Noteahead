@@ -56,6 +56,8 @@ private slots:
     void test_cvSlide_shouldGlideExponentiallyInPitch();
     void test_continuousRcEnvelope_shouldRechargeSmoothlyWithoutClick();
     void test_td3moResonanceSweepCalibration();
+    void test_ampDecayUnlinked_shouldAllowTightPluckAndIndependentFilterDecay();
+    void test_ampDecayLegacyXml_shouldPreserveBitIdenticalLinkedBehavior();
 };
 
 } // namespace noteahead
