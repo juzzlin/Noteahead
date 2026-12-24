@@ -57,6 +57,11 @@ MidiPortS MidiBackend::portByName(const std::string & name) const
     return {};
 }
 
+bool MidiBackend::isAvailable() const
+{
+    return true;
+}
+
 std::string MidiBackend::midiApiName() const
 {
     return "";

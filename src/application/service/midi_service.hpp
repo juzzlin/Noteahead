@@ -54,6 +54,9 @@ public:
 
     virtual Q_INVOKABLE QStringList outputPorts() const;
 
+    //! False only if the system has no MIDI at all, e.g. no ALSA sequencer. Then there are no ports.
+    bool isMidiAvailable() const;
+
     // QML API
     Q_INVOKABLE void setIsPlaying(bool isPlaying);
     Q_INVOKABLE void playAndStopMiddleC(QString portName, quint8 channel, quint8 velocity);

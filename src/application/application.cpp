@@ -1236,6 +1236,12 @@ int Application::initializeTracker()
     // Never from a screenshot run or a smoke test, which are no sessions of the user's
     if (m_applicationService->screenshotDirectory().isEmpty() && !m_smokeTest) {
         QTimer::singleShot(Constants::versionCheckStartupDelay(), m_updateService.get(), &UpdateService::checkAtStartup);
+
+        if (!m_midiService->isMidiAvailable()) {
+            QTimer::singleShot(0, this, [this] {
+                m_applicationService->requestAlertDialog(tr("MIDI is not available on this system, so external MIDI devices cannot be used. Internal devices work as usual."));
+            });
+        }
     }
 
     return m_application->exec();

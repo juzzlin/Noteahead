@@ -19,6 +19,8 @@
 #include "../../midi_backend_in.hpp"
 
 #include <memory>
+#include <optional>
+#include <string>
 #include <unordered_map>
 
 #include <rtmidi/RtMidi.h>
@@ -31,12 +33,15 @@ class MidiWorkerIn;
 class MidiInRtMidi : public MidiBackendIn
 {
 public:
+    MidiInRtMidi();
+
     void updatePorts() override;
 
     void openPort(MidiPortCR port) override;
     void closePort(MidiPortCR port) override;
     bool isPortOpen(MidiPortCR port) const override;
 
+    bool isAvailable() const override;
     std::string midiApiName() const override;
 
     void clearCallbacks() override;
@@ -51,6 +56,7 @@ private:
         std::string portName;
     };
 
+    std::optional<std::string> m_apiName;
     std::unordered_map<std::string, std::unique_ptr<RtMidiIn>> m_openedPorts;
     std::unordered_map<std::string, InputCallback> m_callbacks;
     std::unordered_map<std::string, std::unique_ptr<CallbackInfo>> m_callbackInfos;

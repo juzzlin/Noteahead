@@ -19,6 +19,8 @@
 #include "../../midi_backend_out.hpp"
 
 #include <memory>
+#include <optional>
+#include <string>
 #include <unordered_map>
 
 #include <rtmidi/RtMidi.h>
@@ -37,6 +39,7 @@ public:
     void openPort(MidiPortCR port) override;
     void closePort(MidiPortCR port) override;
 
+    bool isAvailable() const override;
     std::string midiApiName() const override;
 
     PortNameList availablePortNames() const override;
@@ -63,6 +66,7 @@ private:
 
     void sendMessage(MidiPortCR port, const Message & message) const;
 
+    std::optional<std::string> m_apiName;
     std::unordered_map<std::string, std::unique_ptr<RtMidiOut>> m_ports;
     std::unordered_map<std::string, std::unique_ptr<RtMidiOut>> m_virtualPorts;
 };
