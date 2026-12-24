@@ -12842,6 +12842,26 @@
         <translation>Rozpiętość</translation>
     </message>
     <message>
+        <source>Bass Multiply</source>
+        <translation>Mnożnik basu</translation>
+    </message>
+    <message>
+        <source>HF Damping</source>
+        <translation>Tłumienie wysokich</translation>
+    </message>
+    <message>
+        <source>Diffusion</source>
+        <translation>Dyfuzja</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Spin</translation>
+    </message>
+    <message>
+        <source>Wander</source>
+        <translation>Wander</translation>
+    </message>
+    <message>
         <source>Close Level</source>
         <translation>Poziom bliski</translation>
     </message>
@@ -14021,6 +14041,133 @@
     <message>
         <source>Note</source>
         <translation>Nuta</translation>
+    </message>
+</context>
+<context>
+    <name>RandomHallDialog</name>
+    <message>
+        <source>Reverb Random Hall (Slot %1)</source>
+        <translation>Reverb Random Hall (Slot %1)</translation>
+    </message>
+    <message>
+        <source>Lush concert hall reverb with non-periodic Spin/Wander tank modulation, Shape/Spread onset bloom, two-band RT60 decay, and optional Vintage converter stage.</source>
+        <translation>Bogaty pogłos sali koncertowej z nieokresową modulacją Spin/Wander w zbiorniku, narastaniem ataku Shape/Spread, dwupasmowym czasem zaniku RT60 oraz opcjonalnym stopniem konwertera Vintage.</translation>
+    </message>
+    <message>
+        <source>Mid %1 s | Bass %2 s</source>
+        <translation>Środek %1 s | Bas %2 s</translation>
+    </message>
+    <message>
+        <source>Space &amp; Bloom</source>
+        <translation>Przestrzeń i rozkwit</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Rozmiar</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>Pre-delay</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Kształt</translation>
+    </message>
+    <message>
+        <source>Sculpts attack contour from immediate hall onset to a slow enveloping bloom</source>
+        <translation>Kształtuje kontur ataku od natychmiastowego pogłosu po powolne, otaczające narastanie</translation>
+    </message>
+    <message>
+        <source>Spread</source>
+        <translation>Rozpiętość</translation>
+    </message>
+    <message>
+        <source>Time window over which the Shape bloom builds</source>
+        <translation>Okno czasowe narastania obwiedni Shape</translation>
+    </message>
+    <message>
+        <source>Decay &amp; Damping</source>
+        <translation>Zanikanie i tłumienie</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Opadanie</translation>
+    </message>
+    <message>
+        <source>Bass Multiply</source>
+        <translation>Mnożnik basu</translation>
+    </message>
+    <message>
+        <source>Crossover</source>
+        <translation>Crossover</translation>
+    </message>
+    <message>
+        <source>HF Damping</source>
+        <translation>Tłumienie wysokich</translation>
+    </message>
+    <message>
+        <source>Density &amp; Random Modulation</source>
+        <translation>Gęstość i modulacja losowa</translation>
+    </message>
+    <message>
+        <source>Diffusion</source>
+        <translation>Dyfuzja</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Spin</translation>
+    </message>
+    <message>
+        <source>Rate of non-periodic random delay motion inside the tank</source>
+        <translation>Szybkość nieokresowego, losowego ruchu linii opóźniających w zbiorniku</translation>
+    </message>
+    <message>
+        <source>Wander</source>
+        <translation>Wander</translation>
+    </message>
+    <message>
+        <source>Depth of random modulation that breaks up metallic ringing without chorus warble</source>
+        <translation>Głębokość modulacji losowej rozbijającej metaliczny rezonans bez efektu chorusu</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Głębokość</translation>
+    </message>
+    <message>
+        <source>Balances early reflections against the late reverb tail</source>
+        <translation>Równoważy wczesne odbicia względem późnego ogona pogłosu</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Wyjście</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Szerokość</translation>
+    </message>
+    <message>
+        <source>Low Cut</source>
+        <translation>Odcięcie dołu</translation>
+    </message>
+    <message>
+        <source>High Cut</source>
+        <translation>Odcięcie góry</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mix</translation>
+    </message>
+    <message>
+        <source>Vintage</source>
+        <translation>Vintage</translation>
+    </message>
+    <message>
+        <source>Adds subtle 480L converter warmth and gentle 14.5 kHz top-end roll-off</source>
+        <translation>Dodaje subtelne ciepło przetwornika 480L i łagodne tłumienie wysokich tonów od 14,5 kHz</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>Solo</translation>
     </message>
 </context>
 <context>

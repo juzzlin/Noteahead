@@ -586,11 +586,11 @@
     <name>AudioAnalysis</name>
     <message>
         <source>Failed to open &apos;%1&apos;</source>
-        <translation>No se pudo abrir '%1'</translation>
+        <translation>No se pudo abrir &apos;%1&apos;</translation>
     </message>
     <message>
         <source>&apos;%1&apos; holds no audio</source>
-        <translation>'%1' no contiene audio</translation>
+        <translation>&apos;%1&apos; no contiene audio</translation>
     </message>
 </context>
 <context>
@@ -8798,7 +8798,7 @@
     </message>
     <message>
         <source>A preset named &apos;%1&apos; already exists. Replace it?</source>
-        <translation>Ya existe un preajuste llamado '%1'. ¿Reemplazarlo?</translation>
+        <translation>Ya existe un preajuste llamado &apos;%1&apos;. ¿Reemplazarlo?</translation>
     </message>
     <message>
         <source>Replace Preset</source>
@@ -8850,7 +8850,7 @@
     </message>
     <message>
         <source>Delete the preset &apos;%1&apos;?</source>
-        <translation>¿Eliminar el preajuste '%1'?</translation>
+        <translation>¿Eliminar el preajuste &apos;%1&apos;?</translation>
     </message>
     <message>
         <source>The file contains settings for &apos;%1&apos; but the current effect is &apos;%2&apos;. Replace it anyway?</source>
@@ -12314,23 +12314,23 @@
     </message>
     <message>
         <source>Male 8&apos;</source>
-        <translation>Masculina 8'</translation>
+        <translation>Masculina 8&apos;</translation>
     </message>
     <message>
         <source>Male 4&apos;</source>
-        <translation>Masculina 4'</translation>
+        <translation>Masculina 4&apos;</translation>
     </message>
     <message>
         <source>Upper Male 8&apos;</source>
-        <translation>Masculina superior 8'</translation>
+        <translation>Masculina superior 8&apos;</translation>
     </message>
     <message>
         <source>Female 8&apos;</source>
-        <translation>Femenina 8'</translation>
+        <translation>Femenina 8&apos;</translation>
     </message>
     <message>
         <source>Female 4&apos;</source>
-        <translation>Femenina 4'</translation>
+        <translation>Femenina 4&apos;</translation>
     </message>
     <message>
         <source>Voice Attack</source>
@@ -12342,11 +12342,11 @@
     </message>
     <message>
         <source>Strings 8&apos;</source>
-        <translation>Cuerdas 8'</translation>
+        <translation>Cuerdas 8&apos;</translation>
     </message>
     <message>
         <source>Strings 4&apos;</source>
-        <translation>Cuerdas 4'</translation>
+        <translation>Cuerdas 4&apos;</translation>
     </message>
     <message>
         <source>Strings Tone</source>
@@ -12839,6 +12839,26 @@
     <message>
         <source>Spread</source>
         <translation>Dispersión</translation>
+    </message>
+    <message>
+        <source>Bass Multiply</source>
+        <translation>Multiplicador de graves</translation>
+    </message>
+    <message>
+        <source>HF Damping</source>
+        <translation>Amortiguación HF</translation>
+    </message>
+    <message>
+        <source>Diffusion</source>
+        <translation>Difusión</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Spin</translation>
+    </message>
+    <message>
+        <source>Wander</source>
+        <translation>Wander</translation>
     </message>
     <message>
         <source>Close Level</source>
@@ -14023,6 +14043,133 @@
     </message>
 </context>
 <context>
+    <name>RandomHallDialog</name>
+    <message>
+        <source>Reverb Random Hall (Slot %1)</source>
+        <translation>Reverb Random Hall (Ranura %1)</translation>
+    </message>
+    <message>
+        <source>Lush concert hall reverb with non-periodic Spin/Wander tank modulation, Shape/Spread onset bloom, two-band RT60 decay, and optional Vintage converter stage.</source>
+        <translation>Reverberación de sala de conciertos exuberante con modulación aleatoria no periódica Spin/Wander en el tanque, envolvente de ataque Shape/Spread, decaimiento RT60 de dos bandas y etapa de convertidor Vintage opcional.</translation>
+    </message>
+    <message>
+        <source>Mid %1 s | Bass %2 s</source>
+        <translation>Medios %1 s | Graves %2 s</translation>
+    </message>
+    <message>
+        <source>Space &amp; Bloom</source>
+        <translation>Espacio y floración</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamaño</translation>
+    </message>
+    <message>
+        <source>Pre-Delay</source>
+        <translation>Pre-delay</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Forma</translation>
+    </message>
+    <message>
+        <source>Sculpts attack contour from immediate hall onset to a slow enveloping bloom</source>
+        <translation>Moldea el contorno de ataque desde un inicio inmediato de sala hasta una expansión lenta y envolvente</translation>
+    </message>
+    <message>
+        <source>Spread</source>
+        <translation>Dispersión</translation>
+    </message>
+    <message>
+        <source>Time window over which the Shape bloom builds</source>
+        <translation>Ventana de tiempo durante la cual crece la envolvente Shape</translation>
+    </message>
+    <message>
+        <source>Decay &amp; Damping</source>
+        <translation>Caída y amortiguación</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Caída</translation>
+    </message>
+    <message>
+        <source>Bass Multiply</source>
+        <translation>Multiplicador de graves</translation>
+    </message>
+    <message>
+        <source>Crossover</source>
+        <translation>Crossover</translation>
+    </message>
+    <message>
+        <source>HF Damping</source>
+        <translation>Amortiguación HF</translation>
+    </message>
+    <message>
+        <source>Density &amp; Random Modulation</source>
+        <translation>Densidad y modulación aleatoria</translation>
+    </message>
+    <message>
+        <source>Diffusion</source>
+        <translation>Difusión</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Spin</translation>
+    </message>
+    <message>
+        <source>Rate of non-periodic random delay motion inside the tank</source>
+        <translation>Velocidad del movimiento aleatorio no periódico del retardo dentro del tanque</translation>
+    </message>
+    <message>
+        <source>Wander</source>
+        <translation>Wander</translation>
+    </message>
+    <message>
+        <source>Depth of random modulation that breaks up metallic ringing without chorus warble</source>
+        <translation>Profundidad de la modulación aleatoria que rompe las resonancias metálicas sin vibrato de chorus</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Profundidad</translation>
+    </message>
+    <message>
+        <source>Balances early reflections against the late reverb tail</source>
+        <translation>Equilibra las reflexiones tempranas frente a la cola tardía de la reverberación</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Salida</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Anchura</translation>
+    </message>
+    <message>
+        <source>Low Cut</source>
+        <translation>Corte de graves</translation>
+    </message>
+    <message>
+        <source>High Cut</source>
+        <translation>Corte de agudos</translation>
+    </message>
+    <message>
+        <source>Mix</source>
+        <translation>Mezcla</translation>
+    </message>
+    <message>
+        <source>Vintage</source>
+        <translation>Vintage</translation>
+    </message>
+    <message>
+        <source>Adds subtle 480L converter warmth and gentle 14.5 kHz top-end roll-off</source>
+        <translation>Añade una sutil calidez de convertidor 480L y una suave atenuación en agudos desde 14,5 kHz</translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation>Solo</translation>
+    </message>
+</context>
+<context>
     <name>RecentFilesDialog</name>
     <message>
         <source>Open a recent project</source>
@@ -14720,7 +14867,7 @@
     </message>
     <message>
         <source>Press and hold pad to play, release to stop. Right-click to load, change or clear. Assignments are saved with the song project. To use the sampler, select &apos;%1&apos; as the port in Track Settings.</source>
-        <translation>Mantén pulsado el pad para reproducir y suelta para detener. Clic derecho para cargar, cambiar o vaciar. Las asignaciones se guardan con el proyecto. Para usar el sampler, selecciona '%1' como puerto en Ajustes de pista.</translation>
+        <translation>Mantén pulsado el pad para reproducir y suelta para detener. Clic derecho para cargar, cambiar o vaciar. Las asignaciones se guardan con el proyecto. Para usar el sampler, selecciona &apos;%1&apos; como puerto en Ajustes de pista.</translation>
     </message>
 </context>
 <context>
