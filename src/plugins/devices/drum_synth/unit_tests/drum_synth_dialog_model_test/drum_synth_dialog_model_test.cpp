@@ -132,6 +132,50 @@ void DrumSynthDialogModelTest::test_waveform_envelopeDrag_shouldMoveTheOverlayOn
     QVERIFY(std::abs(controller.waveformEnvelopeSustain() - 0.5) < 1e-9);
 }
 
+void DrumSynthDialogModelTest::test_waveform_unrelatedVoiceCc_shouldNotRetriggerRender()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    DrumSynthV2DialogModel controller { deviceService };
+
+    const auto device = std::make_shared<DrumSynthV2Device>(Constants::drumSynthV2DeviceName().toStdString());
+    deviceService->setDevice(0, device);
+    controller.setDevice(Constants::drumSynthV2DeviceName());
+    controller.setSelectedVoice(8); // Crash
+    controller.setWaveformRequest(64, true);
+
+    QSignalSpy spy { &controller, &DrumSynthV2DialogModel::waveformChanged };
+    QVERIFY(spy.wait(4000));
+    spy.clear();
+
+    // CC 19 is Snare HPF (Voice 1): must not trigger a Crash waveform re-render while Crash is selected.
+    device->processDeviceMidiCc(19, 64, 0);
+    QTest::qWait(400);
+    QCOMPARE(spy.count(), 0);
+
+    // Changing Crash's own LPF cutoff must trigger a re-render.
+    controller.setVoiceLpfCutoff(500);
+    QVERIFY(spy.wait(4000));
+    QCOMPARE(spy.count(), 1);
+}
+
+void DrumSynthDialogModelTest::test_waveform_destroyedDuringRender_shouldNotCrash()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto device = std::make_shared<DrumSynthV2Device>(Constants::drumSynthV2DeviceName().toStdString());
+    deviceService->setDevice(0, device);
+
+    auto controller = std::make_unique<DrumSynthV2DialogModel>(deviceService);
+    controller->setDevice(Constants::drumSynthV2DeviceName());
+    controller->setSelectedVoice(8); // Crash
+    controller->setWaveformRequest(256, true);
+    // Let the debounce timer fire and launch the background preview task, then destroy mid-render.
+    QTest::qWait(270);
+    controller.reset();
+    QTest::qWait(100);
+}
+
 void DrumSynthDialogModelTest::test_sampleRateChange_shouldUpdateHzValues()
 {
     const auto audioEngine = std::make_shared<AudioEngine>();

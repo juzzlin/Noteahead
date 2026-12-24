@@ -20,6 +20,8 @@
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../domain/dsp/drum/crash_engine.hpp"
 #include "../../../../../domain/dsp/fft.hpp"
+#include "../../../../../domain/dsp/low_pass_filter.hpp"
+#include "../../../../../domain/effects/effect_factory.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../../drum_synth/drum_synth_device.hpp"
@@ -639,6 +641,56 @@ void DrumSynthV2Test::test_voicePreview_shortEnvelope_shouldShortenOnlyWhatIsHea
              qPrintable(QString::number(tightened.audibleSeconds) + " vs " + QString::number(full.audibleSeconds)));
     QVERIFY2(std::abs(tightened.durationSeconds - full.durationSeconds) < 1.0e-9,
              qPrintable(QString::number(tightened.durationSeconds) + " vs " + QString::number(full.durationSeconds)));
+}
+
+void DrumSynthV2Test::test_voicePreview_cancelled_shouldReturnEmpty()
+{
+    DrumSynthV2Device device { "Preview" };
+    const auto crash = static_cast<int>(DrumSynthV2::VoiceIndex::Crash);
+
+    const auto preview = DrumVoicePreview::render(device, crash, 128, sampleRate, []() { return true; });
+    QVERIFY(preview.peaks.isEmpty());
+    QCOMPARE(preview.durationSeconds, 0.0);
+    QCOMPARE(preview.audibleSeconds, 0.0);
+
+    int calls = 0;
+    const auto midCancelled = DrumVoicePreview::render(device, crash, 128, sampleRate, [&calls]() { return ++calls > 3; });
+    QVERIFY(midCancelled.peaks.isEmpty());
+    QCOMPARE(midCancelled.durationSeconds, 0.0);
+    QCOMPARE(midCancelled.audibleSeconds, 0.0);
+}
+
+void DrumSynthV2Test::test_voicePreview_bypassedEnvelope_shouldMatchExplicitBareRender()
+{
+    DrumSynthV2Device device { "Preview" };
+    const auto kick = static_cast<int>(DrumSynthV2::VoiceIndex::Kick);
+
+    const auto singlePass = DrumVoicePreview::render(device, kick, 64, sampleRate);
+    const auto bare = device.renderVoiceAlone(kick, sampleRate, 8.0);
+    QCOMPARE(singlePass.peaks.size(), 64);
+    QVERIFY(std::abs(singlePass.durationSeconds - static_cast<double>(bare.size() / 2) / sampleRate) < 1.0e-9);
+    QVERIFY(singlePass.audibleSeconds > 0.2);
+}
+
+void DrumSynthV2Test::test_voicePreview_unrelatedRack_shouldNotAffectSelectedVoicePreview()
+{
+    EffectFactory::init();
+    DrumSynthV2Device plain { "Plain" };
+    DrumSynthV2Device withSnareFx { "WithSnareFx" };
+    const auto snare = static_cast<int>(DrumSynthV2::VoiceIndex::Snare);
+    const auto crash = static_cast<int>(DrumSynthV2::VoiceIndex::Crash);
+
+    const auto lpf = std::make_shared<LowPassFilter>();
+    lpf->setCutoff(0.1);
+    withSnareFx.voiceEffectRack(snare).setEffect(0, lpf);
+
+    const auto plainPreview = DrumVoicePreview::render(plain, crash, 64, sampleRate);
+    const auto fxPreview = DrumVoicePreview::render(withSnareFx, crash, 64, sampleRate);
+    EffectFactory::clear();
+
+    QCOMPARE(fxPreview.peaks, plainPreview.peaks);
+    QCOMPARE(fxPreview.durationSeconds, plainPreview.durationSeconds);
+    QCOMPARE(fxPreview.audibleSeconds, plainPreview.audibleSeconds);
 }
 
 void DrumSynthV2Test::test_voiceElapsedSeconds_shouldFollowTheVoice()

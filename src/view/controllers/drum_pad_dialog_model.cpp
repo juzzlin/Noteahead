@@ -15,6 +15,7 @@
 
 #include "drum_pad_dialog_model.hpp"
 
+#include <QMetaObject>
 #include <QVariant>
 
 #include "../../application/service/device_service.hpp"
@@ -35,9 +36,17 @@ DrumPadDialogModel::DrumPadDialogModel(std::shared_ptr<DeviceService> deviceServ
   : DeviceDialogModel { parent }
   , m_deviceService { std::move(deviceService) }
 {
+    m_waveformPool.setMaxThreadCount(1);
     m_waveformTimer.setSingleShot(true);
     m_waveformTimer.setInterval(WaveformDebounceMs);
     connect(&m_waveformTimer, &QTimer::timeout, this, &DrumPadDialogModel::renderWaveform);
+}
+
+DrumPadDialogModel::~DrumPadDialogModel()
+{
+    m_waveformTimer.stop();
+    cancelPendingWaveform();
+    m_waveformPool.waitForDone();
 }
 
 DeviceDialogModel::DeviceS DrumPadDialogModel::device() const
@@ -48,6 +57,9 @@ DeviceDialogModel::DeviceS DrumPadDialogModel::device() const
 bool DrumPadDialogModel::setDevice(DeviceS device)
 {
     if (const auto drumSynth = std::dynamic_pointer_cast<DrumPadDevice>(device); drumSynth && acceptsDevice(device)) {
+        m_waveformTimer.stop();
+        cancelPendingWaveform();
+        m_waveformFingerprint.reset();
         if (m_device) {
             disconnect(m_device.get(), nullptr, this, nullptr);
         }
@@ -172,20 +184,59 @@ void DrumPadDialogModel::setWaveformRequest(int peakCount, bool visible)
 {
     // A resize changes the picture as surely as a parameter does, so it goes through the same wait:
     // dragging a dialog edge would otherwise render on every frame of the drag.
-    const bool changed = peakCount != m_waveformPeakCount || visible != m_waveformVisible;
+    const bool changed { peakCount != m_waveformPeakCount || visible != m_waveformVisible };
     m_waveformPeakCount = peakCount;
     m_waveformVisible = visible;
-    if (changed) {
+    if (!m_waveformVisible || m_waveformPeakCount <= 0) {
+        m_waveformTimer.stop();
+        cancelPendingWaveform();
+        m_waveformFingerprint.reset();
+    } else if (changed) {
+        m_waveformFingerprint = currentWaveformFingerprint();
         scheduleWaveform();
     }
+}
+
+void DrumPadDialogModel::cancelPendingWaveform()
+{
+    m_waveformGeneration->fetch_add(1, std::memory_order_acq_rel);
+    m_waveformPool.clear();
+}
+
+DrumPadDialogModel::WaveformFingerprint DrumPadDialogModel::currentWaveformFingerprint() const
+{
+    if (!m_device) {
+        return {};
+    }
+    WaveformFingerprint fingerprint {
+        .device = m_device.get(),
+        .selectedVoice = m_selectedVoice,
+        .peakCount = m_waveformPeakCount,
+        .lpfSlope = m_device->lpfSlope(),
+        .hpfSlope = m_device->hpfSlope(),
+        .volume = m_device->volume(),
+        .gain = m_device->gain(),
+        .pan = m_device->pan(),
+        .voiceRackVersion = m_device->voiceEffectRack(m_selectedVoice).version(),
+        .voiceParamValues = {},
+    };
+    const std::string prefix { currentVoicePrefix() };
+    for (const auto & [key, param] : m_device->parameters()) {
+        if (key.starts_with(prefix)) {
+            fingerprint.voiceParamValues.push_back(param.shownValue());
+        }
+    }
+    return fingerprint;
 }
 
 void DrumPadDialogModel::scheduleWaveform(int delayMs)
 {
     if (!m_waveformVisible || m_waveformPeakCount <= 0) {
         m_waveformTimer.stop();
+        cancelPendingWaveform();
         return;
     }
+    cancelPendingWaveform();
     // Restarted rather than left running, which is what collapses a drag into one render.
     m_waveformTimer.setInterval(delayMs);
     m_waveformTimer.start();
@@ -198,11 +249,11 @@ void DrumPadDialogModel::renderWaveform()
         return;
     }
 
-    const auto preview = DrumVoicePreview::render(*m_device, m_selectedVoice, m_waveformPeakCount, Constants::defaultSampleRate());
-    m_waveformData = preview.peaks;
-    m_waveformDuration = preview.durationSeconds;
-    m_audibleLength = preview.audibleSeconds;
-    m_waveformEnvelope = {
+    const auto device { m_device };
+    const int voiceIndex { m_selectedVoice };
+    const int peakCount { m_waveformPeakCount };
+    const double sampleRate { Constants::defaultSampleRate() };
+    const WaveformEnvelope envelope {
         .attack = voiceAmpAttackSeconds(),
         .hold = voiceAmpHoldSeconds(),
         .decay = voiceAmpDecaySeconds(),
@@ -210,7 +261,31 @@ void DrumPadDialogModel::renderWaveform()
         .release = voiceAmpReleaseSeconds(),
         .curve = static_cast<double>(voiceAmpCurve()) / Constants::uiInternalScaling()
     };
-    emit waveformChanged();
+
+    const uint64_t gen { m_waveformGeneration->fetch_add(1, std::memory_order_acq_rel) + 1 };
+    m_waveformPool.clear();
+    m_waveformPool.start([this, device, voiceIndex, peakCount, sampleRate, envelope, generation = m_waveformGeneration, gen]() {
+        const auto isCancelled = [&generation, gen]() {
+            return generation->load(std::memory_order_acquire) != gen;
+        };
+        if (isCancelled()) {
+            return;
+        }
+        auto preview { DrumVoicePreview::render(*device, voiceIndex, peakCount, sampleRate, isCancelled) };
+        if (isCancelled()) {
+            return;
+        }
+        QMetaObject::invokeMethod(this, [this, gen, preview = std::move(preview), envelope]() {
+            if (m_waveformGeneration->load(std::memory_order_acquire) != gen) {
+                return;
+            }
+            m_waveformData = preview.peaks;
+            m_waveformDuration = preview.durationSeconds;
+            m_audibleLength = preview.audibleSeconds;
+            m_waveformEnvelope = envelope;
+            emit waveformChanged();
+        }, Qt::QueuedConnection);
+    });
 }
 
 double DrumPadDialogModel::waveformEnvelopeAttack() const
@@ -445,9 +520,15 @@ std::string DrumPadDialogModel::currentVoicePrefix() const
 void DrumPadDialogModel::requestSettings()
 {
     // Everything that changes a voice arrives here: the dialog's own knobs through the device's
-    // dataChanged, and so do presets, automation and incoming MIDI CC. Hooking the redraw on this
-    // one signal is what keeps the picture honest without a call in every setter.
-    scheduleWaveform();
+    // dataChanged, and so do presets, automation and incoming MIDI CC. Scope redraws to changes that
+    // actually affect the selected voice or global kit mix so unrelated pad CC doesn't trigger work.
+    if (m_waveformVisible && m_waveformPeakCount > 0) {
+        const auto fingerprint { currentWaveformFingerprint() };
+        if (!m_waveformFingerprint || *m_waveformFingerprint != fingerprint) {
+            m_waveformFingerprint = fingerprint;
+            scheduleWaveform();
+        }
+    }
 
     emit selectedVoiceChanged();
     emit voiceLevelChanged();

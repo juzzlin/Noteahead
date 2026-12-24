@@ -94,23 +94,46 @@ QVariantList toPeaks(const std::vector<double> & frames, int peakCount)
 
 } // namespace
 
-Preview render(const DrumPadDevice & device, int voiceIndex, int peakCount, double sampleRate)
+Preview render(const DrumPadDevice & device, int voiceIndex, int peakCount, double sampleRate, const CancelCheck & isCancelled)
 {
-    if (peakCount <= 0 || sampleRate <= 0.0) {
+    if (peakCount <= 0 || sampleRate <= 0.0 || (isCancelled && isCancelled())) {
         return {};
     }
 
     const auto copy = clone(device);
-    if (!copy) {
+    if (!copy || (isCancelled && isCancelled())) {
         return {};
     }
+
+    // Clear insert effect racks on other pads so silent voices don't process seconds of silence during preview.
+    for (int v { 0 }; v < DrumSynthV2::NumVoices; v++) {
+        if (v != voiceIndex) {
+            copy->voiceEffectRack(v).clear();
+        }
+    }
+
+    const bool envelopeBypassed {
+        copy->voiceParameterValue(voiceIndex, Constants::NahdXml::xmlKeyAmpAttack().toStdString()) <= 1.0e-6f
+        && copy->voiceParameterValue(voiceIndex, Constants::NahdXml::xmlKeyAmpHold().toStdString()) <= 1.0e-6f
+        && copy->voiceParameterValue(voiceIndex, Constants::NahdXml::xmlKeyAmpRelease().toStdString()) <= 1.0e-6f
+        && copy->voiceParameterValue(voiceIndex, Constants::NahdXml::xmlKeyAmpSustain().toStdString()) >= 1.0f - 1.0e-6f
+    };
 
     Preview preview;
 
     // As it is set, first: this is the one that says how long the drum is heard for, effects and
     // all, and it has to be measured before the envelope is switched off.
-    const auto heard = copy->renderVoiceAlone(voiceIndex, sampleRate, MaxPreviewSeconds);
+    const auto heard = copy->renderVoiceAlone(voiceIndex, sampleRate, MaxPreviewSeconds, isCancelled);
+    if (isCancelled && isCancelled()) {
+        return {};
+    }
     preview.audibleSeconds = audibleLength(heard, sampleRate);
+
+    if (envelopeBypassed) {
+        preview.durationSeconds = static_cast<double>(heard.size() / 2) / sampleRate;
+        preview.peaks = toPeaks(heard, peakCount);
+        return preview;
+    }
 
     // Then with the envelope switched off, for the picture the overlay is drawn over. A sustain at
     // full and nothing else in the way is an envelope that does nothing at all, which is exactly
@@ -120,7 +143,10 @@ Preview render(const DrumPadDevice & device, int voiceIndex, int peakCount, doub
     copy->updateVoiceParameter(voiceIndex, Constants::NahdXml::xmlKeyAmpRelease().toStdString(), 0.0f);
     copy->updateVoiceParameter(voiceIndex, Constants::NahdXml::xmlKeyAmpSustain().toStdString(), 1.0f);
 
-    const auto bare = copy->renderVoiceAlone(voiceIndex, sampleRate, MaxPreviewSeconds);
+    const auto bare = copy->renderVoiceAlone(voiceIndex, sampleRate, MaxPreviewSeconds, isCancelled);
+    if (isCancelled && isCancelled()) {
+        return {};
+    }
     preview.durationSeconds = static_cast<double>(bare.size() / 2) / sampleRate;
     preview.peaks = toPeaks(bare, peakCount);
 
