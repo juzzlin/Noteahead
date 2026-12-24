@@ -45,6 +45,7 @@ public:
 
     void processSample(double & left, double & right) override;
     void processBlock(AudioContext & context) override;
+    void setSampleRate(double sampleRate) override;
     void sync() override;
     void setBpm(float bpm) override;
     void reset() override;
@@ -54,13 +55,18 @@ public:
 
 private:
     void updateLfoFrequency();
+    void updateSmoothCoeff();
 
     Lfo m_lfoLeft;
     Lfo m_lfoRight;
 
     //! Set in processBlock(), which is how the engine runs every effect, and not DspComponent's,
     //! which only the per-sample process() path sets
-    double m_sampleRate { 0.0 };
+    double m_sampleRate { 48000.0 };
+    double m_smoothAlpha { 0.0 };
+    double m_smoothedGainL { 1.0 };
+    double m_smoothedGainR { 1.0 };
+    bool m_smoothedInitialized { false };
 
     double m_rate { 0.5 };
     double m_syncDivision { 0.25 };

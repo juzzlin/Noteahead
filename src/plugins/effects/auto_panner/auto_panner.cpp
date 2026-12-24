@@ -25,6 +25,10 @@
 
 namespace noteahead {
 
+namespace {
+constexpr double GainSmoothTimeSeconds { 0.0025 };
+} // namespace
+
 AutoPanner::AutoPanner()
 {
     // The waveform's Lfo::Waveform number. Saved as "waveform" before, from a dialog that stored a
@@ -35,6 +39,8 @@ AutoPanner::AutoPanner()
     addParameter({ Constants::NahdXml::xmlKeySync().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
     addParameter({ Constants::NahdXml::xmlKeyDelaySyncDivision().toStdString(), 0.25f, 0, 100, 25 });
     addParameter({ Constants::NahdXml::xmlKeyRateDivider().toStdString(), 1.0f, 1, maxRateDivider(), 1, 1, Parameter::Type::Discrete });
+    m_lfo.setSampleRate(m_sampleRate);
+    updateSmoothCoeff();
     AutoPanner::sync();
 }
 
@@ -60,23 +66,43 @@ std::string AutoPanner::typeId() const
 
 void AutoPanner::processSample(double & left, double & right)
 {
-    const double lfoValue = m_lfo.nextSample(); // -1.0 to 1.0
-    const double pan = 0.5 + (lfoValue * 0.5 * m_intensity); // 0.0 to 1.0
-    const double gainL = std::min(1.0, 2.0 - pan * 2.0);
-    const double gainR = std::min(1.0, pan * 2.0);
+    const double lfoValue { m_lfo.nextSample() }; // -1.0 to 1.0
+    const double pan { 0.5 + (lfoValue * 0.5 * m_intensity) }; // 0.0 to 1.0
+    const double targetGainL { std::min(1.0, 2.0 - pan * 2.0) };
+    const double targetGainR { std::min(1.0, pan * 2.0) };
 
-    left *= gainL;
-    right *= gainR;
+    if (!m_smoothedInitialized) {
+        m_smoothedGainL = targetGainL;
+        m_smoothedGainR = targetGainR;
+        m_smoothedInitialized = true;
+    } else {
+        m_smoothedGainL += (targetGainL - m_smoothedGainL) * m_smoothAlpha;
+        m_smoothedGainR += (targetGainR - m_smoothedGainR) * m_smoothAlpha;
+    }
+
+    left *= m_smoothedGainL;
+    right *= m_smoothedGainR;
 }
 
 void AutoPanner::processBlock(AudioContext & context)
 {
-    m_lfo.setSampleRate(context.sampleRate);
+    if (m_sampleRate != context.sampleRate) {
+        setSampleRate(context.sampleRate);
+    }
     updateLfoFrequency();
 
     for (uint32_t i = 0; i < context.frameCount; i++) {
         processSample(context.buffer[i * 2], context.buffer[i * 2 + 1]);
     }
+}
+
+void AutoPanner::setSampleRate(double sampleRate)
+{
+    Effect::setSampleRate(sampleRate);
+    m_sampleRate = sampleRate;
+    m_lfo.setSampleRate(sampleRate);
+    updateSmoothCoeff();
+    updateLfoFrequency();
 }
 
 void AutoPanner::sync()
@@ -106,6 +132,14 @@ void AutoPanner::reset()
 {
     Effect::reset();
     m_lfo.reset();
+    m_smoothedGainL = 1.0;
+    m_smoothedGainR = 1.0;
+    m_smoothedInitialized = false;
+}
+
+void AutoPanner::updateSmoothCoeff()
+{
+    m_smoothAlpha = 1.0 - std::exp(-1.0 / (GainSmoothTimeSeconds * std::max(1.0, m_sampleRate)));
 }
 
 void AutoPanner::setBpm(float bpm)

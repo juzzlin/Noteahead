@@ -33,6 +33,7 @@ public:
 
     void processSample(double & left, double & right) override;
     void processBlock(AudioContext & context) override;
+    void setSampleRate(double sampleRate) override;
     void sync() override;
     void reset() override;
     void setBpm(float bpm) override;
@@ -43,6 +44,11 @@ public:
 
 private:
     Lfo m_lfo;
+    double m_sampleRate { 48000.0 };
+    double m_smoothAlpha { 0.0 };
+    double m_smoothedGainL { 1.0 };
+    double m_smoothedGainR { 1.0 };
+    bool m_smoothedInitialized { false };
     double m_intensity { 1.0 };
     double m_rate { 0.5 };
     double m_syncDivision { 0.25 };
@@ -51,6 +57,7 @@ private:
     bool m_sync { false };
 
     void updateLfoFrequency();
+    void updateSmoothCoeff();
 };
 
 } // namespace noteahead

@@ -25,6 +25,7 @@
 
 #include <QTest>
 
+#include <algorithm>
 #include <cmath>
 #include <span>
 #include <vector>
@@ -174,6 +175,41 @@ void AutoPannerTest::test_waveform_olderProject_shouldLoadAsItPlayed()
     };
     QCOMPARE(waveformAfterLoading(legacy(0)), static_cast<int>(Lfo::Waveform::Saw));
     QCOMPARE(waveformAfterLoading(legacy(1)), static_cast<int>(Lfo::Waveform::Sine));
+}
+
+void AutoPannerTest::test_sawAndSquare_shouldNotClickOnLfoWrap()
+{
+    constexpr uint32_t sampleRate { 48000 };
+    constexpr uint32_t frames { sampleRate };
+
+    for (const auto waveform : { Lfo::Waveform::Saw, Lfo::Waveform::Square }) {
+        AutoPanner effect;
+        effect.parameter(Constants::NahdXml::xmlKeyLfoWaveform().toStdString())->get().update(static_cast<float>(waveform));
+        effect.parameter(Constants::NahdXml::xmlKeyIntensity().toStdString())->get().update(1.0f);
+        effect.parameter(Constants::NahdXml::xmlKeyRate().toStdString())->get().update(0.5f);
+        effect.sync();
+
+        std::vector<double> buffer(frames * 2, 1.0);
+        AudioContext context { std::span<double>(buffer.data(), buffer.size()), frames, sampleRate, 120.0, {}, 1, false };
+        effect.process(context);
+
+        double maxJump { 0.0 };
+        double minL { 1.0 };
+        double maxL { 0.0 };
+        for (uint32_t i = 0; i < frames; i++) {
+            const double l { buffer[i * 2] };
+            const double r { buffer[i * 2 + 1] };
+            minL = std::min(minL, l);
+            maxL = std::max(maxL, l);
+            if (i > 0) {
+                const double jumpL { std::abs(l - buffer[(i - 1) * 2]) };
+                const double jumpR { std::abs(r - buffer[(i - 1) * 2 + 1]) };
+                maxJump = std::max({ maxJump, jumpL, jumpR });
+            }
+        }
+        QVERIFY2(maxJump < 0.02, qPrintable(QString { "Waveform %1 jumped by %2" }.arg(static_cast<int>(waveform)).arg(maxJump)));
+        QVERIFY2(minL < 0.05 && maxL > 0.95, qPrintable(QString { "Waveform %1 sweep min=%2 max=%3" }.arg(static_cast<int>(waveform)).arg(minL).arg(maxL)));
+    }
 }
 
 } // namespace noteahead
