@@ -41,6 +41,9 @@ private slots:
     void test_voicePreview_shouldPictureTheVoiceAndMeasureWhatIsHeard();
     void test_voicePreview_shouldNotDisturbTheDeviceItPictures();
     void test_voicePreview_shortEnvelope_shouldShortenOnlyWhatIsHeard();
+    void test_voicePreview_cancelled_shouldReturnEmpty();
+    void test_voicePreview_bypassedEnvelope_shouldMatchExplicitBareRender();
+    void test_voicePreview_unrelatedRack_shouldNotAffectSelectedVoicePreview();
     void test_voiceElapsedSeconds_shouldFollowTheVoice();
     void test_toms_shouldBeStruckNotJustPitched();
     void test_toms_shouldBePitchedLikeTheRecordings();

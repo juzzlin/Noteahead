@@ -18,6 +18,8 @@
 
 #include <QVariantList>
 
+#include <functional>
+
 namespace noteahead {
 
 class DrumPadDevice;
@@ -49,8 +51,10 @@ struct Preview
     double audibleSeconds {};
 };
 
+using CancelCheck = std::function<bool()>;
+
 //! \param peakCount How many points the view has room for. Zero or fewer renders nothing.
-Preview render(const DrumPadDevice & device, int voiceIndex, int peakCount, double sampleRate);
+Preview render(const DrumPadDevice & device, int voiceIndex, int peakCount, double sampleRate, const CancelCheck & isCancelled = {});
 
 } // namespace DrumVoicePreview
 

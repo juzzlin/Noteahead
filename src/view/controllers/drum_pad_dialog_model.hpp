@@ -18,11 +18,16 @@
 
 #include "device_dialog_model.hpp"
 
+#include <QThreadPool>
 #include <QTimer>
 #include <QVariantList>
 
+#include <atomic>
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
+#include <vector>
 
 namespace noteahead {
 
@@ -81,6 +86,7 @@ class DrumPadDialogModel : public DeviceDialogModel
 
 public:
     explicit DrumPadDialogModel(std::shared_ptr<DeviceService> deviceService, QObject * parent = nullptr);
+    ~DrumPadDialogModel() override;
 
     DeviceS device() const override;
     bool setDevice(DeviceS device) override;
@@ -182,13 +188,16 @@ private:
     //! Coalesces the redraws. A knob drag emits a change per pixel of travel, and each one would
     //! otherwise pay for a render; restarting this on every change collapses a drag into one.
     QTimer m_waveformTimer;
-    //! Redraws now rather than after the wait. Picking a voice is one deliberate act rather than a
-    //! stream of them, and a quarter of a second of blank would read as the dialog being slow.
+    QThreadPool m_waveformPool;
+    std::shared_ptr<std::atomic<uint64_t>> m_waveformGeneration { std::make_shared<std::atomic<uint64_t>>(0) };
+
+    //! Redraws off the GUI thread so long voices like Crash never stall knob drags or playback.
     void renderWaveform();
     //! \param delayMs How long to wait. The default coalesces a knob drag; zero defers the redraw
     //! to the next turn of the event loop without waiting, which is how a redraw is asked for
     //! without doing it inside the handler that asked.
     void scheduleWaveform(int delayMs = WaveformDebounceMs);
+    void cancelPendingWaveform();
 
     //! Long enough that a knob drag settles into one render, short enough that letting go of the
     //! knob and looking at the picture feels like the same action.
@@ -209,7 +218,26 @@ private:
         double curve { 0.0 };
     };
 
+    struct WaveformFingerprint
+    {
+        const DrumPadDevice * device { nullptr };
+        int selectedVoice { -1 };
+        int peakCount { 0 };
+        int lpfSlope { 0 };
+        int hpfSlope { 0 };
+        float volume { 0.0f };
+        float gain { 0.0f };
+        float pan { 0.0f };
+        uint64_t voiceRackVersion { 0 };
+        std::vector<float> voiceParamValues;
+
+        bool operator==(const WaveformFingerprint &) const = default;
+    };
+
+    WaveformFingerprint currentWaveformFingerprint() const;
+
     WaveformEnvelope m_waveformEnvelope;
+    std::optional<WaveformFingerprint> m_waveformFingerprint;
 
     QVariantList m_waveformData;
     double m_waveformDuration { 0.0 };

@@ -17,6 +17,8 @@ private slots:
     void test_waveform_rapidChanges_shouldRenderOnce();
     void test_waveform_whileHidden_shouldNotRender();
     void test_waveform_envelopeDrag_shouldMoveTheOverlayOnlyWhenSettled();
+    void test_waveform_unrelatedVoiceCc_shouldNotRetriggerRender();
+    void test_waveform_destroyedDuringRender_shouldNotCrash();
     void test_sampleRateChange_shouldUpdateHzValues();
     void test_properties_shouldUpdateDeviceAndEmitSignals();
     void test_reset_shouldRestoreDefaultValues();

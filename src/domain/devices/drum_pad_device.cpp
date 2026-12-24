@@ -1116,7 +1116,7 @@ std::optional<double> DrumPadDevice::voiceElapsedSeconds(int voiceIndex) const
     return static_cast<double>(voice.renderedFrames) / static_cast<double>(rate);
 }
 
-std::vector<double> DrumPadDevice::renderVoiceAlone(int voiceIndex, double sampleRate, double maxSeconds)
+std::vector<double> DrumPadDevice::renderVoiceAlone(int voiceIndex, double sampleRate, double maxSeconds, const std::function<bool()> & isCancelled)
 {
     if (voiceIndex < 0 || voiceIndex >= NumVoices || sampleRate <= 0.0) {
         return {};
@@ -1136,6 +1136,9 @@ std::vector<double> DrumPadDevice::renderVoiceAlone(int voiceIndex, double sampl
     rendered.reserve(ceiling);
 
     while (rendered.size() < ceiling) {
+        if (isCancelled && isCancelled()) {
+            return {};
+        }
         std::fill(buffer.begin(), buffer.end(), 0.0);
         AudioContext context { std::span(buffer.data(), buffer.size()), blockFrames, static_cast<uint32_t>(sampleRate) };
         processAudio(context);
@@ -1156,11 +1159,15 @@ float DrumPadDevice::voiceParameterValue(int voiceIndex, const std::string & par
 
 bool DrumPadDevice::updateVoiceParameter(int voiceIndex, const std::string & paramName, float value)
 {
-    if (writeVoiceParameter(voiceIndex, paramName, value, true)) {
-        emit dataChanged();
-        return true;
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        changed = writeVoiceParameter(voiceIndex, paramName, value, true);
     }
-    return false;
+    if (changed) {
+        emit dataChanged();
+    }
+    return changed;
 }
 
 } // namespace noteahead

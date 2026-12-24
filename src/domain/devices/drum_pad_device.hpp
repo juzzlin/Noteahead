@@ -28,6 +28,7 @@
 #include "device.hpp"
 
 #include <array>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -107,7 +108,7 @@ public:
     //! follow -- the same voice renders the same frames every time.
     //! \param maxSeconds Ceiling for a voice that never quite stops, a cymbal most of all.
     //! \return Interleaved stereo frames.
-    std::vector<double> renderVoiceAlone(int voiceIndex, double sampleRate, double maxSeconds);
+    std::vector<double> renderVoiceAlone(int voiceIndex, double sampleRate, double maxSeconds, const std::function<bool()> & isCancelled = {});
 
     // Per-voice insert effect rack.
     EffectRack & voiceEffectRack(int index);
