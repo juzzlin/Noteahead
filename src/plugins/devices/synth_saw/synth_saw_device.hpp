@@ -87,6 +87,7 @@ protected:
 private:
     float value(const QString & key) const;
     size_t allocateVoice(uint8_t note);
+    double voiceSpreadPan(size_t slot) const;
     void syncVoiceSettings();
     std::optional<uint8_t> topHeldKey() const;
 
@@ -101,6 +102,8 @@ private:
     std::optional<uint8_t> m_monoSoundingNote;
     std::optional<double> m_lastPlayedNote {};
     double m_monoVelocity { 1.0 };
+    size_t m_polyNextVoice { 0 };
+    std::optional<size_t> m_monoPanSlot {};
 
     CascadedSvf m_lpfL {};
     CascadedSvf m_lpfR {};
@@ -113,6 +116,7 @@ private:
     int m_pitchBendRange { 2 };
     float m_lpfCutoff { 1.0f };
     float m_hpfCutoff { 0.0f };
+    float m_panSpread { 0.0f };
 };
 
 } // namespace noteahead

@@ -21599,6 +21599,10 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
         <translation>Glide</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>Panorama-Spreizung</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>Pitch-Bend-Bereich</translation>
     </message>

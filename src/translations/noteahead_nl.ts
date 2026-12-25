@@ -21599,6 +21599,10 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <translation>Glide</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>Panning-spreiding</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>Pitch bend-bereik</translation>
     </message>

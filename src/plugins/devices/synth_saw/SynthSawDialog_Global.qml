@@ -78,6 +78,12 @@ ColumnLayout {
         Layout.fillWidth: true
     }
     Knob {
+        label: qsTr("Pan Spread")
+        value: synthSawController.panSpread
+        onMoved: v => synthSawController.panSpread = v
+        Layout.fillWidth: true
+    }
+    Knob {
         label: qsTr("Pitch Bend Range")
         from: 0
         to: 24

@@ -21599,6 +21599,10 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
         <translation>Glissando</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>Dispersión del paneo</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>Rango de pitch bend</translation>
     </message>

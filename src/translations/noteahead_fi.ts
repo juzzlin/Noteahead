@@ -21599,6 +21599,10 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>Liuku</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>Panoroinnin levitys</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>Pitch bend -alue</translation>
     </message>
