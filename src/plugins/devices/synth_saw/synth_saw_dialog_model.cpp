@@ -642,6 +642,16 @@ void SynthSawDialogModel::setGlide(int value)
     setKnob(Xml::xmlKeyGlide(), value);
 }
 
+int SynthSawDialogModel::panSpread() const
+{
+    return knob(Xml::xmlKeyPanSpread());
+}
+
+void SynthSawDialogModel::setPanSpread(int value)
+{
+    setKnob(Xml::xmlKeyPanSpread(), value);
+}
+
 int SynthSawDialogModel::pitchBendRange() const
 {
     return choice(Xml::xmlKeyPitchBendRange());

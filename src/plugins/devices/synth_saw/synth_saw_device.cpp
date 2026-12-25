@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace noteahead {
 
@@ -91,6 +92,7 @@ const std::vector<KnobDef> & knobDefs()
         { Xml::xmlKeyMod2Fade(), 0.0f },
         { Xml::xmlKeyTune(), 0.50f },
         { Xml::xmlKeyGlide(), 0.0f },
+        { Xml::xmlKeyPanSpread(), 0.0f },
         { Xml::xmlKeyVelocitySensitivity(), 0.50f },
         { Xml::xmlKeyLpfCutoff(), 1.0f },
         { Xml::xmlKeyHpfCutoff(), 0.0f },
@@ -211,6 +213,7 @@ SynthSawDevice::SynthSawDevice(std::string name)
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod2Delay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Delay"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod2Fade(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Fade"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyGlide(), QT_TRANSLATE_NOOP("ParameterDisplay", "Glide"));
+    DeviceParameterDisplay::percent(*this, Xml::xmlKeyPanSpread(), QT_TRANSLATE_NOOP("ParameterDisplay", "Pan Spread"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyVelocitySensitivity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity Sensitivity"));
 }
 
@@ -250,16 +253,27 @@ std::vector<MidiCcController> SynthSawDevice::deviceMidiCcControllers() const
     return controllers;
 }
 
+double SynthSawDevice::voiceSpreadPan(size_t slot) const
+{
+    // Voice-alternating distribution inspired by Behringer DeepMind: consecutive slots swap sides and
+    // step in towards the centre, so any prefix of the sequence is still balanced left to right.
+    const double side { (slot % 2 == 0) ? -1.0 : 1.0 };
+    const double depth { 1.0 - static_cast<double>(slot / 2) * (2.0 / static_cast<double>(MaxVoices)) };
+    return 0.5 + (side * depth * static_cast<double>(m_panSpread) * 0.5);
+}
+
 size_t SynthSawDevice::allocateVoice(uint8_t note)
 {
     for (size_t i = 0; i < MaxVoices; i++) {
-        if (m_voices[i].isActive() && m_voices[i].note() == note) {
+        if (m_voices[i].isActive() && !m_voices[i].isReleased() && m_voices[i].note() == note) {
             return i;
         }
     }
     for (size_t i = 0; i < MaxVoices; i++) {
-        if (!m_voices[i].isActive()) {
-            return i;
+        const size_t vi { (m_polyNextVoice + i) % MaxVoices };
+        if (!m_voices[vi].isActive()) {
+            m_polyNextVoice = (vi + 1) % MaxVoices;
+            return vi;
         }
     }
     size_t candidate { 0 };
@@ -274,6 +288,7 @@ size_t SynthSawDevice::allocateVoice(uint8_t note)
             candidate = i;
         }
     }
+    m_polyNextVoice = (candidate + 1) % MaxVoices;
     return candidate;
 }
 
@@ -308,6 +323,9 @@ void SynthSawDevice::processDeviceMidiNoteOn(uint8_t note, uint8_t velocity)
     std::erase(m_heldKeys, note);
     m_heldKeys.push_back(note);
     m_monoVelocity = vel;
+    if (!m_voices[0].isActive() || m_voices[0].isReleased()) {
+        m_monoPanSlot = m_monoPanSlot ? (*m_monoPanSlot + 1) % MaxVoices : 0;
+    }
     const bool hadHeldSounding { m_monoSoundingNote.has_value() && m_voices[0].isActive() };
     const double startNote { m_voices[0].isActive() ? m_voices[0].currentNote() : m_lastPlayedNote.value_or(static_cast<double>(note)) };
     m_monoSoundingNote = note;
@@ -440,13 +458,55 @@ void SynthSawDevice::processAudio(AudioContext & context)
         }
     }
 
+    const bool applySpread { m_panSpread > 1e-4f };
+
+    struct VoicePan
+    {
+        double width { 1.0 };
+        double panL { 1.0 };
+        double panR { 1.0 };
+    };
+
+    std::array<VoicePan, MaxVoices> voicePans {};
+    if (applySpread) {
+        for (size_t vi = 0; vi < MaxVoices; vi++) {
+            if (m_voices[vi].isActive()) {
+                const size_t panSlot { (m_voiceMode == VoiceMode::Poly) ? vi : m_monoPanSlot.value_or(0) };
+                const double spreadPan { voiceSpreadPan(panSlot) };
+                const double angle { spreadPan * std::numbers::pi * 0.5 };
+                voicePans[vi] = {
+                    .width = 1.0 - std::abs(2.0 * spreadPan - 1.0),
+                    .panL = std::cos(angle) * std::numbers::sqrt2,
+                    .panR = std::sin(angle) * std::numbers::sqrt2
+                };
+            }
+        }
+    }
+
     const double gain { OutputGain * linearGainInternal() };
     for (uint32_t i = 0; i < context.frameCount; i++) {
         double left { 0.0 };
         double right { 0.0 };
-        for (auto & voice : m_voices) {
-            if (voice.isActive()) {
-                voice.process(m_tableBank, left, right);
+        if (applySpread) {
+            for (size_t vi = 0; vi < MaxVoices; vi++) {
+                if (m_voices[vi].isActive()) {
+                    double vL { 0.0 };
+                    double vR { 0.0 };
+                    m_voices[vi].process(m_tableBank, vL, vR);
+                    const double mid { (vL + vR) * 0.5 };
+                    const double side { (vL - vR) * 0.5 };
+                    const auto & vp { voicePans[vi] };
+                    vL = mid + side * vp.width;
+                    vR = mid - side * vp.width;
+                    left += vL * vp.panL;
+                    right += vR * vp.panR;
+                }
+            }
+        } else {
+            for (auto & voice : m_voices) {
+                if (voice.isActive()) {
+                    voice.process(m_tableBank, left, right);
+                }
             }
         }
         left *= gain;
@@ -493,6 +553,8 @@ void SynthSawDevice::resetDeviceAudio()
     m_lastPlayedNote.reset();
     m_ageCounter = 0;
     m_monoVelocity = 0.0;
+    m_polyNextVoice = 0;
+    m_monoPanSlot.reset();
     for (auto & voice : m_voices) {
         voice.reset();
     }
@@ -677,6 +739,7 @@ void SynthSawDevice::syncParameters()
     m_pitchBendRange = choiceValue(Xml::xmlKeyPitchBendRange(), 0, 24);
     m_lpfCutoff = value(Xml::xmlKeyLpfCutoff());
     m_hpfCutoff = value(Xml::xmlKeyHpfCutoff());
+    m_panSpread = value(Xml::xmlKeyPanSpread());
 
     m_tableBank.rebuild({
       .character = s.character,
@@ -704,6 +767,7 @@ std::vector<std::string> SynthSawDevice::modulationPriority() const
         Xml::xmlKeyFilterDrive().toStdString(),
         Xml::xmlKeyAmpDecay().toStdString(),
         Xml::xmlKeyFilterDecay().toStdString(),
+        Xml::xmlKeyPanSpread().toStdString(),
         Xml::xmlKeyLpfCutoff().toStdString(),
         Xml::xmlKeyHpfCutoff().toStdString()
     };

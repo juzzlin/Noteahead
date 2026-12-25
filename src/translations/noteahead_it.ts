@@ -21599,6 +21599,10 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
         <translation>Glide</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>Espansione del panning</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>Intervallo pitch bend</translation>
     </message>

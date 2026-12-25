@@ -29,6 +29,7 @@ private slots:
     void test_oscillatorModels_shouldProduceDistinctZeroDcBoundedWaveformsAndMorphSmoothly();
     void test_polyphonyAndUnison_shouldRenderStereoBalancedAudioAndReleaseCleanly();
     void test_glide_polyMonoAndLegato_shouldSweepPitchSmoothly();
+    void test_panSpread_polyMonoAndLiveUpdate_shouldSpreadVoicesSymmetrically();
     void test_lfoSyncAndDelayFade_shouldFollowBpmDivisionsAndDelayVibrato();
     void test_filterModelsAndModulation_shouldAffectOutputWithoutInstability();
     void test_presetsDialogModelAndXmlSerialization_shouldRoundTrip();

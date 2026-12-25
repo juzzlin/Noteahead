@@ -90,6 +90,7 @@ class SynthSawDialogModel : public DeviceDialogModel
     Q_PROPERTY(int oscOctave READ oscOctave WRITE setOscOctave NOTIFY controlsChanged)
     Q_PROPERTY(int tune READ tune WRITE setTune NOTIFY controlsChanged)
     Q_PROPERTY(int glide READ glide WRITE setGlide NOTIFY controlsChanged)
+    Q_PROPERTY(int panSpread READ panSpread WRITE setPanSpread NOTIFY controlsChanged)
     Q_PROPERTY(int pitchBendRange READ pitchBendRange WRITE setPitchBendRange NOTIFY controlsChanged)
     Q_PROPERTY(int velocitySensitivity READ velocitySensitivity WRITE setVelocitySensitivity NOTIFY controlsChanged)
     Q_PROPERTY(int lpfCutoff READ lpfCutoff WRITE setLpfCutoff NOTIFY controlsChanged)
@@ -220,6 +221,8 @@ public:
     void setTune(int value);
     int glide() const;
     void setGlide(int value);
+    int panSpread() const;
+    void setPanSpread(int value);
     int pitchBendRange() const;
     void setPitchBendRange(int value);
     int velocitySensitivity() const;

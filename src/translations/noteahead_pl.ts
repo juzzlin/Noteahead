@@ -21607,6 +21607,10 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
         <translation>Glide</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>Rozpiętość panoramy</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>Zakres pitch bend</translation>
     </message>

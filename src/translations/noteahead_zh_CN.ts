@@ -21591,6 +21591,10 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>滑音</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>声像扩散</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>弯音范围</translation>
     </message>

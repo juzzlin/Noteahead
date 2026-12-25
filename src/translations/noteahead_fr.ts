@@ -21599,6 +21599,10 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
         <translation>Glissando</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>Étalement du panoramique</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>Plage de pitch bend</translation>
     </message>
@@ -23026,7 +23030,7 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>MIDI is not available on this system, so external MIDI devices cannot be used. Internal devices work as usual.</source>
-        <translation>Le MIDI n'est pas disponible sur ce système ; les périphériques MIDI externes ne peuvent donc pas être utilisés. Les instruments internes fonctionnent normalement.</translation>
+        <translation>Le MIDI n&apos;est pas disponible sur ce système ; les périphériques MIDI externes ne peuvent donc pas être utilisés. Les instruments internes fonctionnent normalement.</translation>
     </message>
 </context>
 <context>

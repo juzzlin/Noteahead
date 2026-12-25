@@ -425,6 +425,111 @@ void SynthSawTest::test_glide_polyMonoAndLegato_shouldSweepPitchSmoothly()
     }
 }
 
+void SynthSawTest::test_panSpread_polyMonoAndLiveUpdate_shouldSpreadVoicesSymmetrically()
+{
+    auto setupClean = [](SynthSawDevice & synth, int voiceMode, int unisonVoices, float unisonWidth) {
+        synth.setSampleRate(SampleRate);
+        synth.setChoice(Constants::NahdXml::xmlKeyVoiceMode(), voiceMode);
+        synth.setChoice(Constants::NahdXml::xmlKeyUnisonVoices(), unisonVoices);
+        synth.setKnob(Constants::NahdXml::xmlKeyUnisonWidth(), unisonWidth);
+        synth.setKnob(Constants::NahdXml::xmlKeyUnisonDetune(), 0.25f);
+        synth.setKnob(Constants::NahdXml::xmlKeyCutoff(), 1.0f);
+        synth.setKnob(Constants::NahdXml::xmlKeyFilterEnvAmount(), 0.5f);
+        synth.setKnob(Constants::NahdXml::xmlKeyAmpAttack(), 0.0f);
+        synth.setKnob(Constants::NahdXml::xmlKeyAmpSustain(), 1.0f);
+        synth.setKnob(Constants::NahdXml::xmlKeyAmpRelease(), 0.01f);
+        synth.setKnob(Constants::NahdXml::xmlKeyPhaseRandomness(), 0.0f);
+    };
+
+    // 1. Default panSpread = 0.0f with single unison voice is strictly centered mono
+    {
+        SynthSawDevice synth { "Synth Saw" };
+        setupClean(synth, 0, 1, 0.0f);
+        synth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 0.0f);
+        synth.processMidiNoteOn(60, 110);
+        const auto stats { renderStats(synth, 32) };
+        QVERIFY(stats.rmsL > 0.02);
+        QVERIFY(std::abs(stats.rmsL - stats.rmsR) < 1e-6);
+    }
+
+    // 2. Poly mode with panSpread = 1.0f alternates slots (slot 0 -> hard Left, slot 1 -> hard Right) and balances chords
+    {
+        SynthSawDevice synth { "Synth Saw" };
+        setupClean(synth, 0, 1, 0.0f);
+        synth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
+
+        synth.processMidiNoteOn(60, 110);
+        const auto leftNote { renderStats(synth, 32) };
+        QVERIFY2(leftNote.rmsL > 0.02 && leftNote.rmsR < 1e-6, qPrintable(QString { "Poly note 0 L=%1 R=%2" }.arg(leftNote.rmsL).arg(leftNote.rmsR)));
+        synth.processMidiNoteOff(60);
+        renderStats(synth, 16);
+
+        synth.processMidiNoteOn(64, 110);
+        const auto rightNote { renderStats(synth, 32) };
+        QVERIFY2(rightNote.rmsR > 0.02 && rightNote.rmsL < 1e-6, qPrintable(QString { "Poly note 1 L=%1 R=%2" }.arg(rightNote.rmsL).arg(rightNote.rmsR)));
+        synth.processMidiNoteOff(64);
+        renderStats(synth, 16);
+
+        // Next 2-note chord occupies slots 2 (Left) & 3 (Right) -> balanced stereo
+        synth.processMidiNoteOn(60, 110);
+        synth.processMidiNoteOn(67, 110);
+        const auto chordStats { renderStats(synth, 64) };
+        const double ratio { chordStats.rmsL / chordStats.rmsR };
+        QVERIFY2(ratio > 0.85 && ratio < 1.18, qPrintable(QString { "Chord L/R ratio=%1" }.arg(ratio)));
+    }
+
+    // 3. Stereo unison preserves energy without dropping layers when panned hard Left
+    {
+        SynthSawDevice synth { "Synth Saw" };
+        setupClean(synth, 0, 4, 1.0f);
+        synth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
+        synth.processMidiNoteOn(60, 110);
+        const auto stats { renderStats(synth, 32) };
+        QVERIFY2(stats.rmsL > 0.02 && stats.rmsR < 1e-6, qPrintable(QString { "Unison hard-L L=%1 R=%2" }.arg(stats.rmsL).arg(stats.rmsR)));
+    }
+
+    // 4. Mono alternates on detached notes; Legato keeps overlapping gesture on its starting side
+    {
+        SynthSawDevice monoSynth { "Synth Saw" };
+        setupClean(monoSynth, 1, 1, 0.0f);
+        monoSynth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
+        monoSynth.processMidiNoteOn(60, 110);
+        const auto mono0 { renderStats(monoSynth, 24) };
+        QVERIFY(mono0.rmsL > 0.02 && mono0.rmsR < 1e-6);
+        monoSynth.processMidiNoteOff(60);
+        renderStats(monoSynth, 16);
+
+        monoSynth.processMidiNoteOn(62, 110);
+        const auto mono1 { renderStats(monoSynth, 24) };
+        QVERIFY(mono1.rmsR > 0.02 && mono1.rmsL < 1e-6);
+
+        SynthSawDevice legatoSynth { "Synth Saw" };
+        setupClean(legatoSynth, 2, 1, 0.0f);
+        legatoSynth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
+        legatoSynth.processMidiNoteOn(60, 110);
+        const auto leg0 { renderStats(legatoSynth, 24) };
+        QVERIFY(leg0.rmsL > 0.02 && leg0.rmsR < 1e-6);
+        // Overlapping legato note arrives while held -> stays on Left
+        legatoSynth.processMidiNoteOn(64, 110);
+        const auto leg1 { renderStats(legatoSynth, 24) };
+        QVERIFY(leg1.rmsL > 0.02 && leg1.rmsR < 1e-6);
+    }
+
+    // 5. Live panSpread change affects an already-held voice without retriggering
+    {
+        SynthSawDevice synth { "Synth Saw" };
+        setupClean(synth, 0, 1, 0.0f);
+        synth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 0.0f);
+        synth.processMidiNoteOn(60, 110);
+        const auto centered { renderStats(synth, 24) };
+        QVERIFY(std::abs(centered.rmsL - centered.rmsR) < 1e-6);
+
+        synth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
+        const auto spread { renderStats(synth, 24) };
+        QVERIFY2(spread.rmsL > 0.02 && spread.rmsR < 1e-6, qPrintable(QString { "Live update L=%1 R=%2" }.arg(spread.rmsL).arg(spread.rmsR)));
+    }
+}
+
 void SynthSawTest::test_lfoSyncAndDelayFade_shouldFollowBpmDivisionsAndDelayVibrato()
 {
     const auto sliceRms = [](const std::vector<double> & buf, size_t start, size_t len) {
@@ -600,11 +705,14 @@ void SynthSawTest::test_presetsDialogModelAndXmlSerialization_shouldRoundTrip()
     QSignalSpy controlsSpy { model.get(), &SynthSawDialogModel::controlsChanged };
     model->setModelMorph(500);
     model->setUnisonVoices(7);
+    model->setPanSpread(650);
     QVERIFY(controlsSpy.count() >= 1);
     QCOMPARE(dev->choice(Constants::NahdXml::xmlKeyUnisonVoices()), 7);
+    QCOMPARE(model->panSpread(), 650);
 
     // XML round-trip
     dev->setKnob(Constants::NahdXml::xmlKeyModelMorph(), 0.72f);
+    dev->setKnob(Constants::NahdXml::xmlKeyPanSpread(), 0.45f);
     dev->setChoice(Constants::NahdXml::xmlKeyFilterModel(), 1);
     dev->setChoice(Constants::NahdXml::xmlKeyUnisonVoices(), 6);
     QString xml;
@@ -619,6 +727,7 @@ void SynthSawTest::test_presetsDialogModelAndXmlSerialization_shouldRoundTrip()
     SynthSawDevice restored { "Restored" };
     restored.deserializeFromXml(reader);
     QVERIFY(std::abs(restored.knob(Constants::NahdXml::xmlKeyModelMorph()) - 0.72f) < 0.001f);
+    QVERIFY(std::abs(restored.knob(Constants::NahdXml::xmlKeyPanSpread()) - 0.45f) < 0.001f);
     QCOMPARE(restored.choice(Constants::NahdXml::xmlKeyFilterModel()), 1);
     QCOMPARE(restored.choice(Constants::NahdXml::xmlKeyUnisonVoices()), 6);
 

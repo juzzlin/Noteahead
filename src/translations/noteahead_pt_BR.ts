@@ -21599,6 +21599,10 @@ Um apóstrofo marca a sílaba tônica: A&apos;merica</translation>
         <translation>Glide</translation>
     </message>
     <message>
+        <source>Pan Spread</source>
+        <translation>Espalhamento do panorama</translation>
+    </message>
+    <message>
         <source>Pitch Bend Range</source>
         <translation>Faixa de pitch bend</translation>
     </message>
