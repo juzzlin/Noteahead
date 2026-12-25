@@ -28,9 +28,29 @@ Item {
     property real maximumDb: 0
     property real markerDb: -18
     property bool showMarker: true
+    property bool smooth: false
     property string toolTipPrefix: qsTr("Pre-insert level")
 
     implicitHeight: 18
+
+    property real _rmsPos: positionOf(rmsDb)
+    property real _peakPos: positionOf(peakDb)
+
+    Behavior on _rmsPos {
+        enabled: root.smooth && root.visible
+        NumberAnimation {
+            duration: 45
+            easing.type: Easing.Linear
+        }
+    }
+
+    Behavior on _peakPos {
+        enabled: root.smooth && root.visible
+        NumberAnimation {
+            duration: 35
+            easing.type: Easing.Linear
+        }
+    }
 
     function positionOf(db) {
         const clamped = Math.max(root.minimumDb, Math.min(root.maximumDb, db));
@@ -50,7 +70,7 @@ Item {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.margins: 1
-            width: Math.max(0, (track.width - 2) * root.positionOf(root.rmsDb))
+            width: Math.max(0, (track.width - 2) * root._rmsPos)
             radius: 1
             // Accent normally, red once it is close to clipping. The target marker below already
             // shows where the gain staging aim is, so the bar itself needs no second warning colour.
@@ -63,7 +83,7 @@ Item {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.margins: 1
-            x: Math.max(1, Math.min(track.width - 3, (track.width - 2) * root.positionOf(root.peakDb)))
+            x: Math.max(1, Math.min(track.width - 3, (track.width - 2) * root._peakPos))
             color: root.peakDb > -1 ? Theme.danger : "#e0e0e0"
             visible: root.peakDb > root.minimumDb
         }

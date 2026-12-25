@@ -33,6 +33,7 @@ private slots:
     void test_write_afterSilence_shouldFallBackThePeak();
     void test_setActive_off_shouldResetTheReadings();
     void test_balance_shouldTrackChannelRmsSymmetryAndReset();
+    void test_balance_shouldSmoothSlowerThanChannelRms();
 };
 
 } // namespace noteahead

@@ -30,18 +30,61 @@ Item {
 
     readonly property real clampedBalance: Math.max(-1.0, Math.min(1.0, root.balance))
     readonly property bool skewed: root.activeSignal && Math.abs(root.balanceDb) >= 3.0
+    readonly property real leaveCenterDb: 0.5
+    readonly property real enterCenterDb: 0.25
+    property string balanceState: "silent"
+    readonly property string displayText: formatBalance()
 
     implicitWidth: 140
     implicitHeight: column.implicitHeight
 
+    function updateBalanceState(): void {
+        if (!root.activeSignal) {
+            root.balanceState = "silent";
+            return;
+        }
+        const db = root.balanceDb;
+        if (root.balanceState === "left") {
+            if (db >= root.leaveCenterDb) {
+                root.balanceState = "right";
+            } else if (db >= -root.enterCenterDb) {
+                root.balanceState = "center";
+            }
+        } else if (root.balanceState === "right") {
+            if (db <= -root.leaveCenterDb) {
+                root.balanceState = "left";
+            } else if (db <= root.enterCenterDb) {
+                root.balanceState = "center";
+            }
+        } else {
+            if (db <= -root.leaveCenterDb) {
+                root.balanceState = "left";
+            } else if (db >= root.leaveCenterDb) {
+                root.balanceState = "right";
+            } else {
+                root.balanceState = "center";
+            }
+        }
+    }
+
+    onActiveSignalChanged: root.updateBalanceState()
+    onBalanceDbChanged: root.updateBalanceState()
+    Component.onCompleted: root.updateBalanceState()
+
     function formatBalance(): string {
-        if (!root.activeSignal || Math.abs(root.balanceDb) < 0.1) {
-            return "C";
+        if (root.balanceState === "silent") {
+            return "- --.- dB";
         }
-        if (Math.abs(root.balance) >= 0.99) {
-            return root.balance < 0 ? "L" : "R";
+        if (root.balanceState === "center") {
+            return "C  0.0 dB";
         }
-        return (root.balance < 0 ? "L " : "R ") + Math.abs(root.balanceDb).toFixed(1) + " dB";
+        const side = root.balanceState === "left" ? "L" : "R";
+        const absDb = Math.abs(root.balanceDb);
+        if (absDb >= 20.0 || Math.abs(root.balance) >= 0.99) {
+            return side + "  >20 dB";
+        }
+        const num = absDb.toFixed(1);
+        return side + (num.length < 4 ? "  " : " ") + num + " dB";
     }
 
     ColumnLayout {
@@ -110,18 +153,19 @@ Item {
 
         Label {
             visible: root.showReadout
-            text: root.formatBalance()
+            text: root.displayText
             color: root.skewed ? "#d0a040" : (root.activeSignal ? Theme.textSecondary : Theme.textDim)
             font.family: "Monospace"
             font.pointSize: 9
             font.bold: true
-            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
         }
     }
 
     ToolTip.visible: hoverArea.containsMouse
     ToolTip.delay: Constants.toolTipDelay
-    ToolTip.text: qsTr("Master L/R balance: %1. Negative leans left, positive leans right.").arg(root.formatBalance())
+    ToolTip.text: qsTr("Master L/R balance: %1. Negative leans left, positive leans right.").arg(root.displayText)
 
     MouseArea {
         id: hoverArea
