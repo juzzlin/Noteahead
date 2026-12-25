@@ -8141,8 +8141,16 @@
 <context>
     <name>LevelMeterBar</name>
     <message>
-        <source>Pre-insert level: %1 dBFS peak, %2 dBFS RMS. The marker is %3 dBFS.</source>
-        <translation>Poziom przed insertami: %1 dBFS szczyt, %2 dBFS RMS. Znacznik jest na %3 dBFS.</translation>
+        <source>Pre-insert level</source>
+        <translation>Poziom przed insertami</translation>
+    </message>
+    <message>
+        <source>%1: %2 dBFS peak, %3 dBFS RMS.</source>
+        <translation>%1: %2 dBFS szczyt, %3 dBFS RMS.</translation>
+    </message>
+    <message>
+        <source>The marker is %1 dBFS.</source>
+        <translation>Znacznik wynosi %1 dBFS.</translation>
     </message>
 </context>
 <context>
@@ -9963,6 +9971,13 @@
     </message>
 </context>
 <context>
+    <name>MasterStereoMeterPanelElement</name>
+    <message>
+        <source>Clip</source>
+        <translation>Przester</translation>
+    </message>
+</context>
+<context>
     <name>MidiCcAutomationModel</name>
     <message>
         <source>Draw MIDI CC automation curve</source>
@@ -10337,6 +10352,26 @@
     <message>
         <source>Ok</source>
         <translation>OK</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>L/R &amp; Balance</source>
+        <translation>L/P i balans</translation>
+    </message>
+    <message>
+        <source>Master L</source>
+        <translation>Master L</translation>
+    </message>
+    <message>
+        <source>Master R</source>
+        <translation>Master P</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Balans</translation>
     </message>
     <message>
         <source>No devices yet. Add them in the Device Rack.</source>
@@ -11410,6 +11445,10 @@
 <context>
     <name>PanelElement</name>
     <message>
+        <source>Master L/R &amp; Balance</source>
+        <translation>Master L/P i balans</translation>
+    </message>
+    <message>
         <source>Effect missing</source>
         <translation>Brak efektu</translation>
     </message>
@@ -11424,6 +11463,10 @@
     <message>
         <source>Settings</source>
         <translation>Ustawienia</translation>
+    </message>
+    <message>
+        <source>Open Mixer</source>
+        <translation>Otwórz mikser</translation>
     </message>
     <message>
         <source>Remove from the panel</source>
@@ -13167,6 +13210,10 @@
     <message>
         <source>Slot %1: %2</source>
         <translation>Slot %1: %2</translation>
+    </message>
+    <message>
+        <source>Master L/R &amp; Balance</source>
+        <translation>Master L/P i balans</translation>
     </message>
     <message>
         <source>New XY Pad</source>
@@ -18144,6 +18191,13 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>StereoBalanceBar</name>
+    <message>
+        <source>Master L/R balance: %1. Negative leans left, positive leans right.</source>
+        <translation>Balans L/P sumy Master: %1. Wartości ujemne przechylają w lewo, dodatnie w prawo.</translation>
+    </message>
+</context>
+<context>
     <name>StereoEnhancerDialog</name>
     <message>
         <source>Stereo Enhancer Parameters (Slot %1)</source>
@@ -22458,8 +22512,12 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
 <context>
     <name>VerticalLevelMeterBar</name>
     <message>
-        <source>%1: %2 dBFS peak, %3 dBFS RMS. The marker is %4 dBFS.</source>
-        <translation>%1: %2 dBFS szczytowo, %3 dBFS RMS. Znacznik wynosi %4 dBFS.</translation>
+        <source>%1: %2 dBFS peak, %3 dBFS RMS.</source>
+        <translation>%1: %2 dBFS szczyt, %3 dBFS RMS.</translation>
+    </message>
+    <message>
+        <source>The marker is %1 dBFS.</source>
+        <translation>Znacznik wynosi %1 dBFS.</translation>
     </message>
 </context>
 <context>
@@ -22973,6 +23031,10 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>The project needs to be saved before audio can be recorded.</source>
         <translation>Projekt musi zostać zapisany, zanim będzie można nagrywać dźwięk.</translation>
+    </message>
+    <message>
+        <source>MIDI is not available on this system, so external MIDI devices cannot be used. Internal devices work as usual.</source>
+        <translation>System nie obsługuje MIDI, więc zewnętrzne urządzenia MIDI nie mogą być używane. Urządzenia wewnętrzne działają normalnie.</translation>
     </message>
 </context>
 <context>

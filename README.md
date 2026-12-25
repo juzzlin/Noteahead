@@ -237,13 +237,13 @@ All **Arctic Music Project** songs (sequenced or completely produced with Noteah
 - XY Pad
   - A modulator played by hand: four pads, each axis moving any device's or effect's parameter. The centre of a pad is the knob's own setting, and letting go glides it back over a Return time, or holds it there at 0 ms. When an LFO and a pad move the same parameter, their moves add up, and the target picker says so. Choosing a device for an axis picks the next parameter nothing moves yet, and fills an empty other axis with the one after it: cutoff and resonance on a synth, then the next pair on the next pad.
 - Performance Panel
-  - A strip under the editor for playing while the song plays, without a dialog in the way: XY pads, RTAs and LUFS, dBTP and Stereo Field meters side by side, in an order set by dragging their title bars, saved with the project. Shown with Ctrl+P or from the View menu; it never takes the keyboard from the editor.
+  - A strip under the editor for playing while the song plays, without a dialog in the way: XY pads, RTAs, a slot-free Master L/R & Balance meter, and LUFS, dBTP and Stereo Field meters side by side, in an order set by dragging their title bars, saved with the project. Shown with Ctrl+P or from the View menu; it never takes the keyboard from the editor.
 - Phase LEDs
   - A red LED on every device LFO glows with its shape, so its rate and waveform can be read at a glance.
 - Dynamic Routing
   - Per-device Effect Sends for flexible mixing.
 - Mixer View
-  - Every device side by side as channel strips, with the same Gain, Fader and Pan as the device's own dialog, Mute and Solo switches (with right-click invert), its meter and clip LED, and shortcuts to the device, its insert rack and its sends.
+  - A permanent horizontal Master strip (L/R peak/RMS meters, L/C/R balance bar and master clip LED) pinned above every device side by side as channel strips, with the same Gain, Fader and Pan as the device's own dialog, Mute and Solo switches (with right-click invert), its meter and clip LED, and shortcuts to the device, its insert rack and its sends.
   - Gain Stage: hold it while a device plays and its Gain moves until the loudest part reads at the gain staging target, by Peak or RMS, with a per-device trim.
 - Mixing Overview
   - An audit of the whole mix as an engineer would do it: gain staging, EQ balance, dynamics, routing, stereo phase and the master chain, each finding with a button that jumps to the device or effect concerned. An optional Scan Audio pass renders the song at 1x to measure LUFS, true peak, LRA, spectral tilt and resonances, low-end correlation and per-device clipping and L/R balance. It also flags automations and modulations left without a target after a device or effect was swapped or removed. Under View => Mixing Overview... (Ctrl+Shift+M).

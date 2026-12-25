@@ -593,6 +593,43 @@ void PerformancePanelTest::test_xmlSerialization_elementWidth_shouldRoundTripAnd
     QCOMPARE(legacyModel.elements().at(1), (PerformancePanelModel::Element { xyPad, "pad-bad", 0 }));
 }
 
+void PerformancePanelTest::test_masterStereoMeter_shouldAddOnceAndRoundTripXml()
+{
+    const auto deviceService = createDeviceService();
+    PerformancePanelModel model;
+    PerformancePanelController controller { deviceService, model };
+
+    QVERIFY(!controller.hasMasterStereoMeter());
+    QVERIFY(controller.isMasterType(controller.masterStereoMeterType()));
+    QVERIFY(!controller.isEffectType(controller.masterStereoMeterType()));
+    QCOMPARE(controller.maxElementWidth(controller.masterStereoMeterType()), 0);
+
+    QVERIFY(controller.addMasterStereoMeter());
+    QVERIFY(controller.hasMasterStereoMeter());
+    QCOMPARE(model.rowCount(), 1);
+    QCOMPARE(model.elements().at(0), (PerformancePanelModel::Element { Constants::PanelElementType::masterStereoMeter(), Constants::PanelElementType::masterSourceId(), 0 }));
+
+    // Duplicate add is refused.
+    QVERIFY(!controller.addMasterStereoMeter());
+    QCOMPARE(model.rowCount(), 1);
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        writer.writeStartDocument();
+        model.serializeToXml(writer);
+        writer.writeEndDocument();
+    }
+
+    PerformancePanelModel loaded;
+    {
+        NahdXmlReader reader { xml };
+        QVERIFY(reader.readNextStartElement());
+        loaded.deserializeFromXml(reader);
+    }
+    QCOMPARE(loaded.elements(), model.elements());
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(performance_panel_test, noteahead::PerformancePanelTest)

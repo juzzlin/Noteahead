@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Mixer & Performance Panel: add real-time Master L/R level and stereo balance meters (pinned horizontal strip in Mixer and slot-free Performance Panel element)
+
 * Bass Synth TD V2: add independent Amp Decay control (30 ms-10 s) with Link toggle (enabled by default for full backwards compatibility)
 
 * Reverb Random Hall: add Lexicon 480L-inspired stereo concert hall reverb with non-periodic Spin/Wander random modulation, Shape/Spread onset bloom, two-band RT60 decay + HF damping, optional Vintage converter stage, and 12 factory presets

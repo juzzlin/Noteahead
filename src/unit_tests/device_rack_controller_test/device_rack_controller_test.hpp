@@ -55,6 +55,7 @@ private slots:
     void test_setMetersActive_twoViews_shouldStayOnUntilBothTurnThemOff();
     void test_deviceClipped_shouldLatchUntilCleared();
     void test_deviceClipped_afterClearing_shouldStayClearWhileBelowFullScale();
+    void test_masterStereoLevels_shouldFollowIndependentAndCombinedGates();
     void test_deviceSettings_shouldRoundTripThroughController();
     void test_deviceMidiMappings_shouldRoundTripThroughController();
     void test_importSettings_matchingType_shouldEmitConfirmationWithoutMismatch();

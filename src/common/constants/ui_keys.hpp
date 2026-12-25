@@ -116,6 +116,8 @@ QString lufsMeter();
 QString dbtpMeter();
 QString stereoFieldMeter();
 QString magicMaster();
+QString masterStereoMeter();
+QString masterSourceId();
 
 } // namespace PanelElementType
 

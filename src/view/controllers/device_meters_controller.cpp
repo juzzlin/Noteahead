@@ -19,6 +19,7 @@
 #include "../../application/service/editor_service.hpp"
 #include "../../common/constants/song_keys.hpp"
 #include "../../domain/devices/device.hpp"
+#include "../../domain/utility/stereo_level_meter.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 
 #include <algorithm>
@@ -121,6 +122,43 @@ double DeviceMetersController::deviceLoad(int slotIndex) const
     return device ? static_cast<double>(device->loadMeter().loadPercent()) : 0.0;
 }
 
+QVariantMap DeviceMetersController::masterStereoLevels() const
+{
+    QVariantMap levels {
+        { "leftPeakDb", StereoLevelMeter::MinimumDb },
+        { "leftRmsDb", StereoLevelMeter::MinimumDb },
+        { "rightPeakDb", StereoLevelMeter::MinimumDb },
+        { "rightRmsDb", StereoLevelMeter::MinimumDb },
+        { "balance", 0.0f },
+        { "balanceDb", 0.0f },
+        { "clipped", false }
+    };
+    if (const auto engine = m_deviceService ? m_deviceService->audioEngine() : nullptr; engine) {
+        const auto & meter = engine->masterStereoMeter();
+        levels["leftPeakDb"] = meter.leftPeakDb();
+        levels["leftRmsDb"] = meter.leftRmsDb();
+        levels["rightPeakDb"] = meter.rightPeakDb();
+        levels["rightRmsDb"] = meter.rightRmsDb();
+        levels["balance"] = meter.balance();
+        levels["balanceDb"] = meter.balanceDb();
+        levels["clipped"] = engine->masterClipDetector().clipped();
+    }
+    return levels;
+}
+
+void DeviceMetersController::clearMasterClip()
+{
+    if (const auto engine = m_deviceService ? m_deviceService->audioEngine() : nullptr; engine) {
+        engine->masterClipDetector().clear();
+    }
+}
+
+void DeviceMetersController::setMasterMeterActive(bool active)
+{
+    m_masterMeterViewCount = std::max(0, m_masterMeterViewCount + (active ? 1 : -1));
+    applyMasterMeterActive();
+}
+
 double DeviceMetersController::totalLoad() const
 {
     const auto engine = m_deviceService->audioEngine();
@@ -154,6 +192,17 @@ void DeviceMetersController::applyMetersActive()
     }
     if (const auto engine = m_deviceService->audioEngine()) {
         engine->loadMeter().setActive(m_metersActive);
+    }
+    applyMasterMeterActive();
+}
+
+void DeviceMetersController::applyMasterMeterActive()
+{
+    if (!m_deviceService) {
+        return;
+    }
+    if (const auto engine = m_deviceService->audioEngine()) {
+        engine->masterStereoMeter().setActive(m_metersActive || m_masterMeterViewCount > 0);
     }
 }
 

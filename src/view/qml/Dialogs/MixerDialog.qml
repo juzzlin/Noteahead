@@ -80,6 +80,7 @@ AnimatedDialog {
             toolTipText: qsTr("Reset every clip indicator in the mixer")
             onClicked: {
                 deviceMetersController.clearAllDeviceClips();
+                deviceMetersController.clearMasterClip();
                 mainLayout.meterTick++;
             }
         }
@@ -122,11 +123,176 @@ AnimatedDialog {
         // re-read the taps without each row owning a timer of its own.
         property int meterTick: 0
 
+        readonly property var masterMeters: {
+            mainLayout.meterTick;
+            deviceRackController.revision;
+            return deviceMetersController.masterStereoLevels();
+        }
+        readonly property real masterLeftPeakDb: masterMeters.leftPeakDb !== undefined ? masterMeters.leftPeakDb : -120
+        readonly property real masterLeftRmsDb: masterMeters.leftRmsDb !== undefined ? masterMeters.leftRmsDb : -120
+        readonly property real masterRightPeakDb: masterMeters.rightPeakDb !== undefined ? masterMeters.rightPeakDb : -120
+        readonly property real masterRightRmsDb: masterMeters.rightRmsDb !== undefined ? masterMeters.rightRmsDb : -120
+        readonly property real masterBalance: masterMeters.balance !== undefined ? masterMeters.balance : 0
+        readonly property real masterBalanceDb: masterMeters.balanceDb !== undefined ? masterMeters.balanceDb : 0
+        readonly property bool masterActiveSignal: masterLeftRmsDb > -60 || masterRightRmsDb > -60
+
+        function formatPeak(db: real): string {
+            return db <= -60 ? "–" : db.toFixed(1);
+        }
+
         Timer {
             interval: 50
             running: root.visible
             repeat: true
             onTriggered: mainLayout.meterTick++
+        }
+
+        // Permanent horizontal Master L/R level and balance strip, pinned above the device strips.
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 64
+            color: Theme.surfacePanel
+            radius: 5
+            border.color: Theme.borderStrong
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                anchors.topMargin: 8
+                anchors.bottomMargin: 8
+                spacing: 12
+
+                ColumnLayout {
+                    Layout.preferredWidth: 120
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 2
+
+                    Text {
+                        text: qsTr("Master")
+                        color: themeService.accentColor
+                        font.pointSize: 12
+                        font.bold: true
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+
+                    Text {
+                        text: qsTr("L/R & Balance")
+                        color: Theme.textSecondary
+                        font.pointSize: 9
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                }
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    columns: 3
+                    columnSpacing: 6
+                    rowSpacing: 4
+
+                    Text {
+                        text: "L"
+                        color: Theme.textSecondary
+                        font.pointSize: 9
+                        font.bold: true
+                    }
+
+                    LevelMeterBar {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 14
+                        showMarker: false
+                        toolTipPrefix: qsTr("Master L")
+                        peakDb: mainLayout.masterLeftPeakDb
+                        rmsDb: mainLayout.masterLeftRmsDb
+                    }
+
+                    Text {
+                        text: mainLayout.formatPeak(mainLayout.masterLeftPeakDb)
+                        color: mainLayout.masterLeftPeakDb > -1 ? Theme.danger : (mainLayout.masterLeftPeakDb > -60 ? "white" : Theme.textDim)
+                        font.family: "Monospace"
+                        font.pointSize: 9
+                        Layout.preferredWidth: 40
+                        horizontalAlignment: Text.AlignRight
+                    }
+
+                    Text {
+                        text: "R"
+                        color: Theme.textSecondary
+                        font.pointSize: 9
+                        font.bold: true
+                    }
+
+                    LevelMeterBar {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 14
+                        showMarker: false
+                        toolTipPrefix: qsTr("Master R")
+                        peakDb: mainLayout.masterRightPeakDb
+                        rmsDb: mainLayout.masterRightRmsDb
+                    }
+
+                    Text {
+                        text: mainLayout.formatPeak(mainLayout.masterRightPeakDb)
+                        color: mainLayout.masterRightPeakDb > -1 ? Theme.danger : (mainLayout.masterRightPeakDb > -60 ? "white" : Theme.textDim)
+                        font.family: "Monospace"
+                        font.pointSize: 9
+                        Layout.preferredWidth: 40
+                        horizontalAlignment: Text.AlignRight
+                    }
+                }
+
+                Rectangle {
+                    Layout.preferredWidth: 1
+                    Layout.fillHeight: true
+                    color: Theme.separatorStrong
+                }
+
+                ColumnLayout {
+                    Layout.preferredWidth: 180
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 4
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            text: qsTr("Balance")
+                            color: Theme.textSecondary
+                            font.pointSize: 9
+                        }
+                        Item {
+                            Layout.fillWidth: true
+                        }
+                        Text {
+                            text: balanceBar.formatBalance()
+                            color: (mainLayout.masterActiveSignal && Math.abs(mainLayout.masterBalanceDb) >= 3.0) ? "#d0a040" : (mainLayout.masterActiveSignal ? "white" : Theme.textDim)
+                            font.family: "Monospace"
+                            font.pointSize: 9
+                            font.bold: true
+                        }
+                    }
+
+                    StereoBalanceBar {
+                        id: balanceBar
+                        Layout.fillWidth: true
+                        showReadout: false
+                        balance: mainLayout.masterBalance
+                        balanceDb: mainLayout.masterBalanceDb
+                        activeSignal: mainLayout.masterActiveSignal
+                    }
+                }
+
+                ClipLed {
+                    Layout.alignment: Qt.AlignVCenter
+                    clipped: mainLayout.masterMeters.clipped === true
+                    onClicked: {
+                        deviceMetersController.clearMasterClip();
+                        mainLayout.meterTick++;
+                    }
+                }
+            }
         }
 
         Label {

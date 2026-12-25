@@ -108,6 +108,27 @@ float StereoLevelMeter::rightRmsDb() const
     return toDecibels(std::sqrt(m_right.meanSquare.load()));
 }
 
+float StereoLevelMeter::balance() const
+{
+    const float leftRms { std::sqrt(m_left.meanSquare.load()) };
+    const float rightRms { std::sqrt(m_right.meanSquare.load()) };
+    const float total { leftRms + rightRms };
+    if (total <= SilenceFloor) {
+        return 0.0f;
+    }
+    return std::clamp((rightRms - leftRms) / total, -1.0f, 1.0f);
+}
+
+float StereoLevelMeter::balanceDb() const
+{
+    const float leftRms { std::sqrt(m_left.meanSquare.load()) };
+    const float rightRms { std::sqrt(m_right.meanSquare.load()) };
+    if (leftRms + rightRms <= SilenceFloor) {
+        return 0.0f;
+    }
+    return rightRmsDb() - leftRmsDb();
+}
+
 void StereoLevelMeter::reset()
 {
     m_left.peak.store(0.0f);

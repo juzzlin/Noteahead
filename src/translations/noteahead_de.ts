@@ -8140,8 +8140,16 @@
 <context>
     <name>LevelMeterBar</name>
     <message>
-        <source>Pre-insert level: %1 dBFS peak, %2 dBFS RMS. The marker is %3 dBFS.</source>
-        <translation>Pegel vor den Inserts: %1 dBFS Spitze, %2 dBFS RMS. Die Markierung liegt bei %3 dBFS.</translation>
+        <source>Pre-insert level</source>
+        <translation>Pegel vor den Inserts</translation>
+    </message>
+    <message>
+        <source>%1: %2 dBFS peak, %3 dBFS RMS.</source>
+        <translation>%1: %2 dBFS Spitze, %3 dBFS RMS.</translation>
+    </message>
+    <message>
+        <source>The marker is %1 dBFS.</source>
+        <translation>Die Markierung liegt bei %1 dBFS.</translation>
     </message>
 </context>
 <context>
@@ -9962,6 +9970,13 @@
     </message>
 </context>
 <context>
+    <name>MasterStereoMeterPanelElement</name>
+    <message>
+        <source>Clip</source>
+        <translation>Clip</translation>
+    </message>
+</context>
+<context>
     <name>MidiCcAutomationModel</name>
     <message>
         <source>Draw MIDI CC automation curve</source>
@@ -10336,6 +10351,26 @@
     <message>
         <source>Ok</source>
         <translation>OK</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>L/R &amp; Balance</source>
+        <translation>L/R &amp; Balance</translation>
+    </message>
+    <message>
+        <source>Master L</source>
+        <translation>Master L</translation>
+    </message>
+    <message>
+        <source>Master R</source>
+        <translation>Master R</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Balance</translation>
     </message>
     <message>
         <source>No devices yet. Add them in the Device Rack.</source>
@@ -11409,6 +11444,10 @@
 <context>
     <name>PanelElement</name>
     <message>
+        <source>Master L/R &amp; Balance</source>
+        <translation>Master L/R &amp; Balance</translation>
+    </message>
+    <message>
         <source>Effect missing</source>
         <translation>Effekt fehlt</translation>
     </message>
@@ -11423,6 +11462,10 @@
     <message>
         <source>Settings</source>
         <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Open Mixer</source>
+        <translation>Mixer öffnen</translation>
     </message>
     <message>
         <source>Remove from the panel</source>
@@ -13166,6 +13209,10 @@
     <message>
         <source>Slot %1: %2</source>
         <translation>Slot %1: %2</translation>
+    </message>
+    <message>
+        <source>Master L/R &amp; Balance</source>
+        <translation>Master L/R &amp; Balance</translation>
     </message>
     <message>
         <source>New XY Pad</source>
@@ -18136,6 +18183,13 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     </message>
 </context>
 <context>
+    <name>StereoBalanceBar</name>
+    <message>
+        <source>Master L/R balance: %1. Negative leans left, positive leans right.</source>
+        <translation>Master-L/R-Balance: %1. Negativ tendiert nach links, positiv nach rechts.</translation>
+    </message>
+</context>
+<context>
     <name>StereoEnhancerDialog</name>
     <message>
         <source>Stereo Enhancer Parameters (Slot %1)</source>
@@ -22450,8 +22504,12 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
 <context>
     <name>VerticalLevelMeterBar</name>
     <message>
-        <source>%1: %2 dBFS peak, %3 dBFS RMS. The marker is %4 dBFS.</source>
-        <translation>%1: %2 dBFS Spitze, %3 dBFS RMS. Die Markierung liegt bei %4 dBFS.</translation>
+        <source>%1: %2 dBFS peak, %3 dBFS RMS.</source>
+        <translation>%1: %2 dBFS Spitze, %3 dBFS RMS.</translation>
+    </message>
+    <message>
+        <source>The marker is %1 dBFS.</source>
+        <translation>Die Markierung liegt bei %1 dBFS.</translation>
     </message>
 </context>
 <context>
@@ -22965,6 +23023,10 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     <message>
         <source>The project needs to be saved before audio can be recorded.</source>
         <translation>Das Projekt muss gespeichert werden, bevor Audio aufgenommen werden kann.</translation>
+    </message>
+    <message>
+        <source>MIDI is not available on this system, so external MIDI devices cannot be used. Internal devices work as usual.</source>
+        <translation>MIDI ist auf diesem System nicht verfügbar, daher können keine externen MIDI-Geräte verwendet werden. Interne Geräte funktionieren wie gewohnt.</translation>
     </message>
 </context>
 <context>

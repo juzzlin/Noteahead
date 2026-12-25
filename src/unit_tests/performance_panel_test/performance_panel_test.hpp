@@ -59,6 +59,7 @@ private slots:
     void test_containsAndAdd_afterResize_shouldStillRejectDuplicate();
     void test_moveElement_shouldPreserveElementWidths();
     void test_xmlSerialization_elementWidth_shouldRoundTripAndOmitDefault();
+    void test_masterStereoMeter_shouldAddOnceAndRoundTripXml();
 };
 
 } // namespace noteahead

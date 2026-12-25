@@ -245,9 +245,13 @@ Rectangle {
 
         //! The XY pads first, then the meters, as availableElements() lists them
         property var elements: []
+        property bool hasMasterMeter: false
         readonly property int effectCount: elements.filter(element => performancePanelController.isEffectType(element.type)).length
         readonly property int xyPadCount: elements.length - effectCount
-        onAboutToShow: elements = performancePanelController.availableElements()
+        onAboutToShow: {
+            elements = performancePanelController.availableElements();
+            hasMasterMeter = performancePanelController.hasMasterStereoMeter();
+        }
 
         Instantiator {
             model: addMenu.elements
@@ -274,6 +278,11 @@ Rectangle {
         MenuSeparator {
             visible: addMenu.elements.length > 0
             height: visible ? implicitHeight : 0
+        }
+        MenuItem {
+            text: qsTr("Master L/R & Balance")
+            enabled: !addMenu.hasMasterMeter
+            onTriggered: performancePanelController.addMasterStereoMeter()
         }
         MenuItem {
             text: qsTr("New XY Pad")

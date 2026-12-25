@@ -64,6 +64,13 @@ public:
     Q_INVOKABLE void clearAllDeviceClips();
     //! Share of the audio callback's real-time budget this device takes, in percent.
     Q_INVOKABLE double deviceLoad(int slotIndex) const;
+    //! Post-FX master L/R peak/RMS dBFS, RMS balance, and latched clip flag.
+    Q_INVOKABLE QVariantMap masterStereoLevels() const;
+    Q_INVOKABLE void clearMasterClip();
+    //! Gates AudioEngine::masterStereoMeter() independently of per-device meters (ref-counted), so
+    //! the Performance Panel can keep it active without enabling per-device taps. Also kept active
+    //! while setMetersActive(true) is active (e.g. for the Mixer).
+    Q_INVOKABLE void setMasterMeterActive(bool active);
     //! Whole-engine load in percent, and how many buffers have overrun since metering started.
     Q_INVOKABLE double totalLoad() const;
     Q_INVOKABLE double totalPeakLoad() const;
@@ -75,6 +82,7 @@ private:
     //! Push the current gate onto every device's taps. Needed after any slot change, because a
     //! freshly created device starts with its meters off regardless of what is on screen.
     void applyMetersActive();
+    void applyMasterMeterActive();
     int slotCount() const;
     //! Re-applies the gate when the devices in the rack change, since a new device's taps start off.
     void updateDevices();
@@ -84,6 +92,8 @@ private:
     bool m_metersActive { false };
     //! How many views have the meters on
     int m_meterViewCount { 0 };
+    //! How many views (outside setMetersActive) need the master stereo meter on
+    int m_masterMeterViewCount { 0 };
 };
 
 } // namespace noteahead

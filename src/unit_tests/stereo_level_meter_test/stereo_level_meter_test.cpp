@@ -150,6 +150,46 @@ void StereoLevelMeterTest::test_setActive_off_shouldResetTheReadings()
     QVERIFY(!meter.active());
 }
 
+void StereoLevelMeterTest::test_balance_shouldTrackChannelRmsSymmetryAndReset()
+{
+    StereoLevelMeter meter;
+    // Inactive / silent meter reports centered 0 balance.
+    QCOMPARE(meter.balance(), 0.0f);
+    QCOMPARE(meter.balanceDb(), 0.0f);
+
+    meter.setActive(true);
+    feed(meter, stereoBuffer(0.0, 0.0), 10);
+    QCOMPARE(meter.balance(), 0.0f);
+    QCOMPARE(meter.balanceDb(), 0.0f);
+
+    // Equal L/R signal centers near zero.
+    feed(meter, stereoBuffer(0.5, 0.5), 200);
+    QVERIFY(std::abs(meter.balance()) < 0.01f);
+    QVERIFY(std::abs(meter.balanceDb()) < 0.1f);
+
+    // Hard left.
+    meter.reset();
+    feed(meter, stereoBuffer(1.0, 0.0), 200);
+    QCOMPARE(meter.balance(), -1.0f);
+    QVERIFY(meter.balanceDb() < -60.0f);
+
+    // Hard right.
+    meter.reset();
+    feed(meter, stereoBuffer(0.0, 1.0), 200);
+    QCOMPARE(meter.balance(), 1.0f);
+    QVERIFY(meter.balanceDb() > 60.0f);
+
+    // Asymmetric (1.0, 0.5) => (0.5 - 1.0) / 1.5 = -1/3, and ~ -6.02 dB.
+    meter.reset();
+    feed(meter, stereoBuffer(1.0, 0.5), 200);
+    QVERIFY2(std::abs(meter.balance() - (-1.0f / 3.0f)) < 0.02f, qPrintable(QString::number(meter.balance())));
+    QVERIFY2(std::abs(meter.balanceDb() - (-6.02f)) < 0.15f, qPrintable(QString::number(meter.balanceDb())));
+
+    meter.setActive(false);
+    QCOMPARE(meter.balance(), 0.0f);
+    QCOMPARE(meter.balanceDb(), 0.0f);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(stereo_level_meter_test, noteahead::StereoLevelMeterTest)
