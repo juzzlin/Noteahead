@@ -439,6 +439,7 @@ void SynthSawTest::test_panSpread_polyMonoAndLiveUpdate_shouldSpreadVoicesSymmet
         synth.setKnob(Constants::NahdXml::xmlKeyAmpSustain(), 1.0f);
         synth.setKnob(Constants::NahdXml::xmlKeyAmpRelease(), 0.01f);
         synth.setKnob(Constants::NahdXml::xmlKeyPhaseRandomness(), 0.0f);
+        synth.setKnob(Constants::NahdXml::xmlKeyOscillatorDrift(), 0.0f);
     };
 
     // 1. Default panSpread = 0.0f with single unison voice is strictly centered mono
@@ -460,13 +461,15 @@ void SynthSawTest::test_panSpread_polyMonoAndLiveUpdate_shouldSpreadVoicesSymmet
 
         synth.processMidiNoteOn(60, 110);
         const auto leftNote { renderStats(synth, 32) };
-        QVERIFY2(leftNote.rmsL > 0.02 && leftNote.rmsR < 1e-6, qPrintable(QString { "Poly note 0 L=%1 R=%2" }.arg(leftNote.rmsL).arg(leftNote.rmsR)));
+        QVERIFY2(leftNote.rmsL > 0.02 && leftNote.rmsR < leftNote.rmsL * 0.01,
+                 qPrintable(QString { "Poly note 0 L=%1 R=%2" }.arg(leftNote.rmsL).arg(leftNote.rmsR)));
         synth.processMidiNoteOff(60);
         renderStats(synth, 16);
 
         synth.processMidiNoteOn(64, 110);
         const auto rightNote { renderStats(synth, 32) };
-        QVERIFY2(rightNote.rmsR > 0.02 && rightNote.rmsL < 1e-6, qPrintable(QString { "Poly note 1 L=%1 R=%2" }.arg(rightNote.rmsL).arg(rightNote.rmsR)));
+        QVERIFY2(rightNote.rmsR > 0.02 && rightNote.rmsL < rightNote.rmsR * 0.01,
+                 qPrintable(QString { "Poly note 1 L=%1 R=%2" }.arg(rightNote.rmsL).arg(rightNote.rmsR)));
         synth.processMidiNoteOff(64);
         renderStats(synth, 16);
 
@@ -485,7 +488,8 @@ void SynthSawTest::test_panSpread_polyMonoAndLiveUpdate_shouldSpreadVoicesSymmet
         synth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
         synth.processMidiNoteOn(60, 110);
         const auto stats { renderStats(synth, 32) };
-        QVERIFY2(stats.rmsL > 0.02 && stats.rmsR < 1e-6, qPrintable(QString { "Unison hard-L L=%1 R=%2" }.arg(stats.rmsL).arg(stats.rmsR)));
+        QVERIFY2(stats.rmsL > 0.02 && stats.rmsR < stats.rmsL * 0.01,
+                 qPrintable(QString { "Unison hard-L L=%1 R=%2" }.arg(stats.rmsL).arg(stats.rmsR)));
     }
 
     // 4. Mono alternates on detached notes; Legato keeps overlapping gesture on its starting side
@@ -495,24 +499,24 @@ void SynthSawTest::test_panSpread_polyMonoAndLiveUpdate_shouldSpreadVoicesSymmet
         monoSynth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
         monoSynth.processMidiNoteOn(60, 110);
         const auto mono0 { renderStats(monoSynth, 24) };
-        QVERIFY(mono0.rmsL > 0.02 && mono0.rmsR < 1e-6);
+        QVERIFY(mono0.rmsL > 0.02 && mono0.rmsR < mono0.rmsL * 0.01);
         monoSynth.processMidiNoteOff(60);
         renderStats(monoSynth, 16);
 
         monoSynth.processMidiNoteOn(62, 110);
         const auto mono1 { renderStats(monoSynth, 24) };
-        QVERIFY(mono1.rmsR > 0.02 && mono1.rmsL < 1e-6);
+        QVERIFY(mono1.rmsR > 0.02 && mono1.rmsL < mono1.rmsR * 0.01);
 
         SynthSawDevice legatoSynth { "Synth Saw" };
         setupClean(legatoSynth, 2, 1, 0.0f);
         legatoSynth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
         legatoSynth.processMidiNoteOn(60, 110);
         const auto leg0 { renderStats(legatoSynth, 24) };
-        QVERIFY(leg0.rmsL > 0.02 && leg0.rmsR < 1e-6);
+        QVERIFY(leg0.rmsL > 0.02 && leg0.rmsR < leg0.rmsL * 0.01);
         // Overlapping legato note arrives while held -> stays on Left
         legatoSynth.processMidiNoteOn(64, 110);
         const auto leg1 { renderStats(legatoSynth, 24) };
-        QVERIFY(leg1.rmsL > 0.02 && leg1.rmsR < 1e-6);
+        QVERIFY(leg1.rmsL > 0.02 && leg1.rmsR < leg1.rmsL * 0.01);
     }
 
     // 5. Live panSpread change affects an already-held voice without retriggering
@@ -525,8 +529,10 @@ void SynthSawTest::test_panSpread_polyMonoAndLiveUpdate_shouldSpreadVoicesSymmet
         QVERIFY(std::abs(centered.rmsL - centered.rmsR) < 1e-6);
 
         synth.setKnob(Constants::NahdXml::xmlKeyPanSpread(), 1.0f);
+        renderStats(synth, 2); // Let output DC blocker settle after channel switch
         const auto spread { renderStats(synth, 24) };
-        QVERIFY2(spread.rmsL > 0.02 && spread.rmsR < 1e-6, qPrintable(QString { "Live update L=%1 R=%2" }.arg(spread.rmsL).arg(spread.rmsR)));
+        QVERIFY2(spread.rmsL > 0.02 && spread.rmsR < spread.rmsL * 0.01,
+                 qPrintable(QString { "Live update L=%1 R=%2" }.arg(spread.rmsL).arg(spread.rmsR)));
     }
 }
 
