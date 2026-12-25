@@ -65,14 +65,17 @@ private:
     static constexpr float PeakFallbackDbPerSecond { 20.0f };
     //! Averaging window of the RMS reading, in seconds.
     static constexpr float RmsWindowSeconds { 0.3f };
+    //! Calmer averaging window of the L/R balance reading so text/needle settle without jitter.
+    static constexpr float BalanceWindowSeconds { 1.0f };
     //! Sum of channel RMS below which balance reads centered so silence does not drift.
     static constexpr float SilenceFloor { 1e-6f };
 
-    //! One channel's two scalars, so the pair stays together and the maths is written once.
+    //! One channel's scalars, so the pair stays together and the maths is written once.
     struct Channel
     {
         std::atomic<float> peak { 0.0f };
         std::atomic<float> meanSquare { 0.0f };
+        std::atomic<float> balanceMeanSquare { 0.0f };
     };
 
     static void fold(Channel & channel, float bufferPeak, float bufferMeanSquare, float seconds);

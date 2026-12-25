@@ -190,6 +190,24 @@ void StereoLevelMeterTest::test_balance_shouldTrackChannelRmsSymmetryAndReset()
     QCOMPARE(meter.balanceDb(), 0.0f);
 }
 
+void StereoLevelMeterTest::test_balance_shouldSmoothSlowerThanChannelRms()
+{
+    StereoLevelMeter meter;
+    meter.setActive(true);
+    feed(meter, stereoBuffer(0.5, 0.5), 200);
+    QVERIFY(std::abs(meter.balanceDb()) < 0.1f);
+
+    // Short ~160 ms burst: 1.0 s balance window moves much less than the 0.3 s channel RMS window.
+    feed(meter, stereoBuffer(0.5, 0.125), 15);
+    const float fastChannelDiffDb { meter.rightRmsDb() - meter.leftRmsDb() };
+    QVERIFY2(std::abs(meter.balanceDb()) < std::abs(fastChannelDiffDb),
+             qPrintable(QString { "balanceDb=%1, fastDiffDb=%2" }.arg(meter.balanceDb()).arg(fastChannelDiffDb)));
+
+    // Sustained asymmetry settles to ~ -12.04 dB.
+    feed(meter, stereoBuffer(0.5, 0.125), 800);
+    QVERIFY2(std::abs(meter.balanceDb() - (-12.04f)) < 0.3f, qPrintable(QString::number(meter.balanceDb())));
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(stereo_level_meter_test, noteahead::StereoLevelMeterTest)

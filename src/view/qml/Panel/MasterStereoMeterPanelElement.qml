@@ -66,7 +66,7 @@ Item {
     Component.onDestruction: root._setActive(false)
 
     Timer {
-        interval: 33
+        interval: 16
         running: root.running
         repeat: true
         onTriggered: root._tick++

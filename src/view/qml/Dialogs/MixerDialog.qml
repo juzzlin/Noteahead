@@ -82,6 +82,7 @@ AnimatedDialog {
                 deviceMetersController.clearAllDeviceClips();
                 deviceMetersController.clearMasterClip();
                 mainLayout.meterTick++;
+                mainLayout.masterMeterTick++;
             }
         }
         AppButton {
@@ -119,12 +120,13 @@ AnimatedDialog {
         anchors.margins: 20
         spacing: 20
 
-        // Bumped by the timer below; the meter bindings depend on it, which is what makes them
+        // Bumped by the timers below; the meter bindings depend on them, which is what makes them
         // re-read the taps without each row owning a timer of its own.
         property int meterTick: 0
+        property int masterMeterTick: 0
 
         readonly property var masterMeters: {
-            mainLayout.meterTick;
+            mainLayout.masterMeterTick;
             deviceRackController.revision;
             return deviceMetersController.masterStereoLevels();
         }
@@ -147,6 +149,13 @@ AnimatedDialog {
             onTriggered: mainLayout.meterTick++
         }
 
+        Timer {
+            interval: 16
+            running: root.visible
+            repeat: true
+            onTriggered: mainLayout.masterMeterTick++
+        }
+
         // Permanent horizontal Master L/R level and balance strip, pinned above the device strips.
         Rectangle {
             Layout.fillWidth: true
@@ -164,7 +173,9 @@ AnimatedDialog {
                 spacing: 12
 
                 ColumnLayout {
+                    Layout.fillWidth: false
                     Layout.preferredWidth: 120
+                    Layout.maximumWidth: 120
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 2
 
@@ -188,6 +199,7 @@ AnimatedDialog {
 
                 GridLayout {
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 160
                     Layout.alignment: Qt.AlignVCenter
                     columns: 3
                     columnSpacing: 6
@@ -202,8 +214,10 @@ AnimatedDialog {
 
                     LevelMeterBar {
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 100
                         Layout.preferredHeight: 14
                         showMarker: false
+                        smooth: true
                         toolTipPrefix: qsTr("Master L")
                         peakDb: mainLayout.masterLeftPeakDb
                         rmsDb: mainLayout.masterLeftRmsDb
@@ -214,7 +228,9 @@ AnimatedDialog {
                         color: mainLayout.masterLeftPeakDb > -1 ? Theme.danger : (mainLayout.masterLeftPeakDb > -60 ? "white" : Theme.textDim)
                         font.family: "Monospace"
                         font.pointSize: 9
-                        Layout.preferredWidth: 40
+                        Layout.preferredWidth: 48
+                        Layout.minimumWidth: 48
+                        Layout.maximumWidth: 48
                         horizontalAlignment: Text.AlignRight
                     }
 
@@ -227,8 +243,10 @@ AnimatedDialog {
 
                     LevelMeterBar {
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 100
                         Layout.preferredHeight: 14
                         showMarker: false
+                        smooth: true
                         toolTipPrefix: qsTr("Master R")
                         peakDb: mainLayout.masterRightPeakDb
                         rmsDb: mainLayout.masterRightRmsDb
@@ -239,7 +257,9 @@ AnimatedDialog {
                         color: mainLayout.masterRightPeakDb > -1 ? Theme.danger : (mainLayout.masterRightPeakDb > -60 ? "white" : Theme.textDim)
                         font.family: "Monospace"
                         font.pointSize: 9
-                        Layout.preferredWidth: 40
+                        Layout.preferredWidth: 48
+                        Layout.minimumWidth: 48
+                        Layout.maximumWidth: 48
                         horizontalAlignment: Text.AlignRight
                     }
                 }
@@ -251,7 +271,9 @@ AnimatedDialog {
                 }
 
                 ColumnLayout {
-                    Layout.preferredWidth: 180
+                    Layout.fillWidth: false
+                    Layout.preferredWidth: 200
+                    Layout.maximumWidth: 200
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 4
 
@@ -266,11 +288,12 @@ AnimatedDialog {
                             Layout.fillWidth: true
                         }
                         Text {
-                            text: balanceBar.formatBalance()
-                            color: (mainLayout.masterActiveSignal && Math.abs(mainLayout.masterBalanceDb) >= 3.0) ? "#d0a040" : (mainLayout.masterActiveSignal ? "white" : Theme.textDim)
+                            text: balanceBar.displayText
+                            color: balanceBar.skewed ? "#d0a040" : (mainLayout.masterActiveSignal ? "white" : Theme.textDim)
                             font.family: "Monospace"
                             font.pointSize: 9
                             font.bold: true
+                            horizontalAlignment: Text.AlignRight
                         }
                     }
 
@@ -289,7 +312,7 @@ AnimatedDialog {
                     clipped: mainLayout.masterMeters.clipped === true
                     onClicked: {
                         deviceMetersController.clearMasterClip();
-                        mainLayout.meterTick++;
+                        mainLayout.masterMeterTick++;
                     }
                 }
             }

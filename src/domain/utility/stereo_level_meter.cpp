@@ -50,9 +50,13 @@ void StereoLevelMeter::fold(Channel & channel, float bufferPeak, float bufferMea
     const float fallback = std::pow(10.0f, -PeakFallbackDbPerSecond * seconds / 20.0f);
     channel.peak.store(std::max(bufferPeak, channel.peak.load() * fallback));
 
-    const float smoothing = 1.0f - std::exp(-seconds / RmsWindowSeconds);
-    const float meanSquare = channel.meanSquare.load();
+    const float smoothing { 1.0f - std::exp(-seconds / RmsWindowSeconds) };
+    const float meanSquare { channel.meanSquare.load() };
     channel.meanSquare.store(meanSquare + smoothing * (bufferMeanSquare - meanSquare));
+
+    const float balanceSmoothing { 1.0f - std::exp(-seconds / BalanceWindowSeconds) };
+    const float balanceMeanSquare { channel.balanceMeanSquare.load() };
+    channel.balanceMeanSquare.store(balanceMeanSquare + balanceSmoothing * (bufferMeanSquare - balanceMeanSquare));
 }
 
 void StereoLevelMeter::write(const double * interleavedStereo, uint32_t frameCount, uint32_t sampleRate)
@@ -110,8 +114,8 @@ float StereoLevelMeter::rightRmsDb() const
 
 float StereoLevelMeter::balance() const
 {
-    const float leftRms { std::sqrt(m_left.meanSquare.load()) };
-    const float rightRms { std::sqrt(m_right.meanSquare.load()) };
+    const float leftRms { std::sqrt(m_left.balanceMeanSquare.load()) };
+    const float rightRms { std::sqrt(m_right.balanceMeanSquare.load()) };
     const float total { leftRms + rightRms };
     if (total <= SilenceFloor) {
         return 0.0f;
@@ -121,20 +125,22 @@ float StereoLevelMeter::balance() const
 
 float StereoLevelMeter::balanceDb() const
 {
-    const float leftRms { std::sqrt(m_left.meanSquare.load()) };
-    const float rightRms { std::sqrt(m_right.meanSquare.load()) };
+    const float leftRms { std::sqrt(m_left.balanceMeanSquare.load()) };
+    const float rightRms { std::sqrt(m_right.balanceMeanSquare.load()) };
     if (leftRms + rightRms <= SilenceFloor) {
         return 0.0f;
     }
-    return rightRmsDb() - leftRmsDb();
+    return toDecibels(rightRms) - toDecibels(leftRms);
 }
 
 void StereoLevelMeter::reset()
 {
     m_left.peak.store(0.0f);
     m_left.meanSquare.store(0.0f);
+    m_left.balanceMeanSquare.store(0.0f);
     m_right.peak.store(0.0f);
     m_right.meanSquare.store(0.0f);
+    m_right.balanceMeanSquare.store(0.0f);
 }
 
 } // namespace noteahead
