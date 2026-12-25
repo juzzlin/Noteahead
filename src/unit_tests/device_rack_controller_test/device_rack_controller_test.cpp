@@ -27,6 +27,7 @@
 #include "../../domain/effects/effect_factory.hpp"
 #include "../../domain/utility/level_meter.hpp"
 #include "../../domain/utility/loudness_meter.hpp"
+#include "../../domain/utility/stereo_level_meter.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/data_service.hpp"
 #include "../../infra/xml/nahd_xml_reader.hpp"
@@ -932,6 +933,66 @@ void DeviceRackControllerTest::test_deviceClipped_shouldLatchUntilCleared()
     device->clipDetector().write(fullScale.data(), 32);
     meters.clearAllDeviceClips();
     QVERIFY(!meters.deviceClipped(0));
+}
+
+void DeviceRackControllerTest::test_masterStereoLevels_shouldFollowIndependentAndCombinedGates()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto editorService = std::make_shared<MockEditorService>();
+    const auto prefix = Constants::internalDevicePortPrefix().toStdString();
+    const auto device = std::make_shared<MockDevice>(prefix + " 1");
+    deviceService->setDevice(0, device);
+
+    DeviceMetersController meters { deviceService, editorService };
+
+    // Idle state: silent floor and unclipped.
+    const auto idle = meters.masterStereoLevels();
+    QCOMPARE(idle["leftPeakDb"].toFloat(), StereoLevelMeter::MinimumDb);
+    QCOMPARE(idle["leftRmsDb"].toFloat(), StereoLevelMeter::MinimumDb);
+    QCOMPARE(idle["rightPeakDb"].toFloat(), StereoLevelMeter::MinimumDb);
+    QCOMPARE(idle["rightRmsDb"].toFloat(), StereoLevelMeter::MinimumDb);
+    QCOMPARE(idle["balance"].toFloat(), 0.0f);
+    QCOMPARE(idle["balanceDb"].toFloat(), 0.0f);
+    QCOMPARE(idle["clipped"].toBool(), false);
+    QVERIFY(!audioEngine->masterStereoMeter().active());
+    QVERIFY(!device->meter().active());
+
+    // setMasterMeterActive(true) turns on only the master stereo meter, leaving per-device taps off.
+    meters.setMasterMeterActive(true);
+    QVERIFY(audioEngine->masterStereoMeter().active());
+    QVERIFY(!device->meter().active());
+
+    std::vector<double> asym(512 * 2, 0.0);
+    for (size_t i = 0; i < 512; i++) {
+        asym[i * 2] = 1.0;
+        asym[i * 2 + 1] = 0.5;
+    }
+    for (int i = 0; i < 200; i++) {
+        audioEngine->masterStereoMeter().write(asym.data(), 512, 48000);
+    }
+    audioEngine->masterClipDetector().write(asym.data(), 512);
+
+    const auto reading = meters.masterStereoLevels();
+    QVERIFY(std::abs(reading["leftPeakDb"].toFloat()) < 0.01f);
+    QVERIFY(std::abs(reading["rightPeakDb"].toFloat() - -6.02f) < 0.05f);
+    QVERIFY(reading["balance"].toFloat() < -0.25f);
+    QVERIFY(std::abs(reading["balanceDb"].toFloat() - -6.02f) < 0.15f);
+    QCOMPARE(reading["clipped"].toBool(), true);
+
+    meters.clearMasterClip();
+    QCOMPARE(meters.masterStereoLevels()["clipped"].toBool(), false);
+
+    // Turning on setMetersActive(true) too keeps the master meter active until BOTH release it.
+    meters.setMetersActive(true);
+    QVERIFY(device->meter().active());
+    meters.setMasterMeterActive(false);
+    QVERIFY(audioEngine->masterStereoMeter().active());
+
+    // Turning off setMetersActive leaves it off and resets its readings.
+    meters.setMetersActive(false);
+    QVERIFY(!audioEngine->masterStereoMeter().active());
+    QCOMPARE(meters.masterStereoLevels()["leftPeakDb"].toFloat(), StereoLevelMeter::MinimumDb);
 }
 
 void DeviceRackControllerTest::test_deviceSettings_shouldRoundTripThroughController()

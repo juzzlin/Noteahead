@@ -203,6 +203,16 @@ QString PerformancePanelController::stereoFieldMeterType() const
     return Constants::PanelElementType::stereoFieldMeter();
 }
 
+QString PerformancePanelController::masterStereoMeterType() const
+{
+    return Constants::PanelElementType::masterStereoMeter();
+}
+
+bool PerformancePanelController::isMasterType(const QString & type) const
+{
+    return type == masterStereoMeterType();
+}
+
 bool PerformancePanelController::isEffectType(const QString & type) const
 {
     return type == rtaType() || type == lufsMeterType() || type == dbtpMeterType() || type == stereoFieldMeterType() || PluginCatalog::effectByPanelType(type).has_value();
@@ -315,6 +325,16 @@ bool PerformancePanelController::addEffect(const QString & effectId)
         return m_model.addElement(*panelType, effectId);
     }
     return false;
+}
+
+bool PerformancePanelController::addMasterStereoMeter()
+{
+    return m_model.addElement(Constants::PanelElementType::masterStereoMeter(), Constants::PanelElementType::masterSourceId());
+}
+
+bool PerformancePanelController::hasMasterStereoMeter() const
+{
+    return m_model.contains(Constants::PanelElementType::masterStereoMeter(), Constants::PanelElementType::masterSourceId());
 }
 
 int PerformancePanelController::deviceSlot(const QString & sourceId) const

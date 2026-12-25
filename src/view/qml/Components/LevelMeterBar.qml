@@ -27,6 +27,8 @@ Item {
     property real minimumDb: -60
     property real maximumDb: 0
     property real markerDb: -18
+    property bool showMarker: true
+    property string toolTipPrefix: qsTr("Pre-insert level")
 
     implicitHeight: 18
 
@@ -73,12 +75,18 @@ Item {
             x: (track.width - 2) * root.positionOf(root.markerDb) + 1
             color: "#8899cc"
             opacity: 0.9
+            visible: root.showMarker
         }
     }
 
     ToolTip.visible: hoverArea.containsMouse
     ToolTip.delay: Constants.toolTipDelay
-    ToolTip.text: qsTr("Pre-insert level: %1 dBFS peak, %2 dBFS RMS. The marker is %3 dBFS.").arg(root.peakDb <= root.minimumDb ? "-∞" : root.peakDb.toFixed(1)).arg(root.rmsDb <= root.minimumDb ? "-∞" : root.rmsDb.toFixed(1)).arg(root.markerDb)
+    ToolTip.text: {
+        const peakText = root.peakDb <= root.minimumDb ? "-∞" : root.peakDb.toFixed(1);
+        const rmsText = root.rmsDb <= root.minimumDb ? "-∞" : root.rmsDb.toFixed(1);
+        const baseText = qsTr("%1: %2 dBFS peak, %3 dBFS RMS.").arg(root.toolTipPrefix).arg(peakText).arg(rmsText);
+        return root.showMarker ? baseText + " " + qsTr("The marker is %1 dBFS.").arg(root.markerDb) : baseText;
+    }
 
     MouseArea {
         id: hoverArea

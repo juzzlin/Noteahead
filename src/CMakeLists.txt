@@ -99,6 +99,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Components/SectionHeading.qml
     ${QML_BASE_DIR}/Components/ShortcutHintAction.qml
     ${QML_BASE_DIR}/Components/SpectrumModeComboBox.qml
+    ${QML_BASE_DIR}/Components/StereoBalanceBar.qml
     ${QML_BASE_DIR}/Components/SyncSlider.qml
     ${QML_BASE_DIR}/Components/VerticalLevelMeterBar.qml
     ${QML_BASE_DIR}/Components/VirtualKeyboard.qml
@@ -239,6 +240,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/MainMenu/UpdateNotice.qml
     ${QML_BASE_DIR}/NoteVisualizer.qml
     ${QML_BASE_DIR}/Panel/LevelMeterPanelElement.qml
+    ${QML_BASE_DIR}/Panel/MasterStereoMeterPanelElement.qml
     ${QML_BASE_DIR}/Panel/PanelElement.qml
     ${QML_BASE_DIR}/Panel/PerformancePanel.qml
     ${QML_BASE_DIR}/Panel/RtaPanelElement.qml

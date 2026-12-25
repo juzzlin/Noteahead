@@ -35,6 +35,7 @@
 #include "../../domain/utility/clip_detector.hpp"
 #include "../../domain/utility/level_meter.hpp"
 #include "../../domain/utility/load_meter.hpp"
+#include "../../domain/utility/stereo_level_meter.hpp"
 
 #include <span>
 
@@ -185,6 +186,8 @@ public:
     size_t sendOutputMeterCount() const;
     LevelMeter & masterOutputMeter();
     const LevelMeter & masterOutputMeter() const;
+    StereoLevelMeter & masterStereoMeter();
+    const StereoLevelMeter & masterStereoMeter() const;
     ClipDetector & masterClipDetector();
     const ClipDetector & masterClipDetector() const;
 
@@ -411,6 +414,7 @@ private:
     LoadMeter m_loadMeter;
     std::vector<std::unique_ptr<LevelMeter>> m_sendOutputMeters;
     LevelMeter m_masterOutputMeter;
+    StereoLevelMeter m_masterStereoMeter;
     ClipDetector m_masterClipDetector;
     Metronome m_metronome;
     std::atomic<uint8_t> m_playbackOversampleFactor { 2 };

@@ -46,6 +46,7 @@ class PerformancePanelController : public QObject
     Q_PROPERTY(QString lufsMeterType READ lufsMeterType CONSTANT)
     Q_PROPERTY(QString dbtpMeterType READ dbtpMeterType CONSTANT)
     Q_PROPERTY(QString stereoFieldMeterType READ stereoFieldMeterType CONSTANT)
+    Q_PROPERTY(QString masterStereoMeterType READ masterStereoMeterType CONSTANT)
     //! The device a new XY pad element puts in the rack.
     Q_PROPERTY(QString xyPadDeviceTypeId READ xyPadDeviceTypeId CONSTANT)
 
@@ -58,6 +59,7 @@ public:
     QString lufsMeterType() const;
     QString dbtpMeterType() const;
     QString stereoFieldMeterType() const;
+    QString masterStereoMeterType() const;
     QString xyPadDeviceTypeId() const;
 
     //! Everything that could be put on the panel now, one map per element: type, sourceId,
@@ -67,6 +69,12 @@ public:
     Q_INVOKABLE bool addDevice(int slotIndex);
     //! Puts the effect with id @p effectId on the panel, if the panel can show it.
     Q_INVOKABLE bool addEffect(const QString & effectId);
+    //! Puts the built-in Master L/R & Balance meter on the panel, if not already present.
+    Q_INVOKABLE bool addMasterStereoMeter();
+    //! Whether the built-in Master L/R & Balance meter is already on the panel.
+    Q_INVOKABLE bool hasMasterStereoMeter() const;
+    //! Whether elements of @p type show the built-in master meter rather than a device or effect.
+    Q_INVOKABLE bool isMasterType(const QString & type) const;
     //! Whether elements of @p type show an effect rather than a device.
     Q_INVOKABLE bool isEffectType(const QString & type) const;
     //! The body of an element of @p type that an effect plugin brings, or empty for the panel's own.

@@ -41,15 +41,19 @@ Rectangle {
     signal menuRequested
 
     readonly property bool isEffect: performancePanelController.isEffectType(root.type)
+    readonly property bool isMaster: performancePanelController.isMasterType(root.type)
     //! The device's rack slot, read again whenever the rack changes; -1 once it is gone.
-    readonly property int slot: !root.isEffect && performancePanelController.revision >= 0 ? performancePanelController.deviceSlot(root.sourceId) : -1
+    readonly property int slot: !root.isEffect && !root.isMaster && performancePanelController.revision >= 0 ? performancePanelController.deviceSlot(root.sourceId) : -1
     //! Where the effect sits, read again whenever a rack changes; empty once it is gone.
     readonly property var location: root.isEffect && performancePanelController.revision >= 0 ? performancePanelController.effectLocation(root.sourceId) : ({})
     //! Whether what the element shows is still in the project. An element of a type this version
     //! does not know is kept for the version that does, but shows nothing.
-    readonly property bool found: root.isEffect ? root.location.ownerId !== undefined : root.slot >= 0
+    readonly property bool found: root.isMaster ? true : (root.isEffect ? root.location.ownerId !== undefined : root.slot >= 0)
 
     function _title(): string {
+        if (root.isMaster) {
+            return qsTr("Master L/R & Balance");
+        }
         if (root.isEffect) {
             return root.found ? Targets.targetLabel(root.location) : qsTr("Effect missing");
         }
@@ -58,6 +62,8 @@ Rectangle {
 
     function _body(): Component {
         switch (root.type) {
+        case performancePanelController.masterStereoMeterType:
+            return masterStereoMeterBody;
         case performancePanelController.xyPadType:
             return xyPadBody;
         case performancePanelController.rtaType:
@@ -95,6 +101,10 @@ Rectangle {
 
     //! Opens the settings of what the element shows, as its own rack would
     function _openSettings(): void {
+        if (root.isMaster) {
+            UiService.requestMixerDialog();
+            return;
+        }
         if (!root.isEffect) {
             deviceRackController.openDevice(root.slot);
             return;
@@ -218,7 +228,7 @@ Rectangle {
                 implicitHeight: 20
                 focusPolicy: Qt.NoFocus
                 enabled: root.found
-                toolTipText: qsTr("Settings")
+                toolTipText: root.isMaster ? qsTr("Open Mixer") : qsTr("Settings")
                 onClicked: root._openSettings()
             }
             AppButton {
@@ -283,6 +293,13 @@ Rectangle {
     Component {
         id: xyPadBody
         XyPadPanelElement {
+            sourceId: root.sourceId
+        }
+    }
+
+    Component {
+        id: masterStereoMeterBody
+        MasterStereoMeterPanelElement {
             sourceId: root.sourceId
         }
     }

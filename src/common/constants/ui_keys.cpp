@@ -69,6 +69,16 @@ QString magicMaster()
     return "magicMaster";
 }
 
+QString masterStereoMeter()
+{
+    return "masterStereoMeter";
+}
+
+QString masterSourceId()
+{
+    return "master";
+}
+
 } // namespace PanelElementType
 
 } // namespace noteahead::Constants

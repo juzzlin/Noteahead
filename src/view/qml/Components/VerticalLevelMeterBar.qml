@@ -32,6 +32,7 @@ Item {
     property real minimumDb: -60
     property real maximumDb: 0
     property real markerDb: -18
+    property bool showMarker: true
     //! "L" or "R". Shown under the bar, so a glance says which channel is which.
     property string label: ""
 
@@ -87,6 +88,7 @@ Item {
             y: (track.height - 2) * (1.0 - root.positionOf(root.markerDb)) + 1
             color: "#8899cc"
             opacity: 0.9
+            visible: root.showMarker
         }
     }
 
@@ -102,7 +104,12 @@ Item {
 
     ToolTip.visible: hoverArea.containsMouse
     ToolTip.delay: Constants.toolTipDelay
-    ToolTip.text: qsTr("%1: %2 dBFS peak, %3 dBFS RMS. The marker is %4 dBFS.").arg(root.label).arg(root.peakDb <= root.minimumDb ? "-∞" : root.peakDb.toFixed(1)).arg(root.rmsDb <= root.minimumDb ? "-∞" : root.rmsDb.toFixed(1)).arg(root.markerDb)
+    ToolTip.text: {
+        const peakText = root.peakDb <= root.minimumDb ? "-∞" : root.peakDb.toFixed(1);
+        const rmsText = root.rmsDb <= root.minimumDb ? "-∞" : root.rmsDb.toFixed(1);
+        const baseText = qsTr("%1: %2 dBFS peak, %3 dBFS RMS.").arg(root.label).arg(peakText).arg(rmsText);
+        return root.showMarker ? baseText + " " + qsTr("The marker is %1 dBFS.").arg(root.markerDb) : baseText;
+    }
 
     MouseArea {
         id: hoverArea

@@ -698,6 +698,16 @@ const LevelMeter & AudioEngine::masterOutputMeter() const
     return m_masterOutputMeter;
 }
 
+StereoLevelMeter & AudioEngine::masterStereoMeter()
+{
+    return m_masterStereoMeter;
+}
+
+const StereoLevelMeter & AudioEngine::masterStereoMeter() const
+{
+    return m_masterStereoMeter;
+}
+
 ClipDetector & AudioEngine::masterClipDetector()
 {
     return m_masterClipDetector;
@@ -1433,6 +1443,7 @@ void AudioEngine::process(AudioContext & context)
 
     if (!context.offline) {
         m_masterOutputMeter.write(context.buffer.data(), context.frameCount, context.sampleRate);
+        m_masterStereoMeter.write(context.buffer.data(), context.frameCount, context.sampleRate);
         m_masterClipDetector.write(context.buffer.data(), context.sampleRate ? context.frameCount : 0);
     }
 
@@ -1600,6 +1611,7 @@ void AudioEngine::reset()
         }
     }
     m_masterOutputMeter.reset();
+    m_masterStereoMeter.reset();
     m_masterClipDetector.clear();
 }
 
@@ -1642,6 +1654,7 @@ void AudioEngine::clear()
         }
     }
     m_masterOutputMeter.reset();
+    m_masterStereoMeter.reset();
     m_masterClipDetector.clear();
 }
 

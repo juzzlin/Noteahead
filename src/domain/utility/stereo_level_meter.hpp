@@ -53,6 +53,10 @@ public:
     float leftRmsDb() const;
     float rightPeakDb() const;
     float rightRmsDb() const;
+    //! Stereo RMS balance in [-1, 1]: -1 is hard left, 0 is centered (or silent), 1 is hard right.
+    float balance() const;
+    //! Signed RMS difference (rightRmsDb - leftRmsDb) in dB; 0 when silent.
+    float balanceDb() const;
 
     void reset();
 
@@ -61,6 +65,8 @@ private:
     static constexpr float PeakFallbackDbPerSecond { 20.0f };
     //! Averaging window of the RMS reading, in seconds.
     static constexpr float RmsWindowSeconds { 0.3f };
+    //! Sum of channel RMS below which balance reads centered so silence does not drift.
+    static constexpr float SilenceFloor { 1e-6f };
 
     //! One channel's two scalars, so the pair stays together and the maths is written once.
     struct Channel

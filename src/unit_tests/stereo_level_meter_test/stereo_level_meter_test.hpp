@@ -32,6 +32,7 @@ private slots:
     void test_write_monoBuffer_shouldReadTheSameOnBothChannels();
     void test_write_afterSilence_shouldFallBackThePeak();
     void test_setActive_off_shouldResetTheReadings();
+    void test_balance_shouldTrackChannelRmsSymmetryAndReset();
 };
 
 } // namespace noteahead
