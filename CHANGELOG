@@ -23,6 +23,8 @@ New features:
 
   - Tell when the audio of a clip is missing
 
+  - Clip changes are described in the version history
+
 * Audio recording: add Edit => Clean up recordings... for moving recordings the project does not need to the trash
 
 * Audio Track: add a device for tracks that only play audio clips

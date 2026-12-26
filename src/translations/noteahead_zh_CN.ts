@@ -17070,6 +17070,30 @@ Audio files will appear next to the current project file.</source>
         <source>Other changes</source>
         <translation>其他更改</translation>
     </message>
+    <message numerus="yes">
+        <source>Pattern %1: add %n audio clip(s) to %2</source>
+        <translation>
+            <numerusform>模式 %1：向 %2 添加 %n 个音频片段</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: remove %n audio clip(s) from %2</source>
+        <translation>
+            <numerusform>模式 %1：从 %2 移除 %n 个音频片段</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: move %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>模式 %1：移动 %2 上的 %n 个音频片段</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: edit %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>模式 %1：编辑 %2 上的 %n 个音频片段</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Remove %1</source>
         <translation>移除 %1</translation>

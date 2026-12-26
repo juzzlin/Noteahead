@@ -22,6 +22,7 @@
 #include <QMap>
 #include <QXmlStreamReader>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <set>
@@ -89,6 +90,13 @@ NodeU parse(const QString & xml)
 //! among the elements of its kind.
 QString identity(const Node & node)
 {
+    if (node.tag == Xml::xmlKeyAudioClip()) {
+        // The id of a deleted clip is given to the next one, but a take is named by its time
+        return node.attribute(Xml::xmlKeyId()) + '/' + node.attribute(Xml::xmlKeyName());
+    }
+    if (node.tag == Xml::xmlKeyData()) {
+        return node.attribute(Xml::xmlKeySamplePath());
+    }
     for (auto && key : { Xml::xmlKeyUuid(), Xml::xmlKeyId() }) {
         if (node.hasAttribute(key)) {
             return node.attribute(key);
@@ -163,16 +171,21 @@ bool isIgnoredAttribute(const Node & node, const QString & attribute)
     if (node.tag == Xml::xmlKeyPattern()) {
         return attribute == Xml::xmlKeyTrackCount();
     }
+    if (node.tag == Xml::xmlKeyAudioClip()) {
+        // Follows where the song and the audio are saved
+        return attribute == Xml::xmlKeyAudioClipFilePath();
+    }
     return false;
 }
 
 //! An element added or removed. Notes come and go in their lines, so a container of lines that
-//! comes or goes, as the columns of a track that had no notes yet, is the lines it holds.
+//! comes or goes, as the columns of a track that had no notes yet, is the lines it holds. The same
+//! goes for audio clips.
 //! @p withinContainer: whether @p node came or went with a container, so that a column in it was
 //! written into rather than added.
 void addOrRemove(Kind kind, const Node & node, std::vector<Event> & events, bool withinContainer = false)
 {
-    const auto isContainer = node.tag == Xml::xmlKeyColumns() || node.tag == Xml::xmlKeyLines() || (withinContainer && node.tag == Xml::xmlKeyColumn());
+    const auto isContainer = node.tag == Xml::xmlKeyColumns() || node.tag == Xml::xmlKeyLines() || node.tag == Xml::xmlKeyAudioClips() || (withinContainer && node.tag == Xml::xmlKeyColumn());
     if (!isContainer) {
         events.push_back({ kind, &node, {}, {}, {} });
         return;
@@ -243,6 +256,15 @@ bool isWithin(const Node * node, const QString & tag, const QString & parentTag)
     return false;
 }
 
+//! Whether @p data is the audio of a clip in its version of the song
+bool isAudioOfClip(const Node & data, const Node & node)
+{
+    if (node.tag == Xml::xmlKeyAudioClip()) {
+        return node.attribute(Xml::xmlKeyAudioClipFilePath()) == data.attribute(Xml::xmlKeySamplePath());
+    }
+    return std::ranges::any_of(node.children, [&data](auto && child) { return isAudioOfClip(data, *child); });
+}
+
 //! Names listed in full when there are few, otherwise counted
 QString nameList(const std::set<QString> & names)
 {
@@ -266,6 +288,10 @@ public:
         const auto node = event.node;
         if (enclosing(node, Xml::xmlKeyAudioRecorder())) {
             // Where the last recording went, not a change to the song
+            return;
+        }
+        if (node->tag == Xml::xmlKeyData() && event.kind != Kind::Changed && isAudioOfClip(*node, *root(node))) {
+            // Comes and goes with the clip, which tells of it
             return;
         }
         if (node->tag == Xml::xmlKeySong() && event.kind == Kind::Changed) {
@@ -326,6 +352,7 @@ public:
             }
             changes << SongDiff::tr("Pattern %1: edit %2").arg(QString::number(pattern), edits.join(", "));
         }
+        changes << audioClipChanges();
         if (!m_columnsAdded.empty()) {
             changes << SongDiff::tr("Add columns to %1").arg(QStringList { m_columnsAdded.begin(), m_columnsAdded.end() }.join(", "));
         }
@@ -394,6 +421,59 @@ public:
     }
 
 private:
+    //! What happened to an audio clip. One both moved and edited is edited, so the order matters.
+    enum class AudioClipChange
+    {
+        Added,
+        Removed,
+        Moved,
+        Edited
+    };
+
+    static QString audioClipChangeText(AudioClipChange change, int count)
+    {
+        switch (change) {
+        case AudioClipChange::Added:
+            return SongDiff::tr("Pattern %1: add %n audio clip(s) to %2", nullptr, count);
+        case AudioClipChange::Removed:
+            return SongDiff::tr("Pattern %1: remove %n audio clip(s) from %2", nullptr, count);
+        case AudioClipChange::Moved:
+            return SongDiff::tr("Pattern %1: move %n audio clip(s) on %2", nullptr, count);
+        case AudioClipChange::Edited:
+            return SongDiff::tr("Pattern %1: edit %n audio clip(s) on %2", nullptr, count);
+        }
+        return {};
+    }
+
+    QStringList audioClipChanges() const
+    {
+        QStringList changes;
+        for (auto && [place, clips] : m_audioClipChanges) {
+            std::map<AudioClipChange, int> counts;
+            for (auto && [clip, change] : clips) {
+                counts[change]++;
+            }
+            for (auto && [change, count] : counts) {
+                changes << audioClipChangeText(change, count).arg(QString::number(place.first), place.second);
+            }
+        }
+        return changes;
+    }
+
+    static AudioClipChange audioClipChange(const Event & event)
+    {
+        switch (event.kind) {
+        case Kind::Added:
+            return AudioClipChange::Added;
+        case Kind::Removed:
+            return AudioClipChange::Removed;
+        case Kind::Changed:
+            break;
+        }
+        const auto isPosition = event.attribute == Xml::xmlKeyLine() || event.attribute == Xml::xmlKeyDelay();
+        return isPosition ? AudioClipChange::Moved : AudioClipChange::Edited;
+    }
+
     //! A device removed and another added in the same slot is a device replaced
     QStringList deviceChanges() const
     {
@@ -503,6 +583,12 @@ private:
             } else {
                 m_columnsRenamed.insert(trackName);
             }
+            return;
+        }
+        if (const auto clip = enclosing(node, Xml::xmlKeyAudioClip()); clip) {
+            const auto change = audioClipChange(event);
+            const auto it = m_audioClipChanges[{ patternIndex.toInt(), trackName }].try_emplace(clip, change).first;
+            it->second = std::max(it->second, change);
             return;
         }
         if (const auto line = enclosing(node, Xml::xmlKeyLine()); line) {
@@ -656,6 +742,8 @@ private:
     std::map<QString, std::pair<QString, QString>> m_patternLengths;
     //! Pattern → track → the (column, line) pairs edited
     std::map<int, std::map<QString, std::set<std::pair<int, int>>>> m_noteEdits;
+    //! (Pattern, track) → what happened to each clip changed
+    std::map<std::pair<int, QString>, std::map<const Node *, AudioClipChange>> m_audioClipChanges;
     std::set<QString> m_columnsAdded;
     std::set<QString> m_columnsRemoved;
     std::set<QString> m_columnsRenamed;

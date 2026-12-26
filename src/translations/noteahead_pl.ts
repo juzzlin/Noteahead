@@ -17084,6 +17084,38 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <source>Other changes</source>
         <translation>Inne zmiany</translation>
     </message>
+    <message numerus="yes">
+        <source>Pattern %1: add %n audio clip(s) to %2</source>
+        <translation>
+            <numerusform>Wzorzec %1: dodaj %n klip audio do %2</numerusform>
+            <numerusform>Wzorzec %1: dodaj %n klipy audio do %2</numerusform>
+            <numerusform>Wzorzec %1: dodaj %n klipów audio do %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: remove %n audio clip(s) from %2</source>
+        <translation>
+            <numerusform>Wzorzec %1: usuń %n klip audio z %2</numerusform>
+            <numerusform>Wzorzec %1: usuń %n klipy audio z %2</numerusform>
+            <numerusform>Wzorzec %1: usuń %n klipów audio z %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: move %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>Wzorzec %1: przesuń %n klip audio na %2</numerusform>
+            <numerusform>Wzorzec %1: przesuń %n klipy audio na %2</numerusform>
+            <numerusform>Wzorzec %1: przesuń %n klipów audio na %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: edit %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>Wzorzec %1: edytuj %n klip audio na %2</numerusform>
+            <numerusform>Wzorzec %1: edytuj %n klipy audio na %2</numerusform>
+            <numerusform>Wzorzec %1: edytuj %n klipów audio na %2</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Remove %1</source>
         <translation>Usuń %1</translation>

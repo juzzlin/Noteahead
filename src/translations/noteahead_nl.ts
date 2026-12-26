@@ -17077,6 +17077,34 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <source>Other changes</source>
         <translation>Overige wijzigingen</translation>
     </message>
+    <message numerus="yes">
+        <source>Pattern %1: add %n audio clip(s) to %2</source>
+        <translation>
+            <numerusform>Patroon %1: %n audioclip toegevoegd aan %2</numerusform>
+            <numerusform>Patroon %1: %n audioclips toegevoegd aan %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: remove %n audio clip(s) from %2</source>
+        <translation>
+            <numerusform>Patroon %1: %n audioclip verwijderd van %2</numerusform>
+            <numerusform>Patroon %1: %n audioclips verwijderd van %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: move %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>Patroon %1: %n audioclip verplaatst op %2</numerusform>
+            <numerusform>Patroon %1: %n audioclips verplaatst op %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: edit %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>Patroon %1: %n audioclip bewerkt op %2</numerusform>
+            <numerusform>Patroon %1: %n audioclips bewerkt op %2</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Remove %1</source>
         <translation>%1 verwijderen</translation>

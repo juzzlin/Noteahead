@@ -94,6 +94,16 @@ QString edited(const QString & song, const QString & before, const QString & aft
     return result.replace(before, after);
 }
 
+const QString Take = R"(<AudioClip id="1" filePath="nahd://clip-take1.flac" name="take1" Line="0" startFrame="0" frameCount="48000" sampleRate="48000"/>)";
+const QString TakeData = R"(<Data path="nahd://clip-take1.flac">AAAA</Data>)";
+
+//! The base song with @p clips on the Lead track and @p data embedded
+QString withAudioClips(const QString & clips, const QString & data)
+{
+    const auto song = edited(BaseSong, "<Lines/>", "<Lines/><AudioClips>" + clips + "</AudioClips>");
+    return edited(song, "</Project>", data + "</Project>");
+}
+
 QStringList changes(const QString & newSong)
 {
     return SongDiff {}.changes(BaseSong, newSong);
@@ -237,6 +247,54 @@ void SongDiffTest::test_changes_notesAndPlayOrder_shouldBeListed()
     song = edited(song, R"(<Position index="0" pattern="0"/>)", R"(<Position index="0" pattern="0"/><Position index="1" pattern="0"/>)");
 
     QCOMPARE(changes(song), (QStringList { "Edit the play order", "Edit the song notes" }));
+}
+
+void SongDiffTest::test_changes_audioClipAdded_shouldNamePatternAndTrack()
+{
+    QCOMPARE(changes(withAudioClips(Take, TakeData)), QStringList { "Pattern 0: add 1 audio clip(s) to Lead" });
+}
+
+void SongDiffTest::test_changes_audioClipAdded_otherAudioEmbedded_shouldNotReportOtherAudio()
+{
+    const auto oldSong = withAudioClips(Take, TakeData);
+    // Embedded before the audio that was there
+    const auto newSong = withAudioClips(Take + R"(<AudioClip id="2" filePath="nahd://clip-a.flac" name="a" Line="8" startFrame="0" frameCount="48000" sampleRate="48000"/>)", R"(<Data path="nahd://clip-a.flac">BBBB</Data>)" + TakeData);
+
+    QCOMPARE(SongDiff {}.changes(oldSong, newSong), QStringList { "Pattern 0: add 1 audio clip(s) to Lead" });
+}
+
+void SongDiffTest::test_changes_audioClipRemoved_shouldNamePatternAndTrack()
+{
+    QCOMPARE(SongDiff {}.changes(withAudioClips(Take, TakeData), BaseSong), QStringList { "Pattern 0: remove 1 audio clip(s) from Lead" });
+}
+
+void SongDiffTest::test_changes_audioClipRecordedAgain_sameId_shouldBeRemovedAndAdded()
+{
+    const auto newSong = withAudioClips(edited(Take, "take1", "take2"), edited(TakeData, "take1", "take2"));
+
+    QCOMPARE(SongDiff {}.changes(withAudioClips(Take, TakeData), newSong), (QStringList { "Pattern 0: add 1 audio clip(s) to Lead", "Pattern 0: remove 1 audio clip(s) from Lead" }));
+}
+
+void SongDiffTest::test_changes_audioClipMoved_shouldBeMoved()
+{
+    const auto newSong = withAudioClips(edited(Take, R"(Line="0")", R"(Line="4" delay="3")"), TakeData);
+
+    QCOMPARE(SongDiff {}.changes(withAudioClips(Take, TakeData), newSong), QStringList { "Pattern 0: move 1 audio clip(s) on Lead" });
+}
+
+void SongDiffTest::test_changes_audioClipTrimmed_shouldBeEdited()
+{
+    // Trimming the start moves it too
+    const auto newSong = withAudioClips(edited(Take, R"(Line="0" startFrame="0" frameCount="48000")", R"(Line="4" startFrame="24000" frameCount="24000")"), TakeData);
+
+    QCOMPARE(SongDiff {}.changes(withAudioClips(Take, TakeData), newSong), QStringList { "Pattern 0: edit 1 audio clip(s) on Lead" });
+}
+
+void SongDiffTest::test_changes_audioClipPathOnly_shouldBeEmpty()
+{
+    const auto newSong = withAudioClips(edited(Take, "nahd://clip-take1.flac", "../take1.wav"), {});
+
+    QVERIFY(SongDiff {}.changes(withAudioClips(Take, TakeData), newSong).isEmpty());
 }
 
 void SongDiffTest::test_commitMessage_oneChange_shouldBeTheSubjectAlone()

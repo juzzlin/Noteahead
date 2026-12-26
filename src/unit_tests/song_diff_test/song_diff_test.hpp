@@ -43,6 +43,13 @@ private slots:
     void test_changes_insertEffectBypassed_shouldNameIt();
     void test_changes_automationAdded_shouldCountIt();
     void test_changes_notesAndPlayOrder_shouldBeListed();
+    void test_changes_audioClipAdded_shouldNamePatternAndTrack();
+    void test_changes_audioClipAdded_otherAudioEmbedded_shouldNotReportOtherAudio();
+    void test_changes_audioClipRemoved_shouldNamePatternAndTrack();
+    void test_changes_audioClipRecordedAgain_sameId_shouldBeRemovedAndAdded();
+    void test_changes_audioClipMoved_shouldBeMoved();
+    void test_changes_audioClipTrimmed_shouldBeEdited();
+    void test_changes_audioClipPathOnly_shouldBeEmpty();
     void test_commitMessage_oneChange_shouldBeTheSubjectAlone();
     void test_commitMessage_manyChanges_shouldListThemAsBullets();
     void test_commitMessage_noChanges_shouldSayUpdate();

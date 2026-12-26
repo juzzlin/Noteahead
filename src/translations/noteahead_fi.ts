@@ -17077,6 +17077,34 @@ Audio files will appear next to the current project file.</source>
         <source>Other changes</source>
         <translation>Muita muutoksia</translation>
     </message>
+    <message numerus="yes">
+        <source>Pattern %1: add %n audio clip(s) to %2</source>
+        <translation>
+            <numerusform>Kuvio %1: lisätty %n ääniklippi raidalle %2</numerusform>
+            <numerusform>Kuvio %1: lisätty %n ääniklippiä raidalle %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: remove %n audio clip(s) from %2</source>
+        <translation>
+            <numerusform>Kuvio %1: poistettu %n ääniklippi raidalta %2</numerusform>
+            <numerusform>Kuvio %1: poistettu %n ääniklippiä raidalta %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: move %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>Kuvio %1: siirretty %n ääniklippi raidalla %2</numerusform>
+            <numerusform>Kuvio %1: siirretty %n ääniklippiä raidalla %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: edit %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>Kuvio %1: muokattu %n ääniklippi raidalla %2</numerusform>
+            <numerusform>Kuvio %1: muokattu %n ääniklippiä raidalla %2</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Remove %1</source>
         <translation>Poista %1</translation>

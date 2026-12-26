@@ -17077,6 +17077,34 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <source>Other changes</source>
         <translation>Autres modifications</translation>
     </message>
+    <message numerus="yes">
+        <source>Pattern %1: add %n audio clip(s) to %2</source>
+        <translation>
+            <numerusform>Motif %1 : ajouter %n clip audio à %2</numerusform>
+            <numerusform>Motif %1 : ajouter %n clips audio à %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: remove %n audio clip(s) from %2</source>
+        <translation>
+            <numerusform>Motif %1 : supprimer %n clip audio de %2</numerusform>
+            <numerusform>Motif %1 : supprimer %n clips audio de %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: move %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>Motif %1 : déplacer %n clip audio sur %2</numerusform>
+            <numerusform>Motif %1 : déplacer %n clips audio sur %2</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pattern %1: edit %n audio clip(s) on %2</source>
+        <translation>
+            <numerusform>Motif %1 : modifier %n clip audio sur %2</numerusform>
+            <numerusform>Motif %1 : modifier %n clips audio sur %2</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Remove %1</source>
         <translation>Supprimer %1</translation>
