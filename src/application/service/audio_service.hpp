@@ -21,6 +21,7 @@
 #include <optional>
 
 #include "../../common/audio_backend.hpp"
+#include "../../domain/dsp/waveform_peaks.hpp"
 
 #include <QObject>
 #include <QString>
@@ -116,6 +117,8 @@ public:
 signals:
     //! The recorder's stream is open and frames are arriving. See AudioWorker::recordingStarted().
     void recordingStarted();
+    //! See AudioWorker::recordingProgressed(). Can still come for a recording that has been stopped.
+    void recordingProgressed(QString filePath, WaveformPeakList peaks, std::optional<std::chrono::steady_clock::time_point> captureStart, quint32 sampleRate, double latencySeconds);
     void latestRecordingFileNameChanged();
     void isRecordingChanged();
     void isPlayingPlaybackChanged();

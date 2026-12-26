@@ -36,6 +36,7 @@ public:
 
     void start(const std::string & fileName, uint32_t bufferSize, AudioInputChannels channels) override;
     void stop() override;
+    void setPeakHandler(AudioFileRecorder::PeakHandler handler) override;
 
     void startMonitoring(uint32_t bufferSize, AudioInputChannels channels) override;
     void stopMonitoring() override;

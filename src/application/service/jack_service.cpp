@@ -212,6 +212,11 @@ void JackService::stopRecording()
     juzzlin::L(TAG).info() << "JACK recording stopped";
 }
 
+void JackService::setRecordingPeakHandler(AudioFileRecorder::PeakHandler handler)
+{
+    m_recorder.setPeakHandler(std::move(handler));
+}
+
 static double portLatencySeconds(jack_port_t * port, jack_latency_callback_mode_t mode, uint32_t sampleRate)
 {
     if (!port || !sampleRate) {

@@ -30,6 +30,7 @@ private slots:
     void test_splitAudioTake_lateRecording_shouldStartLater();
     void test_splitAudioTake_stopped_shouldEndTheClipThere();
     void test_splitAudioTake_stoppedJustPastABoundary_shouldLeaveTheNextPatternAlone();
+    void test_splitAudioTake_runningJustPastABoundary_shouldShowTheNextPattern();
     void test_splitAudioTake_loop_shouldGiveAClipForEachRound();
     void test_splitAudioTake_nothingRecorded_shouldGiveNoClips();
 };

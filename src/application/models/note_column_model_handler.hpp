@@ -74,6 +74,7 @@ private:
     std::optional<MusicalKey> spellingKey(quint64 pattern) const;
     void updateSpellingKeys();
     void updateAudioClips();
+    void updateColumnAudioClips(quint64 trackIndex, quint64 columnIndex);
 
     EditorServiceS m_editorService;
     SelectionServiceS m_selectionService;

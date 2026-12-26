@@ -46,6 +46,7 @@ NoteColumnModelHandler::NoteColumnModelHandler(EditorServiceS editorService, Sel
     if (m_audioClipService) {
         connect(m_audioClipService.get(), &AudioClipService::waveformsChanged, this, &NoteColumnModelHandler::updateAudioClips);
         connect(m_audioClipService.get(), &AudioClipService::shownAudioClipsChanged, this, &NoteColumnModelHandler::updateAudioClips);
+        connect(m_audioClipService.get(), &AudioClipService::recordingShown, this, &NoteColumnModelHandler::updateColumnAudioClips);
         connect(m_editorService.get(), &EditorService::audioClipsChanged, this, &NoteColumnModelHandler::updateAudioClips);
         // The tempo is what says how many lines a clip covers
         connect(m_editorService.get(), &EditorService::beatsPerMinuteChanged, this, &NoteColumnModelHandler::updateAudioClips);
@@ -202,6 +203,15 @@ void NoteColumnModelHandler::updateAudioClips()
 {
     for (auto && [address, model] : m_noteColumnModels) {
         model->updateAudioClips();
+    }
+}
+
+void NoteColumnModelHandler::updateColumnAudioClips(quint64 trackIndex, quint64 columnIndex)
+{
+    for (auto && [address, model] : m_noteColumnModels) {
+        if (std::get<1>(address) == trackIndex && std::get<2>(address) == columnIndex) {
+            model->updateAudioClips();
+        }
     }
 }
 

@@ -89,7 +89,7 @@ void AudioFileRecorder::start(const std::string & fileName, uint32_t sampleRate,
 
     m_stopThread = false;
     m_abort = false;
-    m_diskWriteThread = std::thread { &AudioFileRecorder::diskWriteLoop, this };
+    m_diskWriteThread = std::thread { &AudioFileRecorder::diskWriteLoop, this, static_cast<size_t>(channelCount) };
 }
 
 void AudioFileRecorder::stop()
@@ -138,7 +138,21 @@ bool AudioFileRecorder::pushPcm(const int32_t * data, size_t count)
     return m_pcmRingBuffer.push(data, count);
 }
 
-void AudioFileRecorder::diskWriteLoop()
+void AudioFileRecorder::setPeakHandler(PeakHandler handler)
+{
+    const std::lock_guard<std::mutex> lock { m_peakHandlerMutex };
+    m_peakHandler = std::move(handler);
+}
+
+void AudioFileRecorder::announcePeaks(WaveformPeakList peaks)
+{
+    const std::lock_guard<std::mutex> lock { m_peakHandlerMutex };
+    if (m_peakHandler && !peaks.empty()) {
+        m_peakHandler(std::move(peaks));
+    }
+}
+
+void AudioFileRecorder::diskWriteLoop(size_t channelCount)
 {
     if (m_rawPcmInt) {
         std::vector<int32_t> tempPcmBuffer(16384);
@@ -159,6 +173,9 @@ void AudioFileRecorder::diskWriteLoop()
     }
 
     std::vector<float> tempBuffer(16384);
+    WaveformPeakCollector peakCollector { channelCount };
+    constexpr auto peakInterval = 50ms;
+    auto nextPeaks = std::chrono::steady_clock::now() + peakInterval;
 
     while (!m_abort && (!m_stopThread || m_ringBuffer.readAvailable() > 0)) {
         const size_t available { m_ringBuffer.readAvailable() };
@@ -168,10 +185,16 @@ void AudioFileRecorder::diskWriteLoop()
             if (read > 0 && m_writer->isOpen()) {
                 m_writer->writeFloat({ tempBuffer.data(), read });
             }
+            peakCollector.add({ tempBuffer.data(), read });
         } else {
             std::this_thread::sleep_for(10ms);
         }
+        if (const auto now = std::chrono::steady_clock::now(); now >= nextPeaks) {
+            announcePeaks(peakCollector.take());
+            nextPeaks = now + peakInterval;
+        }
     }
+    announcePeaks(peakCollector.take());
 }
 
 } // namespace noteahead

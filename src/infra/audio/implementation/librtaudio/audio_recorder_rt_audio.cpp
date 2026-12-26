@@ -251,6 +251,11 @@ void AudioRecorderRtAudio::stop()
     }
 }
 
+void AudioRecorderRtAudio::setPeakHandler(AudioFileRecorder::PeakHandler handler)
+{
+    m_recorder.setPeakHandler(std::move(handler));
+}
+
 void AudioRecorderRtAudio::startMonitoring(uint32_t bufferSize, AudioInputChannels channels)
 {
     m_monitoredChannels = channels;

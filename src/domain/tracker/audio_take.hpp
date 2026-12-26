@@ -44,6 +44,8 @@ struct AudioTake
     double songStartSeconds { 0.0 };
     //! How long the song played, or nothing if it played to its end.
     std::optional<double> songSeconds;
+    //! Still being recorded, so that where it ends now says nothing of where it was meant to end
+    bool isRunning { false };
 
     //! The play order positions that were played, in order
     std::vector<Position> positions;

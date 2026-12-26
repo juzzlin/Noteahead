@@ -34,6 +34,10 @@ void AudioRecorder::start(const std::string &, uint32_t, AudioInputChannels)
 {
 }
 
+void AudioRecorder::setPeakHandler(AudioFileRecorder::PeakHandler)
+{
+}
+
 void AudioRecorder::startMonitoring(uint32_t, AudioInputChannels)
 {
 }

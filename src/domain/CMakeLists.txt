@@ -102,6 +102,7 @@ set(HEADER_FILES
     dsp/transistor_ladder_filter.hpp
     dsp/true_peak_limiter_core.hpp
     dsp/audio_clip_player.hpp
+    dsp/waveform_peaks.hpp
     dsp/true_stereo_panner.hpp
     dsp/upsampler.hpp
     dsp/vc340_formant_bank.hpp
@@ -293,6 +294,7 @@ set(SOURCE_FILES
     dsp/transistor_ladder_filter.cpp
     dsp/true_peak_limiter_core.cpp
     dsp/audio_clip_player.cpp
+    dsp/waveform_peaks.cpp
     dsp/true_stereo_panner.cpp
     dsp/upsampler.cpp
     dsp/vc340_formant_bank.cpp

@@ -59,7 +59,7 @@ PatternAudioClipList splitAudioTake(const AudioTake & take, const AudioClipTimin
                 }
                 // Stopping a moment into the next pattern is not meant to replace what is there
                 const auto shortest = static_cast<int64_t>(framesPerTick * static_cast<double>(std::min(ticksPerBeat, positionTicks))) - 1;
-                if (stopFrame > startFrame && (result.empty() || stopFrame - startFrame >= shortest)) {
+                if (stopFrame > startFrame && (result.empty() || take.isRunning || stopFrame - startFrame >= shortest)) {
                     AudioClip clip;
                     clip.filePath = take.filePath;
                     clip.name = take.name;

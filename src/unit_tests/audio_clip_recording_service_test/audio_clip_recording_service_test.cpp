@@ -16,6 +16,7 @@
 #include "audio_clip_recording_service_test.hpp"
 
 #include "../../application/service/audio_clip_recording_service.hpp"
+#include "../../application/service/audio_clip_service.hpp"
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/device_service.hpp"
 #include "../../application/service/editor_service.hpp"
@@ -51,7 +52,8 @@ struct Fixture
     std::shared_ptr<EditorService> editorService { std::make_shared<EditorService>(std::make_shared<SelectionService>(), settingsService,
                                                                                    std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>()) };
     std::shared_ptr<DeviceService> deviceService { std::make_shared<DeviceService>(std::make_shared<AudioEngine>(), std::make_shared<DataService>()) };
-    AudioClipRecordingService service { editorService, deviceService, settingsService };
+    std::shared_ptr<AudioClipService> clipService { std::make_shared<AudioClipService>(editorService) };
+    AudioClipRecordingService service { editorService, deviceService, settingsService, clipService };
     QTemporaryDir directory;
 
     Fixture()
@@ -81,6 +83,12 @@ struct Fixture
     double patternSeconds() const
     {
         return static_cast<double>(editorService->lineCount(0)) / 8.0;
+    }
+
+    //! Peaks of so many seconds at 48 kHz
+    static WaveformPeakList peaks(double seconds)
+    {
+        return WaveformPeakList(static_cast<size_t>(seconds * 48000 / WaveformPeakCollector::FramesPerPeak), { -0.5f, 0.5f });
     }
 
     quint64 patternTicks() const
@@ -214,6 +222,84 @@ void AudioClipRecordingServiceTest::test_finishTake_otherRecording_shouldBeIgnor
     f.service.finishTake(filePath, TimePoint { 1s }, 0.0);
     QVERIFY(QFile::exists(filePath));
     QVERIFY(f.editorService->audioClips({ 0, 0, 0 }).empty());
+}
+
+void AudioClipRecordingServiceTest::test_updateTake_shouldShowTheTakeAsItGrows()
+{
+    Fixture f;
+    f.editorService->setSongLength(2);
+    f.editorService->setPatternAtSongPosition(1, 1);
+    f.service.armInput1(1, 0);
+    const TimePoint captureStart { 100s };
+    const auto filePath = f.writeAudioFile("take.wav", 2 * f.patternSeconds() + 1.0);
+    QSignalSpy shownSpy { f.clipService.get(), &AudioClipService::recordingShown };
+    f.service.beginRun(0, false);
+    f.service.beginTake(filePath);
+
+    // Counting in
+    f.service.updateTake(filePath, f.peaks(0.4), captureStart, 48000, 0.0);
+    QVERIFY(f.clipService->shownAudioClips({ 0, 1, 0 }).empty());
+    QCOMPARE(shownSpy.count(), 0);
+
+    // The song starts after 0.4 seconds, and 0.8 of it have been recorded
+    f.service.setRunTimeline(captureStart + 400ms, 2 * f.patternTicks() + 1);
+    f.service.updateTake(filePath, f.peaks(0.8), captureStart, 48000, 0.0);
+    auto shown = f.clipService->shownAudioClips({ 0, 1, 0 });
+    QCOMPARE(shown.size(), size_t { 1 });
+    QCOMPARE(shown.at(0).startFrame, int64_t { 19200 });
+    QCOMPARE(shown.at(0).frameCount, uint64_t { 38400 });
+    QCOMPARE(f.clipService->waveform(filePath.toStdString())->peaks.size(), f.peaks(1.2).size());
+    QCOMPARE(shownSpy.count(), 1);
+    QCOMPARE(shownSpy.at(0).at(0).toULongLong(), 1ull);
+    // Only shown
+    QVERIFY(f.editorService->audioClips({ 0, 1, 0 }).empty());
+
+    // A moment into the next pattern, which is shown even though it would not be kept
+    f.service.updateTake(filePath, f.peaks(f.patternSeconds() - 0.7), captureStart, 48000, 0.0);
+    QCOMPARE(f.clipService->shownAudioClips({ 1, 1, 0 }).size(), size_t { 1 });
+
+    // The song has it from here on, and what was drawn stays until the file has been read
+    f.service.finishTake(filePath, captureStart, 0.0);
+    shown = f.clipService->shownAudioClips({ 0, 1, 0 });
+    QCOMPARE(shown.size(), size_t { 1 });
+    QCOMPARE(shown, f.editorService->audioClips({ 0, 1, 0 }));
+    QVERIFY(f.clipService->waveform(filePath.toStdString()));
+    QTRY_VERIFY(f.clipService->waveform(filePath.toStdString())->peaks.size() > f.peaks(f.patternSeconds() + 0.6).size());
+
+    // Late for a take that is over
+    f.service.updateTake(filePath, f.peaks(1.0), captureStart, 48000, 0.0);
+    QCOMPARE(f.clipService->shownAudioClips({ 0, 1, 0 }), f.editorService->audioClips({ 0, 1, 0 }));
+}
+
+void AudioClipRecordingServiceTest::test_updateTake_stoppedInCountIn_shouldShowNothingAfter()
+{
+    Fixture f;
+    f.service.armInput1(0, 0);
+    const TimePoint start { 100s };
+    const auto filePath = f.writeAudioFile("take.wav", 1.0);
+    f.service.beginRun(0, false);
+    f.service.beginTake(filePath);
+    f.service.setRunTimeline(start + 2s, f.patternTicks() + 1);
+    f.service.updateTake(filePath, f.peaks(1.0), start, 48000, 0.0);
+    f.service.endTake(start + 1s, false);
+    f.service.finishTake(filePath, start, 0.0);
+    QVERIFY(f.clipService->shownAudioClips({ 0, 0, 0 }).empty());
+}
+
+void AudioClipRecordingServiceTest::test_failTake_shouldShowNothing()
+{
+    Fixture f;
+    f.service.armInput1(0, 0);
+    const TimePoint start { 100s };
+    f.service.beginRun(0, false);
+    f.service.beginTake("take.wav");
+    f.service.setRunTimeline(start, f.patternTicks() + 1);
+    f.service.updateTake("take.wav", f.peaks(1.0), start, 48000, 0.0);
+    QCOMPARE(f.clipService->shownAudioClips({ 0, 0, 0 }).size(), size_t { 1 });
+    f.service.failTake();
+    QVERIFY(f.clipService->shownAudioClips({ 0, 0, 0 }).empty());
+    f.service.updateTake("take.wav", f.peaks(1.0), start, 48000, 0.0);
+    QVERIFY(f.clipService->shownAudioClips({ 0, 0, 0 }).empty());
 }
 
 void AudioClipRecordingServiceTest::test_beginRun_tailStillRecording_shouldStopItFirst()

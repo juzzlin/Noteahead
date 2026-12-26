@@ -115,6 +115,7 @@ void AudioService::initializeWorker()
     });
     connect(m_audioWorker.get(), &AudioWorker::playbackFinished, this, &AudioService::stopPlayback);
     connect(m_audioWorker.get(), &AudioWorker::recordingStarted, this, &AudioService::recordingStarted);
+    connect(m_audioWorker.get(), &AudioWorker::recordingProgressed, this, &AudioService::recordingProgressed);
     connect(m_audioWorker.get(), &AudioWorker::recordingStopped, this, [this](std::optional<std::chrono::steady_clock::time_point> captureStart, double latencySeconds) {
         // The file this take wrote, not the song's latest recording: a Sampler pad take never becomes
         // that, and reading it from there handed the sampler the wrong file the moment it did not.

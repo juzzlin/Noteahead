@@ -66,6 +66,10 @@ void AudioWorker::stopInputMonitoring()
 void AudioWorker::startRecording(QString filePath, quint32 bufferSize, AudioInputChannels channels)
 {
     try {
+        m_audioRecorder->setPeakHandler([this, filePath](WaveformPeakList peaks) {
+            // Called on the writer's thread, and the recorder is to be asked on this one
+            QMetaObject::invokeMethod(this, [this, filePath, peaks = std::move(peaks)] { emit recordingProgressed(filePath, peaks, m_audioRecorder->captureStart(), m_audioRecorder->sampleRate(), recordingLatencySeconds()); }, Qt::QueuedConnection);
+        });
         m_audioRecorder->start(filePath.toStdString(), bufferSize, channels);
         emit recordingStarted();
     } catch (const std::exception & e) {
@@ -73,10 +77,15 @@ void AudioWorker::startRecording(QString filePath, quint32 bufferSize, AudioInpu
     }
 }
 
+double AudioWorker::recordingLatencySeconds() const
+{
+    return m_audioRecorder->latencySeconds() + m_audioPlayer->latencySeconds();
+}
+
 void AudioWorker::stopRecording()
 {
     // Asked while the streams are open
-    const double latencySeconds = m_audioRecorder->latencySeconds() + m_audioPlayer->latencySeconds();
+    const double latencySeconds = recordingLatencySeconds();
     m_audioRecorder->stop();
     emit recordingStopped(m_audioRecorder->captureStart(), latencySeconds);
 }

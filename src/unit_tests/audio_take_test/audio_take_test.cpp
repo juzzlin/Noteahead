@@ -99,6 +99,16 @@ void AudioTakeTest::test_splitAudioTake_stoppedJustPastABoundary_shouldLeaveTheN
     QCOMPARE(splitAudioTake(take, Timing).size(), size_t { 2 });
 }
 
+void AudioTakeTest::test_splitAudioTake_runningJustPastABoundary_shouldShowTheNextPattern()
+{
+    auto take = makeTake(17, { { 0, 16 }, { 1, 16 } });
+    QCOMPARE(splitAudioTake(take, Timing).size(), size_t { 1 });
+    take.isRunning = true;
+    const auto clips = splitAudioTake(take, Timing);
+    QCOMPARE(clips.size(), size_t { 2 });
+    QCOMPARE(clips.at(1).clip.frameCount, FramesPerLine);
+}
+
 void AudioTakeTest::test_splitAudioTake_loop_shouldGiveAClipForEachRound()
 {
     auto take = makeTake(40, { { 5, 16 } });

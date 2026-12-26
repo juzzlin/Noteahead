@@ -26,7 +26,11 @@ AudioRecorderJack::AudioRecorderJack(JackServiceS jackService)
 {
 }
 
-AudioRecorderJack::~AudioRecorderJack() = default;
+AudioRecorderJack::~AudioRecorderJack()
+{
+    // The service records on without this
+    AudioRecorderJack::setPeakHandler({});
+}
 
 StereoLevelMeter & AudioRecorderJack::inputMeter()
 {
@@ -47,6 +51,13 @@ void AudioRecorderJack::stop()
         if (m_monitoredChannels) {
             m_jackService->setInputChannels(*m_monitoredChannels);
         }
+    }
+}
+
+void AudioRecorderJack::setPeakHandler(AudioFileRecorder::PeakHandler handler)
+{
+    if (m_jackService) {
+        m_jackService->setRecordingPeakHandler(std::move(handler));
     }
 }
 

@@ -16,6 +16,7 @@
 #ifndef AUDIO_CLIP_SERVICE_HPP
 #define AUDIO_CLIP_SERVICE_HPP
 
+#include "../../domain/dsp/waveform_peaks.hpp"
 #include "../../domain/tracker/audio_clip.hpp"
 #include "../../domain/tracker/audio_clip_editing.hpp"
 
@@ -55,15 +56,10 @@ public:
     //! The extremes of a whole audio file, all channels in one, in steps of FramesPerPeak.
     struct Waveform
     {
-        static constexpr uint64_t FramesPerPeak { 128 };
+        static constexpr uint64_t FramesPerPeak { WaveformPeakCollector::FramesPerPeak };
+        using Peak = WaveformPeak;
 
-        struct Peak
-        {
-            float min { 0.0f };
-            float max { 0.0f };
-        };
-
-        std::vector<Peak> peaks;
+        WaveformPeakList peaks;
 
         //! The extremes over the frames from @p firstFrame up to @p lastFrame, nothing past the end.
         std::optional<Peak> peak(double firstFrame, double lastFrame) const;
@@ -118,11 +114,22 @@ public:
     //! Leaves the clip where it is shown, as one step to undo.
     Q_INVOKABLE void endAudioClipDrag();
     Q_INVOKABLE void cancelAudioClipDrag();
-    //! The clips of a column as they are to be drawn, a drag included.
+
+    using ColumnAudioClips = std::vector<std::pair<ColumnAddress, AudioClipList>>;
+    //! Shows @p columns, all of one track and column, in the place of what the song has on them while
+    //! the file is recorded. @p newPeaks is what its waveform has grown by.
+    void showRecording(const std::string & filePath, const WaveformPeakList & newPeaks, ColumnAudioClips columns);
+    //! Shows what the song has again. Ignores files that are not being shown.
+    void endRecording(const std::string & filePath);
+    void endRecording();
+
+    //! The clips of a column as they are to be drawn, a drag or a recording included.
     AudioClipList shownAudioClips(ColumnAddress columnAddress) const;
 
 signals:
     void shownAudioClipsChanged();
+    //! Only for the clips of one column, in any of the patterns
+    void recordingShown(quint64 trackIndex, quint64 columnIndex);
     void hasClipToPasteChanged();
     void waveformsChanged();
     void errorTextRequested(QString text);
@@ -142,7 +149,6 @@ private:
     //! The clips of the column with @p clip in the place of the one with its id.
     AudioClipList withAudioClip(ColumnAddress columnAddress, const AudioClip & clip) const;
 
-    using ColumnAudioClips = std::vector<std::pair<ColumnAddress, AudioClipList>>;
     //! The clips of every column that has a clip of the file
     ColumnAudioClips columnsWithFile(const std::string & filePath) const;
 
@@ -166,6 +172,15 @@ private:
 
     std::optional<Drag> m_drag;
 
+    struct Recording
+    {
+        std::string filePath;
+        ColumnAudioClips columns;
+        std::shared_ptr<Waveform> waveform;
+    };
+
+    std::optional<Recording> m_recording;
+
     EditorServiceS m_editorService;
 
     std::optional<AudioClip> m_clipToPaste;
@@ -174,6 +189,8 @@ private:
 
     //! Empty for a file that is being read
     std::map<std::string, WaveformS> m_waveforms;
+    //! Drawn until the finished file has been read
+    std::map<std::string, WaveformS> m_recordedWaveforms;
     std::atomic_bool m_cancelled { false };
     QThreadPool m_threadPool;
 };

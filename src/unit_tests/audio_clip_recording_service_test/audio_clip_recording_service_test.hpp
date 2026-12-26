@@ -32,6 +32,9 @@ private slots:
     void test_finishTake_loop_shouldKeepTheLastRound();
     void test_finishTake_stoppedInCountIn_shouldRemoveTheFile();
     void test_finishTake_otherRecording_shouldBeIgnored();
+    void test_updateTake_shouldShowTheTakeAsItGrows();
+    void test_updateTake_stoppedInCountIn_shouldShowNothingAfter();
+    void test_failTake_shouldShowNothing();
     void test_beginRun_tailStillRecording_shouldStopItFirst();
     void test_arm_input_shouldBeRecordedAndRemembered();
     void test_songChanged_shouldDisarm();

@@ -68,6 +68,8 @@ AudioClipService::AudioClipService(EditorServiceS editorService, QObject * paren
             setClipToPaste({});
         }
         m_drag.reset();
+        endRecording();
+        m_recordedWaveforms.clear();
         m_reportedMissingFiles.clear();
         reportMissingFiles(tr("The project loaded, but the audio of these clips is missing:"));
     });
@@ -109,46 +111,38 @@ AudioClipService::WaveformS AudioClipService::readWaveform(const std::string & f
     }
     const auto channels = static_cast<size_t>(info.channels);
     std::vector<float> buffer(Waveform::FramesPerPeak * channels * 256);
-    Waveform::Peak peak;
-    uint64_t framesInPeak = 0;
+    WaveformPeakCollector peakCollector { channels };
     while (!cancelled) {
         const auto frames = reader.readFloat(buffer);
         if (frames <= 0) {
             break;
         }
-        for (size_t frame = 0; frame < static_cast<size_t>(frames); frame++) {
-            for (size_t channel = 0; channel < channels; channel++) {
-                const float sample = buffer[frame * channels + channel];
-                peak.min = std::min(peak.min, sample);
-                peak.max = std::max(peak.max, sample);
-            }
-            if (++framesInPeak == Waveform::FramesPerPeak) {
-                waveform->peaks.push_back(peak);
-                peak = {};
-                framesInPeak = 0;
-            }
-        }
+        peakCollector.add({ buffer.data(), static_cast<size_t>(frames) * channels });
     }
-    if (framesInPeak) {
-        waveform->peaks.push_back(peak);
-    }
+    waveform->peaks = peakCollector.takeAll();
     reader.close();
     return waveform;
 }
 
 AudioClipService::WaveformS AudioClipService::waveform(const std::string & filePath)
 {
+    if (m_recording && m_recording->filePath == filePath) {
+        return m_recording->waveform;
+    }
+    const auto recorded = m_recordedWaveforms.find(filePath);
+    const auto soFar = recorded != m_recordedWaveforms.end() ? recorded->second : nullptr;
     if (const auto it = m_waveforms.find(filePath); it != m_waveforms.end()) {
-        return it->second;
+        return it->second ? it->second : soFar;
     }
     m_waveforms[filePath] = nullptr;
     m_threadPool.start([this, filePath] {
         const auto waveform = readWaveform(filePath, m_cancelled);
         QMetaObject::invokeMethod(this, [this, filePath, waveform] {
             m_waveforms[filePath] = waveform;
+            m_recordedWaveforms.erase(filePath);
             emit waveformsChanged(); }, Qt::QueuedConnection);
     });
-    return nullptr;
+    return soFar;
 }
 
 void AudioClipService::reportMissingFiles(const QString & message)
@@ -501,7 +495,43 @@ void AudioClipService::cancelAudioClipDrag()
 
 AudioClipList AudioClipService::shownAudioClips(ColumnAddress columnAddress) const
 {
+    if (m_recording) {
+        if (const auto it = std::ranges::find(m_recording->columns, columnAddress, &ColumnAudioClips::value_type::first); it != m_recording->columns.end()) {
+            return it->second;
+        }
+    }
     return m_drag && m_drag->columnAddress == columnAddress ? m_drag->shownClips : m_editorService->audioClips(columnAddress);
+}
+
+void AudioClipService::showRecording(const std::string & filePath, const WaveformPeakList & newPeaks, ColumnAudioClips columns)
+{
+    if (!m_recording || m_recording->filePath != filePath) {
+        endRecording();
+        m_recording = Recording { filePath, {}, std::make_shared<Waveform>() };
+    }
+    auto & peaks = m_recording->waveform->peaks;
+    peaks.insert(peaks.end(), newPeaks.begin(), newPeaks.end());
+    m_recording->columns = std::move(columns);
+    if (!m_recording->columns.empty()) {
+        const auto [pattern, track, column] = m_recording->columns.front().first;
+        emit recordingShown(track, column);
+    }
+}
+
+void AudioClipService::endRecording(const std::string & filePath)
+{
+    if (m_recording && m_recording->filePath == filePath) {
+        endRecording();
+    }
+}
+
+void AudioClipService::endRecording()
+{
+    if (m_recording) {
+        m_recordedWaveforms[m_recording->filePath] = m_recording->waveform;
+        m_recording.reset();
+        emit shownAudioClipsChanged();
+    }
 }
 
 } // namespace noteahead

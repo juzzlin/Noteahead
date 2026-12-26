@@ -58,6 +58,8 @@ public:
     void startRecording(const QString & filePath, AudioInputChannels channels);
     void stopRecording();
     bool isRecording() const;
+    //! See AudioFileRecorder::setPeakHandler().
+    void setRecordingPeakHandler(AudioFileRecorder::PeakHandler handler);
     //! What is metered, and recorded unless a recording says otherwise. Not during a recording.
     void setInputChannels(AudioInputChannels channels);
     StereoLevelMeter & inputMeter();

@@ -19,12 +19,14 @@
 #include "../../domain/tracker/instrument.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../plugins/devices/audio_track/audio_track_device.hpp"
+#include "audio_clip_service.hpp"
 #include "device_service.hpp"
 #include "editor_service.hpp"
 #include "settings_service.hpp"
 
 #include <QFile>
 #include <QFileInfo>
+#include <QScopeGuard>
 
 #include <algorithm>
 #include <utility>
@@ -40,11 +42,12 @@ double secondsBetween(AudioClipRecordingService::TimePoint from, AudioClipRecord
 }
 } // namespace
 
-AudioClipRecordingService::AudioClipRecordingService(EditorServiceS editorService, DeviceServiceS deviceService, SettingsServiceS settingsService, QObject * parent)
+AudioClipRecordingService::AudioClipRecordingService(EditorServiceS editorService, DeviceServiceS deviceService, SettingsServiceS settingsService, AudioClipServiceS audioClipService, QObject * parent)
   : QObject { parent }
   , m_editorService { std::move(editorService) }
   , m_deviceService { std::move(deviceService) }
   , m_settingsService { std::move(settingsService) }
+  , m_audioClipService { std::move(audioClipService) }
 {
     m_tailTimer.setSingleShot(true);
     connect(&m_tailTimer, &QTimer::timeout, this, &AudioClipRecordingService::stopRecording);
@@ -216,7 +219,7 @@ void AudioClipRecordingService::beginTake(const QString & filePath)
         return;
     }
     m_currentTake = filePath;
-    m_takes[filePath] = { *m_armedColumn, m_run, {} };
+    m_takes[filePath] = Take { *m_armedColumn, m_run, {} };
     emit startRecordingRequested(filePath, inputChannels());
 }
 
@@ -226,6 +229,30 @@ std::optional<AudioClipRecordingService::ColumnId> AudioClipRecordingService::ta
         return it->second.column;
     }
     return {};
+}
+
+void AudioClipRecordingService::updateTake(const QString & filePath, const WaveformPeakList & newPeaks, std::optional<TimePoint> captureStart, uint32_t sampleRate, double latencySeconds)
+{
+    const auto it = m_takes.find(filePath);
+    if (it == m_takes.end() || filePath != m_currentTake || it->second.hasFailed) {
+        return;
+    }
+    auto & take = it->second;
+    take.shownFrameCount += newPeaks.size() * WaveformPeakCollector::FramesPerPeak;
+    ColumnAudioClips columnClips;
+    if (take.run->start && captureStart && sampleRate) {
+        const auto clips = takeClips(take, filePath, take.shownFrameCount, sampleRate, *captureStart, latencySeconds, !take.stop);
+        columnClips = placedClips(take.column, clips, take.run->timing);
+    }
+    m_audioClipService->showRecording(QFileInfo { filePath }.absoluteFilePath().toStdString(), newPeaks, std::move(columnClips));
+}
+
+void AudioClipRecordingService::failTake()
+{
+    if (const auto it = m_takes.find(m_currentTake); it != m_takes.end()) {
+        it->second.hasFailed = true;
+        m_audioClipService->endRecording();
+    }
 }
 
 void AudioClipRecordingService::endTake(TimePoint stop, bool isLooping)
@@ -256,6 +283,10 @@ void AudioClipRecordingService::finishTake(const QString & filePath, std::option
     }
     const auto take = it->second;
     m_takes.erase(it);
+    // Whichever way this ends, and only once the clips are in the song
+    const auto endShowing = qScopeGuard([this, &filePath] {
+        m_audioClipService->endRecording(QFileInfo { filePath }.absoluteFilePath().toStdString());
+    });
     if (m_currentTake == filePath) {
         m_currentTake.clear();
         m_tailTimer.stop();
@@ -275,18 +306,27 @@ void AudioClipRecordingService::finishTake(const QString & filePath, std::option
         return;
     }
     reader.close();
+    juzzlin::L(TAG).info() << "The song starts " << secondsBetween(*captureStart, *run.start) << " s into " << filePath.toStdString() << ", and latency adds " << latencySeconds << " s";
 
+    const auto clips = takeClips(take, filePath, static_cast<uint64_t>(info.frames), static_cast<uint32_t>(info.samplerate), *captureStart, latencySeconds, false);
+    m_editorService->setAudioClips(placedClips(take.column, clips, run.timing));
+}
+
+PatternAudioClipList AudioClipRecordingService::takeClips(const Take & take, const QString & filePath, uint64_t frameCount, uint32_t sampleRate, TimePoint captureStart, double latencySeconds, bool isRunning) const
+{
+    const auto & run = *take.run;
     AudioTake audioTake;
     const QFileInfo fileInfo { filePath };
     audioTake.filePath = fileInfo.absoluteFilePath().toStdString();
     audioTake.name = fileInfo.completeBaseName().toStdString();
-    audioTake.frameCount = static_cast<uint64_t>(info.frames);
-    audioTake.sampleRate = static_cast<uint32_t>(info.samplerate);
+    audioTake.frameCount = frameCount;
+    audioTake.sampleRate = sampleRate;
+    audioTake.isRunning = isRunning;
     audioTake.positions = run.positions;
     if (run.isLooping) {
         audioTake.loopTicks = run.tickCount;
     }
-    audioTake.songStartSeconds = secondsBetween(*captureStart, *run.start) + latencySeconds + m_settingsService->recordingLatencyCompensation() / 1000.0;
+    audioTake.songStartSeconds = secondsBetween(captureStart, *run.start) + latencySeconds + m_settingsService->recordingLatencyCompensation() / 1000.0;
     if (take.stop) {
         // The player is done with the song a little before its end is heard
         constexpr double lookaheadSeconds = 0.5;
@@ -295,12 +335,10 @@ void AudioClipRecordingService::finishTake(const QString & filePath, std::option
             audioTake.songSeconds = played;
         }
     }
-    juzzlin::L(TAG).info() << "The song starts " << audioTake.songStartSeconds << " s into " << filePath.toStdString() << ", of which latency " << latencySeconds << " s";
-
-    placeClips(take.column, splitAudioTake(audioTake, run.timing), run.timing);
+    return splitAudioTake(audioTake, run.timing);
 }
 
-void AudioClipRecordingService::placeClips(const ColumnId & column, const PatternAudioClipList & clips, const AudioClipTiming & timing)
+AudioClipRecordingService::ColumnAudioClips AudioClipRecordingService::placedClips(const ColumnId & column, const PatternAudioClipList & clips, const AudioClipTiming & timing) const
 {
     auto nextId = m_editorService->nextFreeAudioClipId();
     std::map<size_t, AudioClipList> clipsByPattern;
@@ -316,11 +354,11 @@ void AudioClipRecordingService::placeClips(const ColumnId & column, const Patter
             nextId = std::max(nextId, placed.id + 1);
         }
     }
-    EditorService::ColumnAudioClips columnClips;
+    ColumnAudioClips columnClips;
     for (auto && [pattern, patternClips] : clipsByPattern) {
         columnClips.push_back({ { pattern, column.first, column.second }, patternClips });
     }
-    m_editorService->setAudioClips(columnClips);
+    return columnClips;
 }
 
 } // namespace noteahead

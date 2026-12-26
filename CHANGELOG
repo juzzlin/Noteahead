@@ -7,6 +7,8 @@ New features:
 
 * Audio clips: record or import audio on a column, drawn as a waveform down its lines and played through the inserts and sends of the track
 
+  - The waveform is drawn while recording
+
   - The audio is saved in the project
 
   - Copied, cut and pasted with columns, tracks and patterns, or one at a time from the menu of a clip

@@ -17,6 +17,7 @@
 #define AUDIO_CLIP_RECORDING_SERVICE_HPP
 
 #include "../../common/audio_backend.hpp"
+#include "../../domain/dsp/waveform_peaks.hpp"
 #include "../../domain/tracker/audio_clip.hpp"
 #include "../../domain/tracker/audio_take.hpp"
 
@@ -28,11 +29,13 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <tuple>
 #include <utility>
 #include <vector>
 
 namespace noteahead {
 
+class AudioClipService;
 class DeviceService;
 class EditorService;
 class SettingsService;
@@ -52,13 +55,14 @@ class AudioClipRecordingService : public QObject
     Q_PROPERTY(QString armedText READ armedText NOTIFY armedColumnChanged)
 
 public:
+    using AudioClipServiceS = std::shared_ptr<AudioClipService>;
     using DeviceServiceS = std::shared_ptr<DeviceService>;
     using EditorServiceS = std::shared_ptr<EditorService>;
     using SettingsServiceS = std::shared_ptr<SettingsService>;
     using TimePoint = std::chrono::steady_clock::time_point;
     using ColumnId = std::pair<quint64, quint64>; // Track, column
 
-    AudioClipRecordingService(EditorServiceS editorService, DeviceServiceS deviceService, SettingsServiceS settingsService, QObject * parent = nullptr);
+    AudioClipRecordingService(EditorServiceS editorService, DeviceServiceS deviceService, SettingsServiceS settingsService, AudioClipServiceS audioClipService, QObject * parent = nullptr);
     ~AudioClipRecordingService() override;
 
     int armedRevision() const;
@@ -86,6 +90,10 @@ public:
     void beginTake(const QString & filePath);
     //! The column being recorded onto
     std::optional<ColumnId> takeColumn() const;
+    //! Shows what the take has recorded so far on its column. @p newPeaks continue the ones before.
+    void updateTake(const QString & filePath, const WaveformPeakList & newPeaks, std::optional<TimePoint> captureStart, uint32_t sampleRate, double latencySeconds);
+    //! The recording has broken off, and its file will not come.
+    void failTake();
     //! The song has stopped. The recording itself goes on for a moment, as what was played last is
     //! still on its way in.
     void endTake(TimePoint stop, bool isLooping);
@@ -114,16 +122,24 @@ private:
         ColumnId column;
         std::shared_ptr<Run> run;
         std::optional<TimePoint> stop;
+        //! What updateTake() has been told of
+        uint64_t shownFrameCount { 0 };
+        bool hasFailed { false };
     };
 
     void setArmedColumn(std::optional<ColumnId> column);
     bool ensureInternalDevice(quint64 trackIndex);
     void stopRecording();
-    void placeClips(const ColumnId & column, const PatternAudioClipList & clips, const AudioClipTiming & timing);
+    //! The clips the take makes of the first @p frameCount frames of its file
+    PatternAudioClipList takeClips(const Take & take, const QString & filePath, uint64_t frameCount, uint32_t sampleRate, TimePoint captureStart, double latencySeconds, bool isRunning) const;
+    using ColumnAudioClips = std::vector<std::pair<std::tuple<quint64, quint64, quint64>, AudioClipList>>;
+    //! The clips on the column in each pattern, in the place of what they overlap
+    ColumnAudioClips placedClips(const ColumnId & column, const PatternAudioClipList & clips, const AudioClipTiming & timing) const;
 
     EditorServiceS m_editorService;
     DeviceServiceS m_deviceService;
     SettingsServiceS m_settingsService;
+    AudioClipServiceS m_audioClipService;
 
     std::optional<ColumnId> m_armedColumn;
     int m_armedRevision { 0 };

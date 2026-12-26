@@ -19,6 +19,7 @@
 #include "../../common/audio_backend.hpp"
 #include "../../domain/utility/stereo_level_meter.hpp"
 #include "audio_capture_clock.hpp"
+#include "audio_file_recorder.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -51,6 +52,9 @@ public:
 
     virtual void start(const std::string & fileName, uint32_t bufferSize, AudioInputChannels channels);
     virtual void stop();
+
+    //! See AudioFileRecorder::setPeakHandler().
+    virtual void setPeakHandler(AudioFileRecorder::PeakHandler handler);
 
     //! Keeps the input open between recordings, so that its level can be read before one.
     virtual void startMonitoring(uint32_t bufferSize, AudioInputChannels channels);

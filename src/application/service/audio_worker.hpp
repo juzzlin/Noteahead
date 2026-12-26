@@ -17,6 +17,7 @@
 #define AUDIO_WORKER_HPP
 
 #include "../../common/audio_backend.hpp"
+#include "../../domain/dsp/waveform_peaks.hpp"
 #include <QObject>
 #include <QTimer>
 #include <QVariantList>
@@ -77,6 +78,9 @@ signals:
     //! here rather than from the request.
     void recordingStarted();
 
+    //! What has been recorded since the last time, with the timing as in recordingStopped().
+    void recordingProgressed(QString filePath, WaveformPeakList peaks, std::optional<std::chrono::steady_clock::time_point> captureStart, quint32 sampleRate, double latencySeconds);
+
     //! The recorder has stopped and its file is closed.
     //!
     //! stopRecording() is queued onto this thread, so anything that wants to read what was
@@ -84,6 +88,9 @@ signals:
     //! Carries when its first frame was captured, if any arrived, and how much later than it is
     //! played what is played along to the song comes in.
     void recordingStopped(std::optional<std::chrono::steady_clock::time_point> captureStart, double latencySeconds);
+
+private:
+    double recordingLatencySeconds() const;
 
 private slots:
     void onStatusTimerTimeout();

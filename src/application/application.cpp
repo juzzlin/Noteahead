@@ -274,7 +274,7 @@ Application::Application(int & argc, char ** argv)
   , m_versionHistoryService { createVersionHistoryService() }
   , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService) }
   , m_audioClipService { std::make_shared<AudioClipService>(m_editorService) }
-  , m_audioClipRecordingService { std::make_unique<AudioClipRecordingService>(m_editorService, m_deviceService, m_settingsService) }
+  , m_audioClipRecordingService { std::make_unique<AudioClipRecordingService>(m_editorService, m_deviceService, m_settingsService, m_audioClipService) }
   , m_recordingLatencyService { std::make_unique<RecordingLatencyService>(m_settingsService) }
   , m_noteRecordingService { std::make_shared<NoteRecordingService>(m_editorService, m_settingsService) }
   , m_keyboardService { std::make_shared<KeyboardService>(m_applicationService, m_editorService, m_playerService, m_selectionService, m_settingsService, m_noteRecordingService) }
@@ -1134,6 +1134,8 @@ void Application::connectPlayerService()
     connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::stopRecordingRequested, this, [this]() {
         m_audioService->stopRecording(m_playerService->tick());
     });
+    connect(m_audioService.get(), &AudioService::recordingProgressed, m_audioClipRecordingService.get(), &AudioClipRecordingService::updateTake);
+    connect(m_audioService.get(), &AudioService::errorOccurred, m_audioClipRecordingService.get(), &AudioClipRecordingService::failTake);
     connect(m_audioService.get(), &AudioService::recordingTimed, m_audioClipRecordingService.get(), &AudioClipRecordingService::finishTake);
 
     connect(m_recordingLatencyService.get(), &RecordingLatencyService::startRecordingRequested, this, [this](QString filePath) {

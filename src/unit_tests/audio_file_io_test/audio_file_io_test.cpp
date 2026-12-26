@@ -329,6 +329,29 @@ void AudioFileIoTest::test_sndFileReader_flac_shouldWriteAndReadBackCorrectly()
     QDir {}.remove(QString::fromStdString(filePath));
 }
 
+void AudioFileIoTest::test_peakHandler_shouldGetThePeaksOfWhatIsWritten()
+{
+    AudioFileRecorder recorder { std::make_unique<MockAudioFileIO>() };
+    WaveformPeakList peaks;
+    recorder.setPeakHandler([&peaks](WaveformPeakList newPeaks) { peaks.insert(peaks.end(), newPeaks.begin(), newPeaks.end()); });
+    recorder.start("dummy", 48000, 2, 65536);
+
+    // Two peaks and a half, the right channel louder than the left in the second
+    constexpr size_t samplesPerPeak = WaveformPeakCollector::FramesPerPeak * 2;
+    std::vector<float> samples(samplesPerPeak * 5 / 2, 0.25f);
+    samples[samplesPerPeak + 1] = -0.75f;
+    QVERIFY(recorder.push(samples.data(), 100));
+    QVERIFY(recorder.push(samples.data() + 100, samples.size() - 100));
+    recorder.stop();
+    QCOMPARE(peaks, (WaveformPeakList { { 0.0f, 0.25f }, { -0.75f, 0.25f } }));
+
+    recorder.setPeakHandler({});
+    recorder.start("dummy", 48000, 2, 65536);
+    QVERIFY(recorder.push(samples.data(), samples.size()));
+    recorder.stop();
+    QCOMPARE(peaks.size(), size_t { 2 });
+}
+
 void AudioFileIoTest::test_abort_shouldStopPromptlyAndCloseWriter()
 {
     const uint32_t sampleRate { static_cast<uint32_t>(Constants::defaultSampleRate()) };

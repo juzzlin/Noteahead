@@ -17,11 +17,14 @@
 #define AUDIO_FILE_RECORDER_HPP
 
 #include "../../common/audio_backend.hpp"
+#include "../../domain/dsp/waveform_peaks.hpp"
 #include "backend/audio_file_reader.hpp"
 #include "ring_buffer.hpp"
 
 #include <atomic>
+#include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -38,6 +41,11 @@ public:
     void stop();
     void abort();
 
+    using PeakHandler = std::function<void(WaveformPeakList peaks)>;
+    //! Hands over the peaks of what has been written since the last time, several times a second and
+    //! on the writer's thread. Not for raw PCM. Once this returns, the former handler is not called.
+    void setPeakHandler(PeakHandler handler);
+
     void setTag(AudioFileReader::TagType type, const std::string & value);
 
     bool push(const float * data, size_t count);
@@ -45,7 +53,8 @@ public:
     bool pushPcm(const int32_t * data, size_t count);
 
 private:
-    void diskWriteLoop();
+    void diskWriteLoop(size_t channelCount);
+    void announcePeaks(WaveformPeakList peaks);
 
     RingBuffer<float> m_ringBuffer;
     RingBuffer<int32_t> m_pcmRingBuffer;
@@ -56,6 +65,9 @@ private:
     std::thread m_diskWriteThread;
     std::atomic_bool m_stopThread { false };
     std::atomic_bool m_abort { false };
+
+    std::mutex m_peakHandlerMutex;
+    PeakHandler m_peakHandler;
 
     std::unique_ptr<AudioFileReader> m_writer;
 };
