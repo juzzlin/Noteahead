@@ -3835,8 +3835,16 @@
         <translation>取消</translation>
     </message>
     <message>
+        <source>Resonance of the voice&apos;s metallic filter, adding sharper ring and shimmer.</source>
+        <translation>音色金属滤波器的共振度，增加更锐利的金属共鸣和光泽。</translation>
+    </message>
+    <message>
         <source>Wobble</source>
         <translation>Wobble</translation>
+    </message>
+    <message>
+        <source>Depth of the slow shimmer modulation on the cymbal tail.</source>
+        <translation>镲片尾音上慢速光泽调制的深度。</translation>
     </message>
     <message>
         <source>Global</source>
@@ -3847,12 +3855,24 @@
         <translation>增益</translation>
     </message>
     <message>
+        <source>Pre-insert gain staging for the whole drum kit (-30 to +30 dB).</source>
+        <translation>整套鼓组在插入效果前的增益调节（-30 至 +30 dB）。</translation>
+    </message>
+    <message>
         <source>Fader</source>
         <translation>推子</translation>
     </message>
     <message>
         <source>Pan</source>
         <translation>声像</translation>
+    </message>
+    <message>
+        <source>Master output level for the whole drum kit.</source>
+        <translation>整套鼓组的主输出电平。</translation>
+    </message>
+    <message>
+        <source>Master stereo balance for the whole drum kit.</source>
+        <translation>整套鼓组的主立体声平衡。</translation>
     </message>
     <message>
         <source>LPF Slope</source>
@@ -3883,48 +3903,112 @@
         <translation>电平</translation>
     </message>
     <message>
+        <source>Output level of the selected voice.</source>
+        <translation>所选音色的输出电平。</translation>
+    </message>
+    <message>
+        <source>Stereo position of the selected voice.</source>
+        <translation>所选音色的立体声声像位置。</translation>
+    </message>
+    <message>
         <source>LPF</source>
         <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Low-pass filter cutoff for the selected voice. At the top the filter is bypassed.</source>
+        <translation>所选音色的低通滤波器截止频率。调到最高时旁通滤波器。</translation>
     </message>
     <message>
         <source>HPF</source>
         <translation>HPF</translation>
     </message>
     <message>
+        <source>High-pass filter cutoff for the selected voice. At zero the filter is bypassed.</source>
+        <translation>所选音色的高通滤波器截止频率。调到零时旁通滤波器。</translation>
+    </message>
+    <message>
         <source>Tune</source>
         <translation>调音</translation>
+    </message>
+    <message>
+        <source>Pitch tuning of the selected voice.</source>
+        <translation>所选音色的音高调谐。</translation>
     </message>
     <message>
         <source>Decay</source>
         <translation>衰减</translation>
     </message>
     <message>
+        <source>How long the selected voice&apos;s own decay tail rings out.</source>
+        <translation>所选音色自身衰减尾音的持续时间。</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>起音</translation>
+    </message>
+    <message>
+        <source>Level of the beater click transient at the start of the kick.</source>
+        <translation>底鼓起始处鼓槌敲击瞬态的电平。</translation>
     </message>
     <message>
         <source>C.Tune</source>
         <translation>C.Tune</translation>
     </message>
     <message>
+        <source>Pitch of the kick click transient.</source>
+        <translation>底鼓敲击瞬态的音高。</translation>
+    </message>
+    <message>
         <source>P.Depth</source>
         <translation>音高深度</translation>
+    </message>
+    <message>
+        <source>How far the kick&apos;s pitch sweeps down at the strike.</source>
+        <translation>底鼓击打时音高向下扫频的幅度。</translation>
     </message>
     <message>
         <source>P.Decay</source>
         <translation>音高衰减</translation>
     </message>
     <message>
+        <source>How fast the kick&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>底鼓音高扫频回落到基频的速度。</translation>
+    </message>
+    <message>
         <source>Click</source>
         <translation>敲击声</translation>
+    </message>
+    <message>
+        <source>Amount of stick click mixed into the rim shot.</source>
+        <translation>混入边击声中的鼓棒敲击量。</translation>
     </message>
     <message>
         <source>Snappy</source>
         <translation>响弦</translation>
     </message>
     <message>
+        <source>Level of the snare wire noise.</source>
+        <translation>军鼓响弦噪声的电平。</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>音色</translation>
+    </message>
+    <message>
+        <source>Brightness of the snare noise filter.</source>
+        <translation>军鼓噪声滤波器的明亮度。</translation>
+    </message>
+    <message>
+        <source>How far the tom&apos;s pitch sweeps down at the strike.</source>
+        <translation>通鼓击打时音高向下扫频的幅度。</translation>
+    </message>
+    <message>
+        <source>How fast the tom&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>通鼓音高扫频回落到基频的速度。</translation>
+    </message>
+    <message>
+        <source>Fade-in time of the cymbal strike.</source>
+        <translation>镲片击打的淡入时间。</translation>
     </message>
     <message>
         <source>Reso</source>

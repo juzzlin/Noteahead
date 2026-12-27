@@ -3836,8 +3836,16 @@
         <translation>Peruuta</translation>
     </message>
     <message>
+        <source>Resonance of the voice&apos;s metallic filter, adding sharper ring and shimmer.</source>
+        <translation>Äänen metallisuotimen resonanssi, joka lisää terävämpää sointia ja kimallusta.</translation>
+    </message>
+    <message>
         <source>Wobble</source>
         <translation>Wobble</translation>
+    </message>
+    <message>
+        <source>Depth of the slow shimmer modulation on the cymbal tail.</source>
+        <translation>Symbaalin hännän hitaan kimallusmodulaation syvyys.</translation>
     </message>
     <message>
         <source>Global</source>
@@ -3848,12 +3856,24 @@
         <translation>Vahvistus</translation>
     </message>
     <message>
+        <source>Pre-insert gain staging for the whole drum kit (-30 to +30 dB).</source>
+        <translation>Koko rumpusetin vahvistuksen sovitus ennen insert-efektejä (-30 – +30 dB).</translation>
+    </message>
+    <message>
         <source>Fader</source>
         <translation>Liuku</translation>
     </message>
     <message>
         <source>Pan</source>
         <translation>Panorointi</translation>
+    </message>
+    <message>
+        <source>Master output level for the whole drum kit.</source>
+        <translation>Koko rumpusetin pääulostulotaso.</translation>
+    </message>
+    <message>
+        <source>Master stereo balance for the whole drum kit.</source>
+        <translation>Koko rumpusetin stereotasapaino.</translation>
     </message>
     <message>
         <source>LPF Slope</source>
@@ -3884,48 +3904,112 @@
         <translation>Taso</translation>
     </message>
     <message>
+        <source>Output level of the selected voice.</source>
+        <translation>Valitun äänen ulostulotaso.</translation>
+    </message>
+    <message>
+        <source>Stereo position of the selected voice.</source>
+        <translation>Valitun äänen stereosijainti.</translation>
+    </message>
+    <message>
         <source>LPF</source>
         <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Low-pass filter cutoff for the selected voice. At the top the filter is bypassed.</source>
+        <translation>Valitun äänen alipäästösuotimen rajataajuus. Yläasennossa suodin on ohitettu.</translation>
     </message>
     <message>
         <source>HPF</source>
         <translation>HPF</translation>
     </message>
     <message>
+        <source>High-pass filter cutoff for the selected voice. At zero the filter is bypassed.</source>
+        <translation>Valitun äänen ylipäästösuotimen rajataajuus. Nollassa suodin on ohitettu.</translation>
+    </message>
+    <message>
         <source>Tune</source>
         <translation>Viritys</translation>
+    </message>
+    <message>
+        <source>Pitch tuning of the selected voice.</source>
+        <translation>Valitun äänen sävelkorkeuden viritys.</translation>
     </message>
     <message>
         <source>Decay</source>
         <translation>Decay</translation>
     </message>
     <message>
+        <source>How long the selected voice&apos;s own decay tail rings out.</source>
+        <translation>Kuinka pitkään valitun äänen oma vaimenemishäntä soi.</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Level of the beater click transient at the start of the kick.</source>
+        <translation>Nuijan napsahdustransientin taso bassorummun alussa.</translation>
     </message>
     <message>
         <source>C.Tune</source>
         <translation>C.Tune</translation>
     </message>
     <message>
+        <source>Pitch of the kick click transient.</source>
+        <translation>Bassorummun napsahdustransientin sävelkorkeus.</translation>
+    </message>
+    <message>
         <source>P.Depth</source>
         <translation>P.syvyys</translation>
+    </message>
+    <message>
+        <source>How far the kick&apos;s pitch sweeps down at the strike.</source>
+        <translation>Kuinka alas bassorummun sävelkorkeus pyyhkäisee iskussa.</translation>
     </message>
     <message>
         <source>P.Decay</source>
         <translation>P.decay</translation>
     </message>
     <message>
+        <source>How fast the kick&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Kuinka nopeasti bassorummun sävelkorkeuden pyyhkäisy asettuu perustaajuuteen.</translation>
+    </message>
+    <message>
         <source>Click</source>
         <translation>Napsahdus</translation>
+    </message>
+    <message>
+        <source>Amount of stick click mixed into the rim shot.</source>
+        <translation>Rimshottiin miksatun kapulan napsahduksen määrä.</translation>
     </message>
     <message>
         <source>Snappy</source>
         <translation>Napakkuus</translation>
     </message>
     <message>
+        <source>Level of the snare wire noise.</source>
+        <translation>Virvelimaton kohinan taso.</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>Sävy</translation>
+    </message>
+    <message>
+        <source>Brightness of the snare noise filter.</source>
+        <translation>Virvelin kohinasuotimen kirkkaus.</translation>
+    </message>
+    <message>
+        <source>How far the tom&apos;s pitch sweeps down at the strike.</source>
+        <translation>Kuinka alas tomin sävelkorkeus pyyhkäisee iskussa.</translation>
+    </message>
+    <message>
+        <source>How fast the tom&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Kuinka nopeasti tomin sävelkorkeuden pyyhkäisy asettuu perustaajuuteen.</translation>
+    </message>
+    <message>
+        <source>Fade-in time of the cymbal strike.</source>
+        <translation>Symbaali-iskun sisäänhäivytysaika.</translation>
     </message>
     <message>
         <source>Reso</source>

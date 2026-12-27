@@ -3836,8 +3836,16 @@
         <translation>Annuleren</translation>
     </message>
     <message>
+        <source>Resonance of the voice&apos;s metallic filter, adding sharper ring and shimmer.</source>
+        <translation>Resonantie van het metalen filter van de stem, voor een scherpere klank en glans.</translation>
+    </message>
+    <message>
         <source>Wobble</source>
         <translation>Wobble</translation>
+    </message>
+    <message>
+        <source>Depth of the slow shimmer modulation on the cymbal tail.</source>
+        <translation>Diepte van de langzame shimmer-modulatie op de bekkenstaart.</translation>
     </message>
     <message>
         <source>Global</source>
@@ -3848,12 +3856,24 @@
         <translation>Gain</translation>
     </message>
     <message>
+        <source>Pre-insert gain staging for the whole drum kit (-30 to +30 dB).</source>
+        <translation>Gain-staging vóór de insert-effecten voor het hele drumstel (-30 tot +30 dB).</translation>
+    </message>
+    <message>
         <source>Fader</source>
         <translation>Fader</translation>
     </message>
     <message>
         <source>Pan</source>
         <translation>Panning</translation>
+    </message>
+    <message>
+        <source>Master output level for the whole drum kit.</source>
+        <translation>Hoofduitgangsniveau voor het hele drumstel.</translation>
+    </message>
+    <message>
+        <source>Master stereo balance for the whole drum kit.</source>
+        <translation>Hoofdstereobalans voor het hele drumstel.</translation>
     </message>
     <message>
         <source>LPF Slope</source>
@@ -3884,48 +3904,112 @@
         <translation>Niveau</translation>
     </message>
     <message>
+        <source>Output level of the selected voice.</source>
+        <translation>Uitgangsniveau van de geselecteerde stem.</translation>
+    </message>
+    <message>
+        <source>Stereo position of the selected voice.</source>
+        <translation>Stereopositie van de geselecteerde stem.</translation>
+    </message>
+    <message>
         <source>LPF</source>
         <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Low-pass filter cutoff for the selected voice. At the top the filter is bypassed.</source>
+        <translation>Afsnijfrequentie van het laagdoorlaatfilter voor de geselecteerde stem. Bovenaan is het filter omzeild.</translation>
     </message>
     <message>
         <source>HPF</source>
         <translation>HPF</translation>
     </message>
     <message>
+        <source>High-pass filter cutoff for the selected voice. At zero the filter is bypassed.</source>
+        <translation>Afsnijfrequentie van het hoogdoorlaatfilter voor de geselecteerde stem. Op nul is het filter omzeild.</translation>
+    </message>
+    <message>
         <source>Tune</source>
         <translation>Stemming</translation>
+    </message>
+    <message>
+        <source>Pitch tuning of the selected voice.</source>
+        <translation>Toonhoogtestemming van de geselecteerde stem.</translation>
     </message>
     <message>
         <source>Decay</source>
         <translation>Decay</translation>
     </message>
     <message>
+        <source>How long the selected voice&apos;s own decay tail rings out.</source>
+        <translation>Hoe lang de eigen uitklinkstaart van de geselecteerde stem doorklinkt.</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Level of the beater click transient at the start of the kick.</source>
+        <translation>Niveau van de klopperklik-transiënt aan het begin van de kick.</translation>
     </message>
     <message>
         <source>C.Tune</source>
         <translation>C.Tune</translation>
     </message>
     <message>
+        <source>Pitch of the kick click transient.</source>
+        <translation>Toonhoogte van de kick-kliktransiënt.</translation>
+    </message>
+    <message>
         <source>P.Depth</source>
         <translation>P.Diepte</translation>
+    </message>
+    <message>
+        <source>How far the kick&apos;s pitch sweeps down at the strike.</source>
+        <translation>Hoe ver de toonhoogte van de kick omlaag zakt bij de aanslag.</translation>
     </message>
     <message>
         <source>P.Decay</source>
         <translation>P.Decay</translation>
     </message>
     <message>
+        <source>How fast the kick&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Hoe snel de toonhoogtesweep van de kick naar de basistoon terugkeert.</translation>
+    </message>
+    <message>
         <source>Click</source>
         <translation>Klik</translation>
+    </message>
+    <message>
+        <source>Amount of stick click mixed into the rim shot.</source>
+        <translation>Hoeveelheid stokklik gemengd in de rimshot.</translation>
     </message>
     <message>
         <source>Snappy</source>
         <translation>Snappy</translation>
     </message>
     <message>
+        <source>Level of the snare wire noise.</source>
+        <translation>Niveau van het snaremat-ruissignaal.</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>Toon</translation>
+    </message>
+    <message>
+        <source>Brightness of the snare noise filter.</source>
+        <translation>Helderheid van het ruisfilter van de snare.</translation>
+    </message>
+    <message>
+        <source>How far the tom&apos;s pitch sweeps down at the strike.</source>
+        <translation>Hoe ver de toonhoogte van de tom omlaag zakt bij de aanslag.</translation>
+    </message>
+    <message>
+        <source>How fast the tom&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Hoe snel de toonhoogtesweep van de tom naar de basistoon terugkeert.</translation>
+    </message>
+    <message>
+        <source>Fade-in time of the cymbal strike.</source>
+        <translation>Infade-tijd van de bekkenaanslag.</translation>
     </message>
     <message>
         <source>Reso</source>

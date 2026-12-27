@@ -167,12 +167,20 @@ AnimatedDialog {
                             mapping: "fader"
                             value: drumSynthV2Controller.voiceLevel
                             onMoved: (val) => drumSynthV2Controller.voiceLevel = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Output level of the selected voice.")
                         }
                         Knob {
                             label: qsTr("Pan")
                             mapping: "pan"
                             value: drumSynthV2Controller.voicePan
                             onMoved: (val) => drumSynthV2Controller.voicePan = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Stereo position of the selected voice.")
                         }
                         FilterKnob {
                             // LowPassFilter and HighPassFilter, whose travel starts at 0 Hz
@@ -181,6 +189,10 @@ AnimatedDialog {
                             controller: drumSynthV2Controller
                             value: drumSynthV2Controller.voiceLpfCutoff
                             onMoved: (val) => drumSynthV2Controller.voiceLpfCutoff = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Low-pass filter cutoff for the selected voice. At the top the filter is bypassed.")
                         }
                         FilterKnob {
                             // LowPassFilter and HighPassFilter, whose travel starts at 0 Hz
@@ -190,16 +202,28 @@ AnimatedDialog {
                             isHpf: true
                             value: drumSynthV2Controller.voiceHpfCutoff
                             onMoved: (val) => drumSynthV2Controller.voiceHpfCutoff = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("High-pass filter cutoff for the selected voice. At zero the filter is bypassed.")
                         }
                         Knob {
                             label: qsTr("Tune")
                             value: drumSynthV2Controller.voiceTune
                             onMoved: (val) => drumSynthV2Controller.voiceTune = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Pitch tuning of the selected voice.")
                         }
                         Knob {
                             label: qsTr("Decay")
                             value: drumSynthV2Controller.voiceDecay
                             onMoved: (val) => drumSynthV2Controller.voiceDecay = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("How long the selected voice's own decay tail rings out.")
                         }
 
                         // Voice Specific
@@ -209,72 +233,120 @@ AnimatedDialog {
                             mapping: "cubic"
                             value: drumSynthV2Controller.kickAttack
                             onMoved: (val) => drumSynthV2Controller.kickAttack = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Level of the beater click transient at the start of the kick.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.isKick
                             label: qsTr("C.Tune")
                             value: drumSynthV2Controller.kickClickTune
                             onMoved: (val) => drumSynthV2Controller.kickClickTune = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Pitch of the kick click transient.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.isKick
                             label: qsTr("P.Depth")
                             value: drumSynthV2Controller.kickPitchDepth
                             onMoved: (val) => drumSynthV2Controller.kickPitchDepth = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("How far the kick's pitch sweeps down at the strike.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.isKick
                             label: qsTr("P.Decay")
                             value: drumSynthV2Controller.kickPitchDecay
                             onMoved: (val) => drumSynthV2Controller.kickPitchDecay = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("How fast the kick's pitch sweep settles to its base pitch.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.isRim
                             label: qsTr("Click")
                             value: drumSynthV2Controller.rimClick
                             onMoved: (val) => drumSynthV2Controller.rimClick = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Amount of stick click mixed into the rim shot.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.isSnare
                             label: qsTr("Snappy")
                             value: drumSynthV2Controller.snareSnappy
                             onMoved: (val) => drumSynthV2Controller.snareSnappy = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Level of the snare wire noise.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.isSnare
                             label: qsTr("Tone")
                             value: drumSynthV2Controller.snareTone
                             onMoved: (val) => drumSynthV2Controller.snareTone = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Brightness of the snare noise filter.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.isTom
                             label: qsTr("P.Depth")
                             value: drumSynthV2Controller.tomPitchDepth
                             onMoved: (val) => drumSynthV2Controller.tomPitchDepth = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("How far the tom's pitch sweeps down at the strike.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.isTom
                             label: qsTr("P.Decay")
                             value: drumSynthV2Controller.tomPitchDecay
                             onMoved: (val) => drumSynthV2Controller.tomPitchDecay = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("How fast the tom's pitch sweep settles to its base pitch.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.hasAttack && !drumSynthV2Controller.isKick
                             label: qsTr("Attack")
                             value: drumSynthV2Controller.voiceAttack
                             onMoved: (val) => drumSynthV2Controller.voiceAttack = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Fade-in time of the cymbal strike.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.hasResonance
                             label: qsTr("Reso")
                             value: drumSynthV2Controller.voiceResonance
                             onMoved: (val) => drumSynthV2Controller.voiceResonance = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Resonance of the voice's metallic filter, adding sharper ring and shimmer.")
                         }
                         Knob {
                             visible: drumSynthV2Controller.hasWobble
                             label: qsTr("Wobble")
                             value: drumSynthV2Controller.voiceWobble
                             onMoved: (val) => drumSynthV2Controller.voiceWobble = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Depth of the slow shimmer modulation on the cymbal tail.")
                         }
                     }
                 }
@@ -319,6 +391,10 @@ AnimatedDialog {
                             mapMax: 30
                             value: drumSynthV2Controller.gain
                             onMoved: (val) => drumSynthV2Controller.gain = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Pre-insert gain staging for the whole drum kit (-30 to +30 dB).")
                         }
                         Knob {
                             label: qsTr("Fader")
@@ -326,6 +402,10 @@ AnimatedDialog {
                             mapping: "fader"
                             value: drumSynthV2Controller.volume
                             onMoved: (val) => drumSynthV2Controller.volume = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Master output level for the whole drum kit.")
                         }
                         Knob {
                             label: qsTr("Pan")
@@ -333,6 +413,10 @@ AnimatedDialog {
                             mapping: "pan"
                             value: drumSynthV2Controller.pan
                             onMoved: (val) => drumSynthV2Controller.pan = val
+                            ToolTip.delay: Constants.toolTipDelay
+                            ToolTip.timeout: Constants.toolTipTimeout
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Master stereo balance for the whole drum kit.")
                         }
 
                         RowLayout {

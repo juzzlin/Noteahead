@@ -3836,8 +3836,16 @@
         <translation>Cancelar</translation>
     </message>
     <message>
+        <source>Resonance of the voice&apos;s metallic filter, adding sharper ring and shimmer.</source>
+        <translation>Resonancia del filtro metálico de la voz, añadiendo más brillo y timbre definido.</translation>
+    </message>
+    <message>
         <source>Wobble</source>
         <translation>Wobble</translation>
+    </message>
+    <message>
+        <source>Depth of the slow shimmer modulation on the cymbal tail.</source>
+        <translation>Profundidad de la modulación lenta de brillo en la cola del plato.</translation>
     </message>
     <message>
         <source>Global</source>
@@ -3848,12 +3856,24 @@
         <translation>Ganancia</translation>
     </message>
     <message>
+        <source>Pre-insert gain staging for the whole drum kit (-30 to +30 dB).</source>
+        <translation>Ajuste de ganancia previo a las inserciones para toda la batería (-30 a +30 dB).</translation>
+    </message>
+    <message>
         <source>Fader</source>
         <translation>Fader</translation>
     </message>
     <message>
         <source>Pan</source>
         <translation>Paneo</translation>
+    </message>
+    <message>
+        <source>Master output level for the whole drum kit.</source>
+        <translation>Nivel de salida maestro para toda la batería.</translation>
+    </message>
+    <message>
+        <source>Master stereo balance for the whole drum kit.</source>
+        <translation>Balance estéreo maestro para toda la batería.</translation>
     </message>
     <message>
         <source>LPF Slope</source>
@@ -3884,48 +3904,112 @@
         <translation>Nivel</translation>
     </message>
     <message>
+        <source>Output level of the selected voice.</source>
+        <translation>Nivel de salida de la voz seleccionada.</translation>
+    </message>
+    <message>
+        <source>Stereo position of the selected voice.</source>
+        <translation>Posición estéreo de la voz seleccionada.</translation>
+    </message>
+    <message>
         <source>LPF</source>
         <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Low-pass filter cutoff for the selected voice. At the top the filter is bypassed.</source>
+        <translation>Frecuencia de corte del filtro paso bajo de la voz seleccionada. Al máximo el filtro se omite.</translation>
     </message>
     <message>
         <source>HPF</source>
         <translation>HPF</translation>
     </message>
     <message>
+        <source>High-pass filter cutoff for the selected voice. At zero the filter is bypassed.</source>
+        <translation>Frecuencia de corte del filtro paso alto de la voz seleccionada. En cero el filtro se omite.</translation>
+    </message>
+    <message>
         <source>Tune</source>
         <translation>Afinación</translation>
+    </message>
+    <message>
+        <source>Pitch tuning of the selected voice.</source>
+        <translation>Afinación de tono de la voz seleccionada.</translation>
     </message>
     <message>
         <source>Decay</source>
         <translation>Caída</translation>
     </message>
     <message>
+        <source>How long the selected voice&apos;s own decay tail rings out.</source>
+        <translation>Cuánto tiempo resuena la cola de caída propia de la voz seleccionada.</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Ataque</translation>
+    </message>
+    <message>
+        <source>Level of the beater click transient at the start of the kick.</source>
+        <translation>Nivel del transitorio de clic de la maza al inicio del bombo.</translation>
     </message>
     <message>
         <source>C.Tune</source>
         <translation>C.Tune</translation>
     </message>
     <message>
+        <source>Pitch of the kick click transient.</source>
+        <translation>Tono del transitorio de clic del bombo.</translation>
+    </message>
+    <message>
         <source>P.Depth</source>
         <translation>P.Profundidad</translation>
+    </message>
+    <message>
+        <source>How far the kick&apos;s pitch sweeps down at the strike.</source>
+        <translation>Cuánto desciende el tono del bombo en el golpe.</translation>
     </message>
     <message>
         <source>P.Decay</source>
         <translation>P.Caída</translation>
     </message>
     <message>
+        <source>How fast the kick&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Qué tan rápido vuelve el barrido de tono del bombo a su tono base.</translation>
+    </message>
+    <message>
         <source>Click</source>
         <translation>Clic</translation>
+    </message>
+    <message>
+        <source>Amount of stick click mixed into the rim shot.</source>
+        <translation>Cantidad de clic de baqueta mezclado en el rimshot.</translation>
     </message>
     <message>
         <source>Snappy</source>
         <translation>Snappy</translation>
     </message>
     <message>
+        <source>Level of the snare wire noise.</source>
+        <translation>Nivel del ruido de la bordona de la caja.</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Brightness of the snare noise filter.</source>
+        <translation>Brillo del filtro de ruido de la caja.</translation>
+    </message>
+    <message>
+        <source>How far the tom&apos;s pitch sweeps down at the strike.</source>
+        <translation>Cuánto desciende el tono del tom en el golpe.</translation>
+    </message>
+    <message>
+        <source>How fast the tom&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Qué tan rápido vuelve el barrido de tono del tom a su tono base.</translation>
+    </message>
+    <message>
+        <source>Fade-in time of the cymbal strike.</source>
+        <translation>Tiempo de entrada progresiva del golpe del plato.</translation>
     </message>
     <message>
         <source>Reso</source>

@@ -3836,8 +3836,16 @@
         <translation>Abbrechen</translation>
     </message>
     <message>
+        <source>Resonance of the voice&apos;s metallic filter, adding sharper ring and shimmer.</source>
+        <translation>Resonanz des Metallfilters der Stimme für schärferes Nachklingen und Schimmer.</translation>
+    </message>
+    <message>
         <source>Wobble</source>
         <translation>Wobble</translation>
+    </message>
+    <message>
+        <source>Depth of the slow shimmer modulation on the cymbal tail.</source>
+        <translation>Tiefe der langsamen Schimmer-Modulation in der Beckenfahne.</translation>
     </message>
     <message>
         <source>Global</source>
@@ -3848,12 +3856,24 @@
         <translation>Gain</translation>
     </message>
     <message>
+        <source>Pre-insert gain staging for the whole drum kit (-30 to +30 dB).</source>
+        <translation>Pegelanpassung vor den Insert-Effekten für das gesamte Drumkit (-30 bis +30 dB).</translation>
+    </message>
+    <message>
         <source>Fader</source>
         <translation>Fader</translation>
     </message>
     <message>
         <source>Pan</source>
         <translation>Panorama</translation>
+    </message>
+    <message>
+        <source>Master output level for the whole drum kit.</source>
+        <translation>Gesamtausgangspegel für das gesamte Drumkit.</translation>
+    </message>
+    <message>
+        <source>Master stereo balance for the whole drum kit.</source>
+        <translation>Gesamt-Stereobalance für das gesamte Drumkit.</translation>
     </message>
     <message>
         <source>LPF Slope</source>
@@ -3884,48 +3904,112 @@
         <translation>Pegel</translation>
     </message>
     <message>
+        <source>Output level of the selected voice.</source>
+        <translation>Ausgangspegel der ausgewählten Stimme.</translation>
+    </message>
+    <message>
+        <source>Stereo position of the selected voice.</source>
+        <translation>Stereoposition der ausgewählten Stimme.</translation>
+    </message>
+    <message>
         <source>LPF</source>
         <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Low-pass filter cutoff for the selected voice. At the top the filter is bypassed.</source>
+        <translation>Grenzfrequenz des Tiefpassfilters der ausgewählten Stimme. Am oberen Anschlag ist das Filter umgangen.</translation>
     </message>
     <message>
         <source>HPF</source>
         <translation>HPF</translation>
     </message>
     <message>
+        <source>High-pass filter cutoff for the selected voice. At zero the filter is bypassed.</source>
+        <translation>Grenzfrequenz des Hochpassfilters der ausgewählten Stimme. Bei Null ist das Filter umgangen.</translation>
+    </message>
+    <message>
         <source>Tune</source>
         <translation>Stimmung</translation>
+    </message>
+    <message>
+        <source>Pitch tuning of the selected voice.</source>
+        <translation>Tonhöhenstimmung der ausgewählten Stimme.</translation>
     </message>
     <message>
         <source>Decay</source>
         <translation>Decay</translation>
     </message>
     <message>
+        <source>How long the selected voice&apos;s own decay tail rings out.</source>
+        <translation>Wie lange die eigene Ausklingfahne der ausgewählten Stimme nachklingt.</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attack</translation>
+    </message>
+    <message>
+        <source>Level of the beater click transient at the start of the kick.</source>
+        <translation>Pegel des Beater-Klick-Transienten am Anfang der Kick.</translation>
     </message>
     <message>
         <source>C.Tune</source>
         <translation>C.Tune</translation>
     </message>
     <message>
+        <source>Pitch of the kick click transient.</source>
+        <translation>Tonhöhe des Kick-Klick-Transienten.</translation>
+    </message>
+    <message>
         <source>P.Depth</source>
         <translation>P.Tiefe</translation>
+    </message>
+    <message>
+        <source>How far the kick&apos;s pitch sweeps down at the strike.</source>
+        <translation>Wie weit die Tonhöhe der Kick beim Anschlag abfällt.</translation>
     </message>
     <message>
         <source>P.Decay</source>
         <translation>P.Decay</translation>
     </message>
     <message>
+        <source>How fast the kick&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Wie schnell der Tonhöhenabfall der Kick auf die Grundtonhöhe zurückkehrt.</translation>
+    </message>
+    <message>
         <source>Click</source>
         <translation>Klick</translation>
+    </message>
+    <message>
+        <source>Amount of stick click mixed into the rim shot.</source>
+        <translation>Anteil des Stick-Klicks im Rimshot.</translation>
     </message>
     <message>
         <source>Snappy</source>
         <translation>Snappy</translation>
     </message>
     <message>
+        <source>Level of the snare wire noise.</source>
+        <translation>Pegel des Snareteppich-Rauschens.</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>Klang</translation>
+    </message>
+    <message>
+        <source>Brightness of the snare noise filter.</source>
+        <translation>Helligkeit des Snare-Rauschfilters.</translation>
+    </message>
+    <message>
+        <source>How far the tom&apos;s pitch sweeps down at the strike.</source>
+        <translation>Wie weit die Tonhöhe des Toms beim Anschlag abfällt.</translation>
+    </message>
+    <message>
+        <source>How fast the tom&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Wie schnell der Tonhöhenabfall des Toms auf die Grundtonhöhe zurückkehrt.</translation>
+    </message>
+    <message>
+        <source>Fade-in time of the cymbal strike.</source>
+        <translation>Einblendzeit des Beckenanschlags.</translation>
     </message>
     <message>
         <source>Reso</source>

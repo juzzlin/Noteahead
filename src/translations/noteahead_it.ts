@@ -3836,8 +3836,16 @@
         <translation>Annulla</translation>
     </message>
     <message>
+        <source>Resonance of the voice&apos;s metallic filter, adding sharper ring and shimmer.</source>
+        <translation>Risonanza del filtro metallico della voce, per un timbro e una brillantezza più netti.</translation>
+    </message>
+    <message>
         <source>Wobble</source>
         <translation>Wobble</translation>
+    </message>
+    <message>
+        <source>Depth of the slow shimmer modulation on the cymbal tail.</source>
+        <translation>Profondità della modulazione lenta di shimmer sulla coda del piatto.</translation>
     </message>
     <message>
         <source>Global</source>
@@ -3848,12 +3856,24 @@
         <translation>Guadagno</translation>
     </message>
     <message>
+        <source>Pre-insert gain staging for the whole drum kit (-30 to +30 dB).</source>
+        <translation>Guadagno pre-insert per l&apos;intero kit di batteria (da -30 a +30 dB).</translation>
+    </message>
+    <message>
         <source>Fader</source>
         <translation>Fader</translation>
     </message>
     <message>
         <source>Pan</source>
         <translation>Panning</translation>
+    </message>
+    <message>
+        <source>Master output level for the whole drum kit.</source>
+        <translation>Livello di uscita master per l&apos;intero kit di batteria.</translation>
+    </message>
+    <message>
+        <source>Master stereo balance for the whole drum kit.</source>
+        <translation>Bilanciamento stereo master per l&apos;intero kit di batteria.</translation>
     </message>
     <message>
         <source>LPF Slope</source>
@@ -3884,48 +3904,112 @@
         <translation>Livello</translation>
     </message>
     <message>
+        <source>Output level of the selected voice.</source>
+        <translation>Livello di uscita della voce selezionata.</translation>
+    </message>
+    <message>
+        <source>Stereo position of the selected voice.</source>
+        <translation>Posizione stereo della voce selezionata.</translation>
+    </message>
+    <message>
         <source>LPF</source>
         <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Low-pass filter cutoff for the selected voice. At the top the filter is bypassed.</source>
+        <translation>Frequenza di taglio del filtro passa-basso per la voce selezionata. Al massimo il filtro è bypassato.</translation>
     </message>
     <message>
         <source>HPF</source>
         <translation>HPF</translation>
     </message>
     <message>
+        <source>High-pass filter cutoff for the selected voice. At zero the filter is bypassed.</source>
+        <translation>Frequenza di taglio del filtro passa-alto per la voce selezionata. A zero il filtro è bypassato.</translation>
+    </message>
+    <message>
         <source>Tune</source>
         <translation>Accordatura</translation>
+    </message>
+    <message>
+        <source>Pitch tuning of the selected voice.</source>
+        <translation>Intonazione della voce selezionata.</translation>
     </message>
     <message>
         <source>Decay</source>
         <translation>Decadimento</translation>
     </message>
     <message>
+        <source>How long the selected voice&apos;s own decay tail rings out.</source>
+        <translation>Durata della coda di decadimento propria della voce selezionata.</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attacco</translation>
+    </message>
+    <message>
+        <source>Level of the beater click transient at the start of the kick.</source>
+        <translation>Livello del transiente di clic del battente all&apos;inizio della cassa.</translation>
     </message>
     <message>
         <source>C.Tune</source>
         <translation>C.Tune</translation>
     </message>
     <message>
+        <source>Pitch of the kick click transient.</source>
+        <translation>Intonazione del transiente di clic della cassa.</translation>
+    </message>
+    <message>
         <source>P.Depth</source>
         <translation>P.Profondità</translation>
+    </message>
+    <message>
+        <source>How far the kick&apos;s pitch sweeps down at the strike.</source>
+        <translation>Ampiezza della discesa di intonazione della cassa al colpo.</translation>
     </message>
     <message>
         <source>P.Decay</source>
         <translation>P.Decadimento</translation>
     </message>
     <message>
+        <source>How fast the kick&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Velocità con cui la discesa di intonazione della cassa raggiunge la nota base.</translation>
+    </message>
+    <message>
         <source>Click</source>
         <translation>Clic</translation>
+    </message>
+    <message>
+        <source>Amount of stick click mixed into the rim shot.</source>
+        <translation>Quantità di clic della bacchetta miscelata nel rimshot.</translation>
     </message>
     <message>
         <source>Snappy</source>
         <translation>Snappy</translation>
     </message>
     <message>
+        <source>Level of the snare wire noise.</source>
+        <translation>Livello del rumore della cordiera del rullante.</translation>
+    </message>
+    <message>
         <source>Tone</source>
         <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Brightness of the snare noise filter.</source>
+        <translation>Brillantezza del filtro rumore del rullante.</translation>
+    </message>
+    <message>
+        <source>How far the tom&apos;s pitch sweeps down at the strike.</source>
+        <translation>Ampiezza della discesa di intonazione del tom al colpo.</translation>
+    </message>
+    <message>
+        <source>How fast the tom&apos;s pitch sweep settles to its base pitch.</source>
+        <translation>Velocità con cui la discesa di intonazione del tom raggiunge la nota base.</translation>
+    </message>
+    <message>
+        <source>Fade-in time of the cymbal strike.</source>
+        <translation>Tempo di ingresso graduale del colpo del piatto.</translation>
     </message>
     <message>
         <source>Reso</source>
