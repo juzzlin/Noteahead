@@ -17,6 +17,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Universal 2.15
 import QtQuick.Layouts 1.15
+import QtQuick.Window 2.15
 import Noteahead 1.0
 import "../Components"
 
@@ -454,6 +455,7 @@ EffectDialog {
                         ToolTip.text: qsTr("Band only hears what is around the band's frequency, through a band-pass of the same Freq and Q; Full range hears the whole signal")
                     }
                     ComboBox {
+                        id: sideChainCombo
                         Layout.fillWidth: true
                         enabled: root.externalDetector
                         model: {
@@ -461,8 +463,8 @@ EffectDialog {
                             // on its own. Reading the active language makes the dependency explicit.
                             languageService.activeLanguage;
                             deviceRackController.revision;
-                            var items = [qsTr("None")];
-                            for (var i = 0; i < deviceRackController.deviceCount; i++) {
+                            let items = [qsTr("None")];
+                            for (let i = 0; i < deviceRackController.deviceCount; i++) {
                                 const typeName = deviceRackController.deviceTypeName(i);
                                 const trackNames = deviceRackController.trackNames(i);
                                 if (typeName === "") {
@@ -475,6 +477,21 @@ EffectDialog {
                             }
                             return items;
                         }
+                        // The labels name the device and the tracks it plays on, so they run long: the list
+                        // opens as wide as its longest entry, as far as the window allows, rather than eliding
+                        // them all to the box's width.
+                        popup.width: Math.max(width, Math.min(longestLabelWidth + 2 * edgeMargin + leftPadding + rightPadding, (Window.width > 0 ? Window.width : 1024) - 2 * edgeMargin))
+                        popup.leftMargin: edgeMargin
+                        popup.rightMargin: edgeMargin
+                        readonly property int edgeMargin: 10
+                        readonly property real longestLabelWidth: model.reduce((widest, label) => Math.max(widest, labelMetrics.advanceWidth(label)), 0)
+                        FontMetrics {
+                            id: labelMetrics
+                            font: sideChainCombo.font
+                        }
+                        ToolTip.visible: hovered && currentIndex > 0 && contentItem.truncated === true
+                        ToolTip.text: displayText
+                        ToolTip.delay: Constants.toolTipDelay
                         currentIndex: {
                             effectRackController.revision;
                             return root.parameter(NahdXml.sideChainSourceDevice) + 1;

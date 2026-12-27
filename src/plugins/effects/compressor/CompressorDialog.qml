@@ -17,6 +17,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Universal 2.15
 import QtQuick.Layouts 1.15
+import QtQuick.Window 2.15
 import Noteahead 1.0
 import "../Components"
 
@@ -213,39 +214,59 @@ EffectDialog {
                         Layout.columnSpan: 3
                         Layout.fillWidth: true
                         spacing: 10
-                        Label {
-                            text: qsTr("Side Chain Source:")
-                            font.bold: true
-                        }
-                        ComboBox {
-                            id: sideChainCombo
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            model: {
-                                // A JS block is not a translation binding, so a language change does not re-evaluate it
-                                // on its own. Reading the active language makes the dependency explicit.
-                                languageService.activeLanguage;
-                                deviceRackController.revision;
-                                var items = [qsTr("None")];
-                                for (var i = 0; i < deviceRackController.deviceCount; i++) {
-                                    // The type and the tracks are what identify a source, the way the Device Rack names one.
-                                    // An empty slot has neither and stays a bare number.
-                                    const typeName = deviceRackController.deviceTypeName(i);
-                                    const trackNames = deviceRackController.trackNames(i);
-                                    if (typeName === "") {
-                                        items.push(qsTr("Device %1").arg(i + 1));
-                                    } else if (trackNames === "") {
-                                        items.push(qsTr("Device %1: %2").arg(i + 1).arg(typeName));
-                                    } else {
-                                        items.push(qsTr("Device %1: %2 — %3").arg(i + 1).arg(typeName).arg(trackNames));
+                            Layout.alignment: Qt.AlignVCenter
+                            spacing: 4
+                            Label {
+                                text: qsTr("Side Chain Source:")
+                                font.bold: true
+                            }
+                            ComboBox {
+                                id: sideChainCombo
+                                Layout.fillWidth: true
+                                model: {
+                                    // A JS block is not a translation binding, so a language change does not re-evaluate it
+                                    // on its own. Reading the active language makes the dependency explicit.
+                                    languageService.activeLanguage;
+                                    deviceRackController.revision;
+                                    let items = [qsTr("None")];
+                                    for (let i = 0; i < deviceRackController.deviceCount; i++) {
+                                        // The type and the tracks are what identify a source, the way the Device Rack names one.
+                                        // An empty slot has neither and stays a bare number.
+                                        const typeName = deviceRackController.deviceTypeName(i);
+                                        const trackNames = deviceRackController.trackNames(i);
+                                        if (typeName === "") {
+                                            items.push(qsTr("Device %1").arg(i + 1));
+                                        } else if (trackNames === "") {
+                                            items.push(qsTr("Device %1: %2").arg(i + 1).arg(typeName));
+                                        } else {
+                                            items.push(qsTr("Device %1: %2 — %3").arg(i + 1).arg(typeName).arg(trackNames));
+                                        }
                                     }
+                                    return items;
                                 }
-                                return items;
+                                // The labels name the device and the tracks it plays on, so they run long: the list
+                                // opens as wide as its longest entry, as far as the window allows, rather than eliding
+                                // them all to the box's width.
+                                popup.width: Math.max(width, Math.min(longestLabelWidth + 2 * edgeMargin + leftPadding + rightPadding, (Window.width > 0 ? Window.width : 1024) - 2 * edgeMargin))
+                                popup.leftMargin: edgeMargin
+                                popup.rightMargin: edgeMargin
+                                readonly property int edgeMargin: 10
+                                readonly property real longestLabelWidth: model.reduce((widest, label) => Math.max(widest, labelMetrics.advanceWidth(label)), 0)
+                                FontMetrics {
+                                    id: labelMetrics
+                                    font: sideChainCombo.font
+                                }
+                                ToolTip.visible: hovered && currentIndex > 0 && contentItem.truncated === true
+                                ToolTip.text: displayText
+                                ToolTip.delay: Constants.toolTipDelay
+                                currentIndex: {
+                                    effectRackController.revision;
+                                    return effectRackController.parameterValue(root.effectIndex, NahdXml.sideChainSourceDevice) + 1;
+                                }
+                                onActivated: index => effectRackController.setParameterValue(root.effectIndex, NahdXml.sideChainSourceDevice, index - 1)
                             }
-                            currentIndex: {
-                                effectRackController.revision;
-                                return effectRackController.parameterValue(root.effectIndex, NahdXml.sideChainSourceDevice) + 1;
-                            }
-                            onActivated: index => effectRackController.setParameterValue(root.effectIndex, NahdXml.sideChainSourceDevice, index - 1)
                         }
                         FilterKnob {
                             label: qsTr("HPF")
