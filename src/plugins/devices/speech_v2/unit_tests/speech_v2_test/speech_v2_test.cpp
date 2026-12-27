@@ -273,6 +273,10 @@ void SpeechV2Test::test_voiceTypes_allFifteenShouldBeBoundedAndDistinct()
         const double modalF0 = magnitudeNear(modalAudio, 220.0);
         QVERIFY2(whisperF0 < modalF0 * 0.25, qPrintable(QString { "whisperF0=%1 vs modalF0=%2" }.arg(whisperF0).arg(modalF0)));
         QVERIFY(spectralCentroid(whisperAudio) > centroids[0]);
+        const double whisperRms { rmsMono(whisperAudio) };
+        const double modalRms { rmsMono(modalAudio) };
+        QVERIFY2(whisperRms > modalRms * 0.20 && whisperRms < modalRms,
+                 qPrintable(QString { "whisperRms=%1 vs modalRms=%2" }.arg(whisperRms).arg(modalRms)));
     }
 
     // Robot (9) locks monotone pitch tighter than conversational Male (0)

@@ -182,7 +182,7 @@ private:
     static constexpr double GlottalChinkLevel { 0.010 };
     static constexpr double HhAspirationLevel { 0.0024 };
     static constexpr double PlosiveAspirationLevel { 0.014 };
-    static constexpr double WhisperNoiseLevel { 0.045 };
+    static constexpr double WhisperNoiseLevel { 0.023 };
     static constexpr double FinalAspirationScale { 0.40 };
 
     static constexpr double MinNoiseRolloffFrequency { 3500.0 };
