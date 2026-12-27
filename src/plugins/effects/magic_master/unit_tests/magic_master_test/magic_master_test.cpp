@@ -2167,6 +2167,135 @@ void MagicMasterTest::test_customProfile_shouldApplyContourAndRecalculateCalibra
     QVERIFY(std::abs(mm.autoEqBandDb(5) - edmHighDb) < 0.01f);
 }
 
+void MagicMasterTest::test_liveAutoEq_basslessBridgeToDrop_shouldNotWindUpLowEndBoom()
+{
+    const size_t bridgeFrames { static_cast<size_t>(Rate * 6.0) };
+    const size_t dropFrames { static_cast<size_t>(Rate * 2.0) };
+    const size_t beatFrames { static_cast<size_t>(Rate * 0.4) };
+
+    // 6-second mid-only bridge (200 Hz, 500 Hz, 1400 Hz, 4800 Hz; zero sub/bass)
+    std::vector<double> bridge(bridgeFrames * 2, 0.0);
+    for (size_t i = 0; i < bridgeFrames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        const double s {
+            0.055 * std::sin(2.0 * std::numbers::pi * 200.0 * t)
+            + 0.055 * std::sin(2.0 * std::numbers::pi * 500.0 * t)
+            + 0.050 * std::sin(2.0 * std::numbers::pi * 1400.0 * t)
+            + 0.040 * std::sin(2.0 * std::numbers::pi * 4800.0 * t)
+        };
+        bridge[i * 2] = s;
+        bridge[i * 2 + 1] = s;
+    }
+
+    // 2-second full-band EDM drop (kick transient + 55 Hz / 85 Hz bass + mids)
+    std::vector<double> drop(dropFrames * 2, 0.0);
+    for (size_t i = 0; i < dropFrames; i++) {
+        const double t { static_cast<double>(i) / Rate };
+        const double beatPhase { std::fmod(t, 0.45) };
+        const double kickEnv { std::exp(-beatPhase * 22.0) };
+        const double kick { 0.25 * kickEnv * std::sin(2.0 * std::numbers::pi * (50.0 + 110.0 * kickEnv) * beatPhase) };
+        const double bass { 0.12 * std::sin(2.0 * std::numbers::pi * 55.0 * t) + 0.10 * std::sin(2.0 * std::numbers::pi * 85.0 * t) };
+        const double mids {
+            0.04 * std::sin(2.0 * std::numbers::pi * 200.0 * t)
+            + 0.05 * std::sin(2.0 * std::numbers::pi * 500.0 * t)
+            + 0.05 * std::sin(2.0 * std::numbers::pi * 1400.0 * t)
+            + 0.025 * std::sin(2.0 * std::numbers::pi * 4800.0 * t)
+        };
+        const double s { kick + bass + mids };
+        drop[i * 2] = s;
+        drop[i * 2 + 1] = s;
+    }
+
+    const auto processChunked = [](MagicMaster & mm, std::vector<double> & buf, size_t frames) {
+        for (size_t pos = 0; pos < frames; pos += 512) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(512, frames - pos)) };
+            AudioContext ctx { .buffer = std::span<double> { buf.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mm.process(ctx);
+        }
+    };
+
+    const auto rmsDb = [](std::span<const double> buf, size_t startFrame, size_t count) {
+        double sq { 0.0 };
+        for (size_t f = startFrame; f < startFrame + count; f++) {
+            sq += 0.5 * (buf[f * 2] * buf[f * 2] + buf[f * 2 + 1] * buf[f * 2 + 1]);
+        }
+        return 10.0 * std::log10(std::max(1.0e-12, sq / static_cast<double>(count)));
+    };
+
+    // 1. Isolated SubClean + Live Auto-EQ: bassless bridge must not wind up Sub/Bass bands or boom on Beat 0
+    {
+        MagicMaster mmEq;
+        mmEq.setSampleRate(Rate);
+        disableAllStages(mmEq);
+        setParam(mmEq, C::xmlKeySubCleanEnabled(), 1.0f);
+        setParam(mmEq, C::xmlKeyEqEnabled(), 1.0f);
+        setParam(mmEq, C::xmlKeyInputGain(), MagicMaster::inputGainPosition(6.0));
+
+        auto bridgeBuf { bridge };
+        processChunked(mmEq, bridgeBuf, bridgeFrames);
+
+        QVERIFY2(mmEq.autoEqBandDb(0) <= 0.25f, qPrintable(QString { "end-of-bridge sub band0=%1" }.arg(mmEq.autoEqBandDb(0))));
+        QVERIFY2(mmEq.autoEqBandDb(1) <= 0.25f, qPrintable(QString { "end-of-bridge bass band1=%1" }.arg(mmEq.autoEqBandDb(1))));
+
+        auto dropAfterBridge { drop };
+        float maxBeat0SubDb { 0.0f };
+        float maxBeat0BassDb { 0.0f };
+        for (size_t pos = 0; pos < dropFrames; pos += 512) {
+            const uint32_t n { static_cast<uint32_t>(std::min<size_t>(512, dropFrames - pos)) };
+            AudioContext ctx { .buffer = std::span<double> { dropAfterBridge.data() + pos * 2, static_cast<size_t>(n) * 2 }, .frameCount = n, .sampleRate = static_cast<uint32_t>(Rate) };
+            mmEq.process(ctx);
+            if (pos < beatFrames) {
+                maxBeat0SubDb = std::max(maxBeat0SubDb, mmEq.autoEqBandDb(0));
+                maxBeat0BassDb = std::max(maxBeat0BassDb, mmEq.autoEqBandDb(1));
+            }
+        }
+        QVERIFY2(maxBeat0SubDb <= 0.5f, qPrintable(QString { "beat0 maxBeat0SubDb=%1" }.arg(maxBeat0SubDb)));
+        QVERIFY2(maxBeat0BassDb <= 0.5f, qPrintable(QString { "beat0 maxBeat0BassDb=%1" }.arg(maxBeat0BassDb)));
+
+        setParam(mmEq, C::xmlKeyEqEnabled(), 0.0f);
+        mmEq.reset();
+        auto dropSolo { drop };
+        processChunked(mmEq, dropSolo, dropFrames);
+
+        const double seq55Mag { toneMagnitudeAt(dropAfterBridge, 0, beatFrames, 55.0) };
+        const double solo55Mag { toneMagnitudeAt(dropSolo, 0, beatFrames, 55.0) };
+        const double delta55Db { 20.0 * std::log10(std::max(1.0e-12, seq55Mag) / std::max(1.0e-12, solo55Mag)) };
+        QVERIFY2(delta55Db <= 1.0, qPrintable(QString { "55Hz beat0 delta55Db=%1" }.arg(delta55Db)));
+
+        const double seq85Mag { toneMagnitudeAt(dropAfterBridge, 0, beatFrames, 85.0) };
+        const double solo85Mag { toneMagnitudeAt(dropSolo, 0, beatFrames, 85.0) };
+        const double delta85Db { 20.0 * std::log10(std::max(1.0e-12, seq85Mag) / std::max(1.0e-12, solo85Mag)) };
+        QVERIFY2(delta85Db <= 1.0, qPrintable(QString { "85Hz beat0 delta85Db=%1" }.arg(delta85Db)));
+    }
+
+    // 2. Full mastering rack: bridge -> drop with Live Auto-EQ enabled must not beat-0 boom hotter than EQ bypassed
+    const auto runFullRack = [&](bool eqEnabled) {
+        MagicMaster mm;
+        mm.setSampleRate(Rate);
+        disableAllStages(mm);
+        setParam(mm, C::xmlKeySubCleanEnabled(), 1.0f);
+        setParam(mm, C::xmlKeyEqEnabled(), eqEnabled ? 1.0f : 0.0f);
+        setParam(mm, C::xmlKeyMultibandEnabled(), 1.0f);
+        setParam(mm, C::xmlKeyClipperEnabled(), 1.0f);
+        setParam(mm, C::xmlKeyLimiterEnabled(), 1.0f);
+        setParam(mm, C::xmlKeyInputGain(), MagicMaster::inputGainPosition(6.0));
+        setParam(mm, C::xmlKeyThreshold(), MagicMaster::thresholdPosition(-10.8));
+        setParam(mm, C::xmlKeyCeiling(), MagicMaster::ceilingPosition(-1.2));
+
+        auto bridgeBuf { bridge };
+        processChunked(mm, bridgeBuf, bridgeFrames);
+
+        auto dropBuf { drop };
+        processChunked(mm, dropBuf, dropFrames);
+        return rmsDb(dropBuf, 0, beatFrames);
+    };
+
+    const double eqOnFirstBeatDb { runFullRack(true) };
+    const double eqOffFirstBeatDb { runFullRack(false) };
+    QVERIFY2(eqOnFirstBeatDb <= eqOffFirstBeatDb + 0.5,
+             qPrintable(QString { "eqOnFirstBeatDb=%1 eqOffFirstBeatDb=%2" }.arg(eqOnFirstBeatDb).arg(eqOffFirstBeatDb)));
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(magic_master_test, noteahead::MagicMasterTest)

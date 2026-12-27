@@ -46,7 +46,11 @@ constexpr double MinCeilingDb { -6.0 };
 constexpr double MaxCeilingDb { 0.0 };
 
 constexpr std::array<double, 7> EqQ { 0.707, 1.1, 1.0, 1.0, 1.0, 1.0, 0.707 };
-constexpr std::array<double, 7> EqDetectorQ { 1.4, 1.4, 1.3, 1.3, 1.3, 1.3, 1.4 };
+constexpr std::array<double, 7> EqDetectorQ { 1.0, 1.0, 0.95, 0.95, 0.95, 0.95, 1.0 };
+constexpr double LiveEqPresenceFullDeficitDb { 11.0 };
+constexpr double LiveEqPresenceAbsentDeficitDb { 16.0 };
+constexpr double LiveEqPresenceAbsFullDb { -44.0 };
+constexpr double LiveEqPresenceAbsFloorDb { -54.0 };
 
 constexpr double ToneLowHz { 75.0 };
 constexpr double ToneLowQ { 0.72 };
@@ -1015,16 +1019,22 @@ void MagicMaster::updateStageConfigurations(bool force)
         const double logSpan { std::log(fMax) - logMin };
         for (size_t b = 0; b < EqBandCount; b++) {
             m_eqBands[b].detector.calculateBandPass(EqCenterHz[b], sr, EqDetectorQ[b]);
+            m_eqBands[b].detector2.calculateBandPass(EqCenterHz[b], sr, EqDetectorQ[b]);
             double pinkIntegral { 0.0 };
             for (size_t k = 0; k < NormBins; k++) {
                 const double f { std::exp(logMin + logSpan * (static_cast<double>(k) / static_cast<double>(NormBins - 1))) };
                 const double mag { m_eqBands[b].detector.magnitudeAt(f, sr) };
-                pinkIntegral += mag * mag;
+                const double mag2 { mag * mag };
+                pinkIntegral += mag2 * mag2;
             }
             m_eqDetectorPinkNorm[b] = std::max(1.0e-12, pinkIntegral / static_cast<double>(NormBins));
         }
-        m_eqDetectorCoeff = std::exp(-1.0 / (1.2 * sr));
-        m_eqSmoothCoeff = std::exp(-1.0 / (0.25 * sr / 64.0));
+        m_eqBandFastCoeff = std::exp(-1.0 / (0.18 * sr));
+        m_eqEnvFallCoeff = std::exp(-1.0 / (1.50 * sr / 64.0));
+        m_eqPresenceUpCoeff = std::exp(-1.0 / (0.60 * sr / 64.0));
+        m_eqPresenceDownCoeff = std::exp(-1.0 / (0.08 * sr / 64.0));
+        m_eqSmoothUpCoeff = std::exp(-1.0 / (0.50 * sr / 64.0));
+        m_eqSmoothDownCoeff = std::exp(-1.0 / (0.10 * sr / 64.0));
         m_eqFastCoeff = std::exp(-1.0 / (0.020 * sr));
         m_mbRmsRiseCoeff = std::exp(-1.0 / (0.35 * sr));
         m_mbRmsFallCoeff = std::exp(-1.0 / (5.0 * sr));
@@ -1174,9 +1184,9 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
         m_eqFastPower = m_eqFastCoeff * m_eqFastPower + (1.0 - m_eqFastCoeff) * (mono * mono);
         const bool activeSignal { m_eqFastPower > 1.0e-5 };
         for (size_t b = 0; b < EqBandCount; b++) {
-            const double d { m_eqBands[b].detector.process(mono) };
+            const double d { m_eqBands[b].detector2.process(m_eqBands[b].detector.process(mono)) };
             if (activeSignal) {
-                m_eqEnvPower[b] = m_eqDetectorCoeff * m_eqEnvPower[b] + (1.0 - m_eqDetectorCoeff) * (d * d);
+                m_eqBandFastPower[b] = m_eqBandFastCoeff * m_eqBandFastPower[b] + (1.0 - m_eqBandFastCoeff) * (d * d);
             }
         }
         if (activeSignal) {
@@ -1184,18 +1194,39 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
             if (m_eqUpdateCounter >= 64) {
                 m_eqUpdateCounter = 0;
                 std::array<double, EqBandCount> bandDb {};
+                std::array<double, EqBandCount> fastBandDb {};
                 for (size_t b = 0; b < EqBandCount; b++) {
+                    if (m_eqBandFastPower[b] > m_eqEnvPower[b]) {
+                        m_eqEnvPower[b] = m_eqBandFastPower[b];
+                    } else {
+                        m_eqEnvPower[b] = m_eqEnvFallCoeff * m_eqEnvPower[b] + (1.0 - m_eqEnvFallCoeff) * m_eqBandFastPower[b];
+                    }
                     const double normPower { std::max(1.0e-12, m_eqEnvPower[b] / m_eqDetectorPinkNorm[b]) };
                     bandDb[b] = 10.0 * std::log10(normPower);
+                    const double fastNormPower { std::max(1.0e-12, m_eqBandFastPower[b] / m_eqDetectorPinkNorm[b]) };
+                    fastBandDb[b] = 10.0 * std::log10(fastNormPower);
                 }
                 const double midRefDb { 0.25 * (bandDb[2] + bandDb[3] + bandDb[4] + bandDb[5]) };
+                const double fastMidRefDb { 0.25 * (fastBandDb[2] + fastBandDb[3] + fastBandDb[4] + fastBandDb[5]) };
                 std::array<double, EqBandCount> measuredRelDb {};
                 for (size_t b = 0; b < EqBandCount; b++) {
                     measuredRelDb[b] = bandDb[b] - midRefDb;
                 }
-                const auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength(), &m_activeCustomProfile) };
+                auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength(), &m_activeCustomProfile) };
+                const auto contour { eqProfileContour(m_eqProfile, m_activeSongContext, &m_activeCustomProfile) };
                 for (size_t b = 0; b < EqBandCount; b++) {
-                    m_eqGainDb[b] = m_eqSmoothCoeff * m_eqGainDb[b] + (1.0 - m_eqSmoothCoeff) * targetGains[b];
+                    const double fastDeficitDb { contour[b] - (fastBandDb[b] - fastMidRefDb) };
+                    const double relPresence { std::clamp((LiveEqPresenceAbsentDeficitDb - fastDeficitDb) / (LiveEqPresenceAbsentDeficitDb - LiveEqPresenceFullDeficitDb), 0.0, 1.0) };
+                    const double rawFastDb { 10.0 * std::log10(std::max(1.0e-12, m_eqBandFastPower[b])) };
+                    const double absPresence { std::clamp((rawFastDb - LiveEqPresenceAbsFloorDb) / (LiveEqPresenceAbsFullDb - LiveEqPresenceAbsFloorDb), 0.0, 1.0) };
+                    const double instPresence { relPresence * absPresence };
+                    const double presCoeff { instPresence < m_eqPresence[b] ? m_eqPresenceDownCoeff : m_eqPresenceUpCoeff };
+                    m_eqPresence[b] = presCoeff * m_eqPresence[b] + (1.0 - presCoeff) * instPresence;
+                    if (targetGains[b] > 0.0) {
+                        targetGains[b] *= m_eqPresence[b];
+                    }
+                    const double smoothCoeff { targetGains[b] < m_eqGainDb[b] ? m_eqSmoothDownCoeff : m_eqSmoothUpCoeff };
+                    m_eqGainDb[b] = smoothCoeff * m_eqGainDb[b] + (1.0 - smoothCoeff) * targetGains[b];
                 }
                 updateAutoEqCoefficients();
             }
@@ -1720,8 +1751,11 @@ void MagicMaster::reset()
         band.filterL.reset();
         band.filterR.reset();
         band.detector.reset();
+        band.detector2.reset();
     }
+    std::fill(m_eqBandFastPower.begin(), m_eqBandFastPower.end(), 0.0);
     std::fill(m_eqEnvPower.begin(), m_eqEnvPower.end(), 0.0);
+    std::fill(m_eqPresence.begin(), m_eqPresence.end(), 0.0);
     m_eqFastPower = 0.0;
     if (!m_activeCalibration.valid) {
         std::fill(m_eqGainDb.begin(), m_eqGainDb.end(), 0.0);

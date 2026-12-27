@@ -187,6 +187,7 @@ private:
         SvfFilter filterL;
         SvfFilter filterR;
         SvfFilter detector;
+        SvfFilter detector2;
     };
 
     struct CorrelationTracker
@@ -309,10 +310,16 @@ private:
     // Stage 3: Auto EQ & Dynamic Resonance Tamer
     std::array<EqBandFilters, EqBandCount> m_eqBands {};
     std::array<double, EqBandCount> m_eqGainDb {};
+    std::array<double, EqBandCount> m_eqBandFastPower {};
     std::array<double, EqBandCount> m_eqEnvPower {};
+    std::array<double, EqBandCount> m_eqPresence {};
     std::array<double, EqBandCount> m_eqDetectorPinkNorm { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 };
-    double m_eqDetectorCoeff { 0.0 };
-    double m_eqSmoothCoeff { 0.0 };
+    double m_eqBandFastCoeff { 0.0 };
+    double m_eqEnvFallCoeff { 0.0 };
+    double m_eqPresenceUpCoeff { 0.0 };
+    double m_eqPresenceDownCoeff { 0.0 };
+    double m_eqSmoothUpCoeff { 0.0 };
+    double m_eqSmoothDownCoeff { 0.0 };
     double m_eqFastPower { 0.0 };
     double m_eqFastCoeff { 0.0 };
     size_t m_eqUpdateCounter { 0 };
