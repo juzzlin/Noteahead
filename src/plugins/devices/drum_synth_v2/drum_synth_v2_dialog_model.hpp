@@ -25,6 +25,11 @@ class DrumSynthV2DialogModel : public DrumPadDialogModel
     Q_OBJECT
 
     Q_PROPERTY(int voiceTune READ voiceTune WRITE setVoiceTune NOTIFY voiceTuneChanged)
+    Q_PROPERTY(bool hasNoteTuning READ hasNoteTuning NOTIFY selectedVoiceChanged)
+    //! Notes the selected voice's Tune knob can settle on (Kick: 40..100 Hz; Toms: 39..204.2 Hz). Empty for other voices.
+    Q_PROPERTY(QVariantList voiceNoteChoices READ voiceNoteChoices NOTIFY selectedVoiceChanged)
+    //! Index in voiceNoteChoices matching the selected voice's Tune, or -1 when between notes or unsupported.
+    Q_PROPERTY(int voiceNoteIndex READ voiceNoteIndex NOTIFY voiceTuneChanged)
     Q_PROPERTY(int voiceDecay READ voiceDecay WRITE setVoiceDecay NOTIFY voiceDecayChanged)
     Q_PROPERTY(int voiceAttack READ voiceAttack WRITE setVoiceAttack NOTIFY voiceAttackChanged)
 
@@ -64,6 +69,12 @@ public:
 
     int voiceTune() const;
     void setVoiceTune(int value);
+
+    bool hasNoteTuning() const;
+    QVariantList voiceNoteChoices() const;
+    int voiceNoteIndex() const;
+    //! Sets the selected voice's Tune so its settled pitch matches @p midiNote. Only sets the knob.
+    Q_INVOKABLE void setVoiceNote(int midiNote);
 
     int voiceDecay() const;
     void setVoiceDecay(int value);

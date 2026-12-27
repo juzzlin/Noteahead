@@ -3936,6 +3936,10 @@
         <translation>Tonhöhenstimmung der ausgewählten Stimme.</translation>
     </message>
     <message>
+        <source>Sets Tune so the voice settles on a musical note.</source>
+        <translation>Stellt Tune so ein, dass die Stimme auf einer musikalischen Note ausschwingt.</translation>
+    </message>
+    <message>
         <source>Decay</source>
         <translation>Decay</translation>
     </message>

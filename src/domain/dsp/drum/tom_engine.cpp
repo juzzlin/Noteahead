@@ -31,6 +31,8 @@ namespace {
 //! of cheating the spectrum, because a deep sweep smears energy across the bands and passes for a
 //! broadband drum -- it put the toms an octave and a half low and matched the recording with the
 //! wrong drum.
+constexpr double ClassicBaseFreq { 80.0 };
+constexpr double ClassicTuneRange { 150.0 };
 constexpr double Rd9BaseFreq { 39.0 };
 constexpr double Rd9TuneRange { 165.2 };
 //! A tenth of what the control asks for: the hardware barely bends at all.
@@ -93,7 +95,7 @@ float TomEngine::nextSample()
     // The recordings sit at 76, 135 and 182 Hz for the three toms, where this mapping put them at
     // 110, 155 and 200: every drum a little sharp, and the spread between them too narrow.
     const bool rd9 = m_voicing == Voicing::Rd9;
-    const double baseFreq { rd9 ? Rd9BaseFreq + m_tune * Rd9TuneRange : 80.0 + (m_tune * 150.0) };
+    const double baseFreq { settledHz(m_tune, m_voicing) };
     const double sweepFreq { baseFreq + (m_pitchDepth * 200.0 * m_pitchEnv * (rd9 ? Rd9PitchDepthScale : 1.0f)) };
 
     float out { static_cast<float>(std::sin(m_phase * 2.0 * std::numbers::pi)) * m_ampEnv * m_attackEnv * m_velocity * 0.7f };
@@ -198,6 +200,24 @@ void TomEngine::setPitchDepth(float depth)
 void TomEngine::setPitchDecay(float decay)
 {
     m_pitchDecay = decay;
+}
+
+double TomEngine::settledHz(float tune, Voicing voicing)
+{
+    const bool rd9 { voicing == Voicing::Rd9 };
+    return (rd9 ? Rd9BaseFreq : ClassicBaseFreq) + static_cast<double>(tune) * (rd9 ? Rd9TuneRange : ClassicTuneRange);
+}
+
+std::optional<float> TomEngine::tuneForHz(double hz, Voicing voicing)
+{
+    const bool rd9 { voicing == Voicing::Rd9 };
+    const double base { rd9 ? Rd9BaseFreq : ClassicBaseFreq };
+    const double range { rd9 ? Rd9TuneRange : ClassicTuneRange };
+    const double tune { (hz - base) / range };
+    if (tune < 0.0 || tune > 1.0) {
+        return std::nullopt;
+    }
+    return static_cast<float>(tune);
 }
 
 } // namespace noteahead

@@ -21,6 +21,11 @@
 
 namespace noteahead {
 
+namespace {
+constexpr double BaseFreqMinHz { 40.0 };
+constexpr double BaseFreqRangeHz { 60.0 };
+} // namespace
+
 KickEngine::KickEngine()
 {
     m_rng.seed(0);
@@ -56,7 +61,7 @@ float KickEngine::nextSample()
     }
 
     // Base Sine Oscillator
-    const double baseFreq { 40.0 + (m_tune * 60.0) };
+    const double baseFreq { settledHz(m_tune) };
     const double sweepFreq { baseFreq + (m_pitchDepth * 400.0 * m_pitchEnv) };
     const double phaseStep { sweepFreq / sr };
 
@@ -156,6 +161,20 @@ void KickEngine::setPitchDecay(float decay)
 {
     m_pitchDecay = decay;
     updateRates();
+}
+
+double KickEngine::settledHz(float tune)
+{
+    return BaseFreqMinHz + static_cast<double>(tune) * BaseFreqRangeHz;
+}
+
+std::optional<float> KickEngine::tuneForHz(double hz)
+{
+    const double tune { (hz - BaseFreqMinHz) / BaseFreqRangeHz };
+    if (tune < 0.0 || tune > 1.0) {
+        return std::nullopt;
+    }
+    return static_cast<float>(tune);
 }
 
 void KickEngine::updateRates()

@@ -3936,6 +3936,10 @@
         <translation>Accordage de hauteur de la voix sélectionnée.</translation>
     </message>
     <message>
+        <source>Sets Tune so the voice settles on a musical note.</source>
+        <translation>Règle Tune afin que la voix se stabilise sur une note musicale.</translation>
+    </message>
+    <message>
         <source>Decay</source>
         <translation>Déclin</translation>
     </message>

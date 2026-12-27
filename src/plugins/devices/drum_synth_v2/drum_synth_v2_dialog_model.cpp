@@ -15,15 +15,33 @@
 
 #include "drum_synth_v2_dialog_model.hpp"
 
+#include "../../../application/note_tuning.hpp"
 #include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/constants/ui_keys.hpp"
+#include "../../../domain/dsp/drum/kick_engine.hpp"
+#include "../../../domain/dsp/drum/tom_engine.hpp"
 #include "drum_synth_v2_constants.hpp"
 #include "drum_synth_v2_device.hpp"
 #include "drum_synth_v2_keys.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <optional>
+#include <vector>
 
 namespace noteahead {
+
+namespace {
+std::vector<int> kickNotes()
+{
+    return NoteTuning::notesInRange(KickEngine::settledHz(0.0f), KickEngine::settledHz(1.0f));
+}
+
+std::vector<int> tomNotes()
+{
+    return NoteTuning::notesInRange(TomEngine::settledHz(0.0f, TomEngine::Voicing::Rd9), TomEngine::settledHz(1.0f, TomEngine::Voicing::Rd9));
+}
+} // namespace
 
 DrumSynthV2DialogModel::DrumSynthV2DialogModel(std::shared_ptr<DeviceService> deviceService, QObject * parent)
   : DrumPadDialogModel { std::move(deviceService), parent }
@@ -60,6 +78,57 @@ void DrumSynthV2DialogModel::setVoiceTune(int value)
 {
     if (m_device) {
         m_device->updateVoiceParameter(m_selectedVoice, Constants::NahdXml::xmlKeyTune().toStdString(), static_cast<float>(value) / Constants::uiInternalScaling());
+    }
+}
+
+bool DrumSynthV2DialogModel::hasNoteTuning() const
+{
+    return isKick() || isTom();
+}
+
+QVariantList DrumSynthV2DialogModel::voiceNoteChoices() const
+{
+    if (!m_device) {
+        return {};
+    }
+    if (isKick()) {
+        return NoteTuning::noteChoices(kickNotes());
+    }
+    if (isTom()) {
+        return NoteTuning::noteChoices(tomNotes());
+    }
+    return {};
+}
+
+int DrumSynthV2DialogModel::voiceNoteIndex() const
+{
+    if (!m_device || !hasNoteTuning()) {
+        return -1;
+    }
+    const auto parameter = m_device->parameter(currentVoicePrefix() + Constants::NahdXml::xmlKeyTune().toStdString());
+    if (!parameter) {
+        return -1;
+    }
+    const float tune { parameter->get().shownValue() };
+    const auto notes { isKick() ? kickNotes() : tomNotes() };
+    const double hz { isKick() ? KickEngine::settledHz(tune) : TomEngine::settledHz(tune, TomEngine::Voicing::Rd9) };
+    const auto index = NoteTuning::nearestNoteIndex(hz, notes);
+    return index ? static_cast<int>(*index) : -1;
+}
+
+void DrumSynthV2DialogModel::setVoiceNote(int midiNote)
+{
+    if (!m_device || !hasNoteTuning()) {
+        return;
+    }
+    const auto notes { isKick() ? kickNotes() : tomNotes() };
+    if (!std::ranges::binary_search(notes, midiNote)) {
+        return;
+    }
+    const double hz { NoteTuning::midiNoteToHz(midiNote) };
+    const std::optional<float> tune { isKick() ? KickEngine::tuneForHz(hz) : TomEngine::tuneForHz(hz, TomEngine::Voicing::Rd9) };
+    if (tune) {
+        m_device->updateVoiceParameter(m_selectedVoice, Constants::NahdXml::xmlKeyTune().toStdString(), *tune);
     }
 }
 

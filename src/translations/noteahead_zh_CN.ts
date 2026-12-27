@@ -3935,6 +3935,10 @@
         <translation>所选音色的音高调谐。</translation>
     </message>
     <message>
+        <source>Sets Tune so the voice settles on a musical note.</source>
+        <translation>设置 Tune，使音色稳定在指定的音符上。</translation>
+    </message>
+    <message>
         <source>Decay</source>
         <translation>衰减</translation>
     </message>

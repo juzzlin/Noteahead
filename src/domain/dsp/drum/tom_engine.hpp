@@ -21,6 +21,7 @@
 #include "drum_engine.hpp"
 
 #include <array>
+#include <optional>
 #include <random>
 
 namespace noteahead {
@@ -54,6 +55,11 @@ public:
     void setDecay(float decay);
     void setPitchDepth(float depth);
     void setPitchDecay(float decay);
+
+    //! Base frequency the tom pitch sweep settles to for @p tune (0..1) and @p voicing, in Hz.
+    static double settledHz(float tune, Voicing voicing);
+    //! The Tune (0..1) whose settled pitch is @p hz for @p voicing, or nullopt when outside the range.
+    static std::optional<float> tuneForHz(double hz, Voicing voicing);
 
 private:
     double m_phase { 0.0 };

@@ -3936,6 +3936,10 @@
         <translation>Afinación de tono de la voz seleccionada.</translation>
     </message>
     <message>
+        <source>Sets Tune so the voice settles on a musical note.</source>
+        <translation>Ajusta Tune para que la voz se estabilice en una nota musical.</translation>
+    </message>
+    <message>
         <source>Decay</source>
         <translation>Caída</translation>
     </message>

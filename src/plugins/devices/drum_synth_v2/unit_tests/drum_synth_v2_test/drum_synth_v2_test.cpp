@@ -15,18 +15,27 @@
 
 #include "drum_synth_v2_test.hpp"
 
+#include "../../../../../application/note_tuning.hpp"
+#include "../../../../../application/service/device_service.hpp"
 #include "../../../../../application/service/drum_voice_preview.hpp"
 #include "../../../../../common/constants/parameter_keys.hpp"
+#include "../../../../../common/constants/plugin_type_keys.hpp"
+#include "../../../../../common/constants/ui_keys.hpp"
 #include "../../../../../common/parameter_mapper.hpp"
 #include "../../../../../domain/dsp/drum/crash_engine.hpp"
+#include "../../../../../domain/dsp/drum/kick_engine.hpp"
+#include "../../../../../domain/dsp/drum/tom_engine.hpp"
 #include "../../../../../domain/dsp/fft.hpp"
 #include "../../../../../domain/dsp/low_pass_filter.hpp"
 #include "../../../../../domain/effects/effect_factory.hpp"
+#include "../../../../../infra/audio/audio_engine.hpp"
+#include "../../../../../infra/data_service.hpp"
 #include "../../../../../infra/xml/nahd_xml_reader.hpp"
 #include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../../drum_synth/drum_synth_device.hpp"
 #include "../../drum_synth_v2_constants.hpp"
 #include "../../drum_synth_v2_device.hpp"
+#include "../../drum_synth_v2_dialog_model.hpp"
 #include "../../drum_synth_v2_keys.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
@@ -1297,6 +1306,187 @@ void DrumSynthV2Test::test_closedHatNoteOff_shouldNotChokeALaterOpenHat()
 {
     QCOMPARE(renderHatsWithClosedNoteOff<DrumSynthV2Device>(true), renderHatsWithClosedNoteOff<DrumSynthV2Device>(false));
     QCOMPARE(renderHatsWithClosedNoteOff<DrumSynthDevice>(true), renderHatsWithClosedNoteOff<DrumSynthDevice>(false));
+}
+
+namespace {
+
+double zeroCrossingHz(const std::vector<double> & frames, double fromSeconds, double toSeconds)
+{
+    const auto start = static_cast<size_t>(fromSeconds * sampleRate);
+    const auto end = std::min(frames.size() / 2, static_cast<size_t>(toSeconds * sampleRate));
+    std::vector<double> crossings;
+    for (size_t i = start + 1; i < end; i++) {
+        const double prev = frames.at((i - 1) * 2);
+        const double curr = frames.at(i * 2);
+        if (prev < 0.0 && curr >= 0.0) {
+            const double frac = -prev / (curr - prev);
+            crossings.push_back((static_cast<double>(i - 1) + frac) / sampleRate);
+        }
+    }
+    if (crossings.size() < 2) {
+        return 0.0;
+    }
+    return static_cast<double>(crossings.size() - 1) / (crossings.back() - crossings.front());
+}
+
+} // namespace
+
+void DrumSynthV2Test::test_engines_tuneForHz_shouldInvertSettledHz()
+{
+    for (const float tune : { 0.0f, 0.1f, 0.35f, 0.5f, 0.65f, 0.9f, 1.0f }) {
+        const auto kickInverted = KickEngine::tuneForHz(KickEngine::settledHz(tune));
+        QVERIFY(kickInverted);
+        QVERIFY2(std::abs(*kickInverted - tune) < 1.0e-5f, qPrintable(QString::number(*kickInverted)));
+
+        for (const auto voicing : { TomEngine::Voicing::Rd9, TomEngine::Voicing::Classic }) {
+            const auto tomInverted = TomEngine::tuneForHz(TomEngine::settledHz(tune, voicing), voicing);
+            QVERIFY(tomInverted);
+            QVERIFY2(std::abs(*tomInverted - tune) < 1.0e-5f, qPrintable(QString::number(*tomInverted)));
+        }
+    }
+
+    QVERIFY(!KickEngine::tuneForHz(39.5));
+    QVERIFY(!KickEngine::tuneForHz(100.5));
+    QVERIFY(!TomEngine::tuneForHz(38.5, TomEngine::Voicing::Rd9));
+    QVERIFY(!TomEngine::tuneForHz(204.5, TomEngine::Voicing::Rd9));
+    QVERIFY(!TomEngine::tuneForHz(79.5, TomEngine::Voicing::Classic));
+    QVERIFY(!TomEngine::tuneForHz(230.5, TomEngine::Voicing::Classic));
+}
+
+void DrumSynthV2Test::test_dialogModel_noteTuning_shouldTuneKickAndTomsToTheNote()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    DrumSynthV2DialogModel model { deviceService };
+
+    const auto device = std::make_shared<DrumSynthV2Device>(Constants::drumSynthV2DeviceName().toStdString());
+    deviceService->setDevice(0, device);
+    model.setDevice(Constants::drumSynthV2DeviceName());
+
+    // Kick (40..100 Hz -> 16 notes: MIDI 28..43)
+    const int kickVoice = static_cast<int>(DrumSynthV2::VoiceIndex::Kick);
+    model.setSelectedVoice(kickVoice);
+    QVERIFY(model.hasNoteTuning());
+    const auto kickChoices = model.voiceNoteChoices();
+    QCOMPARE(kickChoices.size(), 16);
+    QCOMPARE(kickChoices.first().toMap().value("midiNote").toInt(), 28);
+    QCOMPARE(kickChoices.last().toMap().value("midiNote").toInt(), 43);
+
+    model.setVoiceNote(36); // C-3 (65.41 Hz)
+    QCOMPARE(kickChoices.at(model.voiceNoteIndex()).toMap().value("midiNote").toInt(), 36);
+    const std::string kickTuneKey { DrumSynthV2::voiceId(kickVoice) + "_" + Constants::NahdXml::xmlKeyTune().toStdString() };
+    const float tunedKickValue { device->parameter(kickTuneKey)->get().value() };
+    QVERIFY(std::abs(KickEngine::settledHz(tunedKickValue) - NoteTuning::midiNoteToHz(36)) < 0.01);
+
+    // Measure settled fundamental of rendered kick without pitch sweep
+    device->updateVoiceParameter(kickVoice, Constants::NahdXml::xmlKeyPitchDepth().toStdString(), 0.0f);
+    device->updateVoiceParameter(kickVoice, Constants::NahdXml::xmlKeyAttack().toStdString(), 0.0f);
+    device->updateVoiceParameter(kickVoice, Constants::NahdXml::xmlKeyDecay().toStdString(), 1.0f);
+    const auto kickAudio = device->renderVoiceAlone(kickVoice, sampleRate, 1.0);
+    const double measuredKickHz = zeroCrossingHz(kickAudio, 0.10, 0.25);
+    QVERIFY2(std::abs(measuredKickHz - NoteTuning::midiNoteToHz(36)) < 1.0,
+             qPrintable(QString::number(measuredKickHz) + " vs " + QString::number(NoteTuning::midiNoteToHz(36))));
+
+    // Moving Tune manually off the note clears the matched note, and out-of-range notes do not move Tune
+    model.setVoiceTune(model.voiceTune() + 100);
+    QCOMPARE(model.voiceNoteIndex(), -1);
+    const float kickBeforeOob { device->parameter(kickTuneKey)->get().value() };
+    model.setVoiceNote(27);
+    model.setVoiceNote(44);
+    QCOMPARE(device->parameter(kickTuneKey)->get().value(), kickBeforeOob);
+
+    // Restore C-3 on Kick for serialization check
+    model.setVoiceNote(36);
+
+    // Toms (39..204.2 Hz -> 28 notes: MIDI 28..55)
+    const std::array<std::pair<DrumSynthV2::VoiceIndex, int>, 3> tomTargets { {
+      { DrumSynthV2::VoiceIndex::LowTom, 38 }, // D-3
+      { DrumSynthV2::VoiceIndex::MidTom, 45 }, // A-3
+      { DrumSynthV2::VoiceIndex::HighTom, 52 }, // E-4
+    } };
+    for (const auto & [voice, targetNote] : tomTargets) {
+        const int voiceIndex = static_cast<int>(voice);
+        model.setSelectedVoice(voiceIndex);
+        QVERIFY(model.hasNoteTuning());
+        const auto tomChoices = model.voiceNoteChoices();
+        QCOMPARE(tomChoices.size(), 28);
+        QCOMPARE(tomChoices.first().toMap().value("midiNote").toInt(), 28);
+        QCOMPARE(tomChoices.last().toMap().value("midiNote").toInt(), 55);
+
+        model.setVoiceNote(targetNote);
+        QCOMPARE(tomChoices.at(model.voiceNoteIndex()).toMap().value("midiNote").toInt(), targetNote);
+        const std::string tomTuneKey { DrumSynthV2::voiceId(voiceIndex) + "_" + Constants::NahdXml::xmlKeyTune().toStdString() };
+        const float tunedTomValue { device->parameter(tomTuneKey)->get().value() };
+        QVERIFY(std::abs(TomEngine::settledHz(tunedTomValue, TomEngine::Voicing::Rd9) - NoteTuning::midiNoteToHz(targetNote)) < 0.01);
+
+        const auto pitch = fundamentalOf(device->renderVoiceAlone(voiceIndex, sampleRate, 2.0), 0.02, 0.2);
+        QVERIFY2(std::abs(pitch - NoteTuning::midiNoteToHz(targetNote)) < 6.0,
+                 qPrintable(QString::number(pitch) + " vs " + QString::number(NoteTuning::midiNoteToHz(targetNote))));
+
+        model.setVoiceTune(model.voiceTune() + 100);
+        QCOMPARE(model.voiceNoteIndex(), -1);
+        const float tomBeforeOob { device->parameter(tomTuneKey)->get().value() };
+        model.setVoiceNote(27);
+        model.setVoiceNote(56);
+        QCOMPARE(device->parameter(tomTuneKey)->get().value(), tomBeforeOob);
+
+        if (voice == DrumSynthV2::VoiceIndex::LowTom) {
+            model.setVoiceNote(38);
+        }
+    }
+
+    // Unsupported voices (Snare, Crash, Rim) have no note tuning
+    for (const auto voice : { DrumSynthV2::VoiceIndex::Snare, DrumSynthV2::VoiceIndex::Crash, DrumSynthV2::VoiceIndex::Rim }) {
+        const int voiceIndex = static_cast<int>(voice);
+        model.setSelectedVoice(voiceIndex);
+        QVERIFY(!model.hasNoteTuning());
+        QVERIFY(model.voiceNoteChoices().isEmpty());
+        QCOMPARE(model.voiceNoteIndex(), -1);
+        const int tuneBefore { model.voiceTune() };
+        model.setVoiceNote(36);
+        QCOMPARE(model.voiceTune(), tuneBefore);
+    }
+
+    // XML backwards compatibility: no new XML parameters added, and round-trip preserves tuned notes
+    const DrumSynthV2Device baseline { "Baseline" };
+    QString baselineXml;
+    {
+        NahdXmlWriter writer { baselineXml };
+        baseline.serializeToXml(writer);
+    }
+    QString tunedXml;
+    {
+        NahdXmlWriter writer { tunedXml };
+        device->serializeToXml(writer);
+    }
+    const auto extractParamNames = [](const QString & xmlText) {
+        std::set<QString> names;
+        static const QRegularExpression re { R"re(<Parameter name="([^"]+)")re" };
+        auto it = re.globalMatch(xmlText);
+        while (it.hasNext()) {
+            names.insert(it.next().captured(1));
+        }
+        return names;
+    };
+    QCOMPARE(extractParamNames(tunedXml), extractParamNames(baselineXml));
+
+    const auto restored = std::make_shared<DrumSynthV2Device>("Restored");
+    {
+        NahdXmlReader reader { tunedXml };
+        while (!reader.atEnd() && !reader.isStartElement()) {
+            reader.readNext();
+        }
+        restored->deserializeFromXml(reader);
+    }
+    const auto restoredService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    restoredService->setDevice(0, restored);
+    DrumSynthV2DialogModel restoredModel { restoredService };
+    restoredModel.setDevice(QString::fromStdString(restored->name()));
+
+    restoredModel.setSelectedVoice(kickVoice);
+    QCOMPARE(restoredModel.voiceNoteChoices().at(restoredModel.voiceNoteIndex()).toMap().value("midiNote").toInt(), 36);
+    restoredModel.setSelectedVoice(static_cast<int>(DrumSynthV2::VoiceIndex::LowTom));
+    QCOMPARE(restoredModel.voiceNoteChoices().at(restoredModel.voiceNoteIndex()).toMap().value("midiNote").toInt(), 38);
 }
 
 } // namespace noteahead

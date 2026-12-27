@@ -47,6 +47,7 @@ ComboBox {
         property: "currentIndex"
         value: rootItem.matchedIndex
     }
+    onModelChanged: rootItem.currentIndex = rootItem.matchedIndex
     onActivated: index => {
         if (index >= 0 && index < choices.length) {
             rootItem.noteSelected(choices[index].midiNote);

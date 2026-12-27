@@ -3937,6 +3937,10 @@
         <translation>Strojenie wysokości wybranego głosu.</translation>
     </message>
     <message>
+        <source>Sets Tune so the voice settles on a musical note.</source>
+        <translation>Ustawia Tune tak, aby głos wybrzmiewał na nucie muzycznej.</translation>
+    </message>
+    <message>
         <source>Decay</source>
         <translation>Opadanie</translation>
     </message>

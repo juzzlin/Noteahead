@@ -207,14 +207,26 @@ AnimatedDialog {
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("High-pass filter cutoff for the selected voice. At zero the filter is bypassed.")
                         }
-                        Knob {
-                            label: qsTr("Tune")
-                            value: drumSynthV2Controller.voiceTune
-                            onMoved: (val) => drumSynthV2Controller.voiceTune = val
-                            ToolTip.delay: Constants.toolTipDelay
-                            ToolTip.timeout: Constants.toolTipTimeout
-                            ToolTip.visible: hovered
-                            ToolTip.text: qsTr("Pitch tuning of the selected voice.")
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Knob {
+                                label: qsTr("Tune")
+                                Layout.fillWidth: true
+                                value: drumSynthV2Controller.voiceTune
+                                onMoved: (val) => drumSynthV2Controller.voiceTune = val
+                                ToolTip.delay: Constants.toolTipDelay
+                                ToolTip.timeout: Constants.toolTipTimeout
+                                ToolTip.visible: hovered
+                                ToolTip.text: qsTr("Pitch tuning of the selected voice.")
+                            }
+                            NoteTuneSelector {
+                                visible: drumSynthV2Controller.hasNoteTuning
+                                choices: drumSynthV2Controller.voiceNoteChoices
+                                matchedIndex: drumSynthV2Controller.voiceNoteIndex
+                                toolTipText: qsTr("Sets Tune so the voice settles on a musical note.")
+                                onNoteSelected: midiNote => drumSynthV2Controller.setVoiceNote(midiNote)
+                            }
                         }
                         Knob {
                             label: qsTr("Decay")

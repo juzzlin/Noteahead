@@ -69,6 +69,8 @@ private slots:
     void test_voiceMix_default_shouldMixTheKitAroundTheKick();
     void test_applyParameterAutomation_legacyLevelKey_shouldMoveTheFaderToTheSameGain();
     void test_closedHatNoteOff_shouldNotChokeALaterOpenHat();
+    void test_engines_tuneForHz_shouldInvertSettledHz();
+    void test_dialogModel_noteTuning_shouldTuneKickAndTomsToTheNote();
 };
 
 } // namespace noteahead

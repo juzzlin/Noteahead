@@ -3936,6 +3936,10 @@
         <translation>Valitun äänen sävelkorkeuden viritys.</translation>
     </message>
     <message>
+        <source>Sets Tune so the voice settles on a musical note.</source>
+        <translation>Asettaa Tune-säätimen niin, että ääni asettuu sävelelle.</translation>
+    </message>
+    <message>
         <source>Decay</source>
         <translation>Decay</translation>
     </message>

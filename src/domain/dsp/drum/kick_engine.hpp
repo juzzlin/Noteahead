@@ -19,6 +19,7 @@
 #include "../cascaded_svf.hpp"
 #include "drum_engine.hpp"
 #include <cstdint>
+#include <optional>
 #include <random>
 
 namespace noteahead {
@@ -41,6 +42,11 @@ public:
     void setDecay(float decay);
     void setPitchDepth(float depth);
     void setPitchDecay(float decay);
+
+    //! Base frequency the kick pitch sweep settles to for @p tune (0..1), in Hz.
+    static double settledHz(float tune);
+    //! The Tune (0..1) whose settled pitch is @p hz, or nullopt when outside the range.
+    static std::optional<float> tuneForHz(double hz);
 
     void updateRates();
 

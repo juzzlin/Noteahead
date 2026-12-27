@@ -3936,6 +3936,10 @@
         <translation>Toonhoogtestemming van de geselecteerde stem.</translation>
     </message>
     <message>
+        <source>Sets Tune so the voice settles on a musical note.</source>
+        <translation>Stelt Tune zo in dat de stem uitklinkt op een muzieknoot.</translation>
+    </message>
+    <message>
         <source>Decay</source>
         <translation>Decay</translation>
     </message>
