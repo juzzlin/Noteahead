@@ -116,7 +116,7 @@ Full songs with Noteahead's built-in synths and drums only:
 
 Albums:
 
-- Arctic Music Project - Hypothermia ([Bandcamp](https://arcticmusicproject.bandcamp.com/album/hypothermia), [SoundCloud](https://soundcloud.com/arctic-music-project/sets/hypothermia), [Spotify](https://open.spotify.com/album/272ogN0MW1bwOkdaue2OkH))
+- Arctic Music Project - Hypothermia ([Bandcamp](https://arcticmusicproject.bandcamp.com/album/hypothermia), [SoundCloud](https://soundcloud.com/arctic-music-project/sets/hypothermia), [Spotify](https://open.spotify.com/album/55WKCkIcyUhxxO9E0uGq5l))
 - Arctic Music Project - Frozenland ([Bandcamp](https://arcticmusicproject.bandcamp.com/album/frozenland), [SoundCloud](https://soundcloud.com/arctic-music-project/sets/frozenland), [Spotify](https://open.spotify.com/album/2HeT6BtxMmA7Id6acNoevp))
 
 All **Arctic Music Project** songs (sequenced or completely produced with Noteahead):
