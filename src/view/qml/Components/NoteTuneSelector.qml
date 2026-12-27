@@ -41,6 +41,8 @@ ComboBox {
     displayText: currentIndex >= 0 && currentIndex < choices.length ? choices[currentIndex].note : qsTr("Note")
     popup: ColumnsPopup {
         comboBox: rootItem
+        maxSingleColumnCount: 0
+        columns: Math.min(4, Math.max(1, rootItem.count))
     }
     Binding {
         target: rootItem

@@ -44,7 +44,7 @@ Popup {
         }
         return widest;
     }
-    readonly property real cellWidth: inColumns ? Math.min(longestTextWidth + 2 * cellPadding + 4, roomWidth / columns) : comboBox.width - 2 * padding
+    readonly property real cellWidth: inColumns ? Math.min(longestTextWidth + 2 * cellPadding + 4, roomWidth / columns) : Math.max(comboBox.width - 2 * padding, Math.min(longestTextWidth + 2 * cellPadding + 4, roomWidth))
     readonly property int cellPadding: 8
     parent: Overlay.overlay
     padding: 1
@@ -57,7 +57,7 @@ Popup {
             y = Math.max(edgeMargin, (parent.height - height) / 2);
         } else {
             const below = comboBox.mapToItem(parent, 0, comboBox.height - 1);
-            x = below.x;
+            x = Math.max(edgeMargin, Math.min(below.x, parent.width - width - edgeMargin));
             y = Math.min(below.y, parent.height - height - edgeMargin);
         }
         grid.positionViewAtIndex(Math.max(0, comboBox.currentIndex), GridView.Contain);
