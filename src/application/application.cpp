@@ -272,8 +272,8 @@ Application::Application(int & argc, char ** argv)
   , m_playerService { std::make_shared<PlayerService>(m_midiService, m_mixerService, m_automationService, m_settingsService, m_sideChainService, m_jackService) }
   , m_keyService { std::make_shared<KeyService>(m_editorService, m_deviceService, m_settingsService) }
   , m_versionHistoryService { createVersionHistoryService() }
-  , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService) }
   , m_audioClipService { std::make_shared<AudioClipService>(m_editorService) }
+  , m_songOverviewController { std::make_shared<SongOverviewController>(m_editorService, m_playerService, m_mixerService, m_automationService, m_keyService, m_audioClipService) }
   , m_audioClipRecordingService { std::make_unique<AudioClipRecordingService>(m_editorService, m_deviceService, m_settingsService, m_audioClipService) }
   , m_recordingLatencyService { std::make_unique<RecordingLatencyService>(m_settingsService) }
   , m_noteRecordingService { std::make_shared<NoteRecordingService>(m_editorService, m_settingsService) }

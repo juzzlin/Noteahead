@@ -16,6 +16,7 @@
 #ifndef SONG_OVERVIEW_CONTROLLER_HPP
 #define SONG_OVERVIEW_CONTROLLER_HPP
 
+#include "../../application/service/audio_clip_shape.hpp"
 #include "../../application/service/song_overview_builder.hpp"
 
 #include <QObject>
@@ -29,6 +30,7 @@
 
 namespace noteahead {
 
+class AudioClipService;
 class AutomationService;
 class KeyService;
 class EditorService;
@@ -56,13 +58,14 @@ class SongOverviewController : public QObject
     Q_PROPERTY(int selectionCount READ selectionCount NOTIFY selectionChanged)
 
 public:
+    using AudioClipServiceS = std::shared_ptr<AudioClipService>;
     using AutomationServiceS = std::shared_ptr<AutomationService>;
     using KeyServiceS = std::shared_ptr<KeyService>;
     using EditorServiceS = std::shared_ptr<EditorService>;
     using MixerServiceS = std::shared_ptr<MixerService>;
     using PlayerServiceS = std::shared_ptr<PlayerService>;
 
-    SongOverviewController(EditorServiceS editorService, PlayerServiceS playerService, MixerServiceS mixerService, AutomationServiceS automationService, KeyServiceS keyService = nullptr, QObject * parent = nullptr);
+    SongOverviewController(EditorServiceS editorService, PlayerServiceS playerService, MixerServiceS mixerService, AutomationServiceS automationService, KeyServiceS keyService = nullptr, AudioClipServiceS audioClipService = nullptr, QObject * parent = nullptr);
 
     bool active() const;
     void setActive(bool active);
@@ -85,6 +88,9 @@ public:
     //! The column as the editor numbers it: from 1, in the order shown.
     int columnNumber(size_t track, size_t column) const;
 
+    //! What @p clip looks like, its file read in the background the first time it is asked for.
+    AudioClipShape clipShape(const SongOverview::Clip & clip) const;
+
     //! Where each position that plays @p pattern starts on the song's timeline, in lines: where an
     //! edit of the pattern shows.
     Q_INVOKABLE QVariantList rowStartLinesOfPattern(int pattern) const;
@@ -96,7 +102,9 @@ public:
     //! noteStartLine, noteLengthLines and
     //! noteLimitLine. On a lane also trackMutedAtPosition and columnMutedAtPosition, what the
     //! position mutes of its own, and columnNumber and columnCount, the column as the editor shows it.
-    Q_INVOKABLE QVariantMap targetAt(int row, int lane, double line, double pitch, double pitchTolerance) const;
+    //! Where there is no note but an audio clip, at @p laneFraction of the lane's height, the column is
+    //! the clip's, with isClip and clipName.
+    Q_INVOKABLE QVariantMap targetAt(int row, int lane, double line, double pitch, double pitchTolerance, double laneFraction = 0.0) const;
 
     //! The audible notes of @p row that start in [@p fromLine, @p toLine), as maps of lane, pitch,
     //! velocity and songLine: what the playhead has just reached.
@@ -132,11 +140,15 @@ signals:
     //! A mute or solo changed: nothing to rebuild, only to repaint.
     void mixChanged();
     void selectionChanged();
+    //! Clips look different: only to repaint, as notes and layout stay.
+    void clipsChanged();
 
 private:
     //! Asks for a rebuild on the next pass of the event loop, so a paste of a thousand notes
     //! rebuilds once.
     void scheduleRefresh();
+    //! The clips as the editor shows them, those being dragged or recorded included
+    void updateClips();
     void updatePlayheadFromEditor();
     void updatePlayheadFromTick(quint64 tick);
     void setPlayhead(int row, double line);
@@ -153,6 +165,7 @@ private:
     MixerServiceS m_mixerService;
     AutomationServiceS m_automationService;
     KeyServiceS m_keyService;
+    AudioClipServiceS m_audioClipService;
 
     SongOverview m_overview;
     std::set<Position> m_selection;

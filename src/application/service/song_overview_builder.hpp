@@ -16,11 +16,13 @@
 #ifndef SONG_OVERVIEW_BUILDER_HPP
 #define SONG_OVERVIEW_BUILDER_HPP
 
+#include "../../domain/tracker/audio_clip.hpp"
 #include "../../domain/tracker/musical_key.hpp"
 #include "../position.hpp"
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -73,6 +75,17 @@ struct SongOverview
         std::vector<std::optional<double>> values;
     };
 
+    //! An audio clip, cut to its pattern as it is when it plays.
+    struct Clip
+    {
+        double startLine { 0.0 };
+        double lengthLines { 0.0 };
+        double framesPerLine { 0.0 };
+        size_t track { 0 };
+        size_t column { 0 };
+        AudioClip audio;
+    };
+
     struct Pattern
     {
         size_t lineCount { 0 };
@@ -81,6 +94,7 @@ struct SongOverview
         //! overlap the last one is the one on top.
         std::vector<Note> notes;
         std::vector<Curve> curves;
+        std::vector<Clip> clips;
     };
 
     //! A song position: where its pattern starts on the song's timeline, in lines.
@@ -110,6 +124,9 @@ struct SongOverview
         std::string name;
         uint8_t lowestPitch { 54 };
         uint8_t highestPitch { 65 };
+        //! The columns with audio clips anywhere in the song, left to right as the editor shows them.
+        //! They share the height of the lane, so that takes played together can be told apart.
+        std::vector<size_t> clipColumns {};
     };
 
     std::vector<Row> rows;
@@ -125,6 +142,15 @@ struct SongOverview
     static SongOverview build(const Song & song);
     //! With the enabled automations of @p automationService as curves.
     static SongOverview build(const Song & song, const AutomationService & automationService);
+
+    //! The clips of a pattern's column, by pattern, track and column
+    using ClipSource = std::function<AudioClipList(size_t pattern, size_t track, size_t column)>;
+    //! Replaces the audio clips by those @p clipSource has for the columns of @p song.
+    void setClips(const Song & song, const ClipSource & clipSource);
+
+    //! The clip of @p track under @p line (in @p row's pattern), @p laneFraction of the lane's height
+    //! down from its top.
+    std::optional<Clip> clipAt(size_t row, size_t track, double line, double laneFraction) const;
 
     //! The note of @p track under @p line (in @p row's pattern) and @p pitch, within
     //! @p pitchTolerance semitones: the one drawn last where several are, which is the one seen.

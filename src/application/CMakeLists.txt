@@ -41,6 +41,7 @@ set(HEADER_FILES
     service/mixing_overview_service.hpp
     service/audio_clip_recording_service.hpp
     service/audio_clip_service.hpp
+    service/audio_clip_shape.hpp
     service/audio_service.hpp
     service/drum_hit_preview.hpp
     service/dummy_audio_service.hpp
@@ -133,6 +134,7 @@ set(SOURCE_FILES
     service/mixing_overview_service.cpp
     service/audio_clip_recording_service.cpp
     service/audio_clip_service.cpp
+    service/audio_clip_shape.cpp
     service/audio_service.cpp
     service/drum_hit_preview.cpp
     service/dummy_audio_service.cpp

@@ -17,6 +17,7 @@
 
 #include "../../application/note_converter.hpp"
 #include "../../application/position.hpp"
+#include "../../application/service/audio_clip_service.hpp"
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/editor_service.hpp"
 #include "../../application/service/key_service.hpp"
@@ -31,13 +32,14 @@
 
 namespace noteahead {
 
-SongOverviewController::SongOverviewController(EditorServiceS editorService, PlayerServiceS playerService, MixerServiceS mixerService, AutomationServiceS automationService, KeyServiceS keyService, QObject * parent)
+SongOverviewController::SongOverviewController(EditorServiceS editorService, PlayerServiceS playerService, MixerServiceS mixerService, AutomationServiceS automationService, KeyServiceS keyService, AudioClipServiceS audioClipService, QObject * parent)
   : QObject { parent }
   , m_editorService { std::move(editorService) }
   , m_playerService { std::move(playerService) }
   , m_mixerService { std::move(mixerService) }
   , m_automationService { std::move(automationService) }
   , m_keyService { std::move(keyService) }
+  , m_audioClipService { std::move(audioClipService) }
 {
     if (m_editorService) {
         // Everything that changes what is drawn. Each only asks for a rebuild, which an inactive
@@ -55,6 +57,9 @@ SongOverviewController::SongOverviewController(EditorServiceS editorService, Pla
         connect(editor, &EditorService::patternCreated, this, refresh);
         connect(editor, &EditorService::patternsDeleted, this, refresh);
         connect(editor, &EditorService::linesPerBeatChanged, this, refresh);
+        // The tempo is what says how many lines a clip covers
+        connect(editor, &EditorService::beatsPerMinuteChanged, this, refresh);
+        connect(editor, &EditorService::audioClipsChanged, this, refresh);
         connect(editor, &EditorService::trackAdded, this, refresh);
         connect(editor, &EditorService::trackDeleted, this, refresh);
         connect(editor, &EditorService::trackMoved, this, refresh);
@@ -69,6 +74,12 @@ SongOverviewController::SongOverviewController(EditorServiceS editorService, Pla
     if (m_automationService) {
         // An automation added, edited, enabled or deleted
         connect(m_automationService.get(), &AutomationService::lineDataChanged, this, [this] { scheduleRefresh(); });
+    }
+    if (m_audioClipService) {
+        const auto clips = m_audioClipService.get();
+        connect(clips, &AudioClipService::waveformsChanged, this, &SongOverviewController::clipsChanged);
+        connect(clips, &AudioClipService::shownAudioClipsChanged, this, &SongOverviewController::updateClips);
+        connect(clips, &AudioClipService::recordingShown, this, &SongOverviewController::updateClips);
     }
     if (m_keyService) {
         connect(m_keyService.get(), &KeyService::keysChanged, this, [this] { scheduleRefresh(); });
@@ -159,6 +170,18 @@ bool SongOverviewController::isColumnAudible(size_t track, size_t column) const
     return !m_mixerService || m_mixerService->shouldColumnPlay(track, column);
 }
 
+AudioClipShape SongOverviewController::clipShape(const SongOverview::Clip & clip) const
+{
+    const auto startFrame = static_cast<double>(clip.audio.startFrame);
+    return { m_audioClipService ? m_audioClipService->waveform(clip.audio.filePath) : nullptr,
+             startFrame,
+             startFrame + clip.lengthLines * clip.framesPerLine,
+             clip.audio.sampleRate,
+             clip.audio.gain(),
+             static_cast<double>(clip.audio.fadeInFrames),
+             static_cast<double>(clip.audio.fadeOutFrames) };
+}
+
 QVariantList SongOverviewController::rowStartLinesOfPattern(int pattern) const
 {
     QVariantList startLines;
@@ -170,7 +193,7 @@ QVariantList SongOverviewController::rowStartLinesOfPattern(int pattern) const
     return startLines;
 }
 
-QVariantMap SongOverviewController::targetAt(int row, int lane, double line, double pitch, double pitchTolerance) const
+QVariantMap SongOverviewController::targetAt(int row, int lane, double line, double pitch, double pitchTolerance, double laneFraction) const
 {
     if (row < 0 || static_cast<size_t>(row) >= m_overview.rows.size() || lane >= static_cast<int>(m_overview.tracks.size())) {
         return { { "valid", false } };
@@ -212,6 +235,15 @@ QVariantMap SongOverviewController::targetAt(int row, int lane, double line, dou
         target["noteLengthLines"] = note->lengthLines;
         target["noteLimitLine"] = static_cast<double>(note->limitLine);
         addPositionMutes(target, overviewRow, note->track, note->column);
+        return target;
+    }
+
+    if (const auto clip = m_overview.clipAt(static_cast<size_t>(row), track.index, line, laneFraction); clip) {
+        target["track"] = static_cast<quint64>(clip->track);
+        target["column"] = static_cast<quint64>(clip->column);
+        target["isClip"] = true;
+        target["clipName"] = QString::fromStdString(clip->audio.name);
+        addPositionMutes(target, overviewRow, clip->track, clip->column);
         return target;
     }
 
@@ -319,10 +351,23 @@ void SongOverviewController::refresh()
     if (m_keyService) {
         m_overview.setKeyChanges(m_keyService->keyChanges());
     }
+    updateClips();
     pruneSelection();
     emit overviewChanged();
     // The playhead's place on the timeline moves with the rows before it
     emit playheadChanged();
+}
+
+void SongOverviewController::updateClips()
+{
+    if (!m_active || !m_editorService || !m_editorService->song()) {
+        return;
+    }
+    const auto song = m_editorService->song();
+    m_overview.setClips(*song, [this, &song](size_t pattern, size_t track, size_t column) {
+        return m_audioClipService ? m_audioClipService->shownAudioClips({ pattern, track, column }) : song->audioClips(pattern, track, column);
+    });
+    emit clipsChanged();
 }
 
 int SongOverviewController::selectionCount() const

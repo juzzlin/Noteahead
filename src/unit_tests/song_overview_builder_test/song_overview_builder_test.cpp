@@ -16,6 +16,7 @@
 #include "song_overview_builder_test.hpp"
 
 #include "../../application/position.hpp"
+#include "../../application/service/audio_clip_service.hpp"
 #include "../../application/service/automation_service.hpp"
 #include "../../application/service/editor_service.hpp"
 #include "../../application/service/song_overview_builder.hpp"
@@ -25,6 +26,7 @@
 #include "unit_tests/runner/test_runner.hpp"
 
 #include <QCoreApplication>
+#include <QSignalSpy>
 #include <QTest>
 
 #include <algorithm>
@@ -52,6 +54,23 @@ void setNoteOff(Song & song, size_t pattern, size_t track, size_t column, size_t
 const SongOverview::Pattern & patternOf(const SongOverview & overview, size_t pattern)
 {
     return overview.patterns.at(pattern);
+}
+
+AudioClip makeClip(uint64_t id, size_t line, uint64_t frameCount)
+{
+    AudioClip clip;
+    clip.id = id;
+    clip.filePath = "take.wav";
+    clip.name = "take";
+    clip.line = line;
+    clip.frameCount = frameCount;
+    clip.sampleRate = 48000;
+    return clip;
+}
+
+SongOverview::ClipSource clipsOf(const Song & song)
+{
+    return [&song](size_t pattern, size_t track, size_t column) { return song.audioClips(pattern, track, column); };
 }
 
 struct ControllerContext
@@ -696,6 +715,125 @@ void SongOverviewBuilderTest::test_controller_positionMuted_shouldRebuild()
     QCoreApplication::processEvents();
 
     QVERIFY(context.controller->overview().rows.at(1).isSilenced(3, 0));
+}
+
+void SongOverviewBuilderTest::test_setClips_shouldPlaceTheClipCutToItsPattern()
+{
+    Song song;
+    song.setBeatsPerMinute(120);
+    song.setLinesPerBeat(4);
+    auto clip = makeClip(1, 60, 48000); // A second, eight lines
+    clip.delayTicks = song.ticksPerLine() / 2;
+    song.setAudioClips(0, 0, 0, { makeClip(2, 4, 48000), clip });
+    auto overview = SongOverview::build(song);
+
+    overview.setClips(song, clipsOf(song));
+
+    const auto & clips = patternOf(overview, 0).clips;
+    QCOMPARE(clips.size(), size_t { 2 });
+    QCOMPARE(clips.at(0).startLine, 4.0);
+    QCOMPARE(clips.at(0).lengthLines, 8.0);
+    QCOMPARE(clips.at(1).startLine, 60.5);
+    QCOMPARE(clips.at(1).lengthLines, 3.5);
+}
+
+void SongOverviewBuilderTest::test_setClips_severalColumns_shouldShareTheLane()
+{
+    Song song;
+    song.addColumn(0);
+    song.addColumn(0);
+    song.setAudioClips(0, 0, 0, { makeClip(1, 0, 480000) });
+    song.setAudioClips(0, 0, 2, { makeClip(2, 0, 480000) });
+    auto overview = SongOverview::build(song);
+
+    overview.setClips(song, clipsOf(song));
+
+    // The column without audio takes no room
+    QCOMPARE(overview.tracks.at(0).clipColumns, (std::vector<size_t> { 0, 2 }));
+    QVERIFY(overview.tracks.at(1).clipColumns.empty());
+    QCOMPARE(overview.clipAt(0, 0, 1.0, 0.2)->audio.id, uint64_t { 1 });
+    QCOMPARE(overview.clipAt(0, 0, 1.0, 0.8)->audio.id, uint64_t { 2 });
+    QVERIFY(!overview.clipAt(0, 1, 1.0, 0.2));
+}
+
+void SongOverviewBuilderTest::test_controller_targetAt_audioClip_shouldGoToItsColumn()
+{
+    const auto context = createControllerContext();
+    context.song->addColumn(2);
+    context.song->setAudioClips(0, 2, 1, { makeClip(1, 4, 48000) });
+    context.controller->setActive(true);
+
+    const auto target = context.controller->targetAt(0, 2, 5.5, 60.0, 0.5, 0.5);
+
+    QVERIFY(target["isClip"].toBool());
+    QVERIFY(!target["isNote"].toBool());
+    QCOMPARE(target["clipName"].toString(), QString { "take" });
+    QCOMPARE(target["column"].toULongLong(), quint64 { 1 });
+    QCOMPARE(target["line"].toULongLong(), quint64 { 5 });
+    QVERIFY(!context.controller->targetAt(0, 2, 1.0, 60.0, 0.5, 0.5).contains("isClip"));
+}
+
+void SongOverviewBuilderTest::test_controller_targetAt_noteOnAudioClip_shouldBeTheNote()
+{
+    const auto context = createControllerContext();
+    context.song->setAudioClips(0, 0, 0, { makeClip(1, 0, 480000) });
+    setNoteOn(*context.song, 0, 0, 0, 0, 60);
+    context.controller->setActive(true);
+
+    QVERIFY(context.controller->targetAt(0, 0, 1.0, 60.0, 0.5, 0.5)["isNote"].toBool());
+    QVERIFY(context.controller->targetAt(0, 0, 1.0, 64.0, 0.5, 0.5)["isClip"].toBool());
+}
+
+void SongOverviewBuilderTest::test_controller_audioClipsChanged_shouldRebuild()
+{
+    const auto context = createControllerContext();
+    context.controller->setActive(true);
+    QVERIFY(patternOf(context.controller->overview(), 0).clips.empty());
+
+    context.editorService->setAudioClips({ 0, 0, 0 }, { makeClip(1, 0, 48000) });
+    QCoreApplication::processEvents();
+    QCOMPARE(patternOf(context.controller->overview(), 0).clips.size(), size_t { 1 });
+
+    context.editorService->undo();
+    QCoreApplication::processEvents();
+    QVERIFY(patternOf(context.controller->overview(), 0).clips.empty());
+}
+
+void SongOverviewBuilderTest::test_controller_tempoChanged_shouldChangeTheClipLength()
+{
+    const auto context = createControllerContext();
+    context.editorService->setBeatsPerMinute(120);
+    context.song->setAudioClips(0, 0, 0, { makeClip(1, 0, 48000) });
+    context.controller->setActive(true);
+    const auto length = patternOf(context.controller->overview(), 0).clips.at(0).lengthLines;
+
+    context.editorService->setBeatsPerMinute(60);
+    QCoreApplication::processEvents();
+
+    QCOMPARE(patternOf(context.controller->overview(), 0).clips.at(0).lengthLines, length / 2.0);
+}
+
+void SongOverviewBuilderTest::test_controller_recordingShown_shouldShowTheRecording()
+{
+    const auto editorService = std::make_shared<EditorService>();
+    const auto audioClipService = std::make_shared<AudioClipService>(editorService);
+    SongOverviewController controller { editorService, nullptr, nullptr, nullptr, nullptr, audioClipService };
+    controller.setActive(true);
+    QSignalSpy overviewSpy { &controller, &SongOverviewController::overviewChanged };
+    QSignalSpy clipsSpy { &controller, &SongOverviewController::clipsChanged };
+
+    audioClipService->showRecording("take.wav", { { -0.5f, 0.25f } }, { { { 0, 1, 0 }, { makeClip(1, 0, 48000) } } });
+
+    // A take grows many times a second, which must not rebuild the notes
+    QCOMPARE(clipsSpy.count(), 1);
+    QCOMPARE(overviewSpy.count(), 0);
+    const auto & clips = patternOf(controller.overview(), 0).clips;
+    QCOMPARE(clips.size(), size_t { 1 });
+    const auto shape = controller.clipShape(clips.at(0));
+    QCOMPARE(shape.peakAt(0.0, 128.0), (std::optional<WaveformPeak> { { -0.5f, 0.25f } }));
+
+    audioClipService->endRecording();
+    QVERIFY(patternOf(controller.overview(), 0).clips.empty());
 }
 
 } // namespace noteahead

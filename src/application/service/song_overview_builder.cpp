@@ -190,6 +190,55 @@ SongOverview SongOverview::build(const Song & song, const AutomationService & au
     return buildOverview(song, &automationService);
 }
 
+void SongOverview::setClips(const Song & song, const ClipSource & clipSource)
+{
+    for (auto && [patternIndex, pattern] : patterns) {
+        pattern.clips.clear();
+    }
+    const auto beatsPerMinute = static_cast<double>(song.beatsPerMinute());
+    const double ticksPerLine = static_cast<double>(std::max<size_t>(song.ticksPerLine(), 1));
+    for (auto && track : tracks) {
+        track.clipColumns.clear();
+        for (auto && columnIndex : song.columnIndices(track.index)) {
+            bool hasClips = false;
+            for (auto && [patternIndex, pattern] : patterns) {
+                for (auto && audio : clipSource(patternIndex, track.index, columnIndex)) {
+                    const double framesPerLine = audio.framesPerLine(beatsPerMinute, linesPerBeat);
+                    const double startLine = static_cast<double>(audio.line) + static_cast<double>(audio.delayTicks) / ticksPerLine;
+                    if (framesPerLine <= 0.0 || startLine >= static_cast<double>(pattern.lineCount)) {
+                        continue;
+                    }
+                    const double lengthLines = std::min(static_cast<double>(audio.frameCount) / framesPerLine, static_cast<double>(pattern.lineCount) - startLine);
+                    pattern.clips.push_back({ startLine, lengthLines, framesPerLine, track.index, columnIndex, audio });
+                    hasClips = true;
+                }
+            }
+            if (hasClips) {
+                track.clipColumns.push_back(columnIndex);
+            }
+        }
+    }
+}
+
+std::optional<SongOverview::Clip> SongOverview::clipAt(size_t row, size_t track, double line, double laneFraction) const
+{
+    const auto lane = trackPosition(track);
+    if (row >= rows.size() || !lane || laneFraction < 0.0 || laneFraction > 1.0) {
+        return {};
+    }
+    const auto pattern = patterns.find(rows.at(row).pattern);
+    const auto & columns = tracks.at(*lane).clipColumns;
+    if (pattern == patterns.end() || columns.empty()) {
+        return {};
+    }
+    const auto column = columns.at(std::min(static_cast<size_t>(laneFraction * static_cast<double>(columns.size())), columns.size() - 1));
+    const auto isUnder = [&](auto && clip) {
+        return clip.track == track && clip.column == column && line >= clip.startLine && line < clip.startLine + clip.lengthLines;
+    };
+    const auto clip = std::ranges::find_if(pattern->second.clips, isUnder);
+    return clip != pattern->second.clips.end() ? std::optional { *clip } : std::nullopt;
+}
+
 std::optional<SongOverview::Note> SongOverview::noteAt(size_t row, size_t track, double line, double pitch, double pitchTolerance) const
 {
     if (row >= rows.size()) {

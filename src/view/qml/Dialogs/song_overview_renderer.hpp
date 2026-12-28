@@ -48,6 +48,8 @@ class SongOverviewRenderer : public QQuickPaintedItem
 
     Q_PROPERTY(QObject * controller READ controller WRITE setController NOTIFY controllerChanged)
     Q_PROPERTY(QColor accentColor READ accentColor WRITE setAccentColor NOTIFY accentColorChanged)
+    //! What the editor draws its audio clips in.
+    Q_PROPERTY(QColor audioClipColor READ audioClipColor WRITE setAudioClipColor NOTIFY audioClipColorChanged)
     //! Whether the automations are drawn over the notes.
     Q_PROPERTY(bool automationsVisible READ automationsVisible WRITE setAutomationsVisible NOTIFY automationsVisibleChanged)
     //! The palette the editor draws its automation curves in, picked from by a curve's colorIndex.
@@ -96,6 +98,9 @@ public:
 
     QColor accentColor() const;
     void setAccentColor(const QColor & color);
+
+    QColor audioClipColor() const;
+    void setAudioClipColor(const QColor & color);
 
     bool automationsVisible() const;
     void setAutomationsVisible(bool visible);
@@ -146,7 +151,7 @@ public:
     Q_INVOKABLE qreal pitchY(int lane, int pitch) const;
 
     //! What is under view point (@p x, @p y): SongOverviewController::targetAt()'s map, plus row
-    //! and lane, and for a note its bar as barX, barY, barWidth and barHeight in content coordinates.
+    //! and lane, and for a note its bar as barX, barY, barWidth and barHeight in content coordinates, as for an audio clip.
     //! On a track's name: valid, isTrack and track, and isFocusButton on its focus button. With @p includeCurves, a drawn automation curve
     //! near the point comes first: valid, isCurve, curveKind, automationId, comment, controller (-1
     //! for none), parameter, trackName, row and lane.
@@ -168,6 +173,7 @@ public:
 signals:
     void controllerChanged();
     void accentColorChanged();
+    void audioClipColorChanged();
     void automationsVisibleChanged();
     void automationCurveColorsChanged();
     void trackColorsChanged();
@@ -223,6 +229,10 @@ private:
     //! What @p row mutes of @p track's lane, over its @p block: a muted track hatched and labelled,
     //! a muted column marked along the top with its number.
     void paintPositionMutes(QPainter * painter, const SongOverview::Row & row, size_t track, const QRectF & block, bool trackMuted) const;
+    //! Where @p clip of the row starting at @p rowStart is drawn: across the part of the lane its column has.
+    QRectF clipRect(const SongOverview::Clip & clip, const SongOverview::Track & track, double rowStart, const LaneGeometry & geometry) const;
+    //! The clips of @p track in @p row, under its notes.
+    void paintClips(QPainter * painter, const SongOverview::Row & row, const std::vector<SongOverview::Clip> & clips, const SongOverview::Track & track, const LaneGeometry & geometry) const;
     //! The curves of @p track in the row starting at @p rowStart, over the lane at @p top.
     void paintCurves(QPainter * painter, const std::vector<SongOverview::Curve> & curves, size_t track, double rowStart, const LaneGeometry & geometry, double firstLine, double lastLine) const;
     //! The curve of the lane at @p lane in @p row nearest content point @p point, within reach.
@@ -230,6 +240,7 @@ private:
 
     QPointer<SongOverviewController> m_controller;
     QColor m_accentColor { "#ffaa00" };
+    QColor m_audioClipColor { "#4fa3c7" };
     bool m_automationsVisible { true };
     QList<QColor> m_automationCurveColors;
     QList<QColor> m_trackColors;

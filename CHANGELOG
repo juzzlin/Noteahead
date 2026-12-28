@@ -25,6 +25,8 @@ New features:
 
   - Clip changes are described in the version history
 
+  - Drawn as waveforms in the Song Overview
+
   - An audio file longer than the pattern can play on over the next ones, with patterns added to the song as needed
 
   - Audio over several patterns follows when the tempo changes

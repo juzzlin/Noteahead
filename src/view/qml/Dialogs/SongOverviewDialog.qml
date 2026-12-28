@@ -504,6 +504,7 @@ AnimatedDialog {
                         scrollY: flickable.contentY
                         controller: songOverviewController
                         accentColor: themeService.accentColor
+                        audioClipColor: themeService.audioClipColor
                         automationsVisible: settingsService.songOverviewAutomationsVisible
                         automationCurveColors: themeService.automationCurveColors
                         trackColors: themeService.trackHeaderTextColors
@@ -830,8 +831,8 @@ AnimatedDialog {
                         ToolTip {
                             x: overviewMouseArea.mouseX + 16
                             y: overviewMouseArea.mouseY + 20
-                            visible: overviewMouseArea.containsMouse && root.noteDrag === null && root.pan === null && root.bandSelect === null && (root.hover.isNote === true || root.hover.isTrack === true || root.hover.isCurve === true || root.hover.isStrip === true)
-                            text: root.hover.isStrip === true ? root.hover.stripToolTip : root.hover.isFocusButton === true ? root.focusToolTip(root.hover.track) : root.hover.isTrack === true ? root.trackToolTip(root.hover.track) : root.hover.isCurve === true ? root.hover.trackName + "  " + root.curveName(root.hover) : root.hover.isNote === true ? root.hover.trackName + "  " + root.hover.noteName + "  " + qsTr("Line") + " " + root.hover.line + ((root.hover.trackMutedAtPosition === true || root.hover.columnMutedAtPosition === true) ? "  " + qsTr("(muted at position %1)").arg(root.hover.position) : "") : ""
+                            visible: overviewMouseArea.containsMouse && root.noteDrag === null && root.pan === null && root.bandSelect === null && (root.hover.isNote === true || root.hover.isClip === true || root.hover.isTrack === true || root.hover.isCurve === true || root.hover.isStrip === true)
+                            text: root.hover.isStrip === true ? root.hover.stripToolTip : root.hover.isFocusButton === true ? root.focusToolTip(root.hover.track) : root.hover.isTrack === true ? root.trackToolTip(root.hover.track) : root.hover.isCurve === true ? root.hover.trackName + "  " + root.curveName(root.hover) : (root.hover.isNote === true || root.hover.isClip === true) ? root.hover.trackName + "  " + (root.hover.isNote === true ? root.hover.noteName : root.hover.clipName) + "  " + qsTr("Line") + " " + root.hover.line + ((root.hover.trackMutedAtPosition === true || root.hover.columnMutedAtPosition === true) ? "  " + qsTr("(muted at position %1)").arg(root.hover.position) : "") : ""
                             delay: Constants.toolTipDelay
                             timeout: Constants.toolTipTimeout
                         }

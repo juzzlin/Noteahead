@@ -16,8 +16,8 @@
 #include "note_column_renderer.hpp"
 
 #include "../../../application/models/note_column_model.hpp"
+#include "../../../application/service/audio_clip_shape.hpp"
 #include "../../../common/constants/ui_keys.hpp"
-#include "../../../domain/dsp/audio_clip_player.hpp"
 
 #include <QAbstractListModel>
 #include <QFontMetricsF>
@@ -38,8 +38,6 @@ constexpr int LineTextCharacters { 14 };
 constexpr qreal CellMarginPx { 2.0 };
 //! How far from an end of an audio clip a drag still takes hold of the end, in pixels
 constexpr qreal AudioClipEndReach { 6.0 };
-//! What a pixel of an audio clip covers at least, a cycle of a low note: with less, a bass draws as a comb
-constexpr double MinWaveformPixelSeconds { 0.02 };
 
 } // namespace
 
@@ -491,22 +489,18 @@ void NoteColumnRenderer::paintAudioClips(QPainter * painter, const std::vector<N
         };
         painter->fillRect(QRectF(0.0, visibleTop, width(), visibleBottom - visibleTop), shade(0.15));
 
-        if (clip.waveform && clip.waveform->peaks.empty()) {
+        const double endFrame = clip.startFrame + (clip.endRow - clip.startRow) * clip.framesPerRow;
+        const AudioClipShape shape { clip.waveform, clip.startFrame, endFrame, static_cast<uint32_t>(clip.sampleRate), clip.gain, clip.fadeInFrames, clip.fadeOutFrames };
+        if (shape.isMissing()) {
             // The file is missing or cannot be read
             painter->fillRect(QRectF(0.0, visibleTop, width(), visibleBottom - visibleTop), QBrush { shade(0.5), Qt::BDiagPattern });
         } else if (clip.waveform) {
             const QColor color = shade(0.7);
             const double framesPerPixel = clip.framesPerRow / rowHeight;
-            const double reach = std::max(framesPerPixel, MinWaveformPixelSeconds * clip.sampleRate) / 2.0;
-            const double endFrame = clip.startFrame + (clip.endRow - clip.startRow) * clip.framesPerRow;
             for (int y = static_cast<int>(visibleTop); y < visibleBottom; y++) {
-                const double centerFrame = clip.startFrame + (y + 0.5 - top) * framesPerPixel;
-                const double firstFrame = std::max(clip.startFrame, centerFrame - reach);
-                const double lastFrame = std::min(endFrame, centerFrame + reach);
-                if (const auto peak = clip.waveform->peak(firstFrame, lastFrame); peak) {
-                    const double level = clip.gain * AudioClipPlayer::fadeLevel(centerFrame, clip.startFrame, endFrame, clip.fadeInFrames, clip.fadeOutFrames);
-                    const qreal left = centerX + std::clamp(peak->min * level, -1.0, 0.0) * amplitude;
-                    const qreal right = centerX + std::clamp(peak->max * level, 0.0, 1.0) * amplitude;
+                if (const auto peak = shape.peakAt(clip.startFrame + (y + 0.5 - top) * framesPerPixel, framesPerPixel); peak) {
+                    const qreal left = centerX + static_cast<qreal>(peak->min) * amplitude;
+                    const qreal right = centerX + static_cast<qreal>(peak->max) * amplitude;
                     // At least a pixel wide, so that silence is a line down the middle
                     painter->fillRect(QRectF(left, y, std::max(1.0, right - left), 1.0), color);
                 }

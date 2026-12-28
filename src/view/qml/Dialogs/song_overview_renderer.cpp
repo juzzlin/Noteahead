@@ -59,6 +59,8 @@ constexpr int BeatsPerBar { 4 };
 constexpr qreal HitSlopPixels { 3.0 };
 //! Keeps a curve's top and bottom off the lane's edges.
 constexpr qreal CurvePadding { 4.0 };
+//! Keeps the loudest audio off the edges of its part of the lane.
+constexpr qreal ClipPadding { 2.0 };
 constexpr qreal CurveThickness { 1.5 };
 //! Over the notes, but not hiding them.
 constexpr double CurveAlpha { 0.85 };
@@ -143,6 +145,7 @@ void SongOverviewRenderer::setController(QObject * controller)
             update();
         });
         connect(m_controller, &SongOverviewController::mixChanged, this, [this] { update(); });
+        connect(m_controller, &SongOverviewController::clipsChanged, this, [this] { update(); });
         connect(m_controller, &SongOverviewController::selectionChanged, this, [this] { update(); });
     }
     emit controllerChanged();
@@ -161,6 +164,20 @@ void SongOverviewRenderer::setAccentColor(const QColor & color)
     if (m_accentColor != color) {
         m_accentColor = color;
         emit accentColorChanged();
+        update();
+    }
+}
+
+QColor SongOverviewRenderer::audioClipColor() const
+{
+    return m_audioClipColor;
+}
+
+void SongOverviewRenderer::setAudioClipColor(const QColor & color)
+{
+    if (m_audioClipColor != color) {
+        m_audioClipColor = color;
+        emit audioClipColorChanged();
         update();
     }
 }
@@ -714,7 +731,7 @@ QVariantMap SongOverviewRenderer::hitTest(qreal x, qreal y, bool includeCurves) 
     const auto scale = pitchScale(*shownLane, geometry);
     const double pitch = scale.highest - (contentY - scale.top) / scale.pixelsPerSemitone + 0.5;
     const double tolerance = std::max(0.5, HitSlopPixels / scale.pixelsPerSemitone);
-    auto target = m_controller->targetAt(static_cast<int>(*row), lane, line, pitch, tolerance);
+    auto target = m_controller->targetAt(static_cast<int>(*row), lane, line, pitch, tolerance, (contentY - geometry.top) / geometry.height);
     target["row"] = static_cast<int>(*row);
     target["lane"] = lane;
     if (target.value("isNote").toBool()) {
@@ -726,6 +743,15 @@ QVariantMap SongOverviewRenderer::hitTest(qreal x, qreal y, bool includeCurves) 
             target["barWidth"] = bar.width();
             target["barHeight"] = bar.height();
             target["selected"] = m_controller->isSelected(SongOverview::notePosition(overview.rows.at(*row).pattern, *note));
+        }
+    } else if (target.value("isClip").toBool()) {
+        const auto & track = overview.tracks.at(*shownLane);
+        if (const auto clip = overview.clipAt(*row, track.index, line, (contentY - geometry.top) / geometry.height); clip) {
+            const auto rect = clipRect(*clip, track, static_cast<double>(overview.rows.at(*row).startLine), geometry);
+            target["barX"] = rect.x();
+            target["barY"] = rect.y();
+            target["barWidth"] = rect.width();
+            target["barHeight"] = rect.height();
         }
     }
     return target;
@@ -803,6 +829,7 @@ void SongOverviewRenderer::paintLanes(QPainter * painter) const
 
             const bool trackMuted = row.mutedTracks.contains(track.index);
             if (const auto pattern = overview.patterns.find(row.pattern); pattern != overview.patterns.end()) {
+                paintClips(painter, row, pattern->second.clips, track, geometry);
                 for (auto && note : pattern->second.notes) {
                     if (note.track != track.index) {
                         continue;
@@ -851,6 +878,69 @@ void SongOverviewRenderer::paintLanes(QPainter * painter) const
         }
     }
     painter->restore();
+}
+
+QRectF SongOverviewRenderer::clipRect(const SongOverview::Clip & clip, const SongOverview::Track & track, double rowStart, const LaneGeometry & geometry) const
+{
+    const auto column = std::ranges::find(track.clipColumns, clip.column);
+    const double height = geometry.height / static_cast<double>(std::max<size_t>(track.clipColumns.size(), 1));
+    const double top = geometry.top + static_cast<double>(std::distance(track.clipColumns.begin(), column)) * height;
+    return { songLineX(rowStart + clip.startLine), top, std::max(clip.lengthLines * m_pixelsPerLine, 1.0), height };
+}
+
+void SongOverviewRenderer::paintClips(QPainter * painter, const SongOverview::Row & row, const std::vector<SongOverview::Clip> & clips, const SongOverview::Track & track, const LaneGeometry & geometry) const
+{
+    const double viewLeft = m_scrollX + TrackColumnWidth;
+    const double viewRight = m_scrollX + width();
+    for (auto && clip : clips) {
+        if (clip.track != track.index) {
+            continue;
+        }
+        const auto rect = clipRect(clip, track, static_cast<double>(row.startLine), geometry);
+        const double left = std::max(rect.left(), viewLeft);
+        const double right = std::min(rect.right(), viewRight);
+        if (right <= left) {
+            continue;
+        }
+        if (row.isSilenced(clip.track, clip.column)) {
+            // An outline only, as for a note that is left out
+            painter->setPen(QPen { MutedNoteOutline, 1.0 });
+            painter->setBrush(Qt::NoBrush);
+            painter->drawRect(rect.adjusted(0.5, 0.5, -0.5, -0.5));
+            continue;
+        }
+
+        const double strength = m_controller->isColumnAudible(clip.track, clip.column) ? 1.0 : 0.25;
+        const auto shade = [&](double alpha) {
+            QColor color = m_audioClipColor;
+            color.setAlphaF(static_cast<float>(alpha * strength));
+            return color;
+        };
+        const QRectF visible { left, rect.top(), right - left, rect.height() };
+        painter->fillRect(visible, shade(0.15));
+
+        const auto shape = m_controller->clipShape(clip);
+        if (shape.isMissing()) {
+            // The file is missing or cannot be read
+            painter->fillRect(visible, QBrush { shade(0.5), Qt::BDiagPattern });
+        } else if (shape.waveform) {
+            const QColor color = shade(0.7);
+            const double framesPerPixel = clip.framesPerLine / m_pixelsPerLine;
+            const double centerY = rect.center().y();
+            const double amplitude = std::max(rect.height() / 2.0 - ClipPadding, 1.0);
+            for (double x = std::floor(left); x < right; x += 1.0) {
+                const double centerFrame = std::clamp(shape.startFrame + (x + 0.5 - rect.left()) * framesPerPixel, shape.startFrame, shape.endFrame);
+                if (const auto peak = shape.peakAt(centerFrame, framesPerPixel); peak) {
+                    const double top = centerY - static_cast<double>(peak->max) * amplitude;
+                    const double bottom = centerY - static_cast<double>(peak->min) * amplitude;
+                    // At least a pixel high, so that silence is a line along the middle
+                    painter->fillRect(QRectF { x, top, 1.0, std::max(bottom - top, 1.0) }, color);
+                }
+            }
+        }
+        painter->fillRect(QRectF { rect.left(), rect.top(), 1.0, rect.height() }, shade(1.0));
+        painter->fillRect(QRectF { rect.right() - 1.0, rect.top(), 1.0, rect.height() }, shade(1.0));
+    }
 }
 
 void SongOverviewRenderer::paintPositionMutes(QPainter * painter, const SongOverview::Row & row, size_t track, const QRectF & block, bool trackMuted) const

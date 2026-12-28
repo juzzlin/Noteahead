@@ -252,8 +252,8 @@ private:
     std::shared_ptr<PlayerService> m_playerService;
     std::shared_ptr<KeyService> m_keyService;
     std::shared_ptr<VersionHistoryService> m_versionHistoryService;
-    std::shared_ptr<SongOverviewController> m_songOverviewController;
     std::shared_ptr<AudioClipService> m_audioClipService;
+    std::shared_ptr<SongOverviewController> m_songOverviewController;
     std::unique_ptr<AudioClipRecordingService> m_audioClipRecordingService;
     std::unique_ptr<RecordingLatencyService> m_recordingLatencyService;
     std::shared_ptr<NoteRecordingService> m_noteRecordingService;

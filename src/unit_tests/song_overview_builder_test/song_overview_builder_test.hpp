@@ -65,6 +65,13 @@ private slots:
     void test_controller_notesStartingIn_positionMuted_shouldLeaveTheMutedNotesOut();
     void test_controller_targetAt_positionMuted_shouldSayWhatIsMuted();
     void test_controller_positionMuted_shouldRebuild();
+    void test_setClips_shouldPlaceTheClipCutToItsPattern();
+    void test_setClips_severalColumns_shouldShareTheLane();
+    void test_controller_targetAt_audioClip_shouldGoToItsColumn();
+    void test_controller_targetAt_noteOnAudioClip_shouldBeTheNote();
+    void test_controller_audioClipsChanged_shouldRebuild();
+    void test_controller_tempoChanged_shouldChangeTheClipLength();
+    void test_controller_recordingShown_shouldShowTheRecording();
 };
 
 } // namespace noteahead
