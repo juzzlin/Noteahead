@@ -25,11 +25,13 @@ FittedMenu {
     property int trackIndex: 0
     property int columnIndex: 0
     property int audioClipId: 0
+    property bool canContinue: false
 
     function openFor(trackIndex: int, columnIndex: int, audioClipId: int, globalX: int, globalY: int): void {
         root.trackIndex = trackIndex;
         root.columnIndex = columnIndex;
         root.audioClipId = audioClipId;
+        root.canContinue = audioClipService.canContinueAudioClip(trackIndex, columnIndex, audioClipId);
         root.x = globalX;
         root.y = globalY;
         root.open();
@@ -55,6 +57,11 @@ FittedMenu {
     MenuItem {
         text: qsTr("Nudge...")
         onTriggered: UiService.requestAudioClipNudgeDialog(root.trackIndex, root.columnIndex, root.audioClipId)
+    }
+    MenuItem {
+        text: qsTr("Continue over the next patterns")
+        enabled: root.canContinue
+        onTriggered: audioClipService.continueAudioClip(root.trackIndex, root.columnIndex, root.audioClipId)
     }
     MenuItem {
         text: qsTr("Trim silence")

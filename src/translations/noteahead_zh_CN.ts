@@ -680,6 +680,25 @@
     </message>
 </context>
 <context>
+    <name>AudioClipImportDialog</name>
+    <message>
+        <source>Import Audio</source>
+        <translation>导入音频</translation>
+    </message>
+    <message>
+        <source>Also the next patterns</source>
+        <translation>包括后续模式</translation>
+    </message>
+    <message>
+        <source>Only this pattern</source>
+        <translation>仅此模式</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
     <name>AudioClipLevelDialog</name>
     <message>
         <source>Audio clip level and fades</source>
@@ -723,6 +742,10 @@
     <message>
         <source>Nudge...</source>
         <translation>微移...</translation>
+    </message>
+    <message>
+        <source>Continue over the next patterns</source>
+        <translation>在后续模式中继续</translation>
     </message>
     <message>
         <source>Trim silence</source>
@@ -23471,8 +23494,8 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>%1：输入 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
-        <translation>该轨道使用外部 MIDI 设备，无法播放音频片段。请在使用内部设备或没有乐器的轨道上录制。</translation>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
+        <translation>该轨道使用外部 MIDI 设备，无法播放音频片段。请使用带有内部设备或没有乐器的轨道。</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
@@ -23496,6 +23519,20 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Cannot read audio file: %1</source>
         <translation>无法读取音频文件：%1</translation>
+    </message>
+    <message>
+        <source>%1 lasts %2, which is longer than the rest of this pattern.</source>
+        <translation>%1 时长为 %2，超出了此模式的剩余部分。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Continuing it over the next patterns adds %n pattern(s) to the song.</source>
+        <translation>
+            <numerusform>在后续模式中继续会为歌曲添加 %n 个模式。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The song cannot be made long enough for the audio.</source>
+        <translation>歌曲无法加长到足以容纳该音频。</translation>
     </message>
 </context>
 <context>
@@ -23708,6 +23745,10 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Failed to paste selection: </source>
         <translation>粘贴选区失败：</translation>
+    </message>
+    <message>
+        <source>Audio no longer fits its patterns. Continue it from the menu of its last clip.</source>
+        <translation>音频已超出其所在的模式。请从最后一个片段的菜单中继续。</translation>
     </message>
 </context>
 <context>

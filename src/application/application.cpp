@@ -687,6 +687,7 @@ void Application::connectAudioService()
 {
     connect(m_audioClipService.get(), &AudioClipService::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_recordingFilesModel.get(), &RecordingFilesModel::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
+    m_audioClipService->setTrackPreparer([this](quint64 trackIndex) { return m_audioClipRecordingService->ensureInternalDevice(trackIndex); });
     connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::errorTextRequested, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioService.get(), &AudioService::errorOccurred, m_applicationService.get(), &ApplicationService::requestAlertDialog);
     connect(m_audioService.get(), &AudioService::latestRecordingFileNameChanged, this, [this]() {

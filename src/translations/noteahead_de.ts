@@ -680,6 +680,25 @@
     </message>
 </context>
 <context>
+    <name>AudioClipImportDialog</name>
+    <message>
+        <source>Import Audio</source>
+        <translation>Audio importieren</translation>
+    </message>
+    <message>
+        <source>Also the next patterns</source>
+        <translation>Auch die nächsten Patterns</translation>
+    </message>
+    <message>
+        <source>Only this pattern</source>
+        <translation>Nur dieses Pattern</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
     <name>AudioClipLevelDialog</name>
     <message>
         <source>Audio clip level and fades</source>
@@ -723,6 +742,10 @@
     <message>
         <source>Nudge...</source>
         <translation>Feinverschieben...</translation>
+    </message>
+    <message>
+        <source>Continue over the next patterns</source>
+        <translation>Über die nächsten Patterns fortsetzen</translation>
     </message>
     <message>
         <source>Trim silence</source>
@@ -23483,8 +23506,8 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
         <translation>%1: Eingänge 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
-        <translation>Die Spur spielt ein externes MIDI-Gerät, das keine Audioclips abspielen kann. Nimm auf einer Spur mit internem Gerät oder ohne Instrument auf.</translation>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
+        <translation>Die Spur spielt ein externes MIDI-Gerät, das keine Audioclips abspielen kann. Verwende eine Spur mit internem Gerät oder ohne Instrument.</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
@@ -23508,6 +23531,21 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     <message>
         <source>Cannot read audio file: %1</source>
         <translation>Audiodatei kann nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <source>%1 lasts %2, which is longer than the rest of this pattern.</source>
+        <translation>%1 dauert %2 und ist damit länger als der Rest dieses Patterns.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Continuing it over the next patterns adds %n pattern(s) to the song.</source>
+        <translation>
+            <numerusform>Das Fortsetzen über die nächsten Patterns fügt dem Song %n Pattern hinzu.</numerusform>
+            <numerusform>Das Fortsetzen über die nächsten Patterns fügt dem Song %n Patterns hinzu.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The song cannot be made long enough for the audio.</source>
+        <translation>Der Song kann nicht lang genug für das Audio gemacht werden.</translation>
     </message>
 </context>
 <context>
@@ -23720,6 +23758,10 @@ Ein Apostroph markiert die betonte Silbe: A&apos;merica</translation>
     <message>
         <source>Failed to paste selection: </source>
         <translation>Auswahl konnte nicht eingefügt werden: </translation>
+    </message>
+    <message>
+        <source>Audio no longer fits its patterns. Continue it from the menu of its last clip.</source>
+        <translation>Audio passt nicht mehr in seine Patterns. Setze es über das Menü seines letzten Clips fort.</translation>
     </message>
 </context>
 <context>

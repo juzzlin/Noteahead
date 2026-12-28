@@ -27,6 +27,14 @@ class AudioClipServiceTest : public QObject
 private slots:
     void test_importAudioClip_shouldPlaceTheFileAtTheCursor();
     void test_importAudioClip_notAudio_shouldReportAnError();
+    void test_importAudioClip_longerThanThePattern_shouldAsk();
+    void test_importAudioClipOverPatterns_shouldAddPatternsInOneUndo();
+    void test_importAudioClipOverPatterns_undoInANewPattern_shouldLeaveIt();
+    void test_importAudioClipOverPatterns_existingPatterns_shouldBeUsed();
+    void test_importAudioClipOverPatterns_repeatedPattern_shouldGiveWayToACopy();
+    void test_importAudioClip_trackCannotPlay_shouldNotImport();
+    void test_continueAudioClip_shouldPlayOnOverTheNextPatterns();
+    void test_tempo_audioOverPatterns_shouldRefitInOneUndo();
     void test_deleteAudioClip_shouldBeUndoable();
     void test_pasteAudioClip_shouldStartAtTheCursorKeepingItsOffset();
     void test_cutAudioClip_shouldBePastable();

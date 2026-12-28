@@ -80,6 +80,9 @@ public:
     Q_INVOKABLE void armInput2(quint64 trackIndex, quint64 columnIndex);
     Q_INVOKABLE void armStereo(quint64 trackIndex, quint64 columnIndex);
     Q_INVOKABLE void disarm();
+    //! Gives a track without an instrument an Audio Track device to play its clips. False, with an
+    //! error, if the track cannot play them.
+    bool ensureInternalDevice(quint64 trackIndex);
 
     //! The song is about to play from the position.
     void beginRun(quint64 songPosition, bool isLooping);
@@ -128,7 +131,6 @@ private:
     };
 
     void setArmedColumn(std::optional<ColumnId> column);
-    bool ensureInternalDevice(quint64 trackIndex);
     void stopRecording();
     //! The clips the take makes of the first @p frameCount frames of its file
     PatternAudioClipList takeClips(const Take & take, const QString & filePath, uint64_t frameCount, uint32_t sampleRate, TimePoint captureStart, double latencySeconds, bool isRunning) const;

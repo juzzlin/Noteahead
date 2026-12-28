@@ -16,6 +16,7 @@ private slots:
     void test_renderMaster_shouldGiveTheDeviceTheNoteLength();
     void test_renderMaster_audioClips_takeOverPatternBoundary_shouldPlayWithoutASeam();
     void test_renderMaster_audioClips_shortenedPattern_shouldCutTheClip();
+    void test_renderMaster_audioClips_stereoFileOverPatterns_shouldComeOutUnchanged();
     void test_renderMaster_audioClips_gainAndFade_shouldBeHeard();
     void test_renderMaster_parameterAutomation_shouldSweepTheEffect();
     void test_renderMaster_parameterAutomation_shouldSweepTheDevice();

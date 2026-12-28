@@ -46,6 +46,7 @@
 #include "../../infra/xml/nahd_xml_writer.hpp"
 #include "../command/audio_clips_command.hpp"
 #include "../command/automation_command.hpp"
+#include "../command/callback_command.hpp"
 #include "../command/composite_command.hpp"
 #include "../command/note_edit_command.hpp"
 #include "../command/position_mute_command.hpp"
@@ -2753,6 +2754,134 @@ void EditorService::setAudioClips(const ColumnAudioClips & columnClips)
     }
 }
 
+void EditorService::setAudioClips(const ColumnAudioClips & columnClips, const NewPatternList & newPatterns)
+{
+    if (newPatterns.empty()) {
+        setAudioClips(columnClips);
+        return;
+    }
+
+    auto nextId = nextFreeAudioClipId();
+    std::set<ColumnAddress> givenColumns;
+    for (auto && [address, clips] : columnClips) {
+        givenColumns.insert(address);
+        for (auto && clip : clips) {
+            nextId = std::max(nextId, clip.id + 1);
+        }
+    }
+
+    auto allClips = columnClips;
+    NoteChangeList noteChanges;
+    AutomationSet automations;
+    for (auto && newPattern : newPatterns) {
+        if (!newPattern.copyOf) {
+            continue;
+        }
+        // The pattern does not exist yet, so that everything in it is an addition
+        const auto target = m_song->pattern(*newPattern.copyOf)->copyWithoutData(newPattern.pattern);
+        CopyManager copyManager;
+        m_song->copyPattern(*newPattern.copyOf, copyManager, *m_automationService);
+        for (auto && [position, noteData] : copyManager.getPastePatternChanges(*target)) {
+            noteChanges.emplace_back(position, NoteData { static_cast<size_t>(position.track), static_cast<size_t>(position.column) }, noteData);
+        }
+        automations.merge(copyManager.getPastePatternAutomationChanges(*target));
+        for (auto && [address, clips] : copyManager.getPastePatternAudioClips(*target)) {
+            if (!givenColumns.contains(address)) {
+                auto copies = clips;
+                for (auto && clip : copies) {
+                    clip.id = nextId++;
+                }
+                allClips.push_back({ address, copies });
+            }
+        }
+    }
+
+    std::vector<std::shared_ptr<Command>> commands { newPatternsCommand(newPatterns) };
+    commands.push_back(std::make_shared<NoteEditCommand>(m_song, std::move(noteChanges), m_state.cursorPosition, m_state.cursorPosition, NoteEditCommand::Callback {}, NoteEditCommand::CursorCallback {}));
+    if (!automations.empty()) {
+        commands.push_back(std::make_shared<AutomationCommand>(m_automationService, std::move(automations), AutomationSet {}));
+    }
+    std::ranges::move(audioClipCommands(allClips), std::back_inserter(commands));
+    m_undoStack->push(std::make_shared<CompositeCommand>(std::move(commands)));
+}
+
+std::shared_ptr<Command> EditorService::newPatternsCommand(const NewPatternList & newPatterns)
+{
+    std::vector<std::optional<quint64>> oldPatterns;
+    for (auto && newPattern : newPatterns) {
+        oldPatterns.push_back(newPattern.songPosition < songLength() ? std::optional { patternAtSongPosition(newPattern.songPosition) } : std::nullopt);
+    }
+    return std::make_shared<CallbackCommand>([this, newPatterns] { addPatterns(newPatterns); }, [this, newPatterns, oldPatterns] { removePatterns(newPatterns, oldPatterns); });
+}
+
+void EditorService::addPatterns(const NewPatternList & newPatterns)
+{
+    for (auto && newPattern : newPatterns) {
+        if (!m_song->hasPattern(newPattern.pattern)) {
+            m_song->createPattern(newPattern.pattern);
+            m_song->setLineCount(newPattern.pattern, newPattern.lineCount);
+        }
+        m_song->setPatternAtSongPosition(newPattern.songPosition, newPattern.pattern);
+    }
+    // Follows the song to the copy when the pattern being edited is one that got copied
+    const auto isCurrent = [this](auto && newPattern) { return newPattern.songPosition == songPosition() && newPattern.copyOf == currentPattern(); };
+    if (const auto it = std::ranges::find_if(newPatterns, isCurrent); it != newPatterns.end()) {
+        setCurrentPattern(it->pattern);
+    }
+    notifyPlayOrderChanged();
+    emit patternCreated(newPatterns.back().pattern);
+}
+
+void EditorService::removePatterns(const NewPatternList & newPatterns, const std::vector<std::optional<quint64>> & oldPatterns)
+{
+    // One that the song has been made longer after stays in its place, only empty
+    std::set<size_t> removed;
+    for (size_t i = newPatterns.size(); i-- > 0;) {
+        const auto [position, pattern, lineCount, copyOf] = newPatterns.at(i);
+        removed.insert(pattern);
+        if (position >= songLength() || patternAtSongPosition(position) != pattern) {
+            continue; // Changed since
+        }
+        if (oldPatterns.at(i)) {
+            m_song->setPatternAtSongPosition(position, *oldPatterns.at(i));
+        } else if (position + 1 == songLength()) {
+            m_song->setLength(position);
+        }
+    }
+    std::erase_if(removed, [this](auto && pattern) { return m_song->hasPatternInPlayOrder(pattern); });
+
+    if (songPosition() >= songLength()) {
+        setSongPositionInternal(songLength() - 1, true, false);
+    }
+    if (removed.contains(currentPattern())) {
+        setCurrentPattern(patternAtSongPosition(songPosition()));
+    }
+    emit patternsDeleted(removed);
+    m_song->deletePatterns(removed);
+    notifyPlayOrderChanged();
+}
+
+void EditorService::notifyPlayOrderChanged()
+{
+    notifyPositionMutesChanged();
+    emit songLengthChanged();
+    emit patternAtCurrentSongPositionChanged();
+    setIsModified(true);
+    updateDuration();
+}
+
+PatternPositionList EditorService::playedPositions(quint64 songPosition) const
+{
+    PatternPositionList positions;
+    for (auto position = songPosition; position < m_song->length(); position++) {
+        if (!m_song->isSkipped(position)) {
+            const auto pattern = m_song->patternAtSongPosition(position);
+            positions.push_back({ pattern, m_song->lineCount(pattern) });
+        }
+    }
+    return positions;
+}
+
 EditorService::ColumnAudioClips EditorService::withNewIds(ColumnAudioClips columnClips) const
 {
     auto nextId = nextFreeAudioClipId();
@@ -3532,12 +3661,7 @@ quint64 EditorService::beatsPerMinute() const
 
 void EditorService::setBeatsPerMinute(quint64 beatsPerMinute)
 {
-    if (m_song->beatsPerMinute() != beatsPerMinute) {
-        m_song->setBeatsPerMinute(beatsPerMinute);
-        emit beatsPerMinuteChanged();
-        setIsModified(true);
-        updateDuration();
-    }
+    changeTempo({ beatsPerMinute, linesPerBeat() });
 }
 
 quint64 EditorService::linesPerBeat() const
@@ -3547,12 +3671,71 @@ quint64 EditorService::linesPerBeat() const
 
 void EditorService::setLinesPerBeat(quint64 linesPerBeat)
 {
-    if (m_song->linesPerBeat() != linesPerBeat) {
-        m_song->setLinesPerBeat(linesPerBeat);
-        emit linesPerBeatChanged();
-        setIsModified(true);
-        updateDuration();
+    changeTempo({ beatsPerMinute(), linesPerBeat });
+}
+
+EditorService::Tempo EditorService::tempo() const
+{
+    return { beatsPerMinute(), linesPerBeat() };
+}
+
+void EditorService::changeTempo(const Tempo & newTempo)
+{
+    const auto oldTempo = tempo();
+    if (newTempo == oldTempo) {
+        return;
     }
+
+    const AudioClipTiming oldTiming { static_cast<double>(oldTempo.beatsPerMinute), oldTempo.linesPerBeat, ticksPerLine() };
+    const AudioClipTiming newTiming { static_cast<double>(newTempo.beatsPerMinute), newTempo.linesPerBeat, ticksPerLine() };
+    const auto positions = playedPositions();
+    auto nextId = nextFreeAudioClipId();
+    ColumnAudioClips columnClips;
+    bool isCut = false;
+    for (auto && track : m_song->trackIndices()) {
+        for (auto && column : m_song->columnIndices(track)) {
+            std::map<size_t, AudioClipList> clips;
+            for (auto && pattern : m_song->patternIndices()) {
+                if (const auto patternClips = m_song->audioClips(pattern, track, column); !patternClips.empty()) {
+                    clips[pattern] = patternClips;
+                }
+            }
+            const auto refit = refitAudioClips(clips, positions, oldTiming, newTiming, nextId);
+            isCut |= refit.isCut;
+            for (auto && [pattern, patternClips] : refit.clips) {
+                columnClips.push_back({ { pattern, track, column }, patternClips });
+                for (auto && clip : patternClips) {
+                    nextId = std::max(nextId, clip.id + 1);
+                }
+            }
+        }
+    }
+
+    if (columnClips.empty()) {
+        applyTempo(newTempo);
+        return;
+    }
+    auto commands = audioClipCommands(columnClips);
+    commands.insert(commands.begin(), std::make_shared<CallbackCommand>([this, newTempo] { applyTempo(newTempo); }, [this, oldTempo] { applyTempo(oldTempo); }));
+    m_undoStack->push(std::make_shared<CompositeCommand>(std::move(commands)));
+    if (isCut) {
+        emit statusTextRequested(tr("Audio no longer fits its patterns. Continue it from the menu of its last clip."));
+    }
+}
+
+void EditorService::applyTempo(const Tempo & newTempo)
+{
+    const auto oldTempo = tempo();
+    m_song->setBeatsPerMinute(newTempo.beatsPerMinute);
+    m_song->setLinesPerBeat(newTempo.linesPerBeat);
+    if (newTempo.beatsPerMinute != oldTempo.beatsPerMinute) {
+        emit beatsPerMinuteChanged();
+    }
+    if (newTempo.linesPerBeat != oldTempo.linesPerBeat) {
+        emit linesPerBeatChanged();
+    }
+    setIsModified(true);
+    updateDuration();
 }
 
 quint64 EditorService::visibleUnitCount() const

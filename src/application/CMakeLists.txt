@@ -1,6 +1,7 @@
 set(HEADER_FILES
     command/audio_clips_command.hpp
     command/automation_command.hpp
+    command/callback_command.hpp
     command/composite_command.hpp
     command/note_edit_command.hpp
     command/position_mute_command.hpp
@@ -94,6 +95,7 @@ set(HEADER_FILES
 set(SOURCE_FILES
     command/audio_clips_command.cpp
     command/automation_command.cpp
+    command/callback_command.cpp
     command/composite_command.cpp
     command/note_edit_command.cpp
     command/position_mute_command.cpp

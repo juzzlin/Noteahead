@@ -19,6 +19,7 @@
 #include "../../domain/dsp/waveform_peaks.hpp"
 #include "../../domain/tracker/audio_clip.hpp"
 #include "../../domain/tracker/audio_clip_editing.hpp"
+#include "editor_service.hpp"
 
 #include <QObject>
 #include <QString>
@@ -39,8 +40,6 @@
 #include <vector>
 
 namespace noteahead {
-
-class EditorService;
 
 //! Puts audio clips on the columns and takes them away, and has the waveforms they are drawn from.
 class AudioClipService : public QObject
@@ -75,8 +74,24 @@ public:
     //! Puts the whole file on the column, from @p line on. False if the file cannot be read.
     bool addAudioClip(ColumnAddress columnAddress, size_t line, const QString & filePath);
 
-    //! Puts the file on the column the cursor is on, from the cursor on.
+    //! Puts the file on the column the cursor is on, from the cursor on. Asks by
+    //! importLengthQuestionRequested() first if the file is longer than the rest of the pattern.
     Q_INVOKABLE void importAudioClip(const QUrl & fileUrl);
+    //! The same without asking: the pattern cuts the clip.
+    Q_INVOKABLE void importAudioClipToPattern(const QUrl & fileUrl);
+    //! The same without asking: the audio plays on over the next patterns of the song. New patterns are
+    //! added after the song, and a pattern that is played elsewhere too gives way to a copy.
+    Q_INVOKABLE void importAudioClipOverPatterns(const QUrl & fileUrl);
+    //! Called with the track an audio file is about to be put on. Tells whether the track can play it.
+    using TrackPreparer = std::function<bool(quint64 trackIndex)>;
+    void setTrackPreparer(TrackPreparer trackPreparer);
+
+    //! Whether a clip of the current pattern has more to play after the pattern, and the song a next
+    //! pattern to play it in.
+    Q_INVOKABLE bool canContinueAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId) const;
+    //! Lets the clip play on over the next patterns, as importAudioClipOverPatterns() does.
+    Q_INVOKABLE void continueAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
+
     //! Deletes a clip of the current pattern.
     Q_INVOKABLE void deleteAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
 
@@ -132,6 +147,7 @@ signals:
     void recordingShown(quint64 trackIndex, quint64 columnIndex);
     void hasClipToPasteChanged();
     void waveformsChanged();
+    void importLengthQuestionRequested(QUrl fileUrl, QString text);
     void errorTextRequested(QString text);
 
 private:
@@ -139,6 +155,28 @@ private:
     void reportMissingFiles(const QString & message);
 
     AudioClipTiming timing() const;
+    //! The whole file as a clip at the cursor, or nothing, with an error, if it cannot be read
+    std::optional<AudioClip> clipAtCursor(const QUrl & fileUrl);
+    static std::optional<AudioClip> readAudioClip(const QString & filePath);
+    void forgetWaveform(const std::string & filePath);
+    bool prepareTrack(quint64 trackIndex) const;
+    ColumnAddress cursorColumnAddress() const;
+
+    //! Where a clip of the current pattern goes when it plays on over the next ones
+    struct Continuation
+    {
+        PatternPositionList positions;
+        std::vector<EditorService::NewPattern> newPatterns;
+        //! How many of the new ones make the song longer
+        int addedCount { 0 };
+    };
+
+    //! Nothing if the song does not play the pattern, or cannot be made long enough
+    std::optional<Continuation> continuation(const AudioClip & clip) const;
+    //! The first position from the current one on, or else any, that plays the current pattern
+    std::optional<quint64> currentPatternPosition() const;
+    //! False, with an error, if the song cannot be made long enough
+    bool placeOverPatterns(ColumnAddress columnAddress, const AudioClip & clip);
     static WaveformS readWaveform(const std::string & filePath, const std::atomic_bool & cancelled);
 
     void setClipToPaste(std::optional<AudioClip> clip);
@@ -182,6 +220,7 @@ private:
     std::optional<Recording> m_recording;
 
     EditorServiceS m_editorService;
+    TrackPreparer m_trackPreparer;
 
     std::optional<AudioClip> m_clipToPaste;
 

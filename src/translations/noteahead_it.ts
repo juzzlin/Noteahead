@@ -680,6 +680,25 @@
     </message>
 </context>
 <context>
+    <name>AudioClipImportDialog</name>
+    <message>
+        <source>Import Audio</source>
+        <translation>Importa audio</translation>
+    </message>
+    <message>
+        <source>Also the next patterns</source>
+        <translation>Anche i pattern successivi</translation>
+    </message>
+    <message>
+        <source>Only this pattern</source>
+        <translation>Solo questo pattern</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+</context>
+<context>
     <name>AudioClipLevelDialog</name>
     <message>
         <source>Audio clip level and fades</source>
@@ -723,6 +742,10 @@
     <message>
         <source>Nudge...</source>
         <translation>Sposta leggermente...</translation>
+    </message>
+    <message>
+        <source>Continue over the next patterns</source>
+        <translation>Continua sui pattern successivi</translation>
     </message>
     <message>
         <source>Trim silence</source>
@@ -23483,8 +23506,8 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
         <translation>%1: ingressi 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
-        <translation>La traccia suona un dispositivo MIDI esterno, che non può riprodurre clip audio. Registra su una traccia con un dispositivo interno o senza strumento.</translation>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
+        <translation>La traccia suona un dispositivo MIDI esterno, che non può riprodurre clip audio. Usa una traccia con un dispositivo interno o senza strumento.</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
@@ -23508,6 +23531,21 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     <message>
         <source>Cannot read audio file: %1</source>
         <translation>Impossibile leggere il file audio: %1</translation>
+    </message>
+    <message>
+        <source>%1 lasts %2, which is longer than the rest of this pattern.</source>
+        <translation>%1 dura %2, più del resto di questo pattern.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Continuing it over the next patterns adds %n pattern(s) to the song.</source>
+        <translation>
+            <numerusform>Continuandolo sui pattern successivi si aggiunge %n pattern al brano.</numerusform>
+            <numerusform>Continuandolo sui pattern successivi si aggiungono %n pattern al brano.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The song cannot be made long enough for the audio.</source>
+        <translation>Il brano non può essere allungato abbastanza per l&apos;audio.</translation>
     </message>
 </context>
 <context>
@@ -23720,6 +23758,10 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     <message>
         <source>Failed to paste selection: </source>
         <translation>Impossibile incollare la selezione: </translation>
+    </message>
+    <message>
+        <source>Audio no longer fits its patterns. Continue it from the menu of its last clip.</source>
+        <translation>L&apos;audio non entra più nei suoi pattern. Continualo dal menu della sua ultima clip.</translation>
     </message>
 </context>
 <context>

@@ -167,6 +167,7 @@ public:
     PatternIndexList patternIndices() const;
     std::set<size_t> unusedPatternIndices() const;
     void deleteUnusedPatterns();
+    void deletePatterns(const std::set<size_t> & patternIndices);
 
     void patternsDeleted(const std::set<size_t> & patterns);
     size_t patternAtSongPosition(size_t position) const;

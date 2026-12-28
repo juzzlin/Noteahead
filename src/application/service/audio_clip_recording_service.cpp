@@ -172,7 +172,7 @@ bool AudioClipRecordingService::ensureInternalDevice(quint64 trackIndex)
         if (m_deviceService->isInternalDevice(instrument->midiAddress().portName())) {
             return true;
         }
-        emit errorTextRequested(tr("The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument."));
+        emit errorTextRequested(tr("The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument."));
         return false;
     }
     for (size_t slot = 0; slot < Constants::deviceRackSize(); slot++) {
@@ -198,10 +198,11 @@ void AudioClipRecordingService::beginRun(quint64 songPosition, bool isLooping)
     m_run = std::make_shared<Run>();
     m_run->isLooping = isLooping;
     m_run->timing = { static_cast<double>(m_editorService->beatsPerMinute()), m_editorService->linesPerBeat(), m_editorService->ticksPerLine() };
-    const auto end = isLooping ? songPosition + 1 : m_editorService->songLength();
-    for (auto position = songPosition; position < end; position++) {
-        const auto pattern = m_editorService->patternAtSongPosition(position);
+    if (isLooping) {
+        const auto pattern = m_editorService->patternAtSongPosition(songPosition);
         m_run->positions.push_back({ pattern, m_editorService->lineCount(pattern) });
+    } else {
+        m_run->positions = m_editorService->playedPositions(songPosition);
     }
 }
 

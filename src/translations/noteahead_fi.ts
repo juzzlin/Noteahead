@@ -680,6 +680,25 @@
     </message>
 </context>
 <context>
+    <name>AudioClipImportDialog</name>
+    <message>
+        <source>Import Audio</source>
+        <translation>Tuo ääni</translation>
+    </message>
+    <message>
+        <source>Also the next patterns</source>
+        <translation>Myös seuraavat kuviot</translation>
+    </message>
+    <message>
+        <source>Only this pattern</source>
+        <translation>Vain tämä kuvio</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
     <name>AudioClipLevelDialog</name>
     <message>
         <source>Audio clip level and fades</source>
@@ -723,6 +742,10 @@
     <message>
         <source>Nudge...</source>
         <translation>Hienosiirto...</translation>
+    </message>
+    <message>
+        <source>Continue over the next patterns</source>
+        <translation>Jatka seuraaviin kuvioihin</translation>
     </message>
     <message>
         <source>Trim silence</source>
@@ -23483,8 +23506,8 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>%1: sisääntulot 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
-        <translation>Raita soittaa ulkoista MIDI-laitetta, joka ei voi toistaa ääniklippejä. Nauhoita raidalle, jolla on sisäinen laite tai ei soitinta.</translation>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
+        <translation>Raita soittaa ulkoista MIDI-laitetta, joka ei voi toistaa ääniklippejä. Käytä raitaa, jolla on sisäinen laite tai ei soitinta.</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
@@ -23508,6 +23531,21 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Cannot read audio file: %1</source>
         <translation>Äänitiedostoa ei voi lukea: %1</translation>
+    </message>
+    <message>
+        <source>%1 lasts %2, which is longer than the rest of this pattern.</source>
+        <translation>%1 kestää %2, mikä on pidempi kuin tämän kuvion loppuosa.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Continuing it over the next patterns adds %n pattern(s) to the song.</source>
+        <translation>
+            <numerusform>Jatkaminen seuraaviin kuvioihin lisää kappaleeseen %n kuvion.</numerusform>
+            <numerusform>Jatkaminen seuraaviin kuvioihin lisää kappaleeseen %n kuviota.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The song cannot be made long enough for the audio.</source>
+        <translation>Kappaletta ei voi pidentää tarpeeksi äänelle.</translation>
     </message>
 </context>
 <context>
@@ -23720,6 +23758,10 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
     <message>
         <source>Failed to paste selection: </source>
         <translation>Valinnan liittäminen epäonnistui: </translation>
+    </message>
+    <message>
+        <source>Audio no longer fits its patterns. Continue it from the menu of its last clip.</source>
+        <translation>Ääni ei enää mahdu kuvioihinsa. Jatka sitä sen viimeisen klipin valikosta.</translation>
     </message>
 </context>
 <context>

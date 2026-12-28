@@ -680,6 +680,25 @@
     </message>
 </context>
 <context>
+    <name>AudioClipImportDialog</name>
+    <message>
+        <source>Import Audio</source>
+        <translation>Audio importeren</translation>
+    </message>
+    <message>
+        <source>Also the next patterns</source>
+        <translation>Ook de volgende patronen</translation>
+    </message>
+    <message>
+        <source>Only this pattern</source>
+        <translation>Alleen dit patroon</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuleren</translation>
+    </message>
+</context>
+<context>
     <name>AudioClipLevelDialog</name>
     <message>
         <source>Audio clip level and fades</source>
@@ -723,6 +742,10 @@
     <message>
         <source>Nudge...</source>
         <translation>Iets verschuiven...</translation>
+    </message>
+    <message>
+        <source>Continue over the next patterns</source>
+        <translation>Doorgaan over de volgende patronen</translation>
     </message>
     <message>
         <source>Trim silence</source>
@@ -23483,8 +23506,8 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <translation>%1: ingangen 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
-        <translation>De track speelt een extern MIDI-apparaat, dat geen audioclips kan afspelen. Neem op op een track met een intern apparaat of zonder instrument.</translation>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
+        <translation>De track speelt een extern MIDI-apparaat, dat geen audioclips kan afspelen. Gebruik een track met een intern apparaat of zonder instrument.</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
@@ -23508,6 +23531,21 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>Cannot read audio file: %1</source>
         <translation>Kan audiobestand niet lezen: %1</translation>
+    </message>
+    <message>
+        <source>%1 lasts %2, which is longer than the rest of this pattern.</source>
+        <translation>%1 duurt %2 en is langer dan de rest van dit patroon.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Continuing it over the next patterns adds %n pattern(s) to the song.</source>
+        <translation>
+            <numerusform>Doorgaan over de volgende patronen voegt %n patroon toe aan het nummer.</numerusform>
+            <numerusform>Doorgaan over de volgende patronen voegt %n patronen toe aan het nummer.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The song cannot be made long enough for the audio.</source>
+        <translation>Het nummer kan niet lang genoeg worden gemaakt voor de audio.</translation>
     </message>
 </context>
 <context>
@@ -23720,6 +23758,10 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>Failed to paste selection: </source>
         <translation>Kan selectie niet plakken: </translation>
+    </message>
+    <message>
+        <source>Audio no longer fits its patterns. Continue it from the menu of its last clip.</source>
+        <translation>Audio past niet meer in zijn patronen. Ga ermee door via het menu van de laatste clip.</translation>
     </message>
 </context>
 <context>

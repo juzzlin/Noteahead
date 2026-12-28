@@ -680,6 +680,25 @@
     </message>
 </context>
 <context>
+    <name>AudioClipImportDialog</name>
+    <message>
+        <source>Import Audio</source>
+        <translation>Importuj dźwięk</translation>
+    </message>
+    <message>
+        <source>Also the next patterns</source>
+        <translation>Także następne wzorce</translation>
+    </message>
+    <message>
+        <source>Only this pattern</source>
+        <translation>Tylko ten wzorzec</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Anuluj</translation>
+    </message>
+</context>
+<context>
     <name>AudioClipLevelDialog</name>
     <message>
         <source>Audio clip level and fades</source>
@@ -723,6 +742,10 @@
     <message>
         <source>Nudge...</source>
         <translation>Przesuń nieznacznie...</translation>
+    </message>
+    <message>
+        <source>Continue over the next patterns</source>
+        <translation>Kontynuuj w następnych wzorcach</translation>
     </message>
     <message>
         <source>Trim silence</source>
@@ -23495,8 +23518,8 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
         <translation>%1: wejścia 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
-        <translation>Ścieżka steruje zewnętrznym urządzeniem MIDI, które nie może odtwarzać klipów audio. Nagrywaj na ścieżce z urządzeniem wewnętrznym lub bez instrumentu.</translation>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
+        <translation>Ścieżka steruje zewnętrznym urządzeniem MIDI, które nie może odtwarzać klipów audio. Użyj ścieżki z urządzeniem wewnętrznym lub bez instrumentu.</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
@@ -23520,6 +23543,22 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Cannot read audio file: %1</source>
         <translation>Nie można odczytać pliku dźwiękowego: %1</translation>
+    </message>
+    <message>
+        <source>%1 lasts %2, which is longer than the rest of this pattern.</source>
+        <translation>%1 trwa %2, czyli dłużej niż reszta tego wzorca.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Continuing it over the next patterns adds %n pattern(s) to the song.</source>
+        <translation>
+            <numerusform>Kontynuacja w następnych wzorcach doda do utworu %n wzorzec.</numerusform>
+            <numerusform>Kontynuacja w następnych wzorcach doda do utworu %n wzorce.</numerusform>
+            <numerusform>Kontynuacja w następnych wzorcach doda do utworu %n wzorców.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The song cannot be made long enough for the audio.</source>
+        <translation>Utworu nie można wystarczająco wydłużyć dla tego dźwięku.</translation>
     </message>
 </context>
 <context>
@@ -23732,6 +23771,10 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Failed to paste selection: </source>
         <translation>Nie udało się wkleić zaznaczenia: </translation>
+    </message>
+    <message>
+        <source>Audio no longer fits its patterns. Continue it from the menu of its last clip.</source>
+        <translation>Dźwięk nie mieści się już w swoich wzorcach. Kontynuuj go z menu jego ostatniego klipu.</translation>
     </message>
 </context>
 <context>

@@ -25,6 +25,10 @@ New features:
 
   - Clip changes are described in the version history
 
+  - An audio file longer than the pattern can play on over the next ones, with patterns added to the song as needed
+
+  - Audio over several patterns follows when the tempo changes
+
 * Audio recording: add Edit => Clean up recordings... for moving recordings the project does not need to the trash
 
 * Audio Track: add a device for tracks that only play audio clips

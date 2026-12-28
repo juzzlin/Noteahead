@@ -680,6 +680,25 @@
     </message>
 </context>
 <context>
+    <name>AudioClipImportDialog</name>
+    <message>
+        <source>Import Audio</source>
+        <translation>Importer de l&apos;audio</translation>
+    </message>
+    <message>
+        <source>Also the next patterns</source>
+        <translation>Aussi les motifs suivants</translation>
+    </message>
+    <message>
+        <source>Only this pattern</source>
+        <translation>Ce motif seulement</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
     <name>AudioClipLevelDialog</name>
     <message>
         <source>Audio clip level and fades</source>
@@ -723,6 +742,10 @@
     <message>
         <source>Nudge...</source>
         <translation>Décaler légèrement...</translation>
+    </message>
+    <message>
+        <source>Continue over the next patterns</source>
+        <translation>Continuer sur les motifs suivants</translation>
     </message>
     <message>
         <source>Trim silence</source>
@@ -23483,8 +23506,8 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
         <translation>%1 : entrées 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
-        <translation>La piste joue un appareil MIDI externe, qui ne peut pas lire de clips audio. Enregistrez sur une piste avec un appareil interne ou sans instrument.</translation>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
+        <translation>La piste joue un appareil MIDI externe, qui ne peut pas lire de clips audio. Utilisez une piste avec un appareil interne ou sans instrument.</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
@@ -23508,6 +23531,21 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>Cannot read audio file: %1</source>
         <translation>Impossible de lire le fichier audio : %1</translation>
+    </message>
+    <message>
+        <source>%1 lasts %2, which is longer than the rest of this pattern.</source>
+        <translation>%1 dure %2, plus que le reste de ce motif.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Continuing it over the next patterns adds %n pattern(s) to the song.</source>
+        <translation>
+            <numerusform>Le continuer sur les motifs suivants ajoute %n motif au morceau.</numerusform>
+            <numerusform>Le continuer sur les motifs suivants ajoute %n motifs au morceau.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The song cannot be made long enough for the audio.</source>
+        <translation>Le morceau ne peut pas être assez allongé pour l&apos;audio.</translation>
     </message>
 </context>
 <context>
@@ -23720,6 +23758,10 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     <message>
         <source>Failed to paste selection: </source>
         <translation>Échec du collage de la sélection : </translation>
+    </message>
+    <message>
+        <source>Audio no longer fits its patterns. Continue it from the menu of its last clip.</source>
+        <translation>L&apos;audio ne tient plus dans ses motifs. Continuez-le depuis le menu de son dernier clip.</translation>
     </message>
 </context>
 <context>

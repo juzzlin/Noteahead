@@ -164,39 +164,226 @@ AudioClipTiming AudioClipService::timing() const
     return { static_cast<double>(m_editorService->beatsPerMinute()), m_editorService->linesPerBeat(), m_editorService->ticksPerLine() };
 }
 
-bool AudioClipService::addAudioClip(ColumnAddress columnAddress, size_t line, const QString & filePath)
+std::optional<AudioClip> AudioClipService::readAudioClip(const QString & filePath)
 {
     const QFileInfo fileInfo { filePath };
-    const auto absolutePath = fileInfo.absoluteFilePath().toStdString();
+    AudioClip clip;
+    clip.filePath = fileInfo.absoluteFilePath().toStdString();
     SndFileReader reader;
     AudioFileReader::Info info;
-    if (!reader.open(absolutePath, AudioFileReader::Mode::Read, info) || info.frames <= 0 || info.samplerate <= 0) {
-        return false;
+    if (!reader.open(clip.filePath, AudioFileReader::Mode::Read, info) || info.frames <= 0 || info.samplerate <= 0) {
+        return {};
     }
     reader.close();
-
-    AudioClip clip;
-    clip.id = m_editorService->nextFreeAudioClipId();
-    clip.filePath = absolutePath;
     clip.name = fileInfo.completeBaseName().toStdString();
-    clip.line = line;
     clip.frameCount = static_cast<uint64_t>(info.frames);
     clip.sampleRate = static_cast<uint32_t>(info.samplerate);
+    return clip;
+}
 
-    // Read again even if known: the file may have been replaced since
-    if (const auto it = m_waveforms.find(absolutePath); it != m_waveforms.end() && it->second) {
+void AudioClipService::forgetWaveform(const std::string & filePath)
+{
+    if (const auto it = m_waveforms.find(filePath); it != m_waveforms.end() && it->second) {
         m_waveforms.erase(it);
     }
-    m_editorService->setAudioClips(columnAddress, placeAudioClip(m_editorService->audioClips(columnAddress), clip, timing(), clip.id + 1));
+}
+
+bool AudioClipService::addAudioClip(ColumnAddress columnAddress, size_t line, const QString & filePath)
+{
+    auto clip = readAudioClip(filePath);
+    if (!clip) {
+        return false;
+    }
+    clip->id = m_editorService->nextFreeAudioClipId();
+    clip->line = line;
+    // Read again even if known: the file may have been replaced since
+    forgetWaveform(clip->filePath);
+    m_editorService->setAudioClips(columnAddress, placeAudioClip(m_editorService->audioClips(columnAddress), *clip, timing(), clip->id + 1));
     return true;
+}
+
+void AudioClipService::setTrackPreparer(TrackPreparer trackPreparer)
+{
+    m_trackPreparer = std::move(trackPreparer);
+}
+
+bool AudioClipService::prepareTrack(quint64 trackIndex) const
+{
+    return !m_trackPreparer || m_trackPreparer(trackIndex);
+}
+
+AudioClipService::ColumnAddress AudioClipService::cursorColumnAddress() const
+{
+    const auto position = m_editorService->position();
+    return { position.pattern, position.track, position.column };
+}
+
+std::optional<AudioClip> AudioClipService::clipAtCursor(const QUrl & fileUrl)
+{
+    auto clip = readAudioClip(fileUrl.toLocalFile());
+    if (!clip) {
+        emit errorTextRequested(tr("Cannot read audio file: %1").arg(fileUrl.toLocalFile()));
+        return {};
+    }
+    clip->id = m_editorService->nextFreeAudioClipId();
+    clip->line = m_editorService->position().line;
+    return clip;
 }
 
 void AudioClipService::importAudioClip(const QUrl & fileUrl)
 {
-    const auto position = m_editorService->position();
-    if (const auto filePath = fileUrl.toLocalFile(); !addAudioClip({ position.pattern, position.track, position.column }, position.line, filePath)) {
-        emit errorTextRequested(tr("Cannot read audio file: %1").arg(filePath));
+    const auto clip = clipAtCursor(fileUrl);
+    if (!clip) {
+        return;
     }
+    if (const auto plan = isAudioClipCut(*clip, m_editorService->currentLineCount(), timing()) ? continuation(*clip) : std::nullopt; plan) {
+        const auto seconds = static_cast<int>(std::lround(clip->durationSeconds()));
+        const auto duration = QString { "%1:%2" }.arg(seconds / 60).arg(seconds % 60, 2, 10, QChar { '0' });
+        auto text = tr("%1 lasts %2, which is longer than the rest of this pattern.").arg(QFileInfo { fileUrl.toLocalFile() }.fileName(), duration);
+        if (plan->addedCount) {
+            text += "\n\n" + tr("Continuing it over the next patterns adds %n pattern(s) to the song.", nullptr, plan->addedCount);
+        }
+        emit importLengthQuestionRequested(fileUrl, text);
+        return;
+    }
+    importAudioClipToPattern(fileUrl);
+}
+
+void AudioClipService::importAudioClipToPattern(const QUrl & fileUrl)
+{
+    const auto columnAddress = cursorColumnAddress();
+    if (const auto clip = clipAtCursor(fileUrl); clip && prepareTrack(std::get<1>(columnAddress))) {
+        addAudioClip(columnAddress, clip->line, fileUrl.toLocalFile());
+    }
+}
+
+void AudioClipService::importAudioClipOverPatterns(const QUrl & fileUrl)
+{
+    const auto columnAddress = cursorColumnAddress();
+    if (const auto clip = clipAtCursor(fileUrl); clip && prepareTrack(std::get<1>(columnAddress))) {
+        forgetWaveform(clip->filePath);
+        placeOverPatterns(columnAddress, *clip);
+    }
+}
+
+bool AudioClipService::canContinueAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId) const
+{
+    const auto clip = findAudioClip(currentColumnAddress(trackIndex, columnIndex), clipId);
+    return clip && isAudioClipCut(*clip, m_editorService->currentLineCount(), timing()) && currentPatternPosition();
+}
+
+void AudioClipService::continueAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
+{
+    const auto columnAddress = currentColumnAddress(trackIndex, columnIndex);
+    if (const auto clip = findAudioClip(columnAddress, clipId); clip) {
+        placeOverPatterns(columnAddress, *clip);
+    }
+}
+
+std::optional<quint64> AudioClipService::currentPatternPosition() const
+{
+    const auto isPlayed = [this](quint64 position) {
+        return !m_editorService->isSkipped(position) && m_editorService->patternAtSongPosition(position) == m_editorService->currentPattern();
+    };
+    const auto songLength = m_editorService->songLength();
+    for (quint64 i = 0; i < songLength; i++) {
+        if (const auto position = (m_editorService->songPosition() + i) % songLength; isPlayed(position)) {
+            return position;
+        }
+    }
+    return {};
+}
+
+std::optional<AudioClipService::Continuation> AudioClipService::continuation(const AudioClip & clip) const
+{
+    const auto start = currentPatternPosition();
+    if (!start) {
+        return {};
+    }
+
+    // Copies are as long as what they are copied from, so what is reached does not depend on them
+    std::vector<quint64> songPositions;
+    PatternPositionList positions;
+    const auto endTick = timing().startTick(clip) + static_cast<size_t>(std::ceil(clip.durationSeconds() / timing().secondsPerTick() - 1e-6));
+    size_t tick = 0;
+    for (auto position = *start; tick < endTick; position++) {
+        if (position >= m_editorService->maxSongLength()) {
+            return {};
+        }
+        if (position < m_editorService->songLength() && m_editorService->isSkipped(position)) {
+            continue;
+        }
+        const auto isInSong = position < m_editorService->songLength();
+        const auto pattern = isInSong ? m_editorService->patternAtSongPosition(position) : m_editorService->currentPattern();
+        songPositions.push_back(position);
+        positions.push_back({ pattern, m_editorService->lineCount(pattern) });
+        tick += positions.back().lineCount * timing().ticksPerLine;
+    }
+
+    // The first of the repeated ones can stay when the audio reaches all of them
+    std::set<quint64> takenPatterns;
+    for (quint64 position = 0; position < m_editorService->songLength(); position++) {
+        if (std::ranges::find(songPositions, position) == songPositions.end()) {
+            takenPatterns.insert(m_editorService->patternAtSongPosition(position));
+        }
+    }
+
+    Continuation result;
+    const auto patternIndices = m_editorService->patternIndices();
+    auto nextPattern = std::ranges::max(patternIndices) + 1;
+    for (size_t i = 0; i < positions.size(); i++) {
+        auto & [pattern, lineCount] = positions.at(i);
+        const bool isInSong = songPositions.at(i) < m_editorService->songLength();
+        if (isInSong && takenPatterns.insert(pattern).second) {
+            continue;
+        }
+        if (nextPattern > m_editorService->maxPatternIndex()) {
+            return {};
+        }
+        result.newPatterns.push_back({ songPositions.at(i), nextPattern, lineCount, isInSong ? std::optional<quint64> { pattern } : std::nullopt });
+        result.addedCount += isInSong ? 0 : 1;
+        pattern = nextPattern++;
+    }
+    result.positions = std::move(positions);
+    return result;
+}
+
+bool AudioClipService::placeOverPatterns(ColumnAddress columnAddress, const AudioClip & clip)
+{
+    const auto plan = continuation(clip);
+    if (!plan) {
+        emit errorTextRequested(tr("The song cannot be made long enough for the audio."));
+        return false;
+    }
+
+    const auto [currentPattern, track, column] = columnAddress;
+    std::map<quint64, quint64> sources;
+    for (auto && newPattern : plan->newPatterns) {
+        if (newPattern.copyOf) {
+            sources[newPattern.pattern] = *newPattern.copyOf;
+        }
+    }
+    auto nextId = std::max(m_editorService->nextFreeAudioClipId(), clip.id + 1);
+    ColumnAudioClips columnClips;
+    for (auto && [pattern, piece] : spreadAudioClip(clip, plan->positions, timing())) {
+        const auto source = sources.find(pattern);
+        auto clips = m_editorService->audioClips({ source != sources.end() ? source->second : pattern, track, column });
+        std::erase_if(clips, [&clip](auto && other) { return other.id == clip.id; });
+        if (source != sources.end()) {
+            for (auto && other : clips) {
+                other.id = nextId++;
+            }
+        }
+        auto newClip = piece;
+        newClip.id = columnClips.empty() && source == sources.end() ? clip.id : nextId++;
+        clips = placeAudioClip(clips, newClip, timing(), nextId);
+        for (auto && other : clips) {
+            nextId = std::max(nextId, other.id + 1);
+        }
+        columnClips.push_back({ { pattern, track, column }, std::move(clips) });
+    }
+    m_editorService->setAudioClips(columnClips, plan->newPatterns);
+    return true;
 }
 
 void AudioClipService::deleteAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId)

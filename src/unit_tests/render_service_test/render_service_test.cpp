@@ -16,6 +16,7 @@
 #include "../../domain/effects/effect.hpp"
 #include "../../domain/effects/effect_rack.hpp"
 #include "../../domain/effects/master_calibration.hpp"
+#include "../../domain/tracker/audio_clip_layout.hpp"
 #include "../../domain/tracker/instrument.hpp"
 #include "../../domain/tracker/note_data.hpp"
 #include "../../domain/tracker/parameter_automation.hpp"
@@ -1718,6 +1719,41 @@ void RenderServiceTest::test_renderMaster_audioClips_takeOverPatternBoundary_sho
         worst = std::max(worst, std::abs(render.at(seconds) - 0.5 * std::sin(2.0 * std::numbers::pi * 110.0 * rounded)));
     }
     QVERIFY2(worst < 0.002, qPrintable(QString::number(worst)));
+}
+
+void RenderServiceTest::test_renderMaster_audioClips_stereoFileOverPatterns_shouldComeOutUnchanged()
+{
+    QTemporaryDir tempDir;
+    const auto filePath = tempDir.filePath("mix.wav").toStdString();
+    // Two seconds with nothing in common between the channels
+    std::vector<float> samples;
+    for (int i = 0; i < 96000; i++) {
+        samples.push_back(static_cast<float>(0.8 * std::sin(0.013 * i)));
+        samples.push_back(static_cast<float>(0.6 * std::sin(0.171 * i)));
+    }
+    SndFileReader writer;
+    AudioFileReader::Info info {};
+    info.samplerate = 48000;
+    info.channels = 2;
+    info.format = SF_FORMAT_WAV | SF_FORMAT_FLOAT;
+    writer.open(filePath, AudioFileReader::Mode::Write, info);
+    writer.writeFloat(samples);
+    writer.close();
+    const auto song = createAudioClipSong(8);
+    for (auto && [pattern, clip] : spreadAudioClip(sineClip(filePath, 1, 0, 96000), { { 0, 8 }, { 1, 8 } }, { 120.0, 4, song->ticksPerLine() })) {
+        song->setAudioClips(pattern, 0, 0, { clip });
+    }
+
+    const auto render = renderAudioClipSong(song, tempDir.filePath("render.wav"));
+
+    QCOMPARE(render.sampleRate, 48000);
+    QCOMPARE(render.channels, size_t { 2 });
+    QVERIFY(render.samples.size() >= samples.size());
+    float worst = 0.0f;
+    for (size_t i = 0; i < samples.size(); i++) {
+        worst = std::max(worst, std::abs(render.samples[i] - samples[i]));
+    }
+    QVERIFY2(worst < 1e-6f, qPrintable(QString::number(static_cast<double>(worst))));
 }
 
 void RenderServiceTest::test_renderMaster_audioClips_gainAndFade_shouldBeHeard()

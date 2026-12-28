@@ -26,6 +26,7 @@
 #include "../../common/xml/project_reader.hpp"
 #include "../../common/xml/project_writer.hpp"
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
+#include "audio_clip_layout.hpp"
 #include "column.hpp"
 #include "event.hpp"
 #include "instrument.hpp"
@@ -572,6 +573,15 @@ void Song::deleteUnusedPatterns()
 
     if (m_patterns.empty()) {
         initialize();
+    }
+}
+
+void Song::deletePatterns(const std::set<size_t> & patternIndices)
+{
+    for (const auto index : patternIndices) {
+        if (index != m_masterPatternIndex) {
+            m_patterns.erase(index);
+        }
     }
 }
 
@@ -1496,8 +1506,6 @@ void Song::renderAudioClips(AudioClipStartList & starts, size_t position, size_t
     const auto framesInTicks = [&timing](const AudioClip & clip, size_t ticks) {
         return static_cast<uint64_t>(std::llround(static_cast<double>(ticks) * timing.secondsPerTick() * clip.sampleRate));
     };
-    // Cutting a take at pattern boundaries rounds each cut to a whole frame
-    constexpr int64_t roundingFrames = 2;
 
     for (auto && trackIndex : trackIndices()) {
         for (auto && columnIndex : columnIndices(trackIndex)) {
@@ -1516,17 +1524,11 @@ void Song::renderAudioClips(AudioClipStartList & starts, size_t position, size_t
                 const auto previous = std::ranges::find_if(starts.rbegin(), starts.rend(), [&](auto && start) {
                     return start.data.track == trackIndex && start.data.column == columnIndex;
                 });
-                if (!offset && previous != starts.rend()) {
+                if (!offset && previous != starts.rend() && isAudioContinued(previous->data.clip, startTick - previous->tick, clip, timing)) {
                     auto & previousClip = previous->data.clip;
-                    const auto previousEnd = previousClip.startFrame + static_cast<int64_t>(previousClip.frameCount);
-                    const bool sameSound = previousClip.filePath == clip.filePath && previousClip.sampleRate == clip.sampleRate
-                      && previousClip.gainTenths == clip.gainTenths && !previousClip.fadeOutFrames && !clip.fadeInFrames
-                      && previousEnd <= clip.startFrame + roundingFrames && clip.startFrame <= previousEnd + roundingFrames;
-                    if (sameSound && previousClip.frameCount + static_cast<uint64_t>(roundingFrames) >= framesInTicks(clip, startTick - previous->tick)) {
-                        previousClip.frameCount = static_cast<uint64_t>(clip.startFrame - previousClip.startFrame) + data.clip.frameCount;
-                        previousClip.fadeOutFrames = clip.fadeOutFrames;
-                        continue;
-                    }
+                    previousClip.frameCount = static_cast<uint64_t>(clip.startFrame - previousClip.startFrame) + data.clip.frameCount;
+                    previousClip.fadeOutFrames = clip.fadeOutFrames;
+                    continue;
                 }
                 starts.push_back({ startTick + offset, data });
             }

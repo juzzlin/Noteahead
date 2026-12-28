@@ -841,6 +841,10 @@ ApplicationWindow {
         id: contextMenu
         width: parent.width * 0.25
     }
+    AudioClipImportDialog {
+        id: audioClipImportDialog
+        anchors.centerIn: parent
+    }
     AudioClipLevelDialog {
         id: audioClipLevelDialog
         anchors.centerIn: parent
@@ -1615,6 +1619,8 @@ ApplicationWindow {
             contextMenu.open();
         });
         UiService.audioClipImportRequested.connect(() => importAudioClipDialog.open());
+        UiService.audioClipImportDialogRequested.connect((fileUrl, text) => audioClipImportDialog.openFor(fileUrl, text));
+        audioClipService.importLengthQuestionRequested.connect(UiService.requestAudioClipImportDialog);
         UiService.audioClipLevelDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipLevelDialog.openFor(trackIndex, columnIndex, audioClipId));
         UiService.audioClipNudgeDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipNudgeDialog.openFor(trackIndex, columnIndex, audioClipId));
         UiService.recordingFilesDialogRequested.connect(() => recordingFilesDialog.open());

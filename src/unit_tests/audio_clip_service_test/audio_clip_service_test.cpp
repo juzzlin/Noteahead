@@ -21,6 +21,8 @@
 #include "../../application/service/property_service.hpp"
 #include "../../application/service/selection_service.hpp"
 #include "../../application/service/settings_service.hpp"
+#include "../../domain/tracker/note_data.hpp"
+#include "../../domain/tracker/song.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../infra/data_service.hpp"
 #include "unit_tests/runner/test_runner.hpp"
@@ -43,6 +45,14 @@ std::shared_ptr<EditorService> makeEditorService()
                                            std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>());
 }
 
+//! With a pattern of 64 lines that lasts 8 seconds
+std::shared_ptr<EditorService> makeEditorServiceWithLongPattern()
+{
+    const auto editorService = makeEditorService();
+    editorService->setLinesPerBeat(4);
+    return editorService;
+}
+
 //! A stereo file: silence, and then the left at 0.5 and the right at -0.25, a thousand frames each
 QString writeAudioFile(const QTemporaryDir & directory)
 {
@@ -59,6 +69,21 @@ QString writeAudioFile(const QTemporaryDir & directory)
     info.format = SF_FORMAT_WAV | SF_FORMAT_FLOAT;
     writer.open(filePath.toStdString(), AudioFileReader::Mode::Write, info);
     writer.writeFloat(samples);
+    writer.close();
+    return filePath;
+}
+
+//! @p periods of 4 seconds at 8 kHz, half of the long pattern
+QString writeLongAudioFile(const QTemporaryDir & directory, size_t periods)
+{
+    const auto filePath = directory.filePath("song.wav");
+    SndFileReader writer;
+    AudioFileReader::Info info;
+    info.samplerate = 8000;
+    info.channels = 1;
+    info.format = SF_FORMAT_WAV | SF_FORMAT_FLOAT;
+    writer.open(filePath.toStdString(), AudioFileReader::Mode::Write, info);
+    writer.writeFloat(std::vector<float>(periods * 32000, 0.5f));
     writer.close();
     return filePath;
 }
@@ -107,6 +132,186 @@ void AudioClipServiceTest::test_importAudioClip_notAudio_shouldReportAnError()
 
     QCOMPARE(errorSpy.count(), 1);
     QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+}
+
+void AudioClipServiceTest::test_importAudioClip_longerThanThePattern_shouldAsk()
+{
+    const QTemporaryDir directory;
+    const auto fileUrl = QUrl::fromLocalFile(writeLongAudioFile(directory, 5));
+    const auto editorService = makeEditorServiceWithLongPattern();
+    AudioClipService service { editorService };
+    QSignalSpy questionSpy { &service, &AudioClipService::importLengthQuestionRequested };
+
+    service.importAudioClip(fileUrl);
+
+    QCOMPARE(questionSpy.count(), 1);
+    QCOMPARE(questionSpy.at(0).at(0).toUrl(), fileUrl);
+    QVERIFY(questionSpy.at(0).at(1).toString().contains("0:20"));
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+
+    service.importAudioClipToPattern(fileUrl);
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).size(), size_t { 1 });
+    QCOMPARE(editorService->songLength(), quint64 { 1 });
+}
+
+void AudioClipServiceTest::test_importAudioClipOverPatterns_shouldAddPatternsInOneUndo()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorServiceWithLongPattern();
+    AudioClipService service { editorService };
+
+    service.importAudioClipOverPatterns(QUrl::fromLocalFile(writeLongAudioFile(directory, 5)));
+
+    // 20 seconds over patterns of 8
+    const auto check = [&] {
+        QCOMPARE(editorService->songLength(), quint64 { 3 });
+        for (quint64 position = 0; position < 3; position++) {
+            QCOMPARE(editorService->patternAtSongPosition(position), position);
+            QCOMPARE(editorService->lineCount(position), quint64 { 64 });
+            const auto clips = editorService->audioClips({ position, 0, 0 });
+            QCOMPARE(clips.size(), size_t { 1 });
+            QCOMPARE(clips.at(0).startFrame, static_cast<int64_t>(position * 64000));
+            QCOMPARE(clips.at(0).frameCount, uint64_t { position < 2 ? 64000u : 32000u });
+        }
+    };
+    check();
+
+    editorService->undo();
+    QCOMPARE(editorService->songLength(), quint64 { 1 });
+    QCOMPARE(editorService->patternIndices().size(), size_t { 1 });
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+    QVERIFY(!editorService->canUndo());
+
+    editorService->redo();
+    check();
+}
+
+void AudioClipServiceTest::test_importAudioClipOverPatterns_undoInANewPattern_shouldLeaveIt()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorServiceWithLongPattern();
+    AudioClipService service { editorService };
+    service.importAudioClipOverPatterns(QUrl::fromLocalFile(writeLongAudioFile(directory, 5)));
+    editorService->setSongPosition(2);
+    QCOMPARE(editorService->currentPattern(), quint64 { 2 });
+
+    editorService->undo();
+
+    QCOMPARE(editorService->songPosition(), quint64 { 0 });
+    QCOMPARE(editorService->currentPattern(), quint64 { 0 });
+}
+
+void AudioClipServiceTest::test_importAudioClipOverPatterns_existingPatterns_shouldBeUsed()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorServiceWithLongPattern();
+    AudioClipService service { editorService };
+    editorService->setPatternAtSongPosition(1, 7);
+    editorService->setPatternAtSongPosition(2, 5);
+    editorService->setSkipped(1, true);
+    editorService->setSongPosition(0);
+
+    service.importAudioClipOverPatterns(QUrl::fromLocalFile(writeLongAudioFile(directory, 3)));
+
+    QCOMPARE(editorService->songLength(), quint64 { 3 });
+    QVERIFY(editorService->audioClips({ 7, 0, 0 }).empty());
+    QCOMPARE(editorService->audioClips({ 5, 0, 0 }).size(), size_t { 1 });
+}
+
+void AudioClipServiceTest::test_importAudioClipOverPatterns_repeatedPattern_shouldGiveWayToACopy()
+{
+    const QTemporaryDir directory;
+    const auto automationService = std::make_shared<AutomationService>(std::make_shared<PropertyService>());
+    const auto editorService = std::make_shared<EditorService>(std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), automationService, std::make_shared<DataService>());
+    editorService->setLinesPerBeat(4);
+    AudioClipService service { editorService };
+    editorService->setPatternAtSongPosition(1, 1);
+    editorService->setPatternAtSongPosition(2, 0);
+    editorService->setPatternAtSongPosition(3, 1);
+    NoteData noteData { 1, 0 };
+    noteData.setAsNoteOn(60, 100);
+    editorService->song()->setNoteDataAtPosition(noteData, { 1, 1, 0, 4, 0 });
+    editorService->song()->setAudioClips(1, 1, 0, { makeClip(1, 8, 0) });
+    automationService->addMidiCcAutomation(1, 1, 0, 7, 0, 8, 0, 127, "", 8, 0);
+    editorService->setSongPosition(0);
+
+    service.importAudioClipOverPatterns(QUrl::fromLocalFile(writeLongAudioFile(directory, 3)));
+
+    QCOMPARE(editorService->patternAtSongPosition(0), quint64 { 2 });
+    QCOMPARE(editorService->patternAtSongPosition(1), quint64 { 3 });
+    QCOMPARE(editorService->patternAtSongPosition(2), quint64 { 0 });
+    QCOMPARE(editorService->patternAtSongPosition(3), quint64 { 1 });
+    // The copy is what is edited now
+    QCOMPARE(editorService->currentPattern(), quint64 { 2 });
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+    QVERIFY(editorService->audioClips({ 1, 0, 0 }).empty());
+    QCOMPARE(editorService->audioClips({ 3, 0, 0 }).size(), size_t { 1 });
+    // What the pattern had is in its copy
+    QCOMPARE(editorService->song()->noteDataAtPosition({ 3, 1, 0, 4, 0 })->note(), std::optional<uint8_t> { 60 });
+    QCOMPARE(editorService->audioClips({ 3, 1, 0 }).size(), size_t { 1 });
+    QCOMPARE(automationService->midiCcAutomationsByPattern(3).size(), size_t { 1 });
+    std::set<uint64_t> ids;
+    size_t clipCount = 0;
+    editorService->song()->visitAudioClips([&](AudioClip & clip) { ids.insert(clip.id); clipCount++; });
+    QCOMPARE(clipCount, size_t { 4 });
+    QCOMPARE(ids.size(), clipCount);
+
+    editorService->undo();
+    QCOMPARE(editorService->patternAtSongPosition(0), quint64 { 0 });
+    QCOMPARE(editorService->patternAtSongPosition(1), quint64 { 1 });
+    QCOMPARE(editorService->currentPattern(), quint64 { 0 });
+    QCOMPARE(editorService->patternIndices().size(), size_t { 2 });
+    QVERIFY(automationService->midiCcAutomationsByPattern(3).empty());
+}
+
+void AudioClipServiceTest::test_importAudioClip_trackCannotPlay_shouldNotImport()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorServiceWithLongPattern();
+    AudioClipService service { editorService };
+    service.setTrackPreparer([](quint64) { return false; });
+
+    service.importAudioClip(QUrl::fromLocalFile(writeAudioFile(directory)));
+
+    QVERIFY(editorService->audioClips({ 0, 0, 0 }).empty());
+}
+
+void AudioClipServiceTest::test_continueAudioClip_shouldPlayOnOverTheNextPatterns()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorServiceWithLongPattern();
+    AudioClipService service { editorService };
+    service.importAudioClipToPattern(QUrl::fromLocalFile(writeLongAudioFile(directory, 3)));
+    const auto id = editorService->audioClips({ 0, 0, 0 }).at(0).id;
+    QVERIFY(service.canContinueAudioClip(0, 0, id));
+
+    service.continueAudioClip(0, 0, id);
+
+    QCOMPARE(editorService->songLength(), quint64 { 2 });
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).size(), size_t { 1 });
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }).at(0).frameCount, uint64_t { 64000 });
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }).at(0).startFrame, int64_t { 64000 });
+    QVERIFY(!service.canContinueAudioClip(0, 0, id));
+}
+
+void AudioClipServiceTest::test_tempo_audioOverPatterns_shouldRefitInOneUndo()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorServiceWithLongPattern();
+    AudioClipService service { editorService };
+    service.importAudioClipOverPatterns(QUrl::fromLocalFile(writeLongAudioFile(directory, 4)));
+    const auto tempo = editorService->beatsPerMinute();
+    QSignalSpy statusSpy { editorService.get(), &EditorService::statusTextRequested };
+
+    editorService->setBeatsPerMinute(tempo * 2);
+
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }).at(0).startFrame, int64_t { 32000 });
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }).at(0).frameCount, uint64_t { 96000 });
+    QCOMPARE(statusSpy.count(), 1);
+
+    editorService->undo();
+    QCOMPARE(editorService->beatsPerMinute(), tempo);
+    QCOMPARE(editorService->audioClips({ 1, 0, 0 }).at(0).startFrame, int64_t { 64000 });
 }
 
 void AudioClipServiceTest::test_deleteAudioClip_shouldBeUndoable()

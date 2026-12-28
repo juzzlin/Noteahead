@@ -680,6 +680,25 @@
     </message>
 </context>
 <context>
+    <name>AudioClipImportDialog</name>
+    <message>
+        <source>Import Audio</source>
+        <translation>Importar áudio</translation>
+    </message>
+    <message>
+        <source>Also the next patterns</source>
+        <translation>Também os próximos padrões</translation>
+    </message>
+    <message>
+        <source>Only this pattern</source>
+        <translation>Somente este padrão</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
     <name>AudioClipLevelDialog</name>
     <message>
         <source>Audio clip level and fades</source>
@@ -723,6 +742,10 @@
     <message>
         <source>Nudge...</source>
         <translation>Deslocar levemente...</translation>
+    </message>
+    <message>
+        <source>Continue over the next patterns</source>
+        <translation>Continuar pelos próximos padrões</translation>
     </message>
     <message>
         <source>Trim silence</source>
@@ -23483,8 +23506,8 @@ Um apóstrofo marca a sílaba tônica: A&apos;merica</translation>
         <translation>%1: entradas 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Record on a track with an internal device or no instrument.</source>
-        <translation>A faixa toca um dispositivo MIDI externo, que não pode reproduzir clipes de áudio. Grave em uma faixa com um dispositivo interno ou sem instrumento.</translation>
+        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
+        <translation>A faixa toca um dispositivo MIDI externo, que não pode reproduzir clipes de áudio. Use uma faixa com um dispositivo interno ou sem instrumento.</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
@@ -23508,6 +23531,21 @@ Um apóstrofo marca a sílaba tônica: A&apos;merica</translation>
     <message>
         <source>Cannot read audio file: %1</source>
         <translation>Não é possível ler o arquivo de áudio: %1</translation>
+    </message>
+    <message>
+        <source>%1 lasts %2, which is longer than the rest of this pattern.</source>
+        <translation>%1 dura %2, mais que o restante deste padrão.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Continuing it over the next patterns adds %n pattern(s) to the song.</source>
+        <translation>
+            <numerusform>Continuar pelos próximos padrões adiciona %n padrão à música.</numerusform>
+            <numerusform>Continuar pelos próximos padrões adiciona %n padrões à música.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The song cannot be made long enough for the audio.</source>
+        <translation>A música não pode ser alongada o suficiente para o áudio.</translation>
     </message>
 </context>
 <context>
@@ -23720,6 +23758,10 @@ Um apóstrofo marca a sílaba tônica: A&apos;merica</translation>
     <message>
         <source>Failed to paste selection: </source>
         <translation>Falha ao colar a seleção: </translation>
+    </message>
+    <message>
+        <source>Audio no longer fits its patterns. Continue it from the menu of its last clip.</source>
+        <translation>O áudio não cabe mais em seus padrões. Continue-o pelo menu do último clipe.</translation>
     </message>
 </context>
 <context>

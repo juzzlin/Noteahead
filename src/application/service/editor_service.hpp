@@ -18,6 +18,7 @@
 
 #include "../../common/constants/ui_keys.hpp"
 #include "../../domain/tracker/audio_clip.hpp"
+#include "../../domain/tracker/audio_clip_layout.hpp"
 #include "../position.hpp"
 #include "copy_manager.hpp"
 
@@ -482,6 +483,23 @@ public:
     using ColumnAudioClips = std::vector<std::pair<ColumnAddress, AudioClipList>>;
     //! Changes several columns as one step to undo.
     void setAudioClips(const ColumnAudioClips & columnClips);
+
+    //! A new pattern for a position of the play order, the first one after the song included
+    struct NewPattern
+    {
+        quint64 songPosition { 0 };
+        quint64 pattern { 0 };
+        quint64 lineCount { 0 };
+        //! The pattern it starts as a copy of, or nothing for an empty one
+        std::optional<quint64> copyOf;
+    };
+
+    using NewPatternList = std::vector<NewPattern>;
+    //! Makes the patterns and changes the columns as one step to undo. @p columnClips replace what a
+    //! copied pattern would bring.
+    void setAudioClips(const ColumnAudioClips & columnClips, const NewPatternList & newPatterns);
+    //! What the song plays, in order, from @p songPosition on. Skipped positions are left out.
+    PatternPositionList playedPositions(quint64 songPosition = 0) const;
     uint64_t nextFreeAudioClipId() const;
     //! The audio files the clips play, with the name of a clip of each
     std::map<QString, QString> audioClipFiles() const;
@@ -645,6 +663,24 @@ private:
     void pushNoteAndAutomationEdit(NoteChangeList changes, AutomationSet additions, AutomationSet deletions, const ColumnAudioClips & columnClips);
     //! One command for each column whose clips change
     std::vector<std::shared_ptr<Command>> audioClipCommands(const ColumnAudioClips & columnClips);
+    std::shared_ptr<Command> newPatternsCommand(const NewPatternList & newPatterns);
+    void addPatterns(const NewPatternList & newPatterns);
+    //! @p oldPatterns are what the positions had, nothing for those the song did not have
+    void removePatterns(const NewPatternList & newPatterns, const std::vector<std::optional<quint64>> & oldPatterns);
+    void notifyPlayOrderChanged();
+
+    struct Tempo
+    {
+        quint64 beatsPerMinute { 0 };
+        quint64 linesPerBeat { 0 };
+
+        bool operator==(const Tempo &) const = default;
+    };
+
+    Tempo tempo() const;
+    //! Undoable only when it changes audio clips: those that play on over patterns are cut anew.
+    void changeTempo(const Tempo & newTempo);
+    void applyTempo(const Tempo & newTempo);
     //! The clips to be pasted with ids of their own
     ColumnAudioClips withNewIds(ColumnAudioClips columnClips) const;
     //! A note edit that clears @p positions, as a cut does.
