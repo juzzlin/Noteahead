@@ -185,13 +185,13 @@ AnimatedDialog {
                                 Layout.alignment: Qt.AlignTop
                             }
                             Synth5Dialog_Envelope {
-                                amplitude: false
+                                amplitude: true
                                 Layout.preferredWidth: mainRow.moduleWidth
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignTop
                             }
                             Synth5Dialog_Envelope {
-                                amplitude: true
+                                amplitude: false
                                 Layout.preferredWidth: mainRow.moduleWidth
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignTop
