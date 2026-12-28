@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Magic Master: add safety-limit warnings when Auto EQ bands or calibrated Input Trim reach internal caps, highlighting capped bands, showing desired vs. capped dB in tooltips, and displaying a compact warning banner
+
 * Synths: add Link to Amp envelope toggle (off by default) to Synth Saw, Synth 5, Synth D, JU-08, Synth, WavetableSynth, and FM Synth
 
 * Drum Synth V2: add musical note tuning selector beside Tune for Kick and Toms

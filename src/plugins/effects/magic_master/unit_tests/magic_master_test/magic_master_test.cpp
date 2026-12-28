@@ -2296,6 +2296,148 @@ void MagicMasterTest::test_liveAutoEq_basslessBridgeToDrop_shouldNotWindUpLowEnd
              qPrintable(QString { "eqOnFirstBeatDb=%1 eqOffFirstBeatDb=%2" }.arg(eqOnFirstBeatDb).arg(eqOffFirstBeatDb)));
 }
 
+void MagicMasterTest::test_autoEqEvaluation_shouldFlagCappedBandsAndBassExcessHold()
+{
+    SongContext denseCtx {};
+    denseCtx.hasSongData = true;
+    denseCtx.arrangementDensity = 0.8;
+
+    // 1. Balanced spectrum matching EDM contour -> zero bands limited
+    const auto edmContour { MagicMaster::eqProfileContour(MagicMaster::EqProfile::Edm, denseCtx) };
+    const auto balancedEval { MagicMaster::computeAutoEqEvaluation(edmContour, MagicMaster::EqProfile::Edm, denseCtx, MagicMaster::CalibratedEqSlope, 1.0) };
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        QVERIFY(!balancedEval[b].limited);
+        QVERIFY(!balancedEval[b].bassExcessHeld);
+        QVERIFY(std::abs(balancedEval[b].appliedDb) < 1.0e-9);
+    }
+
+    // 2. Dark + muddy spectrum (similar to Black Winter: low 4.8k/13k, high 85Hz/200Hz, low 40Hz sub)
+    const std::array<double, MagicMaster::EqBandCount> darkMuddy { -0.4, 10.2, 7.8, 3.9, 0.4, -10.5, -18.2 };
+    const auto darkEval { MagicMaster::computeAutoEqEvaluation(darkMuddy, MagicMaster::EqProfile::Edm, denseCtx, MagicMaster::CalibratedEqSlope, 1.0) };
+
+    // 40 Hz Sub held at 0 dB by 85 Hz bass excess
+    QVERIFY(darkEval[0].limited);
+    QVERIFY(darkEval[0].bassExcessHeld);
+    QCOMPARE(darkEval[0].appliedDb, 0.0);
+    QCOMPARE(darkEval[0].limitDb, 0.0);
+    QVERIFY(darkEval[0].desiredDb > 2.0);
+
+    // 200 Hz Low-Mid capped at -3.0 dB
+    QVERIFY(darkEval[2].limited);
+    QVERIFY(!darkEval[2].bassExcessHeld);
+    QCOMPARE(darkEval[2].appliedDb, -MagicMaster::LowMidMaxCutDb);
+    QCOMPARE(darkEval[2].limitDb, -MagicMaster::LowMidMaxCutDb);
+    QVERIFY(darkEval[2].desiredDb < -MagicMaster::LowMidMaxCutDb);
+
+    // 4.8 kHz Highs capped at +6.0 dB
+    QVERIFY(darkEval[5].limited);
+    QCOMPARE(darkEval[5].appliedDb, 6.0);
+    QCOMPARE(darkEval[5].limitDb, 6.0);
+    QVERIFY(darkEval[5].desiredDb > 6.5);
+
+    // 13 kHz Air capped at +2.5 dB
+    QVERIFY(darkEval[6].limited);
+    QCOMPARE(darkEval[6].appliedDb, MagicMaster::AirMaxBoostDb);
+    QCOMPARE(darkEval[6].limitDb, MagicMaster::AirMaxBoostDb);
+    QVERIFY(darkEval[6].desiredDb > 9.0);
+
+    // 3. Small shortfall (< 0.5 dB beyond cap) is NOT flagged as limited
+    std::array<double, MagicMaster::EqBandCount> tinyOverCap { edmContour };
+    // Want raw ~2.8 dB on Air (cap is 2.5 -> shortfall 0.3 dB < 0.5 dB)
+    const double targetAirRaw { MagicMaster::AirMaxBoostDb + 0.3 };
+    tinyOverCap[6] = edmContour[6] - (targetAirRaw / MagicMaster::CalibratedEqSlope + 0.25);
+    const auto tinyEval { MagicMaster::computeAutoEqEvaluation(tinyOverCap, MagicMaster::EqProfile::Edm, denseCtx, MagicMaster::CalibratedEqSlope, 1.0) };
+    QCOMPARE(tinyEval[6].appliedDb, MagicMaster::AirMaxBoostDb);
+    QVERIFY(!tinyEval[6].limited);
+
+    // 4. Gentle mode halves caps and flags bands exceeding the halved caps
+    std::array<double, MagicMaster::EqBandCount> gentleTest { edmContour };
+    gentleTest[5] = edmContour[5] - 10.0; // desired in Gentle = (10 - 0.25)*0.85*0.5 = 4.14 > 3.0 cap
+    const auto gentleEval { MagicMaster::computeAutoEqEvaluation(gentleTest, MagicMaster::EqProfile::Edm, denseCtx, MagicMaster::CalibratedEqSlope, MagicMaster::GentleEqStrength) };
+    QVERIFY(gentleEval[5].limited);
+    QCOMPARE(gentleEval[5].appliedDb, 3.0);
+    QCOMPARE(gentleEval[5].limitDb, 3.0);
+    QVERIFY(gentleEval[5].desiredDb > 3.5);
+}
+
+void MagicMasterTest::test_limitTelemetry_shouldUpdateOnCalibrationToggleAndClear()
+{
+    namespace C = Constants::NahdXml;
+
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+
+    SongContext ctx {};
+    ctx.hasSongData = true;
+    ctx.arrangementDensity = 0.8;
+    mm.setSongContext(ctx);
+
+    // 1. Dark calibrated spectrum flags 13 kHz Air and 4.8 kHz Highs immediately on sync()
+    MasterCalibration cal {};
+    cal.valid = true;
+    cal.hasMeasuredSpectrum = true;
+    cal.measuredBandRelDb = { -0.4, 10.2, 7.8, 3.9, 0.4, -10.5, -18.2 };
+    cal.measuredInputLufs = -38.0; // wants +22.0 dB -> hits +18 dB range cap
+    cal.measuredInputPeakDb = -25.0;
+    cal.recommendedInputTrimDb = MagicMaster::MaxInputGainDb;
+    mm.setCalibration(cal);
+    setParam(mm, C::xmlKeyInputGain(), MagicMaster::inputGainPosition(MagicMaster::MaxInputGainDb));
+    mm.sync();
+
+    QVERIFY(mm.anyAutoEqBandLimited());
+    QVERIFY(mm.autoEqBandLimited(6));
+    QVERIFY(mm.autoEqBandLimited(5));
+    QVERIFY(mm.autoEqBandBassExcessHeld(0));
+    QVERIFY(mm.autoEqBandDesiredDb(6) > 9.0f);
+    QCOMPARE(mm.autoEqBandLimitDb(6), static_cast<float>(MagicMaster::AirMaxBoostDb));
+
+    const auto rangeTrimLimit { mm.inputTrimLimit() };
+    QCOMPARE(rangeTrimLimit.reason, MagicMaster::InputTrimLimit::Reason::RangeLimit);
+    QVERIFY(std::abs(rangeTrimLimit.desiredDb - 22.0) < 0.1);
+    QVERIFY(std::abs(rangeTrimLimit.appliedDb - MagicMaster::MaxInputGainDb) < 0.1);
+
+    // 2. Peak-headroom cap reports PeakHeadroom when trim sits near recommendedInputTrimDb
+    MasterCalibration peakCal {};
+    peakCal.valid = true;
+    peakCal.hasMeasuredSpectrum = false;
+    peakCal.measuredInputLufs = -26.0; // wants +10.0 dB
+    peakCal.measuredInputPeakDb = -3.0; // peakCap = +2.0 dB (< +10 - 2)
+    peakCal.recommendedInputTrimDb = 2.0;
+    mm.setCalibration(peakCal);
+    setParam(mm, C::xmlKeyInputGain(), MagicMaster::inputGainPosition(2.0));
+    mm.sync();
+
+    const auto peakTrimLimit { mm.inputTrimLimit() };
+    QCOMPARE(peakTrimLimit.reason, MagicMaster::InputTrimLimit::Reason::PeakHeadroom);
+    QVERIFY(std::abs(peakTrimLimit.desiredDb - 10.0) < 0.1);
+    QVERIFY(std::abs(peakTrimLimit.appliedDb - 2.0) < 0.1);
+
+    // Moving Input Trim away manually clears PeakHeadroom warning
+    setParam(mm, C::xmlKeyInputGain(), MagicMaster::inputGainPosition(4.0));
+    mm.sync();
+    QCOMPARE(mm.inputTrimLimit().reason, MagicMaster::InputTrimLimit::Reason::None);
+
+    // 3. Re-apply dark calibration, toggle Auto EQ off -> warnings clear immediately without process()
+    mm.setCalibration(cal);
+    mm.sync();
+    QVERIFY(mm.anyAutoEqBandLimited());
+    setParam(mm, C::xmlKeyEqEnabled(), 0.0f);
+    mm.sync();
+    QVERIFY(!mm.anyAutoEqBandLimited());
+    QVERIFY(!mm.autoEqBandLimited(6));
+
+    // Re-enabling Auto EQ restores warnings
+    setParam(mm, C::xmlKeyEqEnabled(), 1.0f);
+    mm.sync();
+    QVERIFY(mm.anyAutoEqBandLimited());
+
+    // 4. clearCalibration() clears both Auto EQ and Input Trim limits
+    mm.clearCalibration();
+    mm.sync();
+    QVERIFY(!mm.anyAutoEqBandLimited());
+    QCOMPARE(mm.inputTrimLimit().reason, MagicMaster::InputTrimLimit::Reason::None);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(magic_master_test, noteahead::MagicMasterTest)

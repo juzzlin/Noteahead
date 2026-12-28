@@ -60,6 +60,8 @@ private slots:
     void test_stereoAir_lowCorrelationGuard_shouldNotWidenPhaseyMaterial();
     void test_inputTrim_shouldScaleRampAlignMultibandAndAutoCalibrate();
     void test_idleFastPath_silenceAfterAudio_shouldDecayMetersAndSettleIdle();
+    void test_autoEqEvaluation_shouldFlagCappedBandsAndBassExcessHold();
+    void test_limitTelemetry_shouldUpdateOnCalibrationToggleAndClear();
 };
 
 } // namespace noteahead

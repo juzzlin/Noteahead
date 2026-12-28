@@ -36,6 +36,10 @@ EffectDialog {
     property real currentSubHpfHz: 28.0
     property real currentMonoBassHz: 125.0
     property list<real> currentEqBands: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    property list<bool> currentEqBandLimited: [false, false, false, false, false, false, false]
+    property bool currentHasAutoEqLimitWarning: false
+    property string currentLimitWarningSummary: ""
+    property string currentLimitWarningDetails: ""
     property real currentAutoEqMoveDb: 0.0
     property real currentResCutDb: 0.0
     property real currentMbLowGrDb: 0.0
@@ -108,6 +112,18 @@ EffectDialog {
             mmModel.autoEqBandDb(5),
             mmModel.autoEqBandDb(6)
         ];
+        root.currentEqBandLimited = [
+            mmModel.autoEqBandLimited(0),
+            mmModel.autoEqBandLimited(1),
+            mmModel.autoEqBandLimited(2),
+            mmModel.autoEqBandLimited(3),
+            mmModel.autoEqBandLimited(4),
+            mmModel.autoEqBandLimited(5),
+            mmModel.autoEqBandLimited(6)
+        ];
+        root.currentHasAutoEqLimitWarning = mmModel.hasAutoEqLimitWarning();
+        root.currentLimitWarningSummary = mmModel.limitWarningSummary();
+        root.currentLimitWarningDetails = mmModel.limitWarningDetails();
         root.currentAutoEqMoveDb = mmModel.autoEqMaxMoveDb();
         root.currentResCutDb = mmModel.resonanceCutDb();
         root.currentMbLowGrDb = mmModel.multibandReductionDb(0);
@@ -466,6 +482,51 @@ EffectDialog {
                 }
             }
 
+            // Limit Warning Banner (shown only when Auto EQ or Input Trim hits a safety cap)
+            Rectangle {
+                id: limitWarningBanner
+                visible: root.currentLimitWarningSummary !== ""
+                Layout.fillWidth: true
+                implicitHeight: 26
+                color: Qt.rgba(0.88, 0.63, 0.25, 0.14)
+                border.color: Theme.warning
+                radius: 2
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 6
+
+                    Label {
+                        text: "\u26A0"
+                        color: Theme.warning
+                        font.pixelSize: 12
+                        font.bold: true
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.currentLimitWarningSummary
+                        color: Theme.warning
+                        font.pixelSize: 11
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                }
+
+                MouseArea {
+                    id: limitWarningHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    ToolTip.visible: containsMouse && root.currentLimitWarningDetails !== ""
+                    ToolTip.delay: Constants.toolTipDelay
+                    ToolTip.timeout: Constants.toolTipTimeout
+                    ToolTip.text: root.currentLimitWarningDetails
+                }
+            }
+
             // 4. 6 Side-by-Side Stage Cards
             RowLayout {
                 Layout.fillWidth: true
@@ -660,7 +721,10 @@ EffectDialog {
                                 rightPadding: 0
                                 topPadding: 0
                                 bottomPadding: 0
-                                onToggled: effectRackController.setParameterValue(root.effectIndex, NahdXml.eqEnabled, checked ? 1 : 0)
+                                onToggled: {
+                                    effectRackController.setParameterValue(root.effectIndex, NahdXml.eqEnabled, checked ? 1 : 0);
+                                    root.refreshTelemetry();
+                                }
                             }
                             // Half the correction: a small text toggle, as there is no width for a second switch
                             Rectangle {
@@ -681,7 +745,10 @@ EffectDialog {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: effectRackController.setParameterValue(root.effectIndex, NahdXml.eqGentle, root.eqGentle ? 0 : 1)
+                                    onClicked: {
+                                        effectRackController.setParameterValue(root.effectIndex, NahdXml.eqGentle, root.eqGentle ? 0 : 1);
+                                        root.refreshTelemetry();
+                                    }
                                     ToolTip.visible: containsMouse
                                     ToolTip.delay: Constants.toolTipDelay
                                     ToolTip.timeout: Constants.toolTipTimeout
@@ -717,6 +784,8 @@ EffectDialog {
                                     delegate: Item {
                                         required property int index
                                         readonly property real gainDb: root.currentEqBands[index]
+                                        readonly property bool isLimited: root.eqEnabled && root.currentEqBandLimited[index]
+                                        readonly property bool isHeldFlat: isLimited && Math.abs(gainDb) < 0.05
                                         readonly property real barHeight: Math.min((parent.height / 2) - 1, (Math.abs(gainDb) / 6.0) * ((parent.height / 2) - 1))
                                         width: Math.max(4, (parent.width - 18) / 7)
                                         height: parent.height
@@ -731,10 +800,10 @@ EffectDialog {
                                         Rectangle {
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             width: parent.width
-                                            height: Math.max(barHeight > 0.05 ? 2 : 0, barHeight)
-                                            y: gainDb >= 0 ? (parent.height / 2 - height) : (parent.height / 2)
+                                            height: isHeldFlat ? 2 : Math.max(barHeight > 0.05 ? 2 : 0, barHeight)
+                                            y: isHeldFlat ? (parent.height / 2 - 1) : (gainDb >= 0 ? (parent.height / 2 - height) : (parent.height / 2))
                                             radius: 1
-                                            color: gainDb >= 0 ? themeService.accentColor : Theme.textBright
+                                            color: isLimited ? Theme.warning : (gainDb >= 0 ? themeService.accentColor : Theme.textBright)
                                             opacity: root.eqEnabled ? (bandHover.containsMouse ? 1.0 : 0.9) : 0.3
                                         }
 
@@ -745,10 +814,7 @@ EffectDialog {
                                             ToolTip.visible: containsMouse
                                             ToolTip.delay: 0
                                             ToolTip.timeout: Constants.toolTipTimeout
-                                            ToolTip.text: {
-                                                const formattedGain = Math.abs(gainDb) < 0.05 ? "0.0" : (gainDb > 0 ? "+" : "") + gainDb.toFixed(1);
-                                                return mmModel.autoEqBandLabel(index) + ": " + formattedGain + " dB";
-                                            }
+                                            ToolTip.text: mmModel.autoEqBandTooltip(index)
                                         }
                                     }
                                 }
@@ -777,6 +843,7 @@ EffectDialog {
                             text: "EQ " + (root.currentAutoEqMoveDb >= 0 ? "+" : "") + root.currentAutoEqMoveDb.toFixed(1) + "dB"
                             font.family: "Monospace"
                             font.pixelSize: 10
+                            color: root.eqEnabled && root.currentHasAutoEqLimitWarning ? Theme.warning : Theme.textBright
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             Layout.fillWidth: true

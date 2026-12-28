@@ -121,12 +121,32 @@ float MagicMasterDialogModel::monoBassHz() const
     return 125.0f;
 }
 
+namespace {
+
+QString formatSignedDb(double db)
+{
+    if (std::abs(db) < 0.05) {
+        return QStringLiteral("0.0");
+    }
+    return (db > 0.0 ? QStringLiteral("+") : QString {}) + QString::number(db, 'f', 1);
+}
+
+} // namespace
+
 float MagicMasterDialogModel::autoEqBandDb(int band) const
 {
     if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
         return mm->autoEqBandDb(band);
     }
     return 0.0f;
+}
+
+bool MagicMasterDialogModel::autoEqBandLimited(int band) const
+{
+    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
+        return mm->autoEqBandLimited(band);
+    }
+    return false;
 }
 
 QString MagicMasterDialogModel::autoEqBandLabel(int band) const
@@ -143,6 +163,102 @@ QString MagicMasterDialogModel::autoEqBandLabel(int band) const
         return QString { "%1 kHz" }.arg(std::lround(khz));
     }
     return QString { "%1 kHz" }.arg(khz, 0, 'f', 1);
+}
+
+QString MagicMasterDialogModel::autoEqBandTooltip(int band) const
+{
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) };
+    if (!mm || band < 0 || static_cast<size_t>(band) >= MagicMaster::EqBandCount) {
+        return {};
+    }
+    const QString label { autoEqBandLabel(band) };
+    const QString appliedStr { formatSignedDb(static_cast<double>(mm->autoEqBandDb(band))) };
+    if (!mm->autoEqBandLimited(band)) {
+        return QString { "%1: %2 dB" }.arg(label, appliedStr);
+    }
+    const QString limitStr { formatSignedDb(static_cast<double>(mm->autoEqBandLimitDb(band))) };
+    const QString desiredStr { formatSignedDb(static_cast<double>(mm->autoEqBandDesiredDb(band))) };
+    if (mm->autoEqBandBassExcessHeld(band)) {
+        return tr("%1: %2 dB (boost held at %3 dB by bass excess; wanted %4 dB)").arg(label, appliedStr, limitStr, desiredStr);
+    }
+    return tr("%1: %2 dB (at %3 dB limit; wanted %4 dB)").arg(label, appliedStr, limitStr, desiredStr);
+}
+
+bool MagicMasterDialogModel::hasAutoEqLimitWarning() const
+{
+    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
+        return mm->anyAutoEqBandLimited();
+    }
+    return false;
+}
+
+bool MagicMasterDialogModel::hasLimitWarnings() const
+{
+    if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {
+        return mm->anyAutoEqBandLimited() || mm->inputTrimLimit().reason != MagicMaster::InputTrimLimit::Reason::None;
+    }
+    return false;
+}
+
+QString MagicMasterDialogModel::limitWarningSummary() const
+{
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) };
+    if (!mm) {
+        return {};
+    }
+    QStringList parts;
+    const auto trimLimit { mm->inputTrimLimit() };
+    if (trimLimit.reason == MagicMaster::InputTrimLimit::Reason::RangeLimit) {
+        parts.push_back(tr("Input Trim at %1 dB limit (wanted %2 dB)").arg(formatSignedDb(trimLimit.appliedDb), formatSignedDb(trimLimit.desiredDb)));
+    } else if (trimLimit.reason == MagicMaster::InputTrimLimit::Reason::PeakHeadroom) {
+        parts.push_back(tr("Input Trim capped at %1 dB by peak headroom").arg(formatSignedDb(trimLimit.appliedDb)));
+    }
+    QStringList limitedBands;
+    for (int b = 0; b < static_cast<int>(MagicMaster::EqBandCount); b++) {
+        if (mm->autoEqBandLimited(b)) {
+            limitedBands.push_back(QString { "%1 (%2 dB)" }.arg(autoEqBandLabel(b), formatSignedDb(static_cast<double>(mm->autoEqBandDb(b)))));
+        }
+    }
+    if (!limitedBands.isEmpty()) {
+        parts.push_back(tr("Auto EQ limit reached: %1 — adjust in the mix or Tone EQ").arg(limitedBands.join(QStringLiteral(", "))));
+    }
+    return parts.join(QStringLiteral(" · "));
+}
+
+QString MagicMasterDialogModel::limitWarningDetails() const
+{
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) };
+    if (!mm) {
+        return {};
+    }
+    QStringList lines;
+    const auto trimLimit { mm->inputTrimLimit() };
+    if (trimLimit.reason == MagicMaster::InputTrimLimit::Reason::RangeLimit) {
+        lines.push_back(tr("• Input Trim hit its %1 dB limit (calibration wanted %2 dB to reach -16 LUFS).")
+                          .arg(formatSignedDb(trimLimit.appliedDb), formatSignedDb(trimLimit.desiredDb)));
+    } else if (trimLimit.reason == MagicMaster::InputTrimLimit::Reason::PeakHeadroom) {
+        lines.push_back(tr("• Input Trim capped at %1 dB to keep peaks below -1 dBFS (calibration wanted %2 dB for -16 LUFS).")
+                          .arg(formatSignedDb(trimLimit.appliedDb), formatSignedDb(trimLimit.desiredDb)));
+    }
+    bool anyBand { false };
+    for (int b = 0; b < static_cast<int>(MagicMaster::EqBandCount); b++) {
+        if (!mm->autoEqBandLimited(b)) {
+            continue;
+        }
+        anyBand = true;
+        const QString label { autoEqBandLabel(b) };
+        const QString limitStr { formatSignedDb(static_cast<double>(mm->autoEqBandLimitDb(b))) };
+        const QString desiredStr { formatSignedDb(static_cast<double>(mm->autoEqBandDesiredDb(b))) };
+        if (mm->autoEqBandBassExcessHeld(b)) {
+            lines.push_back(tr("• %1: boost held at %2 dB because 85 Hz bass is above target (wanted %3 dB).").arg(label, limitStr, desiredStr));
+        } else {
+            lines.push_back(tr("• %1: capped at %2 dB limit (wanted %3 dB).").arg(label, limitStr, desiredStr));
+        }
+    }
+    if (anyBand) {
+        lines.push_back(tr("Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ."));
+    }
+    return lines.join(QStringLiteral("\n"));
 }
 
 float MagicMasterDialogModel::autoEqMaxMoveDb() const

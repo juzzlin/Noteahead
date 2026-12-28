@@ -380,6 +380,78 @@ void MagicMasterDialogModelTest::test_matchLufsToggle_shouldRestoreThresholdAndD
     QVERIFY(std::abs(mm->thresholdDb() - (-6.5)) < 0.02);
 }
 
+void MagicMasterDialogModelTest::test_limitWarnings_shouldFormatBandTooltipsSummaryAndDetails()
+{
+    EffectFactory::init();
+    const auto engine { std::make_shared<AudioEngine>() };
+    const auto deviceService { std::make_shared<DeviceService>(engine, std::make_shared<DataService>()) };
+    const auto editorService { std::make_shared<EditorService>() };
+    EffectRackController controller { deviceService, editorService };
+    controller.setIsInsertRack(true);
+    controller.setEffect(0, QString::fromStdString(MagicMaster::typeIdString()));
+
+    MagicMasterDialogModel model;
+    model.setRack(&controller);
+    model.setEffectIndex(0);
+
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(deviceService->insertEffectRack().effect(0)) };
+    QVERIFY(mm);
+
+    SongContext ctx {};
+    ctx.hasSongData = true;
+    ctx.arrangementDensity = 0.8;
+    mm->setSongContext(ctx);
+
+    // 1. Clean calibration -> no limit warnings and plain tooltip format
+    MasterCalibration cleanCal {};
+    cleanCal.valid = true;
+    cleanCal.hasMeasuredSpectrum = true;
+    cleanCal.measuredBandRelDb = MagicMaster::eqProfileContour(MagicMaster::EqProfile::Edm, ctx);
+    cleanCal.measuredBandRelDb[5] -= 1.43; // ~+1.0 dB applied
+    cleanCal.measuredInputLufs = -16.0;
+    cleanCal.measuredInputPeakDb = -6.0;
+    cleanCal.recommendedInputTrimDb = 0.0;
+    mm->setCalibration(cleanCal);
+    mm->sync();
+
+    QVERIFY(!model.hasLimitWarnings());
+    QVERIFY(!model.hasAutoEqLimitWarning());
+    QVERIFY(model.limitWarningSummary().isEmpty());
+    QVERIFY(model.limitWarningDetails().isEmpty());
+    QVERIFY(!model.autoEqBandLimited(5));
+    const QString plainTip { model.autoEqBandTooltip(5) };
+    QVERIFY2(plainTip.contains("4.8 kHz") && plainTip.contains("+1.0 dB") && !plainTip.contains("limit"), qPrintable(plainTip));
+
+    // 2. Dark + muddy calibration -> capped bands highlighted with detailed tooltip & summary
+    MasterCalibration darkCal {};
+    darkCal.valid = true;
+    darkCal.hasMeasuredSpectrum = true;
+    darkCal.measuredBandRelDb = { -0.4, 10.2, 7.8, 3.9, 0.4, -10.5, -18.2 };
+    darkCal.measuredInputLufs = -38.0; // hits +18 dB Input Trim range limit
+    darkCal.measuredInputPeakDb = -25.0;
+    darkCal.recommendedInputTrimDb = MagicMaster::MaxInputGainDb;
+    controller.setParameterValue(0, Constants::NahdXml::xmlKeyInputGain(), MagicMaster::inputGainPosition(MagicMaster::MaxInputGainDb));
+    mm->setCalibration(darkCal);
+    mm->sync();
+
+    QVERIFY(model.hasLimitWarnings());
+    QVERIFY(model.hasAutoEqLimitWarning());
+    QVERIFY(model.autoEqBandLimited(6));
+    QVERIFY(model.autoEqBandLimited(0));
+
+    const QString airTip { model.autoEqBandTooltip(6) };
+    QVERIFY2(airTip.contains("13 kHz") && airTip.contains("+2.5 dB") && airTip.contains("wanted"), qPrintable(airTip));
+
+    const QString subTip { model.autoEqBandTooltip(0) };
+    QVERIFY2(subTip.contains("40 Hz") && subTip.contains("bass excess"), qPrintable(subTip));
+
+    const QString summary { model.limitWarningSummary() };
+    QVERIFY2(summary.contains("Input Trim") && summary.contains("13 kHz") && summary.contains("4.8 kHz"), qPrintable(summary));
+
+    const QString details { model.limitWarningDetails() };
+    QVERIFY2(details.contains('\n') && details.contains("Input Trim") && details.contains("13 kHz"), qPrintable(details));
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(magic_master_dialog_model_test, noteahead::MagicMasterDialogModelTest)

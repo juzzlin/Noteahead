@@ -224,8 +224,12 @@ MagicMaster::MagicMaster()
     setParameterDisplay(C::xmlKeyMidGain().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -MaxToneGainDb, .max = MaxToneGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mid") });
     setParameterDisplay(C::xmlKeyHighGain().toStdString(), { .mapping = Display::Mapping::Linear, .unit = "dB", .min = -MaxToneGainDb, .max = MaxToneGainDb, .rest = Display::Rest::Centre, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "High") });
 
-    for (auto & meter : m_meterAutoEqBandDb) {
-        meter.store(0.0f, std::memory_order_relaxed);
+    for (size_t b = 0; b < EqBandCount; b++) {
+        m_meterAutoEqBandDb[b].store(0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandLimited[b].store(false, std::memory_order_relaxed);
+        m_meterAutoEqBandDesiredDb[b].store(0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandLimitDb[b].store(0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandBassExcessHeld[b].store(false, std::memory_order_relaxed);
     }
     for (auto & meter : m_meterMbReductionDb) {
         meter.store(0.0f, std::memory_order_relaxed);
@@ -418,10 +422,17 @@ void MagicMaster::setCalibration(const MasterCalibration & calibration)
     m_calibrationDirty.store(true, std::memory_order_release);
     m_meterIsCalibrated.store(calibration.valid, std::memory_order_relaxed);
     if (!calibration.valid) {
-        for (auto & meter : m_meterAutoEqBandDb) {
-            meter.store(0.0f, std::memory_order_relaxed);
+        for (size_t b = 0; b < EqBandCount; b++) {
+            m_meterAutoEqBandDb[b].store(0.0f, std::memory_order_relaxed);
+            m_meterAutoEqBandLimited[b].store(false, std::memory_order_relaxed);
+            m_meterAutoEqBandDesiredDb[b].store(0.0f, std::memory_order_relaxed);
+            m_meterAutoEqBandLimitDb[b].store(0.0f, std::memory_order_relaxed);
+            m_meterAutoEqBandBassExcessHeld[b].store(false, std::memory_order_relaxed);
         }
         m_meterAutoEqMaxMoveDb.store(0.0f, std::memory_order_relaxed);
+        m_meterInputTrimLimitReason.store(0, std::memory_order_relaxed);
+        m_meterInputTrimDesiredDb.store(0.0f, std::memory_order_relaxed);
+        m_meterInputTrimAppliedDb.store(0.0f, std::memory_order_relaxed);
     }
 }
 
@@ -565,15 +576,22 @@ void MagicMaster::pullPendingSnapshots()
             m_meterIsCalibrated.store(m_activeCalibration.valid, std::memory_order_relaxed);
             if (m_activeCalibration.valid) {
                 if (m_activeCalibration.hasMeasuredSpectrum) {
-                    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile);
+                    m_eqBandLimits = computeAutoEqEvaluation(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile);
+                    for (size_t b = 0; b < EqBandCount; b++) {
+                        m_activeCalibration.autoEqBandDb[b] = m_eqBandLimits[b].appliedDb;
+                    }
+                } else {
+                    m_eqBandLimits = {};
                 }
                 m_eqGainDb = m_activeCalibration.autoEqBandDb;
                 updateAutoEqCoefficients();
             } else {
+                m_eqBandLimits = {};
                 m_eqGainDb.fill(0.0);
                 updateAutoEqCoefficients();
             }
             publishAutoEqMeters();
+            publishInputTrimLimit();
             publishResonanceMeter();
             updateMultibandThresholds();
         }
@@ -669,6 +687,7 @@ void MagicMaster::syncParameters()
 
     if (std::abs(m_inputGainDb - prevInputGainDb) > 1.0e-9) {
         m_inputTrimGain.setTargetDb(m_inputGainDb, sampleRate());
+        publishInputTrimLimit();
     }
 
     if (std::abs(m_inputGainDb - prevInputGainDb) > 1.0e-9
@@ -687,6 +706,9 @@ void MagicMaster::syncParameters()
     if (prevTameMode != TameMode::Off && m_tameMode == TameMode::Off) {
         m_peakDetector.reset();
         m_resonanceBank.reset();
+    }
+    if (m_eqEnabled != prevEqEnabled) {
+        publishAutoEqMeters();
     }
     if (m_tameMode != prevTameMode || m_eqGentle != prevEqGentle || m_eqEnabled != prevEqEnabled) {
         publishResonanceMeter();
@@ -718,7 +740,7 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::eqProfileContour(EqPro
     return contour;
 }
 
-std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
+std::array<MagicMaster::AutoEqBandLimit, MagicMaster::EqBandCount> MagicMaster::computeAutoEqEvaluation(
   const std::array<double, EqBandCount> & measuredRelDb,
   EqProfile profile,
   const SongContext & context,
@@ -726,7 +748,7 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
   double strength,
   const MasterProfile * customProfile)
 {
-    std::array<double, EqBandCount> eqDb {};
+    std::array<AutoEqBandLimit, EqBandCount> out {};
     const auto contour { eqProfileContour(profile, context, customProfile) };
     const double maxMove { (context.arrangementDensity <= 0.3 ? 4.5 : 6.0) * strength };
     const double bassExcessDb { std::max(0.0, measuredRelDb[1] - contour[1]) };
@@ -735,20 +757,51 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
     const double maxAirBoost { AirMaxBoostDb * strength };
     for (size_t b = 0; b < EqBandCount; b++) {
         const double err { contour[b] - measuredRelDb[b] };
+        double upLimit { maxMove };
+        double downLimit { maxMove };
+        if (b == 0) {
+            upLimit = std::min(maxMove, maxSubBoost);
+        } else if (b == 2) {
+            downLimit = std::min(maxMove, maxLowMidCut);
+        } else if (b == EqBandCount - 1) {
+            upLimit = std::min(maxMove, maxAirBoost);
+        }
         if (std::abs(err) > 0.25) {
             const double excess { std::abs(err) - 0.25 };
             const double raw { (err >= 0.0 ? excess : -excess) * slope * strength };
-            double upLimit { maxMove };
-            double downLimit { maxMove };
-            if (b == 0) {
-                upLimit = std::min(maxMove, maxSubBoost);
-            } else if (b == 2) {
-                downLimit = std::min(maxMove, maxLowMidCut);
-            } else if (b == EqBandCount - 1) {
-                upLimit = std::min(maxMove, maxAirBoost);
+            const double applied { std::clamp(raw, -downLimit, upLimit) };
+            out[b].desiredDb = raw;
+            out[b].appliedDb = applied;
+            if (raw > upLimit && (raw - applied) >= AutoEqLimitWarningThresholdDb) {
+                out[b].limited = true;
+                out[b].limitDb = upLimit;
+                out[b].bassExcessHeld = (b == 0 && bassExcessDb > 0.0 && maxSubBoost < SubMaxBoostDb * strength);
+            } else if (raw < -downLimit && (applied - raw) >= AutoEqLimitWarningThresholdDb) {
+                out[b].limited = true;
+                out[b].limitDb = -downLimit;
+            } else {
+                out[b].limited = false;
+                out[b].limitDb = raw >= 0.0 ? upLimit : -downLimit;
             }
-            eqDb[b] = std::clamp(raw, -downLimit, upLimit);
+        } else {
+            out[b].limitDb = err >= 0.0 ? upLimit : -downLimit;
         }
+    }
+    return out;
+}
+
+std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
+  const std::array<double, EqBandCount> & measuredRelDb,
+  EqProfile profile,
+  const SongContext & context,
+  double slope,
+  double strength,
+  const MasterProfile * customProfile)
+{
+    const auto eval { computeAutoEqEvaluation(measuredRelDb, profile, context, slope, strength, customProfile) };
+    std::array<double, EqBandCount> eqDb {};
+    for (size_t b = 0; b < EqBandCount; b++) {
+        eqDb[b] = eval[b].appliedDb;
     }
     return eqDb;
 }
@@ -784,11 +837,41 @@ void MagicMaster::publishAutoEqMeters()
     for (size_t b = 0; b < EqBandCount; b++) {
         const float bandDb { m_eqEnabled ? static_cast<float>(m_eqGainDb[b]) : 0.0f };
         m_meterAutoEqBandDb[b].store(bandDb, std::memory_order_relaxed);
+        const bool limited { m_eqEnabled && m_eqBandLimits[b].limited };
+        m_meterAutoEqBandLimited[b].store(limited, std::memory_order_relaxed);
+        m_meterAutoEqBandDesiredDb[b].store(limited ? static_cast<float>(m_eqBandLimits[b].desiredDb) : 0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandLimitDb[b].store(limited ? static_cast<float>(m_eqBandLimits[b].limitDb) : 0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandBassExcessHeld[b].store(limited && m_eqBandLimits[b].bassExcessHeld, std::memory_order_relaxed);
         if (m_eqEnabled && std::abs(m_eqGainDb[b]) > std::abs(maxEqMove)) {
             maxEqMove = m_eqGainDb[b];
         }
     }
     m_meterAutoEqMaxMoveDb.store(static_cast<float>(maxEqMove), std::memory_order_relaxed);
+}
+
+void MagicMaster::publishInputTrimLimit()
+{
+    InputTrimLimit::Reason reason { InputTrimLimit::Reason::None };
+    float desired { 0.0f };
+    float applied { 0.0f };
+    if (m_activeCalibration.valid && m_activeCalibration.measuredInputLufs > -60.0) {
+        const double rawTrimDb { TargetCalibratedInputLufs - m_activeCalibration.measuredInputLufs };
+        if (std::abs(rawTrimDb) > MaxInputGainDb + 0.5 && std::abs(m_inputGainDb) >= MaxInputGainDb - 0.25) {
+            reason = InputTrimLimit::Reason::RangeLimit;
+            desired = static_cast<float>(rawTrimDb);
+            applied = static_cast<float>(m_inputGainDb);
+        } else if (m_activeCalibration.measuredInputPeakDb > -60.0) {
+            const double peakCapDb { CalibratedInputPeakCapDb - m_activeCalibration.measuredInputPeakDb };
+            if (peakCapDb < rawTrimDb - 2.0 && std::abs(m_inputGainDb - m_activeCalibration.recommendedInputTrimDb) <= 0.25) {
+                reason = InputTrimLimit::Reason::PeakHeadroom;
+                desired = static_cast<float>(rawTrimDb);
+                applied = static_cast<float>(m_inputGainDb);
+            }
+        }
+    }
+    m_meterInputTrimLimitReason.store(static_cast<int>(reason), std::memory_order_relaxed);
+    m_meterInputTrimDesiredDb.store(desired, std::memory_order_relaxed);
+    m_meterInputTrimAppliedDb.store(applied, std::memory_order_relaxed);
 }
 
 void MagicMaster::publishResonanceMeter()
@@ -809,7 +892,10 @@ void MagicMaster::publishResonanceMeter()
 
 void MagicMaster::recalculateCalibratedEq()
 {
-    m_activeCalibration.autoEqBandDb = computeAutoEqGains(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile);
+    m_eqBandLimits = computeAutoEqEvaluation(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile);
+    for (size_t b = 0; b < EqBandCount; b++) {
+        m_activeCalibration.autoEqBandDb[b] = m_eqBandLimits[b].appliedDb;
+    }
     m_eqGainDb = m_activeCalibration.autoEqBandDb;
     updateAutoEqCoefficients();
     publishAutoEqMeters();
@@ -1212,9 +1298,10 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
                 for (size_t b = 0; b < EqBandCount; b++) {
                     measuredRelDb[b] = bandDb[b] - midRefDb;
                 }
-                auto targetGains { computeAutoEqGains(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength(), &m_activeCustomProfile) };
+                const auto eval { computeAutoEqEvaluation(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength(), &m_activeCustomProfile) };
                 const auto contour { eqProfileContour(m_eqProfile, m_activeSongContext, &m_activeCustomProfile) };
                 for (size_t b = 0; b < EqBandCount; b++) {
+                    double targetGain { eval[b].appliedDb };
                     const double fastDeficitDb { contour[b] - (fastBandDb[b] - fastMidRefDb) };
                     const double relPresence { std::clamp((LiveEqPresenceAbsentDeficitDb - fastDeficitDb) / (LiveEqPresenceAbsentDeficitDb - LiveEqPresenceFullDeficitDb), 0.0, 1.0) };
                     const double rawFastDb { 10.0 * std::log10(std::max(1.0e-12, m_eqBandFastPower[b])) };
@@ -1222,11 +1309,19 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
                     const double instPresence { relPresence * absPresence };
                     const double presCoeff { instPresence < m_eqPresence[b] ? m_eqPresenceDownCoeff : m_eqPresenceUpCoeff };
                     m_eqPresence[b] = presCoeff * m_eqPresence[b] + (1.0 - presCoeff) * instPresence;
-                    if (targetGains[b] > 0.0) {
-                        targetGains[b] *= m_eqPresence[b];
+                    if (targetGain > 0.0) {
+                        targetGain *= m_eqPresence[b];
                     }
-                    const double smoothCoeff { targetGains[b] < m_eqGainDb[b] ? m_eqSmoothDownCoeff : m_eqSmoothUpCoeff };
-                    m_eqGainDb[b] = smoothCoeff * m_eqGainDb[b] + (1.0 - smoothCoeff) * targetGains[b];
+                    const double smoothCoeff { targetGain < m_eqGainDb[b] ? m_eqSmoothDownCoeff : m_eqSmoothUpCoeff };
+                    m_eqGainDb[b] = smoothCoeff * m_eqGainDb[b] + (1.0 - smoothCoeff) * targetGain;
+                    const bool liveLimited { eval[b].limited && (eval[b].desiredDb <= 0.0 || m_eqPresence[b] >= 0.5) && std::abs(m_eqGainDb[b] - eval[b].limitDb) <= 0.35 };
+                    m_eqBandLimits[b] = AutoEqBandLimit {
+                        .desiredDb = eval[b].desiredDb,
+                        .appliedDb = m_eqGainDb[b],
+                        .limitDb = eval[b].limitDb,
+                        .limited = liveLimited,
+                        .bassExcessHeld = eval[b].bassExcessHeld,
+                    };
                 }
                 updateAutoEqCoefficients();
             }
@@ -1586,11 +1681,17 @@ void MagicMaster::publishTelemetry()
     for (size_t b = 0; b < EqBandCount; b++) {
         const float bandDb { m_eqEnabled ? static_cast<float>(m_eqGainDb[b]) : 0.0f };
         m_meterAutoEqBandDb[b].store(bandDb, std::memory_order_relaxed);
+        const bool limited { m_eqEnabled && m_eqBandLimits[b].limited };
+        m_meterAutoEqBandLimited[b].store(limited, std::memory_order_relaxed);
+        m_meterAutoEqBandDesiredDb[b].store(limited ? static_cast<float>(m_eqBandLimits[b].desiredDb) : 0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandLimitDb[b].store(limited ? static_cast<float>(m_eqBandLimits[b].limitDb) : 0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandBassExcessHeld[b].store(limited && m_eqBandLimits[b].bassExcessHeld, std::memory_order_relaxed);
         if (m_eqEnabled && std::abs(m_eqGainDb[b]) > std::abs(maxEqMove)) {
             maxEqMove = m_eqGainDb[b];
         }
     }
     m_meterAutoEqMaxMoveDb.store(static_cast<float>(maxEqMove), std::memory_order_relaxed);
+    publishInputTrimLimit();
 
     publishResonanceMeter();
 
@@ -1838,9 +1939,16 @@ void MagicMaster::reset()
     m_meterTruePeakDb.store(-70.0f, std::memory_order_relaxed);
     m_meterTruePeakHoldDb.store(-70.0f, std::memory_order_relaxed);
     m_meterLimiterBoostDb.store(m_limiterEnabled ? static_cast<float>(std::max(0.0, m_ceilingDb - m_thresholdDb)) : 0.0f, std::memory_order_relaxed);
+    if (!m_activeCalibration.valid) {
+        m_eqBandLimits = {};
+    }
     m_meterAutoEqMaxMoveDb.store(0.0f, std::memory_order_relaxed);
-    for (auto & meter : m_meterAutoEqBandDb) {
-        meter.store(0.0f, std::memory_order_relaxed);
+    for (size_t b = 0; b < EqBandCount; b++) {
+        m_meterAutoEqBandDb[b].store(0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandLimited[b].store(false, std::memory_order_relaxed);
+        m_meterAutoEqBandDesiredDb[b].store(0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandLimitDb[b].store(0.0f, std::memory_order_relaxed);
+        m_meterAutoEqBandBassExcessHeld[b].store(false, std::memory_order_relaxed);
     }
     m_meterResonanceCutDb.store(0.0f, std::memory_order_relaxed);
     for (auto & meter : m_meterMbReductionDb) {
@@ -1926,6 +2034,57 @@ float MagicMaster::autoEqBandDb(int band) const
         return 0.0f;
     }
     return m_meterAutoEqBandDb[static_cast<size_t>(band)].load(std::memory_order_relaxed);
+}
+
+bool MagicMaster::autoEqBandLimited(int band) const
+{
+    if (band < 0 || static_cast<size_t>(band) >= EqBandCount) {
+        return false;
+    }
+    return m_meterAutoEqBandLimited[static_cast<size_t>(band)].load(std::memory_order_relaxed);
+}
+
+float MagicMaster::autoEqBandDesiredDb(int band) const
+{
+    if (band < 0 || static_cast<size_t>(band) >= EqBandCount) {
+        return 0.0f;
+    }
+    return m_meterAutoEqBandDesiredDb[static_cast<size_t>(band)].load(std::memory_order_relaxed);
+}
+
+float MagicMaster::autoEqBandLimitDb(int band) const
+{
+    if (band < 0 || static_cast<size_t>(band) >= EqBandCount) {
+        return 0.0f;
+    }
+    return m_meterAutoEqBandLimitDb[static_cast<size_t>(band)].load(std::memory_order_relaxed);
+}
+
+bool MagicMaster::autoEqBandBassExcessHeld(int band) const
+{
+    if (band < 0 || static_cast<size_t>(band) >= EqBandCount) {
+        return false;
+    }
+    return m_meterAutoEqBandBassExcessHeld[static_cast<size_t>(band)].load(std::memory_order_relaxed);
+}
+
+bool MagicMaster::anyAutoEqBandLimited() const
+{
+    for (size_t b = 0; b < EqBandCount; b++) {
+        if (m_meterAutoEqBandLimited[b].load(std::memory_order_relaxed)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+MagicMaster::InputTrimLimit MagicMaster::inputTrimLimit() const
+{
+    return InputTrimLimit {
+        .reason = static_cast<InputTrimLimit::Reason>(m_meterInputTrimLimitReason.load(std::memory_order_relaxed)),
+        .desiredDb = static_cast<double>(m_meterInputTrimDesiredDb.load(std::memory_order_relaxed)),
+        .appliedDb = static_cast<double>(m_meterInputTrimAppliedDb.load(std::memory_order_relaxed)),
+    };
 }
 
 float MagicMaster::resonanceCutDb() const

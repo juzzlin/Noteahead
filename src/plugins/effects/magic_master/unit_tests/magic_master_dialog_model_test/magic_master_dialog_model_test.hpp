@@ -29,6 +29,7 @@ private slots:
     void test_resetToneEq_shouldResetOnlyToneBandsToZero();
     void test_learnedProfileLibrary_andModelActions_shouldPersistAndApply();
     void test_matchLufsToggle_shouldRestoreThresholdAndDisengageOnEdits();
+    void test_limitWarnings_shouldFormatBandTooltipsSummaryAndDetails();
 };
 
 } // namespace noteahead

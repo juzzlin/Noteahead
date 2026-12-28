@@ -91,8 +91,33 @@ public:
     static constexpr double LowMidMaxCutDb = 3.0;
     //! Upward boost cap on the 13 kHz Air band (full strength); downward cuts keep full range
     static constexpr double AirMaxBoostDb { 2.5 };
+    //! Minimum shortfall (dB) beyond a band cap before the UI flags the band as limited
+    static constexpr double AutoEqLimitWarningThresholdDb { 0.5 };
     static constexpr double CalibratedEqSlope { 0.85 };
     static constexpr double LiveEqSlope { 0.75 };
+
+    struct AutoEqBandLimit
+    {
+        double desiredDb { 0.0 };
+        double appliedDb { 0.0 };
+        double limitDb { 0.0 };
+        bool limited { false };
+        bool bassExcessHeld { false };
+    };
+
+    struct InputTrimLimit
+    {
+        enum class Reason
+        {
+            None = 0,
+            RangeLimit = 1,
+            PeakHeadroom = 2
+        };
+
+        Reason reason { Reason::None };
+        double desiredDb { 0.0 };
+        double appliedDb { 0.0 };
+    };
 
     //! 4x Upsampler(119+43) + 1-sample 4x alignment delay + Decimator(43+119) == 276 4x-samples == 69 base frames.
     static constexpr size_t ClipperOversampleLatencyFrames { 69 };
@@ -159,6 +184,12 @@ public:
     float monoBassHz() const;
     float autoEqBandDb(int band) const;
     float autoEqMaxMoveDb() const;
+    bool autoEqBandLimited(int band) const;
+    float autoEqBandDesiredDb(int band) const;
+    float autoEqBandLimitDb(int band) const;
+    bool autoEqBandBassExcessHeld(int band) const;
+    bool anyAutoEqBandLimited() const;
+    InputTrimLimit inputTrimLimit() const;
     float resonanceCutDb() const;
     float multibandReductionDb(int band) const;
     float stereoCorrelation() const;
@@ -175,6 +206,7 @@ public:
     static std::array<double, EqBandCount> eqProfileContour(EqProfile profile, const SongContext & context, const MasterProfile * customProfile = nullptr);
     //! @p strength scales both the share of each difference corrected (@p slope) and the most a band
     //! is moved, so that a gentler EQ is gentler on large differences too rather than only on small
+    static std::array<AutoEqBandLimit, EqBandCount> computeAutoEqEvaluation(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength, const MasterProfile * customProfile = nullptr);
     static std::array<double, EqBandCount> computeAutoEqGains(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength, const MasterProfile * customProfile = nullptr);
     static double computeSubHpfHz(const SongContext & context);
     static double guardStereoWidth(double desiredWidth, double correlation);
@@ -211,6 +243,7 @@ private:
     //! strength that changed after the scan, and shown on the meters
     void recalculateCalibratedEq();
     void publishAutoEqMeters();
+    void publishInputTrimLimit();
     void publishResonanceMeter();
     void updateMultibandThresholds();
     void processSingleFrame(double & left, double & right);
@@ -310,6 +343,7 @@ private:
     // Stage 3: Auto EQ & Dynamic Resonance Tamer
     std::array<EqBandFilters, EqBandCount> m_eqBands {};
     std::array<double, EqBandCount> m_eqGainDb {};
+    std::array<AutoEqBandLimit, EqBandCount> m_eqBandLimits {};
     std::array<double, EqBandCount> m_eqBandFastPower {};
     std::array<double, EqBandCount> m_eqEnvPower {};
     std::array<double, EqBandCount> m_eqPresence {};
@@ -402,6 +436,13 @@ private:
     std::atomic<float> m_meterMonoBassHz { 125.0f };
     std::atomic<float> m_meterAutoEqMaxMoveDb { 0.0f };
     std::array<std::atomic<float>, EqBandCount> m_meterAutoEqBandDb {};
+    std::array<std::atomic<bool>, EqBandCount> m_meterAutoEqBandLimited {};
+    std::array<std::atomic<float>, EqBandCount> m_meterAutoEqBandDesiredDb {};
+    std::array<std::atomic<float>, EqBandCount> m_meterAutoEqBandLimitDb {};
+    std::array<std::atomic<bool>, EqBandCount> m_meterAutoEqBandBassExcessHeld {};
+    std::atomic<int> m_meterInputTrimLimitReason { 0 };
+    std::atomic<float> m_meterInputTrimDesiredDb { 0.0f };
+    std::atomic<float> m_meterInputTrimAppliedDb { 0.0f };
     std::atomic<float> m_meterResonanceCutDb { 0.0f };
     std::array<std::atomic<float>, MbBandCount> m_meterMbReductionDb {};
     std::atomic<float> m_meterStereoCorr { 1.0f };

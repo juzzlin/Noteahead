@@ -67,7 +67,13 @@ public:
     Q_INVOKABLE float subHpfHz() const;
     Q_INVOKABLE float monoBassHz() const;
     Q_INVOKABLE float autoEqBandDb(int band) const;
+    Q_INVOKABLE bool autoEqBandLimited(int band) const;
     Q_INVOKABLE QString autoEqBandLabel(int band) const;
+    Q_INVOKABLE QString autoEqBandTooltip(int band) const;
+    Q_INVOKABLE bool hasLimitWarnings() const;
+    Q_INVOKABLE bool hasAutoEqLimitWarning() const;
+    Q_INVOKABLE QString limitWarningSummary() const;
+    Q_INVOKABLE QString limitWarningDetails() const;
     Q_INVOKABLE float autoEqMaxMoveDb() const;
     Q_INVOKABLE float resonanceCutDb() const;
     Q_INVOKABLE float multibandReductionDb(int band) const;
