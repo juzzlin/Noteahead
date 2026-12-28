@@ -569,7 +569,7 @@ QString xmlKeyNode()
     return "Node";
 }
 
-QString xmlKeyNodeLine()
+QString xmlKeyLineAttribute()
 {
     return "line";
 }

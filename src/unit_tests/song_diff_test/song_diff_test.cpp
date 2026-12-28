@@ -94,7 +94,7 @@ QString edited(const QString & song, const QString & before, const QString & aft
     return result.replace(before, after);
 }
 
-const QString Take = R"(<AudioClip id="1" filePath="nahd://clip-take1.flac" name="take1" Line="0" startFrame="0" frameCount="48000" sampleRate="48000"/>)";
+const QString Take = R"(<AudioClip id="1" filePath="nahd://clip-take1.flac" name="take1" line="0" startFrame="0" frameCount="48000" sampleRate="48000"/>)";
 const QString TakeData = R"(<Data path="nahd://clip-take1.flac">AAAA</Data>)";
 
 //! The base song with @p clips on the Lead track and @p data embedded
@@ -258,7 +258,7 @@ void SongDiffTest::test_changes_audioClipAdded_otherAudioEmbedded_shouldNotRepor
 {
     const auto oldSong = withAudioClips(Take, TakeData);
     // Embedded before the audio that was there
-    const auto newSong = withAudioClips(Take + R"(<AudioClip id="2" filePath="nahd://clip-a.flac" name="a" Line="8" startFrame="0" frameCount="48000" sampleRate="48000"/>)", R"(<Data path="nahd://clip-a.flac">BBBB</Data>)" + TakeData);
+    const auto newSong = withAudioClips(Take + R"(<AudioClip id="2" filePath="nahd://clip-a.flac" name="a" line="8" startFrame="0" frameCount="48000" sampleRate="48000"/>)", R"(<Data path="nahd://clip-a.flac">BBBB</Data>)" + TakeData);
 
     QCOMPARE(SongDiff {}.changes(oldSong, newSong), QStringList { "Pattern 0: add 1 audio clip(s) to Lead" });
 }
@@ -277,7 +277,7 @@ void SongDiffTest::test_changes_audioClipRecordedAgain_sameId_shouldBeRemovedAnd
 
 void SongDiffTest::test_changes_audioClipMoved_shouldBeMoved()
 {
-    const auto newSong = withAudioClips(edited(Take, R"(Line="0")", R"(Line="4" delay="3")"), TakeData);
+    const auto newSong = withAudioClips(edited(Take, R"(line="0")", R"(line="4" delay="3")"), TakeData);
 
     QCOMPARE(SongDiff {}.changes(withAudioClips(Take, TakeData), newSong), QStringList { "Pattern 0: move 1 audio clip(s) on Lead" });
 }
@@ -285,7 +285,7 @@ void SongDiffTest::test_changes_audioClipMoved_shouldBeMoved()
 void SongDiffTest::test_changes_audioClipTrimmed_shouldBeEdited()
 {
     // Trimming the start moves it too
-    const auto newSong = withAudioClips(edited(Take, R"(Line="0" startFrame="0" frameCount="48000")", R"(Line="4" startFrame="24000" frameCount="24000")"), TakeData);
+    const auto newSong = withAudioClips(edited(Take, R"(line="0" startFrame="0" frameCount="48000")", R"(line="4" startFrame="24000" frameCount="24000")"), TakeData);
 
     QCOMPARE(SongDiff {}.changes(withAudioClips(Take, TakeData), newSong), QStringList { "Pattern 0: edit 1 audio clip(s) on Lead" });
 }

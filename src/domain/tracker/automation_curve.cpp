@@ -144,7 +144,7 @@ void AutomationCurve::serializeToXml(ProjectWriter & writer) const
 {
     for (auto && node : m_nodes) {
         writer.writeStartElement(Constants::NahdXml::xmlKeyNode());
-        writer.writeAttribute(Constants::NahdXml::xmlKeyNodeLine(), numberToXml(node.line));
+        writer.writeAttribute(Constants::NahdXml::xmlKeyLineAttribute(), numberToXml(node.line));
         writer.writeAttribute(Constants::NahdXml::xmlKeyValue(), numberToXml(node.value));
         writer.writeEndElement(); // Node
     }
@@ -152,7 +152,7 @@ void AutomationCurve::serializeToXml(ProjectWriter & writer) const
 
 void AutomationCurve::deserializeNodeFromXml(ProjectReader & reader)
 {
-    const Node node { reader.attribute(Constants::NahdXml::xmlKeyNodeLine()).toDouble(), reader.attribute(Constants::NahdXml::xmlKeyValue()).toDouble() };
+    const Node node { reader.attribute(Constants::NahdXml::xmlKeyLineAttribute()).toDouble(), reader.attribute(Constants::NahdXml::xmlKeyValue()).toDouble() };
     m_nodes.insert(std::ranges::upper_bound(m_nodes, node.line, {}, &Node::line), node);
 }
 

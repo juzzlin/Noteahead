@@ -53,7 +53,7 @@ void AudioClip::serializeToXml(ProjectWriter & writer) const
     writer.writeAttribute(Xml::xmlKeyId(), QString::number(id));
     writer.writeAttribute(Xml::xmlKeyAudioClipFilePath(), QString::fromStdString(filePath));
     writer.writeAttribute(Xml::xmlKeyName(), QString::fromStdString(name));
-    writer.writeAttribute(Xml::xmlKeyLine(), QString::number(line));
+    writer.writeAttribute(Xml::xmlKeyLineAttribute(), QString::number(line));
     if (delayTicks) {
         writer.writeAttribute(Xml::xmlKeyDelay(), QString::number(delayTicks));
     }
@@ -78,7 +78,7 @@ AudioClip AudioClip::deserializeFromXml(ProjectReader & reader)
     clip.id = reader.attribute(Xml::xmlKeyId()).toString().toULongLong();
     clip.filePath = reader.attribute(Xml::xmlKeyAudioClipFilePath()).toString().toStdString();
     clip.name = reader.attribute(Xml::xmlKeyName()).toString().toStdString();
-    clip.line = reader.attribute(Xml::xmlKeyLine()).toString().toULongLong();
+    clip.line = reader.attribute(Xml::xmlKeyLineAttribute()).toString().toULongLong();
     clip.delayTicks = reader.attribute(Xml::xmlKeyDelay()).toString().toULongLong();
     clip.startFrame = reader.attribute(Xml::xmlKeyAudioClipStartFrame()).toString().toLongLong();
     clip.frameCount = reader.attribute(Xml::xmlKeyAudioClipFrameCount()).toString().toULongLong();

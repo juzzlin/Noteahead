@@ -470,7 +470,7 @@ private:
         case Kind::Changed:
             break;
         }
-        const auto isPosition = event.attribute == Xml::xmlKeyLine() || event.attribute == Xml::xmlKeyDelay();
+        const auto isPosition = event.attribute == Xml::xmlKeyLineAttribute() || event.attribute == Xml::xmlKeyDelay();
         return isPosition ? AudioClipChange::Moved : AudioClipChange::Edited;
     }
 

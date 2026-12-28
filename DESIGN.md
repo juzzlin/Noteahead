@@ -125,7 +125,7 @@ Project                    fileFormatVersion applicationName applicationVersion 
   appear only on a MIDI target whose range is not the whole of it.
 - **Curves**: `curve` is `Linear` (left out), `Exponential`, `Logarithmic`, `EaseIn`, `EaseOut`,
   `EaseInOut` or `Drawn`.
-- **AudioClip** (in the `AudioClips` of a `Column`): `id filePath name Line delay startFrame
+- **AudioClip** (in the `AudioClips` of a `Column`): `id filePath name line delay startFrame
   frameCount sampleRate gainTenths fadeInFrames fadeOutFrames`. Frames are the file's own; a
   negative `startFrame` is silence before the file. `gainTenths` is in tenths of a decibel. `delay`,
   the gain and the fades are optional.

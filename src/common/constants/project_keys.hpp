@@ -155,7 +155,7 @@ QString xmlKeyValue0();
 QString xmlKeyValue1();
 //! A drawn automation's node, inside its Interpolation
 QString xmlKeyNode();
-QString xmlKeyNodeLine();
+QString xmlKeyLineAttribute();
 QString xmlKeyComment();
 QString xmlKeyComposer();
 QString xmlKeyExportTags();

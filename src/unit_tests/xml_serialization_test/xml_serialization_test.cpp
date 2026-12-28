@@ -7794,6 +7794,9 @@ void XmlSerializationTest::test_toXmlFromXml_audioClips_shouldBeCorrect()
     second.fadeOutFrames = 960;
     second.delayTicks = 0;
     editorServiceOut->setAudioClips({ 0, 2, 0 }, { first, second });
+    // The attribute is not the element of the same word
+    QVERIFY(editorServiceOut->toXml().contains(QString { " line=\"%1\"" }.arg(first.line)));
+    QVERIFY(!editorServiceOut->toXml().contains(" Line=\""));
 
     const auto editorServiceIn = makeEditorService();
     editorServiceIn->fromXml(editorServiceOut->toXml());
