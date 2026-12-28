@@ -46,6 +46,11 @@ constexpr double RoundestEdgeHz = 2000.0;
 
 namespace noteahead {
 
+PolyBlepOscillator::PolyBlepOscillator()
+{
+    updatePhaseStep();
+}
+
 std::vector<std::string> PolyBlepOscillator::waveformNames()
 {
     return { "Triangle", "Saw", "Square", "Sine" };

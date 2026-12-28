@@ -48,6 +48,8 @@ public:
         Fold
     };
 
+    PolyBlepOscillator();
+
     void setSampleRate(double sampleRate) override;
     void setFrequency(double frequency);
     void setWaveform(Waveform waveform);

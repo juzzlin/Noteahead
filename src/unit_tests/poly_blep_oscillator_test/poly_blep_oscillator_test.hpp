@@ -41,6 +41,7 @@ private slots:
     void test_nextSample_triangle_fold_shouldReturnExpectedValues();
     void test_nextSample_sine_shouldReturnExpectedValues();
     void test_nextSample_sine_fold_shouldReturnExpectedValues();
+    void test_defaultFrequency_shouldAdvancePhase();
     void test_setFrequency_shouldUpdatePhaseStep();
     void test_sync_shouldResetPhase();
     void test_setPulseWidth_shouldClampValues();
