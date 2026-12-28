@@ -507,6 +507,19 @@ void PolyBlepOscillatorTest::test_nextSample_sine_fold_shouldReturnExpectedValue
     QCOMPARE(osc.nextSample(), 0.0);
 }
 
+void PolyBlepOscillatorTest::test_defaultFrequency_shouldAdvancePhase()
+{
+    PolyBlepOscillator osc;
+    const double step = osc.frequency() / osc.sampleRate();
+
+    osc.nextSample();
+    QCOMPARE(osc.phase(), step);
+
+    osc.setSampleRate(osc.sampleRate());
+    osc.advancePhaseOnly();
+    QCOMPARE(osc.phase(), 2.0 * step);
+}
+
 void PolyBlepOscillatorTest::test_setFrequency_shouldUpdatePhaseStep()
 {
     PolyBlepOscillator osc;
