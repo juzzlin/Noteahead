@@ -31,14 +31,6 @@ ColumnLayout {
         Layout.alignment: Qt.AlignLeft
         Layout.topMargin: 10
     }
-    CheckBox {
-        text: qsTr("Link to Amp")
-        checked: synthController.envLink
-        onToggled: synthController.envLink = checked
-        ToolTip.visible: hovered
-        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
-        Layout.fillWidth: true
-    }
 
     Knob {
         label: qsTr("Attack")
@@ -105,10 +97,21 @@ ColumnLayout {
         onMoved: v => synthController.modInt = v
         Layout.fillWidth: true
     }
-    ComboBox {
-        model: synthController.modTargetNames
-        currentIndex: synthController.modTarget
-        onActivated: i => synthController.modTarget = i
+    RowLayout {
         Layout.fillWidth: true
+        spacing: 8
+        ComboBox {
+            model: synthController.modTargetNames
+            currentIndex: synthController.modTarget
+            onActivated: i => synthController.modTarget = i
+            Layout.fillWidth: true
+        }
+        CheckBox {
+            text: qsTr("Link to Amp")
+            checked: synthController.envLink
+            onToggled: synthController.envLink = checked
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+        }
     }
 }

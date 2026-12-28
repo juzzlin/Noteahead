@@ -30,14 +30,6 @@ ColumnLayout {
         text: qsTr("Mod Envelope")
         Layout.topMargin: 10
     }
-    CheckBox {
-        text: qsTr("Link to Amp")
-        checked: wavetableSynthController.envLink
-        onToggled: wavetableSynthController.envLink = checked
-        ToolTip.visible: hovered
-        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
-        Layout.fillWidth: true
-    }
 
     Knob {
         label: qsTr("Attack")
@@ -104,10 +96,21 @@ ColumnLayout {
         onMoved: v => wavetableSynthController.modInt = v
         Layout.fillWidth: true
     }
-    ComboBox {
-        model: wavetableSynthController.modTargetNames
-        currentIndex: wavetableSynthController.modTarget
-        onActivated: i => wavetableSynthController.modTarget = i
+    RowLayout {
         Layout.fillWidth: true
+        spacing: 8
+        ComboBox {
+            model: wavetableSynthController.modTargetNames
+            currentIndex: wavetableSynthController.modTarget
+            onActivated: i => wavetableSynthController.modTarget = i
+            Layout.fillWidth: true
+        }
+        CheckBox {
+            text: qsTr("Link to Amp")
+            checked: wavetableSynthController.envLink
+            onToggled: wavetableSynthController.envLink = checked
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+        }
     }
 }

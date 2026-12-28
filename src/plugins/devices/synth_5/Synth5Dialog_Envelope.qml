@@ -35,15 +35,6 @@ ColumnLayout {
         text: root.amplitude ? qsTr("Amplifier Envelope") : qsTr("Filter Envelope")
         Layout.topMargin: 10
     }
-    CheckBox {
-        visible: !root.amplitude
-        text: qsTr("Link to Amp")
-        checked: synth5Controller.envLink
-        onToggled: synth5Controller.envLink = checked
-        ToolTip.visible: hovered
-        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
-        Layout.fillWidth: true
-    }
     Knob {
         label: qsTr("Attack")
         value: synth5Controller[root.prefix + "Attack"]
@@ -90,6 +81,15 @@ ColumnLayout {
             }
             synth5Controller[root.prefix + "Release"] = v;
         }
+        Layout.fillWidth: true
+    }
+    CheckBox {
+        visible: !root.amplitude
+        text: qsTr("Link to Amp")
+        checked: synth5Controller.envLink
+        onToggled: synth5Controller.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
         Layout.fillWidth: true
     }
 }

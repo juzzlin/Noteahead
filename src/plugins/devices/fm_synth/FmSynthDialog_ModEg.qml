@@ -31,14 +31,6 @@ ColumnLayout {
         Layout.alignment: Qt.AlignLeft
         Layout.topMargin: 10
     }
-    CheckBox {
-        text: qsTr("Link to Amp")
-        checked: fmSynthController.envLink
-        onToggled: fmSynthController.envLink = checked
-        ToolTip.visible: hovered
-        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
-        Layout.fillWidth: true
-    }
 
     Knob {
         label: qsTr("Attack")
@@ -109,6 +101,14 @@ ColumnLayout {
         model: fmSynthController.modTargetNames
         currentIndex: fmSynthController.modTarget
         onActivated: i => fmSynthController.modTarget = i
+        Layout.fillWidth: true
+    }
+    CheckBox {
+        text: qsTr("Link to Amp")
+        checked: fmSynthController.envLink
+        onToggled: fmSynthController.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
         Layout.fillWidth: true
     }
 }

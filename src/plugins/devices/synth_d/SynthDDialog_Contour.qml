@@ -37,15 +37,6 @@ ColumnLayout {
         text: root.loudness ? qsTr("Loudness Contour") : qsTr("Filter Contour")
         Layout.topMargin: 10
     }
-    CheckBox {
-        visible: !root.loudness
-        text: qsTr("Link to Amp")
-        checked: synthDController.envLink
-        onToggled: synthDController.envLink = checked
-        ToolTip.visible: hovered
-        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
-        Layout.fillWidth: true
-    }
     Knob {
         label: qsTr("Attack Time")
         mapping: "value"
@@ -112,6 +103,15 @@ ColumnLayout {
         }
         ToolTip.visible: hovered
         ToolTip.text: qsTr("On, a released note dies away over the decay time. Off, it stops at once.")
+        Layout.fillWidth: true
+    }
+    CheckBox {
+        visible: !root.loudness
+        text: qsTr("Link to Amp")
+        checked: synthDController.envLink
+        onToggled: synthDController.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
         Layout.fillWidth: true
     }
 }

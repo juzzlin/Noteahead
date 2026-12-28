@@ -30,14 +30,6 @@ ColumnLayout {
         text: qsTr("ENV-1 (Mod)")
         Layout.topMargin: 10
     }
-    CheckBox {
-        text: qsTr("Link to Amp")
-        checked: juSynth08Controller.envLink
-        onToggled: juSynth08Controller.envLink = checked
-        ToolTip.visible: hovered
-        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
-        Layout.fillWidth: true
-    }
     Knob {
         label: qsTr("Attack")
         suffix: "ms"
@@ -108,6 +100,14 @@ ColumnLayout {
             }
             juSynth08Controller.env1KeyFollow = checked;
         }
+        Layout.fillWidth: true
+    }
+    CheckBox {
+        text: qsTr("Link to Amp")
+        checked: juSynth08Controller.envLink
+        onToggled: juSynth08Controller.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
         Layout.fillWidth: true
     }
 }
