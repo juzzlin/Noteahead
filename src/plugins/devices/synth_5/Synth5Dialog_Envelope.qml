@@ -35,28 +35,61 @@ ColumnLayout {
         text: root.amplitude ? qsTr("Amplifier Envelope") : qsTr("Filter Envelope")
         Layout.topMargin: 10
     }
+    CheckBox {
+        visible: !root.amplitude
+        text: qsTr("Link to Amp")
+        checked: synth5Controller.envLink
+        onToggled: synth5Controller.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+        Layout.fillWidth: true
+    }
     Knob {
         label: qsTr("Attack")
         value: synth5Controller[root.prefix + "Attack"]
-        onMoved: v => synth5Controller[root.prefix + "Attack"] = v
+        opacity: (!root.amplitude && synth5Controller.envLink) ? 0.5 : 1.0
+        onMoved: v => {
+            if (!root.amplitude && synth5Controller.envLink) {
+                synth5Controller.envLink = false;
+            }
+            synth5Controller[root.prefix + "Attack"] = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Decay")
         value: synth5Controller[root.prefix + "Decay"]
-        onMoved: v => synth5Controller[root.prefix + "Decay"] = v
+        opacity: (!root.amplitude && synth5Controller.envLink) ? 0.5 : 1.0
+        onMoved: v => {
+            if (!root.amplitude && synth5Controller.envLink) {
+                synth5Controller.envLink = false;
+            }
+            synth5Controller[root.prefix + "Decay"] = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Sustain")
         value: synth5Controller[root.prefix + "Sustain"]
-        onMoved: v => synth5Controller[root.prefix + "Sustain"] = v
+        opacity: (!root.amplitude && synth5Controller.envLink) ? 0.5 : 1.0
+        onMoved: v => {
+            if (!root.amplitude && synth5Controller.envLink) {
+                synth5Controller.envLink = false;
+            }
+            synth5Controller[root.prefix + "Sustain"] = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Release")
         value: synth5Controller[root.prefix + "Release"]
-        onMoved: v => synth5Controller[root.prefix + "Release"] = v
+        opacity: (!root.amplitude && synth5Controller.envLink) ? 0.5 : 1.0
+        onMoved: v => {
+            if (!root.amplitude && synth5Controller.envLink) {
+                synth5Controller.envLink = false;
+            }
+            synth5Controller[root.prefix + "Release"] = v;
+        }
         Layout.fillWidth: true
     }
 }

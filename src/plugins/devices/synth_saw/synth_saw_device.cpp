@@ -26,8 +26,10 @@
 #include <QtGlobal>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace noteahead {
 
@@ -117,6 +119,7 @@ const std::vector<ChoiceDef> & choiceDefs()
         { Xml::xmlKeyVoiceMode(), 0, 0, 2 },
         { Xml::xmlKeyOscOctave(), 2, 0, 4 }, // Stored 0..4 -> -2..+2
         { Xml::xmlKeyPitchBendRange(), 2, 0, 24 },
+        { Xml::xmlKeyEnvLink(), 0, 0, 1 },
     };
     return defs;
 }
@@ -626,7 +629,37 @@ float SynthSawDevice::knob(const QString & key) const
 
 void SynthSawDevice::setKnob(const QString & key, float value)
 {
-    setContinuousParameterValue(key.toStdString(), value);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(key.toStdString()) }; p) {
+            p->get().setValue(value);
+            if (envLink()) {
+                QString pairedKey {};
+                if (key == Xml::xmlKeyAmpAttack()) {
+                    pairedKey = Xml::xmlKeyFilterAttack();
+                } else if (key == Xml::xmlKeyAmpDecay()) {
+                    pairedKey = Xml::xmlKeyFilterDecay();
+                } else if (key == Xml::xmlKeyAmpSustain()) {
+                    pairedKey = Xml::xmlKeyFilterSustain();
+                } else if (key == Xml::xmlKeyAmpRelease()) {
+                    pairedKey = Xml::xmlKeyFilterRelease();
+                } else if (key == Xml::xmlKeyAmpCurve()) {
+                    pairedKey = Xml::xmlKeyFilterCurve();
+                }
+                if (!pairedKey.isEmpty()) {
+                    if (const auto paired { parameter(pairedKey.toStdString()) }; paired) {
+                        paired->get().setValue(value);
+                    }
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 int SynthSawDevice::choice(const QString & key) const
@@ -637,7 +670,50 @@ int SynthSawDevice::choice(const QString & key) const
 
 void SynthSawDevice::setChoice(const QString & key, int value)
 {
+    if (key == Xml::xmlKeyEnvLink()) {
+        setEnvLink(value != 0);
+        return;
+    }
     setDiscreteParameterValue(key.toStdString(), value);
+}
+
+bool SynthSawDevice::envLink() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    return static_cast<int>(std::lround(value(Xml::xmlKeyEnvLink()))) != 0;
+}
+
+void SynthSawDevice::setEnvLink(bool linked)
+{
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Xml::xmlKeyEnvLink().toStdString()) }; p) {
+            const bool wasLinked { p->get().xmlValue() != 0 };
+            p->get().setFromXml(linked ? 1 : 0);
+            if (!wasLinked && linked) {
+                const std::array<std::pair<QString, QString>, 5> pairs {
+                    std::pair { Xml::xmlKeyAmpAttack(), Xml::xmlKeyFilterAttack() },
+                    std::pair { Xml::xmlKeyAmpDecay(), Xml::xmlKeyFilterDecay() },
+                    std::pair { Xml::xmlKeyAmpSustain(), Xml::xmlKeyFilterSustain() },
+                    std::pair { Xml::xmlKeyAmpRelease(), Xml::xmlKeyFilterRelease() },
+                    std::pair { Xml::xmlKeyAmpCurve(), Xml::xmlKeyFilterCurve() },
+                };
+                for (const auto & [srcKey, dstKey] : pairs) {
+                    const auto src { parameter(srcKey.toStdString()) };
+                    const auto dst { parameter(dstKey.toStdString()) };
+                    if (src && dst) {
+                        dst->get().setValue(src->get().value());
+                    }
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 std::vector<float> SynthSawDevice::previewWaveform(size_t points) const
@@ -700,11 +776,19 @@ void SynthSawDevice::syncParameters()
     s.ampRelease = knobValue(Xml::xmlKeyAmpRelease());
     s.ampCurve = knobValue(Xml::xmlKeyAmpCurve());
 
-    s.filterAttack = knobValue(Xml::xmlKeyFilterAttack());
-    s.filterDecay = knobValue(Xml::xmlKeyFilterDecay());
-    s.filterSustain = knobValue(Xml::xmlKeyFilterSustain());
-    s.filterRelease = knobValue(Xml::xmlKeyFilterRelease());
-    s.filterCurve = knobValue(Xml::xmlKeyFilterCurve());
+    if (choiceValue(Xml::xmlKeyEnvLink(), 0, 1) != 0) {
+        s.filterAttack = s.ampAttack;
+        s.filterDecay = s.ampDecay;
+        s.filterSustain = s.ampSustain;
+        s.filterRelease = s.ampRelease;
+        s.filterCurve = s.ampCurve;
+    } else {
+        s.filterAttack = knobValue(Xml::xmlKeyFilterAttack());
+        s.filterDecay = knobValue(Xml::xmlKeyFilterDecay());
+        s.filterSustain = knobValue(Xml::xmlKeyFilterSustain());
+        s.filterRelease = knobValue(Xml::xmlKeyFilterRelease());
+        s.filterCurve = knobValue(Xml::xmlKeyFilterCurve());
+    }
 
     s.modSlots[0] = {
         .source = static_cast<SynthSawVoice::ModSource>(choiceValue(Xml::xmlKeyMod1Source(), 0, 3)),

@@ -37,6 +37,15 @@ ColumnLayout {
         text: root.loudness ? qsTr("Loudness Contour") : qsTr("Filter Contour")
         Layout.topMargin: 10
     }
+    CheckBox {
+        visible: !root.loudness
+        text: qsTr("Link to Amp")
+        checked: synthDController.envLink
+        onToggled: synthDController.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+        Layout.fillWidth: true
+    }
     Knob {
         label: qsTr("Attack Time")
         mapping: "value"
@@ -44,7 +53,13 @@ ColumnLayout {
         mapMin: 0
         mapMax: 10
         value: synthDController[root.prefix + "Attack"]
-        onMoved: v => synthDController[root.prefix + "Attack"] = v
+        opacity: (!root.loudness && synthDController.envLink) ? 0.5 : 1.0
+        onMoved: v => {
+            if (!root.loudness && synthDController.envLink) {
+                synthDController.envLink = false;
+            }
+            synthDController[root.prefix + "Attack"] = v;
+        }
         ToolTip.visible: hovered
         ToolTip.text: qsTr("1 ms at 0, 10 ms at 0.5, 200 ms at 2, 600 ms at 4, 1 s at 6, 5 s at 8 and 10 s at 10")
         Layout.fillWidth: true
@@ -56,7 +71,13 @@ ColumnLayout {
         mapMin: 0
         mapMax: 10
         value: synthDController[root.prefix + "Decay"]
-        onMoved: v => synthDController[root.prefix + "Decay"] = v
+        opacity: (!root.loudness && synthDController.envLink) ? 0.5 : 1.0
+        onMoved: v => {
+            if (!root.loudness && synthDController.envLink) {
+                synthDController.envLink = false;
+            }
+            synthDController[root.prefix + "Decay"] = v;
+        }
         ToolTip.visible: hovered
         ToolTip.text: qsTr("4 ms at 0, 10 ms at 0.5, 200 ms at 2, 600 ms at 4, 1 s at 6, 5 s at 8 and 35 s at 10")
         Layout.fillWidth: true
@@ -68,7 +89,13 @@ ColumnLayout {
         mapMin: 0
         mapMax: 10
         value: synthDController[root.prefix + "Sustain"]
-        onMoved: v => synthDController[root.prefix + "Sustain"] = v
+        opacity: (!root.loudness && synthDController.envLink) ? 0.5 : 1.0
+        onMoved: v => {
+            if (!root.loudness && synthDController.envLink) {
+                synthDController.envLink = false;
+            }
+            synthDController[root.prefix + "Sustain"] = v;
+        }
         ToolTip.visible: hovered
         ToolTip.text: qsTr("The level the contour holds while the key is down, once the decay is over")
         Layout.fillWidth: true
@@ -76,7 +103,13 @@ ColumnLayout {
     CheckBox {
         text: qsTr("Decay")
         checked: synthDController[root.prefix + "DecaySwitch"]
-        onToggled: synthDController[root.prefix + "DecaySwitch"] = checked
+        opacity: (!root.loudness && synthDController.envLink) ? 0.5 : 1.0
+        onToggled: {
+            if (!root.loudness && synthDController.envLink) {
+                synthDController.envLink = false;
+            }
+            synthDController[root.prefix + "DecaySwitch"] = checked;
+        }
         ToolTip.visible: hovered
         ToolTip.text: qsTr("On, a released note dies away over the decay time. Off, it stops at once.")
         Layout.fillWidth: true

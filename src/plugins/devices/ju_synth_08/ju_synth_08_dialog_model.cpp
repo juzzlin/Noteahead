@@ -588,6 +588,18 @@ void JuSynth08DialogModel::setEnv2KeyFollow(bool value)
     }
 }
 
+bool JuSynth08DialogModel::envLink() const
+{
+    return m_device ? m_device->envLink() : false;
+}
+
+void JuSynth08DialogModel::setEnvLink(bool linked)
+{
+    if (m_device) {
+        m_device->setEnvLink(linked);
+    }
+}
+
 // Delay
 int JuSynth08DialogModel::delayTime() const
 {
@@ -774,6 +786,7 @@ void JuSynth08DialogModel::requestSettings()
     emit env2SustainChanged();
     emit env2ReleaseChanged();
     emit env2KeyFollowChanged();
+    emit envLinkChanged();
 
     emit delayTimeChanged();
     emit delayFeedbackChanged();

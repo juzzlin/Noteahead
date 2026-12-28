@@ -692,6 +692,18 @@ void SynthSawDialogModel::setHpfCutoff(int value)
     setKnob(Xml::xmlKeyHpfCutoff(), value);
 }
 
+bool SynthSawDialogModel::envLink() const
+{
+    return m_device ? m_device->envLink() : false;
+}
+
+void SynthSawDialogModel::setEnvLink(bool linked)
+{
+    if (m_device) {
+        m_device->setEnvLink(linked);
+    }
+}
+
 QVariantList SynthSawDialogModel::oscillatorPreview() const
 {
     QVariantList result;

@@ -25,8 +25,10 @@
 #include <QtGlobal>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace noteahead {
 
@@ -142,6 +144,7 @@ const std::vector<ChoiceSpec> & choiceSpecs()
         { Xml::xmlKeyUnison(), 0, 0, 1, Parameter::Type::Boolean },
         { Xml::xmlKeyNotePriority(), static_cast<int>(Synth5Device::NotePriority::Low), 0, 2, Parameter::Type::Discrete },
         { Xml::xmlKeyPitchBendRange(), 2, 0, 24, Parameter::Type::Discrete },
+        { Xml::xmlKeyEnvLink(), 0, 0, 1, Parameter::Type::Boolean },
     };
     return specs;
 }
@@ -720,7 +723,35 @@ float Synth5Device::knob(const QString & key) const
 
 void Synth5Device::setKnob(const QString & key, float value)
 {
-    setContinuousParameterValue(key.toStdString(), value);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(key.toStdString()) }; p) {
+            p->get().setValue(value);
+            if (envLink()) {
+                QString pairedKey {};
+                if (key == Xml::xmlKeyEnv2Attack()) {
+                    pairedKey = Xml::xmlKeyEnv1Attack();
+                } else if (key == Xml::xmlKeyEnv2Decay()) {
+                    pairedKey = Xml::xmlKeyEnv1Decay();
+                } else if (key == Xml::xmlKeyEnv2Sustain()) {
+                    pairedKey = Xml::xmlKeyEnv1Sustain();
+                } else if (key == Xml::xmlKeyEnv2Release()) {
+                    pairedKey = Xml::xmlKeyEnv1Release();
+                }
+                if (!pairedKey.isEmpty()) {
+                    if (const auto paired { parameter(pairedKey.toStdString()) }; paired) {
+                        paired->get().setValue(value);
+                    }
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 int Synth5Device::choice(const QString & key) const
@@ -731,7 +762,49 @@ int Synth5Device::choice(const QString & key) const
 
 void Synth5Device::setChoice(const QString & key, int value)
 {
+    if (key == Xml::xmlKeyEnvLink()) {
+        setEnvLink(value != 0);
+        return;
+    }
     setDiscreteParameterValue(key.toStdString(), value);
+}
+
+bool Synth5Device::envLink() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    return intValue(Xml::xmlKeyEnvLink()) != 0;
+}
+
+void Synth5Device::setEnvLink(bool linked)
+{
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Xml::xmlKeyEnvLink().toStdString()) }; p) {
+            const bool wasLinked { p->get().xmlValue() != 0 };
+            p->get().setFromXml(linked ? 1 : 0);
+            if (!wasLinked && linked) {
+                const std::array<std::pair<QString, QString>, 4> pairs {
+                    std::pair { Xml::xmlKeyEnv2Attack(), Xml::xmlKeyEnv1Attack() },
+                    std::pair { Xml::xmlKeyEnv2Decay(), Xml::xmlKeyEnv1Decay() },
+                    std::pair { Xml::xmlKeyEnv2Sustain(), Xml::xmlKeyEnv1Sustain() },
+                    std::pair { Xml::xmlKeyEnv2Release(), Xml::xmlKeyEnv1Release() },
+                };
+                for (const auto & [srcKey, dstKey] : pairs) {
+                    const auto src { parameter(srcKey.toStdString()) };
+                    const auto dst { parameter(dstKey.toStdString()) };
+                    if (src && dst) {
+                        dst->get().setValue(src->get().value());
+                    }
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 size_t Synth5Device::activeVoiceCount() const
@@ -800,18 +873,22 @@ void Synth5Device::syncParameters()
     s.envAmount = read(Xml::xmlKeyEnvMod());
     s.keyTrack = read(Xml::xmlKeyKeyTrack());
 
-    s.filterEnv = {
-        .attack = read(Xml::xmlKeyEnv1Attack()),
-        .decay = read(Xml::xmlKeyEnv1Decay()),
-        .sustain = read(Xml::xmlKeyEnv1Sustain()),
-        .release = read(Xml::xmlKeyEnv1Release()),
-    };
     s.ampEnv = {
         .attack = read(Xml::xmlKeyEnv2Attack()),
         .decay = read(Xml::xmlKeyEnv2Decay()),
         .sustain = read(Xml::xmlKeyEnv2Sustain()),
         .release = read(Xml::xmlKeyEnv2Release()),
     };
+    if (flag(Xml::xmlKeyEnvLink())) {
+        s.filterEnv = s.ampEnv;
+    } else {
+        s.filterEnv = {
+            .attack = read(Xml::xmlKeyEnv1Attack()),
+            .decay = read(Xml::xmlKeyEnv1Decay()),
+            .sustain = read(Xml::xmlKeyEnv1Sustain()),
+            .release = read(Xml::xmlKeyEnv1Release()),
+        };
+    }
 
     m_lfoSaw = flag(Xml::xmlKeyLfoSawEnabled());
     m_lfoTriangle = flag(Xml::xmlKeyLfoTriangleEnabled());

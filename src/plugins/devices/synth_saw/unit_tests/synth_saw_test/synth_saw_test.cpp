@@ -783,6 +783,88 @@ void SynthSawTest::test_envelopeParameterDisplays_shouldUseCubicMilliseconds()
     }
 }
 
+void SynthSawTest::test_envLink_shouldInitializeMirrorRenderAndSerialize()
+{
+    namespace Xml = Constants::NahdXml;
+
+    SynthSawDevice synth { "Synth Saw" };
+    synth.setSampleRate(SampleRate);
+    QCOMPARE(synth.envLink(), false);
+
+    synth.setKnob(Xml::xmlKeyAmpAttack(), 0.12f);
+    synth.setKnob(Xml::xmlKeyAmpDecay(), 0.44f);
+    synth.setKnob(Xml::xmlKeyAmpSustain(), 0.62f);
+    synth.setKnob(Xml::xmlKeyAmpRelease(), 0.31f);
+    synth.setKnob(Xml::xmlKeyAmpCurve(), 0.77f);
+    synth.setKnob(Xml::xmlKeyFilterAttack(), 0.80f);
+    synth.setKnob(Xml::xmlKeyFilterDecay(), 0.10f);
+    synth.setKnob(Xml::xmlKeyFilterSustain(), 0.05f);
+    synth.setKnob(Xml::xmlKeyFilterRelease(), 0.90f);
+    synth.setKnob(Xml::xmlKeyFilterCurve(), 0.15f);
+
+    synth.setEnvLink(true);
+    QCOMPARE(synth.envLink(), true);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyFilterAttack()) - 0.12f) < 0.001f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyFilterDecay()) - 0.44f) < 0.001f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyFilterSustain()) - 0.62f) < 0.001f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyFilterRelease()) - 0.31f) < 0.001f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyFilterCurve()) - 0.77f) < 0.001f);
+
+    // Mirror Amp edits while linked
+    synth.setKnob(Xml::xmlKeyAmpDecay(), 0.27f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyFilterDecay()) - 0.27f) < 0.001f);
+
+    // Compare rendered audio against unlinked reference with matching values
+    SynthSawDevice ref { "Reference" };
+    ref.setSampleRate(SampleRate);
+    ref.setKnob(Xml::xmlKeyAmpAttack(), 0.12f);
+    ref.setKnob(Xml::xmlKeyAmpDecay(), 0.27f);
+    ref.setKnob(Xml::xmlKeyAmpSustain(), 0.62f);
+    ref.setKnob(Xml::xmlKeyAmpRelease(), 0.31f);
+    ref.setKnob(Xml::xmlKeyAmpCurve(), 0.77f);
+    ref.setKnob(Xml::xmlKeyFilterAttack(), 0.12f);
+    ref.setKnob(Xml::xmlKeyFilterDecay(), 0.27f);
+    ref.setKnob(Xml::xmlKeyFilterSustain(), 0.62f);
+    ref.setKnob(Xml::xmlKeyFilterRelease(), 0.31f);
+    ref.setKnob(Xml::xmlKeyFilterCurve(), 0.77f);
+    synth.processMidiNoteOn(60, 110);
+    ref.processMidiNoteOn(60, 110);
+    const auto linkedSamples { renderLeftFrames(synth, 1024) };
+    const auto refSamples { renderLeftFrames(ref, 1024) };
+    for (size_t i = 0; i < linkedSamples.size(); i++) {
+        QVERIFY(std::abs(linkedSamples[i] - refSamples[i]) < 1.0e-9);
+    }
+
+    // XML round-trip preserves envLink = true
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        synth.serializeToXml(writer);
+    }
+    NahdXmlReader reader { xml };
+    while (reader.readNextStartElement() && reader.name() != Xml::xmlKeyDevice()) {
+    }
+    SynthSawDevice restored { "Restored" };
+    restored.deserializeFromXml(reader);
+    QCOMPARE(restored.envLink(), true);
+
+    // Legacy XML without envLink defaults to false
+    QString legacyXml { xml };
+    legacyXml.remove(QRegularExpression { R"(\s*<Parameter\s+name="envLink"[^>]*/>\s*\n?)" });
+    NahdXmlReader legacyReader { legacyXml };
+    while (legacyReader.readNextStartElement() && legacyReader.name() != Xml::xmlKeyDevice()) {
+    }
+    SynthSawDevice legacy { "Legacy" };
+    legacy.deserializeFromXml(legacyReader);
+    QCOMPARE(legacy.envLink(), false);
+
+    // Unlink preserves values (no jump) and restores independence
+    synth.setEnvLink(false);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyFilterDecay()) - 0.27f) < 0.001f);
+    synth.setKnob(Xml::xmlKeyAmpDecay(), 0.88f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyFilterDecay()) - 0.27f) < 0.001f);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(synth_saw_test, noteahead::SynthSawTest)

@@ -28,9 +28,11 @@
 #include "fm_synth_presets.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <numbers>
+#include <utility>
 
 namespace noteahead {
 
@@ -207,6 +209,7 @@ FmSynthDevice::FmSynthDevice(std::string name)
     addParameter(Parameter { NahdXml::xmlKeyModIntensity().toStdString(), 0.5f, 0, 10000, 5000, 100 });
     addParameter(Parameter { NahdXml::xmlKeyModTarget().toStdString(), 2.0f, 0, 3, 2, 1, Parameter::Type::Discrete });
     addParameter(Parameter { NahdXml::xmlKeyModCurve().toStdString(), 0.0f, 0, 10000, 0, 100 });
+    addParameter(Parameter { NahdXml::xmlKeyEnvLink().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
 
     addParameter(Parameter { NahdXml::xmlKeyLfoWaveform().toStdString(), 1.0f, 0, 4, 1, 1, Parameter::Type::Discrete });
     addParameter(Parameter { NahdXml::xmlKeyLfoMode().toStdString(), 0.0f, 0, 2, 0, 1, Parameter::Type::Discrete });
@@ -1157,6 +1160,9 @@ void FmSynthDevice::syncParameters()
     m_modDepth = intensityToDepth(m_modInt);
     updateDiscreteParam(NahdXml::xmlKeyModTarget(), m_modTarget);
     updateParam(NahdXml::xmlKeyModCurve(), m_modCurve);
+    if (const auto p { parameter(NahdXml::xmlKeyEnvLink().toStdString()) }; p) {
+        m_envLink = p->get().value() >= 0.5f;
+    }
 
     updateDiscreteParam(NahdXml::xmlKeyLfoWaveform(), m_lfoWaveform);
     updateDiscreteParam(NahdXml::xmlKeyLfoMode(), m_lfoMode);
@@ -1238,11 +1244,19 @@ void FmSynthDevice::syncParameters()
         voice.ampEg.setReleaseTime(ParameterMapper::mapExponential(m_ampRelease, 0.01, 10.0));
         voice.ampEg.setCurve(m_ampCurve);
 
-        voice.modEg.setAttackTime(ParameterMapper::mapExponential(m_modAttack, 0.001, 10.0));
-        voice.modEg.setDecayTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
-        voice.modEg.setSustainLevel(m_modSustain);
-        voice.modEg.setReleaseTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
-        voice.modEg.setCurve(m_modCurve);
+        if (m_envLink) {
+            voice.modEg.setAttackTime(ParameterMapper::mapExponential(m_ampAttack, 0.001, 10.0));
+            voice.modEg.setDecayTime(ParameterMapper::mapExponential(m_ampDecay, 0.01, 10.0));
+            voice.modEg.setSustainLevel(m_ampSustain);
+            voice.modEg.setReleaseTime(ParameterMapper::mapExponential(m_ampRelease, 0.01, 10.0));
+            voice.modEg.setCurve(m_ampCurve);
+        } else {
+            voice.modEg.setAttackTime(ParameterMapper::mapExponential(m_modAttack, 0.001, 10.0));
+            voice.modEg.setDecayTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
+            voice.modEg.setSustainLevel(m_modSustain);
+            voice.modEg.setReleaseTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
+            voice.modEg.setCurve(m_modCurve);
+        }
     }
 }
 
@@ -1397,7 +1411,23 @@ float FmSynthDevice::ampAttack() const
 
 void FmSynthDevice::setAmpAttack(float value)
 {
-    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpAttack().toStdString(), value);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyAmpAttack().toStdString()) }; p) {
+            p->get().setValue(value);
+            if (m_envLink) {
+                if (const auto paired { parameter(Constants::NahdXml::xmlKeyModAttack().toStdString()) }; paired) {
+                    paired->get().setValue(value);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float FmSynthDevice::ampDecay() const
@@ -1407,7 +1437,23 @@ float FmSynthDevice::ampDecay() const
 
 void FmSynthDevice::setAmpDecay(float value)
 {
-    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpDecay().toStdString(), value);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyAmpDecay().toStdString()) }; p) {
+            p->get().setValue(value);
+            if (m_envLink) {
+                if (const auto paired { parameter(Constants::NahdXml::xmlKeyModDecay().toStdString()) }; paired) {
+                    paired->get().setValue(value);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float FmSynthDevice::ampSustain() const
@@ -1417,7 +1463,23 @@ float FmSynthDevice::ampSustain() const
 
 void FmSynthDevice::setAmpSustain(float value)
 {
-    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpSustain().toStdString(), value);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyAmpSustain().toStdString()) }; p) {
+            p->get().setValue(value);
+            if (m_envLink) {
+                if (const auto paired { parameter(Constants::NahdXml::xmlKeyModSustain().toStdString()) }; paired) {
+                    paired->get().setValue(value);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float FmSynthDevice::ampRelease() const
@@ -1437,7 +1499,23 @@ float FmSynthDevice::ampCurve() const
 
 void FmSynthDevice::setAmpCurve(float value)
 {
-    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpCurve().toStdString(), value);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyAmpCurve().toStdString()) }; p) {
+            p->get().setValue(value);
+            if (m_envLink) {
+                if (const auto paired { parameter(Constants::NahdXml::xmlKeyModCurve().toStdString()) }; paired) {
+                    paired->get().setValue(value);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float FmSynthDevice::ampVelocitySensitivity() const
@@ -1508,6 +1586,43 @@ float FmSynthDevice::modCurve() const
 void FmSynthDevice::setModCurve(float value)
 {
     setContinuousParameterValue(Constants::NahdXml::xmlKeyModCurve().toStdString(), value);
+}
+
+bool FmSynthDevice::envLink() const
+{
+    return shownParameterValue(Constants::NahdXml::xmlKeyEnvLink(), m_envLink ? 1.0f : 0.0f) >= 0.5f;
+}
+
+void FmSynthDevice::setEnvLink(bool linked)
+{
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyEnvLink().toStdString()) }; p) {
+            const bool wasLinked { p->get().xmlValue() != 0 };
+            p->get().setFromXml(linked ? 1 : 0);
+            if (!wasLinked && linked) {
+                const std::array<std::pair<QString, QString>, 4> pairs {
+                    std::pair { Constants::NahdXml::xmlKeyAmpAttack(), Constants::NahdXml::xmlKeyModAttack() },
+                    std::pair { Constants::NahdXml::xmlKeyAmpDecay(), Constants::NahdXml::xmlKeyModDecay() },
+                    std::pair { Constants::NahdXml::xmlKeyAmpSustain(), Constants::NahdXml::xmlKeyModSustain() },
+                    std::pair { Constants::NahdXml::xmlKeyAmpCurve(), Constants::NahdXml::xmlKeyModCurve() },
+                };
+                for (const auto & [srcKey, dstKey] : pairs) {
+                    const auto src { parameter(srcKey.toStdString()) };
+                    const auto dst { parameter(dstKey.toStdString()) };
+                    if (src && dst) {
+                        dst->get().setValue(src->get().value());
+                    }
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 Lfo::Waveform FmSynthDevice::lfoWaveform() const

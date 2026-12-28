@@ -31,6 +31,14 @@ ColumnLayout {
         Layout.alignment: Qt.AlignLeft
         Layout.topMargin: 10
     }
+    CheckBox {
+        text: qsTr("Link to Amp")
+        checked: fmSynthController.envLink
+        onToggled: fmSynthController.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+        Layout.fillWidth: true
+    }
 
     Knob {
         label: qsTr("Attack")
@@ -39,7 +47,13 @@ ColumnLayout {
         mapMax: 10.0
         suffix: "s"
         value: fmSynthController.modAttack
-        onMoved: v => fmSynthController.modAttack = v
+        opacity: fmSynthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (fmSynthController.envLink) {
+                fmSynthController.envLink = false;
+            }
+            fmSynthController.modAttack = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
@@ -49,13 +63,25 @@ ColumnLayout {
         mapMax: 10.0
         suffix: "s"
         value: fmSynthController.modDecay
-        onMoved: v => fmSynthController.modDecay = v
+        opacity: fmSynthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (fmSynthController.envLink) {
+                fmSynthController.envLink = false;
+            }
+            fmSynthController.modDecay = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Sustain")
         value: fmSynthController.modSustain
-        onMoved: v => fmSynthController.modSustain = v
+        opacity: fmSynthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (fmSynthController.envLink) {
+                fmSynthController.envLink = false;
+            }
+            fmSynthController.modSustain = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
@@ -70,7 +96,13 @@ ColumnLayout {
     Knob {
         label: qsTr("Curve")
         value: fmSynthController.modCurve
-        onMoved: v => fmSynthController.modCurve = v
+        opacity: fmSynthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (fmSynthController.envLink) {
+                fmSynthController.envLink = false;
+            }
+            fmSynthController.modCurve = v;
+        }
         Layout.fillWidth: true
     }
     ComboBox {

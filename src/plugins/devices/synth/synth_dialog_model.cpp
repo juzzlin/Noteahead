@@ -1161,6 +1161,18 @@ void SynthDialogModel::setModCurve(int curve)
     }
 }
 
+bool SynthDialogModel::envLink() const
+{
+    return m_synth ? m_synth->envLink() : false;
+}
+
+void SynthDialogModel::setEnvLink(bool linked)
+{
+    if (m_synth) {
+        m_synth->setEnvLink(linked);
+    }
+}
+
 // Lfo
 int SynthDialogModel::lfoWaveform() const
 {
@@ -1805,6 +1817,7 @@ void SynthDialogModel::requestSettings()
     emit modIntChanged();
     emit modTargetChanged();
     emit modCurveChanged();
+    emit envLinkChanged();
 
     emit lfoWaveformChanged();
     emit lfoModeChanged();

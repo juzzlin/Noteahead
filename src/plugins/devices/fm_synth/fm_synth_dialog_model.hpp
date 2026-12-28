@@ -53,6 +53,7 @@ class FmSynthDialogModel : public DeviceDialogModel
     Q_PROPERTY(int modInt READ modInt WRITE setModInt NOTIFY modIntChanged)
     Q_PROPERTY(int modTarget READ modTarget WRITE setModTarget NOTIFY modTargetChanged)
     Q_PROPERTY(int modCurve READ modCurve WRITE setModCurve NOTIFY modCurveChanged)
+    Q_PROPERTY(bool envLink READ envLink WRITE setEnvLink NOTIFY envLinkChanged)
     Q_PROPERTY(int lfoWaveform READ lfoWaveform WRITE setLfoWaveform NOTIFY lfoWaveformChanged)
     Q_PROPERTY(int lfoMode READ lfoMode WRITE setLfoMode NOTIFY lfoModeChanged)
     Q_PROPERTY(int lfoRate READ lfoRate WRITE setLfoRate NOTIFY lfoRateChanged)
@@ -150,6 +151,8 @@ public:
     void setModTarget(int value);
     int modCurve() const;
     void setModCurve(int value);
+    bool envLink() const;
+    void setEnvLink(bool linked);
     int lfoWaveform() const;
     void setLfoWaveform(int value);
     int lfoMode() const;
@@ -272,6 +275,7 @@ signals:
     void modIntChanged();
     void modTargetChanged();
     void modCurveChanged();
+    void envLinkChanged();
     void lfoWaveformChanged();
     void lfoModeChanged();
     void lfoRateChanged();

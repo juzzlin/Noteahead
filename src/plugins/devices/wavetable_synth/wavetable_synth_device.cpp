@@ -202,6 +202,7 @@ WavetableSynthDevice::WavetableSynthDevice(std::string name)
     addParameter(Parameter { Constants::NahdXml::xmlKeyModIntensity().toStdString(), 0.5f, 0, 10000, 5000, 100, Parameter::Type::Continuous, { "wavetableSynthModIntensity" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyModTarget().toStdString(), 0.0f, 0, 6, 0, 1, Parameter::Type::Discrete, { "wavetableSynthModTarget" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyModCurve().toStdString(), 0.0f, 0, 10000, 0, 100 });
+    addParameter(Parameter { Constants::NahdXml::xmlKeyEnvLink().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
 
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfoWaveform().toStdString(), 1.0f, 0, 4, 1, 1, Parameter::Type::Discrete, { "wavetableSynthLfoWaveform" } });
     addParameter(Parameter { Constants::NahdXml::xmlKeyLfoMode().toStdString(), 0.0f, 0, 2, 0, 1, Parameter::Type::Discrete, { "wavetableSynthLfoMode" } });
@@ -1148,6 +1149,9 @@ void WavetableSynthDevice::syncParameters()
     m_modDepth = intensityToDepth(m_modInt);
     updateDiscreteParam(Constants::NahdXml::xmlKeyModTarget(), m_modTarget);
     updateParam(Constants::NahdXml::xmlKeyModCurve(), m_modCurve);
+    if (const auto p { parameter(Constants::NahdXml::xmlKeyEnvLink().toStdString()) }; p) {
+        m_envLink = p->get().value() >= 0.5f;
+    }
 
     updateDiscreteParam(Constants::NahdXml::xmlKeyLfoWaveform(), m_lfoWaveform);
     updateDiscreteParam(Constants::NahdXml::xmlKeyLfoMode(), m_lfoMode);
@@ -1233,13 +1237,21 @@ void WavetableSynthDevice::syncParameters()
         voice.ampEg.setReleaseTime(ParameterMapper::mapExponential(m_ampRelease, 0.01, 10.0));
         voice.ampEg.setCurve(m_ampCurve);
 
-        voice.modEg.setAttackTime(ParameterMapper::mapExponential(m_modAttack, 0.001, 10.0));
-        voice.modEg.setDecayTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
-        // Zero leaves it AD: the sweep returns to where it started. Anything above holds the
-        // modulation there for as long as the note is held.
-        voice.modEg.setSustainLevel(m_modSustain);
-        voice.modEg.setReleaseTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
-        voice.modEg.setCurve(m_modCurve);
+        if (m_envLink) {
+            voice.modEg.setAttackTime(ParameterMapper::mapExponential(m_ampAttack, 0.001, 10.0));
+            voice.modEg.setDecayTime(ParameterMapper::mapExponential(m_ampDecay, 0.01, 10.0));
+            voice.modEg.setSustainLevel(m_ampSustain);
+            voice.modEg.setReleaseTime(ParameterMapper::mapExponential(m_ampRelease, 0.01, 10.0));
+            voice.modEg.setCurve(m_ampCurve);
+        } else {
+            voice.modEg.setAttackTime(ParameterMapper::mapExponential(m_modAttack, 0.001, 10.0));
+            voice.modEg.setDecayTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
+            // Zero leaves it AD: the sweep returns to where it started. Anything above holds the
+            // modulation there for as long as the note is held.
+            voice.modEg.setSustainLevel(m_modSustain);
+            voice.modEg.setReleaseTime(ParameterMapper::mapExponential(m_modDecay, 0.01, 10.0));
+            voice.modEg.setCurve(m_modCurve);
+        }
     }
 }
 
@@ -1456,7 +1468,23 @@ float WavetableSynthDevice::ampAttack() const
 
 void WavetableSynthDevice::setAmpAttack(float a)
 {
-    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpAttack().toStdString(), a);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyAmpAttack().toStdString()) }; p) {
+            p->get().setValue(a);
+            if (m_envLink) {
+                if (const auto paired { parameter(Constants::NahdXml::xmlKeyModAttack().toStdString()) }; paired) {
+                    paired->get().setValue(a);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float WavetableSynthDevice::ampDecay() const
@@ -1466,7 +1494,23 @@ float WavetableSynthDevice::ampDecay() const
 
 void WavetableSynthDevice::setAmpDecay(float d)
 {
-    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpDecay().toStdString(), d);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyAmpDecay().toStdString()) }; p) {
+            p->get().setValue(d);
+            if (m_envLink) {
+                if (const auto paired { parameter(Constants::NahdXml::xmlKeyModDecay().toStdString()) }; paired) {
+                    paired->get().setValue(d);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float WavetableSynthDevice::ampSustain() const
@@ -1476,7 +1520,23 @@ float WavetableSynthDevice::ampSustain() const
 
 void WavetableSynthDevice::setAmpSustain(float s)
 {
-    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpSustain().toStdString(), s);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyAmpSustain().toStdString()) }; p) {
+            p->get().setValue(s);
+            if (m_envLink) {
+                if (const auto paired { parameter(Constants::NahdXml::xmlKeyModSustain().toStdString()) }; paired) {
+                    paired->get().setValue(s);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float WavetableSynthDevice::ampRelease() const
@@ -1506,7 +1566,23 @@ float WavetableSynthDevice::ampCurve() const
 
 void WavetableSynthDevice::setAmpCurve(float curve)
 {
-    setContinuousParameterValue(Constants::NahdXml::xmlKeyAmpCurve().toStdString(), curve);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyAmpCurve().toStdString()) }; p) {
+            p->get().setValue(curve);
+            if (m_envLink) {
+                if (const auto paired { parameter(Constants::NahdXml::xmlKeyModCurve().toStdString()) }; paired) {
+                    paired->get().setValue(curve);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 // Mod EG
@@ -1568,6 +1644,43 @@ float WavetableSynthDevice::modCurve() const
 void WavetableSynthDevice::setModCurve(float curve)
 {
     setContinuousParameterValue(Constants::NahdXml::xmlKeyModCurve().toStdString(), curve);
+}
+
+bool WavetableSynthDevice::envLink() const
+{
+    return shownParameterValue(Constants::NahdXml::xmlKeyEnvLink(), m_envLink ? 1.0f : 0.0f) >= 0.5f;
+}
+
+void WavetableSynthDevice::setEnvLink(bool linked)
+{
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Constants::NahdXml::xmlKeyEnvLink().toStdString()) }; p) {
+            const bool wasLinked { p->get().xmlValue() != 0 };
+            p->get().setFromXml(linked ? 1 : 0);
+            if (!wasLinked && linked) {
+                const std::array<std::pair<QString, QString>, 4> pairs {
+                    std::pair { Constants::NahdXml::xmlKeyAmpAttack(), Constants::NahdXml::xmlKeyModAttack() },
+                    std::pair { Constants::NahdXml::xmlKeyAmpDecay(), Constants::NahdXml::xmlKeyModDecay() },
+                    std::pair { Constants::NahdXml::xmlKeyAmpSustain(), Constants::NahdXml::xmlKeyModSustain() },
+                    std::pair { Constants::NahdXml::xmlKeyAmpCurve(), Constants::NahdXml::xmlKeyModCurve() },
+                };
+                for (const auto & [srcKey, dstKey] : pairs) {
+                    const auto src { parameter(srcKey.toStdString()) };
+                    const auto dst { parameter(dstKey.toStdString()) };
+                    if (src && dst) {
+                        dst->get().setValue(src->get().value());
+                    }
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 // LFO

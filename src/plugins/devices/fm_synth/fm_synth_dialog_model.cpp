@@ -196,6 +196,7 @@ void FmSynthDialogModel::requestSettings()
     emit modIntChanged();
     emit modTargetChanged();
     emit modCurveChanged();
+    emit envLinkChanged();
     emit lfoWaveformChanged();
     emit lfoModeChanged();
     emit lfoRateChanged();
@@ -465,6 +466,18 @@ void FmSynthDialogModel::setModCurve(int value)
 {
     if (m_synth) {
         m_synth->setModCurve(static_cast<float>(value) / Constants::uiInternalScaling());
+    }
+}
+
+bool FmSynthDialogModel::envLink() const
+{
+    return m_synth ? m_synth->envLink() : false;
+}
+
+void FmSynthDialogModel::setEnvLink(bool linked)
+{
+    if (m_synth) {
+        m_synth->setEnvLink(linked);
     }
 }
 

@@ -68,6 +68,7 @@ class Synth5DialogModel : public DeviceDialogModel
     Q_PROPERTY(int filterDecay READ filterDecay WRITE setFilterDecay NOTIFY controlsChanged)
     Q_PROPERTY(int filterSustain READ filterSustain WRITE setFilterSustain NOTIFY controlsChanged)
     Q_PROPERTY(int filterRelease READ filterRelease WRITE setFilterRelease NOTIFY controlsChanged)
+    Q_PROPERTY(bool envLink READ envLink WRITE setEnvLink NOTIFY controlsChanged)
 
     Q_PROPERTY(int ampAttack READ ampAttack WRITE setAmpAttack NOTIFY controlsChanged)
     Q_PROPERTY(int ampDecay READ ampDecay WRITE setAmpDecay NOTIFY controlsChanged)
@@ -231,6 +232,8 @@ public:
     void setLpfCutoff(int value);
     int hpfCutoff() const;
     void setHpfCutoff(int value);
+    bool envLink() const;
+    void setEnvLink(bool linked);
 
     int oscillatorPreviewRevision() const;
     Q_INVOKABLE QList<qreal> oscillatorPreview(int oscillator, int points) const;

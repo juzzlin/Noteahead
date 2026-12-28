@@ -69,6 +69,7 @@ class SynthSawDialogModel : public DeviceDialogModel
     Q_PROPERTY(int filterSustain READ filterSustain WRITE setFilterSustain NOTIFY controlsChanged)
     Q_PROPERTY(int filterRelease READ filterRelease WRITE setFilterRelease NOTIFY controlsChanged)
     Q_PROPERTY(int filterCurve READ filterCurve WRITE setFilterCurve NOTIFY controlsChanged)
+    Q_PROPERTY(bool envLink READ envLink WRITE setEnvLink NOTIFY controlsChanged)
 
     Q_PROPERTY(int mod1Source READ mod1Source WRITE setMod1Source NOTIFY controlsChanged)
     Q_PROPERTY(int mod1Waveform READ mod1Waveform WRITE setMod1Waveform NOTIFY controlsChanged)
@@ -231,6 +232,8 @@ public:
     void setLpfCutoff(int value);
     int hpfCutoff() const;
     void setHpfCutoff(int value);
+    bool envLink() const;
+    void setEnvLink(bool linked);
 
     QVariantList oscillatorPreview() const;
 

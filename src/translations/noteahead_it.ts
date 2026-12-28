@@ -6090,6 +6090,14 @@
         <translation>Mod EG</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Collega ad Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attacco</translation>
     </message>
@@ -6436,6 +6444,14 @@
     <message>
         <source>ENV-1 (Mod)</source>
         <translation>ENV-1 (Mod)</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Collega ad Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -19902,6 +19918,14 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
         <translation>Inviluppo filtro</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Collega ad Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attacco</translation>
     </message>
@@ -20312,6 +20336,14 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     <message>
         <source>Filter Contour</source>
         <translation>Contorno del filtro</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Collega ad Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack Time</source>
@@ -21075,6 +21107,14 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
         <translation>Mod EG</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Collega ad Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attacco</translation>
     </message>
@@ -21579,6 +21619,14 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     <message>
         <source>Filter Envelope</source>
         <translation>Inviluppo filtro</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Collega ad Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
     </message>
 </context>
 <context>
@@ -22892,6 +22940,14 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     <message>
         <source>Mod Envelope</source>
         <translation>Inviluppo di modulazione</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Collega ad Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack</source>

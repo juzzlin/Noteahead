@@ -684,6 +684,18 @@ void Synth5DialogModel::setHpfCutoff(int value)
     setKnob(Xml::xmlKeyHpfCutoff(), value);
 }
 
+bool Synth5DialogModel::envLink() const
+{
+    return m_device ? m_device->envLink() : false;
+}
+
+void Synth5DialogModel::setEnvLink(bool linked)
+{
+    if (m_device) {
+        m_device->setEnvLink(linked);
+    }
+}
+
 int Synth5DialogModel::oscillatorPreviewRevision() const
 {
     return m_oscillatorPreviewRevision;

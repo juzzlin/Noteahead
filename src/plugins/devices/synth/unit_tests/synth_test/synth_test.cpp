@@ -29,6 +29,7 @@
 #include "../../synth_oscillator_stage.hpp"
 #include "../../synth_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
+#include <QRegularExpression>
 
 #include <QBuffer>
 #include <QFile>
@@ -4597,6 +4598,89 @@ void SynthTest::test_ampAttackZero_monoRetriggerDuringRelease_shouldRampSmoothly
     QVERIFY(steadyMaxDiff > 0.0001);
     QVERIFY2(maxOnsetDiff < steadyMaxDiff * 2.0,
              qPrintable(QString { "Retrigger step spike: maxOnsetDiff=%1 steadyMaxDiff=%2" }.arg(maxOnsetDiff).arg(steadyMaxDiff)));
+}
+
+void SynthTest::test_envLink_shouldInitializeMirrorRenderAndSerialize()
+{
+    namespace C = Constants::NahdXml;
+
+    SynthDevice synth { "Synth" };
+    synth.setSampleRate(48000);
+    QCOMPARE(synth.envLink(), false);
+
+    synth.setAmpAttack(0.18f);
+    synth.setAmpDecay(0.45f);
+    synth.setAmpSustain(0.55f);
+    synth.setAmpRelease(0.30f);
+    synth.setAmpCurve(0.72f);
+    synth.setModAttack(0.85f);
+    synth.setModDecay(0.12f);
+    synth.setModSustain(0.05f);
+    synth.setModCurve(0.10f);
+    synth.setModTarget(SynthDevice::ModTarget::Cutoff);
+    synth.setModInt(0.85f);
+
+    synth.setEnvLink(true);
+    QCOMPARE(synth.envLink(), true);
+    QVERIFY(std::abs(synth.modAttack() - 0.18f) < 0.001f);
+    QVERIFY(std::abs(synth.modDecay() - 0.45f) < 0.001f);
+    QVERIFY(std::abs(synth.modSustain() - 0.55f) < 0.001f);
+    QVERIFY(std::abs(synth.modCurve() - 0.72f) < 0.001f);
+
+    synth.setAmpDecay(0.33f);
+    QVERIFY(std::abs(synth.modDecay() - 0.33f) < 0.001f);
+
+    SynthDevice ref { "Ref" };
+    ref.setSampleRate(48000);
+    ref.setAmpAttack(0.18f);
+    ref.setAmpDecay(0.33f);
+    ref.setAmpSustain(0.55f);
+    ref.setAmpRelease(0.30f);
+    ref.setAmpCurve(0.72f);
+    ref.setModAttack(0.18f);
+    ref.setModDecay(0.33f);
+    ref.setModSustain(0.55f);
+    ref.setModCurve(0.72f);
+    ref.setModTarget(SynthDevice::ModTarget::Cutoff);
+    ref.setModInt(0.85f);
+
+    std::vector<double> linkedBuf(1024 * 2, 0.0);
+    std::vector<double> refBuf(1024 * 2, 0.0);
+    AudioContext linkedCtx { .buffer = linkedBuf, .frameCount = 1024, .sampleRate = 48000 };
+    AudioContext refCtx { .buffer = refBuf, .frameCount = 1024, .sampleRate = 48000 };
+    synth.processMidiNoteOn(60, 110);
+    ref.processMidiNoteOn(60, 110);
+    synth.processAudio(linkedCtx);
+    ref.processAudio(refCtx);
+    for (size_t i = 0; i < linkedBuf.size(); i++) {
+        QVERIFY(std::abs(linkedBuf[i] - refBuf[i]) < 1.0e-9);
+    }
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        synth.serializeToXml(writer);
+    }
+    NahdXmlReader reader { xml };
+    while (reader.readNextStartElement() && reader.name() != C::xmlKeyDevice()) {
+    }
+    SynthDevice restored { "Restored" };
+    restored.deserializeFromXml(reader);
+    QCOMPARE(restored.envLink(), true);
+
+    QString legacyXml { xml };
+    legacyXml.remove(QRegularExpression { R"(\s*<Parameter\s+name="envLink"[^>]*/>\s*\n?)" });
+    NahdXmlReader legacyReader { legacyXml };
+    while (legacyReader.readNextStartElement() && legacyReader.name() != C::xmlKeyDevice()) {
+    }
+    SynthDevice legacy { "Legacy" };
+    legacy.deserializeFromXml(legacyReader);
+    QCOMPARE(legacy.envLink(), false);
+
+    synth.setEnvLink(false);
+    QVERIFY(std::abs(synth.modDecay() - 0.33f) < 0.001f);
+    synth.setAmpDecay(0.88f);
+    QVERIFY(std::abs(synth.modDecay() - 0.33f) < 0.001f);
 }
 
 } // namespace noteahead

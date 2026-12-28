@@ -6089,6 +6089,14 @@
         <translation>Mod EG</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>链接到音量包络</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>将此包络与音量包络同步</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>起音</translation>
     </message>
@@ -6435,6 +6443,14 @@
     <message>
         <source>ENV-1 (Mod)</source>
         <translation>ENV-1（调制）</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>链接到音量包络</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>将此包络与音量包络同步</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -19894,6 +19910,14 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>滤波器包络</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>链接到音量包络</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>将此包络与音量包络同步</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>起音</translation>
     </message>
@@ -20304,6 +20328,14 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Filter Contour</source>
         <translation>滤波器轮廓</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>链接到音量包络</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>将此包络与音量包络同步</translation>
     </message>
     <message>
         <source>Attack Time</source>
@@ -21067,6 +21099,14 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>Mod EG</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>链接到音量包络</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>将此包络与音量包络同步</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>起音</translation>
     </message>
@@ -21571,6 +21611,14 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Filter Envelope</source>
         <translation>滤波器包络</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>链接到音量包络</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>将此包络与音量包络同步</translation>
     </message>
 </context>
 <context>
@@ -22884,6 +22932,14 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
     <message>
         <source>Mod Envelope</source>
         <translation>调制包络</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>链接到音量包络</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>将此包络与音量包络同步</translation>
     </message>
     <message>
         <source>Attack</source>

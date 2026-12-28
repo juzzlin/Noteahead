@@ -78,6 +78,8 @@ public:
     void setKnob(const QString & key, float value);
     int choice(const QString & key) const;
     void setChoice(const QString & key, int value);
+    bool envLink() const;
+    void setEnvLink(bool linked);
 
     std::vector<float> previewWaveform(size_t points) const;
 

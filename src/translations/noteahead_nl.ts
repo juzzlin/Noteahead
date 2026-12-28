@@ -6090,6 +6090,14 @@
         <translation>Mod EG</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Koppel aan Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchroniseert deze envelope met de Amp-envelope</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attack</translation>
     </message>
@@ -6436,6 +6444,14 @@
     <message>
         <source>ENV-1 (Mod)</source>
         <translation>ENV-1 (Mod)</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Koppel aan Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchroniseert deze envelope met de Amp-envelope</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -19902,6 +19918,14 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <translation>Filterenvelop</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Koppel aan Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchroniseert deze envelope met de Amp-envelope</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attack</translation>
     </message>
@@ -20312,6 +20336,14 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>Filter Contour</source>
         <translation>Filtercontour</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Koppel aan Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchroniseert deze envelope met de Amp-envelope</translation>
     </message>
     <message>
         <source>Attack Time</source>
@@ -21075,6 +21107,14 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <translation>Mod EG</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Koppel aan Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchroniseert deze envelope met de Amp-envelope</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Attack</translation>
     </message>
@@ -21579,6 +21619,14 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>Filter Envelope</source>
         <translation>Filterenvelop</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Koppel aan Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchroniseert deze envelope met de Amp-envelope</translation>
     </message>
 </context>
 <context>
@@ -22892,6 +22940,14 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
     <message>
         <source>Mod Envelope</source>
         <translation>Mod-envelop</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Koppel aan Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchroniseert deze envelope met de Amp-envelope</translation>
     </message>
     <message>
         <source>Attack</source>

@@ -205,6 +205,7 @@ private slots:
     void test_voiceMode_poly_repeatedSameNoteDuringRelease_shouldAlternatePanSpread();
     void test_ampAttackZero_freshVoiceAfterRetirement_shouldNotPopFromStaleFilterState();
     void test_ampAttackZero_monoRetriggerDuringRelease_shouldRampSmoothly();
+    void test_envLink_shouldInitializeMirrorRenderAndSerialize();
 };
 
 } // namespace noteahead

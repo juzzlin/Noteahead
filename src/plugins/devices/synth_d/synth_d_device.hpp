@@ -78,6 +78,8 @@ public:
     //! A switch or a selector, by its key
     int choice(const QString & key) const;
     void setChoice(const QString & key, int value);
+    bool envLink() const;
+    void setEnvLink(bool linked);
 
     //! The note the voice plays, for tests
     std::optional<uint8_t> soundingNote() const;

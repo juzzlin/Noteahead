@@ -91,6 +91,8 @@ public:
     //! Discrete switch, selector, or integer parameter (e.g. coarse semitones)
     int choice(const QString & key) const;
     void setChoice(const QString & key, int value);
+    bool envLink() const;
+    void setEnvLink(bool linked);
 
     //! Samples two cycles of Oscillator A (0) or B (1) for UI waveform previews
     std::vector<float> oscillatorPreview(size_t oscillator, size_t points) const;

@@ -385,6 +385,9 @@ public:
     float modCurve() const;
     void setModCurve(float curve);
 
+    bool envLink() const;
+    void setEnvLink(bool linked);
+
     // Lfo
     Lfo::Waveform lfoWaveform() const;
     void setLfoWaveform(Lfo::Waveform wave);
@@ -695,6 +698,7 @@ private:
     float m_modInt { 0.0f };
     ModTarget m_modTarget { ModTarget::Cutoff };
     float m_modCurve { 0.0f };
+    bool m_envLink { false };
 
     Lfo::Waveform m_lfoWaveform { Lfo::Waveform::Triangle };
     Lfo::Mode m_lfoMode { Lfo::Mode::Normal };

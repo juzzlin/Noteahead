@@ -272,6 +272,9 @@ public:
     bool env2KeyFollow() const;
     void setEnv2KeyFollow(bool val);
 
+    bool envLink() const;
+    void setEnvLink(bool linked);
+
     float delayTime() const;
     void setDelayTime(float val);
 
@@ -439,6 +442,7 @@ private:
     std::vector<float> m_oversampledBuffer;
 
     uint32_t m_lastConfiguredSampleRate { 0 };
+    bool m_envLink { false };
     bool m_envelopesDirty { true };
 
     std::array<DcBlocker, 2> m_dcBlockers;

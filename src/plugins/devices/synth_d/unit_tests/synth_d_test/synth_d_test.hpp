@@ -57,6 +57,7 @@ private slots:
     void test_lfoDelay_firstKey_shouldFadeTheLfoIn();
     void test_lfoDelay_legatoNote_shouldLeaveTheLfoRunning();
     void test_lfoDelay_keyAfterSilence_shouldStartTheDelayOver();
+    void test_envLink_shouldInitializeMirrorRenderAndSerialize();
 };
 
 } // namespace noteahead

@@ -229,6 +229,11 @@ QString xmlKeyStereoLink()
     return "stereoLink";
 }
 
+QString xmlKeyEnvLink()
+{
+    return "envLink";
+}
+
 QString xmlKeyAutoGain()
 {
     return "autoGain";

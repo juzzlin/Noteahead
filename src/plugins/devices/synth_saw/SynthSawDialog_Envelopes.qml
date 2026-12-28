@@ -90,6 +90,14 @@ ColumnLayout {
             text: qsTr("Filter Envelope")
             Layout.topMargin: 10
         }
+        CheckBox {
+            text: qsTr("Link to Amp")
+            checked: synthSawController.envLink
+            onToggled: synthSawController.envLink = checked
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+            Layout.fillWidth: true
+        }
         Knob {
             label: qsTr("Attack")
             mapping: "cubic"
@@ -97,7 +105,13 @@ ColumnLayout {
             mapMax: 5000
             suffix: "ms"
             value: synthSawController.filterAttack
-            onMoved: v => synthSawController.filterAttack = v
+            opacity: synthSawController.envLink ? 0.5 : 1.0
+            onMoved: v => {
+                if (synthSawController.envLink) {
+                    synthSawController.envLink = false;
+                }
+                synthSawController.filterAttack = v;
+            }
             Layout.fillWidth: true
         }
         Knob {
@@ -107,13 +121,25 @@ ColumnLayout {
             mapMax: 12000
             suffix: "ms"
             value: synthSawController.filterDecay
-            onMoved: v => synthSawController.filterDecay = v
+            opacity: synthSawController.envLink ? 0.5 : 1.0
+            onMoved: v => {
+                if (synthSawController.envLink) {
+                    synthSawController.envLink = false;
+                }
+                synthSawController.filterDecay = v;
+            }
             Layout.fillWidth: true
         }
         Knob {
             label: qsTr("Sustain")
             value: synthSawController.filterSustain
-            onMoved: v => synthSawController.filterSustain = v
+            opacity: synthSawController.envLink ? 0.5 : 1.0
+            onMoved: v => {
+                if (synthSawController.envLink) {
+                    synthSawController.envLink = false;
+                }
+                synthSawController.filterSustain = v;
+            }
             Layout.fillWidth: true
         }
         Knob {
@@ -123,13 +149,25 @@ ColumnLayout {
             mapMax: 12000
             suffix: "ms"
             value: synthSawController.filterRelease
-            onMoved: v => synthSawController.filterRelease = v
+            opacity: synthSawController.envLink ? 0.5 : 1.0
+            onMoved: v => {
+                if (synthSawController.envLink) {
+                    synthSawController.envLink = false;
+                }
+                synthSawController.filterRelease = v;
+            }
             Layout.fillWidth: true
         }
         Knob {
             label: qsTr("Curve")
             value: synthSawController.filterCurve
-            onMoved: v => synthSawController.filterCurve = v
+            opacity: synthSawController.envLink ? 0.5 : 1.0
+            onMoved: v => {
+                if (synthSawController.envLink) {
+                    synthSawController.envLink = false;
+                }
+                synthSawController.filterCurve = v;
+            }
             Layout.fillWidth: true
         }
     }

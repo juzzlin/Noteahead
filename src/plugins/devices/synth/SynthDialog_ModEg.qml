@@ -31,6 +31,14 @@ ColumnLayout {
         Layout.alignment: Qt.AlignLeft
         Layout.topMargin: 10
     }
+    CheckBox {
+        text: qsTr("Link to Amp")
+        checked: synthController.envLink
+        onToggled: synthController.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+        Layout.fillWidth: true
+    }
 
     Knob {
         label: qsTr("Attack")
@@ -39,7 +47,13 @@ ColumnLayout {
         mapMax: 20.0
         suffix: "s"
         value: synthController.modAttack
-        onMoved: v => synthController.modAttack = v
+        opacity: synthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (synthController.envLink) {
+                synthController.envLink = false;
+            }
+            synthController.modAttack = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
@@ -49,19 +63,37 @@ ColumnLayout {
         mapMax: 60.0
         suffix: "s"
         value: synthController.modDecay
-        onMoved: v => synthController.modDecay = v
+        opacity: synthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (synthController.envLink) {
+                synthController.envLink = false;
+            }
+            synthController.modDecay = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Sustain")
         value: synthController.modSustain
-        onMoved: v => synthController.modSustain = v
+        opacity: synthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (synthController.envLink) {
+                synthController.envLink = false;
+            }
+            synthController.modSustain = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Curve")
         value: synthController.modCurve
-        onMoved: v => synthController.modCurve = v
+        opacity: synthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (synthController.envLink) {
+                synthController.envLink = false;
+            }
+            synthController.modCurve = v;
+        }
         Layout.fillWidth: true
     }
     Knob {

@@ -44,6 +44,7 @@ private slots:
     void test_resetAudio_shouldRenderIdentically();
     void test_oscillatorPreview_waveformsAndPulseWidth();
     void test_oscillatorPreview_syncAndPolyMod();
+    void test_envLink_shouldInitializeMirrorRenderAndSerialize();
 };
 
 } // namespace noteahead

@@ -18,6 +18,8 @@
 #include "../../../../../common/constants/parameter_keys.hpp"
 #include "../../../../../domain/dsp/audio_context.hpp"
 #include "../../../../../domain/dsp/synth_d_voice.hpp"
+#include "../../../../../infra/xml/nahd_xml_reader.hpp"
+#include "../../../../../infra/xml/nahd_xml_writer.hpp"
 #include "../../synth_d_device.hpp"
 #include "../../synth_d_dialog_model.hpp"
 #include "../../synth_d_keys.hpp"
@@ -814,6 +816,86 @@ void SynthDTest::test_lfoDelay_keyAfterSilence_shouldStartTheDelayOver()
     render(*device, 0.5, out);
 
     QVERIFY2(lfoSwingDb(out.mono(), 2.5) < 0.5, qPrintable(QString::number(lfoSwingDb(out.mono(), 2.5))));
+}
+
+void SynthDTest::test_envLink_shouldInitializeMirrorRenderAndSerialize()
+{
+    namespace Xml = Constants::NahdXml;
+
+    SynthDDevice synth { "Synth D" };
+    synth.setSampleRate(48000);
+    QCOMPARE(synth.envLink(), false);
+
+    synth.setKnob(Xml::xmlKeyEnv2Attack(), 0.14f);
+    synth.setKnob(Xml::xmlKeyEnv2Decay(), 0.48f);
+    synth.setKnob(Xml::xmlKeyEnv2Sustain(), 0.65f);
+    synth.setChoice(Xml::xmlKeyEnv2DecaySwitch(), 1);
+    synth.setKnob(Xml::xmlKeyEnv1Attack(), 0.80f);
+    synth.setKnob(Xml::xmlKeyEnv1Decay(), 0.10f);
+    synth.setKnob(Xml::xmlKeyEnv1Sustain(), 0.05f);
+    synth.setChoice(Xml::xmlKeyEnv1DecaySwitch(), 0);
+
+    synth.setEnvLink(true);
+    QCOMPARE(synth.envLink(), true);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyEnv1Attack()) - 0.14f) < 0.001f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyEnv1Decay()) - 0.48f) < 0.001f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyEnv1Sustain()) - 0.65f) < 0.001f);
+    QCOMPARE(synth.choice(Xml::xmlKeyEnv1DecaySwitch()), 1);
+
+    synth.setKnob(Xml::xmlKeyEnv2Decay(), 0.30f);
+    synth.setChoice(Xml::xmlKeyEnv2DecaySwitch(), 0);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyEnv1Decay()) - 0.30f) < 0.001f);
+    QCOMPARE(synth.choice(Xml::xmlKeyEnv1DecaySwitch()), 0);
+
+    SynthDDevice ref { "Ref" };
+    ref.setSampleRate(48000);
+    ref.setKnob(Xml::xmlKeyEnv2Attack(), 0.14f);
+    ref.setKnob(Xml::xmlKeyEnv2Decay(), 0.30f);
+    ref.setKnob(Xml::xmlKeyEnv2Sustain(), 0.65f);
+    ref.setChoice(Xml::xmlKeyEnv2DecaySwitch(), 0);
+    ref.setKnob(Xml::xmlKeyEnv1Attack(), 0.14f);
+    ref.setKnob(Xml::xmlKeyEnv1Decay(), 0.30f);
+    ref.setKnob(Xml::xmlKeyEnv1Sustain(), 0.65f);
+    ref.setChoice(Xml::xmlKeyEnv1DecaySwitch(), 0);
+
+    synth.processMidiNoteOn(48, 110);
+    ref.processMidiNoteOn(48, 110);
+    Stereo linkedOut;
+    Stereo refOut;
+    render(synth, 0.05, linkedOut);
+    render(ref, 0.05, refOut);
+    const auto linkedMono { linkedOut.mono() };
+    const auto refMono { refOut.mono() };
+    QCOMPARE(linkedMono.size(), refMono.size());
+    for (size_t i = 0; i < linkedMono.size(); i++) {
+        QVERIFY(std::abs(linkedMono[i] - refMono[i]) < 1.0e-9);
+    }
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        synth.serializeToXml(writer);
+    }
+    NahdXmlReader reader { xml };
+    while (reader.readNextStartElement() && reader.name() != Xml::xmlKeyDevice()) {
+    }
+    SynthDDevice restored { "Restored" };
+    restored.deserializeFromXml(reader);
+    QCOMPARE(restored.envLink(), true);
+
+    QString legacyXml { xml };
+    legacyXml.remove(QRegularExpression { R"(\s*<Parameter\s+name="envLink"[^>]*/>\s*\n?)" });
+    NahdXmlReader legacyReader { legacyXml };
+    while (legacyReader.readNextStartElement() && legacyReader.name() != Xml::xmlKeyDevice()) {
+    }
+    SynthDDevice legacy { "Legacy" };
+    legacy.deserializeFromXml(legacyReader);
+    QCOMPARE(legacy.envLink(), false);
+
+    synth.setEnvLink(false);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyEnv1Decay()) - 0.30f) < 0.001f);
+    synth.setKnob(Xml::xmlKeyEnv2Decay(), 0.90f);
+    QVERIFY(std::abs(synth.knob(Xml::xmlKeyEnv1Decay()) - 0.30f) < 0.001f);
 }
 
 } // namespace noteahead

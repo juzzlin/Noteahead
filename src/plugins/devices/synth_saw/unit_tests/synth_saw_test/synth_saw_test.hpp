@@ -34,6 +34,7 @@ private slots:
     void test_filterModelsAndModulation_shouldAffectOutputWithoutInstability();
     void test_presetsDialogModelAndXmlSerialization_shouldRoundTrip();
     void test_envelopeParameterDisplays_shouldUseCubicMilliseconds();
+    void test_envLink_shouldInitializeMirrorRenderAndSerialize();
 };
 
 } // namespace noteahead

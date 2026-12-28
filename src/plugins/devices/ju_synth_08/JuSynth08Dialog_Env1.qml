@@ -30,6 +30,14 @@ ColumnLayout {
         text: qsTr("ENV-1 (Mod)")
         Layout.topMargin: 10
     }
+    CheckBox {
+        text: qsTr("Link to Amp")
+        checked: juSynth08Controller.envLink
+        onToggled: juSynth08Controller.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+        Layout.fillWidth: true
+    }
     Knob {
         label: qsTr("Attack")
         suffix: "ms"
@@ -37,7 +45,13 @@ ColumnLayout {
         mapMin: 1
         mapMax: 3000
         value: juSynth08Controller.env1Attack
-        onMoved: v => juSynth08Controller.env1Attack = v
+        opacity: juSynth08Controller.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (juSynth08Controller.envLink) {
+                juSynth08Controller.envLink = false;
+            }
+            juSynth08Controller.env1Attack = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
@@ -47,13 +61,25 @@ ColumnLayout {
         mapMin: 2
         mapMax: 12000
         value: juSynth08Controller.env1Decay
-        onMoved: v => juSynth08Controller.env1Decay = v
+        opacity: juSynth08Controller.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (juSynth08Controller.envLink) {
+                juSynth08Controller.envLink = false;
+            }
+            juSynth08Controller.env1Decay = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Sustain")
         value: juSynth08Controller.env1Sustain
-        onMoved: v => juSynth08Controller.env1Sustain = v
+        opacity: juSynth08Controller.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (juSynth08Controller.envLink) {
+                juSynth08Controller.envLink = false;
+            }
+            juSynth08Controller.env1Sustain = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
@@ -63,13 +89,25 @@ ColumnLayout {
         mapMin: 2
         mapMax: 12000
         value: juSynth08Controller.env1Release
-        onMoved: v => juSynth08Controller.env1Release = v
+        opacity: juSynth08Controller.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (juSynth08Controller.envLink) {
+                juSynth08Controller.envLink = false;
+            }
+            juSynth08Controller.env1Release = v;
+        }
         Layout.fillWidth: true
     }
     CheckBox {
         text: qsTr("Key Follow")
         checked: juSynth08Controller.env1KeyFollow
-        onToggled: juSynth08Controller.env1KeyFollow = checked
+        opacity: juSynth08Controller.envLink ? 0.5 : 1.0
+        onToggled: {
+            if (juSynth08Controller.envLink) {
+                juSynth08Controller.envLink = false;
+            }
+            juSynth08Controller.env1KeyFollow = checked;
+        }
         Layout.fillWidth: true
     }
 }

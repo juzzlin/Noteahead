@@ -533,6 +533,18 @@ void SynthDDialogModel::setFilterDecaySwitch(bool value)
     setChoice(Xml::xmlKeyEnv1DecaySwitch(), value ? 1 : 0);
 }
 
+bool SynthDDialogModel::envLink() const
+{
+    return m_device ? m_device->envLink() : false;
+}
+
+void SynthDDialogModel::setEnvLink(bool linked)
+{
+    if (m_device) {
+        m_device->setEnvLink(linked);
+    }
+}
+
 int SynthDDialogModel::loudnessAttack() const
 {
     return knob(Xml::xmlKeyEnv2Attack());

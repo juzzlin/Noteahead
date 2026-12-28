@@ -100,6 +100,7 @@ private slots:
     void test_lfoLed_renderedSilence_shouldGoDark();
     void test_lfoLed_idleFreeRun_shouldKeepShowingTheLfo();
     void test_polyMode_repeatedHeldNote_shouldNotStackVoices();
+    void test_envLink_shouldInitializeMirrorRenderAndSerialize();
 };
 
 } // namespace noteahead

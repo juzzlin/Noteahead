@@ -25,8 +25,10 @@
 #include "ju_synth_08_presets.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace noteahead {
 
@@ -276,6 +278,7 @@ void JuSynth08Device::setupParameters()
     addParameter(Parameter { C::xmlKeyEnv2Sustain().toStdString(), 1.0f, 0, 10000, 10000, 100 });
     addParameter(Parameter { C::xmlKeyEnv2Release().toStdString(), 0.2f, 0, 10000, 2000, 100 });
     addParameter(Parameter { C::xmlKeyEnv2KeyFollow().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+    addParameter(Parameter { C::xmlKeyEnvLink().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
 
     addParameter(Parameter { C::xmlKeyDelayTime().toStdString(), 0.3f, 0, 10000, 3000, 100 });
     addParameter(Parameter { C::xmlKeyDelayFeedback().toStdString(), 0.3f, 0, 10000, 3000, 100 });
@@ -1207,6 +1210,7 @@ void JuSynth08Device::syncParameters()
     m_env2Sustain = read(C::xmlKeyEnv2Sustain());
     m_env2Release = read(C::xmlKeyEnv2Release());
     m_env2KeyFollow = read(C::xmlKeyEnv2KeyFollow()) >= 0.5f;
+    m_envLink = read(C::xmlKeyEnvLink()) >= 0.5f;
 
     m_delayTime = read(C::xmlKeyDelayTime());
     m_delayFeedback = read(C::xmlKeyDelayFeedback());
@@ -1232,15 +1236,22 @@ void JuSynth08Device::applyVoiceEnvelopes(Voice & voice)
     const double keyScale = (m_env1KeyFollow || m_env2KeyFollow)
       ? std::exp2(-(static_cast<double>(voice.note) - 60.0) / 12.0 * EnvKeyFollowOctavesPerOctave)
       : 1.0;
-    const double env1Scale = m_env1KeyFollow ? keyScale : 1.0;
     const double env2Scale = m_env2KeyFollow ? keyScale : 1.0;
+    const double env1Scale = m_envLink ? env2Scale : (m_env1KeyFollow ? keyScale : 1.0);
 
     voice.env1.setCurve(EnvelopeCurve);
     voice.env1.setAttackCurve(EnvelopeAttackCurve);
-    voice.env1.setAttackTime(ParameterMapper::mapExponential(m_env1Attack, 0.001, 3.0) * env1Scale);
-    voice.env1.setDecayTime(ParameterMapper::mapExponential(m_env1Decay, 0.002, 12.0) * env1Scale);
-    voice.env1.setSustainLevel(m_env1Sustain);
-    voice.env1.setReleaseTime(ParameterMapper::mapExponential(m_env1Release, 0.002, 12.0) * env1Scale);
+    if (m_envLink) {
+        voice.env1.setAttackTime(ParameterMapper::mapExponential(m_env2Attack, 0.001, 3.0) * env2Scale);
+        voice.env1.setDecayTime(ParameterMapper::mapExponential(m_env2Decay, 0.002, 12.0) * env2Scale);
+        voice.env1.setSustainLevel(m_env2Sustain);
+        voice.env1.setReleaseTime(ParameterMapper::mapExponential(m_env2Release, 0.002, 12.0) * env2Scale);
+    } else {
+        voice.env1.setAttackTime(ParameterMapper::mapExponential(m_env1Attack, 0.001, 3.0) * env1Scale);
+        voice.env1.setDecayTime(ParameterMapper::mapExponential(m_env1Decay, 0.002, 12.0) * env1Scale);
+        voice.env1.setSustainLevel(m_env1Sustain);
+        voice.env1.setReleaseTime(ParameterMapper::mapExponential(m_env1Release, 0.002, 12.0) * env1Scale);
+    }
     voice.env1.setSampleRate(sampleRate());
 
     voice.env2.setCurve(EnvelopeCurve);
@@ -1649,7 +1660,23 @@ float JuSynth08Device::env2Attack() const
 
 void JuSynth08Device::setEnv2Attack(float val)
 {
-    setContinuousParameterValue(C::xmlKeyEnv2Attack().toStdString(), val);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(C::xmlKeyEnv2Attack().toStdString()) }; p) {
+            p->get().setValue(val);
+            if (m_envLink) {
+                if (const auto paired { parameter(C::xmlKeyEnv1Attack().toStdString()) }; paired) {
+                    paired->get().setValue(val);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float JuSynth08Device::env2Decay() const
@@ -1659,7 +1686,23 @@ float JuSynth08Device::env2Decay() const
 
 void JuSynth08Device::setEnv2Decay(float val)
 {
-    setContinuousParameterValue(C::xmlKeyEnv2Decay().toStdString(), val);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(C::xmlKeyEnv2Decay().toStdString()) }; p) {
+            p->get().setValue(val);
+            if (m_envLink) {
+                if (const auto paired { parameter(C::xmlKeyEnv1Decay().toStdString()) }; paired) {
+                    paired->get().setValue(val);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float JuSynth08Device::env2Sustain() const
@@ -1669,7 +1712,23 @@ float JuSynth08Device::env2Sustain() const
 
 void JuSynth08Device::setEnv2Sustain(float val)
 {
-    setContinuousParameterValue(C::xmlKeyEnv2Sustain().toStdString(), val);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(C::xmlKeyEnv2Sustain().toStdString()) }; p) {
+            p->get().setValue(val);
+            if (m_envLink) {
+                if (const auto paired { parameter(C::xmlKeyEnv1Sustain().toStdString()) }; paired) {
+                    paired->get().setValue(val);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float JuSynth08Device::env2Release() const
@@ -1679,7 +1738,23 @@ float JuSynth08Device::env2Release() const
 
 void JuSynth08Device::setEnv2Release(float val)
 {
-    setContinuousParameterValue(C::xmlKeyEnv2Release().toStdString(), val);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(C::xmlKeyEnv2Release().toStdString()) }; p) {
+            p->get().setValue(val);
+            if (m_envLink) {
+                if (const auto paired { parameter(C::xmlKeyEnv1Release().toStdString()) }; paired) {
+                    paired->get().setValue(val);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 bool JuSynth08Device::env2KeyFollow() const
@@ -1689,7 +1764,61 @@ bool JuSynth08Device::env2KeyFollow() const
 
 void JuSynth08Device::setEnv2KeyFollow(bool val)
 {
-    setContinuousParameterValue(C::xmlKeyEnv2KeyFollow().toStdString(), val ? 1.0f : 0.0f);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(C::xmlKeyEnv2KeyFollow().toStdString()) }; p) {
+            p->get().setValue(val ? 1.0f : 0.0f);
+            if (m_envLink) {
+                if (const auto paired { parameter(C::xmlKeyEnv1KeyFollow().toStdString()) }; paired) {
+                    paired->get().setValue(val ? 1.0f : 0.0f);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
+}
+
+bool JuSynth08Device::envLink() const
+{
+    return shownParameterValue(C::xmlKeyEnvLink(), m_envLink ? 1.0f : 0.0f) >= 0.5f;
+}
+
+void JuSynth08Device::setEnvLink(bool linked)
+{
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(C::xmlKeyEnvLink().toStdString()) }; p) {
+            const bool wasLinked { p->get().xmlValue() != 0 };
+            p->get().setFromXml(linked ? 1 : 0);
+            if (!wasLinked && linked) {
+                const std::array<std::pair<QString, QString>, 5> pairs {
+                    std::pair { C::xmlKeyEnv2Attack(), C::xmlKeyEnv1Attack() },
+                    std::pair { C::xmlKeyEnv2Decay(), C::xmlKeyEnv1Decay() },
+                    std::pair { C::xmlKeyEnv2Sustain(), C::xmlKeyEnv1Sustain() },
+                    std::pair { C::xmlKeyEnv2Release(), C::xmlKeyEnv1Release() },
+                    std::pair { C::xmlKeyEnv2KeyFollow(), C::xmlKeyEnv1KeyFollow() },
+                };
+                for (const auto & [srcKey, dstKey] : pairs) {
+                    const auto src { parameter(srcKey.toStdString()) };
+                    const auto dst { parameter(dstKey.toStdString()) };
+                    if (src && dst) {
+                        dst->get().setValue(src->get().value());
+                    }
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 float JuSynth08Device::delayTime() const

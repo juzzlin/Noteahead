@@ -62,6 +62,7 @@ private slots:
     void test_polyPortamento_shouldGlideFromPreviousNote();
     void test_envKeyFollow_shouldShortenHigherNotes();
     void test_filterVelocitySensitivity_shouldBrightenLouderNotes();
+    void test_envLink_shouldInitializeMirrorRenderAndSerialize();
 };
 
 #endif // UNIT_TESTS_JU_SYNTH_08_TEST_HPP

@@ -80,6 +80,7 @@ class WavetableSynthDialogModel : public DeviceDialogModel
     Q_PROPERTY(int modInt READ modInt WRITE setModInt NOTIFY modIntChanged)
     Q_PROPERTY(int modTarget READ modTarget WRITE setModTarget NOTIFY modTargetChanged)
     Q_PROPERTY(int modCurve READ modCurve WRITE setModCurve NOTIFY modCurveChanged)
+    Q_PROPERTY(bool envLink READ envLink WRITE setEnvLink NOTIFY envLinkChanged)
 
     // LFO 1
     Q_PROPERTY(int lfoWaveform READ lfoWaveform WRITE setLfoWaveform NOTIFY lfoWaveformChanged)
@@ -215,6 +216,8 @@ public:
     void setModTarget(int t);
     int modCurve() const;
     void setModCurve(int curve);
+    bool envLink() const;
+    void setEnvLink(bool linked);
 
     // LFO 1
     int lfoWaveform() const;
@@ -333,6 +336,7 @@ signals:
     void modIntChanged();
     void modTargetChanged();
     void modCurveChanged();
+    void envLinkChanged();
     void lfoWaveformChanged();
     void lfoModeChanged();
     void lfoRateChanged();

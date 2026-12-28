@@ -469,6 +469,18 @@ void WavetableSynthDialogModel::setModCurve(int curve)
     }
 }
 
+bool WavetableSynthDialogModel::envLink() const
+{
+    return m_synth ? m_synth->envLink() : false;
+}
+
+void WavetableSynthDialogModel::setEnvLink(bool linked)
+{
+    if (m_synth) {
+        m_synth->setEnvLink(linked);
+    }
+}
+
 // LFO
 int WavetableSynthDialogModel::lfoWaveform() const
 {
@@ -922,6 +934,7 @@ void WavetableSynthDialogModel::requestSettings()
     emit modIntChanged();
     emit modTargetChanged();
     emit modCurveChanged();
+    emit envLinkChanged();
     emit lfoWaveformChanged();
     emit lfoModeChanged();
     emit lfoRateChanged();

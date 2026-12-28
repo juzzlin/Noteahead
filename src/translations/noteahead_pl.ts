@@ -6091,6 +6091,14 @@
         <translation>Mod EG</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Połącz z Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchronizuje tę obwiednię z obwiednią Amp</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Atak</translation>
     </message>
@@ -6437,6 +6445,14 @@
     <message>
         <source>ENV-1 (Mod)</source>
         <translation>ENV-1 (Mod)</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Połącz z Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchronizuje tę obwiednię z obwiednią Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -19910,6 +19926,14 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
         <translation>Obwiednia filtra</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Połącz z Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchronizuje tę obwiednię z obwiednią Amp</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Atak</translation>
     </message>
@@ -20320,6 +20344,14 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Filter Contour</source>
         <translation>Kontur filtra</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Połącz z Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchronizuje tę obwiednię z obwiednią Amp</translation>
     </message>
     <message>
         <source>Attack Time</source>
@@ -21083,6 +21115,14 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
         <translation>Mod EG</translation>
     </message>
     <message>
+        <source>Link to Amp</source>
+        <translation>Połącz z Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchronizuje tę obwiednię z obwiednią Amp</translation>
+    </message>
+    <message>
         <source>Attack</source>
         <translation>Atak</translation>
     </message>
@@ -21587,6 +21627,14 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Filter Envelope</source>
         <translation>Obwiednia filtra</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Połącz z Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchronizuje tę obwiednię z obwiednią Amp</translation>
     </message>
 </context>
 <context>
@@ -22900,6 +22948,14 @@ Apostrof oznacza sylabę akcentowaną: A&apos;merica</translation>
     <message>
         <source>Mod Envelope</source>
         <translation>Obwiednia modulacji</translation>
+    </message>
+    <message>
+        <source>Link to Amp</source>
+        <translation>Połącz z Amp</translation>
+    </message>
+    <message>
+        <source>Syncs this envelope to the Amp envelope</source>
+        <translation>Synchronizuje tę obwiednię z obwiednią Amp</translation>
     </message>
     <message>
         <source>Attack</source>

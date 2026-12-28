@@ -133,6 +133,7 @@ private slots:
     void test_osc2Ring_audio_shouldMultiplyOsc2ByRawOsc1();
     void test_oscillatorPreview_sync_shouldRepeatAtTheMasterCycle();
     void test_oscillatorPreview_ring_shouldBeTheProductOfTheOscillators();
+    void test_envLink_shouldInitializeMirrorRenderAndSerialize();
 };
 
 } // namespace noteahead

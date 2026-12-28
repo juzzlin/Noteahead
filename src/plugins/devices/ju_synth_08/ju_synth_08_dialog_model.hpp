@@ -83,6 +83,7 @@ class JuSynth08DialogModel : public DeviceDialogModel
     Q_PROPERTY(int env2Sustain READ env2Sustain WRITE setEnv2Sustain NOTIFY env2SustainChanged)
     Q_PROPERTY(int env2Release READ env2Release WRITE setEnv2Release NOTIFY env2ReleaseChanged)
     Q_PROPERTY(bool env2KeyFollow READ env2KeyFollow WRITE setEnv2KeyFollow NOTIFY env2KeyFollowChanged)
+    Q_PROPERTY(bool envLink READ envLink WRITE setEnvLink NOTIFY envLinkChanged)
 
     // Delay
     Q_PROPERTY(int delayTime READ delayTime WRITE setDelayTime NOTIFY delayTimeChanged)
@@ -244,6 +245,9 @@ public:
     bool env2KeyFollow() const;
     void setEnv2KeyFollow(bool value);
 
+    bool envLink() const;
+    void setEnvLink(bool linked);
+
     // Delay
     int delayTime() const;
     void setDelayTime(int value);
@@ -332,6 +336,7 @@ signals:
     void env2SustainChanged();
     void env2ReleaseChanged();
     void env2KeyFollowChanged();
+    void envLinkChanged();
 
     void delayTimeChanged();
     void delayFeedbackChanged();

@@ -75,6 +75,7 @@ class SynthDDialogModel : public DeviceDialogModel
     Q_PROPERTY(int filterDecay READ filterDecay WRITE setFilterDecay NOTIFY controlsChanged)
     Q_PROPERTY(int filterSustain READ filterSustain WRITE setFilterSustain NOTIFY controlsChanged)
     Q_PROPERTY(bool filterDecaySwitch READ filterDecaySwitch WRITE setFilterDecaySwitch NOTIFY controlsChanged)
+    Q_PROPERTY(bool envLink READ envLink WRITE setEnvLink NOTIFY controlsChanged)
     Q_PROPERTY(int loudnessAttack READ loudnessAttack WRITE setLoudnessAttack NOTIFY controlsChanged)
     Q_PROPERTY(int loudnessDecay READ loudnessDecay WRITE setLoudnessDecay NOTIFY controlsChanged)
     Q_PROPERTY(int loudnessSustain READ loudnessSustain WRITE setLoudnessSustain NOTIFY controlsChanged)
@@ -217,6 +218,8 @@ public:
     void setLpfCutoff(int value);
     int hpfCutoff() const;
     void setHpfCutoff(int value);
+    bool envLink() const;
+    void setEnvLink(bool linked);
 
     Q_INVOKABLE void requestSettings() override;
 

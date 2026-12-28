@@ -22,6 +22,7 @@
 #include "../../ju_synth_08_keys.hpp"
 #include "../../ju_synth_08_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
+#include <QRegularExpression>
 
 #include <QBuffer>
 #include <QSignalSpy>
@@ -966,6 +967,90 @@ void JuSynth08Test::test_filterVelocitySensitivity_shouldBrightenLouderNotes()
     const double soft = fourthHarmonic(30);
     const double loud = fourthHarmonic(127);
     QVERIFY2(loud > 3.0 * soft, qPrintable(QString { "soft %1 vs loud %2" }.arg(soft).arg(loud)));
+}
+
+void JuSynth08Test::test_envLink_shouldInitializeMirrorRenderAndSerialize()
+{
+    namespace C = Constants::NahdXml;
+
+    JuSynth08Device synth { "JU-08" };
+    synth.setSampleRate(48000);
+    QCOMPARE(synth.envLink(), false);
+
+    synth.setEnv2Attack(0.15f);
+    synth.setEnv2Decay(0.42f);
+    synth.setEnv2Sustain(0.60f);
+    synth.setEnv2Release(0.35f);
+    synth.setEnv2KeyFollow(true);
+    synth.setEnv1Attack(0.80f);
+    synth.setEnv1Decay(0.10f);
+    synth.setEnv1Sustain(0.05f);
+    synth.setEnv1Release(0.90f);
+    synth.setEnv1KeyFollow(false);
+
+    synth.setEnvLink(true);
+    QCOMPARE(synth.envLink(), true);
+    QVERIFY(std::abs(synth.env1Attack() - 0.15f) < 0.001f);
+    QVERIFY(std::abs(synth.env1Decay() - 0.42f) < 0.001f);
+    QVERIFY(std::abs(synth.env1Sustain() - 0.60f) < 0.001f);
+    QVERIFY(std::abs(synth.env1Release() - 0.35f) < 0.001f);
+    QCOMPARE(synth.env1KeyFollow(), true);
+
+    synth.setEnv2Decay(0.28f);
+    synth.setEnv2KeyFollow(false);
+    QVERIFY(std::abs(synth.env1Decay() - 0.28f) < 0.001f);
+    QCOMPARE(synth.env1KeyFollow(), false);
+
+    JuSynth08Device ref { "Ref" };
+    ref.setSampleRate(48000);
+    ref.setEnv2Attack(0.15f);
+    ref.setEnv2Decay(0.28f);
+    ref.setEnv2Sustain(0.60f);
+    ref.setEnv2Release(0.35f);
+    ref.setEnv2KeyFollow(false);
+    ref.setEnv1Attack(0.15f);
+    ref.setEnv1Decay(0.28f);
+    ref.setEnv1Sustain(0.60f);
+    ref.setEnv1Release(0.35f);
+    ref.setEnv1KeyFollow(false);
+
+    std::vector<double> linkedBuf(1024 * 2, 0.0);
+    std::vector<double> refBuf(1024 * 2, 0.0);
+    AudioContext linkedCtx { .buffer = linkedBuf, .frameCount = 1024, .sampleRate = 48000 };
+    AudioContext refCtx { .buffer = refBuf, .frameCount = 1024, .sampleRate = 48000 };
+    synth.processMidiNoteOn(60, 110);
+    ref.processMidiNoteOn(60, 110);
+    synth.processAudio(linkedCtx);
+    ref.processAudio(refCtx);
+    for (size_t i = 0; i < linkedBuf.size(); i++) {
+        QVERIFY(std::abs(linkedBuf[i] - refBuf[i]) < 1.0e-9);
+    }
+
+    QString xml;
+    {
+        NahdXmlWriter writer { xml };
+        synth.serializeToXml(writer);
+    }
+    NahdXmlReader reader { xml };
+    while (reader.readNextStartElement() && reader.name() != C::xmlKeyDevice()) {
+    }
+    JuSynth08Device restored { "Restored" };
+    restored.deserializeFromXml(reader);
+    QCOMPARE(restored.envLink(), true);
+
+    QString legacyXml { xml };
+    legacyXml.remove(QRegularExpression { R"(\s*<Parameter\s+name="envLink"[^>]*/>\s*\n?)" });
+    NahdXmlReader legacyReader { legacyXml };
+    while (legacyReader.readNextStartElement() && legacyReader.name() != C::xmlKeyDevice()) {
+    }
+    JuSynth08Device legacy { "Legacy" };
+    legacy.deserializeFromXml(legacyReader);
+    QCOMPARE(legacy.envLink(), false);
+
+    synth.setEnvLink(false);
+    QVERIFY(std::abs(synth.env1Decay() - 0.28f) < 0.001f);
+    synth.setEnv2Decay(0.88f);
+    QVERIFY(std::abs(synth.env1Decay() - 0.28f) < 0.001f);
 }
 
 NOTEAHEAD_GUILESS_TEST_MAIN(ju_synth_08_test, JuSynth08Test)

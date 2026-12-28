@@ -26,7 +26,9 @@
 #include "synth_d_keys.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <utility>
 
 namespace noteahead {
 
@@ -117,6 +119,7 @@ const std::vector<Choice> & choices()
         { Xml::xmlKeyEnv2DecaySwitch(), 0, 2 },
         { Xml::xmlKeyNotePriority(), static_cast<int>(SynthDDevice::NotePriority::Low), 3 },
         { Xml::xmlKeyRetrigger(), 0, 2 },
+        { Xml::xmlKeyEnvLink(), 0, 2 },
     };
     return choices;
 }
@@ -486,7 +489,33 @@ float SynthDDevice::knob(const QString & key) const
 
 void SynthDDevice::setKnob(const QString & key, float value)
 {
-    setContinuousParameterValue(key.toStdString(), value);
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(key.toStdString()) }; p) {
+            p->get().setValue(value);
+            if (envLink()) {
+                QString pairedKey {};
+                if (key == Xml::xmlKeyEnv2Attack()) {
+                    pairedKey = Xml::xmlKeyEnv1Attack();
+                } else if (key == Xml::xmlKeyEnv2Decay()) {
+                    pairedKey = Xml::xmlKeyEnv1Decay();
+                } else if (key == Xml::xmlKeyEnv2Sustain()) {
+                    pairedKey = Xml::xmlKeyEnv1Sustain();
+                }
+                if (!pairedKey.isEmpty()) {
+                    if (const auto paired { parameter(pairedKey.toStdString()) }; paired) {
+                        paired->get().setValue(value);
+                    }
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 int SynthDDevice::choice(const QString & key) const
@@ -497,7 +526,69 @@ int SynthDDevice::choice(const QString & key) const
 
 void SynthDDevice::setChoice(const QString & key, int value)
 {
-    setDiscreteParameterValue(key.toStdString(), value);
+    if (key == Xml::xmlKeyEnvLink()) {
+        setEnvLink(value != 0);
+        return;
+    }
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(key.toStdString()) }; p) {
+            p->get().setFromXml(value);
+            if (envLink() && key == Xml::xmlKeyEnv2DecaySwitch()) {
+                if (const auto paired { parameter(Xml::xmlKeyEnv1DecaySwitch().toStdString()) }; paired) {
+                    paired->get().setFromXml(value);
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
+}
+
+bool SynthDDevice::envLink() const
+{
+    const std::lock_guard<std::recursive_mutex> lock { mutex() };
+    return static_cast<int>(std::lround(value(Xml::xmlKeyEnvLink()))) != 0;
+}
+
+void SynthDDevice::setEnvLink(bool linked)
+{
+    bool changed { false };
+    {
+        const std::lock_guard<std::recursive_mutex> lock { mutex() };
+        if (const auto p { parameter(Xml::xmlKeyEnvLink().toStdString()) }; p) {
+            const bool wasLinked { p->get().xmlValue() != 0 };
+            p->get().setFromXml(linked ? 1 : 0);
+            if (!wasLinked && linked) {
+                const std::array<std::pair<QString, QString>, 3> knobPairs {
+                    std::pair { Xml::xmlKeyEnv2Attack(), Xml::xmlKeyEnv1Attack() },
+                    std::pair { Xml::xmlKeyEnv2Decay(), Xml::xmlKeyEnv1Decay() },
+                    std::pair { Xml::xmlKeyEnv2Sustain(), Xml::xmlKeyEnv1Sustain() },
+                };
+                for (const auto & [srcKey, dstKey] : knobPairs) {
+                    const auto src { parameter(srcKey.toStdString()) };
+                    const auto dst { parameter(dstKey.toStdString()) };
+                    if (src && dst) {
+                        dst->get().setValue(src->get().value());
+                    }
+                }
+                const auto srcSwitch { parameter(Xml::xmlKeyEnv2DecaySwitch().toStdString()) };
+                const auto dstSwitch { parameter(Xml::xmlKeyEnv1DecaySwitch().toStdString()) };
+                if (srcSwitch && dstSwitch) {
+                    dstSwitch->get().setFromXml(srcSwitch->get().xmlValue());
+                }
+            }
+            syncParameters();
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit dataChanged();
+    }
 }
 
 std::optional<uint8_t> SynthDDevice::soundingNote() const
@@ -566,18 +657,22 @@ void SynthDDevice::syncParameters()
     s.contourAmount = knobValue(Xml::xmlKeyEnvMod());
     s.keyboardControl1 = on(Xml::xmlKeyKeyboardControl1());
     s.keyboardControl2 = on(Xml::xmlKeyKeyboardControl2());
-    s.filterContour = {
-        .attack = knobValue(Xml::xmlKeyEnv1Attack()),
-        .decay = knobValue(Xml::xmlKeyEnv1Decay()),
-        .sustain = knobValue(Xml::xmlKeyEnv1Sustain()),
-        .decaySwitch = on(Xml::xmlKeyEnv1DecaySwitch()),
-    };
     s.loudnessContour = {
         .attack = knobValue(Xml::xmlKeyEnv2Attack()),
         .decay = knobValue(Xml::xmlKeyEnv2Decay()),
         .sustain = knobValue(Xml::xmlKeyEnv2Sustain()),
         .decaySwitch = on(Xml::xmlKeyEnv2DecaySwitch()),
     };
+    if (on(Xml::xmlKeyEnvLink())) {
+        s.filterContour = s.loudnessContour;
+    } else {
+        s.filterContour = {
+            .attack = knobValue(Xml::xmlKeyEnv1Attack()),
+            .decay = knobValue(Xml::xmlKeyEnv1Decay()),
+            .sustain = knobValue(Xml::xmlKeyEnv1Sustain()),
+            .decaySwitch = on(Xml::xmlKeyEnv1DecaySwitch()),
+        };
+    }
 
     s.drift = knobValue(Xml::xmlKeyOscillatorDrift());
     s.instability = knobValue(Xml::xmlKeyOscillatorInstability());

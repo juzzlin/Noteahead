@@ -73,6 +73,7 @@ QString xmlKeyVoiceMode();
 QString xmlKeyMode();
 QString xmlKeyStereoMode();
 QString xmlKeyStereoLink();
+QString xmlKeyEnvLink();
 QString xmlKeyAutoGain();
 QString xmlKeyStereoPhase();
 QString xmlKeyRate();

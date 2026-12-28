@@ -30,6 +30,14 @@ ColumnLayout {
         text: qsTr("Mod Envelope")
         Layout.topMargin: 10
     }
+    CheckBox {
+        text: qsTr("Link to Amp")
+        checked: wavetableSynthController.envLink
+        onToggled: wavetableSynthController.envLink = checked
+        ToolTip.visible: hovered
+        ToolTip.text: qsTr("Syncs this envelope to the Amp envelope")
+        Layout.fillWidth: true
+    }
 
     Knob {
         label: qsTr("Attack")
@@ -38,7 +46,13 @@ ColumnLayout {
         mapMax: 10.0
         suffix: "s"
         value: wavetableSynthController.modAttack
-        onMoved: v => wavetableSynthController.modAttack = v
+        opacity: wavetableSynthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (wavetableSynthController.envLink) {
+                wavetableSynthController.envLink = false;
+            }
+            wavetableSynthController.modAttack = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
@@ -48,19 +62,37 @@ ColumnLayout {
         mapMax: 10.0
         suffix: "s"
         value: wavetableSynthController.modDecay
-        onMoved: v => wavetableSynthController.modDecay = v
+        opacity: wavetableSynthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (wavetableSynthController.envLink) {
+                wavetableSynthController.envLink = false;
+            }
+            wavetableSynthController.modDecay = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Sustain")
         value: wavetableSynthController.modSustain
-        onMoved: v => wavetableSynthController.modSustain = v
+        opacity: wavetableSynthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (wavetableSynthController.envLink) {
+                wavetableSynthController.envLink = false;
+            }
+            wavetableSynthController.modSustain = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
         label: qsTr("Curve")
         value: wavetableSynthController.modCurve
-        onMoved: v => wavetableSynthController.modCurve = v
+        opacity: wavetableSynthController.envLink ? 0.5 : 1.0
+        onMoved: v => {
+            if (wavetableSynthController.envLink) {
+                wavetableSynthController.envLink = false;
+            }
+            wavetableSynthController.modCurve = v;
+        }
         Layout.fillWidth: true
     }
     Knob {
