@@ -15,6 +15,7 @@
 
 #include "synth_saw_device.hpp"
 
+#include "../../../common/constants/audio_keys.hpp"
 #include "../../../common/constants/parameter_keys.hpp"
 #include "../../../domain/devices/device_parameter_display.hpp"
 #include "../../../domain/dsp/audio_context.hpp"
@@ -194,24 +195,24 @@ SynthSawDevice::SynthSawDevice(std::string name)
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyKeyTrack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Key Tracking"));
     DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyFilterEnvAmount(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Env Amount"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyVelocityToFilter(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity -> Filter"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpAttack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Attack"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpDecay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Decay"));
+    setParameterDisplay(Xml::xmlKeyAmpAttack().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = SynthSawVoice::MinAttackMs, .max = SynthSawVoice::MaxAttackMs, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Attack") });
+    setParameterDisplay(Xml::xmlKeyAmpDecay().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = SynthSawVoice::MinDecayReleaseMs, .max = SynthSawVoice::MaxDecayReleaseMs, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Decay") });
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpSustain(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Sustain"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpRelease(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Release"));
+    setParameterDisplay(Xml::xmlKeyAmpRelease().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = SynthSawVoice::MinDecayReleaseMs, .max = SynthSawVoice::MaxDecayReleaseMs, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Release") });
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyAmpCurve(), QT_TRANSLATE_NOOP("ParameterDisplay", "Amp Curve"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterAttack(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Attack"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterDecay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Decay"));
+    setParameterDisplay(Xml::xmlKeyFilterAttack().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = SynthSawVoice::MinAttackMs, .max = SynthSawVoice::MaxAttackMs, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Attack") });
+    setParameterDisplay(Xml::xmlKeyFilterDecay().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = SynthSawVoice::MinDecayReleaseMs, .max = SynthSawVoice::MaxDecayReleaseMs, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Decay") });
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterSustain(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Sustain"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterRelease(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Release"));
+    setParameterDisplay(Xml::xmlKeyFilterRelease().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = SynthSawVoice::MinDecayReleaseMs, .max = SynthSawVoice::MaxDecayReleaseMs, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Release") });
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyFilterCurve(), QT_TRANSLATE_NOOP("ParameterDisplay", "Filter Curve"));
     setParameterDisplay(Xml::xmlKeyMod1Rate().toStdString(), { .mapping = Display::Mapping::LfoFrequency, .unit = "Hz", .min = 0.05, .max = 20.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Rate") });
     DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyMod1Amount(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Amount"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod1Delay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Delay"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod1Fade(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Fade"));
+    setParameterDisplay(Xml::xmlKeyMod1Delay().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = 0.0, .max = Constants::maxLfoEnvelopeTimeSeconds() * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Delay") });
+    setParameterDisplay(Xml::xmlKeyMod1Fade().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = 0.0, .max = Constants::maxLfoEnvelopeTimeSeconds() * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 1 Fade") });
     setParameterDisplay(Xml::xmlKeyMod2Rate().toStdString(), { .mapping = Display::Mapping::LfoFrequency, .unit = "Hz", .min = 0.05, .max = 20.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Rate") });
     DeviceParameterDisplay::bipolar(*this, Xml::xmlKeyMod2Amount(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Amount"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod2Delay(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Delay"));
-    DeviceParameterDisplay::percent(*this, Xml::xmlKeyMod2Fade(), QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Fade"));
+    setParameterDisplay(Xml::xmlKeyMod2Delay().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = 0.0, .max = Constants::maxLfoEnvelopeTimeSeconds() * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Delay") });
+    setParameterDisplay(Xml::xmlKeyMod2Fade().toStdString(), { .mapping = Display::Mapping::Cubic, .unit = "ms", .min = 0.0, .max = Constants::maxLfoEnvelopeTimeSeconds() * 1000.0, .label = QT_TRANSLATE_NOOP("ParameterDisplay", "Mod 2 Fade") });
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyGlide(), QT_TRANSLATE_NOOP("ParameterDisplay", "Glide"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyPanSpread(), QT_TRANSLATE_NOOP("ParameterDisplay", "Pan Spread"));
     DeviceParameterDisplay::percent(*this, Xml::xmlKeyVelocitySensitivity(), QT_TRANSLATE_NOOP("ParameterDisplay", "Velocity Sensitivity"));

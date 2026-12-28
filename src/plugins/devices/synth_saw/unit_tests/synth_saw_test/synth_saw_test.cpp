@@ -15,10 +15,12 @@
 
 #include "synth_saw_test.hpp"
 
+#include "common/constants/audio_keys.hpp"
 #include "common/constants/parameter_keys.hpp"
 #include "domain/devices/device_factory.hpp"
 #include "domain/dsp/audio_context.hpp"
 #include "domain/dsp/sallen_key_filter.hpp"
+#include "domain/tracker/parameter_display.hpp"
 #include "infra/midi/midi_cc_mapping.hpp"
 #include "infra/xml/nahd_xml_reader.hpp"
 #include "infra/xml/nahd_xml_writer.hpp"
@@ -738,6 +740,47 @@ void SynthSawTest::test_presetsDialogModelAndXmlSerialization_shouldRoundTrip()
     QCOMPARE(restored.choice(Constants::NahdXml::xmlKeyUnisonVoices()), 6);
 
     DeviceFactory::clear();
+}
+
+void SynthSawTest::test_envelopeParameterDisplays_shouldUseCubicMilliseconds()
+{
+    namespace Xml = Constants::NahdXml;
+
+    SynthSawDevice synth { "Synth Saw" };
+
+    struct ExpectedDisplay
+    {
+        QString key;
+        double minMs;
+        double maxMs;
+    };
+
+    const double maxLfoMs { Constants::maxLfoEnvelopeTimeSeconds() * 1000.0 };
+    const std::vector<ExpectedDisplay> expected {
+        { Xml::xmlKeyAmpAttack(), SynthSawVoice::MinAttackMs, SynthSawVoice::MaxAttackMs },
+        { Xml::xmlKeyAmpDecay(), SynthSawVoice::MinDecayReleaseMs, SynthSawVoice::MaxDecayReleaseMs },
+        { Xml::xmlKeyAmpRelease(), SynthSawVoice::MinDecayReleaseMs, SynthSawVoice::MaxDecayReleaseMs },
+        { Xml::xmlKeyFilterAttack(), SynthSawVoice::MinAttackMs, SynthSawVoice::MaxAttackMs },
+        { Xml::xmlKeyFilterDecay(), SynthSawVoice::MinDecayReleaseMs, SynthSawVoice::MaxDecayReleaseMs },
+        { Xml::xmlKeyFilterRelease(), SynthSawVoice::MinDecayReleaseMs, SynthSawVoice::MaxDecayReleaseMs },
+        { Xml::xmlKeyMod1Delay(), 0.0, maxLfoMs },
+        { Xml::xmlKeyMod1Fade(), 0.0, maxLfoMs },
+        { Xml::xmlKeyMod2Delay(), 0.0, maxLfoMs },
+        { Xml::xmlKeyMod2Fade(), 0.0, maxLfoMs },
+    };
+
+    for (const auto & item : expected) {
+        const auto param { synth.parameter(item.key.toStdString()) };
+        QVERIFY2(param.has_value(), qPrintable(item.key));
+        const auto display { param->get().display() };
+        QVERIFY2(display.has_value(), qPrintable(item.key));
+        QCOMPARE(display->mapping, ParameterDisplay::Mapping::Cubic);
+        QCOMPARE(QString::fromStdString(display->unit), QString { "ms" });
+        QCOMPARE(display->min, item.minMs);
+        QCOMPARE(display->max, item.maxMs);
+        QCOMPARE(display->toUnits(0.0), item.minMs);
+        QCOMPARE(display->toUnits(1.0), item.maxMs);
+    }
 }
 
 } // namespace noteahead

@@ -33,6 +33,7 @@ private slots:
     void test_lfoSyncAndDelayFade_shouldFollowBpmDivisionsAndDelayVibrato();
     void test_filterModelsAndModulation_shouldAffectOutputWithoutInstability();
     void test_presetsDialogModelAndXmlSerialization_shouldRoundTrip();
+    void test_envelopeParameterDisplays_shouldUseCubicMilliseconds();
 };
 
 } // namespace noteahead

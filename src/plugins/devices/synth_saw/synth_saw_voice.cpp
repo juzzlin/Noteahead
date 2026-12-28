@@ -29,12 +29,17 @@ namespace {
 
 double attackSeconds(double v)
 {
-    return 0.0008 + std::pow(std::clamp(v, 0.0, 1.0), 3.2) * 5.0;
+    return ParameterMapper::mapCubic(v, SynthSawVoice::MinAttackMs, SynthSawVoice::MaxAttackMs) * 0.001;
 }
 
 double decayReleaseSeconds(double v)
 {
-    return 0.005 + std::pow(std::clamp(v, 0.0, 1.0), 2.8) * 12.0;
+    return ParameterMapper::mapCubic(v, SynthSawVoice::MinDecayReleaseMs, SynthSawVoice::MaxDecayReleaseMs) * 0.001;
+}
+
+double modEnvDecaySeconds(double v)
+{
+    return ParameterMapper::mapCubic(v, SynthSawVoice::MinModEnvDecayMs, SynthSawVoice::MaxModEnvDecayMs) * 0.001;
 }
 
 struct UnisonLayer
@@ -139,7 +144,7 @@ void SynthSawVoice::applyModSlotParameters()
         const auto & slot { m_settings.modSlots[s] };
         if (slot.source == ModSource::Envelope) {
             m_modEnvs[s].setAttackTime(0.002);
-            m_modEnvs[s].setDecayTime(decayReleaseSeconds(slot.rate * 0.65));
+            m_modEnvs[s].setDecayTime(modEnvDecaySeconds(slot.rate));
             m_modEnvs[s].setSustainLevel(0.0);
             m_modEnvs[s].setReleaseTime(0.02);
             m_modEnvs[s].setCurve(0.5);

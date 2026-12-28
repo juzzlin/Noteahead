@@ -88,6 +88,10 @@ ColumnLayout {
     }
     Knob {
         label: qsTr("Decay")
+        mapping: "cubic"
+        mapMin: 5
+        mapMax: 3600
+        suffix: "ms"
         value: synthSawController[root.prefix + "Rate"]
         onMoved: v => synthSawController[root.prefix + "Rate"] = v
         Layout.fillWidth: true

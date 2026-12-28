@@ -40,12 +40,20 @@ ColumnLayout {
         }
         Knob {
             label: qsTr("Attack")
+            mapping: "cubic"
+            mapMin: 0.8
+            mapMax: 5000
+            suffix: "ms"
             value: synthSawController.ampAttack
             onMoved: v => synthSawController.ampAttack = v
             Layout.fillWidth: true
         }
         Knob {
             label: qsTr("Decay")
+            mapping: "cubic"
+            mapMin: 5
+            mapMax: 12000
+            suffix: "ms"
             value: synthSawController.ampDecay
             onMoved: v => synthSawController.ampDecay = v
             Layout.fillWidth: true
@@ -58,6 +66,10 @@ ColumnLayout {
         }
         Knob {
             label: qsTr("Release")
+            mapping: "cubic"
+            mapMin: 5
+            mapMax: 12000
+            suffix: "ms"
             value: synthSawController.ampRelease
             onMoved: v => synthSawController.ampRelease = v
             Layout.fillWidth: true
@@ -80,12 +92,20 @@ ColumnLayout {
         }
         Knob {
             label: qsTr("Attack")
+            mapping: "cubic"
+            mapMin: 0.8
+            mapMax: 5000
+            suffix: "ms"
             value: synthSawController.filterAttack
             onMoved: v => synthSawController.filterAttack = v
             Layout.fillWidth: true
         }
         Knob {
             label: qsTr("Decay")
+            mapping: "cubic"
+            mapMin: 5
+            mapMax: 12000
+            suffix: "ms"
             value: synthSawController.filterDecay
             onMoved: v => synthSawController.filterDecay = v
             Layout.fillWidth: true
@@ -98,6 +118,10 @@ ColumnLayout {
         }
         Knob {
             label: qsTr("Release")
+            mapping: "cubic"
+            mapMin: 5
+            mapMax: 12000
+            suffix: "ms"
             value: synthSawController.filterRelease
             onMoved: v => synthSawController.filterRelease = v
             Layout.fillWidth: true

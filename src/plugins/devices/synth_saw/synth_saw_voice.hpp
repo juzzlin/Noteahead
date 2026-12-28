@@ -42,6 +42,12 @@ public:
     static constexpr size_t ModSlotCount { 2 };
     static constexpr double LowestCutoffHz { 20.0 };
     static constexpr double HighestCutoffHz { 20000.0 };
+    static constexpr double MinAttackMs { 0.8 };
+    static constexpr double MaxAttackMs { 5000.0 };
+    static constexpr double MinDecayReleaseMs { 5.0 };
+    static constexpr double MaxDecayReleaseMs { 12000.0 };
+    static constexpr double MinModEnvDecayMs { 5.0 };
+    static constexpr double MaxModEnvDecayMs { 3600.0 };
 
     enum class FilterModel
     {
