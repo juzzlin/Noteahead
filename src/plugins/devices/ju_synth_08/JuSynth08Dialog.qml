@@ -127,11 +127,11 @@ AnimatedDialog {
                         moduleWidth: mainRow.vcoModuleWidth
                     }
 
-                    JuSynth08Dialog_Tab2 {
+                    JuSynth08Dialog_Tab3 {
                         moduleWidth: mainRow.moduleWidth
                     }
 
-                    JuSynth08Dialog_Tab3 {
+                    JuSynth08Dialog_Tab2 {
                         moduleWidth: mainRow.moduleWidth
                     }
 
@@ -147,10 +147,10 @@ AnimatedDialog {
                         text: qsTr("Oscillators")
                     }
                     AppTabButton {
-                        text: qsTr("Filter")
+                        text: qsTr("Amp / Delay")
                     }
                     AppTabButton {
-                        text: qsTr("Amp / Delay")
+                        text: qsTr("Filter")
                     }
                     AppTabButton {
                         text: qsTr("Effects")
