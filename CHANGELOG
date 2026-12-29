@@ -23,6 +23,8 @@ New features:
 
 Bug fixes:
 
+* Magic Master: fix live Auto EQ over-boosting the low end when the bass drops out, e.g. in bridges
+
 * Auto Panner & Tremolo: smooth LFO gain transitions to eliminate clicks on sharp Saw/Square/Random edges
 
 * MIDI: start with a warning instead of quitting when the system has no MIDI support
