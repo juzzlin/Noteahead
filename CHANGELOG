@@ -5,6 +5,19 @@ Release date:
 
 New features:
 
+Bug fixes:
+
+Other:
+
+14.2.0
+======
+
+Release date:
+
+Tue, 29 Dec 2026 22:46:30 +0200
+
+New features:
+
 * Synth Saw: add a 16-voice polyphonic sawtooth synthesizer with 12 factory presets
   - Include 4 saw models (Fourier/Gibbs, Lanczos Smooth, PolyBLEP, Curved Ramp), 1-8 stereo unison layers with Pan Spread, 3 per-voice non-linear filters (Ladder, MS Sallen-Key, SVF), 2 mod slots with BPM-synced LFO, and a live waveform preview and oscilloscope
 
