@@ -43,6 +43,7 @@ private slots:
     void test_snare_snappyZero_shouldLeaveOnlyTheTones();
     void test_cowbell_shouldBeTheRd8sTwoSquares();
     void test_openHat_shouldHoldAndThenClose();
+    void test_openHat_shouldFocusNear7kHzAndKeepNoiseUnderOversampling();
     void test_hats_tone_shouldThinThemOutAboveNoon();
     void test_cymbal_lowBand_shouldSwellAfterTheHit();
     void test_reverseCymbal_shouldEndOnTheHit();

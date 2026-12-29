@@ -76,6 +76,7 @@ private:
     double m_lowSeconds { 1.0 };
     double m_highLevel { 1.0 };
     double m_lowLevel { 1.0 };
+    double m_noiseScale { 1.0 };
     uint32_t m_strikes { 0 };
     Drum808::SquareBank m_squares;
     Drum808::Noise m_noise { 0x42e7u };

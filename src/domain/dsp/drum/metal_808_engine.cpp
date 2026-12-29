@@ -47,19 +47,22 @@ constexpr Drum808::KnobCurve ToneDb { SweptKnobs, { 3.10, 2.72, 0.0, -7.51, -15.
 constexpr Drum808::KnobCurve ToneQ { SweptKnobs, { 2.999, 2.994, 2.0, 1.086, 1.144 } };
 } // namespace ClosedHat
 
-// The open hat with both knobs at noon, fitted against RD-8 recordings: a broader band with
-// subtle filtered noise so it breathes instead of ringing metallically, held and then closed.
+// The open hat with both knobs at noon, fitted against RD-8 recordings: two cascaded band
+// passes shape the 7 kHz metallic cluster cleanly (within 2.0 dB across 1-15 kHz), mixed with
+// broad sample-rate-invariant filtered noise before the high passes, held and then closed.
 namespace OpenHat {
-constexpr double BandHz = 6530.19;
-constexpr double BandQ = 6.215;
-constexpr double HighPassHz = 1885.28;
-constexpr double NoiseLevel = 0.031;
-constexpr double NoiseHz = 7843.16;
-constexpr double NoiseQ = 4.076;
+constexpr double LowBandHz = 4749.17;
+constexpr double LowBandQ = 2.27;
+constexpr double BandHz = 6965.61;
+constexpr double BandQ = 11.22;
+constexpr double HighPassHz = 1416.69;
+constexpr double NoiseLevel = 0.010;
+constexpr double NoiseHz = 5374.40;
+constexpr double NoiseQ = 3.398;
 constexpr double Seconds = 0.26947;
 constexpr double HoldSeconds = 0.318563;
-constexpr double ReleaseSeconds = 0.0171341;
-constexpr double Gain = 28.9181;
+constexpr double ReleaseSeconds = 0.010;
+constexpr double Gain = 67.8;
 //! Tone, the same shelf as the closed hat's, fitted within 1.9 to 2.2 dB
 constexpr Drum808::KnobCurve ToneHz { SweptKnobs, { 5363.0, 5433.0, 6300.0, 7180.0, 8836.0 } };
 constexpr Drum808::KnobCurve ToneDb { SweptKnobs, { 3.61, 3.19, 0.0, -6.75, -13.81 } };
@@ -188,6 +191,7 @@ void Metal808Engine::trigger(float velocity)
     // The oscillators run free on the 808, so no two hits catch them at the same place
     m_squares.scramble(0x808u + m_strikes++);
     m_noise.reseed();
+    m_noiseScale = std::sqrt(rate / 48000.0);
     switch (m_sound) {
     case Sound::ClosedHat:
         m_noiseBand.setBandPass(ClosedHat::NoiseHz, ClosedHat::NoiseQ, rate);
@@ -198,6 +202,7 @@ void Metal808Engine::trigger(float velocity)
         break;
     case Sound::OpenHat:
         m_noiseBand.setBandPass(OpenHat::NoiseHz, OpenHat::NoiseQ, rate);
+        m_lowBand.setBandPass(OpenHat::LowBandHz, OpenHat::LowBandQ, rate);
         m_band.setBandPass(OpenHat::BandHz, OpenHat::BandQ, rate);
         m_highPass1.setHighPass(OpenHat::HighPassHz, ButterworthQ, rate);
         m_highPass2.setHighPass(OpenHat::HighPassHz, ButterworthQ, rate);
@@ -235,8 +240,9 @@ float Metal808Engine::nextSample()
         break;
     }
     case Sound::OpenHat: {
-        const double source = squares + OpenHat::NoiseLevel * m_noiseBand.process(m_noise.next());
-        y = m_toneShelf.process(m_highPass2.process(m_highPass1.process(m_band.process(source))) * OpenHat::Gain * envelope(t));
+        const double metal = m_band.process(m_lowBand.process(squares));
+        const double noise = OpenHat::NoiseLevel * m_noiseScale * m_noiseBand.process(m_noise.next());
+        y = m_toneShelf.process(m_highPass2.process(m_highPass1.process(metal + noise)) * OpenHat::Gain * envelope(t));
         break;
     }
     case Sound::Cowbell:

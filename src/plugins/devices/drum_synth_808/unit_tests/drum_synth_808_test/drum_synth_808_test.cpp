@@ -48,28 +48,28 @@ constexpr double MaxSeconds { 8.0 };
 
 using DrumSynthV2::VoiceIndex;
 
-std::vector<double> render(DrumEngine & engine, double seconds)
+std::vector<double> render(DrumEngine & engine, double seconds, double sampleRate = SampleRate)
 {
-    engine.setSampleRate(SampleRate);
+    engine.setSampleRate(sampleRate);
     engine.trigger(1.0f);
     std::vector<double> out;
-    for (size_t i = 0; i < static_cast<size_t>(seconds * SampleRate); i++) {
+    for (size_t i = 0; i < static_cast<size_t>(seconds * sampleRate); i++) {
         out.push_back(static_cast<double>(engine.nextSample()));
     }
     return out;
 }
 
 //! The level of the component at @p hz over [from, to) seconds, in decibels
-double levelDb(const std::vector<double> & x, double from, double to, double hz)
+double levelDb(const std::vector<double> & x, double from, double to, double hz, double sampleRate = SampleRate)
 {
-    const auto begin = static_cast<size_t>(from * SampleRate);
-    const auto end = std::min(x.size(), static_cast<size_t>(to * SampleRate));
+    const auto begin = static_cast<size_t>(from * sampleRate);
+    const auto end = std::min(x.size(), static_cast<size_t>(to * sampleRate));
     std::complex<double> sum {};
     for (size_t i = begin; i < end; i++) {
         const double window = 0.5 - 0.5 * std::cos(2.0 * std::numbers::pi * static_cast<double>(i - begin) / static_cast<double>(end - begin));
-        sum += x.at(i) * window * std::polar(1.0, -2.0 * std::numbers::pi * hz * static_cast<double>(i) / SampleRate);
+        sum += x.at(i) * window * std::polar(1.0, -2.0 * std::numbers::pi * hz * static_cast<double>(i) / sampleRate);
     }
-    return 20.0 * std::log10(std::abs(sum) + 1e-12);
+    return 20.0 * std::log10(std::abs(sum) / static_cast<double>(std::max<size_t>(end - begin, 1)) + 1e-12);
 }
 
 //! Where the strongest component between @p lowHz and @p highHz lies over [from, to) seconds
@@ -516,6 +516,41 @@ void DrumSynth808Test::test_openHat_shouldHoldAndThenClose()
     shorter.setDecay(0.0f);
     const auto shortHit = render(shorter, 0.5);
     QVERIFY(rmsDb(shortHit, 0.15, 0.2) < rmsDb(shortHit, 0.01, 0.04) - 35.0);
+}
+
+void DrumSynth808Test::test_openHat_shouldFocusNear7kHzAndKeepNoiseUnderOversampling()
+{
+    Metal808Engine hat48 { Metal808Engine::Sound::OpenHat };
+    const auto hit48 = render(hat48, 0.3, SampleRate);
+    const double peak7k48 = std::max(levelDb(hit48, 0.01, 0.26, 7022.6, SampleRate), levelDb(hit48, 0.01, 0.26, 7191.0, SampleRate));
+    // Focus near 7 kHz without ride-like low-mid body or excessive upper shimmer (using isolated odd harmonics)
+    const double mid4663 = levelDb(hit48, 0.01, 0.26, 4662.9, SampleRate);
+    const double low2397 = levelDb(hit48, 0.01, 0.26, 2397.0, SampleRate);
+    const double high10387 = levelDb(hit48, 0.01, 0.26, 10387.0, SampleRate);
+    QVERIFY2(mid4663 < peak7k48 - 8.0, qPrintable(QString::number(mid4663 - peak7k48)));
+    QVERIFY2(low2397 < peak7k48 - 20.0, qPrintable(QString::number(low2397 - peak7k48)));
+    QVERIFY2(high10387 < peak7k48 - 18.0, qPrintable(QString::number(high10387 - peak7k48)));
+
+    // Average power over several frequencies safely between the six square waves' odd harmonics
+    const auto noiseFloorRelDb = [](const std::vector<double> & x, double sampleRate) {
+        constexpr std::array<double, 6> ProbeHz { 6080.0, 6110.0, 6140.0, 6170.0, 6200.0, 6230.0 };
+        double power = 0.0;
+        for (const double hz : ProbeHz) {
+            power += std::pow(10.0, levelDb(x, 0.01, 0.26, hz, sampleRate) / 10.0);
+        }
+        const double noiseDb = 10.0 * std::log10(power / static_cast<double>(ProbeHz.size()));
+        const double peakDb = std::max(levelDb(x, 0.01, 0.26, 7022.6, sampleRate), levelDb(x, 0.01, 0.26, 7191.0, sampleRate));
+        return noiseDb - peakDb;
+    };
+
+    constexpr double OversampledRate { SampleRate * 4.0 };
+    Metal808Engine hat192 { Metal808Engine::Sound::OpenHat };
+    const auto hit192 = render(hat192, 0.3, OversampledRate);
+    const double rel48 = noiseFloorRelDb(hit48, SampleRate);
+    const double rel192 = noiseFloorRelDb(hit192, OversampledRate);
+    QVERIFY2(rel48 > -40.0, qPrintable(QString::number(rel48)));
+    QVERIFY2(rel192 > -40.0, qPrintable(QString::number(rel192)));
+    QVERIFY2(std::abs(rel192 - rel48) < 3.0, qPrintable(QString::number(rel48) + " vs " + QString::number(rel192)));
 }
 
 void DrumSynth808Test::test_hats_tone_shouldThinThemOutAboveNoon()

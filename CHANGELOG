@@ -7,6 +7,8 @@ New features:
 
 Bug fixes:
 
+* Drum Synth 808: refit Open Hi-Hat filtering, sample-rate-invariant noise floor, and gate release against RD-8 recordings
+
 Other:
 
 14.2.0
