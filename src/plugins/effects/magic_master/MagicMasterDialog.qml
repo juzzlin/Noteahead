@@ -741,6 +741,7 @@ EffectDialog {
                             }
                             // The correction mode: a small text button, as there is no width for a combo box
                             Rectangle {
+                                enabled: root.eqEnabled
                                 Layout.fillWidth: true
                                 implicitHeight: eqModeLabel.implicitHeight + 4
                                 radius: 2
@@ -748,8 +749,11 @@ EffectDialog {
                                 border.color: eqModeMouse.containsMouse ? Theme.textSecondary : Theme.borderSubtle
                                 Label {
                                     id: eqModeLabel
-                                    anchors.centerIn: parent
-                                    width: parent.width - 4
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.leftMargin: 2
+                                    anchors.rightMargin: 2
+                                    anchors.verticalCenter: parent.verticalCenter
                                     horizontalAlignment: Text.AlignHCenter
                                     fontSizeMode: Text.HorizontalFit
                                     minimumPixelSize: 7

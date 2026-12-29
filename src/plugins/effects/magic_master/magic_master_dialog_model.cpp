@@ -220,7 +220,11 @@ QString MagicMasterDialogModel::limitWarningSummary() const
         }
     }
     if (!limitedBands.isEmpty()) {
-        parts.push_back(tr("Auto EQ limit reached: %1 — adjust in the mix or Tone EQ").arg(limitedBands.join(QStringLiteral(", "))));
+        if (mm->eqMode() != MagicMaster::EqMode::Wide) {
+            parts.push_back(tr("Auto EQ limit reached: %1 — try Wide mode, Tone EQ, or adjust in the mix").arg(limitedBands.join(QStringLiteral(", "))));
+        } else {
+            parts.push_back(tr("Auto EQ limit reached: %1 — adjust in the mix or Tone EQ").arg(limitedBands.join(QStringLiteral(", "))));
+        }
     }
     return parts.join(QStringLiteral(" · "));
 }
@@ -256,7 +260,11 @@ QString MagicMasterDialogModel::limitWarningDetails() const
         }
     }
     if (anyBand) {
-        lines.push_back(tr("Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ."));
+        if (mm->eqMode() != MagicMaster::EqMode::Wide) {
+            lines.push_back(tr("Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Switch Auto EQ to Wide for higher limits, or make larger tonal changes in the mix or with Tone EQ."));
+        } else {
+            lines.push_back(tr("Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ."));
+        }
     }
     return lines.join(QStringLiteral("\n"));
 }

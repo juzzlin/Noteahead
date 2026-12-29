@@ -257,8 +257,11 @@ architecture without breaking it.
 - **Profiles voice the full mastering chain, not only Auto EQ.** Each `EqProfile` reads from a
   single `ProfileVoicing` table covering the 7-band Auto EQ musical target contour (aligned with
   real mastered warmth and high-frequency rolloff rather than flat pink noise; 0.25 dB deadband,
-  `CalibratedEqSlope = 0.85` / `LiveEqSlope = 0.75`, ±4.5 / ±6.0 dB max range with the 13 kHz Air
-  upward boost capped at `AirMaxBoostDb = 2.5` dB while downward cuts retain full headroom), Multiband
+  `CalibratedEqSlope = 0.85` / `LiveEqSlope = 0.75`; `EqMode` selects `Default` (`±4.5 / ±6.0 dB`
+  with Sub/Air boost capped at `+3.0 / +2.5 dB` and LowMid cut capped at `-3.0 dB`, downward Sub/Air
+  cuts retaining full headroom), `Gentle` (half the slope and half the caps), or `Wide` (`WideEqCaps`:
+  `±6.0 / ±9.0 dB` with `+5.0 dB` Sub boost, `-5.0 dB` LowMid cut, and `+4.0 dB` Air boost for mixes far
+  from the target without overshooting closer ones)), Multiband
   low attack/ratio/push/threshold balance (running cleanly as Stage 2 before Auto EQ with neutral
   ratio-matched band makeup and a +4 dB crest alignment on the Peak-detected High band), Stereo &
   Air mid/high width trim and HF sheen level, and Soft Clipper ceiling offset and knee. Running
@@ -277,7 +280,7 @@ architecture without breaking it.
   True Peak are display-only. `Effect::presetExemptValues()` is virtual so `MagicMaster` exempts
   `threshold`, `ceiling`, `inputGain`, `truePeak`, `eqGentle` and `resonanceEnabled` alongside side-chain routing:
   loading factory or user presets switches mastering profiles, stage toggles and post-compressor
-  Tone EQ without disturbing gain staging or Tame/Gentle/True-Peak preferences, while `.nahd` save
+  Tone EQ without disturbing gain staging or Tame/Auto EQ mode/True-Peak preferences, while `.nahd` save
   and load still persist every parameter normally.
 - **Input Trim is set once, by Analyze Song.** The ±18 dB `inputGain` stage sits in front of every
   other stage, so the chain sees a mix at a known level whatever the device faders add up to.

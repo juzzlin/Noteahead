@@ -503,17 +503,17 @@ MagicMaster::EqProfile MagicMaster::eqProfile() const
 
 double MagicMaster::eqStrength() const
 {
-    return m_eqMode == EqMode::Gentle ? GentleEqStrength : 1.0;
+    return eqMode() == EqMode::Gentle ? GentleEqStrength : 1.0;
 }
 
 MagicMaster::EqMode MagicMaster::eqMode() const
 {
-    return m_eqMode;
+    return m_eqMode.load(std::memory_order_relaxed);
 }
 
 const MagicMaster::EqCaps & MagicMaster::eqCaps() const
 {
-    return m_eqMode == EqMode::Wide ? WideEqCaps : DefaultEqCaps;
+    return eqMode() == EqMode::Wide ? WideEqCaps : DefaultEqCaps;
 }
 
 double MagicMaster::lowGainDb() const
@@ -628,7 +628,8 @@ void MagicMaster::syncParameters()
     const double prevToneMidDb { m_toneMidDb };
     const double prevToneHighDb { m_toneHighDb };
     const bool prevEqEnabled { m_eqEnabled };
-    const EqMode prevEqMode { m_eqMode };
+    const EqMode prevEqMode { eqMode() };
+    const double prevEqStrength { eqStrength() };
     const TameMode prevTameMode { m_tameMode };
     const bool prevLimiterEnabled { m_limiterEnabled };
     if (const auto p { parameter(C::xmlKeyInputGain().toStdString()) }; p) {
@@ -652,7 +653,7 @@ void MagicMaster::syncParameters()
     }
     if (const auto p { parameter(C::xmlKeyEqGentle().toStdString()) }; p) {
         const int idx { std::clamp(static_cast<int>(std::lround(p->get().value())), 0, 2) };
-        m_eqMode = static_cast<EqMode>(idx);
+        m_eqMode.store(static_cast<EqMode>(idx), std::memory_order_relaxed);
     }
     if (const auto p { parameter(C::xmlKeyResonanceEnabled().toStdString()) }; p) {
         const int idx { std::clamp(static_cast<int>(std::lround(p->get().value())), 0, 2) };
@@ -689,11 +690,14 @@ void MagicMaster::syncParameters()
         updateToneEqCoefficients();
     }
 
-    // A scan measured the spectrum, not the gains: a profile or a strength picked afterwards is
+    const EqMode currentEqMode { eqMode() };
+    const double currentEqStrength { eqStrength() };
+
+    // A scan measured the spectrum, not the gains: a profile or EQ mode picked afterwards is
     // applied to it at once, with no new scan
-    if ((m_eqProfile != prevEqProfile || m_eqMode != prevEqMode) && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
+    if ((m_eqProfile != prevEqProfile || currentEqMode != prevEqMode) && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
         recalculateCalibratedEq();
-    } else if ((m_tameMode != prevTameMode || m_eqMode != prevEqMode) && m_activeCalibration.valid) {
+    } else if ((m_tameMode != prevTameMode || currentEqStrength != prevEqStrength) && m_activeCalibration.valid) {
         updateAutoEqCoefficients();
     }
 
@@ -722,7 +726,7 @@ void MagicMaster::syncParameters()
     if (m_eqEnabled != prevEqEnabled) {
         publishAutoEqMeters();
     }
-    if (m_tameMode != prevTameMode || m_eqMode != prevEqMode || m_eqEnabled != prevEqEnabled) {
+    if (m_tameMode != prevTameMode || currentEqStrength != prevEqStrength || m_eqEnabled != prevEqEnabled) {
         publishResonanceMeter();
     }
 
@@ -1201,16 +1205,17 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_configuredMidHighHz = activeMidHighHz;
     }
 
-    if (srChanged || m_activeSongContext.hasBrightOrFmSynths != m_configuredBright || m_eqMode != m_configuredEqMode || profileChanged) {
+    const double activeEqStrength { eqStrength() };
+    if (srChanged || m_activeSongContext.hasBrightOrFmSynths != m_configuredBright || activeEqStrength != m_configuredEqStrength || profileChanged) {
         SpectralPeakDetector::Settings peakSettings {};
         peakSettings.lowHz = 1200.0;
         peakSettings.highHz = 11000.0;
         peakSettings.focus = 0.15;
         peakSettings.selectivityDb = m_activeSongContext.hasBrightOrFmSynths ? 9.5 : 10.5;
-        peakSettings.depthDb = (m_activeSongContext.hasBrightOrFmSynths ? 2.0 : 1.5) * eqStrength();
+        peakSettings.depthDb = (m_activeSongContext.hasBrightOrFmSynths ? 2.0 : 1.5) * activeEqStrength;
         m_peakDetector.setSettings(peakSettings);
         m_configuredBright = m_activeSongContext.hasBrightOrFmSynths;
-        m_configuredEqMode = m_eqMode;
+        m_configuredEqStrength = activeEqStrength;
         const double baseSheenDb { m_activeSongContext.hasBrightOrFmSynths ? -24.0 : -20.0 };
         const double sheenDb { std::clamp(baseSheenDb + voicing.stereo.sheenLevelOffsetDb, -36.0, -12.0) };
         m_sheenMixLin = static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(sheenDb)));

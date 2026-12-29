@@ -986,8 +986,14 @@ void MagicMasterTest::test_eqMode_wide_shouldOnlyRaiseTheCaps()
     QCOMPARE(evaluate(far, 0.2, MagicMaster::DefaultEqCaps)[5], 4.5);
     QCOMPARE(evaluate(far, 0.2, MagicMaster::WideEqCaps)[5], 6.0);
 
-    // Too much bass still takes its excess off the sub boost
-    far[1] += 4.0;
+    // Too much bass still takes its excess off the sub boost and flags bassExcessHeld
+    far[1] += 2.0;
+    const auto heldEval { MagicMaster::computeAutoEqEvaluation(far, MagicMaster::EqProfile::FlatPink, context, MagicMaster::CalibratedEqSlope, 1.0, nullptr, MagicMaster::WideEqCaps) };
+    QVERIFY(std::abs(heldEval[0].appliedDb - 3.0) < 1.0e-9);
+    QVERIFY(heldEval[0].limited);
+    QVERIFY(heldEval[0].bassExcessHeld);
+    QVERIFY(std::abs(heldEval[0].limitDb - 3.0) < 1.0e-9);
+    far[1] += 2.0;
     QVERIFY(std::abs(evaluate(far, 0.5, MagicMaster::WideEqCaps)[0] - 1.0) < 1.0e-9);
 }
 
@@ -999,7 +1005,9 @@ void MagicMasterTest::test_eqMode_wide_calibrated_shouldRecalculateWithoutRescan
     MasterCalibration cal;
     cal.valid = true;
     cal.hasMeasuredSpectrum = true;
-    cal.measuredBandRelDb = { 0.0, 0.0, 0.0, 0.0, 0.0, -25.0, -25.0 };
+    // Band 5 (-10.5 dB) wants ~+8.7 dB -> capped at +6.0 in Default, unclamped in Wide.
+    // Band 6 (-25 dB) stays capped in both Default (+2.5) and Wide (+4.0).
+    cal.measuredBandRelDb = { 0.0, 0.0, 0.0, 0.0, 0.0, -10.5, -25.0 };
     mm.setCalibration(cal);
     mm.sync();
     const auto process = [&mm] {
@@ -1010,6 +1018,8 @@ void MagicMasterTest::test_eqMode_wide_calibrated_shouldRecalculateWithoutRescan
     process();
     const float defaultAirDb { mm.autoEqBandDb(6) };
     QCOMPARE(defaultAirDb, static_cast<float>(MagicMaster::DefaultEqCaps.airBoostDb));
+    QCOMPARE(mm.autoEqBandDb(5), static_cast<float>(MagicMaster::DefaultEqCaps.moveDb));
+    QVERIFY(mm.autoEqBandLimited(5));
 
     setParam(mm, C::xmlKeyEqGentle(), 2.0f);
     process();
@@ -1017,10 +1027,32 @@ void MagicMasterTest::test_eqMode_wide_calibrated_shouldRecalculateWithoutRescan
     QCOMPARE(mm.eqStrength(), 1.0);
     QCOMPARE(mm.autoEqBandDb(6), static_cast<float>(MagicMaster::WideEqCaps.airBoostDb));
     QCOMPARE(mm.autoEqBandLimitDb(6), static_cast<float>(MagicMaster::WideEqCaps.airBoostDb));
+    QVERIFY(mm.autoEqBandDb(5) > static_cast<float>(MagicMaster::DefaultEqCaps.moveDb));
+    QVERIFY(!mm.autoEqBandLimited(5));
+
+    // Wide mode is preset-exempt
+    QVERIFY(mm.applyFactoryPreset(1));
+    mm.sync();
+    QCOMPARE(mm.eqMode(), MagicMaster::EqMode::Wide);
+
+    // Calibrator uses WideEqCaps when EqMode::Wide is active
+    const size_t frames { static_cast<size_t>(Rate * 2) };
+    std::vector<float> lowMidTone(frames * 2, 0.0f);
+    for (size_t i = 0; i < frames; i++) {
+        const float s { static_cast<float>(0.25 * std::sin(2.0 * std::numbers::pi * 200.0 * static_cast<double>(i) / Rate)) };
+        lowMidTone[i * 2] = s;
+        lowMidTone[i * 2 + 1] = s;
+    }
+    const auto wideCal { mm.calibrateFromStereo(lowMidTone, static_cast<uint32_t>(Rate)) };
+    QVERIFY(wideCal.valid && wideCal.hasMeasuredSpectrum);
+    QCOMPARE(wideCal.autoEqBandDb[2], -MagicMaster::WideEqCaps.lowMidCutDb);
 
     setParam(mm, C::xmlKeyEqGentle(), 0.0f);
     process();
     QCOMPARE(mm.autoEqBandDb(6), defaultAirDb);
+    const auto defaultCal { mm.calibrateFromStereo(lowMidTone, static_cast<uint32_t>(Rate)) };
+    QVERIFY(defaultCal.valid && defaultCal.hasMeasuredSpectrum);
+    QCOMPARE(defaultCal.autoEqBandDb[2], -MagicMaster::DefaultEqCaps.lowMidCutDb);
 }
 
 void MagicMasterTest::test_resonanceEnabled_defaultAndPresetExempt()

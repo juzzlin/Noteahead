@@ -260,8 +260,8 @@ private:
     void updateStageConfigurations(bool force);
     void updateAutoEqCoefficients();
     void updateToneEqCoefficients();
-    //! The calibrated gains worked out again from the measured spectrum, for a profile or a
-    //! strength that changed after the scan, and shown on the meters
+    //! The calibrated gains worked out again from the measured spectrum, for a profile or EQ mode
+    //! that changed after the scan, and shown on the meters
     void recalculateCalibratedEq();
     void publishAutoEqMeters();
     void publishInputTrimLimit();
@@ -291,7 +291,7 @@ private:
     bool m_toneActive { false };
     bool m_subCleanEnabled { true };
     bool m_eqEnabled { true };
-    EqMode m_eqMode { EqMode::Default };
+    std::atomic<EqMode> m_eqMode { EqMode::Default };
     TameMode m_tameMode = TameMode::Full;
     bool m_multibandEnabled { true };
     bool m_stereoEnabled { true };
@@ -325,7 +325,7 @@ private:
     double m_configuredMidHighHz { 0.0 };
     double m_configuredBpm { 0.0 };
     bool m_configuredBright { false };
-    EqMode m_configuredEqMode { EqMode::Default };
+    double m_configuredEqStrength { 1.0 };
     bool m_configuredSub808 { false };
     bool m_configuredSidechain { false };
     EqProfile m_configuredEqProfile { EqProfile::Edm };

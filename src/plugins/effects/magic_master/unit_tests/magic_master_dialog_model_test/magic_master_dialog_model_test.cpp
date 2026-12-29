@@ -26,6 +26,7 @@
 #include "../../../../../view/controllers/effect_rack_controller.hpp"
 #include "../../magic_master.hpp"
 #include "../../magic_master_dialog_model.hpp"
+#include "../../magic_master_keys.hpp"
 #include "../../magic_master_profile_learner.hpp"
 #include "../../magic_master_profile_library.hpp"
 #include "unit_tests/runner/test_runner.hpp"
@@ -391,11 +392,21 @@ void MagicMasterDialogModelTest::test_limitWarnings_shouldFormatBandTooltipsSumm
     controller.setEffect(0, QString::fromStdString(MagicMaster::typeIdString()));
 
     MagicMasterDialogModel model;
+    QCOMPARE(model.autoEqScaleDb(), 6.0f);
     model.setRack(&controller);
     model.setEffectIndex(0);
+    QCOMPARE(model.autoEqScaleDb(), 6.0f);
 
     const auto mm { std::dynamic_pointer_cast<MagicMaster>(deviceService->insertEffectRack().effect(0)) };
     QVERIFY(mm);
+
+    // Scale stays 6.0 in Gentle and widens to 9.0 in Wide
+    controller.setParameterValue(0, Constants::NahdXml::xmlKeyEqGentle(), 1.0f);
+    QCOMPARE(model.autoEqScaleDb(), 6.0f);
+    controller.setParameterValue(0, Constants::NahdXml::xmlKeyEqGentle(), 2.0f);
+    QCOMPARE(model.autoEqScaleDb(), 9.0f);
+    controller.setParameterValue(0, Constants::NahdXml::xmlKeyEqGentle(), 0.0f);
+    QCOMPARE(model.autoEqScaleDb(), 6.0f);
 
     SongContext ctx {};
     ctx.hasSongData = true;
@@ -446,10 +457,21 @@ void MagicMasterDialogModelTest::test_limitWarnings_shouldFormatBandTooltipsSumm
     QVERIFY2(subTip.contains("40 Hz") && subTip.contains("bass excess"), qPrintable(subTip));
 
     const QString summary { model.limitWarningSummary() };
-    QVERIFY2(summary.contains("Input Trim") && summary.contains("13 kHz") && summary.contains("4.8 kHz"), qPrintable(summary));
+    QVERIFY2(summary.contains("Input Trim") && summary.contains("13 kHz") && summary.contains("4.8 kHz") && summary.contains("Wide"), qPrintable(summary));
 
     const QString details { model.limitWarningDetails() };
-    QVERIFY2(details.contains('\n') && details.contains("Input Trim") && details.contains("13 kHz"), qPrintable(details));
+    QVERIFY2(details.contains('\n') && details.contains("Input Trim") && details.contains("13 kHz") && details.contains("Wide"), qPrintable(details));
+
+    // 3. Switching to Wide clears bands within Wide caps and drops the "try Wide" hint for remaining capped bands
+    controller.setParameterValue(0, Constants::NahdXml::xmlKeyEqGentle(), 2.0f);
+    mm->sync();
+    QVERIFY(!model.autoEqBandLimited(5));
+    QVERIFY(!model.autoEqBandLimited(2));
+    QVERIFY(model.autoEqBandLimited(6));
+    const QString wideSummary { model.limitWarningSummary() };
+    QVERIFY2(wideSummary.contains("13 kHz") && !wideSummary.contains("4.8 kHz") && !wideSummary.contains("Wide"), qPrintable(wideSummary));
+    const QString wideDetails { model.limitWarningDetails() };
+    QVERIFY2(wideDetails.contains("13 kHz") && !wideDetails.contains("Wide"), qPrintable(wideDetails));
 }
 
 } // namespace noteahead
