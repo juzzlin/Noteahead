@@ -37,6 +37,7 @@ EffectDialog {
     property real currentMonoBassHz: 125.0
     property list<real> currentEqBands: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     property list<bool> currentEqBandLimited: [false, false, false, false, false, false, false]
+    property list<string> currentEqBandTooltips: ["", "", "", "", "", "", ""]
     property bool currentHasAutoEqLimitWarning: false
     property string currentLimitWarningSummary: ""
     property string currentLimitWarningDetails: ""
@@ -120,6 +121,15 @@ EffectDialog {
             mmModel.autoEqBandLimited(4),
             mmModel.autoEqBandLimited(5),
             mmModel.autoEqBandLimited(6)
+        ];
+        root.currentEqBandTooltips = [
+            mmModel.autoEqBandTooltip(0),
+            mmModel.autoEqBandTooltip(1),
+            mmModel.autoEqBandTooltip(2),
+            mmModel.autoEqBandTooltip(3),
+            mmModel.autoEqBandTooltip(4),
+            mmModel.autoEqBandTooltip(5),
+            mmModel.autoEqBandTooltip(6)
         ];
         root.currentHasAutoEqLimitWarning = mmModel.hasAutoEqLimitWarning();
         root.currentLimitWarningSummary = mmModel.limitWarningSummary();
@@ -814,7 +824,7 @@ EffectDialog {
                                             ToolTip.visible: containsMouse
                                             ToolTip.delay: 0
                                             ToolTip.timeout: Constants.toolTipTimeout
-                                            ToolTip.text: mmModel.autoEqBandTooltip(index)
+                                            ToolTip.text: root.currentEqBandTooltips[index]
                                         }
                                     }
                                 }
