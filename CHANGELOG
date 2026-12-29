@@ -5,37 +5,37 @@ Release date:
 
 New features:
 
-* Magic Master: add a Wide mode to Auto EQ beside Default and Gentle, with higher limits for mixes far from the target
+* Synth Saw: add a 16-voice polyphonic sawtooth synthesizer with 12 factory presets
+  - Include 4 saw models (Fourier/Gibbs, Lanczos Smooth, PolyBLEP, Curved Ramp), 1-8 stereo unison layers with Pan Spread, 3 per-voice non-linear filters (Ladder, MS Sallen-Key, SVF), 2 mod slots with BPM-synced LFO, and a live waveform preview and oscilloscope
 
-* Magic Master: add safety-limit warnings when Auto EQ bands or calibrated Input Trim reach internal caps, highlighting capped bands, showing desired vs. capped dB in tooltips, and displaying a compact warning banner
+* Reverb Random Hall: add a Lexicon 480L-inspired stereo concert hall reverb with 12 factory presets
+  - Include non-periodic Spin/Wander modulation, Shape/Spread onset bloom, two-band RT60 decay with HF damping, and an optional Vintage converter stage
 
-* Synths: add Link to Amp envelope toggle (off by default) to Synth Saw, Synth 5, Synth D, JU-08, Synth, WavetableSynth, and FM Synth
+* Magic Master: add a Wide Auto EQ mode and safety-limit warnings
+  - Add Wide beside Default and Gentle with higher band limits for mixes far from the target
+  - Highlight Auto EQ bands and calibrated Input Trim when they hit internal caps, showing desired vs. applied dB in tooltips and a compact warning banner
 
-* Drum Synth V2: add musical note tuning selector beside Tune for Kick and Toms
+* Audio Overview: upgrade the routing view with live signal pulses, track color accents, sidechain and modulation wires, per-pad sends, send effect chains, CPU/clip indicators, pan/zoom, and Play/Stop controls
 
-* Mixer & Performance Panel: add real-time Master L/R level and stereo balance meters (pinned horizontal strip in Mixer and slot-free Performance Panel element)
+* Mixer & Performance Panel: add real-time Master L/R level and stereo balance meters
 
-* Bass Synth TD V2: add independent Amp Decay control (30 ms-10 s) with Link toggle (enabled by default for full backwards compatibility)
+* Synths: add a Link to Amp envelope toggle to Synth Saw, Synth 5, Synth D, JU-08, Synth, Wavetable Synth, and FM Synth
 
-* Reverb Random Hall: add Lexicon 480L-inspired stereo concert hall reverb with non-periodic Spin/Wander random modulation, Shape/Spread onset bloom, two-band RT60 decay + HF damping, optional Vintage converter stage, and 12 factory presets
+* Bass Synth TD V2: add an independent Amp Decay control (30 ms - 10 s) with a Link toggle
 
-* Synth Saw: add 16-voice polyphonic sawtooth synthesizer with 4 morphable saw models (Fourier/Gibbs, Lanczos Smooth, PolyBLEP, Curved Ramp), 1-8 stereo unison layers, 3 per-voice non-linear filters (Ladder, MS Sallen-Key, SVF), 2 internal mod slots, Pan Spread, live waveform preview & oscilloscope, and 12 factory presets
-
-* Audio Overview: add live wire flash signal pulses, track color accents, sidechain & modulation wires, per-pad sends, send effect chains, CPU/clip indicators, free 2D pan/Ctrl+wheel zoom, and Play/Stop controls
+* Drum Synth V2: add a musical note tuning selector beside Tune for Kick and Toms
 
 Bug fixes:
 
-* Magic Master: fix live Auto EQ over-boosting the low end when the bass drops out, e.g. in bridges
+* Magic Master: fix live Auto EQ over-boosting the low end during sparse sections such as bridges
 
-* Auto Panner & Tremolo: smooth LFO gain transitions to eliminate clicks on sharp Saw/Square/Random edges
+* Auto Panner & Tremolo: smooth LFO gain transitions to eliminate clicks on sharp waveforms
 
-* MIDI: start with a warning instead of quitting when the system has no MIDI support
+* MIDI: start with a warning instead of exiting when the system has no MIDI support
 
 Other:
 
-* Synth 5: place Amplifier Envelope before Filter Envelope
-
-* JU Synth 08: place Amp / Delay tab before Filter
+* Synth 5 & JU Synth 08: place Amp before Filter in the dialog layout
 
 14.1.0
 ======
