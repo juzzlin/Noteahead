@@ -5021,6 +5021,10 @@
         <translation>柔和 EQ</translation>
     </message>
     <message>
+        <source>wide EQ</source>
+        <translation>宽 EQ</translation>
+    </message>
+    <message>
         <source>no tame</source>
         <translation>无抑制</translation>
     </message>
@@ -8659,8 +8663,16 @@
         <translation>柔和</translation>
     </message>
     <message>
-        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
-        <translation>校正减半：每个频段的移动量减半，最大移动量也减半。</translation>
+        <source>Wide</source>
+        <translation>宽</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <source>Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).</source>
+        <translation>循环切换 Auto EQ 校正模式：默认、柔和（校正量和上限均减半）或宽（校正量与默认相同，但上限更高，适合偏离目标较远的混音）。</translation>
     </message>
     <message>
         <source>Multiband</source>

@@ -232,7 +232,7 @@ MasterCalibration MagicMasterCalibrator::calibrate(const MagicMaster & source, s
             static_cast<double>(specResult.airDb),
         };
         const MasterProfile customProfile { source.customProfile() };
-        result.autoEqBandDb = MagicMaster::computeAutoEqGains(result.measuredBandRelDb, source.eqProfile(), ctx, MagicMaster::CalibratedEqSlope, source.eqStrength(), &customProfile);
+        result.autoEqBandDb = MagicMaster::computeAutoEqGains(result.measuredBandRelDb, source.eqProfile(), ctx, MagicMaster::CalibratedEqSlope, source.eqStrength(), &customProfile, source.eqCaps());
         result.peakNotchCount = detectPeakNotches(specResult, result.peakNotches);
     }
     result.multibandRefRmsDb = mbRefDb;

@@ -74,6 +74,13 @@ public:
         Full = 1,
         Highs = 2
     };
+    //! How the Auto EQ corrects. The ordinals are saved in project files.
+    enum class EqMode
+    {
+        Default = 0,
+        Gentle = 1, //!< Half the correction, up to half the caps
+        Wide = 2 //!< The default correction, up to wider caps
+    };
     static constexpr size_t EqBandCount { 7 };
     static constexpr std::array<double, EqBandCount> EqCenterHz { 40.0, 85.0, 200.0, 500.0, 1400.0, 4800.0, 13000.0 };
     static constexpr size_t BuiltInProfileCount = 12;
@@ -91,6 +98,17 @@ public:
     static constexpr double LowMidMaxCutDb = 3.0;
     //! Upward boost cap on the 13 kHz Air band (full strength); downward cuts keep full range
     static constexpr double AirMaxBoostDb { 2.5 };
+    //! The most the Auto EQ moves a band at full strength
+    struct EqCaps
+    {
+        double moveDb;
+        double sparseMoveDb; //!< Instead of moveDb in a sparse arrangement
+        double subBoostDb;
+        double lowMidCutDb;
+        double airBoostDb;
+    };
+    static constexpr EqCaps DefaultEqCaps { .moveDb = 6.0, .sparseMoveDb = 4.5, .subBoostDb = SubMaxBoostDb, .lowMidCutDb = LowMidMaxCutDb, .airBoostDb = AirMaxBoostDb };
+    static constexpr EqCaps WideEqCaps { .moveDb = 9.0, .sparseMoveDb = 6.0, .subBoostDb = 5.0, .lowMidCutDb = 5.0, .airBoostDb = 4.0 };
     //! Minimum shortfall (dB) beyond a band cap before the UI flags the band as limited
     static constexpr double AutoEqLimitWarningThresholdDb { 0.5 };
     static constexpr double CalibratedEqSlope { 0.85 };
@@ -163,6 +181,8 @@ public:
     EqProfile eqProfile() const;
     //! 1 normally, GentleEqStrength with Gentle on
     double eqStrength() const;
+    EqMode eqMode() const;
+    const EqCaps & eqCaps() const;
     double lowGainDb() const;
     double midGainDb() const;
     double highGainDb() const;
@@ -205,9 +225,10 @@ public:
     static double toneGainDb(float position);
     static std::array<double, EqBandCount> eqProfileContour(EqProfile profile, const SongContext & context, const MasterProfile * customProfile = nullptr);
     //! @p strength scales both the share of each difference corrected (@p slope) and the most a band
-    //! is moved, so that a gentler EQ is gentler on large differences too rather than only on small
-    static std::array<AutoEqBandLimit, EqBandCount> computeAutoEqEvaluation(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength, const MasterProfile * customProfile = nullptr);
-    static std::array<double, EqBandCount> computeAutoEqGains(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength, const MasterProfile * customProfile = nullptr);
+    //! is moved, so that a gentler EQ is gentler on large differences too rather than only on small.
+    //! Wide raises @p caps instead: more strength would overshoot the target.
+    static std::array<AutoEqBandLimit, EqBandCount> computeAutoEqEvaluation(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength, const MasterProfile * customProfile = nullptr, const EqCaps & caps = DefaultEqCaps);
+    static std::array<double, EqBandCount> computeAutoEqGains(const std::array<double, EqBandCount> & measuredRelDb, EqProfile profile, const SongContext & context, double slope, double strength, const MasterProfile * customProfile = nullptr, const EqCaps & caps = DefaultEqCaps);
     static double computeSubHpfHz(const SongContext & context);
     static double guardStereoWidth(double desiredWidth, double correlation);
 
@@ -270,7 +291,7 @@ private:
     bool m_toneActive { false };
     bool m_subCleanEnabled { true };
     bool m_eqEnabled { true };
-    bool m_eqGentle { false };
+    EqMode m_eqMode { EqMode::Default };
     TameMode m_tameMode = TameMode::Full;
     bool m_multibandEnabled { true };
     bool m_stereoEnabled { true };
@@ -304,7 +325,7 @@ private:
     double m_configuredMidHighHz { 0.0 };
     double m_configuredBpm { 0.0 };
     bool m_configuredBright { false };
-    bool m_configuredEqGentle { false };
+    EqMode m_configuredEqMode { EqMode::Default };
     bool m_configuredSub808 { false };
     bool m_configuredSidechain { false };
     EqProfile m_configuredEqProfile { EqProfile::Edm };

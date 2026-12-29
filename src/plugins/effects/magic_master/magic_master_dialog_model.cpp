@@ -261,6 +261,12 @@ QString MagicMasterDialogModel::limitWarningDetails() const
     return lines.join(QStringLiteral("\n"));
 }
 
+float MagicMasterDialogModel::autoEqScaleDb() const
+{
+    const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) };
+    return static_cast<float>(mm ? mm->eqCaps().moveDb : MagicMaster::DefaultEqCaps.moveDb);
+}
+
 float MagicMasterDialogModel::autoEqMaxMoveDb() const
 {
     if (const auto mm { std::dynamic_pointer_cast<MagicMaster>(effect()) }; mm) {

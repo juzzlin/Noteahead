@@ -5022,6 +5022,10 @@
         <translation>EQ suave</translation>
     </message>
     <message>
+        <source>wide EQ</source>
+        <translation>EQ amplo</translation>
+    </message>
+    <message>
         <source>no tame</source>
         <translation>sem controle</translation>
     </message>
@@ -8660,8 +8664,16 @@
         <translation>Suave</translation>
     </message>
     <message>
-        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
-        <translation>Corrige a metade: cada banda se move a metade, e no máximo a metade.</translation>
+        <source>Wide</source>
+        <translation>Amplo</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Padrão</translation>
+    </message>
+    <message>
+        <source>Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).</source>
+        <translation>Alterna a correção do Auto EQ: Padrão, Suave (metade da correção e dos limites) ou Amplo (a mesma correção do Padrão com limites mais altos, para mixagens longe do alvo).</translation>
     </message>
     <message>
         <source>Multiband</source>

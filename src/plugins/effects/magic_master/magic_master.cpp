@@ -204,8 +204,9 @@ MagicMaster::MagicMaster()
     addParameter(Parameter { C::xmlKeyEqProfile().toStdString(), 0.0f, 0, static_cast<int>(EqProfileCount) - 1, 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeySubCleanEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyEqEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
-    // Off by default, so a project saved before it corrects as much as it did
-    addParameter(Parameter { C::xmlKeyEqGentle().toStdString(), 0.0f, 0, 1, 0, 1, Parameter::Type::Boolean });
+    // An EqMode. Default by default, so a project saved before it corrects as much as it did. It was a
+    // Gentle switch before Wide, and the values of that switch still mean the same.
+    addParameter(Parameter { C::xmlKeyEqGentle().toStdString(), 0.0f, 0, 2, 0, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeyResonanceEnabled().toStdString(), 1.0f, 0, 2, 1, 1, Parameter::Type::Discrete });
     addParameter(Parameter { C::xmlKeyMultibandEnabled().toStdString(), 1.0f, 0, 1, 1, 1, Parameter::Type::Boolean });
     addParameter(Parameter { C::xmlKeyLowGain().toStdString(), 0.5f, -600, 600, 0, 100 });
@@ -502,7 +503,17 @@ MagicMaster::EqProfile MagicMaster::eqProfile() const
 
 double MagicMaster::eqStrength() const
 {
-    return m_eqGentle ? GentleEqStrength : 1.0;
+    return m_eqMode == EqMode::Gentle ? GentleEqStrength : 1.0;
+}
+
+MagicMaster::EqMode MagicMaster::eqMode() const
+{
+    return m_eqMode;
+}
+
+const MagicMaster::EqCaps & MagicMaster::eqCaps() const
+{
+    return m_eqMode == EqMode::Wide ? WideEqCaps : DefaultEqCaps;
 }
 
 double MagicMaster::lowGainDb() const
@@ -576,7 +587,7 @@ void MagicMaster::pullPendingSnapshots()
             m_meterIsCalibrated.store(m_activeCalibration.valid, std::memory_order_relaxed);
             if (m_activeCalibration.valid) {
                 if (m_activeCalibration.hasMeasuredSpectrum) {
-                    m_eqBandLimits = computeAutoEqEvaluation(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile);
+                    m_eqBandLimits = computeAutoEqEvaluation(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile, eqCaps());
                     for (size_t b = 0; b < EqBandCount; b++) {
                         m_activeCalibration.autoEqBandDb[b] = m_eqBandLimits[b].appliedDb;
                     }
@@ -617,7 +628,7 @@ void MagicMaster::syncParameters()
     const double prevToneMidDb { m_toneMidDb };
     const double prevToneHighDb { m_toneHighDb };
     const bool prevEqEnabled { m_eqEnabled };
-    const bool prevEqGentle { m_eqGentle };
+    const EqMode prevEqMode { m_eqMode };
     const TameMode prevTameMode { m_tameMode };
     const bool prevLimiterEnabled { m_limiterEnabled };
     if (const auto p { parameter(C::xmlKeyInputGain().toStdString()) }; p) {
@@ -640,7 +651,8 @@ void MagicMaster::syncParameters()
         m_eqEnabled = p->get().value() > 0.5f;
     }
     if (const auto p { parameter(C::xmlKeyEqGentle().toStdString()) }; p) {
-        m_eqGentle = p->get().value() > 0.5f;
+        const int idx { std::clamp(static_cast<int>(std::lround(p->get().value())), 0, 2) };
+        m_eqMode = static_cast<EqMode>(idx);
     }
     if (const auto p { parameter(C::xmlKeyResonanceEnabled().toStdString()) }; p) {
         const int idx { std::clamp(static_cast<int>(std::lround(p->get().value())), 0, 2) };
@@ -679,9 +691,9 @@ void MagicMaster::syncParameters()
 
     // A scan measured the spectrum, not the gains: a profile or a strength picked afterwards is
     // applied to it at once, with no new scan
-    if ((m_eqProfile != prevEqProfile || m_eqGentle != prevEqGentle) && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
+    if ((m_eqProfile != prevEqProfile || m_eqMode != prevEqMode) && m_activeCalibration.valid && m_activeCalibration.hasMeasuredSpectrum) {
         recalculateCalibratedEq();
-    } else if ((m_tameMode != prevTameMode || m_eqGentle != prevEqGentle) && m_activeCalibration.valid) {
+    } else if ((m_tameMode != prevTameMode || m_eqMode != prevEqMode) && m_activeCalibration.valid) {
         updateAutoEqCoefficients();
     }
 
@@ -710,7 +722,7 @@ void MagicMaster::syncParameters()
     if (m_eqEnabled != prevEqEnabled) {
         publishAutoEqMeters();
     }
-    if (m_tameMode != prevTameMode || m_eqGentle != prevEqGentle || m_eqEnabled != prevEqEnabled) {
+    if (m_tameMode != prevTameMode || m_eqMode != prevEqMode || m_eqEnabled != prevEqEnabled) {
         publishResonanceMeter();
     }
 
@@ -746,15 +758,16 @@ std::array<MagicMaster::AutoEqBandLimit, MagicMaster::EqBandCount> MagicMaster::
   const SongContext & context,
   double slope,
   double strength,
-  const MasterProfile * customProfile)
+  const MasterProfile * customProfile,
+  const EqCaps & caps)
 {
     std::array<AutoEqBandLimit, EqBandCount> out {};
     const auto contour { eqProfileContour(profile, context, customProfile) };
-    const double maxMove { (context.arrangementDensity <= 0.3 ? 4.5 : 6.0) * strength };
+    const double maxMove { (context.arrangementDensity <= 0.3 ? caps.sparseMoveDb : caps.moveDb) * strength };
     const double bassExcessDb { std::max(0.0, measuredRelDb[1] - contour[1]) };
-    const double maxSubBoost { std::max(0.0, SubMaxBoostDb - bassExcessDb) * strength };
-    const double maxLowMidCut { LowMidMaxCutDb * strength };
-    const double maxAirBoost { AirMaxBoostDb * strength };
+    const double maxSubBoost { std::max(0.0, caps.subBoostDb - bassExcessDb) * strength };
+    const double maxLowMidCut { caps.lowMidCutDb * strength };
+    const double maxAirBoost { caps.airBoostDb * strength };
     for (size_t b = 0; b < EqBandCount; b++) {
         const double err { contour[b] - measuredRelDb[b] };
         double upLimit { maxMove };
@@ -775,7 +788,7 @@ std::array<MagicMaster::AutoEqBandLimit, MagicMaster::EqBandCount> MagicMaster::
             if (raw > upLimit && (raw - applied) >= AutoEqLimitWarningThresholdDb) {
                 out[b].limited = true;
                 out[b].limitDb = upLimit;
-                out[b].bassExcessHeld = (b == 0 && bassExcessDb > 0.0 && maxSubBoost < SubMaxBoostDb * strength);
+                out[b].bassExcessHeld = (b == 0 && bassExcessDb > 0.0 && maxSubBoost < caps.subBoostDb * strength);
             } else if (raw < -downLimit && (applied - raw) >= AutoEqLimitWarningThresholdDb) {
                 out[b].limited = true;
                 out[b].limitDb = -downLimit;
@@ -796,9 +809,10 @@ std::array<double, MagicMaster::EqBandCount> MagicMaster::computeAutoEqGains(
   const SongContext & context,
   double slope,
   double strength,
-  const MasterProfile * customProfile)
+  const MasterProfile * customProfile,
+  const EqCaps & caps)
 {
-    const auto eval { computeAutoEqEvaluation(measuredRelDb, profile, context, slope, strength, customProfile) };
+    const auto eval { computeAutoEqEvaluation(measuredRelDb, profile, context, slope, strength, customProfile, caps) };
     std::array<double, EqBandCount> eqDb {};
     for (size_t b = 0; b < EqBandCount; b++) {
         eqDb[b] = eval[b].appliedDb;
@@ -892,7 +906,7 @@ void MagicMaster::publishResonanceMeter()
 
 void MagicMaster::recalculateCalibratedEq()
 {
-    m_eqBandLimits = computeAutoEqEvaluation(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile);
+    m_eqBandLimits = computeAutoEqEvaluation(m_activeCalibration.measuredBandRelDb, m_eqProfile, m_activeSongContext, CalibratedEqSlope, eqStrength(), &m_activeCustomProfile, eqCaps());
     for (size_t b = 0; b < EqBandCount; b++) {
         m_activeCalibration.autoEqBandDb[b] = m_eqBandLimits[b].appliedDb;
     }
@@ -1187,7 +1201,7 @@ void MagicMaster::updateStageConfigurations(bool force)
         m_configuredMidHighHz = activeMidHighHz;
     }
 
-    if (srChanged || m_activeSongContext.hasBrightOrFmSynths != m_configuredBright || m_eqGentle != m_configuredEqGentle || profileChanged) {
+    if (srChanged || m_activeSongContext.hasBrightOrFmSynths != m_configuredBright || m_eqMode != m_configuredEqMode || profileChanged) {
         SpectralPeakDetector::Settings peakSettings {};
         peakSettings.lowHz = 1200.0;
         peakSettings.highHz = 11000.0;
@@ -1196,7 +1210,7 @@ void MagicMaster::updateStageConfigurations(bool force)
         peakSettings.depthDb = (m_activeSongContext.hasBrightOrFmSynths ? 2.0 : 1.5) * eqStrength();
         m_peakDetector.setSettings(peakSettings);
         m_configuredBright = m_activeSongContext.hasBrightOrFmSynths;
-        m_configuredEqGentle = m_eqGentle;
+        m_configuredEqMode = m_eqMode;
         const double baseSheenDb { m_activeSongContext.hasBrightOrFmSynths ? -24.0 : -20.0 };
         const double sheenDb { std::clamp(baseSheenDb + voicing.stereo.sheenLevelOffsetDb, -36.0, -12.0) };
         m_sheenMixLin = static_cast<double>(Utils::Dsp::dbToLinear(static_cast<float>(sheenDb)));
@@ -1298,7 +1312,7 @@ void MagicMaster::processAutoEqStage(double & left, double & right)
                 for (size_t b = 0; b < EqBandCount; b++) {
                     measuredRelDb[b] = bandDb[b] - midRefDb;
                 }
-                const auto eval { computeAutoEqEvaluation(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength(), &m_activeCustomProfile) };
+                const auto eval { computeAutoEqEvaluation(measuredRelDb, m_eqProfile, m_activeSongContext, LiveEqSlope, eqStrength(), &m_activeCustomProfile, eqCaps()) };
                 const auto contour { eqProfileContour(m_eqProfile, m_activeSongContext, &m_activeCustomProfile) };
                 for (size_t b = 0; b < EqBandCount; b++) {
                     double targetGain { eval[b].appliedDb };

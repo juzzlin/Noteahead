@@ -86,8 +86,8 @@ void registerMagicMasterEffectView()
           } else if (profileIdx > 0) {
               profileLabel = QString::fromLatin1(profileNames[profileIdx]);
           }
-          const auto eqGentleParam { effect->parameter(C::xmlKeyEqGentle().toStdString()) };
-          const bool eqGentle { eqEnabled && eqGentleParam && eqGentleParam->get().shownValue() > 0.5f };
+          const auto eqModeParam { effect->parameter(C::xmlKeyEqGentle().toStdString()) };
+          const int eqMode { eqEnabled && eqModeParam ? static_cast<int>(std::lround(eqModeParam->get().shownValue())) : 0 };
           const auto resonanceParam { effect->parameter(C::xmlKeyResonanceEnabled().toStdString()) };
           const int tameMode { resonanceParam ? static_cast<int>(std::lround(resonanceParam->get().shownValue())) : 1 };
           const auto inParam { effect->parameter(C::xmlKeyInputGain().toStdString()) };
@@ -107,8 +107,10 @@ void registerMagicMasterEffectView()
                                .arg(static_cast<double>(threshold->get().xmlValue()) / 100.0, 0, 'f', 1)
                                .arg(static_cast<double>(ceiling->get().xmlValue()) / 100.0, 0, 'f', 1)
                                .arg(ceilUnit) };
-          if (eqGentle) {
+          if (eqMode == static_cast<int>(MagicMaster::EqMode::Gentle)) {
               base += " " + EffectSummary::tr("gentle EQ");
+          } else if (eqMode == static_cast<int>(MagicMaster::EqMode::Wide)) {
+              base += " " + EffectSummary::tr("wide EQ");
           }
           if (eqEnabled && tameMode == 0) {
               base += " " + EffectSummary::tr("no tame");

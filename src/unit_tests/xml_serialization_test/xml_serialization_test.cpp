@@ -5686,6 +5686,9 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     QString legacyXml { xml };
     QVERIFY(legacyXml.contains("name=\"resonanceEnabled\" valueType=\"int\" value=\"2\""));
     legacyXml.replace("name=\"resonanceEnabled\" valueType=\"int\" value=\"2\"", "name=\"resonanceEnabled\" valueType=\"bool\" value=\"false\"");
+    // eqGentle was a switch before the Wide mode
+    QVERIFY(legacyXml.contains("name=\"eqGentle\" valueType=\"int\" value=\"1\""));
+    legacyXml.replace("name=\"eqGentle\" valueType=\"int\" value=\"1\"", "name=\"eqGentle\" valueType=\"bool\" value=\"false\"");
     if (const auto attrStart { legacyXml.indexOf(" peakNotches=\"") }; attrStart >= 0) {
         const auto attrEnd { legacyXml.indexOf('"', attrStart + 14) };
         QVERIFY(attrEnd > attrStart);
@@ -5699,12 +5702,14 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     const auto legacyMm = std::dynamic_pointer_cast<MagicMaster>(deviceServiceLegacy.insertEffectRack().effect(0));
     QVERIFY(legacyMm);
     QCOMPARE(legacyMm->tameMode(), MagicMaster::TameMode::Off);
+    QCOMPARE(legacyMm->eqMode(), MagicMaster::EqMode::Default);
     QVERIFY(!legacyMm->resonanceEnabled());
     QCOMPARE(legacyMm->calibration().peakNotchCount, size_t { 0 });
     QVERIFY(legacyMm->calibration().valid);
 
     // Also verify legacy valueType="bool" value="true" maps to TameMode::Full (1)
     legacyXml.replace("name=\"resonanceEnabled\" valueType=\"bool\" value=\"false\"", "name=\"resonanceEnabled\" valueType=\"bool\" value=\"true\"");
+    legacyXml.replace("name=\"eqGentle\" valueType=\"bool\" value=\"false\"", "name=\"eqGentle\" valueType=\"bool\" value=\"true\"");
     const auto engineLegacyTrue = std::make_shared<AudioEngine>();
     DeviceService deviceServiceLegacyTrue { engineLegacyTrue, std::make_shared<DataService>() };
     EditorService editorServiceLegacyTrue { std::make_shared<SelectionService>(), std::make_shared<SettingsService>(), std::make_shared<AutomationService>(std::make_shared<PropertyService>()), std::make_shared<DataService>() };
@@ -5714,6 +5719,16 @@ void XmlSerializationTest::test_toXmlFromXml_magicMasterEffect_shouldLoadCorrect
     QVERIFY(legacyMmTrue);
     QCOMPARE(legacyMmTrue->tameMode(), MagicMaster::TameMode::Full);
     QVERIFY(legacyMmTrue->resonanceEnabled());
+    QCOMPARE(legacyMmTrue->eqMode(), MagicMaster::EqMode::Gentle);
+
+    // The Wide mode survives a round trip
+    legacyXml.replace("name=\"eqGentle\" valueType=\"bool\" value=\"true\"", "name=\"eqGentle\" valueType=\"int\" value=\"2\"");
+    editorServiceLegacyTrue.fromXml(legacyXml);
+    const auto wideMm = std::dynamic_pointer_cast<MagicMaster>(deviceServiceLegacyTrue.insertEffectRack().effect(0));
+    QVERIFY(wideMm);
+    QCOMPARE(wideMm->eqMode(), MagicMaster::EqMode::Wide);
+    connect(&editorServiceLegacyTrue, &EditorService::devicesSerializationRequested, &deviceServiceLegacyTrue, &DeviceService::serializeToXml);
+    QVERIFY(editorServiceLegacyTrue.toXml().contains("name=\"eqGentle\" valueType=\"int\" value=\"2\""));
 }
 
 void XmlSerializationTest::test_toXmlFromXml_magicMasterProfile_shouldLoadCorrectly()

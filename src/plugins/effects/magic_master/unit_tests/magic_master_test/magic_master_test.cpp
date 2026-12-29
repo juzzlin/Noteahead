@@ -954,6 +954,75 @@ void MagicMasterTest::test_eqGentle_calibrated_shouldRecalculateWithoutRescan()
     }
 }
 
+void MagicMasterTest::test_eqMode_wide_shouldOnlyRaiseTheCaps()
+{
+    const auto evaluate = [](const std::array<double, MagicMaster::EqBandCount> & measured, double density, const MagicMaster::EqCaps & caps) {
+        SongContext context;
+        context.arrangementDensity = density;
+        return MagicMaster::computeAutoEqGains(measured, MagicMaster::EqProfile::FlatPink, context, MagicMaster::CalibratedEqSlope, 1.0, nullptr, caps);
+    };
+    SongContext context;
+    context.arrangementDensity = 0.5;
+    const auto contour { MagicMaster::eqProfileContour(MagicMaster::EqProfile::FlatPink, context) };
+
+    // What stays within the default caps is corrected exactly as before
+    auto close { contour };
+    for (size_t b = 0; b < MagicMaster::EqBandCount; b++) {
+        close[b] += b % 2 ? -2.0 : 2.0;
+    }
+    QCOMPARE(evaluate(close, 0.5, MagicMaster::WideEqCaps), evaluate(close, 0.5, MagicMaster::DefaultEqCaps));
+
+    // What does not goes up to the wide ones
+    auto far { contour };
+    far[0] -= 20.0;
+    far[2] += 20.0;
+    far[3] += 20.0;
+    far[5] -= 20.0;
+    far[6] -= 20.0;
+    const auto byDefault { evaluate(far, 0.5, MagicMaster::DefaultEqCaps) };
+    QCOMPARE(byDefault, (std::array<double, MagicMaster::EqBandCount> { 3.0, 0.0, -3.0, -6.0, 0.0, 6.0, 2.5 }));
+    const auto wide { evaluate(far, 0.5, MagicMaster::WideEqCaps) };
+    QCOMPARE(wide, (std::array<double, MagicMaster::EqBandCount> { 5.0, 0.0, -5.0, -9.0, 0.0, 9.0, 4.0 }));
+    QCOMPARE(evaluate(far, 0.2, MagicMaster::DefaultEqCaps)[5], 4.5);
+    QCOMPARE(evaluate(far, 0.2, MagicMaster::WideEqCaps)[5], 6.0);
+
+    // Too much bass still takes its excess off the sub boost
+    far[1] += 4.0;
+    QVERIFY(std::abs(evaluate(far, 0.5, MagicMaster::WideEqCaps)[0] - 1.0) < 1.0e-9);
+}
+
+void MagicMasterTest::test_eqMode_wide_calibrated_shouldRecalculateWithoutRescan()
+{
+    MagicMaster mm;
+    mm.setSampleRate(Rate);
+    QCOMPARE(mm.eqMode(), MagicMaster::EqMode::Default);
+    MasterCalibration cal;
+    cal.valid = true;
+    cal.hasMeasuredSpectrum = true;
+    cal.measuredBandRelDb = { 0.0, 0.0, 0.0, 0.0, 0.0, -25.0, -25.0 };
+    mm.setCalibration(cal);
+    mm.sync();
+    const auto process = [&mm] {
+        std::vector<double> silence(512 * 2, 0.0);
+        AudioContext context { .buffer = silence, .frameCount = 512, .sampleRate = static_cast<uint32_t>(Rate) };
+        mm.process(context);
+    };
+    process();
+    const float defaultAirDb { mm.autoEqBandDb(6) };
+    QCOMPARE(defaultAirDb, static_cast<float>(MagicMaster::DefaultEqCaps.airBoostDb));
+
+    setParam(mm, C::xmlKeyEqGentle(), 2.0f);
+    process();
+    QCOMPARE(mm.eqMode(), MagicMaster::EqMode::Wide);
+    QCOMPARE(mm.eqStrength(), 1.0);
+    QCOMPARE(mm.autoEqBandDb(6), static_cast<float>(MagicMaster::WideEqCaps.airBoostDb));
+    QCOMPARE(mm.autoEqBandLimitDb(6), static_cast<float>(MagicMaster::WideEqCaps.airBoostDb));
+
+    setParam(mm, C::xmlKeyEqGentle(), 0.0f);
+    process();
+    QCOMPARE(mm.autoEqBandDb(6), defaultAirDb);
+}
+
 void MagicMasterTest::test_resonanceEnabled_defaultAndPresetExempt()
 {
     MagicMaster mm;

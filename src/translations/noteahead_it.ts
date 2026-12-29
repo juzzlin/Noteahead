@@ -5022,6 +5022,10 @@
         <translation>EQ delicato</translation>
     </message>
     <message>
+        <source>wide EQ</source>
+        <translation>EQ ampio</translation>
+    </message>
+    <message>
         <source>no tame</source>
         <translation>senza controllo</translation>
     </message>
@@ -8660,8 +8664,16 @@
         <translation>Delicato</translation>
     </message>
     <message>
-        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
-        <translation>Corregge la metà: ogni banda si sposta la metà, e al massimo la metà.</translation>
+        <source>Wide</source>
+        <translation>Ampio</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Normale</translation>
+    </message>
+    <message>
+        <source>Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).</source>
+        <translation>Cicla la correzione dell&apos;Auto EQ: Normale, Delicato (metà correzione e metà limiti) o Ampio (stessa correzione di Normale con limiti più alti, per mix lontani dall&apos;obiettivo).</translation>
     </message>
     <message>
         <source>Multiband</source>

@@ -75,6 +75,8 @@ public:
     Q_INVOKABLE QString limitWarningSummary() const;
     Q_INVOKABLE QString limitWarningDetails() const;
     Q_INVOKABLE float autoEqMaxMoveDb() const;
+    //! The gain a full-height band bar stands for
+    Q_INVOKABLE float autoEqScaleDb() const;
     Q_INVOKABLE float resonanceCutDb() const;
     Q_INVOKABLE float multibandReductionDb(int band) const;
     Q_INVOKABLE float stereoCorrelation() const;

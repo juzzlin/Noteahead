@@ -5022,6 +5022,10 @@
         <translation>EQ douce</translation>
     </message>
     <message>
+        <source>wide EQ</source>
+        <translation>EQ large</translation>
+    </message>
+    <message>
         <source>no tame</source>
         <translation>sans atténuation</translation>
     </message>
@@ -8660,8 +8664,16 @@
         <translation>Doux</translation>
     </message>
     <message>
-        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
-        <translation>Corrige moitié moins : chaque bande bouge moitié moins, et au plus moitié moins.</translation>
+        <source>Wide</source>
+        <translation>Large</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Défaut</translation>
+    </message>
+    <message>
+        <source>Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).</source>
+        <translation>Basculer la correction de l&apos;Auto EQ : Défaut, Doux (moitié de la correction et des limites) ou Large (même correction que Défaut avec des limites plus hautes, pour les mix loin de la cible).</translation>
     </message>
     <message>
         <source>Multiband</source>

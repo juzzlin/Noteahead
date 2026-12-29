@@ -5022,6 +5022,10 @@
         <translation>zachte EQ</translation>
     </message>
     <message>
+        <source>wide EQ</source>
+        <translation>ruime EQ</translation>
+    </message>
+    <message>
         <source>no tame</source>
         <translation>geen temming</translation>
     </message>
@@ -8660,8 +8664,16 @@
         <translation>Zacht</translation>
     </message>
     <message>
-        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
-        <translation>Corrigeert half zoveel: elke band beweegt half zo ver, en hooguit half zo ver.</translation>
+        <source>Wide</source>
+        <translation>Ruim</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standaard</translation>
+    </message>
+    <message>
+        <source>Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).</source>
+        <translation>Schakelt de Auto EQ-correctie om: Standaard, Zacht (halve correctie en halve limieten) of Ruim (dezelfde correctie als Standaard met hogere limieten, voor mixen ver van het doel).</translation>
     </message>
     <message>
         <source>Multiband</source>

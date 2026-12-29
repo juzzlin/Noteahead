@@ -5023,6 +5023,10 @@
         <translation>łagodny EQ</translation>
     </message>
     <message>
+        <source>wide EQ</source>
+        <translation>szeroki EQ</translation>
+    </message>
+    <message>
         <source>no tame</source>
         <translation>bez tłumienia</translation>
     </message>
@@ -8661,8 +8665,16 @@
         <translation>Łagodny</translation>
     </message>
     <message>
-        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
-        <translation>Koryguje o połowę mniej: każde pasmo przesuwa się o połowę mniej i co najwyżej o połowę mniej.</translation>
+        <source>Wide</source>
+        <translation>Szeroki</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Domyślny</translation>
+    </message>
+    <message>
+        <source>Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).</source>
+        <translation>Przełączaj korekcję Auto EQ: Domyślny, Łagodny (połowa korekcji i połowa limitów) lub Szeroki (taka sama korekcja jak Domyślny z wyższymi limitami, dla miksów dalekich od celu).</translation>
     </message>
     <message>
         <source>Multiband</source>

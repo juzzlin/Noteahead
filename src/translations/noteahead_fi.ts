@@ -5022,6 +5022,10 @@
         <translation>kevyt EQ</translation>
     </message>
     <message>
+        <source>wide EQ</source>
+        <translation>laaja EQ</translation>
+    </message>
+    <message>
         <source>no tame</source>
         <translation>ei hillintää</translation>
     </message>
@@ -8660,8 +8664,16 @@
         <translation>Kevyt</translation>
     </message>
     <message>
-        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
-        <translation>Korjaa puolet vähemmän: jokainen kaista liikkuu puolet vähemmän ja enintään puolet niin paljon.</translation>
+        <source>Wide</source>
+        <translation>Laaja</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Oletus</translation>
+    </message>
+    <message>
+        <source>Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).</source>
+        <translation>Vaihda Auto EQ:n korjausta: Oletus, Kevyt (puolet korjauksesta ja rajoista) tai Laaja (sama korjaus kuin oletuksessa mutta korkeammat rajat, kaukana tavoitteesta oleville miksauksille).</translation>
     </message>
     <message>
         <source>Multiband</source>

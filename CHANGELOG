@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Magic Master: add a Wide mode to Auto EQ beside Default and Gentle, with higher limits for mixes far from the target
+
 * Magic Master: add safety-limit warnings when Auto EQ bands or calibrated Input Trim reach internal caps, highlighting capped bands, showing desired vs. capped dB in tooltips, and displaying a compact warning banner
 
 * Synths: add Link to Amp envelope toggle (off by default) to Synth Saw, Synth 5, Synth D, JU-08, Synth, WavetableSynth, and FM Synth

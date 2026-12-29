@@ -42,6 +42,7 @@ EffectDialog {
     property string currentLimitWarningSummary: ""
     property string currentLimitWarningDetails: ""
     property real currentAutoEqMoveDb: 0.0
+    property real currentAutoEqScaleDb: 6.0
     property real currentResCutDb: 0.0
     property real currentMbLowGrDb: 0.0
     property real currentMbMidGrDb: 0.0
@@ -65,9 +66,10 @@ EffectDialog {
         effectRackController.revision;
         return effectRackController.parameterValue(root.effectIndex, NahdXml.eqEnabled) > 0.5;
     }
-    readonly property bool eqGentle: {
+    //! 0 = Default, 1 = Gentle, 2 = Wide
+    readonly property int eqMode: {
         effectRackController.revision;
-        return effectRackController.parameterValue(root.effectIndex, NahdXml.eqGentle) > 0.5;
+        return Math.round(effectRackController.parameterValue(root.effectIndex, NahdXml.eqGentle));
     }
     readonly property int tameMode: {
         effectRackController.revision;
@@ -135,6 +137,7 @@ EffectDialog {
         root.currentLimitWarningSummary = mmModel.limitWarningSummary();
         root.currentLimitWarningDetails = mmModel.limitWarningDetails();
         root.currentAutoEqMoveDb = mmModel.autoEqMaxMoveDb();
+        root.currentAutoEqScaleDb = mmModel.autoEqScaleDb();
         root.currentResCutDb = mmModel.resonanceCutDb();
         root.currentMbLowGrDb = mmModel.multibandReductionDb(0);
         root.currentMbMidGrDb = mmModel.multibandReductionDb(1);
@@ -723,7 +726,7 @@ EffectDialog {
                             Layout.fillWidth: true
                         }
                         RowLayout {
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
                             spacing: 4
                             Switch {
                                 checked: root.eqEnabled
@@ -736,33 +739,38 @@ EffectDialog {
                                     root.refreshTelemetry();
                                 }
                             }
-                            // Half the correction: a small text toggle, as there is no width for a second switch
+                            // The correction mode: a small text button, as there is no width for a combo box
                             Rectangle {
-                                implicitWidth: gentleLabel.implicitWidth + 8
-                                implicitHeight: gentleLabel.implicitHeight + 4
+                                Layout.fillWidth: true
+                                implicitHeight: eqModeLabel.implicitHeight + 4
                                 radius: 2
-                                color: root.eqGentle ? themeService.accentColor : Theme.surfaceSunken
-                                border.color: gentleMouse.containsMouse ? Theme.textSecondary : Theme.borderSubtle
+                                color: root.eqMode > 0 ? themeService.accentColor : Theme.surfaceSunken
+                                border.color: eqModeMouse.containsMouse ? Theme.textSecondary : Theme.borderSubtle
                                 Label {
-                                    id: gentleLabel
+                                    id: eqModeLabel
                                     anchors.centerIn: parent
-                                    text: qsTr("Gentle")
+                                    width: parent.width - 4
+                                    horizontalAlignment: Text.AlignHCenter
+                                    fontSizeMode: Text.HorizontalFit
+                                    minimumPixelSize: 7
+                                    elide: Text.ElideRight
+                                    text: root.eqMode === 1 ? qsTr("Gentle") : (root.eqMode === 2 ? qsTr("Wide") : qsTr("Default"))
                                     font.pixelSize: 10
-                                    color: root.eqGentle ? Theme.surfaceSunken : Theme.textSecondary
+                                    color: root.eqMode > 0 ? Theme.surfaceSunken : Theme.textSecondary
                                 }
                                 MouseArea {
-                                    id: gentleMouse
+                                    id: eqModeMouse
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
-                                        effectRackController.setParameterValue(root.effectIndex, NahdXml.eqGentle, root.eqGentle ? 0 : 1);
+                                        effectRackController.setParameterValue(root.effectIndex, NahdXml.eqGentle, (root.eqMode + 1) % 3);
                                         root.refreshTelemetry();
                                     }
                                     ToolTip.visible: containsMouse
                                     ToolTip.delay: Constants.toolTipDelay
                                     ToolTip.timeout: Constants.toolTipTimeout
-                                    ToolTip.text: qsTr("Corrects half as much: each band moves half as far, and at most half as far.")
+                                    ToolTip.text: qsTr("Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).")
                                 }
                             }
                         }
@@ -796,7 +804,7 @@ EffectDialog {
                                         readonly property real gainDb: root.currentEqBands[index]
                                         readonly property bool isLimited: root.eqEnabled && root.currentEqBandLimited[index]
                                         readonly property bool isHeldFlat: isLimited && Math.abs(gainDb) < 0.05
-                                        readonly property real barHeight: Math.min((parent.height / 2) - 1, (Math.abs(gainDb) / 6.0) * ((parent.height / 2) - 1))
+                                        readonly property real barHeight: Math.min((parent.height / 2) - 1, (Math.abs(gainDb) / root.currentAutoEqScaleDb) * ((parent.height / 2) - 1))
                                         width: Math.max(4, (parent.width - 18) / 7)
                                         height: parent.height
 

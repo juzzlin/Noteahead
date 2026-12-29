@@ -5022,6 +5022,10 @@
         <translation>sanfter EQ</translation>
     </message>
     <message>
+        <source>wide EQ</source>
+        <translation>weiter EQ</translation>
+    </message>
+    <message>
         <source>no tame</source>
         <translation>ohne Zähmung</translation>
     </message>
@@ -8660,8 +8664,16 @@
         <translation>Sanft</translation>
     </message>
     <message>
-        <source>Corrects half as much: each band moves half as far, and at most half as far.</source>
-        <translation>Korrigiert halb so viel: Jedes Band bewegt sich halb so weit und höchstens halb so weit.</translation>
+        <source>Wide</source>
+        <translation>Weit</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Cycle the Auto EQ correction: Default, Gentle (half the correction and half the limits), or Wide (the same correction as Default with higher limits, for mixes far from the target).</source>
+        <translation>Auto-EQ-Korrektur umschalten: Standard, Sanft (halbe Korrektur und halbe Grenzen) oder Weit (gleiche Korrektur wie Standard mit höheren Grenzen, für Mixe weit vom Ziel).</translation>
     </message>
     <message>
         <source>Multiband</source>
