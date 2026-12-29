@@ -23703,6 +23703,54 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
 <context>
     <name>noteahead::MagicMasterDialogModel</name>
     <message>
+        <source>%1: %2 dB (boost held at %3 dB by bass excess; wanted %4 dB)</source>
+        <translation>%1: %2 dB (korostus pidetty %3 dB:ssä liiallisen basson vuoksi; haluttu %4 dB)</translation>
+    </message>
+    <message>
+        <source>%1: %2 dB (at %3 dB limit; wanted %4 dB)</source>
+        <translation>%1: %2 dB (%3 dB:n rajalla; haluttu %4 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim at %1 dB limit (wanted %2 dB)</source>
+        <translation>Tulon tasonsäätö %1 dB:n rajalla (haluttu %2 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim capped at %1 dB by peak headroom</source>
+        <translation>Tulon tasonsäätö rajoitettu %1 dB:iin huippuvaran vuoksi</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — try Wide mode, Tone EQ, or adjust in the mix</source>
+        <translation>Auto EQ:n raja saavutettu: %1 — kokeile Laaja-tilaa, Tone EQ:ta tai säädä miksauksessa</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — adjust in the mix or Tone EQ</source>
+        <translation>Auto EQ:n raja saavutettu: %1 — säädä miksauksessa tai Tone EQ:lla</translation>
+    </message>
+    <message>
+        <source>• Input Trim hit its %1 dB limit (calibration wanted %2 dB to reach -16 LUFS).</source>
+        <translation>• Tulon tasonsäätö osui %1 dB:n rajaansa (kalibrointi halusi %2 dB tavoitetasolle -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• Input Trim capped at %1 dB to keep peaks below -1 dBFS (calibration wanted %2 dB for -16 LUFS).</source>
+        <translation>• Tulon tasonsäätö rajoitettu %1 dB:iin huippujen pitämiseksi alle -1 dBFS (kalibrointi halusi %2 dB tasolle -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• %1: boost held at %2 dB because 85 Hz bass is above target (wanted %3 dB).</source>
+        <translation>• %1: korostus pidetty %2 dB:ssä, koska 85 Hz:n basso on tavoitteen yläpuolella (haluttu %3 dB).</translation>
+    </message>
+    <message>
+        <source>• %1: capped at %2 dB limit (wanted %3 dB).</source>
+        <translation>• %1: rajoitettu %2 dB:n rajaan (haluttu %3 dB).</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Switch Auto EQ to Wide for higher limits, or make larger tonal changes in the mix or with Tone EQ.</source>
+        <translation>Auto EQ:n turvarajat estävät kohinan korostamisen tai liian rajun leikkaamisen. Vaihda Auto EQ Laaja-tilaan korkeampia rajoja varten, tai tee suuremmat sävymuutokset miksauksessa tai Tone EQ:lla.</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ.</source>
+        <translation>Auto EQ:n turvarajat estävät kohinan korostamisen tai liian rajun leikkaamisen. Suuremmat sävymuutokset kannattaa tehdä miksauksessa tai Tone EQ:lla.</translation>
+    </message>
+    <message>
         <source>Scanning %1 file(s)...</source>
         <translation>Skannataan %1 tiedostoa...</translation>
     </message>

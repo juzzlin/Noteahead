@@ -23695,6 +23695,54 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
 <context>
     <name>noteahead::MagicMasterDialogModel</name>
     <message>
+        <source>%1: %2 dB (boost held at %3 dB by bass excess; wanted %4 dB)</source>
+        <translation>%1：%2 dB（因低频过量提升被限制在 %3 dB；目标 %4 dB）</translation>
+    </message>
+    <message>
+        <source>%1: %2 dB (at %3 dB limit; wanted %4 dB)</source>
+        <translation>%1：%2 dB（达到 %3 dB 上限；目标 %4 dB）</translation>
+    </message>
+    <message>
+        <source>Input Trim at %1 dB limit (wanted %2 dB)</source>
+        <translation>输入微调已达 %1 dB 上限（目标 %2 dB）</translation>
+    </message>
+    <message>
+        <source>Input Trim capped at %1 dB by peak headroom</source>
+        <translation>输入微调因峰值余量限制在 %1 dB</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — try Wide mode, Tone EQ, or adjust in the mix</source>
+        <translation>已达自动 EQ 上限：%1 — 可尝试“宽”模式、音调 EQ 或在混音中调整</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — adjust in the mix or Tone EQ</source>
+        <translation>已达自动 EQ 上限：%1 — 请在混音中或使用音调 EQ 调整</translation>
+    </message>
+    <message>
+        <source>• Input Trim hit its %1 dB limit (calibration wanted %2 dB to reach -16 LUFS).</source>
+        <translation>• 输入微调已达 %1 dB 上限（校准需要 %2 dB 才能达到 -16 LUFS）。</translation>
+    </message>
+    <message>
+        <source>• Input Trim capped at %1 dB to keep peaks below -1 dBFS (calibration wanted %2 dB for -16 LUFS).</source>
+        <translation>• 输入微调已限制在 %1 dB，以使峰值低于 -1 dBFS（校准需要 %2 dB 才能达到 -16 LUFS）。</translation>
+    </message>
+    <message>
+        <source>• %1: boost held at %2 dB because 85 Hz bass is above target (wanted %3 dB).</source>
+        <translation>• %1：因 85 Hz 低频高于目标，提升被限制在 %2 dB（目标 %3 dB）。</translation>
+    </message>
+    <message>
+        <source>• %1: capped at %2 dB limit (wanted %3 dB).</source>
+        <translation>• %1：已限制在 %2 dB 上限（目标 %3 dB）。</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Switch Auto EQ to Wide for higher limits, or make larger tonal changes in the mix or with Tone EQ.</source>
+        <translation>自动 EQ 安全上限可防止过度提升底噪或过度衰减。将自动 EQ 切换为“宽”可获得更高上限，或直接在混音中及使用音调 EQ 进行较大幅度的音色调整。</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ.</source>
+        <translation>自动 EQ 安全上限可防止过度提升底噪或过度衰减。较大幅度的音色调整建议在混音中或使用音调 EQ 完成。</translation>
+    </message>
+    <message>
         <source>Scanning %1 file(s)...</source>
         <translation>正在扫描 %1 个文件...</translation>
     </message>

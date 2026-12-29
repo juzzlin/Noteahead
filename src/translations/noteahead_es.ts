@@ -23703,6 +23703,54 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
 <context>
     <name>noteahead::MagicMasterDialogModel</name>
     <message>
+        <source>%1: %2 dB (boost held at %3 dB by bass excess; wanted %4 dB)</source>
+        <translation>%1: %2 dB (realce limitado a %3 dB por exceso de graves; se pedían %4 dB)</translation>
+    </message>
+    <message>
+        <source>%1: %2 dB (at %3 dB limit; wanted %4 dB)</source>
+        <translation>%1: %2 dB (en el límite de %3 dB; se pedían %4 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim at %1 dB limit (wanted %2 dB)</source>
+        <translation>Ajuste de entrada en el límite de %1 dB (se pedían %2 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim capped at %1 dB by peak headroom</source>
+        <translation>Ajuste de entrada limitado a %1 dB por margen de picos</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — try Wide mode, Tone EQ, or adjust in the mix</source>
+        <translation>Límite de Auto EQ alcanzado: %1 — prueba el modo Amplio, EQ de tono o ajusta en la mezcla</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — adjust in the mix or Tone EQ</source>
+        <translation>Límite de Auto EQ alcanzado: %1 — ajusta en la mezcla o en EQ de tono</translation>
+    </message>
+    <message>
+        <source>• Input Trim hit its %1 dB limit (calibration wanted %2 dB to reach -16 LUFS).</source>
+        <translation>• Ajuste de entrada alcanzó su límite de %1 dB (la calibración pedía %2 dB para llegar a -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• Input Trim capped at %1 dB to keep peaks below -1 dBFS (calibration wanted %2 dB for -16 LUFS).</source>
+        <translation>• Ajuste de entrada limitado a %1 dB para mantener los picos bajo -1 dBFS (la calibración pedía %2 dB para -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• %1: boost held at %2 dB because 85 Hz bass is above target (wanted %3 dB).</source>
+        <translation>• %1: realce limitado a %2 dB porque los graves de 85 Hz están por encima del objetivo (se pedían %3 dB).</translation>
+    </message>
+    <message>
+        <source>• %1: capped at %2 dB limit (wanted %3 dB).</source>
+        <translation>• %1: limitado en %2 dB (se pedían %3 dB).</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Switch Auto EQ to Wide for higher limits, or make larger tonal changes in the mix or with Tone EQ.</source>
+        <translation>Los límites de seguridad de Auto EQ evitan realzar el siseo o recortar demasiado. Cambia Auto EQ a Amplio para límites más altos, o haz cambios tonales mayores en la mezcla o con EQ de tono.</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ.</source>
+        <translation>Los límites de seguridad de Auto EQ evitan realzar el siseo o recortar demasiado. Los cambios tonales mayores es mejor hacerlos en la mezcla o con EQ de tono.</translation>
+    </message>
+    <message>
         <source>Scanning %1 file(s)...</source>
         <translation>Escaneando %1 archivo(s)...</translation>
     </message>

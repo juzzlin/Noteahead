@@ -6099,7 +6099,7 @@
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Synchronise cette enveloppe avec l'enveloppe Amp</translation>
+        <translation>Synchronise cette enveloppe avec l&apos;enveloppe Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -6455,7 +6455,7 @@
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Synchronise cette enveloppe avec l'enveloppe Amp</translation>
+        <translation>Synchronise cette enveloppe avec l&apos;enveloppe Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -19935,7 +19935,7 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Synchronise cette enveloppe avec l'enveloppe Amp</translation>
+        <translation>Synchronise cette enveloppe avec l&apos;enveloppe Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20355,7 +20355,7 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Synchronise cette enveloppe avec l'enveloppe Amp</translation>
+        <translation>Synchronise cette enveloppe avec l&apos;enveloppe Amp</translation>
     </message>
     <message>
         <source>Attack Time</source>
@@ -21124,7 +21124,7 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Synchronise cette enveloppe avec l'enveloppe Amp</translation>
+        <translation>Synchronise cette enveloppe avec l&apos;enveloppe Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -21638,7 +21638,7 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Synchronise cette enveloppe avec l'enveloppe Amp</translation>
+        <translation>Synchronise cette enveloppe avec l&apos;enveloppe Amp</translation>
     </message>
 </context>
 <context>
@@ -22959,7 +22959,7 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Synchronise cette enveloppe avec l'enveloppe Amp</translation>
+        <translation>Synchronise cette enveloppe avec l&apos;enveloppe Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -23702,6 +23702,54 @@ Une apostrophe marque la syllabe accentuée : A&apos;merica</translation>
 </context>
 <context>
     <name>noteahead::MagicMasterDialogModel</name>
+    <message>
+        <source>%1: %2 dB (boost held at %3 dB by bass excess; wanted %4 dB)</source>
+        <translation>%1 : %2 dB (accentuation maintenue à %3 dB par excès de graves ; demandé %4 dB)</translation>
+    </message>
+    <message>
+        <source>%1: %2 dB (at %3 dB limit; wanted %4 dB)</source>
+        <translation>%1 : %2 dB (à la limite de %3 dB ; demandé %4 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim at %1 dB limit (wanted %2 dB)</source>
+        <translation>Trim d&apos;entrée à la limite de %1 dB (demandé %2 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim capped at %1 dB by peak headroom</source>
+        <translation>Trim d&apos;entrée plafonné à %1 dB par la réserve de crête</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — try Wide mode, Tone EQ, or adjust in the mix</source>
+        <translation>Limite de l&apos;EQ auto atteinte : %1 — essayez le mode Large, l&apos;EQ tonal ou ajustez dans le mix</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — adjust in the mix or Tone EQ</source>
+        <translation>Limite de l&apos;EQ auto atteinte : %1 — ajustez dans le mix ou avec l&apos;EQ tonal</translation>
+    </message>
+    <message>
+        <source>• Input Trim hit its %1 dB limit (calibration wanted %2 dB to reach -16 LUFS).</source>
+        <translation>• Le trim d&apos;entrée a atteint sa limite de %1 dB (la calibration demandait %2 dB pour atteindre -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• Input Trim capped at %1 dB to keep peaks below -1 dBFS (calibration wanted %2 dB for -16 LUFS).</source>
+        <translation>• Trim d&apos;entrée plafonné à %1 dB pour garder les crêtes sous -1 dBFS (la calibration demandait %2 dB pour -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• %1: boost held at %2 dB because 85 Hz bass is above target (wanted %3 dB).</source>
+        <translation>• %1 : accentuation maintenue à %2 dB car les graves à 85 Hz dépassent la cible (demandé %3 dB).</translation>
+    </message>
+    <message>
+        <source>• %1: capped at %2 dB limit (wanted %3 dB).</source>
+        <translation>• %1 : plafonné à la limite de %2 dB (demandé %3 dB).</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Switch Auto EQ to Wide for higher limits, or make larger tonal changes in the mix or with Tone EQ.</source>
+        <translation>Les limites de sécurité de l&apos;EQ auto évitent d&apos;accentuer le souffle ou de couper trop fortement. Passez l&apos;EQ auto en mode Large pour des limites plus élevées, ou effectuez les plus grands changements tonaux dans le mix ou avec l&apos;EQ tonal.</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ.</source>
+        <translation>Les limites de sécurité de l&apos;EQ auto évitent d&apos;accentuer le souffle ou de couper trop fortement. Il est préférable d&apos;effectuer les plus grands changements tonaux dans le mix ou avec l&apos;EQ tonal.</translation>
+    </message>
     <message>
         <source>Scanning %1 file(s)...</source>
         <translation>Analyse de %1 fichier(s)...</translation>

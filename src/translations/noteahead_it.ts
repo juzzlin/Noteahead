@@ -6099,7 +6099,7 @@
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+        <translation>Sincronizza questo inviluppo con l&apos;inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -6455,7 +6455,7 @@
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+        <translation>Sincronizza questo inviluppo con l&apos;inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -19935,7 +19935,7 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+        <translation>Sincronizza questo inviluppo con l&apos;inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -20355,7 +20355,7 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+        <translation>Sincronizza questo inviluppo con l&apos;inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack Time</source>
@@ -21124,7 +21124,7 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+        <translation>Sincronizza questo inviluppo con l&apos;inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -21638,7 +21638,7 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+        <translation>Sincronizza questo inviluppo con l&apos;inviluppo Amp</translation>
     </message>
 </context>
 <context>
@@ -22959,7 +22959,7 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
     </message>
     <message>
         <source>Syncs this envelope to the Amp envelope</source>
-        <translation>Sincronizza questo inviluppo con l'inviluppo Amp</translation>
+        <translation>Sincronizza questo inviluppo con l&apos;inviluppo Amp</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -23702,6 +23702,54 @@ Un apostrofo indica la sillaba accentata: A&apos;merica</translation>
 </context>
 <context>
     <name>noteahead::MagicMasterDialogModel</name>
+    <message>
+        <source>%1: %2 dB (boost held at %3 dB by bass excess; wanted %4 dB)</source>
+        <translation>%1: %2 dB (boost limitato a %3 dB per eccesso di bassi; richiesto %4 dB)</translation>
+    </message>
+    <message>
+        <source>%1: %2 dB (at %3 dB limit; wanted %4 dB)</source>
+        <translation>%1: %2 dB (al limite di %3 dB; richiesto %4 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim at %1 dB limit (wanted %2 dB)</source>
+        <translation>Input Trim al limite di %1 dB (richiesto %2 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim capped at %1 dB by peak headroom</source>
+        <translation>Input Trim limitato a %1 dB dal margine di picco</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — try Wide mode, Tone EQ, or adjust in the mix</source>
+        <translation>Limite Auto EQ raggiunto: %1 — prova la modalità Ampio, Tone EQ o regola nel mix</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — adjust in the mix or Tone EQ</source>
+        <translation>Limite Auto EQ raggiunto: %1 — regola nel mix o con Tone EQ</translation>
+    </message>
+    <message>
+        <source>• Input Trim hit its %1 dB limit (calibration wanted %2 dB to reach -16 LUFS).</source>
+        <translation>• Input Trim ha raggiunto il limite di %1 dB (la calibrazione richiedeva %2 dB per arrivare a -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• Input Trim capped at %1 dB to keep peaks below -1 dBFS (calibration wanted %2 dB for -16 LUFS).</source>
+        <translation>• Input Trim limitato a %1 dB per mantenere i picchi sotto -1 dBFS (la calibrazione richiedeva %2 dB per -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• %1: boost held at %2 dB because 85 Hz bass is above target (wanted %3 dB).</source>
+        <translation>• %1: boost limitato a %2 dB perché i bassi a 85 Hz sono sopra il target (richiesto %3 dB).</translation>
+    </message>
+    <message>
+        <source>• %1: capped at %2 dB limit (wanted %3 dB).</source>
+        <translation>• %1: limitato alla soglia di %2 dB (richiesto %3 dB).</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Switch Auto EQ to Wide for higher limits, or make larger tonal changes in the mix or with Tone EQ.</source>
+        <translation>I limiti di sicurezza di Auto EQ impediscono di enfatizzare il fruscio o tagliare troppo aggressivamente. Imposta Auto EQ su Ampio per limiti più alti, oppure esegui modifiche tonali più ampie nel mix o con Tone EQ.</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ.</source>
+        <translation>I limiti di sicurezza di Auto EQ impediscono di enfatizzare il fruscio o tagliare troppo aggressivamente. È meglio fare modifiche tonali più ampie nel mix o con Tone EQ.</translation>
+    </message>
     <message>
         <source>Scanning %1 file(s)...</source>
         <translation>Scansione di %1 file...</translation>

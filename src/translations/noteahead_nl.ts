@@ -23703,6 +23703,54 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
 <context>
     <name>noteahead::MagicMasterDialogModel</name>
     <message>
+        <source>%1: %2 dB (boost held at %3 dB by bass excess; wanted %4 dB)</source>
+        <translation>%1: %2 dB (versterking beperkt tot %3 dB door te veel bas; gewenst %4 dB)</translation>
+    </message>
+    <message>
+        <source>%1: %2 dB (at %3 dB limit; wanted %4 dB)</source>
+        <translation>%1: %2 dB (op limiet van %3 dB; gewenst %4 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim at %1 dB limit (wanted %2 dB)</source>
+        <translation>Ingangstrim op limiet van %1 dB (gewenst %2 dB)</translation>
+    </message>
+    <message>
+        <source>Input Trim capped at %1 dB by peak headroom</source>
+        <translation>Ingangstrim begrensd op %1 dB door piekruimte</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — try Wide mode, Tone EQ, or adjust in the mix</source>
+        <translation>Auto EQ-limiet bereikt: %1 — probeer modus Ruim, Toon-EQ of pas aan in de mix</translation>
+    </message>
+    <message>
+        <source>Auto EQ limit reached: %1 — adjust in the mix or Tone EQ</source>
+        <translation>Auto EQ-limiet bereikt: %1 — pas aan in de mix of met Toon-EQ</translation>
+    </message>
+    <message>
+        <source>• Input Trim hit its %1 dB limit (calibration wanted %2 dB to reach -16 LUFS).</source>
+        <translation>• Ingangstrim heeft de limiet van %1 dB bereikt (kalibratie wilde %2 dB voor -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• Input Trim capped at %1 dB to keep peaks below -1 dBFS (calibration wanted %2 dB for -16 LUFS).</source>
+        <translation>• Ingangstrim begrensd op %1 dB om pieken onder -1 dBFS te houden (kalibratie wilde %2 dB voor -16 LUFS).</translation>
+    </message>
+    <message>
+        <source>• %1: boost held at %2 dB because 85 Hz bass is above target (wanted %3 dB).</source>
+        <translation>• %1: versterking beperkt tot %2 dB omdat 85 Hz-bas boven het doel ligt (gewenst %3 dB).</translation>
+    </message>
+    <message>
+        <source>• %1: capped at %2 dB limit (wanted %3 dB).</source>
+        <translation>• %1: begrensd op limiet van %2 dB (gewenst %3 dB).</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Switch Auto EQ to Wide for higher limits, or make larger tonal changes in the mix or with Tone EQ.</source>
+        <translation>Veiligheidslimieten van Auto EQ voorkomen het versterken van ruis of te agressief verlagen. Zet Auto EQ op Ruim voor hogere limieten, of maak grotere klankaanpassingen in de mix of met Toon-EQ.</translation>
+    </message>
+    <message>
+        <source>Auto EQ safety limits prevent boosting hiss or cutting too aggressively. Larger tonal changes are best made in the mix or with Tone EQ.</source>
+        <translation>Veiligheidslimieten van Auto EQ voorkomen het versterken van ruis of te agressief verlagen. Grotere klankaanpassingen maak je het best in de mix of met Toon-EQ.</translation>
+    </message>
+    <message>
         <source>Scanning %1 file(s)...</source>
         <translation>%1 bestand(en) scannen...</translation>
     </message>
