@@ -1158,9 +1158,8 @@ void AudioEngine::process(AudioContext & context)
     for (auto & bus : m_sendBusBuffers) {
         if (bus.size() < bufferSize) {
             bus.resize(bufferSize, 0.0);
-        } else {
-            std::fill(bus.begin(), bus.begin() + bufferSize, 0.0);
         }
+        std::fill(bus.begin(), bus.begin() + bufferSize, 0.0);
     }
 
     // Sized before the device branch rather than inside it: the send buses and the master rack read

@@ -7,6 +7,8 @@ New features:
 
 Bug fixes:
 
+* Audio Engine: clear send bus buffers when growing for larger block sizes to prevent stale send audio from leaking across blocks during offline rendering
+
 * Drum Synth 808: refit Open Hi-Hat filtering, sample-rate-invariant noise floor, and gate release against RD-8 recordings
 
 Other:

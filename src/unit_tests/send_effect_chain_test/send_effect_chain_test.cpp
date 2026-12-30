@@ -243,6 +243,37 @@ void SendEffectChainTest::test_sendBuses_noSendEffects_shouldBeEmpty()
     QVERIFY2(std::abs(buffer[0]) < tolerance, qPrintable(QString { "master had %1" }.arg(buffer[0])));
 }
 
+void SendEffectChainTest::test_sendBuses_growingBlockSize_shouldClearPreviousBlock()
+{
+    AudioEngine engine;
+    const auto device { std::make_shared<SignalDevice>() };
+    device->setReverbSend(0, 1.0f);
+    engine.setDevice(0, device);
+    engine.sendEffectRack().setEffect(0, makeVolume(2.0f));
+
+    std::vector<double> buffer1(64, 0.0);
+    AudioContext context1 { std::span(buffer1.data(), buffer1.size()), 32, 44100 };
+    engine.process(context1);
+    for (size_t i { 0 }; i < buffer1.size(); i++) {
+        QVERIFY2(std::abs(buffer1[i] - 2.0) < tolerance, qPrintable(QString { "block 1 sample %1 had %2" }.arg(i).arg(buffer1[i])));
+    }
+
+    std::vector<double> buffer2(128, 0.0);
+    AudioContext context2 { std::span(buffer2.data(), buffer2.size()), 64, 44100 };
+    engine.process(context2);
+    for (size_t i { 0 }; i < buffer2.size(); i++) {
+        QVERIFY2(std::abs(buffer2[i] - 2.0) < tolerance, qPrintable(QString { "block 2 sample %1 had %2" }.arg(i).arg(buffer2[i])));
+    }
+
+    device->setReverbSend(0, 0.0f);
+    std::vector<double> buffer3(256, 0.0);
+    AudioContext context3 { std::span(buffer3.data(), buffer3.size()), 128, 44100 };
+    engine.process(context3);
+    for (size_t i { 0 }; i < buffer3.size(); i++) {
+        QVERIFY2(std::abs(buffer3[i] - 1.0) < tolerance, qPrintable(QString { "block 3 sample %1 had %2" }.arg(i).arg(buffer3[i])));
+    }
+}
+
 void SendEffectChainTest::test_sendBuses_blockCutAtAnEvent_shouldWriteWhereThePieceSits()
 {
     // A note landing mid-block cuts the block in two, and only the piece's own buffer is sliced: the
