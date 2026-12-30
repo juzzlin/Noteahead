@@ -21,6 +21,7 @@
 #include "../../../../../domain/dsp/svf_filter.hpp"
 #include "../../../gain/gain.hpp"
 #include "../../eq_8_band_parametric.hpp"
+#include "../../eq_8_band_parametric_keys.hpp"
 #include "../../eq_8_band_parametric_presets.hpp"
 #include "unit_tests/runner/test_runner.hpp"
 
@@ -49,6 +50,7 @@ struct Band
     double hz { 0.0 };
     double db { 0.0 };
     double q { 0.0 };
+    int slope { 0 };
 };
 
 double parameterOf(const Eq8BandParametric & eq, const QString & key)
@@ -64,7 +66,8 @@ Band bandOf(const Eq8BandParametric & eq, size_t index)
         static_cast<SvfFilter::Type>(std::lround(parameterOf(eq, C::xmlKeyBandType(index)))),
         ParameterMapper::mapLogFrequency(parameterOf(eq, C::xmlKeyBandFreq(index)), 20.0, 20000.0),
         -24.0 + parameterOf(eq, C::xmlKeyBandGain(index)) * 48.0,
-        ParameterMapper::mapExponential(parameterOf(eq, C::xmlKeyBandQ(index)), 0.1, 10.0)
+        ParameterMapper::mapExponential(parameterOf(eq, C::xmlKeyBandQ(index)), 0.1, 10.0),
+        static_cast<int>(std::lround(parameterOf(eq, C::xmlKeyBandSlope(index))))
     };
 }
 
@@ -277,9 +280,9 @@ void Eq8BandParametricPresetsTest::test_highPass_shouldBe12DbPerOctave()
     // peak there instead and nothing in the parameters would say so.
     auto eq = presetLoaded("Hi-Hats & Cymbals");
 
-    const auto atCorner = responseDb(*eq, 250.0);
-    const auto oneOctaveBelow = responseDb(*eq, 125.0);
-    const auto twoOctavesBelow = responseDb(*eq, 62.5);
+    const auto atCorner = responseDb(*eq, 350.0);
+    const auto oneOctaveBelow = responseDb(*eq, 175.0);
+    const auto twoOctavesBelow = responseDb(*eq, 87.5);
 
     QVERIFY2(std::abs(atCorner + 3.0) < 1.0, qPrintable(QString::number(atCorner)));
 
@@ -317,7 +320,7 @@ void Eq8BandParametricPresetsTest::test_applyFactoryPreset_shouldReachTheAudio()
 {
     // A preset that writes parameters but never reaches the filters would pass every check above.
     auto eq = presetLoaded("Hi-Hats & Cymbals");
-    // 50 Hz is one fifth of the 250 Hz corner, where a second-order high pass rolls well below -15 dB.
+    // 50 Hz is one seventh of the 350 Hz corner, where a second-order high pass rolls well below -15 dB.
     const auto belowCorner = responseDb(*eq, 50.0);
     QVERIFY2(belowCorner < -15.0, qPrintable(QString::number(belowCorner)));
     QVERIFY(responseDb(*eq, 16000.0) > 1.0);
@@ -477,16 +480,69 @@ void Eq8BandParametricPresetsTest::test_percussionPresets_shouldExistWithExpecte
     QCOMPARE(openHatBands.at(0).type, SvfFilter::Type::LowCut);
     QCOMPARE(closedHatBands.at(0).type, SvfFilter::Type::LowCut);
 
+    QCOMPARE(rimBands.at(0).slope, 0);
+    QCOMPARE(crashBands.at(0).slope, 0);
+    QCOMPARE(openHatBands.at(0).slope, 0);
+    QCOMPARE(closedHatBands.at(0).slope, 0);
+
     const double rimHz { rimBands.at(0).hz };
     const double crashHz { crashBands.at(0).hz };
     const double openHatHz { openHatBands.at(0).hz };
     const double closedHatHz { closedHatBands.at(0).hz };
 
-    QVERIFY(std::abs(rimHz - 150.0) < 1.0);
-    QVERIFY(std::abs(crashHz - 220.0) < 1.5);
-    QVERIFY(std::abs(openHatHz - 280.0) < 2.0);
-    QVERIFY(std::abs(closedHatHz - 350.0) < 2.5);
+    QVERIFY(std::abs(rimHz - 200.0) < 1.5);
+    QVERIFY(std::abs(crashHz - 300.0) < 2.0);
+    QVERIFY(std::abs(openHatHz - 400.0) < 2.5);
+    QVERIFY(std::abs(closedHatHz - 500.0) < 3.0);
     QVERIFY(rimHz < crashHz && crashHz < openHatHz && openHatHz < closedHatHz);
+}
+
+void Eq8BandParametricPresetsTest::test_kickAndBassPresets_shouldUse24DbPerOctaveHighPass()
+{
+    for (const QString name : { "808 Kick", "909 Kick", "Kick Drum", "Bass Guitar", "Synth Bass" }) {
+        const auto bands { activeBandsOf(name) };
+        QVERIFY2(!bands.empty(), qPrintable(name));
+        QCOMPARE(bands.at(0).type, SvfFilter::Type::LowCut);
+        QCOMPARE(bands.at(0).slope, 1);
+    }
+
+    const auto assertNonBassHpf = [](const QString & name, double expectedHz, double toleranceHz) {
+        const auto bands { activeBandsOf(name) };
+        QVERIFY2(!bands.empty(), qPrintable(name));
+        QCOMPARE(bands.at(0).type, SvfFilter::Type::LowCut);
+        QCOMPARE(bands.at(0).slope, 0);
+        QVERIFY2(std::abs(bands.at(0).hz - expectedHz) < toleranceHz,
+                 qPrintable(QString { "%1 hz=%2" }.arg(name).arg(bands.at(0).hz)));
+    };
+    assertNonBassHpf("Master Bus", 25.0, 0.5);
+    assertNonBassHpf("Choir", 150.0, 1.5);
+    assertNonBassHpf("Strings", 120.0, 1.5);
+    assertNonBassHpf("Snare Drum", 120.0, 1.5);
+    assertNonBassHpf("Synth Lead", 150.0, 1.5);
+    assertNonBassHpf("Pads", 180.0, 1.5);
+    assertNonBassHpf("Clap", 200.0, 1.5);
+
+    // Measure Bass Guitar (35 Hz corner; first bell is far up at 100 Hz) to confirm 24 dB/oct slope.
+    auto bassEq { presetLoaded("Bass Guitar") };
+    const double atCorner { responseDb(*bassEq, 35.0) };
+    const double oneOctaveBelow { responseDb(*bassEq, 17.5) };
+    const double firstOctaveDrop { atCorner - oneOctaveBelow };
+    QVERIFY2(std::abs(atCorner + 3.0) < 1.0, qPrintable(QString::number(atCorner)));
+    QVERIFY2(firstOctaveDrop > 18.0 && firstOctaveDrop < 24.0, qPrintable(QString::number(firstOctaveDrop)));
+
+    // Switching from a 24 dB/oct preset back to a 12 dB/oct preset must reset band 0 slope to 0.
+    const auto & presets { Eq8BandParametricPresets::presets() };
+    const auto indexOf = [&presets](const std::string & name) {
+        return static_cast<size_t>(std::distance(presets.begin(), std::ranges::find_if(presets, [&](const EffectPreset & p) {
+                                                     return p.name == name;
+                                                 })));
+    };
+    Eq8BandParametric eq;
+    eq.setSampleRate(SampleRate);
+    QVERIFY(eq.applyFactoryPreset(indexOf("808 Kick")));
+    QCOMPARE(bandOf(eq, 0).slope, 1);
+    QVERIFY(eq.applyFactoryPreset(indexOf("Pads")));
+    QCOMPARE(bandOf(eq, 0).slope, 0);
 }
 
 void Eq8BandParametricPresetsTest::test_kickAndSynthBassPresets_shouldUseUpdatedLowMidCuts()

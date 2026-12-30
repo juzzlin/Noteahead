@@ -18,6 +18,7 @@
 #include "../../../common/constants/parameter_keys.hpp"
 #include "../../../common/parameter_mapper.hpp"
 #include "../../../domain/dsp/svf_filter.hpp"
+#include "eq_8_band_parametric_keys.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -62,8 +63,8 @@ double bellQForOctaves(double octaves)
 
 //! Maximally flat: -3 dB at the corner, with no dip below it or peak above it.
 //!
-//! 12 dB/octave is used as the musical default slope for starting-point presets; steeper slopes
-//! are available per band via Slope for anyone who wants a harder cut.
+//! 12 dB/octave is used as the general starting-point slope, while 24 dB/octave is used on kick
+//! and bass presets for tight sub-rumble cleanup; 48 dB/octave is also available per band via Slope.
 constexpr double HighPassQ = 0.70711;
 
 //! Standard flat shelf. Higher would put a dip below the corner and a bump above it.
@@ -75,6 +76,7 @@ struct Band
     double hz { 1000.0 };
     double db { 0.0 };
     double q { 0.70711 };
+    int slope { 0 };
 };
 
 //! A one-octave bell, the shape the source notes prescribe wherever they do not give a Q.
@@ -97,7 +99,13 @@ Band highShelf(double hz, double db)
 //! A 12 dB/octave high pass at \a hz.
 Band highPass(double hz)
 {
-    return { SvfFilter::Type::LowCut, hz, 0.0, HighPassQ };
+    return { SvfFilter::Type::LowCut, hz, 0.0, HighPassQ, 0 };
+}
+
+//! A 24 dB/octave high pass at \a hz.
+Band highPass24(double hz)
+{
+    return { SvfFilter::Type::LowCut, hz, 0.0, HighPassQ, 1 };
 }
 
 //! Bands are filled from band 1 upwards and in ascending frequency, so the dialog reads across like
@@ -112,6 +120,7 @@ EffectPreset preset(std::string name, std::vector<Band> bands)
         result.parameters[C::xmlKeyBandFreq(i).toStdString()] = freq(band.hz);
         result.parameters[C::xmlKeyBandGain(i).toStdString()] = gain(band.db);
         result.parameters[C::xmlKeyBandQ(i).toStdString()] = resonance(band.q);
+        result.parameters[C::xmlKeyBandSlope(i).toStdString()] = static_cast<float>(band.slope);
     }
     return result;
 }
@@ -130,34 +139,34 @@ const EffectPresetList & Eq8BandParametricPresets::presets()
         preset("Flat", {}),
 
         // Deep sub plus the punch an 808 is played for, with a 300 Hz trim for boxiness.
-        preset("808 Kick", { highPass(30.0), bell(50.0, 2.0, 1.0), bell(110.0, 1.5, 1.4), bell(300.0, -2.0, 1.4) }),
+        preset("808 Kick", { highPass24(30.0), bell(50.0, 2.0, 1.0), bell(110.0, 1.5, 1.4), bell(300.0, -2.0, 1.4) }),
 
         // A 909 sits higher than an 808: punch at 55 Hz, a 300 Hz trim for boxiness, and beater click at 3.5 kHz.
-        preset("909 Kick", { highPass(30.0), bell(55.0, 2.0, 1.0), bell(300.0, -2.0, 1.4), bell(3500.0, 1.5, 1.5) }),
+        preset("909 Kick", { highPass24(30.0), bell(55.0, 2.0, 1.0), bell(300.0, -2.0, 1.4), bell(3500.0, 1.5, 1.5) }),
 
         // Sub clean-up with warm fundamental, midrange growl, and finger/pick definition.
-        preset("Bass Guitar", { highPass(35.0), bell(100.0, 1.5, 1.2), bell(800.0, 1.5, 1.4), bell(2500.0, 1.5, 1.5) }),
+        preset("Bass Guitar", { highPass24(35.0), bell(100.0, 1.5, 1.2), bell(800.0, 1.5, 1.4), bell(2500.0, 1.5, 1.5) }),
 
         // Gentle low cut keeps sub-bass clear while leaving chest warmth intact.
-        preset("Choir", { highPass(100.0), bell(2500.0, 1.0, 1.5), highShelf(10000.0, 1.5) }),
+        preset("Choir", { highPass(150.0), bell(2500.0, 1.0, 1.5), highShelf(10000.0, 1.5) }),
 
         // Low rumble removed, narrow boxiness trim, and gentle snap.
-        preset("Clap", { highPass(140.0), bell(400.0, -1.5, 1.8), bell(2000.0, 1.5, 1.5), bell(8000.0, 1.0, 1.5) }),
+        preset("Clap", { highPass(200.0), bell(400.0, -1.5, 1.8), bell(2000.0, 1.5, 1.5), bell(8000.0, 1.0, 1.5) }),
 
         // Tight low cut keeps kick and snare bleed out; smooths 3.5 kHz ring while adding top sheen.
-        preset("Closed Hi-Hat", { highPass(350.0), bell(3500.0, -1.5, 2.0), highShelf(10000.0, 1.5) }),
+        preset("Closed Hi-Hat", { highPass(500.0), bell(3500.0, -1.5, 2.0), highShelf(10000.0, 1.5) }),
 
-        // Preserves bronze body above 220 Hz, tames harsh 4 kHz wash, and opens the decay tail.
-        preset("Crash", { highPass(220.0), bell(4000.0, -1.5, 1.8), highShelf(11000.0, 1.5) }),
+        // Preserves bronze body above 300 Hz, tames harsh 4 kHz wash, and opens the decay tail.
+        preset("Crash", { highPass(300.0), bell(4000.0, -1.5, 1.8), highShelf(11000.0, 1.5) }),
 
         // Clean high pass only, leaving tonal shaping to the guitar recording itself.
         preset("Guitar", { highPass(80.0) }),
 
-        // 250 Hz high pass clears kick and snare bleed without thinning cymbal shimmer.
-        preset("Hi-Hats & Cymbals", { highPass(250.0), bell(800.0, -1.5, 1.5), highShelf(10000.0, 1.5) }),
+        // 350 Hz high pass clears kick and snare bleed without thinning cymbal shimmer.
+        preset("Hi-Hats & Cymbals", { highPass(350.0), bell(800.0, -1.5, 1.5), highShelf(10000.0, 1.5) }),
 
         // Punchy fundamental, 300 Hz boxiness trim, and beater attack without harsh cymbal hiss.
-        preset("Kick Drum", { highPass(30.0), bell(60.0, 2.0), bell(300.0, -2.0, 1.4), bell(3500.0, 2.0) }),
+        preset("Kick Drum", { highPass24(30.0), bell(60.0, 2.0), bell(300.0, -2.0, 1.4), bell(3500.0, 2.0) }),
 
         // Clean sub roll-off, narrow mud tidy, clear presence below sibilance, and gentle air.
         preset("Lead Vocal", { highPass(85.0), bell(260.0, -1.5, 2.0), bell(3500.0, 1.5), highShelf(12000.0, 1.5) }),
@@ -166,28 +175,28 @@ const EffectPresetList & Eq8BandParametricPresets::presets()
         preset("Master Bus", { highPass(25.0), bell(75.0, 1.0, 0.8), highShelf(14000.0, 1.0) }),
 
         // Lower high pass than a closed hat so metallic body breathes, trimming clang and glare.
-        preset("Open Hi-Hat", { highPass(280.0), bell(900.0, -1.5, 1.8), bell(3800.0, -1.0, 2.0), highShelf(10000.0, 1.5) }),
+        preset("Open Hi-Hat", { highPass(400.0), bell(900.0, -1.5, 1.8), bell(3800.0, -1.0, 2.0), highShelf(10000.0, 1.5) }),
 
-        // High pass clears kick/bass room while keeping 150-400 Hz warmth untouched.
-        preset("Pads", { highPass(100.0), highShelf(6000.0, 1.0) }),
+        // High pass clears kick/bass room while keeping 250-400 Hz warmth intact.
+        preset("Pads", { highPass(180.0), highShelf(6000.0, 1.0) }),
 
         // Gentle low cut preserves lower-register warmth while adding hammer clarity and air.
         preset("Piano", { highPass(70.0), bell(2500.0, 1.5, 1.4), highShelf(10000.0, 1.0) }),
 
         // Clears sub rumble, tidies boxy ring narrowly, and brings out the wooden stick knock.
-        preset("Rim", { highPass(150.0), bell(450.0, -1.0, 2.0), bell(2200.0, 2.0, 1.6), bell(6000.0, 1.0, 1.5) }),
+        preset("Rim", { highPass(200.0), bell(450.0, -1.0, 2.0), bell(2200.0, 2.0, 1.6), bell(6000.0, 1.0, 1.5) }),
 
         // Snare body at 190 Hz above kick territory, narrow shell-ring tidy, plus crack and wire.
-        preset("Snare Drum", { highPass(95.0), bell(190.0, 2.0), bell(450.0, -1.5, 2.0), bell(2500.0, 1.5, 1.5), bell(6500.0, 1.0, 1.5) }),
+        preset("Snare Drum", { highPass(120.0), bell(190.0, 2.0), bell(450.0, -1.5, 2.0), bell(2500.0, 1.5, 1.5), bell(6500.0, 1.0, 1.5) }),
 
         // High pass clears sub rumble without hollowing cello/viola body; smooth top sheen.
-        preset("Strings", { highPass(90.0), highShelf(7000.0, 1.5) }),
+        preset("Strings", { highPass(120.0), highShelf(7000.0, 1.5) }),
 
         // Solid low foundation with a 350 Hz mud trim so lower bass warmth and harmonics stay intact.
-        preset("Synth Bass", { highPass(30.0), bell(85.0, 1.5, 1.0), bell(350.0, -2.0, 1.4), bell(1500.0, 1.0, 1.5) }),
+        preset("Synth Bass", { highPass24(30.0), bell(85.0, 1.5, 1.0), bell(350.0, -2.0, 1.4), bell(1500.0, 1.0, 1.5) }),
 
         // Clears bass space cleanly with light low-mid control and smooth presence.
-        preset("Synth Lead", { highPass(120.0), bell(320.0, -1.0, 2.0), bell(3500.0, 1.5, 1.5), highShelf(9000.0, 1.0) })
+        preset("Synth Lead", { highPass(150.0), bell(320.0, -1.0, 2.0), bell(3500.0, 1.5, 1.5), highShelf(9000.0, 1.0) })
     };
     return presets;
 }

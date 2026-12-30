@@ -11,6 +11,8 @@ Bug fixes:
 
 Other:
 
+* EQ 8-Band Parametric: raise high-pass cutoffs across non-bass presets and use 24 dB/oct high-pass slopes on kick and bass presets
+
 14.2.0
 ======
 
