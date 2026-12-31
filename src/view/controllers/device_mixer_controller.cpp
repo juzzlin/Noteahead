@@ -19,6 +19,7 @@
 #include "../../application/service/editor_service.hpp"
 #include "../../application/service/gain_staging_service.hpp"
 #include "../../common/constants/audio_keys.hpp"
+#include "../../common/constants/song_keys.hpp"
 #include "../../common/constants/ui_keys.hpp"
 #include "../../domain/devices/device.hpp"
 
@@ -244,6 +245,54 @@ void DeviceMixerController::setDeviceGainStagingMode(int slotIndex, int value)
         device->setGainStagingMode(value ? Device::GainStagingMode::Rms : Device::GainStagingMode::Peak);
         m_editorService->setIsModified(true);
     }
+}
+
+void DeviceMixerController::snapshotMixer()
+{
+    std::vector<DeviceSnapshot> snapshot {};
+    for (size_t slotIndex = 0; slotIndex < Constants::deviceRackSize(); slotIndex++) {
+        if (const auto device = m_deviceService->device(slotIndex); device) {
+            snapshot.push_back(DeviceSnapshot { slotIndex, device, device->gain(), device->volume(), device->pan(), device->width(), device->muted(), device->soloed() });
+        }
+    }
+    m_mixerSnapshot = std::move(snapshot);
+}
+
+void DeviceMixerController::revertMixer()
+{
+    // Stop through the service directly so canceling does not dirty the song when nothing moved.
+    m_gainStagingService->stop();
+    if (!m_mixerSnapshot) {
+        return;
+    }
+    for (const auto & entry : *m_mixerSnapshot) {
+        if (const auto live = entry.device.lock(); live && m_deviceService->device(entry.slotIndex) == live) {
+            if (live->gain() != entry.gain) {
+                live->setGain(entry.gain);
+            }
+            if (live->volume() != entry.volume) {
+                live->setVolume(entry.volume);
+            }
+            if (live->pan() != entry.pan) {
+                live->setPan(entry.pan);
+            }
+            if (live->width() != entry.width) {
+                live->setWidth(entry.width);
+            }
+            if (live->muted() != entry.muted) {
+                live->setMuted(entry.muted);
+            }
+            if (live->soloed() != entry.soloed) {
+                live->setSoloed(entry.soloed);
+            }
+        }
+    }
+    m_mixerSnapshot.reset();
+}
+
+void DeviceMixerController::discardMixerSnapshot()
+{
+    m_mixerSnapshot.reset();
 }
 
 } // namespace noteahead

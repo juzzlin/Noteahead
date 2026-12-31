@@ -22,9 +22,12 @@
 #include <QVariantMap>
 
 #include <memory>
+#include <optional>
+#include <vector>
 
 namespace noteahead {
 
+class Device;
 class DeviceService;
 class EditorService;
 class GainStagingService;
@@ -89,13 +92,35 @@ public:
     Q_INVOKABLE int deviceGainStagingMode(int slotIndex) const;
     Q_INVOKABLE void setDeviceGainStagingMode(int slotIndex, int value);
 
+    //! Remembers every populated device's channel strip state as the Mixer opens, so that Cancel
+    //! can put Gain, Fader, Pan, Width, Mute, and Solo back.
+    Q_INVOKABLE void snapshotMixer();
+    //! Restores the snapshotted channel strip state for devices still occupying their slots and
+    //! stops any active gain-staging session.
+    Q_INVOKABLE void revertMixer();
+    //! Clears any stored mixer snapshot once the dialog closes.
+    Q_INVOKABLE void discardMixerSnapshot();
+
 signals:
     void gainStagingSlotChanged();
 
 private:
+    struct DeviceSnapshot
+    {
+        size_t slotIndex { 0 };
+        std::weak_ptr<Device> device;
+        float gain { 0.5f };
+        float volume { 0.75f };
+        float pan { 0.5f };
+        float width { 1.0f };
+        bool muted { false };
+        bool soloed { false };
+    };
+
     DeviceServiceS m_deviceService;
     EditorServiceS m_editorService;
     GainStagingServiceS m_gainStagingService;
+    std::optional<std::vector<DeviceSnapshot>> m_mixerSnapshot;
 };
 
 } // namespace noteahead

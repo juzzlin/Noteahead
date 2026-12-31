@@ -41,6 +41,11 @@ AnimatedDialog {
         }
     }
 
+    onAboutToShow: deviceMixerController.snapshotMixer()
+    // Cleared in onClosed rather than onVisibleChanged so DialogButtonBox.onRejected can still
+    // read the snapshot when Cancel is clicked.
+    onClosed: deviceMixerController.discardMixerSnapshot()
+
     readonly property int populatedCount: {
         deviceRackController.revision;
         return deviceRackController.populatedDevices().length;
@@ -112,6 +117,14 @@ AnimatedDialog {
             implicitWidth: Constants.defaultButtonWidth
             DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
         }
+        AppButton {
+            text: qsTr("Cancel")
+            implicitWidth: Constants.defaultButtonWidth
+            DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+        }
+        // The handler belongs to the button box rather than to the dialog: only clicking Cancel is
+        // meant to revert, while Ok, Escape, Ctrl+M, and Mixing Overview... close keeping live edits.
+        onRejected: deviceMixerController.revertMixer()
     }
 
     ColumnLayout {

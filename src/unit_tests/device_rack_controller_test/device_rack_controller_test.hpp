@@ -66,6 +66,9 @@ private slots:
     void test_copyDevice_shouldDuplicateAndNotify();
     void test_populatedDevices_shouldReturnOnlyFilledSlots();
     void test_openDevice_shouldSnapshotStateForCancel();
+    void test_mixerCancel_shouldRestoreAllChannelStripParametersAndFlags();
+    void test_mixerCancel_afterDeviceReplacedOrCleared_shouldSkipReplacedSlotSafely();
+    void test_mixerCancel_withoutChanges_shouldNotMarkModifiedAndDiscardShouldClearSnapshot();
 };
 
 } // namespace noteahead

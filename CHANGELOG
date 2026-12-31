@@ -5,6 +5,8 @@ Release date:
 
 New features:
 
+* Mixer: add a Cancel button next to Ok to revert Gain, Fader, Pan, Width, Mute, and Solo changes made while the dialog was open
+
 Bug fixes:
 
 * Speech V2: stop Phrase and Line utterances on note-off and clear per-note beat lengths after note-on so live BPM-synced playback does not inherit stale song note durations

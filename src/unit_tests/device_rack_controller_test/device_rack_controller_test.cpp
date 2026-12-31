@@ -1254,6 +1254,138 @@ void DeviceRackControllerTest::test_openDevice_shouldSnapshotStateForCancel()
     QCOMPARE(synth->lpfCutoff(), 0.4f);
 }
 
+void DeviceRackControllerTest::test_mixerCancel_shouldRestoreAllChannelStripParametersAndFlags()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto editorService = std::make_shared<MockEditorService>();
+    const auto gainStagingService = std::make_shared<GainStagingService>(deviceService, std::make_shared<SettingsService>());
+
+    const auto synth0 = std::make_shared<SynthDevice>("Synth0");
+    synth0->setGain(0.35f);
+    synth0->setVolume(0.60f);
+    synth0->setPan(0.25f);
+    synth0->setWidth(0.70f);
+    synth0->setMuted(false);
+    synth0->setSoloed(true);
+    synth0->setLpfCutoff(0.4f);
+    deviceService->setDevice(0, synth0);
+
+    const auto synth2 = std::make_shared<SynthDevice>("Synth2");
+    synth2->setGain(0.65f);
+    synth2->setVolume(0.85f);
+    synth2->setPan(0.80f);
+    synth2->setWidth(0.45f);
+    synth2->setMuted(true);
+    synth2->setSoloed(false);
+    deviceService->setDevice(2, synth2);
+
+    DeviceRackController rack { deviceService, {}, editorService };
+    DeviceMixerController mixer { deviceService, editorService, gainStagingService };
+
+    mixer.snapshotMixer();
+
+    mixer.setDeviceGain(0, 800);
+    mixer.setDeviceVolume(0, 200);
+    mixer.setDevicePan(0, 900);
+    mixer.setDeviceWidth(0, 100);
+    mixer.invertDeviceMute(0);
+    mixer.clearAllDeviceSolos();
+    mixer.startGainStaging(0);
+    synth0->setLpfCutoff(0.9f);
+
+    mixer.setDeviceGain(2, 100);
+    mixer.setDeviceVolume(2, 150);
+    mixer.setDevicePan(2, 100);
+    mixer.setDeviceWidth(2, 1000);
+    mixer.setDeviceMuted(2, false);
+    mixer.setDeviceSoloed(2, true);
+
+    QCOMPARE(mixer.gainStagingSlot(), 0);
+
+    QSignalSpy revisionSpy { &rack, &DeviceRackController::revisionChanged };
+    mixer.revertMixer();
+
+    QTRY_VERIFY(revisionSpy.count() > 0);
+    QCOMPARE(mixer.gainStagingSlot(), -1);
+
+    QCOMPARE(synth0->gain(), 0.35f);
+    QCOMPARE(synth0->volume(), 0.60f);
+    QCOMPARE(synth0->pan(), 0.25f);
+    QCOMPARE(synth0->width(), 0.70f);
+    QCOMPARE(synth0->muted(), false);
+    QCOMPARE(synth0->soloed(), true);
+    QCOMPARE(synth0->lpfCutoff(), 0.9f);
+
+    QCOMPARE(synth2->gain(), 0.65f);
+    QCOMPARE(synth2->volume(), 0.85f);
+    QCOMPARE(synth2->pan(), 0.80f);
+    QCOMPARE(synth2->width(), 0.45f);
+    QCOMPARE(synth2->muted(), true);
+    QCOMPARE(synth2->soloed(), false);
+}
+
+void DeviceRackControllerTest::test_mixerCancel_afterDeviceReplacedOrCleared_shouldSkipReplacedSlotSafely()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto editorService = std::make_shared<MockEditorService>();
+    const auto gainStagingService = std::make_shared<GainStagingService>(deviceService, std::make_shared<SettingsService>());
+
+    const auto synth0 = std::make_shared<SynthDevice>("Synth0");
+    synth0->setVolume(0.5f);
+    deviceService->setDevice(0, synth0);
+
+    const auto synth1 = std::make_shared<SynthDevice>("Synth1");
+    synth1->setVolume(0.4f);
+    deviceService->setDevice(1, synth1);
+
+    const auto synth2 = std::make_shared<SynthDevice>("Synth2");
+    synth2->setVolume(0.6f);
+    deviceService->setDevice(2, synth2);
+
+    DeviceMixerController mixer { deviceService, editorService, gainStagingService };
+    mixer.snapshotMixer();
+
+    deviceService->clearDevice(0);
+    const auto replacement = std::make_shared<SynthDevice>("Replacement");
+    replacement->setVolume(0.9f);
+    deviceService->setDevice(1, replacement);
+    mixer.setDeviceVolume(2, 200);
+
+    mixer.revertMixer();
+
+    QVERIFY(deviceService->device(0) == nullptr);
+    QCOMPARE(deviceService->device(1), replacement);
+    QCOMPARE(replacement->volume(), 0.9f);
+    QCOMPARE(synth2->volume(), 0.6f);
+}
+
+void DeviceRackControllerTest::test_mixerCancel_withoutChanges_shouldNotMarkModifiedAndDiscardShouldClearSnapshot()
+{
+    const auto audioEngine = std::make_shared<AudioEngine>();
+    const auto deviceService = std::make_shared<DeviceService>(audioEngine, std::make_shared<DataService>());
+    const auto editorService = std::make_shared<MockEditorService>();
+    const auto gainStagingService = std::make_shared<GainStagingService>(deviceService, std::make_shared<SettingsService>());
+
+    const auto synth = std::make_shared<SynthDevice>("Synth0");
+    synth->setVolume(0.5f);
+    deviceService->setDevice(0, synth);
+
+    DeviceMixerController mixer { deviceService, editorService, gainStagingService };
+
+    editorService->setIsModified(false);
+    mixer.snapshotMixer();
+    mixer.revertMixer();
+    QVERIFY(!editorService->isModified());
+
+    mixer.snapshotMixer();
+    mixer.setDeviceVolume(0, 200);
+    mixer.discardMixerSnapshot();
+    mixer.revertMixer();
+    QCOMPARE(synth->volume(), 0.2f);
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(device_rack_controller_test, noteahead::DeviceRackControllerTest)
