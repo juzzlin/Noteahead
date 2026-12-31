@@ -550,7 +550,7 @@ bool autoAddColumnsOnStepRecording()
 {
     QSettings settings;
     settings.beginGroup(settingsGroupEditor);
-    const auto enabled = settings.value(autoAddColumnsOnStepRecordingKey, true).toBool();
+    const auto enabled = settings.value(autoAddColumnsOnStepRecordingKey, false).toBool();
     settings.endGroup();
     return enabled;
 }
