@@ -1063,18 +1063,18 @@ double FormantVoiceV2::nextSample()
     for (auto & stage : m_hpc) {
         tractSignal = stage.process(tractSignal);
     }
-    if (m_character.drive > 0.0) {
-        constexpr double driveScale { CascadeMakeupGain * SourceMakeupGain };
-        const double g { 1.0 + m_character.drive };
-        const double makeup { 1.0 + 0.45 * m_character.drive };
-        tractSignal = std::tanh(tractSignal * driveScale * g) / (driveScale * makeup);
-    }
-    tractSignal = m_cascadeCeiling.process(tractSignal);
     if (!m_character.bypassPhaseDispersion) {
         for (auto & stage : m_allPass) {
             tractSignal = stage.process(tractSignal);
         }
     }
+    if (m_character.drive > 0.0) {
+        constexpr double driveScale { CascadeMakeupGain * SourceMakeupGain };
+        const double g { 1.0 + m_character.drive };
+        const double makeup { 1.0 + 0.85 * m_character.drive };
+        tractSignal = std::tanh(tractSignal * driveScale * g) / (driveScale * makeup);
+    }
+    tractSignal = m_cascadeCeiling.process(tractSignal);
     double cascadeOut = tractSignal * CascadeMakeupGain;
 
     if (m_character.combDelayMs > 0.0 && m_character.combMix > 0.0) {

@@ -219,6 +219,8 @@ void SpeechV2Test::test_velocitySensitivity_shouldScaleSoftNote()
 void SpeechV2Test::test_voiceTypes_allFifteenShouldBeBoundedAndDistinct()
 {
     std::vector<double> centroids;
+    double malePeak { 0.0 };
+    double maleRms { 0.0 };
     for (int type = 0; type <= 14; type++) {
         SpeechV2Device device { "Speech V2" };
         device.setVoiceType(type);
@@ -228,7 +230,17 @@ void SpeechV2Test::test_voiceTypes_allFifteenShouldBeBoundedAndDistinct()
             QVERIFY(std::isfinite(sample));
         }
         const double peak = peakAmplitude(audio);
+        const double rms { rmsMono(audio) };
         QVERIFY2(peak > 0.01 && peak < 1.0, qPrintable(QString { "type %1 peak %2" }.arg(type).arg(peak)));
+        if (type == 0) {
+            malePeak = peak;
+            maleRms = rms;
+        } else {
+            QVERIFY2(peak <= malePeak * 1.65,
+                     qPrintable(QString { "type %1 peak=%2 vs malePeak=%3" }.arg(type).arg(peak).arg(malePeak)));
+            QVERIFY2(rms <= maleRms * 1.35,
+                     qPrintable(QString { "type %1 rms=%2 vs maleRms=%3" }.arg(type).arg(rms).arg(maleRms)));
+        }
 
         SpeechV2Device vowelDevice { "Speech V2" };
         vowelDevice.setVoiceType(type);
