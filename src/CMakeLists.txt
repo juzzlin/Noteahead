@@ -179,6 +179,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/RtaDialog.qml
     ${QML_BASE_DIR}/Dialogs/SettingsDialog.qml
     ${QML_BASE_DIR}/Dialogs/SettingsDialog_AudioSettings.qml
+    ${QML_BASE_DIR}/Dialogs/SettingsDialog_EditorSettings.qml
     ${QML_BASE_DIR}/Dialogs/SettingsDialog_GeneralSettings.qml
     ${QML_BASE_DIR}/Dialogs/SettingsDialog_MidiSettings.qml
     ${QML_BASE_DIR}/Dialogs/SettingsDialog_MixingSettings.qml

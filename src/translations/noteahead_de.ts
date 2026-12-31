@@ -10469,6 +10469,10 @@
         <translation>OK</translation>
     </message>
     <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Abbrechen</translation>
+    </message>
+    <message>
         <source>Master</source>
         <translation>Master</translation>
     </message>
@@ -15371,6 +15375,10 @@
         <translation>Aktuelle Einstellungen speichern</translation>
     </message>
     <message>
+        <source>Editor</source>
+        <translation>Editor</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Allgemein</translation>
     </message>
@@ -15521,14 +15529,14 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
     </message>
 </context>
 <context>
-    <name>SettingsDialog_GeneralSettings</name>
-    <message>
-        <source>General</source>
-        <translation>Allgemein</translation>
-    </message>
+    <name>SettingsDialog_EditorSettings</name>
     <message>
         <source>Editor</source>
         <translation>Editor</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Anzeige</translation>
     </message>
     <message>
         <source>Number of lines visible:</source>
@@ -15551,6 +15559,14 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
         <translation>Schriftgröße für Spur-/Spaltenkopfzeilen festlegen</translation>
     </message>
     <message>
+        <source>Adaptive Track Count:</source>
+        <translation>Adaptive Spuranzahl:</translation>
+    </message>
+    <message>
+        <source>Automatically adjust the number of visible tracks/units based on window width</source>
+        <translation>Anzahl der sichtbaren Spuren automatisch an die Fensterbreite anpassen</translation>
+    </message>
+    <message>
         <source>Pattern Peek:</source>
         <translation>Pattern-Vorschau:</translation>
     </message>
@@ -15565,6 +15581,18 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
     <message>
         <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
         <translation>Schwarze Tasten je nach erkannter Tonart des Songs mit Kreuz oder Be schreiben, z. B. Db3 in Ab-Dur. Wenn ausgeschaltet, werden immer Kreuze verwendet.</translation>
+    </message>
+    <message>
+        <source>Bottom Bar Tips:</source>
+        <translation>Tipps in der Statusleiste:</translation>
+    </message>
+    <message>
+        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
+        <translation>Tastaturtipps in der linken Hälfte der Statusleiste anzeigen. Ausgeschaltet nutzen Benachrichtigungen die ganze Leiste</translation>
+    </message>
+    <message>
+        <source>Automation</source>
+        <translation>Automation</translation>
     </message>
     <message>
         <source>Automation display:</source>
@@ -15591,20 +15619,8 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
         <translation>Breite einer gezeichneten Automationskurve in Pixeln</translation>
     </message>
     <message>
-        <source>Adaptive Track Count:</source>
-        <translation>Adaptive Spuranzahl:</translation>
-    </message>
-    <message>
-        <source>Automatically adjust the number of visible tracks/units based on window width</source>
-        <translation>Anzahl der sichtbaren Spuren automatisch an die Fensterbreite anpassen</translation>
-    </message>
-    <message>
-        <source>Bottom Bar Tips:</source>
-        <translation>Tipps in der Statusleiste:</translation>
-    </message>
-    <message>
-        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
-        <translation>Tastaturtipps in der linken Hälfte der Statusleiste anzeigen. Ausgeschaltet nutzen Benachrichtigungen die ganze Leiste</translation>
+        <source>Recording</source>
+        <translation>Aufnahme</translation>
     </message>
     <message>
         <source>Auto-add columns (step recording):</source>
@@ -15629,6 +15645,13 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
     <message>
         <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
         <translation>Maximale Anzahl an Spalten, auf die eine Spur bei gleichzeitigen Noten automatisch erweitert wird</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_GeneralSettings</name>
+    <message>
+        <source>General</source>
+        <translation>Allgemein</translation>
     </message>
     <message>
         <source>Session Timer</source>

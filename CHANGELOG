@@ -15,6 +15,8 @@ Bug fixes:
 
 Other:
 
+* Settings: move Editor settings into a dedicated Editor tab and reorder tabs to Editor, Audio, Mixing, MIDI, Theme, General
+
 * Editor: disable Auto-add columns for step recording by default so the cursor advances immediately on key press
 
 14.2.1

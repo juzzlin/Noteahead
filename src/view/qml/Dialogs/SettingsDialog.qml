@@ -48,27 +48,16 @@ AnimatedDialog {
             width: parent.width
             currentIndex: tabBar.currentIndex
             ScrollView {
-                id: generalScrollView
+                id: editorScrollView
                 clip: true
                 ScrollBar.vertical.policy: ScrollBar.AsNeeded
                 ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
                 rightPadding: 10
                 // Content taller than the view scrolls; shorter content still gets the whole page,
                 // so the group frame keeps filling the dialog like it did before it could scroll.
-                SettingsDialog_GeneralSettings {
-                    width: generalScrollView.availableWidth
-                    height: Math.max(implicitHeight, generalScrollView.availableHeight)
-                }
-            }
-            ScrollView {
-                id: midiScrollView
-                clip: true
-                ScrollBar.vertical.policy: ScrollBar.AsNeeded
-                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-                rightPadding: 10
-                SettingsDialog_MidiSettings {
-                    width: midiScrollView.availableWidth
-                    height: Math.max(implicitHeight, midiScrollView.availableHeight)
+                SettingsDialog_EditorSettings {
+                    width: editorScrollView.availableWidth
+                    height: Math.max(implicitHeight, editorScrollView.availableHeight)
                 }
             }
             ScrollView {
@@ -94,6 +83,17 @@ AnimatedDialog {
                 }
             }
             ScrollView {
+                id: midiScrollView
+                clip: true
+                ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                rightPadding: 10
+                SettingsDialog_MidiSettings {
+                    width: midiScrollView.availableWidth
+                    height: Math.max(implicitHeight, midiScrollView.availableHeight)
+                }
+            }
+            ScrollView {
                 id: themeScrollView
                 clip: true
                 ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -104,15 +104,23 @@ AnimatedDialog {
                     height: Math.max(implicitHeight, themeScrollView.availableHeight)
                 }
             }
+            ScrollView {
+                id: generalScrollView
+                clip: true
+                ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                rightPadding: 10
+                SettingsDialog_GeneralSettings {
+                    width: generalScrollView.availableWidth
+                    height: Math.max(implicitHeight, generalScrollView.availableHeight)
+                }
+            }
         }
         AppTabBar {
             id: tabBar
             width: parent.width
             AppTabButton {
-                text: qsTr("General")
-            }
-            AppTabButton {
-                text: qsTr("MIDI")
+                text: qsTr("Editor")
             }
             AppTabButton {
                 text: qsTr("Audio")
@@ -121,7 +129,13 @@ AnimatedDialog {
                 text: qsTr("Mixing")
             }
             AppTabButton {
+                text: qsTr("MIDI")
+            }
+            AppTabButton {
                 text: qsTr("Theme")
+            }
+            AppTabButton {
+                text: qsTr("General")
             }
         }
     }

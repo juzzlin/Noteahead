@@ -10469,6 +10469,10 @@
         <translation>OK</translation>
     </message>
     <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Annuler</translation>
+    </message>
+    <message>
         <source>Master</source>
         <translation>Master</translation>
     </message>
@@ -15371,6 +15375,10 @@
         <translation>Enregistrer les paramètres actuels</translation>
     </message>
     <message>
+        <source>Editor</source>
+        <translation>Éditeur</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Général</translation>
     </message>
@@ -15521,14 +15529,14 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
     </message>
 </context>
 <context>
-    <name>SettingsDialog_GeneralSettings</name>
-    <message>
-        <source>General</source>
-        <translation>Général</translation>
-    </message>
+    <name>SettingsDialog_EditorSettings</name>
     <message>
         <source>Editor</source>
         <translation>Éditeur</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Affichage</translation>
     </message>
     <message>
         <source>Number of lines visible:</source>
@@ -15551,6 +15559,14 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Définir la taille de police des en-têtes de piste et de colonne</translation>
     </message>
     <message>
+        <source>Adaptive Track Count:</source>
+        <translation>Nombre de pistes adaptatif :</translation>
+    </message>
+    <message>
+        <source>Automatically adjust the number of visible tracks/units based on window width</source>
+        <translation>Ajuster automatiquement le nombre de pistes visibles selon la largeur de la fenêtre</translation>
+    </message>
+    <message>
         <source>Pattern Peek:</source>
         <translation>Aperçu du motif :</translation>
     </message>
@@ -15565,6 +15581,18 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
     <message>
         <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
         <translation>Écrit les touches noires en dièses ou bémols selon la tonalité détectée du morceau, par ex. Db3 en Ab majeur. Lorsqu&apos;elle est désactivée, ce sont toujours des dièses.</translation>
+    </message>
+    <message>
+        <source>Bottom Bar Tips:</source>
+        <translation>Astuces de la barre inférieure :</translation>
+    </message>
+    <message>
+        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
+        <translation>Afficher les astuces clavier dans la moitié gauche de la barre inférieure. Désactivé, les notifications occupent toute la barre</translation>
+    </message>
+    <message>
+        <source>Automation</source>
+        <translation>Automation</translation>
     </message>
     <message>
         <source>Automation display:</source>
@@ -15591,20 +15619,8 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Largeur du tracé d&apos;automation, en pixels</translation>
     </message>
     <message>
-        <source>Adaptive Track Count:</source>
-        <translation>Nombre de pistes adaptatif :</translation>
-    </message>
-    <message>
-        <source>Automatically adjust the number of visible tracks/units based on window width</source>
-        <translation>Ajuster automatiquement le nombre de pistes visibles selon la largeur de la fenêtre</translation>
-    </message>
-    <message>
-        <source>Bottom Bar Tips:</source>
-        <translation>Astuces de la barre inférieure :</translation>
-    </message>
-    <message>
-        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
-        <translation>Afficher les astuces clavier dans la moitié gauche de la barre inférieure. Désactivé, les notifications occupent toute la barre</translation>
+        <source>Recording</source>
+        <translation>Enregistrement</translation>
     </message>
     <message>
         <source>Auto-add columns (step recording):</source>
@@ -15629,6 +15645,13 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
     <message>
         <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
         <translation>Nombre maximal de colonnes jusqu&apos;auquel une piste s&apos;étend automatiquement lors de l&apos;enregistrement de notes simultanées</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_GeneralSettings</name>
+    <message>
+        <source>General</source>
+        <translation>Général</translation>
     </message>
     <message>
         <source>Session Timer</source>

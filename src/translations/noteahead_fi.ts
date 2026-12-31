@@ -10469,6 +10469,10 @@
         <translation>OK</translation>
     </message>
     <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Peruuta</translation>
+    </message>
+    <message>
         <source>Master</source>
         <translation>Master</translation>
     </message>
@@ -15371,6 +15375,10 @@
         <translation>Tallenna nykyiset asetukset</translation>
     </message>
     <message>
+        <source>Editor</source>
+        <translation>Editori</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Yleiset</translation>
     </message>
@@ -15521,14 +15529,14 @@ Audio files will appear next to the current project file.</source>
     </message>
 </context>
 <context>
-    <name>SettingsDialog_GeneralSettings</name>
-    <message>
-        <source>General</source>
-        <translation>Yleiset</translation>
-    </message>
+    <name>SettingsDialog_EditorSettings</name>
     <message>
         <source>Editor</source>
         <translation>Editori</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Näyttö</translation>
     </message>
     <message>
         <source>Number of lines visible:</source>
@@ -15551,6 +15559,14 @@ Audio files will appear next to the current project file.</source>
         <translation>Aseta raita- ja sarakeotsikoiden fonttikoko</translation>
     </message>
     <message>
+        <source>Adaptive Track Count:</source>
+        <translation>Mukautuva raitamäärä:</translation>
+    </message>
+    <message>
+        <source>Automatically adjust the number of visible tracks/units based on window width</source>
+        <translation>Säädä näkyvien raitojen määrä automaattisesti ikkunan leveyden mukaan</translation>
+    </message>
+    <message>
         <source>Pattern Peek:</source>
         <translation>Kuvion kurkistus:</translation>
     </message>
@@ -15565,6 +15581,18 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
         <translation>Kirjoita mustat koskettimet ylennyksinä tai alennuksina kappaleelle tunnistetun sävellajin mukaan, esim. Db3 As-duurissa. Pois päältä ne ovat aina ylennyksiä.</translation>
+    </message>
+    <message>
+        <source>Bottom Bar Tips:</source>
+        <translation>Alapalkin vinkit:</translation>
+    </message>
+    <message>
+        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
+        <translation>Näytä näppäinvinkit alapalkin vasemmassa puoliskossa. Pois päältä ilmoitukset käyttävät koko palkin</translation>
+    </message>
+    <message>
+        <source>Automation</source>
+        <translation>Automaatio</translation>
     </message>
     <message>
         <source>Automation display:</source>
@@ -15591,20 +15619,8 @@ Audio files will appear next to the current project file.</source>
         <translation>Piirretyn automaatiokäyrän leveys pikseleinä</translation>
     </message>
     <message>
-        <source>Adaptive Track Count:</source>
-        <translation>Mukautuva raitamäärä:</translation>
-    </message>
-    <message>
-        <source>Automatically adjust the number of visible tracks/units based on window width</source>
-        <translation>Säädä näkyvien raitojen määrä automaattisesti ikkunan leveyden mukaan</translation>
-    </message>
-    <message>
-        <source>Bottom Bar Tips:</source>
-        <translation>Alapalkin vinkit:</translation>
-    </message>
-    <message>
-        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
-        <translation>Näytä näppäinvinkit alapalkin vasemmassa puoliskossa. Pois päältä ilmoitukset käyttävät koko palkin</translation>
+        <source>Recording</source>
+        <translation>Äänitys</translation>
     </message>
     <message>
         <source>Auto-add columns (step recording):</source>
@@ -15629,6 +15645,13 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
         <translation>Enimmäismäärä sarakkeita, joihin raita laajenee automaattisesti yhtäaikaisia nuotteja äänitettäessä</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_GeneralSettings</name>
+    <message>
+        <source>General</source>
+        <translation>Yleiset</translation>
     </message>
     <message>
         <source>Session Timer</source>

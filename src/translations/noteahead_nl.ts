@@ -10469,6 +10469,10 @@
         <translation>OK</translation>
     </message>
     <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Annuleren</translation>
+    </message>
+    <message>
         <source>Master</source>
         <translation>Master</translation>
     </message>
@@ -15371,6 +15375,10 @@
         <translation>Huidige instellingen opslaan</translation>
     </message>
     <message>
+        <source>Editor</source>
+        <translation>Editor</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Algemeen</translation>
     </message>
@@ -15521,14 +15529,14 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     </message>
 </context>
 <context>
-    <name>SettingsDialog_GeneralSettings</name>
-    <message>
-        <source>General</source>
-        <translation>Algemeen</translation>
-    </message>
+    <name>SettingsDialog_EditorSettings</name>
     <message>
         <source>Editor</source>
         <translation>Editor</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Weergave</translation>
     </message>
     <message>
         <source>Number of lines visible:</source>
@@ -15551,6 +15559,14 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Lettergrootte voor track-/kolomkoppen instellen</translation>
     </message>
     <message>
+        <source>Adaptive Track Count:</source>
+        <translation>Adaptief aantal tracks:</translation>
+    </message>
+    <message>
+        <source>Automatically adjust the number of visible tracks/units based on window width</source>
+        <translation>Het aantal zichtbare tracks automatisch aanpassen aan de vensterbreedte</translation>
+    </message>
+    <message>
         <source>Pattern Peek:</source>
         <translation>Patroonvoorbeeld:</translation>
     </message>
@@ -15565,6 +15581,18 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     <message>
         <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
         <translation>Schrijf zwarte toetsen als kruis of mol volgens de gedetecteerde toonsoort van de song, bijv. Db3 in Ab-majeur. Wanneer uitgeschakeld zijn het altijd kruisen.</translation>
+    </message>
+    <message>
+        <source>Bottom Bar Tips:</source>
+        <translation>Tips in de onderbalk:</translation>
+    </message>
+    <message>
+        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
+        <translation>Toetsenbordtips tonen in de linkerhelft van de onderbalk. Uitgeschakeld gebruiken meldingen de hele balk</translation>
+    </message>
+    <message>
+        <source>Automation</source>
+        <translation>Automatisering</translation>
     </message>
     <message>
         <source>Automation display:</source>
@@ -15591,20 +15619,8 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Breedte van een getekende automatiseringscurve, in pixels</translation>
     </message>
     <message>
-        <source>Adaptive Track Count:</source>
-        <translation>Adaptief aantal tracks:</translation>
-    </message>
-    <message>
-        <source>Automatically adjust the number of visible tracks/units based on window width</source>
-        <translation>Het aantal zichtbare tracks automatisch aanpassen aan de vensterbreedte</translation>
-    </message>
-    <message>
-        <source>Bottom Bar Tips:</source>
-        <translation>Tips in de onderbalk:</translation>
-    </message>
-    <message>
-        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
-        <translation>Toetsenbordtips tonen in de linkerhelft van de onderbalk. Uitgeschakeld gebruiken meldingen de hele balk</translation>
+        <source>Recording</source>
+        <translation>Opname</translation>
     </message>
     <message>
         <source>Auto-add columns (step recording):</source>
@@ -15629,6 +15645,13 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     <message>
         <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
         <translation>Maximaal aantal kolommen waartoe een spoor automatisch uitbreidt bij het opnemen van gelijktijdige noten</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_GeneralSettings</name>
+    <message>
+        <source>General</source>
+        <translation>Algemeen</translation>
     </message>
     <message>
         <source>Session Timer</source>

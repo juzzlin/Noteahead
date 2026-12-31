@@ -10470,6 +10470,10 @@
         <translation>OK</translation>
     </message>
     <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Anuluj</translation>
+    </message>
+    <message>
         <source>Master</source>
         <translation>Master</translation>
     </message>
@@ -15373,6 +15377,10 @@
         <translation>Zapisz bieżące ustawienia</translation>
     </message>
     <message>
+        <source>Editor</source>
+        <translation>Edytor</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Ogólne</translation>
     </message>
@@ -15523,14 +15531,14 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
     </message>
 </context>
 <context>
-    <name>SettingsDialog_GeneralSettings</name>
-    <message>
-        <source>General</source>
-        <translation>Ogólne</translation>
-    </message>
+    <name>SettingsDialog_EditorSettings</name>
     <message>
         <source>Editor</source>
         <translation>Edytor</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Wyświetlanie</translation>
     </message>
     <message>
         <source>Number of lines visible:</source>
@@ -15553,6 +15561,14 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Ustaw rozmiar czcionki nagłówków ścieżek i kolumn</translation>
     </message>
     <message>
+        <source>Adaptive Track Count:</source>
+        <translation>Adaptacyjna liczba ścieżek:</translation>
+    </message>
+    <message>
+        <source>Automatically adjust the number of visible tracks/units based on window width</source>
+        <translation>Automatycznie dostosuj liczbę widocznych ścieżek do szerokości okna</translation>
+    </message>
+    <message>
         <source>Pattern Peek:</source>
         <translation>Podgląd wzorca:</translation>
     </message>
@@ -15567,6 +15583,18 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
     <message>
         <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
         <translation>Zapisuje czarne klawisze jako krzyżyki lub bemole zgodnie z wykrytą tonacją utworu, np. Db3 w As-dur. Gdy wyłączone, zawsze używa krzyżyków.</translation>
+    </message>
+    <message>
+        <source>Bottom Bar Tips:</source>
+        <translation>Wskazówki dolnego paska:</translation>
+    </message>
+    <message>
+        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
+        <translation>Pokaż wskazówki klawiaturowe w lewej połowie dolnego paska. Po wyłączeniu powiadomienia zajmują cały pasek</translation>
+    </message>
+    <message>
+        <source>Automation</source>
+        <translation>Automatyzacja</translation>
     </message>
     <message>
         <source>Automation display:</source>
@@ -15593,20 +15621,8 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Szerokość rysowanej krzywej automatyzacji w pikselach</translation>
     </message>
     <message>
-        <source>Adaptive Track Count:</source>
-        <translation>Adaptacyjna liczba ścieżek:</translation>
-    </message>
-    <message>
-        <source>Automatically adjust the number of visible tracks/units based on window width</source>
-        <translation>Automatycznie dostosuj liczbę widocznych ścieżek do szerokości okna</translation>
-    </message>
-    <message>
-        <source>Bottom Bar Tips:</source>
-        <translation>Wskazówki dolnego paska:</translation>
-    </message>
-    <message>
-        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
-        <translation>Pokaż wskazówki klawiaturowe w lewej połowie dolnego paska. Po wyłączeniu powiadomienia zajmują cały pasek</translation>
+        <source>Recording</source>
+        <translation>Nagrywanie</translation>
     </message>
     <message>
         <source>Auto-add columns (step recording):</source>
@@ -15631,6 +15647,13 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
     <message>
         <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
         <translation>Maksymalna liczba kolumn, do których ścieżka automatycznie się rozszerza podczas nagrywania jednoczesnych nut</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_GeneralSettings</name>
+    <message>
+        <source>General</source>
+        <translation>Ogólne</translation>
     </message>
     <message>
         <source>Session Timer</source>

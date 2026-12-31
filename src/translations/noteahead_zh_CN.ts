@@ -10468,6 +10468,10 @@
         <translation>确定</translation>
     </message>
     <message>
+        <source>Cancel</source>
+        <translation type="unfinished">取消</translation>
+    </message>
+    <message>
         <source>Master</source>
         <translation>主输出</translation>
     </message>
@@ -15369,6 +15373,10 @@
         <translation>保存当前设置</translation>
     </message>
     <message>
+        <source>Editor</source>
+        <translation>编辑器</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>常规</translation>
     </message>
@@ -15519,14 +15527,14 @@ Audio files will appear next to the current project file.</source>
     </message>
 </context>
 <context>
-    <name>SettingsDialog_GeneralSettings</name>
-    <message>
-        <source>General</source>
-        <translation>常规</translation>
-    </message>
+    <name>SettingsDialog_EditorSettings</name>
     <message>
         <source>Editor</source>
         <translation>编辑器</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>显示</translation>
     </message>
     <message>
         <source>Number of lines visible:</source>
@@ -15549,6 +15557,14 @@ Audio files will appear next to the current project file.</source>
         <translation>设置轨道／列标题的字号</translation>
     </message>
     <message>
+        <source>Adaptive Track Count:</source>
+        <translation>自适应轨道数：</translation>
+    </message>
+    <message>
+        <source>Automatically adjust the number of visible tracks/units based on window width</source>
+        <translation>根据窗口宽度自动调整可见轨道数</translation>
+    </message>
+    <message>
         <source>Pattern Peek:</source>
         <translation>模式预览：</translation>
     </message>
@@ -15563,6 +15579,18 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Write black keys as sharps or flats by the key the song is detected to be in, e.g. Db3 in Ab major. When off, they are always sharps.</source>
         <translation>根据检测到的乐曲调号将黑键记为升号或降号，例如在 Ab 大调中记为 Db3。关闭时始终记为升号。</translation>
+    </message>
+    <message>
+        <source>Bottom Bar Tips:</source>
+        <translation>底栏提示：</translation>
+    </message>
+    <message>
+        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
+        <translation>在底栏左半部分显示键盘提示。关闭时通知将占用整条栏</translation>
+    </message>
+    <message>
+        <source>Automation</source>
+        <translation>自动化</translation>
     </message>
     <message>
         <source>Automation display:</source>
@@ -15589,20 +15617,8 @@ Audio files will appear next to the current project file.</source>
         <translation>绘制的自动化曲线宽度（像素）</translation>
     </message>
     <message>
-        <source>Adaptive Track Count:</source>
-        <translation>自适应轨道数：</translation>
-    </message>
-    <message>
-        <source>Automatically adjust the number of visible tracks/units based on window width</source>
-        <translation>根据窗口宽度自动调整可见轨道数</translation>
-    </message>
-    <message>
-        <source>Bottom Bar Tips:</source>
-        <translation>底栏提示：</translation>
-    </message>
-    <message>
-        <source>Show keyboard tips in the left half of the bottom bar. When off, notifications use the whole bar</source>
-        <translation>在底栏左半部分显示键盘提示。关闭时通知将占用整条栏</translation>
+        <source>Recording</source>
+        <translation>录制</translation>
     </message>
     <message>
         <source>Auto-add columns (step recording):</source>
@@ -15627,6 +15643,13 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Maximum number of columns a track automatically expands to when recording simultaneous notes</source>
         <translation>录制同时音符时音轨自动扩展的最大列数</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog_GeneralSettings</name>
+    <message>
+        <source>General</source>
+        <translation>常规</translation>
     </message>
     <message>
         <source>Session Timer</source>
