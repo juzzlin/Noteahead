@@ -56,8 +56,8 @@ QtObject {
 
     // Type, in pixels so that every size is one unit. Body is what a control's label reads in;
     // caption is smaller print beside it.
-    readonly property int captionPixelSize: 10
-    readonly property int bodyPixelSize: 11
-    readonly property int headingPixelSize: 13
-    readonly property int titlePixelSize: 16
+    readonly property int captionPixelSize: 11
+    readonly property int bodyPixelSize: 12
+    readonly property int headingPixelSize: 15
+    readonly property int titlePixelSize: 18
 }

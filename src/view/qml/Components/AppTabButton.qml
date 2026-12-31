@@ -23,7 +23,7 @@ TabButton {
 
     contentItem: Text {
         text: control.text
-        font.pixelSize: Theme.bodyPixelSize + 1
+        font.pixelSize: Theme.bodyPixelSize + 2
         font.bold: control.checked
         color: control.checked ? Theme.textBright : (control.hovered ? Theme.textSecondary : Theme.textMuted)
         horizontalAlignment: Text.AlignHCenter
@@ -32,7 +32,7 @@ TabButton {
     }
 
     background: Rectangle {
-        implicitHeight: 32
+        implicitHeight: control.contentItem ? Math.max(32, control.contentItem.implicitHeight + 12) : 32
         color: control.checked ? Theme.surfacePanel : "transparent"
 
         // The accent along the top edge of the current tab, which is all of it the accent touches
