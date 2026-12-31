@@ -294,6 +294,9 @@ void SpeechSequencerV2::release()
 {
     m_held = false;
     m_sustaining = false;
+    if (m_triggerMode != TriggerMode::Step) {
+        m_active = false;
+    }
 }
 
 void SpeechSequencerV2::stop()

@@ -41,6 +41,8 @@ private slots:
     void test_dialogModel_roundTripAndRequestSettings();
     void test_textToPhonemesV2_incredible_shouldStressCredFlapDAndReduceIble();
     void test_sequencerV2_fitModeStretch_shouldNotStretchPlosivesOrFricatives();
+    void test_phraseAndLineMode_noteOff_shouldStopUtterance();
+    void test_lineFitMode_liveNoteAfterSongNote_shouldNotReuseStaleNoteBeats();
 };
 
 } // namespace noteahead

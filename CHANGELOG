@@ -7,6 +7,8 @@ New features:
 
 Bug fixes:
 
+* Speech V2: stop Phrase and Line utterances on note-off and clear per-note beat lengths after note-on so live BPM-synced playback does not inherit stale song note durations
+
 Other:
 
 14.2.1

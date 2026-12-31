@@ -312,6 +312,10 @@ void Device::processMidiNoteOn(uint8_t note, uint8_t velocity)
         }
         processDeviceMidiNoteOn(*shifted, velocity);
     }
+    {
+        const std::lock_guard<std::recursive_mutex> lock { m_mutex };
+        m_nextNoteBeats.reset();
+    }
 }
 
 Device::LastNoteEvent Device::lastPlayedNote() const
@@ -1144,6 +1148,7 @@ void Device::resetAudio()
         const std::lock_guard<std::recursive_mutex> lock { m_mutex };
         // A reset device has forgotten what it was sent, so the next value has to go through
         m_modulatorMidiValues.clear();
+        m_nextNoteBeats.reset();
     }
     clearActiveNotes();
     m_insertEffectRack.reset();

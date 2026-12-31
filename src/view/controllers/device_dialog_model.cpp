@@ -379,6 +379,7 @@ void DeviceDialogModel::reject()
 void DeviceDialogModel::playNote(int note, double velocity)
 {
     if (auto dev = device(); dev) {
+        dev->setNextNoteBeats(std::nullopt);
         dev->processMidiNoteOn(static_cast<uint8_t>(note), static_cast<uint8_t>(velocity * 127.0));
     }
 }

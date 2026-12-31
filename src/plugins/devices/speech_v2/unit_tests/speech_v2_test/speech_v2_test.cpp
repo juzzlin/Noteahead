@@ -683,6 +683,83 @@ void SpeechV2Test::test_sequencerV2_fitModeStretch_shouldNotStretchPlosivesOrFri
              qPrintable(QString::number(totalFrames) + " vs " + QString::number(expectedFrames)));
 }
 
+void SpeechV2Test::test_phraseAndLineMode_noteOff_shouldStopUtterance()
+{
+    {
+        SpeechV2Device device { "Speech V2" };
+        device.setPhrase("In'credible times.");
+        device.setTriggerMode(static_cast<int>(SpeechSequencer::TriggerMode::Phrase));
+        device.setSyncMode(static_cast<int>(SpeechSequencer::SyncMode::Free));
+
+        device.processMidiNoteOn(48, 100);
+        const auto activeBlock { renderDevice(device, 4096) };
+        QVERIFY(device.hasActiveAudio());
+        QVERIFY(peakAmplitude(activeBlock) > 0.001);
+
+        device.processMidiNoteOff(48);
+        renderDevice(device, static_cast<uint32_t>(SampleRate * 0.08));
+        QVERIFY(!device.hasActiveAudio());
+        const auto silentBlock { renderDevice(device, 1024) };
+        QVERIFY2(peakAmplitude(silentBlock) < 0.001, qPrintable(QString::number(peakAmplitude(silentBlock))));
+    }
+
+    {
+        SpeechV2Device device { "Speech V2" };
+        device.setPhrase("In'credible times.");
+        device.setTriggerMode(static_cast<int>(SpeechSequencer::TriggerMode::Line));
+        device.setSyncMode(static_cast<int>(SpeechSequencer::SyncMode::Fit));
+        device.setSyncLength(12);
+
+        device.processMidiNoteOn(48, 100);
+        const auto activeBlock { renderDevice(device, 4096) };
+        QVERIFY(device.hasActiveAudio());
+        QVERIFY(peakAmplitude(activeBlock) > 0.001);
+
+        // Legato note released while root note is still held must keep speaking.
+        device.processMidiNoteOn(55, 100);
+        renderDevice(device, 2048);
+        device.processMidiNoteOff(55);
+        const auto stillHeldBlock { renderDevice(device, 4096) };
+        QVERIFY(device.hasActiveAudio());
+        QVERIFY(peakAmplitude(stillHeldBlock) > 0.001);
+
+        // Releasing the last held note stops the utterance cleanly.
+        device.processMidiNoteOff(48);
+        renderDevice(device, static_cast<uint32_t>(SampleRate * 0.08));
+        QVERIFY(!device.hasActiveAudio());
+        const auto silentBlock { renderDevice(device, 1024) };
+        QVERIFY2(peakAmplitude(silentBlock) < 0.001, qPrintable(QString::number(peakAmplitude(silentBlock))));
+    }
+}
+
+void SpeechV2Test::test_lineFitMode_liveNoteAfterSongNote_shouldNotReuseStaleNoteBeats()
+{
+    struct ExposedSpeechV2Device : public SpeechV2Device
+    {
+        using SpeechV2Device::SpeechV2Device;
+        using SpeechV2Device::noteBeats;
+    };
+
+    ExposedSpeechV2Device device { "Speech V2" };
+    device.setPhrase("In'credible times.");
+    device.setTriggerMode(static_cast<int>(SpeechSequencer::TriggerMode::Line));
+    device.setSyncMode(static_cast<int>(SpeechSequencer::SyncMode::Fit));
+    device.setSyncLength(4); // 1 beat = 0.5 s at 120 BPM
+
+    device.setNextNoteBeats(40.0);
+    device.processMidiNoteOn(48, 100);
+    QVERIFY(!device.noteBeats().has_value());
+    renderDevice(device, 2048);
+    device.processMidiNoteOff(48);
+    renderDevice(device, static_cast<uint32_t>(SampleRate * 0.08));
+    QVERIFY(!device.hasActiveAudio());
+
+    // Live virtual keyboard note (no setNextNoteBeats call) must use syncLength (0.5 s), not 40 beats.
+    device.processMidiNoteOn(48, 100);
+    renderDevice(device, static_cast<uint32_t>(SampleRate * 0.8));
+    QVERIFY(!device.hasActiveAudio());
+}
+
 } // namespace noteahead
 
 NOTEAHEAD_GUILESS_TEST_MAIN(speech_v2_test, noteahead::SpeechV2Test)
