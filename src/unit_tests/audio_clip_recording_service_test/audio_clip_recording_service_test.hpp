@@ -27,8 +27,12 @@ class AudioClipRecordingServiceTest : public QObject
 private slots:
     void test_arm_trackWithoutInstrument_shouldAddAnAudioTrackDevice();
     void test_arm_externalInstrument_shouldKeepItAndAddADeviceForTheClips();
+    void test_armNewColumn_shouldAddAColumnAndMoveThere();
     void test_finishTake_delayedTrack_shouldPlayWhereItWasHeard();
     void test_arm_recordingAlreadyEnabled_shouldLeaveItEnabled();
+    void test_recordingTurnedOff_shouldDisarm();
+    void test_armNewTrack_shouldAddATrackAndMoveThere();
+    void test_armNewTrack_rackFull_shouldAddNoTrack();
     void test_finishTake_shouldPlaceAClipOnEachPattern();
     void test_finishTake_loop_shouldKeepTheLastRound();
     void test_finishTake_stoppedInCountIn_shouldRemoveTheFile();

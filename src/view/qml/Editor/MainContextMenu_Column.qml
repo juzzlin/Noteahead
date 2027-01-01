@@ -78,19 +78,9 @@ Menu {
         title: qsTr("Audio clips")
         width: rootItem.width
         Action {
-            text: qsTr("Record from input 1")
+            text: qsTr("Record audio...")
             enabled: !UiService.isPlaying()
-            onTriggered: audioClipRecordingService.armInput1(editorService.position.track, editorService.position.column)
-        }
-        Action {
-            text: qsTr("Record from input 2")
-            enabled: !UiService.isPlaying()
-            onTriggered: audioClipRecordingService.armInput2(editorService.position.track, editorService.position.column)
-        }
-        Action {
-            text: qsTr("Record in stereo from inputs 1+2")
-            enabled: !UiService.isPlaying()
-            onTriggered: audioClipRecordingService.armStereo(editorService.position.track, editorService.position.column)
+            onTriggered: UiService.requestRecordAudioDialog()
         }
         Action {
             text: qsTr("Disarm recording")

@@ -79,7 +79,7 @@ AnimatedDialog {
             spacing: 15
 
             Label {
-                text: qsTr("Plays the audio clips on its track.")
+                text: qsTr("Plays the audio clips on its track. Record them with the record button in the toolbar, or import them from the Audio clips menu of a column.")
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true

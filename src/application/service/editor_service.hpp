@@ -416,6 +416,8 @@ public:
     virtual Q_INVOKABLE void setDelayOnCurrentLine(quint8 ticks);
     virtual Q_INVOKABLE quint8 delayAtCurrentPosition() const;
 
+    //! Scrolls sideways to the cursor if it is out of view
+    void ensureFocusedColumnIsVisible();
     virtual bool requestPosition(const Position & position);
     virtual Q_INVOKABLE bool requestPosition(quint64 pattern, quint64 track, quint64 column, qint64 line, quint64 lineColumn);
     virtual Q_INVOKABLE void requestScroll(int steps);
@@ -727,7 +729,6 @@ private:
     void moveCursorToNextTrack();
     void moveCursorToPrevTrack();
     void setHorizontalScrollPosition(double position);
-    void ensureFocusedColumnIsVisible();
     void ensureFocusedTrackIsVisible();
 
     bool setVelocityAtCurrentPosition(uint8_t digit);

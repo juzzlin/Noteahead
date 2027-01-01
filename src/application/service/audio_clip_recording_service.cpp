@@ -53,6 +53,13 @@ AudioClipRecordingService::AudioClipRecordingService(EditorServiceS editorServic
     m_tailTimer.setSingleShot(true);
     connect(&m_tailTimer, &QTimer::timeout, this, &AudioClipRecordingService::stopRecording);
 
+    // A column left armed would look like recording when nothing is recorded
+    connect(m_settingsService.get(), &SettingsService::recordingEnabledChanged, this, [this] {
+        if (!m_settingsService->recordingEnabled()) {
+            m_enabledRecording = false;
+            disarm();
+        }
+    });
     connect(m_editorService.get(), &EditorService::songChanged, this, [this] {
         m_takes.clear();
         disarm();
@@ -98,6 +105,11 @@ AudioInputChannels AudioClipRecordingService::inputChannels() const
     return m_settingsService->recordingInputChannels();
 }
 
+int AudioClipRecordingService::inputChannelsIndex() const
+{
+    return static_cast<int>(inputChannels());
+}
+
 bool AudioClipRecordingService::isStereo() const
 {
     return inputChannels() == AudioInputChannels::Stereo;
@@ -108,9 +120,7 @@ QString AudioClipRecordingService::armedText() const
     if (!m_armedColumn) {
         return {};
     }
-    const auto columnName = m_editorService->columnName(m_armedColumn->first, m_armedColumn->second);
-    const auto trackName = m_editorService->trackName(m_armedColumn->first);
-    const auto name = columnName.isEmpty() ? trackName : trackName + " / " + columnName;
+    const auto name = columnText(m_armedColumn->first, m_armedColumn->second);
     switch (inputChannels()) {
     case AudioInputChannels::Input1:
         return tr("%1: input 1").arg(name);
@@ -122,10 +132,23 @@ QString AudioClipRecordingService::armedText() const
     return tr("%1: inputs 1+2").arg(name);
 }
 
-void AudioClipRecordingService::arm(quint64 trackIndex, quint64 columnIndex, AudioInputChannels channels)
+QString AudioClipRecordingService::columnText(quint64 trackIndex, quint64 columnIndex) const
+{
+    const auto columnName = m_editorService->columnName(trackIndex, columnIndex);
+    const auto trackName = m_editorService->trackName(trackIndex);
+    return columnName.isEmpty() ? trackName : trackName + " / " + columnName;
+}
+
+bool AudioClipRecordingService::playsExternalDevice(quint64 trackIndex) const
+{
+    const auto portName = m_editorService->instrumentPortName(trackIndex);
+    return !portName.isEmpty() && !m_deviceService->isInternalDevice(portName);
+}
+
+bool AudioClipRecordingService::arm(quint64 trackIndex, quint64 columnIndex, AudioInputChannels channels)
 {
     if (!ensureAudioDevice(trackIndex)) {
-        return;
+        return false;
     }
     m_settingsService->setRecordingInputChannels(channels);
     setArmedColumn(ColumnId { trackIndex, columnIndex });
@@ -133,21 +156,49 @@ void AudioClipRecordingService::arm(quint64 trackIndex, quint64 columnIndex, Aud
         m_enabledRecording = true;
         m_settingsService->setRecordingEnabled(true);
     }
+    return true;
 }
 
-void AudioClipRecordingService::armInput1(quint64 trackIndex, quint64 columnIndex)
+bool AudioClipRecordingService::armColumn(quint64 trackIndex, quint64 columnIndex, int inputChannelsIndex)
 {
-    arm(trackIndex, columnIndex, AudioInputChannels::Input1);
+    return arm(trackIndex, columnIndex, static_cast<AudioInputChannels>(inputChannelsIndex));
 }
 
-void AudioClipRecordingService::armInput2(quint64 trackIndex, quint64 columnIndex)
+bool AudioClipRecordingService::armNewColumn(quint64 trackIndex, int inputChannelsIndex)
 {
-    arm(trackIndex, columnIndex, AudioInputChannels::Input2);
+    if (!ensureAudioDevice(trackIndex)) {
+        return false;
+    }
+    const auto before = m_editorService->columnIndices(trackIndex);
+    m_editorService->requestNewColumn(trackIndex);
+    const auto after = m_editorService->columnIndices(trackIndex);
+    const auto added = std::ranges::find_if(after, [&before](auto columnIndex) { return std::ranges::find(before, columnIndex) == before.end(); });
+    if (added == after.end()) {
+        return false;
+    }
+    if (m_editorService->columnName(trackIndex, *added).isEmpty()) {
+        m_editorService->setColumnName(trackIndex, *added, tr("Audio"));
+    }
+    moveTo(trackIndex, *added);
+    return armColumn(trackIndex, *added, inputChannelsIndex);
 }
 
-void AudioClipRecordingService::armStereo(quint64 trackIndex, quint64 columnIndex)
+bool AudioClipRecordingService::armNewTrack(int inputChannelsIndex)
 {
-    arm(trackIndex, columnIndex, AudioInputChannels::Stereo);
+    // Before the track is added, so that a full rack does not leave an empty one behind
+    if (!requireFreeSlot()) {
+        return false;
+    }
+    const auto before = m_editorService->trackIndices();
+    m_editorService->requestNewTrackToRight();
+    const auto after = m_editorService->trackIndices();
+    const auto added = std::ranges::find_if(after, [&before](auto trackIndex) { return std::ranges::find(before, trackIndex) == before.end(); });
+    if (added == after.end()) {
+        return false;
+    }
+    m_editorService->setTrackName(*added, tr("Audio"));
+    moveTo(*added, 0);
+    return armColumn(*added, 0, inputChannelsIndex);
 }
 
 void AudioClipRecordingService::disarm()
@@ -167,10 +218,11 @@ void AudioClipRecordingService::setArmedColumn(std::optional<ColumnId> column)
     emit armedColumnChanged();
 }
 
-bool AudioClipRecordingService::playsExternalDevice(quint64 trackIndex) const
+void AudioClipRecordingService::moveTo(quint64 trackIndex, quint64 columnIndex)
 {
-    const auto portName = m_editorService->instrumentPortName(trackIndex);
-    return !portName.isEmpty() && !m_deviceService->isInternalDevice(portName);
+    const auto position = m_editorService->position();
+    m_editorService->requestPosition(position.pattern, trackIndex, columnIndex, static_cast<qint64>(position.line), 0);
+    m_editorService->ensureFocusedColumnIsVisible();
 }
 
 std::optional<size_t> AudioClipRecordingService::requireFreeSlot()

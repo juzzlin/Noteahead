@@ -24,6 +24,7 @@ Row {
     anchors.verticalCenter: parent.verticalCenter
     spacing: 5
     PlayButton {}
+    RecordButton {}
     PrevButton {}
     StopButton {}
     LoopButton {}

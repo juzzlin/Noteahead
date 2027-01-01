@@ -53,6 +53,8 @@ class AudioClipRecordingService : public QObject
     Q_PROPERTY(bool isStereo READ isStereo NOTIFY armedColumnChanged)
     //! The armed column and its input in words
     Q_PROPERTY(QString armedText READ armedText NOTIFY armedColumnChanged)
+    //! The input to record, as the ordinal of AudioInputChannels
+    Q_PROPERTY(int inputChannelsIndex READ inputChannelsIndex NOTIFY armedColumnChanged)
 
 public:
     using AudioClipServiceS = std::shared_ptr<AudioClipService>;
@@ -71,16 +73,23 @@ public:
     bool hasArmedColumn() const;
     //! What the armed column records
     AudioInputChannels inputChannels() const;
+    int inputChannelsIndex() const;
     bool isStereo() const;
     QString armedText() const;
     //! Arms the column to record the input, see ensureAudioDevice().
-    void arm(quint64 trackIndex, quint64 columnIndex, AudioInputChannels channels);
-    Q_INVOKABLE void armInput1(quint64 trackIndex, quint64 columnIndex);
-    Q_INVOKABLE void armInput2(quint64 trackIndex, quint64 columnIndex);
-    Q_INVOKABLE void armStereo(quint64 trackIndex, quint64 columnIndex);
-    Q_INVOKABLE void disarm();
+    bool arm(quint64 trackIndex, quint64 columnIndex, AudioInputChannels channels);
+    Q_INVOKABLE bool armColumn(quint64 trackIndex, quint64 columnIndex, int inputChannelsIndex);
+    //! Adds a track with an Audio Track device to the right of the cursor, moves there and arms it.
+    //! False, with an error and no new track, if the device rack is full.
+    Q_INVOKABLE bool armNewTrack(int inputChannelsIndex);
+    //! Adds a column to the track, moves there and arms it, so that the audio can be muted apart
+    //! from the notes of the others.
+    Q_INVOKABLE bool armNewColumn(quint64 trackIndex, int inputChannelsIndex);
     //! Whether the track plays an external MIDI device, whose notes still sound along with a take of it
-    bool playsExternalDevice(quint64 trackIndex) const;
+    Q_INVOKABLE bool playsExternalDevice(quint64 trackIndex) const;
+    //! The names of the track and the column
+    Q_INVOKABLE QString columnText(quint64 trackIndex, quint64 columnIndex) const;
+    Q_INVOKABLE void disarm();
     //! Gives a track that cannot play audio clips an Audio Track device for them: as its instrument
     //! if it has none, or beside its external MIDI device. False, with an error, if the rack is full.
     bool ensureAudioDevice(quint64 trackIndex);
@@ -134,6 +143,7 @@ private:
     void setArmedColumn(std::optional<ColumnId> column);
     //! An empty slot of the device rack. Without one, tells the user so.
     std::optional<size_t> requireFreeSlot();
+    void moveTo(quint64 trackIndex, quint64 columnIndex);
     void stopRecording();
     //! The clips the take makes of the first @p frameCount frames of its file
     PatternAudioClipList takeClips(const Take & take, const QString & filePath, uint64_t frameCount, uint32_t sampleRate, TimePoint captureStart, double latencySeconds, bool isRunning) const;

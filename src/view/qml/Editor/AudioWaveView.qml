@@ -173,6 +173,8 @@ Rectangle {
             id: enableRecordingButton
             Layout.fillHeight: true
             Layout.preferredWidth: height
+            // It records to a file of its own, not onto the armed column
+            visible: !audioClipRecordingService.hasArmedColumn
 
             checkable: true
             checked: settingsService.recordingEnabled
@@ -186,7 +188,7 @@ Rectangle {
             }
 
             ToolTip.visible: hovered
-            ToolTip.text: qsTr("Enable audio recording")
+            ToolTip.text: qsTr("Record the input to a separate file whenever the song plays. To record onto a track, use the record button in the toolbar.")
 
             background: Rectangle {
                 radius: height / 2

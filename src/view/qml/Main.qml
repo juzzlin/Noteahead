@@ -857,6 +857,10 @@ ApplicationWindow {
         id: recordingFilesDialog
         anchors.centerIn: parent
     }
+    RecordAudioDialog {
+        id: recordAudioDialog
+        anchors.centerIn: parent
+    }
     RecordingLatencyDialog {
         id: recordingLatencyDialog
         anchors.centerIn: parent
@@ -885,6 +889,11 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         enabled: UiService.isPlaying()
         onActivated: UiService.requestStop()
+    }
+    Shortcut {
+        sequence: "F7"
+        enabled: !UiService.isPlaying()
+        onActivated: UiService.requestRecordAudioDialog()
     }
     Shortcut {
         sequence: "F8"
@@ -1624,6 +1633,7 @@ ApplicationWindow {
         UiService.audioClipLevelDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipLevelDialog.openFor(trackIndex, columnIndex, audioClipId));
         UiService.audioClipNudgeDialogRequested.connect((trackIndex, columnIndex, audioClipId) => audioClipNudgeDialog.openFor(trackIndex, columnIndex, audioClipId));
         UiService.recordingFilesDialogRequested.connect(() => recordingFilesDialog.open());
+        UiService.recordAudioDialogRequested.connect(() => recordAudioDialog.open());
         UiService.recordingLatencyDialogRequested.connect(() => recordingLatencyDialog.open());
         UiService.audioClipMenuRequested.connect((trackIndex, columnIndex, audioClipId, x, y) => audioClipMenu.openFor(trackIndex, columnIndex, audioClipId, x, y));
         UiService.automationCurveMenuRequested.connect((kind, automationId, x, y) => automationCurveMenu.openFor(kind, automationId, x, y));

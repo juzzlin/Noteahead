@@ -7,7 +7,7 @@
 
 <h3>Song Section</h3>
 <ul>
-    <li><strong>Player Controls</strong>: Play, Previous, Stop, and Loop buttons.</li>
+    <li><strong>Player Controls</strong>: Play, Record, Previous, Stop, and Loop buttons. Record is for <a href="#recording-audio">recording audio onto a track</a>.</li>
     <li><strong>POS</strong>: The current position in the <strong>Song Play Order</strong> (0-indexed).</li>
     <li><strong>Skipped Patterns</strong>: <strong>Right-click</strong> on a position button to toggle its "skipped" state. Skipped positions are highlighted in red and will be automatically bypassed during playback. This also immediately updates the total song duration. Note that skipping can only be toggled when the song is stopped.</li>
     <li><strong>PAT</strong>: The <strong>Pattern Index</strong> assigned to the current song position. Changing this allows you to reuse patterns throughout your song.</li>
@@ -75,6 +75,15 @@
     <li><strong>Playback</strong>: Press <strong>SPACE</strong> to start or stop playback.</li>
 </ol>
 <p><code>File => Recent files...</code> lists the projects opened lately. Type in its filter field to narrow the list: every word typed must appear in the name or the folder, in any order and case, and <strong>Enter</strong> opens the first match.</p>
+
+<h3>Recording Audio</h3>
+<ol>
+    <li><strong>Save the project</strong>: recordings are stored next to it.</li>
+    <li><strong>Press the record button</strong> in the toolbar, or <strong>F7</strong>, and choose where the audio goes (the column the cursor is in, a new column on the same track, or a new audio track), the input and the count-in.</li>
+    <li><strong>Record</strong> plays the song from the current position and records until you stop it. <strong>Arm only</strong> opens the input without playing, so that you can check its level at the bottom of the window first; playing the song then records.</li>
+</ol>
+<p>The column stays armed, marked with a red dot in its header, so playing again records a new take over the old one. Click the dot to disarm it. The audio goes through the inserts and sends of its track. A track can hold both notes and audio. To record an external synth, record onto the track that plays it: the track keeps its MIDI port and gets an <strong>Audio Track</strong> device in the Device Rack for the audio. Its notes still play the synth along with the recording, so mute their column afterwards, or record onto a new column to keep the two apart. The input device is chosen in <code>Edit =&gt; Settings...</code>.</p>
+<p>To use a file instead, choose <strong>Column &gt; Audio clips &gt; Import audio...</strong> in the context menu. Right-click a clip for its gain, fades and other tools, and drag it with <strong>Ctrl</strong> to move it.</p>
 
 <h2>Main Context Menu</h2>
 <p>The main context menu can be accessed by <strong>right-clicking</strong> anywhere in the editor view. It provides a comprehensive set of tools for manipulating your sequence at different scopes.</p>
@@ -725,7 +734,7 @@
     <tr><th align="left">Key</th><th align="left">Action</th></tr>
     <tr><td><strong>ESC</strong></td><td>Toggle Edit Mode</td></tr>
     <tr><td><strong>SPACE</strong></td><td>Toggle Play/Stop</td></tr>
-    <tr><td><strong>F5 / F6 / F8</strong></td><td>Play / Stop / Rewind (also available in the <strong>Song</strong> menu and working while a dialog is open)</td></tr>
+    <tr><td><strong>F5 / F6 / F7 / F8</strong></td><td>Play / Stop / Record audio / Rewind (also available in the <strong>Song</strong> menu and working while a dialog is open)</td></tr>
     <tr><td><strong>INSERT</strong></td><td>Insert empty line</td></tr>
     <tr><td><strong>BACKSPACE</strong></td><td>Delete current line (pulls subsequent lines up)</td></tr>
     <tr><td><strong>DELETE</strong></td><td>Clear current event</td></tr>

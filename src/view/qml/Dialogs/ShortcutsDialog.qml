@@ -53,6 +53,10 @@ AnimatedDialog {
             description: qsTr("Stop playing")
         },
         {
+            key: qsTr("F7"),
+            description: qsTr("Record audio onto a track")
+        },
+        {
             key: qsTr("F8"),
             description: qsTr("Rewind to the start of the song and reset track settings")
         },

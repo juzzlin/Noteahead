@@ -36,6 +36,12 @@ Menu {
         onTriggered: UiService.requestStop()
     }
     ShortcutHintAction {
+        text: qsTr("Record audio...")
+        shortcutHint: "F7"
+        enabled: !UiService.isPlaying()
+        onTriggered: UiService.requestRecordAudioDialog()
+    }
+    ShortcutHintAction {
         text: qsTr("Rewind")
         shortcutHint: "F8"
         enabled: !UiService.isPlaying()

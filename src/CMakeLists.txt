@@ -179,6 +179,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Dialogs/ParameterAutomationTargets.js
     ${QML_BASE_DIR}/Dialogs/PitchBendAutomationModel.qml
     ${QML_BASE_DIR}/Dialogs/RecordingFilesDialog.qml
+    ${QML_BASE_DIR}/Dialogs/RecordAudioDialog.qml
     ${QML_BASE_DIR}/Dialogs/RecordingLatencyDialog.qml
     ${QML_BASE_DIR}/Dialogs/RecentFilesDialog.qml
     ${QML_BASE_DIR}/Dialogs/RenderProgressDialog.qml
@@ -261,6 +262,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/ToolBar/MainToolBar.qml
     ${QML_BASE_DIR}/ToolBar/PlayerButtons/LoopButton.qml
     ${QML_BASE_DIR}/ToolBar/PlayerButtons/PlayButton.qml
+    ${QML_BASE_DIR}/ToolBar/PlayerButtons/RecordButton.qml
     ${QML_BASE_DIR}/ToolBar/PlayerButtons/PrevButton.qml
     ${QML_BASE_DIR}/ToolBar/PlayerButtons/StopButton.qml
     ${QML_BASE_DIR}/ToolBar/PlayerControls.qml

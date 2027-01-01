@@ -1132,6 +1132,8 @@ void Application::connectPlayerService()
     connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::armedColumnChanged, this, [this]() {
         m_audioService->setInputMonitoring(m_audioClipRecordingService->armedColumn() ? std::optional { m_audioClipRecordingService->inputChannels() } : std::nullopt);
     });
+    // Arming turns recording on in the settings, where it would stay for the next start
+    connect(m_application.get(), &QCoreApplication::aboutToQuit, m_audioClipRecordingService.get(), &AudioClipRecordingService::disarm);
     connect(m_audioClipRecordingService.get(), &AudioClipRecordingService::stopRecordingRequested, this, [this]() {
         m_audioService->stopRecording(m_playerService->tick());
     });

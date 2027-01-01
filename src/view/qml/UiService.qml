@@ -34,6 +34,7 @@ QtObject {
     signal audioClipLevelDialogRequested(int trackIndex, int columnIndex, int audioClipId)
     signal audioClipNudgeDialogRequested(int trackIndex, int columnIndex, int audioClipId)
     signal recordingFilesDialogRequested
+    signal recordAudioDialogRequested
     signal recordingLatencyDialogRequested
     signal audioClipMenuRequested(int trackIndex, int columnIndex, int audioClipId, int globalX, int globalY)
     signal automationCurveMenuRequested(int kind, int automationId, int globalX, int globalY)
@@ -591,6 +592,11 @@ QtObject {
     function requestRecordingFilesDialog(): void {
         if (!isPlaying()) {
             recordingFilesDialogRequested();
+        }
+    }
+    function requestRecordAudioDialog(): void {
+        if (!isPlaying()) {
+            recordAudioDialogRequested();
         }
     }
     function requestRecordingLatencyDialog(): void {
