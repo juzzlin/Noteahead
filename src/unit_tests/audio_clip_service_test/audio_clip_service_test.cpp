@@ -432,7 +432,7 @@ void AudioClipServiceTest::test_moveAudioClipToCursor_shouldKeepItsOffset()
     QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 20, 7) }));
 }
 
-void AudioClipServiceTest::test_nudgeAudioClip_shouldNudgeTheTakeInOneUndo()
+void AudioClipServiceTest::test_audioClipNudge_end_shouldNudgeTheTakeInOneUndo()
 {
     const auto editorService = makeEditorService();
     AudioClipService service { editorService };
@@ -446,7 +446,10 @@ void AudioClipServiceTest::test_nudgeAudioClip_shouldNudgeTheTakeInOneUndo()
     editorService->setAudioClips({ 1, 0, 0 }, { rest });
     editorService->setAudioClips({ 1, 1, 0 }, { other });
 
-    service.nudgeAudioClip(0, 0, 1, -10);
+    service.beginAudioClipNudge(0, 0, 1);
+    service.showAudioClipNudge(-20);
+    service.showAudioClipNudge(-10);
+    service.endAudioClipNudge();
 
     QCOMPARE(editorService->audioClips({ 1, 0, 0 }).at(0).startFrame, int64_t { 4800 + 480 });
     QVERIFY(editorService->audioClips({ 0, 0, 0 }) != (AudioClipList { makeClip(1, 4, 0) }));
@@ -455,6 +458,52 @@ void AudioClipServiceTest::test_nudgeAudioClip_shouldNudgeTheTakeInOneUndo()
     editorService->undo();
     QCOMPARE(editorService->audioClips({ 0, 0, 0 }), (AudioClipList { makeClip(1, 4, 0) }));
     QCOMPARE(editorService->audioClips({ 1, 0, 0 }), (AudioClipList { rest }));
+}
+
+void AudioClipServiceTest::test_audioClipNudge_shown_shouldNotChangeTheSong()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    const AudioClipList clips { makeClip(1, 4, 0) };
+    editorService->setAudioClips({ 0, 0, 0 }, clips);
+    editorService->setIsModified(false);
+    QSignalSpy shownSpy { &service, &AudioClipService::shownAudioClipsChanged };
+
+    service.beginAudioClipNudge(0, 0, 1);
+    service.showAudioClipNudge(-10);
+
+    QCOMPARE(shownSpy.count(), 1);
+    QVERIFY(service.shownAudioClips({ 0, 0, 0 }) != clips);
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), clips);
+
+    service.showAudioClipNudge(0);
+    QCOMPARE(service.shownAudioClips({ 0, 0, 0 }), clips);
+
+    service.showAudioClipNudge(25);
+    service.cancelAudioClipNudge();
+
+    QCOMPARE(service.shownAudioClips({ 0, 0, 0 }), clips);
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), clips);
+    QVERIFY(!editorService->isModified());
+}
+
+void AudioClipServiceTest::test_audioClipNudge_patternChangedMeanwhile_shouldNudgeTheSameTake()
+{
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    editorService->setCurrentPattern(1);
+    editorService->setCurrentPattern(0);
+    const AudioClipList clips { makeClip(1, 4, 0) };
+    editorService->setAudioClips({ 0, 0, 0 }, clips);
+
+    service.beginAudioClipNudge(0, 0, 1);
+    service.showAudioClipNudge(-10);
+    const auto shown = service.shownAudioClips({ 0, 0, 0 });
+    editorService->setCurrentPattern(1);
+    service.endAudioClipNudge();
+
+    QVERIFY(shown != clips);
+    QCOMPARE(editorService->audioClips({ 0, 0, 0 }), shown);
 }
 
 void AudioClipServiceTest::test_autoTrimAudioClip_shouldTrimTheSilence()

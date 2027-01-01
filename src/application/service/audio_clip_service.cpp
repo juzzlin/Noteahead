@@ -68,6 +68,7 @@ AudioClipService::AudioClipService(EditorServiceS editorService, QObject * paren
             setClipToPaste({});
         }
         m_drag.reset();
+        m_nudge.reset();
         endRecording();
         m_recordedWaveforms.clear();
         m_reportedMissingFiles.clear();
@@ -464,21 +465,56 @@ void AudioClipService::moveAudioClipToCursor(quint64 trackIndex, quint64 columnI
     }
 }
 
-void AudioClipService::nudgeAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int milliseconds)
+void AudioClipService::beginAudioClipNudge(quint64 trackIndex, quint64 columnIndex, quint64 clipId)
 {
-    const auto clip = findAudioClip(currentColumnAddress(trackIndex, columnIndex), clipId);
-    if (!clip || !milliseconds) {
-        return;
+    cancelAudioClipNudge();
+    if (const auto clip = findAudioClip(currentColumnAddress(trackIndex, columnIndex), clipId); clip) {
+        m_nudge = Nudge { clip->filePath, 0, {} };
     }
-    auto changes = columnsWithFile(clip->filePath);
+}
+
+void AudioClipService::showAudioClipNudge(int milliseconds)
+{
+    if (m_nudge && m_nudge->milliseconds != milliseconds) {
+        m_nudge->milliseconds = milliseconds;
+        m_nudge->shownColumns = nudgedColumns(m_nudge->filePath, milliseconds);
+        emit shownAudioClipsChanged();
+    }
+}
+
+void AudioClipService::endAudioClipNudge()
+{
+    if (m_nudge) {
+        const auto nudge = *m_nudge;
+        m_nudge.reset();
+        // From the song as it is now, which may have changed since the nudge was shown
+        m_editorService->setAudioClips(nudgedColumns(nudge.filePath, nudge.milliseconds));
+        emit shownAudioClipsChanged();
+    }
+}
+
+void AudioClipService::cancelAudioClipNudge()
+{
+    if (m_nudge) {
+        m_nudge.reset();
+        emit shownAudioClipsChanged();
+    }
+}
+
+AudioClipService::ColumnAudioClips AudioClipService::nudgedColumns(const std::string & filePath, int milliseconds) const
+{
+    auto columns = columnsWithFile(filePath);
+    if (!milliseconds) {
+        return columns;
+    }
     auto nextFreeId = m_editorService->nextFreeAudioClipId();
-    for (auto && [columnAddress, clips] : changes) {
-        clips = nudgedAudioClips(clips, clip->filePath, milliseconds / 1000.0, timing(), patternTicks(std::get<0>(columnAddress)), nextFreeId);
+    for (auto && [columnAddress, clips] : columns) {
+        clips = nudgedAudioClips(clips, filePath, milliseconds / 1000.0, timing(), patternTicks(std::get<0>(columnAddress)), nextFreeId);
         for (auto && placed : clips) {
             nextFreeId = std::max(nextFreeId, placed.id + 1);
         }
     }
-    m_editorService->setAudioClips(changes);
+    return columns;
 }
 
 AudioClipService::ColumnAudioClips AudioClipService::columnsWithFile(const std::string & filePath) const
@@ -684,6 +720,11 @@ AudioClipList AudioClipService::shownAudioClips(ColumnAddress columnAddress) con
 {
     if (m_recording) {
         if (const auto it = std::ranges::find(m_recording->columns, columnAddress, &ColumnAudioClips::value_type::first); it != m_recording->columns.end()) {
+            return it->second;
+        }
+    }
+    if (m_nudge) {
+        if (const auto it = std::ranges::find(m_nudge->shownColumns, columnAddress, &ColumnAudioClips::value_type::first); it != m_nudge->shownColumns.end()) {
             return it->second;
         }
     }

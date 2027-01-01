@@ -105,8 +105,14 @@ public:
 
     //! Moves a clip of the current pattern to the line of the cursor, as much after the line as it was.
     Q_INVOKABLE void moveAudioClipToCursor(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
-    //! Plays the audio of a clip later, or earlier when negative, in every clip of the same file.
-    Q_INVOKABLE void nudgeAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId, int milliseconds);
+    //! Starts to nudge the audio of a clip of the current pattern, in every clip of the same file.
+    Q_INVOKABLE void beginAudioClipNudge(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
+    //! Shows the audio as much later, or earlier when negative, than where it is in the song. Nothing
+    //! changes in the song before the end.
+    Q_INVOKABLE void showAudioClipNudge(int milliseconds);
+    //! Leaves the audio where it is shown, as one step to undo.
+    Q_INVOKABLE void endAudioClipNudge();
+    Q_INVOKABLE void cancelAudioClipNudge();
     //! Trims the silence off both ends of a clip, its audio staying where it is.
     Q_INVOKABLE void autoTrimAudioClip(quint64 trackIndex, quint64 columnIndex, quint64 clipId);
 
@@ -138,7 +144,7 @@ public:
     void endRecording(const std::string & filePath);
     void endRecording();
 
-    //! The clips of a column as they are to be drawn, a drag or a recording included.
+    //! The clips of a column as they are to be drawn, a drag, a nudge or a recording included.
     AudioClipList shownAudioClips(ColumnAddress columnAddress) const;
 
 signals:
@@ -189,6 +195,8 @@ private:
 
     //! The clips of every column that has a clip of the file
     ColumnAudioClips columnsWithFile(const std::string & filePath) const;
+    //! The same with the audio of the file played later
+    ColumnAudioClips nudgedColumns(const std::string & filePath, int milliseconds) const;
 
     using AudioBlockHandler = std::function<void(std::span<const float> samples, size_t channelCount, int64_t position)>;
     //! Hands a file over a block at a time. False if it cannot be read.
@@ -209,6 +217,15 @@ private:
     };
 
     std::optional<Drag> m_drag;
+
+    struct Nudge
+    {
+        std::string filePath;
+        int milliseconds { 0 };
+        ColumnAudioClips shownColumns;
+    };
+
+    std::optional<Nudge> m_nudge;
 
     struct Recording
     {

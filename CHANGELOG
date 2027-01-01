@@ -13,7 +13,7 @@ New features:
 
   - Copied, cut and pasted with columns, tracks and patterns, or one at a time from the menu of a clip
 
-  - Move a clip or trim its ends with Ctrl+drag (Shift for off the lines), nudge a take in milliseconds, or trim the silence around a clip
+  - Move a clip or trim its ends with Ctrl+drag (Shift for off the lines), nudge a take in milliseconds while watching it move, or trim the silence around a clip
 
   - Gain, normalizing and fades for each clip
 

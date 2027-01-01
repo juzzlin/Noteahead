@@ -24,22 +24,24 @@ AnimatedDialog {
     id: root
     title: "<strong>" + qsTr("Nudge audio clip") + "</strong>"
     modal: true
+    // The clip moves in the editor as the number changes, so it is not to be dimmed or covered
+    dim: false
+    x: parent ? Math.round((parent.width - width) / 2) : 0
+    y: parent ? parent.height - height - 20 : 0
     width: parent ? parent.width * Constants.defaultDialogScale : 400
     standardButtons: Dialog.Ok | Dialog.Cancel
 
-    property int trackIndex: 0
-    property int columnIndex: 0
-    property int audioClipId: 0
-
     function openFor(trackIndex: int, columnIndex: int, audioClipId: int): void {
-        root.trackIndex = trackIndex;
-        root.columnIndex = columnIndex;
-        root.audioClipId = audioClipId;
         spinBox.value = 0;
+        audioClipService.beginAudioClipNudge(trackIndex, columnIndex, audioClipId);
         root.open();
     }
 
-    onAccepted: audioClipService.nudgeAudioClip(root.trackIndex, root.columnIndex, root.audioClipId, spinBox.value)
+    onAccepted: {
+        audioClipService.showAudioClipNudge(spinBox.value);
+        audioClipService.endAudioClipNudge();
+    }
+    onClosed: audioClipService.cancelAudioClipNudge() // Nothing is left to cancel once accepted
 
     contentItem: ColumnLayout {
         spacing: 10
@@ -54,6 +56,16 @@ AnimatedDialog {
                 to: 1000
                 editable: true
                 focus: true
+                onValueChanged: audioClipService.showAudioClipNudge(value)
+                Connections {
+                    target: spinBox.contentItem
+                    // The value follows only once the typing is done
+                    function onTextEdited(): void {
+                        if (spinBox.contentItem.acceptableInput) {
+                            audioClipService.showAudioClipNudge(spinBox.valueFromText(spinBox.contentItem.text, spinBox.locale));
+                        }
+                    }
+                }
                 Keys.onReturnPressed: {
                     focus = false; // Takes the number being typed
                     root.accept();

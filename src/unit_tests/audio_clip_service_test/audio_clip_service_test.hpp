@@ -42,7 +42,9 @@ private slots:
     void test_dragAudioClip_overAnother_shouldBringItBack();
     void test_dragAudioClip_cancelled_shouldChangeNothing();
     void test_moveAudioClipToCursor_shouldKeepItsOffset();
-    void test_nudgeAudioClip_shouldNudgeTheTakeInOneUndo();
+    void test_audioClipNudge_end_shouldNudgeTheTakeInOneUndo();
+    void test_audioClipNudge_shown_shouldNotChangeTheSong();
+    void test_audioClipNudge_patternChangedMeanwhile_shouldNudgeTheSameTake();
     void test_autoTrimAudioClip_shouldTrimTheSilence();
     void test_normalizeAudioClip_shouldGiveTheRecordingOneGain();
     void test_setAudioClipLevels_shouldFadeTheOneClipOnly();

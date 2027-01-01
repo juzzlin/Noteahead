@@ -851,7 +851,6 @@ ApplicationWindow {
     }
     AudioClipNudgeDialog {
         id: audioClipNudgeDialog
-        anchors.centerIn: parent
     }
     RecordingFilesDialog {
         id: recordingFilesDialog
