@@ -897,25 +897,48 @@ MixingOverviewService::MixingOverviewService(DeviceServiceS deviceService,
 {
 }
 
-MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanResult * audioScan) const
+namespace {
+
+struct PortUsage
 {
-    Report report {};
-    if (!m_deviceService) {
-        return report;
-    }
+    int totalNotes = 0;
+    std::optional<int> lowestMidi;
+    std::set<size_t> trackIndices;
+    bool anyUnmutedTrack = false;
+    bool hasNonDrumTrack = false;
+    std::vector<NoteSpan> activeNotes;
+};
 
-    const auto song { m_editorService ? m_editorService->song() : nullptr };
+struct DeviceAudit
+{
+    int slot = -1;
+    std::shared_ptr<Device> device;
+    bool isSubMixer = false;
+    int ownerSubMixer = -1;
+    bool muted = false;
+    QString label;
+    QString typeName;
+    QString trackNames;
+    double faderDb = 0.0;
+    double gainDb = 0.0;
+    double effectiveHpfHz = 0.0;
+    bool isKick = false;
+    bool isBass = false;
+    bool isDrumKit = false;
+    ChainEqAnalysis chain;
+    PortUsage usage;
+};
 
-    // Collect note counts and lowest/repeated pitches per device port from active play order
-    struct PortUsage
-    {
-        int totalNotes { 0 };
-        std::optional<int> lowestMidi;
-        std::set<size_t> trackIndices;
-        bool anyUnmutedTrack { false };
-        bool hasNonDrumTrack { false };
-        std::vector<NoteSpan> activeNotes;
-    };
+struct AnalyzeContext
+{
+    DeviceService * deviceService = nullptr;
+    const EditorService * editorService = nullptr;
+    const MixerService * mixerService = nullptr;
+    const SideChainService * sideChainService = nullptr;
+    const AutomationService * automationService = nullptr;
+    std::shared_ptr<Song> song;
+    const MixAudioScanResult * audioScan = nullptr;
+    MixingOverviewService::Report report;
 
     std::map<QString, PortUsage> portUsage;
     std::map<int, int> highRegisterPitchCounts;
@@ -925,16 +948,86 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     double linesPerBeat { 4.0 };
     std::set<size_t> activePatterns;
 
-    if (song) {
-        const auto overview { SongOverview::build(*song) };
-        linesPerBeat = static_cast<double>(std::max<size_t>(1, overview.linesPerBeat));
+    std::map<int, DeviceAudit> auditsBySlot;
+    std::vector<int> orderedSlots;
+    std::map<int, std::vector<int>> subMixerMemberSlots;
+    std::map<int, MixAudioScanResult::DevicePeak> peaksBySlot;
+
+    std::vector<TimedSource> lowMidScoopSources;
+    QStringList activeLowMidScoopNames;
+    std::vector<int> lowEndBoostSlots;
+    std::map<int, std::vector<TimeSpan>> lowEndBoostSpans;
+    QStringList activeLowEndBoostNames;
+    QStringList simultaneousLowEndBoostNames;
+    QStringList missingHpfNames;
+    QStringList activeLrImbalanceNames;
+    int firstMissingHpfSlot = -1;
+
+    std::vector<int> activeKickSlots;
+    std::vector<int> activeBassSlots;
+    std::set<int> sidechainTargetsInUse;
+    double noteOverlapWindow = 2.0;
+
+    void addFinding(MixingOverviewService::Finding f)
+    {
+        if (f.severity == MixingOverviewService::Severity::Issue) {
+            report.issueCount++;
+        } else if (f.severity == MixingOverviewService::Severity::Warning) {
+            report.warningCount++;
+        } else {
+            report.infoCount++;
+        }
+        report.findings.push_back(std::move(f));
+    }
+
+    bool isSlotHealthy(int s) const
+    {
+        const auto it = peaksBySlot.find(s);
+        return it != peaksBySlot.end() && !it->second.clipped && it->second.peakDb < -3.0f;
+    }
+
+    static bool isPercussiveAudit(const DeviceAudit & audit)
+    {
+        return audit.isKick || audit.isDrumKit || audit.typeName == Constants::snareSynthDeviceName()
+          || audit.typeName == Constants::stereoPercussionsDeviceName()
+          || (!audit.usage.trackIndices.empty() && !audit.usage.hasNonDrumTrack);
+    }
+
+    std::vector<TimeSpan> auditActiveSpans(const DeviceAudit & audit, bool excludeDrums) const
+    {
+        if (!audit.isSubMixer) {
+            return buildEffectiveSpans(audit.usage.activeNotes, isPercussiveAudit(audit), linesPerBeat);
+        }
+        std::vector<TimeSpan> combined;
+        if (const auto mIt = subMixerMemberSlots.find(audit.slot); mIt != subMixerMemberSlots.end()) {
+            for (const int ms : mIt->second) {
+                const auto & mAudit = auditsBySlot.at(ms);
+                if (mAudit.muted || mAudit.usage.activeNotes.empty()) {
+                    continue;
+                }
+                if (excludeDrums && (mAudit.isKick || mAudit.isDrumKit || mAudit.typeName == Constants::snareSynthDeviceName())) {
+                    continue;
+                }
+                auto memberSpans = buildEffectiveSpans(mAudit.usage.activeNotes, isPercussiveAudit(mAudit), linesPerBeat);
+                combined.insert(combined.end(), memberSpans.begin(), memberSpans.end());
+            }
+        }
+        return mergeTimeSpans(std::move(combined));
+    }
+};
+
+void collectSongPortUsage(AnalyzeContext & ctx)
+{
+    if (ctx.song) {
+        const auto overview { SongOverview::build(*ctx.song) };
+        ctx.linesPerBeat = static_cast<double>(std::max<size_t>(1, overview.linesPerBeat));
         for (const auto & tr : overview.tracks) {
-            const auto port { m_editorService->instrumentPortName(tr.index) };
-            const bool muted { m_mixerService ? m_mixerService->isTrackMuted(tr.index) : false };
-            const auto inst { song->instrument(tr.index) };
+            const auto port { ctx.editorService->instrumentPortName(tr.index) };
+            const bool muted { ctx.mixerService ? ctx.mixerService->isTrackMuted(tr.index) : false };
+            const auto inst { ctx.song->instrument(tr.index) };
             const bool isDrum { inst && inst->settings().drumTrack };
             if (!port.isEmpty()) {
-                auto & pu { portUsage[port] };
+                auto & pu { ctx.portUsage[port] };
                 pu.trackIndices.insert(tr.index);
                 if (!muted) {
                     pu.anyUnmutedTrack = true;
@@ -948,20 +1041,20 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             if (row.skipped) {
                 continue;
             }
-            activePatterns.insert(row.pattern);
+            ctx.activePatterns.insert(row.pattern);
             const auto patIt { overview.patterns.find(row.pattern) };
             if (patIt == overview.patterns.end()) {
                 continue;
             }
             for (const auto & note : patIt->second.notes) {
                 const bool trackMuted {
-                    (m_mixerService && (m_mixerService->isTrackMuted(note.track) || m_mixerService->isColumnMuted(note.track, note.column)))
+                    (ctx.mixerService && (ctx.mixerService->isTrackMuted(note.track) || ctx.mixerService->isColumnMuted(note.track, note.column)))
                     || row.isSilenced(note.track, note.column)
                 };
-                totalSongNotes++;
-                const auto port { m_editorService->instrumentPortName(note.track) };
+                ctx.totalSongNotes++;
+                const auto port { ctx.editorService->instrumentPortName(note.track) };
                 if (!port.isEmpty()) {
-                    auto & pu { portUsage[port] };
+                    auto & pu { ctx.portUsage[port] };
                     pu.totalNotes++;
                     if (!pu.lowestMidi || static_cast<int>(note.pitch) < *pu.lowestMidi) {
                         pu.lowestMidi = static_cast<int>(note.pitch);
@@ -973,69 +1066,51 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                     }
                 }
                 if (!trackMuted && note.pitch >= 60) {
-                    const auto inst { song->instrument(note.track) };
+                    const auto inst { ctx.song->instrument(note.track) };
                     if (!(inst && inst->settings().drumTrack)) {
-                        highRegisterPitchCounts[note.pitch]++;
-                        highRegisterPitchTracks[note.pitch].insert(m_editorService->trackName(note.track));
-                        totalHighRegisterHits++;
+                        ctx.highRegisterPitchCounts[note.pitch]++;
+                        ctx.highRegisterPitchTracks[note.pitch].insert(ctx.editorService->trackName(note.track));
+                        ctx.totalHighRegisterHits++;
                     }
                 }
             }
         }
-        for (auto & [port, pu] : portUsage) {
+        for (auto & [port, pu] : ctx.portUsage) {
             std::ranges::sort(pu.activeNotes, [](const NoteSpan & a, const NoteSpan & b) {
                 return a.startLine < b.startLine;
             });
         }
     }
 
-    struct DeviceAudit
-    {
-        int slot { -1 };
-        std::shared_ptr<Device> device;
-        bool isSubMixer { false };
-        int ownerSubMixer { -1 };
-        bool muted { false };
-        QString label;
-        QString typeName;
-        QString trackNames;
-        double faderDb { 0.0 };
-        double gainDb { 0.0 };
-        double effectiveHpfHz { 0.0 };
-        bool isKick { false };
-        bool isBass { false };
-        bool isDrumKit { false };
-        ChainEqAnalysis chain;
-        PortUsage usage;
-    };
+}
 
-    const int slotCount { static_cast<int>(Constants::deviceRackSize()) };
-    std::map<int, DeviceAudit> auditsBySlot;
-    std::vector<int> orderedSlots;
+void collectDeviceAudits(AnalyzeContext & ctx)
+{
+    const int slotCount = static_cast<int>(Constants::deviceRackSize());
 
     for (int pos = 0; pos < slotCount; pos++) {
-        const int slot { static_cast<int>(m_deviceService->slotAt(static_cast<size_t>(pos))) };
-        const auto device { m_deviceService->device(static_cast<size_t>(slot)) };
+        const int slot { static_cast<int>(ctx.deviceService->slotAt(static_cast<size_t>(pos))) };
+        const auto device { ctx.deviceService->device(static_cast<size_t>(slot)) };
         if (!device || !device->producesAudio()) {
             continue;
         }
         DeviceAudit audit {};
         audit.slot = slot;
         audit.device = device;
-        audit.isSubMixer = !m_deviceService->subMixerMembers(slot).isEmpty();
-        audit.ownerSubMixer = m_deviceService->subMixerOwningSlot(slot);
+        audit.isSubMixer = !ctx.deviceService->subMixerMembers(slot).isEmpty();
+        audit.ownerSubMixer = ctx.deviceService->subMixerOwningSlot(slot);
         audit.typeName = QString::fromStdString(device->typeName());
         const auto devName { QString::fromStdString(device->name()) };
-        if (auto it { portUsage.find(devName) }; it != portUsage.end()) {
+        if (auto it { ctx.portUsage.find(devName) }; it != ctx.portUsage.end()) {
             audit.usage = it->second;
             QStringList names;
             for (const size_t ti : audit.usage.trackIndices) {
-                names << m_editorService->trackName(ti);
+                names << ctx.editorService->trackName(ti);
             }
             audit.trackNames = names.join(", ");
         }
         audit.label = audit.trackNames.isEmpty() ? devName : QString { "%1 (%2)" }.arg(audit.trackNames, audit.typeName);
-        audit.muted = device->muted() || m_deviceService->isDeviceSoloSilenced(static_cast<size_t>(slot)) || (!audit.isSubMixer && !audit.usage.trackIndices.empty() && !audit.usage.anyUnmutedTrack);
+        audit.muted = device->muted() || ctx.deviceService->isDeviceSoloSilenced(static_cast<size_t>(slot)) || (!audit.isSubMixer && !audit.usage.trackIndices.empty() && !audit.usage.anyUnmutedTrack);
         audit.faderDb = linearToDbClamped(device->faderGain());
         audit.gainDb = linearToDbClamped(static_cast<double>(device->linearGain()));
         audit.chain = inspectEffectRackChain(device->insertEffectRack());
@@ -1044,110 +1119,55 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         audit.isBass = isBassDeviceType(audit.typeName);
         audit.isDrumKit = isDrumKitDeviceType(audit.typeName);
 
-        orderedSlots.push_back(slot);
-        auditsBySlot.emplace(slot, std::move(audit));
+        ctx.orderedSlots.push_back(slot);
+        ctx.auditsBySlot.emplace(slot, std::move(audit));
     }
 
     // Track SubMixer member flags for downstream checks
-    std::map<int, std::vector<int>> subMixerMemberSlots;
-    for (const int slot : orderedSlots) {
-        const auto & a { auditsBySlot.at(slot) };
+    for (const int slot : ctx.orderedSlots) {
+        const auto & a { ctx.auditsBySlot.at(slot) };
         if (a.ownerSubMixer >= 0) {
-            subMixerMemberSlots[a.ownerSubMixer].push_back(slot);
+            ctx.subMixerMemberSlots[a.ownerSubMixer].push_back(slot);
         }
     }
 
-    const auto isPercussiveAudit = [](const DeviceAudit & audit) {
-        return audit.isKick || audit.isDrumKit || audit.typeName == Constants::snareSynthDeviceName()
-          || audit.typeName == Constants::stereoPercussionsDeviceName()
-          || (!audit.usage.trackIndices.empty() && !audit.usage.hasNonDrumTrack);
-    };
-    const auto auditActiveSpans = [&](const DeviceAudit & audit, bool excludeDrums) {
-        if (!audit.isSubMixer) {
-            return buildEffectiveSpans(audit.usage.activeNotes, isPercussiveAudit(audit), linesPerBeat);
-        }
-        std::vector<TimeSpan> combined;
-        if (const auto mIt { subMixerMemberSlots.find(audit.slot) }; mIt != subMixerMemberSlots.end()) {
-            for (const int ms : mIt->second) {
-                const auto & mAudit { auditsBySlot.at(ms) };
-                if (mAudit.muted || mAudit.usage.activeNotes.empty()) {
-                    continue;
-                }
-                if (excludeDrums && (mAudit.isKick || mAudit.isDrumKit || mAudit.typeName == Constants::snareSynthDeviceName())) {
-                    continue;
-                }
-                auto memberSpans { buildEffectiveSpans(mAudit.usage.activeNotes, isPercussiveAudit(mAudit), linesPerBeat) };
-                combined.insert(combined.end(), memberSpans.begin(), memberSpans.end());
-            }
-        }
-        return mergeTimeSpans(std::move(combined));
-    };
-
-    auto addFinding = [&report](Finding f) {
-        if (f.severity == Severity::Issue) {
-            report.issueCount++;
-        } else if (f.severity == Severity::Warning) {
-            report.warningCount++;
-        } else {
-            report.infoCount++;
-        }
-        report.findings.push_back(std::move(f));
-    };
-
-    // --- Track / Device / SubMixer Rules ---
-    std::vector<TimedSource> lowMidScoopSources;
-    QStringList activeLowMidScoopNames;
-    std::vector<int> lowEndBoostSlots;
-    std::map<int, std::vector<TimeSpan>> lowEndBoostSpans;
-    QStringList activeLowEndBoostNames;
-    QStringList simultaneousLowEndBoostNames;
-    QStringList missingHpfNames;
-    QStringList activeLrImbalanceNames;
-    int firstMissingHpfSlot { -1 };
-
-    std::vector<int> activeKickSlots;
-    std::vector<int> activeBassSlots;
-    std::set<int> sidechainTargetsInUse;
-    const double noteOverlapWindow { std::max(1.0, 0.5 * linesPerBeat) };
-
-    std::map<int, MixAudioScanResult::DevicePeak> peaksBySlot;
-    if (audioScan && audioScan->isValid) {
-        for (const auto & dp : audioScan->devicePeaks) {
-            peaksBySlot[dp.slot] = dp;
+    ctx.noteOverlapWindow = std::max(1.0, 0.5 * ctx.linesPerBeat);
+    if (ctx.audioScan && ctx.audioScan->isValid) {
+        for (const auto & dp : ctx.audioScan->devicePeaks) {
+            ctx.peaksBySlot[dp.slot] = dp;
         }
     }
-    const auto isSlotHealthy = [&](int s) {
-        const auto it { peaksBySlot.find(s) };
-        return it != peaksBySlot.end() && !it->second.clipped && it->second.peakDb < -3.0f;
-    };
+}
 
-    for (const int slot : orderedSlots) {
-        const auto & a { auditsBySlot.at(slot) };
+void auditPerDeviceRules(AnalyzeContext & ctx)
+{
+    for (const int slot : ctx.orderedSlots) {
+        const auto & a { ctx.auditsBySlot.at(slot) };
 
         if (!a.muted && a.isKick && !a.usage.activeNotes.empty()) {
-            activeKickSlots.push_back(slot);
+            ctx.activeKickSlots.push_back(slot);
         }
         if (!a.muted && a.isBass && !a.usage.activeNotes.empty()) {
-            activeBassSlots.push_back(slot);
+            ctx.activeBassSlots.push_back(slot);
         }
 
-        const auto ownerIt { a.ownerSubMixer >= 0 ? auditsBySlot.find(a.ownerSubMixer) : auditsBySlot.end() };
-        const DeviceAudit * owner { ownerIt != auditsBySlot.end() ? &ownerIt->second : nullptr };
-        const TargetKind tk { a.isSubMixer ? TargetKind::SubMixer : TargetKind::Device };
-        const Target target { tk, slot, -1, a.label };
+        const auto ownerIt { a.ownerSubMixer >= 0 ? ctx.auditsBySlot.find(a.ownerSubMixer) : ctx.auditsBySlot.end() };
+        const DeviceAudit * owner { ownerIt != ctx.auditsBySlot.end() ? &ownerIt->second : nullptr };
+        const MixingOverviewService::TargetKind tk = a.isSubMixer ? MixingOverviewService::TargetKind::SubMixer : MixingOverviewService::TargetKind::Device;
+        const MixingOverviewService::Target target { tk, slot, -1, a.label };
 
         // 1. Gain Staging: hot faders
         if (!a.muted && a.faderDb > 0.5) {
             const bool ownerAlsoHot { owner && !owner->muted && owner->faderDb > 0.5 };
-            addFinding({ "fader_hot",
-                         Category::GainStaging,
-                         ownerAlsoHot ? Severity::Warning : Severity::Info,
+            ctx.addFinding({ "fader_hot",
+                         MixingOverviewService::Category::GainStaging,
+                         ownerAlsoHot ? MixingOverviewService::Severity::Warning : MixingOverviewService::Severity::Info,
                          target,
-                         tr("%1 fader pushed above 0 dB (%2 dB)").arg(a.label).arg(a.faderDb, 0, 'f', 1),
+                         MixingOverviewService::tr("%1 fader pushed above 0 dB (%2 dB)").arg(a.label).arg(a.faderDb, 0, 'f', 1),
                          ownerAlsoHot
-                           ? tr("Both this channel (+%1 dB) and its SubMixer %2 (+%3 dB) boost above unity.").arg(a.faderDb, 0, 'f', 1).arg(owner->label).arg(owner->faderDb, 0, 'f', 1)
-                           : tr("Fader sits +%1 dB above unity instead of leaving headroom for mix summing.").arg(a.faderDb, 0, 'f', 1),
-                         tr("Keep faders at or below 0 dB where possible, or pull downstream gain/master threshold to match.") });
+                           ? MixingOverviewService::tr("Both this channel (+%1 dB) and its SubMixer %2 (+%3 dB) boost above unity.").arg(a.faderDb, 0, 'f', 1).arg(owner->label).arg(owner->faderDb, 0, 'f', 1)
+                           : MixingOverviewService::tr("Fader sits +%1 dB above unity instead of leaving headroom for mix summing.").arg(a.faderDb, 0, 'f', 1),
+                         MixingOverviewService::tr("Keep faders at or below 0 dB where possible, or pull downstream gain/master threshold to match.") });
         }
 
         // 1b. Cumulative downstream positive gain / cut-boost fighting
@@ -1155,60 +1175,60 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         const double ownerInsertDb { owner ? owner->chain.insertMakeupDb : 0.0 };
         const double downstreamGainDb { a.chain.insertMakeupDb + ownerGainDb + ownerInsertDb };
         const bool scanConfirmsGainHealthy {
-            audioScan && audioScan->isValid && isSlotHealthy(slot)
-            && (!owner || isSlotHealthy(owner->slot))
+            ctx.audioScan && ctx.audioScan->isValid && ctx.isSlotHealthy(slot)
+            && (!owner || ctx.isSlotHealthy(owner->slot))
         };
         if (!a.muted && downstreamGainDb > 6.0 && !scanConfirmsGainHealthy) {
-            addFinding({ "gain_stacked",
-                         Category::GainStaging,
-                         Severity::Warning,
+            ctx.addFinding({ "gain_stacked",
+                         MixingOverviewService::Category::GainStaging,
+                         MixingOverviewService::Severity::Warning,
                          target,
-                         tr("%1 stacks +%2 dB of downstream makeup/bus gain").arg(a.label).arg(downstreamGainDb, 0, 'f', 1),
-                         tr("Insert makeup (%1 dB) and SubMixer gain/makeup (%2 dB) combine into +%3 dB downstream of input Gain.")
+                         MixingOverviewService::tr("%1 stacks +%2 dB of downstream makeup/bus gain").arg(a.label).arg(downstreamGainDb, 0, 'f', 1),
+                         MixingOverviewService::tr("Insert makeup (%1 dB) and SubMixer gain/makeup (%2 dB) combine into +%3 dB downstream of input Gain.")
                            .arg(a.chain.insertMakeupDb, 0, 'f', 1)
                            .arg(ownerGainDb + ownerInsertDb, 0, 'f', 1)
                            .arg(downstreamGainDb, 0, 'f', 1),
-                         tr("Reduce insert makeup or SubMixer gain so nonlinear effects and buses keep headroom; use device Gain for -18 dB input staging.") });
+                         MixingOverviewService::tr("Reduce insert makeup or SubMixer gain so nonlinear effects and buses keep headroom; use device Gain for -18 dB input staging.") });
         } else if (!a.muted && a.gainDb <= -8.0 && a.chain.insertMakeupDb >= 8.0) {
-            addFinding({ "gain_cut_boost_fight",
-                         Category::GainStaging,
-                         Severity::Info,
+            ctx.addFinding({ "gain_cut_boost_fight",
+                         MixingOverviewService::Category::GainStaging,
+                         MixingOverviewService::Severity::Info,
                          target,
-                         tr("%1 cuts gain then boosts it back in inserts").arg(a.label),
-                         tr("Input Gain is %1 dB while inserts add +%2 dB of makeup/trim.").arg(a.gainDb, 0, 'f', 1).arg(a.chain.insertMakeupDb, 0, 'f', 1),
-                         tr("Re-balance Gain vs. insert makeup or set Compressor Auto/Match once Gain Stage is set.") });
+                         MixingOverviewService::tr("%1 cuts gain then boosts it back in inserts").arg(a.label),
+                         MixingOverviewService::tr("Input Gain is %1 dB while inserts add +%2 dB of makeup/trim.").arg(a.gainDb, 0, 'f', 1).arg(a.chain.insertMakeupDb, 0, 'f', 1),
+                         MixingOverviewService::tr("Re-balance Gain vs. insert makeup or set Compressor Auto/Match once Gain Stage is set.") });
         }
 
         // 1c. SubMixer running hot with multiple members and no safety limiter
         if (a.isSubMixer && !a.muted) {
-            const auto mIt { subMixerMemberSlots.find(slot) };
-            const size_t memberCount { mIt != subMixerMemberSlots.end() ? mIt->second.size() : 0 };
+            const auto mIt { ctx.subMixerMemberSlots.find(slot) };
+            const size_t memberCount { mIt != ctx.subMixerMemberSlots.end() ? mIt->second.size() : 0 };
             if (memberCount >= 2 && (a.faderDb + a.gainDb) > 1.0 && !a.chain.hasLimiterOrClipper) {
-                addFinding({ "submixer_hot",
-                             Category::GainStaging,
-                             Severity::Warning,
+                ctx.addFinding({ "submixer_hot",
+                             MixingOverviewService::Category::GainStaging,
+                             MixingOverviewService::Severity::Warning,
                              target,
-                             tr("SubMixer %1 boosts +%2 dB across %3 summed channels").arg(a.label).arg(a.faderDb + a.gainDb, 0, 'f', 1).arg(memberCount),
-                             tr("Combined fader + gain exceeds unity with no clipper/limiter on the bus."),
-                             tr("Pull the SubMixer fader back to 0 dB (7500) or insert a gentle Clipper/Limiter if pushing bus saturation.") });
+                             MixingOverviewService::tr("SubMixer %1 boosts +%2 dB across %3 summed channels").arg(a.label).arg(a.faderDb + a.gainDb, 0, 'f', 1).arg(memberCount),
+                             MixingOverviewService::tr("Combined fader + gain exceeds unity with no clipper/limiter on the bus."),
+                             MixingOverviewService::tr("Pull the SubMixer fader back to 0 dB (7500) or insert a gentle Clipper/Limiter if pushing bus saturation.") });
             }
         }
 
         // 2. EQ & Balance checks
         if (!a.muted && a.chain.hasLowMidScoop && !a.isKick && !a.isDrumKit && a.typeName != Constants::snareSynthDeviceName()) {
-            auto spans { auditActiveSpans(a, true) };
+            auto spans { ctx.auditActiveSpans(a, true) };
             if (!spans.empty()) {
                 const QString label { QString { "%1 (%2 dB)" }.arg(a.label).arg(a.chain.worstLowMidCutDb, 0, 'f', 1) };
-                activeLowMidScoopNames << label;
-                lowMidScoopSources.push_back({ label, std::abs(a.chain.worstLowMidCutDb), std::move(spans) });
+                ctx.activeLowMidScoopNames << label;
+                ctx.lowMidScoopSources.push_back({ label, std::abs(a.chain.worstLowMidCutDb), std::move(spans) });
             }
         }
         if (!a.muted && !a.chain.lowEndBoostBands.empty() && (a.isKick || a.isBass || a.isSubMixer)) {
-            auto spans { auditActiveSpans(a, false) };
+            auto spans { ctx.auditActiveSpans(a, false) };
             if (!spans.empty()) {
-                lowEndBoostSlots.push_back(slot);
-                lowEndBoostSpans.emplace(slot, std::move(spans));
-                activeLowEndBoostNames << QString { "%1 (+%2 dB)" }.arg(a.label).arg(a.chain.maxLowEndBoostDb, 0, 'f', 1);
+                ctx.lowEndBoostSlots.push_back(slot);
+                ctx.lowEndBoostSpans.emplace(slot, std::move(spans));
+                ctx.activeLowEndBoostNames << QString { "%1 (+%2 dB)" }.arg(a.label).arg(a.chain.maxLowEndBoostDb, 0, 'f', 1);
             }
         }
 
@@ -1216,9 +1236,9 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         const bool isSubBassLowest { a.usage.lowestMidi && *a.usage.lowestMidi < 48 };
         if (!a.muted && !a.isSubMixer && !a.isKick && !a.isBass && !isSubBassLowest && a.usage.totalNotes > 0 && a.effectiveHpfHz <= 0.0) {
             if (!owner || owner->effectiveHpfHz <= 0.0) {
-                missingHpfNames << a.label;
-                if (firstMissingHpfSlot < 0) {
-                    firstMissingHpfSlot = slot;
+                ctx.missingHpfNames << a.label;
+                if (ctx.firstMissingHpfSlot < 0) {
+                    ctx.firstMissingHpfSlot = slot;
                 }
             }
         }
@@ -1226,9 +1246,9 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         // Vintage switch on drum SubMixer
         if (a.isSubMixer && !a.muted && a.chain.hasVintageHfRollOff) {
             bool claimsDrums { false };
-            if (const auto mIt { subMixerMemberSlots.find(slot) }; mIt != subMixerMemberSlots.end()) {
+            if (const auto mIt { ctx.subMixerMemberSlots.find(slot) }; mIt != ctx.subMixerMemberSlots.end()) {
                 for (const int ms : mIt->second) {
-                    const auto & mAudit { auditsBySlot.at(ms) };
+                    const auto & mAudit { ctx.auditsBySlot.at(ms) };
                     if (mAudit.isDrumKit || mAudit.typeName == Constants::snareSynthDeviceName() || mAudit.typeName == Constants::stereoPercussionsDeviceName()) {
                         claimsDrums = true;
                         break;
@@ -1236,25 +1256,25 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 }
             }
             if (claimsDrums) {
-                addFinding({ "vintage_on_drums",
-                             Category::EqBalance,
-                             Severity::Warning,
+                ctx.addFinding({ "vintage_on_drums",
+                             MixingOverviewService::Category::EqBalance,
+                             MixingOverviewService::Severity::Warning,
                              target,
-                             tr("Analog Bus Vintage roll-off active on drum bus %1").arg(a.label),
-                             tr("Vintage engages a 6 dB/oct high-frequency roll-off across hats, cymbals, and snare transients."),
-                             tr("Turn Vintage off on %1 unless a deliberately dark/lo-fi drum kit is intended.").arg(a.label) });
+                             MixingOverviewService::tr("Analog Bus Vintage roll-off active on drum bus %1").arg(a.label),
+                             MixingOverviewService::tr("Vintage engages a 6 dB/oct high-frequency roll-off across hats, cymbals, and snare transients."),
+                             MixingOverviewService::tr("Turn Vintage off on %1 unless a deliberately dark/lo-fi drum kit is intended.").arg(a.label) });
             }
         }
 
         // Auto Gain enabled on high-passed EQ
         if (!a.muted && a.chain.hasAutoGainOnHpf) {
-            addFinding({ "auto_gain_on_hpf",
-                         Category::EqBalance,
-                         Severity::Info,
+            ctx.addFinding({ "auto_gain_on_hpf",
+                         MixingOverviewService::Category::EqBalance,
+                         MixingOverviewService::Severity::Info,
                          target,
-                         tr("Auto Gain enabled alongside high-pass filter on %1").arg(a.label),
-                         tr("EQ Auto Gain measures 20 Hz-20 kHz pink-noise power, so a high-pass >= 120 Hz can boost output level unexpectedly."),
-                         tr("Turn Auto Gain off for corrective high-pass cleanup; reserve Auto Gain for tonal balancing on full-range buses.") });
+                         MixingOverviewService::tr("Auto Gain enabled alongside high-pass filter on %1").arg(a.label),
+                         MixingOverviewService::tr("EQ Auto Gain measures 20 Hz-20 kHz pink-noise power, so a high-pass >= 120 Hz can boost output level unexpectedly."),
+                         MixingOverviewService::tr("Turn Auto Gain off for corrective high-pass cleanup; reserve Auto Gain for tonal balancing on full-range buses.") });
         }
 
         // 3. Dynamics & Sidechain checks
@@ -1267,46 +1287,46 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             }
             const auto etype { QString::fromStdString(eff->type()) };
             if (const auto scSrc { eff->sidechainSourceDeviceIndex() }; scSrc) {
-                sidechainTargetsInUse.insert(static_cast<int>(*scSrc));
+                ctx.sidechainTargetsInUse.insert(static_cast<int>(*scSrc));
                 const int srcSlot { static_cast<int>(*scSrc) };
-                const auto srcIt { auditsBySlot.find(srcSlot) };
-                if (srcIt == auditsBySlot.end() || srcIt->second.muted) {
-                    addFinding({ "broken_sidechain",
-                                 Category::Dynamics,
-                                 Severity::Issue,
+                const auto srcIt { ctx.auditsBySlot.find(srcSlot) };
+                if (srcIt == ctx.auditsBySlot.end() || srcIt->second.muted) {
+                    ctx.addFinding({ "broken_sidechain",
+                                 MixingOverviewService::Category::Dynamics,
+                                 MixingOverviewService::Severity::Issue,
                                  { tk, slot, static_cast<int>(ei), a.label },
-                                 tr("Sidechain input on %1 points to %2").arg(a.label, srcIt == auditsBySlot.end() ? tr("an empty slot") : tr("a muted device")),
-                                 tr("%1 listens to device slot %2, which currently produces no trigger signal.").arg(etype).arg(srcSlot + 1),
-                                 tr("Point the sidechain source to an active kick/trigger slot or bypass %1.").arg(etype) });
+                                 MixingOverviewService::tr("Sidechain input on %1 points to %2").arg(a.label, srcIt == ctx.auditsBySlot.end() ? MixingOverviewService::tr("an empty slot") : MixingOverviewService::tr("a muted device")),
+                                 MixingOverviewService::tr("%1 listens to device slot %2, which currently produces no trigger signal.").arg(etype).arg(srcSlot + 1),
+                                 MixingOverviewService::tr("Point the sidechain source to an active kick/trigger slot or bypass %1.").arg(etype) });
                 }
             }
             if (eff->solo()) {
-                addFinding({ "solo_left_on",
-                             Category::Routing,
-                             Severity::Warning,
+                ctx.addFinding({ "solo_left_on",
+                             MixingOverviewService::Category::Routing,
+                             MixingOverviewService::Severity::Warning,
                              { tk, slot, static_cast<int>(ei), a.label },
-                             tr("Effect Solo left active on %1 (%2)").arg(a.label, etype),
-                             tr("A soloed insert effect silences everything outside that band/wet path in the mix and exports."),
-                             tr("Disable Solo inside %1 unless actively auditioning.").arg(etype) });
+                             MixingOverviewService::tr("Effect Solo left active on %1 (%2)").arg(a.label, etype),
+                             MixingOverviewService::tr("A soloed insert effect silences everything outside that band/wet path in the mix and exports."),
+                             MixingOverviewService::tr("Disable Solo inside %1 unless actively auditioning.").arg(etype) });
             }
         }
 
         if (!a.muted && a.chain.hasActiveAutoDucker && a.chain.autoDuckerAmountDb <= -8.0 && a.effectiveHpfHz >= 100.0) {
             bool triggerOverlaps { true };
             if (a.chain.autoDuckerSourceSlot) {
-                const auto srcIt { auditsBySlot.find(*a.chain.autoDuckerSourceSlot) };
-                if (srcIt != auditsBySlot.end() && !srcIt->second.isSubMixer) {
-                    triggerOverlaps = spansOverlap(a.usage.activeNotes, srcIt->second.usage.activeNotes, 0.5, noteOverlapWindow);
+                const auto srcIt { ctx.auditsBySlot.find(*a.chain.autoDuckerSourceSlot) };
+                if (srcIt != ctx.auditsBySlot.end() && !srcIt->second.isSubMixer) {
+                    triggerOverlaps = spansOverlap(a.usage.activeNotes, srcIt->second.usage.activeNotes, 0.5, ctx.noteOverlapWindow);
                 }
             }
             if (triggerOverlaps) {
-                addFinding({ "heavy_mid_ducking",
-                             Category::Dynamics,
-                             Severity::Info,
+                ctx.addFinding({ "heavy_mid_ducking",
+                             MixingOverviewService::Category::Dynamics,
+                             MixingOverviewService::Severity::Info,
                              target,
-                             tr("Deep ducking (%1 dB) on high-passed track %2").arg(a.chain.autoDuckerAmountDb, 0, 'f', 1).arg(a.label),
-                             tr("%1 already cuts sub-bass (%2 Hz HPF), so %3 dB pumping pulls down mid/low-mid weight.").arg(a.label).arg(std::lround(a.effectiveHpfHz)).arg(a.chain.autoDuckerAmountDb, 0, 'f', 1),
-                             tr("Ease AutoDucker Amount toward -3 to -5 dB if the mid layer feels hollowed out on beats.") });
+                             MixingOverviewService::tr("Deep ducking (%1 dB) on high-passed track %2").arg(a.chain.autoDuckerAmountDb, 0, 'f', 1).arg(a.label),
+                             MixingOverviewService::tr("%1 already cuts sub-bass (%2 Hz HPF), so %3 dB pumping pulls down mid/low-mid weight.").arg(a.label).arg(std::lround(a.effectiveHpfHz)).arg(a.chain.autoDuckerAmountDb, 0, 'f', 1),
+                             MixingOverviewService::tr("Ease AutoDucker Amount toward -3 to -5 dB if the mid layer feels hollowed out on beats.") });
             }
         }
 
@@ -1323,13 +1343,13 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                     }
                 }
                 if (sendsSomewhere || a.device->hasSendSources()) {
-                    addFinding({ "send_before_submixer_eq",
-                                 Category::Routing,
-                                 Severity::Info,
+                    ctx.addFinding({ "send_before_submixer_eq",
+                                 MixingOverviewService::Category::Routing,
+                                 MixingOverviewService::Severity::Info,
                                  target,
-                                 tr("%1 sends audio before SubMixer %2 processing").arg(a.label, owner->label),
-                                 tr("Member device sends always tap off before entering %1 (regardless of Pre/Post-Fader), so %2 currently sends without EQ or compression.").arg(owner->label, a.label),
-                                 tr("Either move the send to %1, or add corrective EQ on %2 (with Post-Fader send or Post-Inserts fader) if unwanted low-end or resonances leak into reverb.").arg(owner->label, a.label) });
+                                 MixingOverviewService::tr("%1 sends audio before SubMixer %2 processing").arg(a.label, owner->label),
+                                 MixingOverviewService::tr("Member device sends always tap off before entering %1 (regardless of Pre/Post-Fader), so %2 currently sends without EQ or compression.").arg(owner->label, a.label),
+                                 MixingOverviewService::tr("Either move the send to %1, or add corrective EQ on %2 (with Post-Fader send or Post-Inserts fader) if unwanted low-end or resonances leak into reverb.").arg(owner->label, a.label) });
                 }
             }
         }
@@ -1337,24 +1357,24 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         if (!rack.enabled()) {
             const bool anyEnabledInside { std::ranges::any_of(rack.effects(), [](const auto & e) { return e && e->enabled(); }) };
             if (anyEnabledInside) {
-                addFinding({ "bypassed_insert_rack",
-                             Category::Routing,
-                             Severity::Info,
+                ctx.addFinding({ "bypassed_insert_rack",
+                             MixingOverviewService::Category::Routing,
+                             MixingOverviewService::Severity::Info,
                              target,
-                             tr("Insert rack bypassed on %1").arg(a.label),
-                             tr("The channel's insert rack is switched off while holding enabled effects."),
-                             tr("Re-enable the insert rack or bypass individual effects if intentional.") });
+                             MixingOverviewService::tr("Insert rack bypassed on %1").arg(a.label),
+                             MixingOverviewService::tr("The channel's insert rack is switched off while holding enabled effects."),
+                             MixingOverviewService::tr("Re-enable the insert rack or bypass individual effects if intentional.") });
             }
         }
 
-        if (!a.isSubMixer && !a.muted && totalSongNotes > 0 && a.usage.totalNotes == 0 && !sidechainTargetsInUse.contains(slot)) {
-            addFinding({ "unused_active_device",
-                         Category::Routing,
-                         Severity::Info,
+        if (!a.isSubMixer && !a.muted && ctx.totalSongNotes > 0 && a.usage.totalNotes == 0 && !ctx.sidechainTargetsInUse.contains(slot)) {
+            ctx.addFinding({ "unused_active_device",
+                         MixingOverviewService::Category::Routing,
+                         MixingOverviewService::Severity::Info,
                          target,
-                         tr("Device slot %1 (%2) has no notes in the play order").arg(slot + 1).arg(a.label),
-                         tr("Loaded instrument produces no triggered notes across active song patterns."),
-                         tr("Assign a track, remove unused devices to save CPU, or mute if kept for live sketching.") });
+                         MixingOverviewService::tr("Device slot %1 (%2) has no notes in the play order").arg(slot + 1).arg(a.label),
+                         MixingOverviewService::tr("Loaded instrument produces no triggered notes across active song patterns."),
+                         MixingOverviewService::tr("Assign a track, remove unused devices to save CPU, or mute if kept for live sketching.") });
         }
 
         if (!a.isSubMixer && !a.muted && !a.usage.activeNotes.empty() && a.typeName == Constants::synthDDeviceName()) {
@@ -1363,21 +1383,21 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             double vco2Eff { 0.0 };
             const double skewDb { estimateSynthDPanSpreadSkewDb(*a.device, panSpread, vco1Eff, vco2Eff) };
             if (std::abs(skewDb) >= 1.5) {
-                const QString sideName { skewDb > 0.0 ? tr("Left") : tr("Right") };
-                addFinding({ "osc_pan_spread_imbalance",
-                             Category::EqBalance,
-                             std::abs(skewDb) >= 4.0 ? Severity::Issue : Severity::Warning,
+                const QString sideName = skewDb > 0.0 ? MixingOverviewService::tr("Left") : MixingOverviewService::tr("Right");
+                ctx.addFinding({ "osc_pan_spread_imbalance",
+                             MixingOverviewService::Category::EqBalance,
+                             std::abs(skewDb) >= 4.0 ? MixingOverviewService::Severity::Issue : MixingOverviewService::Severity::Warning,
                              target,
-                             tr("%1 L/R imbalance from Pan Spread (~%2 dB %3)")
+                             MixingOverviewService::tr("%1 L/R imbalance from Pan Spread (~%2 dB %3)")
                                .arg(a.label)
                                .arg(std::abs(skewDb), 0, 'f', 1)
                                .arg(sideName),
-                             tr("SynthD pans VCO 1 Left and VCO 2 Right at Pan Spread = %1%, while effective levels differ (VCO 1 %2%, VCO 2 %3%).")
+                             MixingOverviewService::tr("SynthD pans VCO 1 Left and VCO 2 Right at Pan Spread = %1%, while effective levels differ (VCO 1 %2%, VCO 2 %3%).")
                                .arg(std::lround(panSpread * 100.0))
                                .arg(std::lround(vco1Eff * 100.0))
                                .arg(std::lround(vco2Eff * 100.0)),
-                             tr("Lower Pan Spread toward 0%, or match VCO 1 and VCO 2 levels if stereo oscillator split is desired.") });
-                activeLrImbalanceNames << a.label;
+                             MixingOverviewService::tr("Lower Pan Spread toward 0%, or match VCO 1 and VCO 2 levels if stereo oscillator split is desired.") });
+                ctx.activeLrImbalanceNames << a.label;
             }
         }
 
@@ -1395,60 +1415,64 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 const double combined { std::clamp(keyOffset + channelOffset, -0.5, 0.5) };
                 const bool sameDirection { (keyOffset > 0.03 && channelOffset > 0.05) || (keyOffset < -0.03 && channelOffset < -0.05) };
                 if (std::abs(combined) >= 0.35 && (std::abs(keyOffset) >= 0.08 || sameDirection)) {
-                    const QString sideName { combined < 0.0 ? tr("Left") : tr("Right") };
+                    const QString sideName = combined < 0.0 ? MixingOverviewService::tr("Left") : MixingOverviewService::tr("Right");
                     const int panPct { static_cast<int>(std::lround((channelPan - 0.5) * 200.0)) };
-                    addFinding({ "key_pan_spread_skew",
-                                 Category::EqBalance,
-                                 Severity::Warning,
+                    ctx.addFinding({ "key_pan_spread_skew",
+                                 MixingOverviewService::Category::EqBalance,
+                                 MixingOverviewService::Severity::Warning,
                                  target,
-                                 tr("%1 key Pan Spread and channel pan pull %2").arg(a.label, sideName),
-                                 tr("Pan Spread (%1%) maps notes asymmetrically across stereo and stacks with channel Pan (%2% %3).")
+                                 MixingOverviewService::tr("%1 key Pan Spread and channel pan pull %2").arg(a.label, sideName),
+                                 MixingOverviewService::tr("Pan Spread (%1%) maps notes asymmetrically across stereo and stacks with channel Pan (%2% %3).")
                                    .arg(std::lround(panSpread * 100.0))
                                    .arg(std::abs(panPct))
-                                   .arg(panPct < 0 ? tr("L") : tr("R")),
-                                 tr("Center the channel Pan closer to 0% or reduce Pan Spread so keyboard pan and channel pan do not stack.") });
-                    activeLrImbalanceNames << a.label;
+                                   .arg(panPct < 0 ? MixingOverviewService::tr("L") : MixingOverviewService::tr("R")),
+                                 MixingOverviewService::tr("Center the channel Pan closer to 0% or reduce Pan Spread so keyboard pan and channel pan do not stack.") });
+                    ctx.activeLrImbalanceNames << a.label;
                 }
             }
         }
     }
 
+}
+
+void auditAggregateAndInteractionRules(AnalyzeContext & ctx)
+{
     // --- Inspect Master Rack & Global Sends ---
-    auto & masterRack { m_deviceService->insertEffectRack() };
-    const auto & masterEffects { masterRack.effects() };
+    auto & masterRack = ctx.deviceService->insertEffectRack();
+    const auto & masterEffects = masterRack.effects();
     const auto masterChain { inspectEffectRackChain(masterRack) };
 
     std::optional<std::pair<QString, double>> masterLowMidScoop;
     if (masterChain.hasLowMidScoop) {
         const QString masterLabel { QString { "Master (%1 dB)" }.arg(masterChain.worstLowMidCutDb, 0, 'f', 1) };
-        activeLowMidScoopNames << masterLabel;
+        ctx.activeLowMidScoopNames << masterLabel;
         masterLowMidScoop = { masterLabel, std::abs(masterChain.worstLowMidCutDb) };
     }
 
     // Emit song-wide / aggregate EQ & balance findings
     const bool scanConfirmsLowMidHealthy {
-        audioScan && audioScan->isValid && audioScan->advice.hasBalance
-        && std::ranges::none_of(audioScan->advice.findings, [](const auto & mf) {
+        ctx.audioScan && ctx.audioScan->isValid && ctx.audioScan->advice.hasBalance
+        && std::ranges::none_of(ctx.audioScan->advice.findings, [](const auto & mf) {
                return mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below;
            })
     };
-    const auto peakScoop { findPeakSimultaneousSources(lowMidScoopSources, masterLowMidScoop) };
+    const auto peakScoop { findPeakSimultaneousSources(ctx.lowMidScoopSources, masterLowMidScoop) };
     if (peakScoop.names.size() >= 3 && !scanConfirmsLowMidHealthy) {
-        addFinding({ "cumulative_low_mid_scoop",
-                     Category::EqBalance,
-                     Severity::Warning,
-                     { TargetKind::MasterRack, -1, -1, tr("Master & Mix") },
-                     tr("Cumulative low-mid scoop (150-450 Hz) across %1 sources").arg(peakScoop.names.size()),
-                     tr("Multiple channels cut low-mids together: %1.").arg(peakScoop.names.join(", ")),
-                     tr("Soften or narrow cuts on pads/leads/bass, or zero Magic Master Tone Low if it is dipping ~220 Hz.") });
+        ctx.addFinding({ "cumulative_low_mid_scoop",
+                     MixingOverviewService::Category::EqBalance,
+                     MixingOverviewService::Severity::Warning,
+                     { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Master & Mix") },
+                     MixingOverviewService::tr("Cumulative low-mid scoop (150-450 Hz) across %1 sources").arg(peakScoop.names.size()),
+                     MixingOverviewService::tr("Multiple channels cut low-mids together: %1.").arg(peakScoop.names.join(", ")),
+                     MixingOverviewService::tr("Soften or narrow cuts on pads/leads/bass, or zero Magic Master Tone Low if it is dipping ~220 Hz.") });
     }
 
-    const auto hasAnyDucking = [this](const DeviceAudit & ba) {
+    const auto hasAnyDucking = [&ctx](const DeviceAudit & ba) {
         if (ba.chain.hasActiveAutoDucker) {
             return true;
         }
-        if (m_sideChainService && std::ranges::any_of(ba.usage.trackIndices, [this](size_t ti) {
-                return m_sideChainService->settings(ti).enabled;
+        if (ctx.sideChainService && std::ranges::any_of(ba.usage.trackIndices, [&ctx](size_t ti) {
+                return ctx.sideChainService->settings(ti).enabled;
             })) {
             return true;
         }
@@ -1482,17 +1506,17 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     };
 
     const bool scanConfirmsLowEndExcess {
-        audioScan && audioScan->isValid && audioScan->advice.hasBalance
-        && std::ranges::any_of(audioScan->advice.findings, [](const auto & mf) {
+        ctx.audioScan && ctx.audioScan->isValid && ctx.audioScan->advice.hasBalance
+        && std::ranges::any_of(ctx.audioScan->advice.findings, [](const auto & mf) {
                return (mf.topic == MixAdvisor::Topic::Sub || mf.topic == MixAdvisor::Topic::LowEnd)
                  && mf.direction == MixAdvisor::Direction::Above;
            })
     };
     const bool suppressLowEndFromHealthyScan {
-        audioScan && audioScan->isValid && audioScan->advice.hasBalance && !scanConfirmsLowEndExcess
+        ctx.audioScan && ctx.audioScan->isValid && ctx.audioScan->advice.hasBalance && !scanConfirmsLowEndExcess
     };
 
-    if (!suppressLowEndFromHealthyScan && !lowEndBoostSlots.empty()) {
+    if (!suppressLowEndFromHealthyScan && !ctx.lowEndBoostSlots.empty()) {
         static constexpr std::array<double, 8> evalFreqs { 40.0, 48.0, 55.0, 63.0, 72.0, 82.0, 95.0, 110.0 };
         double worstHz { 0.0 };
         double worstCombinedDb { 0.0 };
@@ -1509,9 +1533,9 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         };
 
         // 1. Serial paths: Device -> (optional SubMixer) -> Master, plus SubMixer -> Master
-        for (const int slot : lowEndBoostSlots) {
-            const auto & a { auditsBySlot.at(slot) };
-            const DeviceAudit * owner { a.ownerSubMixer >= 0 && auditsBySlot.contains(a.ownerSubMixer) && !auditsBySlot.at(a.ownerSubMixer).muted ? &auditsBySlot.at(a.ownerSubMixer) : nullptr };
+        for (const int slot : ctx.lowEndBoostSlots) {
+            const auto & a { ctx.auditsBySlot.at(slot) };
+            const DeviceAudit * owner { a.ownerSubMixer >= 0 && ctx.auditsBySlot.contains(a.ownerSubMixer) && !ctx.auditsBySlot.at(a.ownerSubMixer).muted ? &ctx.auditsBySlot.at(a.ownerSubMixer) : nullptr };
             for (const double freqHz : evalFreqs) {
                 double sumDb { 0.0 };
                 QStringList stages;
@@ -1534,16 +1558,16 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
 
         // 2. Parallel pairs of active low-end devices / buses whose active notes overlap on the beat (unless Bass is ducked by Kick)
-        for (size_t i = 0; i < lowEndBoostSlots.size(); i++) {
-            const int slotA { lowEndBoostSlots[i] };
-            const auto & a { auditsBySlot.at(slotA) };
-            for (size_t j = i + 1; j < lowEndBoostSlots.size(); j++) {
-                const int slotB { lowEndBoostSlots[j] };
-                const auto & b { auditsBySlot.at(slotB) };
+        for (size_t i = 0; i < ctx.lowEndBoostSlots.size(); i++) {
+            const int slotA { ctx.lowEndBoostSlots[i] };
+            const auto & a { ctx.auditsBySlot.at(slotA) };
+            for (size_t j = i + 1; j < ctx.lowEndBoostSlots.size(); j++) {
+                const int slotB { ctx.lowEndBoostSlots[j] };
+                const auto & b { ctx.auditsBySlot.at(slotB) };
                 if (a.ownerSubMixer == slotB || b.ownerSubMixer == slotA) {
                     continue;
                 }
-                if (!timeSpansOverlap(lowEndBoostSpans.at(slotA), lowEndBoostSpans.at(slotB))) {
+                if (!timeSpansOverlap(ctx.lowEndBoostSpans.at(slotA), ctx.lowEndBoostSpans.at(slotB))) {
                     continue;
                 }
                 const bool duckedKickBass {
@@ -1574,61 +1598,61 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
 
         if (worstPrimarySlot >= 0 && worstStageNames.size() >= 2) {
-            simultaneousLowEndBoostNames = worstStageNames;
-            addFinding({ "stacked_low_end_boost",
-                         Category::EqBalance,
-                         Severity::Warning,
-                         { TargetKind::Device, worstPrimarySlot, -1, tr("Low-End Path") },
-                         tr("Stacked low-end boosts (~%1 Hz, +%2 dB) across %3 stages")
+            ctx.simultaneousLowEndBoostNames = worstStageNames;
+            ctx.addFinding({ "stacked_low_end_boost",
+                         MixingOverviewService::Category::EqBalance,
+                         MixingOverviewService::Severity::Warning,
+                         { MixingOverviewService::TargetKind::Device, worstPrimarySlot, -1, MixingOverviewService::tr("Low-End Path") },
+                         MixingOverviewService::tr("Stacked low-end boosts (~%1 Hz, +%2 dB) across %3 stages")
                            .arg(std::lround(worstHz))
                            .arg(worstCombinedDb, 0, 'f', 1)
                            .arg(worstStageNames.size()),
-                         tr("Simultaneous overlapping boosts combine around %1 Hz: %2.").arg(std::lround(worstHz)).arg(worstStageNames.join(", ")),
-                         tr("Narrow EQ bell Q, lower gain, duck Bass under Kick, or keep boost at one stage so ~%1 Hz doesn't choke the limiter.").arg(std::lround(worstHz)) });
+                         MixingOverviewService::tr("Simultaneous overlapping boosts combine around %1 Hz: %2.").arg(std::lround(worstHz)).arg(worstStageNames.join(", ")),
+                         MixingOverviewService::tr("Narrow EQ bell Q, lower gain, duck Bass under Kick, or keep boost at one stage so ~%1 Hz doesn't choke the limiter.").arg(std::lround(worstHz)) });
         }
     }
 
-    if (missingHpfNames.size() >= 2 && firstMissingHpfSlot >= 0) {
-        addFinding({ "missing_hpf",
-                     Category::EqBalance,
-                     missingHpfNames.size() >= 4 ? Severity::Warning : Severity::Info,
-                     { TargetKind::Device, firstMissingHpfSlot, -1, missingHpfNames.first() },
-                     tr("%1 non-bass tracks have no high-pass filter").arg(missingHpfNames.size()),
-                     tr("Unfiltered sub-bass leakage from: %1.").arg(missingHpfNames.join(", ")),
-                     tr("Add a gentle 12 dB/oct HPF (70-120 Hz on keys/pads/leads, 150-300 Hz on percussion/hats) to keep sub headroom clean.") });
+    if (ctx.missingHpfNames.size() >= 2 && ctx.firstMissingHpfSlot >= 0) {
+        ctx.addFinding({ "missing_hpf",
+                     MixingOverviewService::Category::EqBalance,
+                     ctx.missingHpfNames.size() >= 4 ? MixingOverviewService::Severity::Warning : MixingOverviewService::Severity::Info,
+                     { MixingOverviewService::TargetKind::Device, ctx.firstMissingHpfSlot, -1, ctx.missingHpfNames.first() },
+                     MixingOverviewService::tr("%1 non-bass tracks have no high-pass filter").arg(ctx.missingHpfNames.size()),
+                     MixingOverviewService::tr("Unfiltered sub-bass leakage from: %1.").arg(ctx.missingHpfNames.join(", ")),
+                     MixingOverviewService::tr("Add a gentle 12 dB/oct HPF (70-120 Hz on keys/pads/leads, 150-300 Hz on percussion/hats) to keep sub headroom clean.") });
     }
 
     // Single-pitch pileup check (e.g. G#5 stacked across Lead + Strings)
-    if (totalHighRegisterHits >= 40) {
+    if (ctx.totalHighRegisterHits >= 40) {
         int worstPitch { -1 };
         int worstCount { 0 };
-        for (const auto & [pitch, cnt] : highRegisterPitchCounts) {
-            if (cnt > worstCount && highRegisterPitchTracks[pitch].size() >= 2) {
+        for (const auto & [pitch, cnt] : ctx.highRegisterPitchCounts) {
+            if (cnt > worstCount && ctx.highRegisterPitchTracks[pitch].size() >= 2) {
                 worstCount = cnt;
                 worstPitch = pitch;
             }
         }
-        if (worstPitch >= 0 && worstCount >= 40 && static_cast<double>(worstCount) / static_cast<double>(totalHighRegisterHits) >= 0.25) {
-            const double pct { 100.0 * static_cast<double>(worstCount) / static_cast<double>(totalHighRegisterHits) };
-            const QStringList trkList { highRegisterPitchTracks[worstPitch].begin(), highRegisterPitchTracks[worstPitch].end() };
-            addFinding({ "pitch_pileup",
-                         Category::EqBalance,
-                         Severity::Info,
-                         { TargetKind::MasterRack, -1, -1, tr("Arrangement") },
-                         tr("Note %1 (%2 Hz) repeats heavily across %3 tracks").arg(midiNoteName(worstPitch)).arg(std::lround(midiToHz(worstPitch))).arg(trkList.size()),
-                         tr("%1 accounts for %2% of upper-register hits (%3 times) across %4.")
+        if (worstPitch >= 0 && worstCount >= 40 && static_cast<double>(worstCount) / static_cast<double>(ctx.totalHighRegisterHits) >= 0.25) {
+            const double pct { 100.0 * static_cast<double>(worstCount) / static_cast<double>(ctx.totalHighRegisterHits) };
+            const QStringList trkList { ctx.highRegisterPitchTracks[worstPitch].begin(), ctx.highRegisterPitchTracks[worstPitch].end() };
+            ctx.addFinding({ "pitch_pileup",
+                         MixingOverviewService::Category::EqBalance,
+                         MixingOverviewService::Severity::Info,
+                         { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Arrangement") },
+                         MixingOverviewService::tr("Note %1 (%2 Hz) repeats heavily across %3 tracks").arg(midiNoteName(worstPitch)).arg(std::lround(midiToHz(worstPitch))).arg(trkList.size()),
+                         MixingOverviewService::tr("%1 accounts for %2% of upper-register hits (%3 times) across %4.")
                            .arg(midiNoteName(worstPitch))
                            .arg(pct, 0, 'f', 0)
                            .arg(worstCount)
                            .arg(trkList.join(", ")),
-                         tr("If that note sounds pokey in the spectrum, add a narrow dynamic or parametric cut near %1 Hz on the loudest lead.").arg(std::lround(midiToHz(worstPitch))) });
+                         MixingOverviewService::tr("If that note sounds pokey in the spectrum, add a narrow dynamic or parametric cut near %1 Hz on the loudest lead.").arg(std::lround(midiToHz(worstPitch))) });
         }
     }
 
     // Kick + Bass with no ducking (requires simultaneous playback & low-end octave overlap)
-    if (!activeKickSlots.empty() && !activeBassSlots.empty()) {
-        for (const int bSlot : activeBassSlots) {
-            const auto & ba { auditsBySlot.at(bSlot) };
+    if (!ctx.activeKickSlots.empty() && !ctx.activeBassSlots.empty()) {
+        for (const int bSlot : ctx.activeBassSlots) {
+            const auto & ba { ctx.auditsBySlot.at(bSlot) };
             if (ba.effectiveHpfHz >= 120.0) {
                 continue;
             }
@@ -1636,91 +1660,98 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 const int bassOctaveShift { ba.device->supportsOctave() ? ba.device->octave() * 12 : 0 };
                 int overlapHits { 0 };
                 std::optional<int> lowestOverlapMidi;
-                for (const int kSlot : activeKickSlots) {
-                    const auto & ka { auditsBySlot.at(kSlot) };
+                for (const int kSlot : ctx.activeKickSlots) {
+                    const auto & ka { ctx.auditsBySlot.at(kSlot) };
                     overlapHits += countKickBassLowEndOverlaps(
-                      ka.usage.activeNotes, ba.usage.activeNotes, bassOctaveShift, noteOverlapWindow, 0.5, lowestOverlapMidi);
+                      ka.usage.activeNotes, ba.usage.activeNotes, bassOctaveShift, ctx.noteOverlapWindow, 0.5, lowestOverlapMidi);
                 }
                 if (overlapHits > 0 && lowestOverlapMidi) {
-                    addFinding({ "kick_bass_no_ducking",
-                                 Category::Dynamics,
-                                 Severity::Info,
-                                 { TargetKind::Device, bSlot, -1, ba.label },
-                                 tr("Active Kick & Bass (%1) have no sidechain ducking").arg(ba.label),
-                                 tr("Kick and Bass overlap on %1 low-register hit(s) (down to %2) without AutoDucker, sidechain compression, or MIDI sidechain.")
+                    ctx.addFinding({ "kick_bass_no_ducking",
+                                 MixingOverviewService::Category::Dynamics,
+                                 MixingOverviewService::Severity::Info,
+                                 { MixingOverviewService::TargetKind::Device, bSlot, -1, ba.label },
+                                 MixingOverviewService::tr("Active Kick & Bass (%1) have no sidechain ducking").arg(ba.label),
+                                 MixingOverviewService::tr("Kick and Bass overlap on %1 low-register hit(s) (down to %2) without AutoDucker, sidechain compression, or MIDI sidechain.")
                                    .arg(overlapHits)
                                    .arg(midiNoteName(*lowestOverlapMidi)),
-                                 tr("Consider a subtle -3 to -5 dB AutoDucker keyed to Kick for cleaner low-end punch.") });
+                                 MixingOverviewService::tr("Consider a subtle -3 to -5 dB AutoDucker keyed to Kick for cleaner low-end punch.") });
                 }
             }
         }
     }
 
     // Compressor stacking along Device -> SubMixer -> Master
-    for (const int slot : orderedSlots) {
-        const auto & a { auditsBySlot.at(slot) };
+    for (const int slot : ctx.orderedSlots) {
+        const auto & a { ctx.auditsBySlot.at(slot) };
         if (a.isSubMixer || a.muted) {
             continue;
         }
-        const auto ownerIt { a.ownerSubMixer >= 0 ? auditsBySlot.find(a.ownerSubMixer) : auditsBySlot.end() };
+        const auto ownerIt { a.ownerSubMixer >= 0 ? ctx.auditsBySlot.find(a.ownerSubMixer) : ctx.auditsBySlot.end() };
         const int totalComps { a.chain.compressorCount
-                               + (ownerIt != auditsBySlot.end() ? ownerIt->second.chain.compressorCount : 0)
+                               + (ownerIt != ctx.auditsBySlot.end() ? ownerIt->second.chain.compressorCount : 0)
                                + masterChain.compressorCount };
         if (totalComps >= 3) {
-            addFinding({ "compressor_stacking",
-                         Category::Dynamics,
-                         Severity::Info,
-                         { TargetKind::Device, slot, -1, a.label },
-                         tr("%1 passes through %2 compressors in series").arg(a.label).arg(totalComps),
-                         tr("Track (%1) + Group (%2) + Master (%3) stages compress the signal sequentially.")
+            ctx.addFinding({ "compressor_stacking",
+                         MixingOverviewService::Category::Dynamics,
+                         MixingOverviewService::Severity::Info,
+                         { MixingOverviewService::TargetKind::Device, slot, -1, a.label },
+                         MixingOverviewService::tr("%1 passes through %2 compressors in series").arg(a.label).arg(totalComps),
+                         MixingOverviewService::tr("Track (%1) + Group (%2) + Master (%3) stages compress the signal sequentially.")
                            .arg(a.chain.compressorCount)
-                           .arg(ownerIt != auditsBySlot.end() ? ownerIt->second.chain.compressorCount : 0)
+                           .arg(ownerIt != ctx.auditsBySlot.end() ? ownerIt->second.chain.compressorCount : 0)
                            .arg(masterChain.compressorCount),
-                         tr("Verify each stage is intentional and not squeezing life/LRA out of transients.") });
+                         MixingOverviewService::tr("Verify each stage is intentional and not squeezing life/LRA out of transients.") });
         }
     }
 
     // Mixer device solo check
     QStringList soloedDeviceLabels;
-    Target firstSoloTarget {};
-    for (const int slot : orderedSlots) {
-        const auto & a { auditsBySlot.at(slot) };
+    MixingOverviewService::Target firstSoloTarget;
+    for (const int slot : ctx.orderedSlots) {
+        const auto & a { ctx.auditsBySlot.at(slot) };
         if (a.device && a.device->producesAudio() && a.device->soloed()) {
             if (soloedDeviceLabels.isEmpty()) {
-                const TargetKind tk { a.isSubMixer ? TargetKind::SubMixer : TargetKind::Device };
-                firstSoloTarget = Target { tk, slot, -1, a.label };
+                const MixingOverviewService::TargetKind tk = a.isSubMixer ? MixingOverviewService::TargetKind::SubMixer : MixingOverviewService::TargetKind::Device;
+                firstSoloTarget = MixingOverviewService::Target { tk, slot, -1, a.label };
             }
             soloedDeviceLabels << a.label;
         }
     }
     if (!soloedDeviceLabels.isEmpty()) {
-        addFinding({ "device_solo_active",
-                     Category::Routing,
-                     Severity::Warning,
+        ctx.addFinding({ "device_solo_active",
+                     MixingOverviewService::Category::Routing,
+                     MixingOverviewService::Severity::Warning,
                      firstSoloTarget,
-                     tr("Mixer Solo left active on %1").arg(soloedDeviceLabels.join(", ")),
-                     tr("Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports."),
-                     tr("Clear Solo in the Mixer unless actively auditioning.") });
+                     MixingOverviewService::tr("Mixer Solo left active on %1").arg(soloedDeviceLabels.join(", ")),
+                     MixingOverviewService::tr("Soloing a device in the Mixer silences non-soloed channels on the master, sends, and sidechains in playback and master exports."),
+                     MixingOverviewService::tr("Clear Solo in the Mixer unless actively auditioning.") });
     }
 
     // Send rack solo check
-    auto & sendRack { m_deviceService->sendEffectRack() };
+    auto & sendRack { ctx.deviceService->sendEffectRack() };
     const auto sendEffects { sendRack.effects() };
     for (size_t si = 0; si < sendEffects.size(); si++) {
         const auto & eff { sendEffects[si] };
         if (eff && eff->enabled() && eff->solo()) {
-            addFinding({ "solo_left_on",
-                         Category::Routing,
-                         Severity::Warning,
-                         { TargetKind::SendRack, -1, static_cast<int>(si), tr("Send Rack") },
-                         tr("Send effect Solo left active (%1)").arg(QString::fromStdString(eff->type())),
-                         tr("Soloing a send bus mutes the dry mix in playback and exports."),
-                         tr("Turn Solo off on the Send Effect.") });
+            ctx.addFinding({ "solo_left_on",
+                         MixingOverviewService::Category::Routing,
+                         MixingOverviewService::Severity::Warning,
+                         { MixingOverviewService::TargetKind::SendRack, -1, static_cast<int>(si), MixingOverviewService::tr("Send Rack") },
+                         MixingOverviewService::tr("Send effect Solo left active (%1)").arg(QString::fromStdString(eff->type())),
+                         MixingOverviewService::tr("Soloing a send bus mutes the dry mix in playback and exports."),
+                         MixingOverviewService::tr("Turn Solo off on the Send Effect.") });
         }
     }
 
+}
+
+void auditMasterChainAndAudioScan(AnalyzeContext & ctx)
+{
+    auto & masterRack = ctx.deviceService->insertEffectRack();
+    const auto & masterEffects = masterRack.effects();
+
     // Master Chain audit & summary
-    MasterSummary master {};
+    MixingOverviewService::MasterSummary master;
     master.rackEnabled = masterRack.enabled();
     QStringList masterNames;
     std::optional<size_t> firstLimiterSlot;
@@ -1740,13 +1771,13 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         masterNames << type;
 
         if (eff->solo()) {
-            addFinding({ "solo_left_on",
-                         Category::Routing,
-                         Severity::Warning,
-                         { TargetKind::MasterRack, -1, static_cast<int>(i), tr("Master Rack") },
-                         tr("Master effect Solo left active (%1)").arg(type),
-                         tr("Soloing %1 isolates only part of the master signal.").arg(type),
-                         tr("Disable Solo in Master Effects -> %1.").arg(type) });
+            ctx.addFinding({ "solo_left_on",
+                         MixingOverviewService::Category::Routing,
+                         MixingOverviewService::Severity::Warning,
+                         { MixingOverviewService::TargetKind::MasterRack, -1, static_cast<int>(i), MixingOverviewService::tr("Master Rack") },
+                         MixingOverviewService::tr("Master effect Solo left active (%1)").arg(type),
+                         MixingOverviewService::tr("Soloing %1 isolates only part of the master signal.").arg(type),
+                         MixingOverviewService::tr("Disable Solo in Master Effects -> %1.").arg(type) });
         }
 
         if (const auto consumer { std::dynamic_pointer_cast<MasterCalibrationConsumer>(eff) }; consumer) {
@@ -1754,13 +1785,13 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             master.magicMasterCalibrated = consumer->calibration().valid;
             master.magicMasterProfile = magicMasterProfileName(paramInt(*eff, Constants::NahdXml::xmlKeyEqProfile(), 0));
             if (!consumer->calibration().valid) {
-                addFinding({ "magic_master_uncalibrated",
-                             Category::MasterChain,
-                             Severity::Warning,
-                             { TargetKind::MasterRack, -1, static_cast<int>(i), tr("Magic Master") },
-                             tr("Magic Master is not calibrated for the current song"),
-                             tr("Auto EQ and Multiband reference targets fall back to live guessing without an Analyze pass."),
-                             tr("Open Magic Master and click Analyze (or re-Analyze after major mix edits).") });
+                ctx.addFinding({ "magic_master_uncalibrated",
+                             MixingOverviewService::Category::MasterChain,
+                             MixingOverviewService::Severity::Warning,
+                             { MixingOverviewService::TargetKind::MasterRack, -1, static_cast<int>(i), MixingOverviewService::tr("Magic Master") },
+                             MixingOverviewService::tr("Magic Master is not calibrated for the current song"),
+                             MixingOverviewService::tr("Auto EQ and Multiband reference targets fall back to live guessing without an Analyze pass."),
+                             MixingOverviewService::tr("Open Magic Master and click Analyze (or re-Analyze after major mix edits).") });
             }
         }
 
@@ -1784,80 +1815,80 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         }
     }
 
-    master.chainSummary = masterNames.isEmpty() ? tr("(empty)") : masterNames.join(" -> ");
-    const auto renderSampleRate { song ? static_cast<double>(song->metadata().renderSettings().sampleRate()) : Constants::defaultSampleRate() };
+    master.chainSummary = masterNames.isEmpty() ? MixingOverviewService::tr("(empty)") : masterNames.join(" -> ");
+    const auto renderSampleRate { ctx.song ? static_cast<double>(ctx.song->metadata().renderSettings().sampleRate()) : Constants::defaultSampleRate() };
     master.masterLatencyMs = 1000.0 * static_cast<double>(masterRack.latencyFrames(renderSampleRate)) / std::max(1.0, renderSampleRate);
 
     if (!masterRack.enabled() && master.enabledEffectCount > 0) {
-        addFinding({ "master_rack_bypassed",
-                     Category::MasterChain,
-                     Severity::Warning,
-                     { TargetKind::MasterRack, -1, -1, tr("Master Rack") },
-                     tr("Master Insert Effect Rack is bypassed"),
-                     tr("%1 enabled master effect(s) (%2) are currently skipped.").arg(master.enabledEffectCount).arg(master.chainSummary),
-                     tr("Enable Insert Effects in Master Effect Rack.") });
+        ctx.addFinding({ "master_rack_bypassed",
+                     MixingOverviewService::Category::MasterChain,
+                     MixingOverviewService::Severity::Warning,
+                     { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Master Rack") },
+                     MixingOverviewService::tr("Master Insert Effect Rack is bypassed"),
+                     MixingOverviewService::tr("%1 enabled master effect(s) (%2) are currently skipped.").arg(master.enabledEffectCount).arg(master.chainSummary),
+                     MixingOverviewService::tr("Enable Insert Effects in Master Effect Rack.") });
     }
 
     if (firstPostLimiterSlot) {
-        addFinding({ "effect_after_limiter",
-                     Category::MasterChain,
-                     Severity::Issue,
-                     { TargetKind::MasterRack, -1, static_cast<int>(*firstPostLimiterSlot), tr("Master Rack") },
-                     tr("Audio effect placed after %1 on Master Rack").arg(firstLimiterName),
-                     tr("%1 process audio after %2, which can push peaks past the true-peak ceiling.").arg(postLimiterNames.join(", "), firstLimiterName),
-                     tr("Move limiting/Magic Master to the end of the Master audio chain (followed only by meters).") });
+        ctx.addFinding({ "effect_after_limiter",
+                     MixingOverviewService::Category::MasterChain,
+                     MixingOverviewService::Severity::Issue,
+                     { MixingOverviewService::TargetKind::MasterRack, -1, static_cast<int>(*firstPostLimiterSlot), MixingOverviewService::tr("Master Rack") },
+                     MixingOverviewService::tr("Audio effect placed after %1 on Master Rack").arg(firstLimiterName),
+                     MixingOverviewService::tr("%1 process audio after %2, which can push peaks past the true-peak ceiling.").arg(postLimiterNames.join(", "), firstLimiterName),
+                     MixingOverviewService::tr("Move limiting/Magic Master to the end of the Master audio chain (followed only by meters).") });
     }
 
     if ((magicMasterLimiterActive && standaloneLimiterCount >= 1) || standaloneLimiterCount >= 2) {
-        addFinding({ "double_limiting",
-                     Category::Dynamics,
-                     Severity::Warning,
-                     { TargetKind::MasterRack, -1, -1, tr("Master Rack") },
-                     tr("Multiple master limiters enabled in series"),
-                     tr("Running two limiters on the master bus can crush transients and distort peaks unnecessarily."),
-                     tr("Use either Magic Master's Limiter or one dedicated True Peak Limiter.") });
+        ctx.addFinding({ "double_limiting",
+                     MixingOverviewService::Category::Dynamics,
+                     MixingOverviewService::Severity::Warning,
+                     { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Master Rack") },
+                     MixingOverviewService::tr("Multiple master limiters enabled in series"),
+                     MixingOverviewService::tr("Running two limiters on the master bus can crush transients and distort peaks unnecessarily."),
+                     MixingOverviewService::tr("Use either Magic Master's Limiter or one dedicated True Peak Limiter.") });
     }
 
-    if (song) {
-        const auto & rs { song->metadata().renderSettings() };
+    if (ctx.song) {
+        const auto & rs { ctx.song->metadata().renderSettings() };
         const int bitDepthEnum { rs.bitDepth() };
         master.bitDepth = (bitDepthEnum == 0) ? 16 : (bitDepthEnum == 1) ? 24
                                                                          : 32;
-        master.bitDepthLabel = (bitDepthEnum == 0) ? tr("16-bit")
-          : (bitDepthEnum == 1)                    ? tr("24-bit")
-          : (bitDepthEnum == 2)                    ? tr("32-bit")
-                                                   : tr("32-bit float");
+        master.bitDepthLabel = (bitDepthEnum == 0) ? MixingOverviewService::tr("16-bit")
+          : (bitDepthEnum == 1)                    ? MixingOverviewService::tr("24-bit")
+          : (bitDepthEnum == 2)                    ? MixingOverviewService::tr("32-bit")
+                                                   : MixingOverviewService::tr("32-bit float");
         master.ditherOffOn16Bit = (bitDepthEnum == 0 && rs.ditherMode() == 0);
         if (master.ditherOffOn16Bit) {
-            addFinding({ "dither_off_16bit",
-                         Category::MasterChain,
-                         Severity::Info,
-                         { TargetKind::RenderSettings, -1, -1, tr("Export Settings") },
-                         tr("Dithering is Off for 16-bit export"),
-                         tr("Truncating 32/64-bit audio to 16-bit without dithering introduces audible quantization distortion on quiet tails."),
-                         tr("Enable Noise-Shaped or TPDF dither in Audio Render settings.") });
+            ctx.addFinding({ "dither_off_16bit",
+                         MixingOverviewService::Category::MasterChain,
+                         MixingOverviewService::Severity::Info,
+                         { MixingOverviewService::TargetKind::RenderSettings, -1, -1, MixingOverviewService::tr("Export Settings") },
+                         MixingOverviewService::tr("Dithering is Off for 16-bit export"),
+                         MixingOverviewService::tr("Truncating 32/64-bit audio to 16-bit without dithering introduces audible quantization distortion on quiet tails."),
+                         MixingOverviewService::tr("Enable Noise-Shaped or TPDF dither in Audio Render settings.") });
         }
-        if (!master.hasLimiter && !rs.normalizeEnabled() && totalSongNotes > 0) {
-            addFinding({ "no_master_limiter",
-                         Category::MasterChain,
-                         Severity::Info,
-                         { TargetKind::MasterRack, -1, -1, tr("Master Rack") },
-                         tr("No master limiter or export normalization active"),
-                         tr("Uncontrolled transient peaks could clip above 0 dBFS during playback or fixed-point export."),
-                         tr("Add Magic Master or True Peak Limiter (at -1.0 to -1.2 dBTP) before mastering export.") });
+        if (!master.hasLimiter && !rs.normalizeEnabled() && ctx.totalSongNotes > 0) {
+            ctx.addFinding({ "no_master_limiter",
+                         MixingOverviewService::Category::MasterChain,
+                         MixingOverviewService::Severity::Info,
+                         { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Master Rack") },
+                         MixingOverviewService::tr("No master limiter or export normalization active"),
+                         MixingOverviewService::tr("Uncontrolled transient peaks could clip above 0 dBFS during playback or fixed-point export."),
+                         MixingOverviewService::tr("Add Magic Master or True Peak Limiter (at -1.0 to -1.2 dBTP) before mastering export.") });
         }
     }
 
-    report.master = std::move(master);
+    ctx.report.master = std::move(master);
 
     const auto appendUnusedPatternNote = [&](QString & detail, const std::set<size_t> & patterns) {
-        if (song && !patterns.empty() && std::ranges::none_of(patterns, [&](size_t p) { return activePatterns.contains(p); })) {
-            detail += " " + tr("Note: only appears in unused pattern(s) outside the play order.");
+        if (ctx.song && !patterns.empty() && std::ranges::none_of(patterns, [&](size_t p) { return ctx.activePatterns.contains(p); })) {
+            detail += " " + MixingOverviewService::tr("Note: only appears in unused pattern(s) outside the play order.");
         }
     };
 
     // Orphaned / targetless automation checks (e.g. after swapping/deleting a device or effect)
-    if (m_automationService) {
+    if (ctx.automationService) {
         struct OrphanParamGroup
         {
             std::string parameter;
@@ -1870,38 +1901,38 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         using ParamGroupKey = std::tuple<int, std::string, std::string>;
         std::map<ParamGroupKey, OrphanParamGroup> orphanParamGroups;
 
-        for (const auto & automation : m_automationService->parameterAutomations()) {
+        for (const auto & automation : ctx.automationService->parameterAutomations()) {
             if (!automation.enabled()) {
                 continue;
             }
             const auto & t { automation.target() };
-            if (const auto reason { validateAutomationTarget(*m_deviceService, t, false) }; reason) {
+            if (const auto reason { validateAutomationTarget(*ctx.deviceService, t, false) }; reason) {
                 const ParamGroupKey gk { static_cast<int>(t.owner), t.ownerId, t.parameter };
                 auto & g { orphanParamGroups[gk] };
                 g.parameter = t.parameter;
                 g.reason = *reason;
                 g.count++;
                 g.patterns.insert(automation.location().pattern());
-                g.tracks.insert(formatTrackLabel(m_editorService.get(), automation.location().track()));
+                g.tracks.insert(formatTrackLabel(ctx.editorService, automation.location().track()));
             }
         }
         for (const auto & [gk, g] : orphanParamGroups) {
-            const auto paramLabel { g.parameter.empty() ? tr("(unnamed)") : QString::fromStdString(g.parameter) };
-            QString detail { tr("%1 %2 targeting \"%3\" on %4 (pattern(s) %5). %6")
+            const auto paramLabel = g.parameter.empty() ? MixingOverviewService::tr("(unnamed)") : QString::fromStdString(g.parameter);
+            QString detail { MixingOverviewService::tr("%1 %2 targeting \"%3\" on %4 (pattern(s) %5). %6")
                                .arg(g.count)
-                               .arg(g.count == 1 ? tr("enabled parameter automation is") : tr("enabled parameter automations are"))
+                               .arg(g.count == 1 ? MixingOverviewService::tr("enabled parameter automation is") : MixingOverviewService::tr("enabled parameter automations are"))
                                .arg(paramLabel, formatTrackList(g.tracks), formatPatternList(g.patterns), g.reason) };
             appendUnusedPatternNote(detail, g.patterns);
-            addFinding({ "parameter_automation_missing_target",
-                         Category::Routing,
-                         Severity::Warning,
-                         { TargetKind::ParameterAutomations, -1, -1, tr("Parameter Automations") },
-                         tr("Parameter automation has no valid target (%1)").arg(paramLabel),
+            ctx.addFinding({ "parameter_automation_missing_target",
+                         MixingOverviewService::Category::Routing,
+                         MixingOverviewService::Severity::Warning,
+                         { MixingOverviewService::TargetKind::ParameterAutomations, -1, -1, MixingOverviewService::tr("Parameter Automations") },
+                         MixingOverviewService::tr("Parameter automation has no valid target (%1)").arg(paramLabel),
                          detail,
-                         tr("Open Edit Parameter Automations to re-target or delete obsolete entries.") });
+                         MixingOverviewService::tr("Open Edit Parameter Automations to re-target or delete obsolete entries.") });
         }
 
-        if (m_editorService) {
+        if (ctx.editorService) {
             struct OrphanCcGroup
             {
                 QString trackLabel;
@@ -1913,28 +1944,28 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
 
             std::map<std::pair<size_t, uint8_t>, OrphanCcGroup> orphanCcGroups;
 
-            for (const auto & cc : m_automationService->midiCcAutomations()) {
+            for (const auto & cc : ctx.automationService->midiCcAutomations()) {
                 if (!cc.enabled()) {
                     continue;
                 }
                 const size_t trackIndex { cc.location().track() };
-                const auto port { m_editorService->instrumentPortName(static_cast<quint64>(trackIndex)) };
+                const auto port { ctx.editorService->instrumentPortName(static_cast<quint64>(trackIndex)) };
                 std::optional<QString> reason;
                 if (port.isEmpty()) {
-                    reason = tr("Track has no instrument port assigned.");
-                } else if (m_deviceService->isInternalDevice(port)) {
-                    const auto dev { m_deviceService->device(port.toStdString()) };
+                    reason = MixingOverviewService::tr("Track has no instrument port assigned.");
+                } else if (ctx.deviceService->isInternalDevice(port)) {
+                    const auto dev { ctx.deviceService->device(port.toStdString()) };
                     if (!dev) {
-                        reason = tr("Target internal device \"%1\" is no longer loaded.").arg(port);
+                        reason = MixingOverviewService::tr("Target internal device \"%1\" is no longer loaded.").arg(port);
                     } else if (!deviceSupportsMidiCc(*dev, cc.controller())) {
-                        reason = tr("Device %1 (%2) does not handle MIDI CC %3.")
+                        reason = MixingOverviewService::tr("Device %1 (%2) does not handle MIDI CC %3.")
                                    .arg(port, QString::fromStdString(dev->typeName()))
                                    .arg(cc.controller());
                     }
                 }
                 if (reason) {
                     auto & g { orphanCcGroups[{ trackIndex, cc.controller() }] };
-                    g.trackLabel = formatTrackLabel(m_editorService.get(), trackIndex);
+                    g.trackLabel = formatTrackLabel(ctx.editorService, trackIndex);
                     g.controller = cc.controller();
                     g.reason = *reason;
                     g.count++;
@@ -1942,18 +1973,18 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 }
             }
             for (const auto & [key, g] : orphanCcGroups) {
-                QString detail { tr("%1 enabled CC %2 automation(s) on %3 (pattern(s) %4). %5")
+                QString detail { MixingOverviewService::tr("%1 enabled CC %2 automation(s) on %3 (pattern(s) %4). %5")
                                    .arg(g.count)
                                    .arg(g.controller)
                                    .arg(g.trackLabel, formatPatternList(g.patterns), g.reason) };
                 appendUnusedPatternNote(detail, g.patterns);
-                addFinding({ "midi_cc_automation_missing_target",
-                             Category::Routing,
-                             Severity::Warning,
-                             { TargetKind::MidiCcAutomations, -1, -1, tr("MIDI CC Automations") },
-                             tr("MIDI CC %1 automation has no valid target on %2").arg(g.controller).arg(g.trackLabel),
+                ctx.addFinding({ "midi_cc_automation_missing_target",
+                             MixingOverviewService::Category::Routing,
+                             MixingOverviewService::Severity::Warning,
+                             { MixingOverviewService::TargetKind::MidiCcAutomations, -1, -1, MixingOverviewService::tr("MIDI CC Automations") },
+                             MixingOverviewService::tr("MIDI CC %1 automation has no valid target on %2").arg(g.controller).arg(g.trackLabel),
                              detail,
-                             tr("Open Edit MIDI CC Automations to update or remove obsolete CC lanes, or map CC %1 on the device.").arg(g.controller) });
+                             MixingOverviewService::tr("Open Edit MIDI CC Automations to update or remove obsolete CC lanes, or map CC %1 on the device.").arg(g.controller) });
             }
 
             struct OrphanPitchBendGroup
@@ -1966,46 +1997,47 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
 
             std::map<size_t, OrphanPitchBendGroup> orphanPitchBendGroups;
 
-            for (const auto & pb : m_automationService->pitchBendAutomations()) {
+            for (const auto & pb : ctx.automationService->pitchBendAutomations()) {
                 if (!pb.enabled()) {
                     continue;
                 }
                 const size_t trackIndex { pb.location().track() };
-                const auto port { m_editorService->instrumentPortName(static_cast<quint64>(trackIndex)) };
+                const auto port { ctx.editorService->instrumentPortName(static_cast<quint64>(trackIndex)) };
                 std::optional<QString> reason;
                 if (port.isEmpty()) {
-                    reason = tr("Track has no instrument port assigned.");
-                } else if (m_deviceService->isInternalDevice(port) && !m_deviceService->device(port.toStdString())) {
-                    reason = tr("Target internal device \"%1\" is no longer loaded.").arg(port);
+                    reason = MixingOverviewService::tr("Track has no instrument port assigned.");
+                } else if (ctx.deviceService->isInternalDevice(port) && !ctx.deviceService->device(port.toStdString())) {
+                    reason = MixingOverviewService::tr("Target internal device \"%1\" is no longer loaded.").arg(port);
                 }
                 if (reason) {
                     auto & g { orphanPitchBendGroups[trackIndex] };
-                    g.trackLabel = formatTrackLabel(m_editorService.get(), trackIndex);
+                    g.trackLabel = formatTrackLabel(ctx.editorService, trackIndex);
                     g.reason = *reason;
                     g.count++;
                     g.patterns.insert(pb.location().pattern());
                 }
             }
             for (const auto & [trackIndex, g] : orphanPitchBendGroups) {
-                QString detail { tr("%1 enabled Pitch Bend automation(s) on %2 (pattern(s) %3). %4")
+                QString detail { MixingOverviewService::tr("%1 enabled Pitch Bend automation(s) on %2 (pattern(s) %3). %4")
                                    .arg(g.count)
                                    .arg(g.trackLabel, formatPatternList(g.patterns), g.reason) };
                 appendUnusedPatternNote(detail, g.patterns);
-                addFinding({ "pitch_bend_automation_missing_target",
-                             Category::Routing,
-                             Severity::Warning,
-                             { TargetKind::PitchBendAutomations, -1, -1, tr("Pitch Bend Automations") },
-                             tr("Pitch Bend automation has no target device on %1").arg(g.trackLabel),
+                ctx.addFinding({ "pitch_bend_automation_missing_target",
+                             MixingOverviewService::Category::Routing,
+                             MixingOverviewService::Severity::Warning,
+                             { MixingOverviewService::TargetKind::PitchBendAutomations, -1, -1, MixingOverviewService::tr("Pitch Bend Automations") },
+                             MixingOverviewService::tr("Pitch Bend automation has no target device on %1").arg(g.trackLabel),
                              detail,
-                             tr("Assign an instrument port to %1 or remove unused lanes in Edit Pitch Bend Automations.").arg(g.trackLabel) });
+                             MixingOverviewService::tr("Assign an instrument port to %1 or remove unused lanes in Edit Pitch Bend Automations.").arg(g.trackLabel) });
             }
         }
     }
 
     // Modulation sources (LFO, XY Pad): check all device slots including non-audio devices
+    const int slotCount = static_cast<int>(Constants::deviceRackSize());
     for (int pos = 0; pos < slotCount; pos++) {
-        const int slot { static_cast<int>(m_deviceService->slotAt(static_cast<size_t>(pos))) };
-        const auto device { m_deviceService->device(static_cast<size_t>(slot)) };
+        const int slot { static_cast<int>(ctx.deviceService->slotAt(static_cast<size_t>(pos))) };
+        const auto device { ctx.deviceService->device(static_cast<size_t>(slot)) };
         const auto modSource { std::dynamic_pointer_cast<ModulationSource>(device) };
         if (!modSource) {
             continue;
@@ -2015,31 +2047,31 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             if (t.ownerId.empty() && t.parameter.empty()) {
                 continue;
             }
-            if (const auto reason { validateAutomationTarget(*m_deviceService, t, true) }; reason) {
-                const auto paramLabel { t.parameter.empty() ? tr("(unnamed)") : QString::fromStdString(t.parameter) };
+            if (const auto reason { validateAutomationTarget(*ctx.deviceService, t, true) }; reason) {
+                const auto paramLabel = t.parameter.empty() ? MixingOverviewService::tr("(unnamed)") : QString::fromStdString(t.parameter);
                 brokenDescriptions << QString { "%1: %2" }.arg(paramLabel, *reason);
             }
         }
         if (!brokenDescriptions.isEmpty()) {
             const auto devLabel { QString { "%1 (%2)" }.arg(QString::fromStdString(device->name()), QString::fromStdString(device->typeName())) };
-            addFinding({ "modulation_source_missing_target",
-                         Category::Routing,
-                         Severity::Warning,
-                         { TargetKind::Device, slot, -1, devLabel },
-                         tr("%1 has %2 modulation target(s) without a valid destination").arg(devLabel).arg(brokenDescriptions.size()),
+            ctx.addFinding({ "modulation_source_missing_target",
+                         MixingOverviewService::Category::Routing,
+                         MixingOverviewService::Severity::Warning,
+                         { MixingOverviewService::TargetKind::Device, slot, -1, devLabel },
+                         MixingOverviewService::tr("%1 has %2 modulation target(s) without a valid destination").arg(devLabel).arg(brokenDescriptions.size()),
                          brokenDescriptions.join(" "),
-                         tr("Open %1 and re-assign or clear the missing modulation target(s).").arg(devLabel) });
+                         MixingOverviewService::tr("Open %1 and re-assign or clear the missing modulation target(s).").arg(devLabel) });
         }
     }
 
-    if (audioScan && audioScan->isValid) {
-        report.audioScan = *audioScan;
-        auto addMeasuredFinding = [&addFinding](Finding f) {
+    if (ctx.audioScan && ctx.audioScan->isValid) {
+        ctx.report.audioScan = *ctx.audioScan;
+        auto addMeasuredFinding = [&ctx](MixingOverviewService::Finding f) {
             f.measured = true;
-            addFinding(std::move(f));
+            ctx.addFinding(std::move(f));
         };
 
-        for (const auto & mf : audioScan->advice.findings) {
+        for (const auto & mf : ctx.audioScan->advice.findings) {
             if (mf.topic == MixAdvisor::Topic::Tilt
                 || mf.topic == MixAdvisor::Topic::Balanced
                 || mf.topic == MixAdvisor::Topic::StereoBalance
@@ -2050,174 +2082,178 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
             if (mf.topic == MixAdvisor::Topic::TruePeak) {
                 const bool hardClip { mf.valueDb >= -0.1f };
                 addMeasuredFinding({ "measured_true_peak",
-                                     Category::MasterChain,
-                                     hardClip ? Severity::Issue : Severity::Warning,
-                                     { TargetKind::MasterRack, -1, -1, tr("Master Rack") },
-                                     tr("Measured true peak is %1 dBTP").arg(static_cast<double>(mf.valueDb), 0, 'f', 1),
+                                     MixingOverviewService::Category::MasterChain,
+                                     hardClip ? MixingOverviewService::Severity::Issue : MixingOverviewService::Severity::Warning,
+                                     { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Master Rack") },
+                                     MixingOverviewService::tr("Measured true peak is %1 dBTP").arg(static_cast<double>(mf.valueDb), 0, 'f', 1),
                                      sentence,
-                                     tr("Lower Master Limiter ceiling or Magic Master output trim to -1.0..-1.2 dBTP.") });
+                                     MixingOverviewService::tr("Lower Master Limiter ceiling or Magic Master output trim to -1.0..-1.2 dBTP.") });
                 continue;
             }
 
             QString detail { sentence };
-            if (mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below && !activeLowMidScoopNames.isEmpty()) {
-                detail += " " + tr("Likely contributors from static EQ audit: %1.").arg(activeLowMidScoopNames.join(", "));
+            if (mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below && !ctx.activeLowMidScoopNames.isEmpty()) {
+                detail += " " + MixingOverviewService::tr("Likely contributors from static EQ audit: %1.").arg(ctx.activeLowMidScoopNames.join(", "));
             } else if ((mf.topic == MixAdvisor::Topic::Sub || mf.topic == MixAdvisor::Topic::LowEnd) && mf.direction == MixAdvisor::Direction::Above) {
-                if (!simultaneousLowEndBoostNames.isEmpty()) {
-                    detail += " " + tr("Simultaneous static low boosts: %1.").arg(simultaneousLowEndBoostNames.join(", "));
-                } else if (!activeLowEndBoostNames.isEmpty()) {
-                    detail += " " + tr("Active static low boosts: %1.").arg(activeLowEndBoostNames.join(", "));
+                if (!ctx.simultaneousLowEndBoostNames.isEmpty()) {
+                    detail += " " + MixingOverviewService::tr("Simultaneous static low boosts: %1.").arg(ctx.simultaneousLowEndBoostNames.join(", "));
+                } else if (!ctx.activeLowEndBoostNames.isEmpty()) {
+                    detail += " " + MixingOverviewService::tr("Active static low boosts: %1.").arg(ctx.activeLowEndBoostNames.join(", "));
                 }
             }
 
             QString suggestion;
             if (mf.topic == MixAdvisor::Topic::Resonance && mf.frequencyHz > 0.0) {
-                suggestion = tr("Inspect the track(s) carrying content near %1 Hz and tame with a narrow parametric cut or Resonance Tamer.").arg(std::lround(mf.frequencyHz));
+                suggestion = MixingOverviewService::tr("Inspect the track(s) carrying content near %1 Hz and tame with a narrow parametric cut or Resonance Tamer.").arg(std::lround(mf.frequencyHz));
             } else if (mf.topic == MixAdvisor::Topic::Mid && mf.direction == MixAdvisor::Direction::Above) {
-                suggestion = tr("Dip 1.5-3 dB around 400-1000 Hz on the dominant synths, pads, or leads, or enable Magic Master Resonance Tamer / lower Mid tone slightly.");
+                suggestion = MixingOverviewService::tr("Dip 1.5-3 dB around 400-1000 Hz on the dominant synths, pads, or leads, or enable Magic Master Resonance Tamer / lower Mid tone slightly.");
             } else if (mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Above) {
-                suggestion = tr("High-pass non-bass layers above 120-200 Hz or add a light 150-350 Hz cut on crowded pads, chords, or bass harmonics.");
+                suggestion = MixingOverviewService::tr("High-pass non-bass layers above 120-200 Hz or add a light 150-350 Hz cut on crowded pads, chords, or bass harmonics.");
             } else if (mf.topic == MixAdvisor::Topic::LowMid && mf.direction == MixAdvisor::Direction::Below) {
-                suggestion = tr("Ease overlapping 150-400 Hz EQ cuts on synths/pads or reduce Magic Master Tone Low if its 220 Hz dip is thinning the body.");
+                suggestion = MixingOverviewService::tr("Ease overlapping 150-400 Hz EQ cuts on synths/pads or reduce Magic Master Tone Low if its 220 Hz dip is thinning the body.");
             } else {
-                suggestion = tr("Adjust channel EQ or Magic Master tonal balance and re-scan to confirm.");
+                suggestion = MixingOverviewService::tr("Adjust channel EQ or Magic Master tonal balance and re-scan to confirm.");
             }
 
             addMeasuredFinding({ QString { "measured_spectral_%1" }.arg(static_cast<int>(mf.topic)),
-                                 Category::EqBalance,
-                                 mf.severity == MixAdvisor::Severity::Caution ? Severity::Warning : Severity::Info,
-                                 { TargetKind::MasterRack, -1, -1, tr("Measured Mix") },
+                                 MixingOverviewService::Category::EqBalance,
+                                 mf.severity == MixAdvisor::Severity::Caution ? MixingOverviewService::Severity::Warning : MixingOverviewService::Severity::Info,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Measured Mix") },
                                  sentence,
                                  detail,
                                  suggestion });
         }
 
-        const auto & st { audioScan->stereo };
+        const auto & st { ctx.audioScan->stereo };
         if (st.bass.hasEnergy && st.bass.correlation < 0.85) {
             addMeasuredFinding({ "bass_stereo_phase",
-                                 Category::EqBalance,
-                                 Severity::Warning,
-                                 { TargetKind::MasterRack, -1, -1, tr("Low End (< 125 Hz)") },
-                                 tr("Sub/Bass stereo correlation is low (%1)").arg(st.bass.correlation, 0, 'f', 2),
-                                 tr("Stereo width or phase difference below 125 Hz can weaken punch and cancel on mono playback systems."),
-                                 tr("Enable Magic Master Sub Clean or narrow stereo width below 100-120 Hz on bass/pad layers.") });
+                                 MixingOverviewService::Category::EqBalance,
+                                 MixingOverviewService::Severity::Warning,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Low End (< 125 Hz)") },
+                                 MixingOverviewService::tr("Sub/Bass stereo correlation is low (%1)").arg(st.bass.correlation, 0, 'f', 2),
+                                 MixingOverviewService::tr("Stereo width or phase difference below 125 Hz can weaken punch and cancel on mono playback systems."),
+                                 MixingOverviewService::tr("Enable Magic Master Sub Clean or narrow stereo width below 100-120 Hz on bass/pad layers.") });
         }
         if (st.overall.hasEnergy && st.overall.correlation < 0.25) {
             const bool negative { st.overall.correlation < 0.0 };
             addMeasuredFinding({ "overall_phase_issue",
-                                 Category::MasterChain,
-                                 negative ? Severity::Issue : Severity::Warning,
-                                 { TargetKind::MasterRack, -1, -1, tr("Measured Mix") },
-                                 tr("Overall stereo phase correlation is %1").arg(st.overall.correlation, 0, 'f', 2),
-                                 tr("Excessive anti-phase side energy across the mix risks hollow mono fold-down."),
-                                 tr("Check wide choruses, delays, stereo wideners, or inverted L/R inserts across active tracks.") });
+                                 MixingOverviewService::Category::MasterChain,
+                                 negative ? MixingOverviewService::Severity::Issue : MixingOverviewService::Severity::Warning,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Measured Mix") },
+                                 MixingOverviewService::tr("Overall stereo phase correlation is %1").arg(st.overall.correlation, 0, 'f', 2),
+                                 MixingOverviewService::tr("Excessive anti-phase side energy across the mix risks hollow mono fold-down."),
+                                 MixingOverviewService::tr("Check wide choruses, delays, stereo wideners, or inverted L/R inserts across active tracks.") });
         } else if (st.overall.hasEnergy && st.overall.sideToMidRatio < 0.12) {
             addMeasuredFinding({ "narrow_stereo_mix",
-                                 Category::EqBalance,
-                                 Severity::Info,
-                                 { TargetKind::MasterRack, -1, -1, tr("Measured Mix") },
-                                 tr("Mix stereo image is very narrow (S/M %1)").arg(st.overall.sideToMidRatio, 0, 'f', 2),
-                                 tr("Side energy is low relative to mid, making the mix read near-mono."),
-                                 tr("Spread complementary harmonies, hats, or sends in pan/width if more stereo depth is desired.") });
+                                 MixingOverviewService::Category::EqBalance,
+                                 MixingOverviewService::Severity::Info,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Measured Mix") },
+                                 MixingOverviewService::tr("Mix stereo image is very narrow (S/M %1)").arg(st.overall.sideToMidRatio, 0, 'f', 2),
+                                 MixingOverviewService::tr("Side energy is low relative to mid, making the mix read near-mono."),
+                                 MixingOverviewService::tr("Spread complementary harmonies, hats, or sends in pan/width if more stereo depth is desired.") });
         }
 
         if (st.overall.hasEnergy && std::abs(st.overall.balanceDb) >= 1.5) {
-            const QString sideName { st.overall.balanceDb > 0.0 ? tr("Left") : tr("Right") };
-            QString detail { tr("Full-mix energy sits %1 dB heavier on the %2 channel.").arg(std::abs(st.overall.balanceDb), 0, 'f', 1).arg(sideName) };
-            if (!activeLrImbalanceNames.isEmpty()) {
-                detail += " " + tr("Likely contributors from static audit: %1.").arg(activeLrImbalanceNames.join(", "));
+            const QString sideName = st.overall.balanceDb > 0.0 ? MixingOverviewService::tr("Left") : MixingOverviewService::tr("Right");
+            QString detail = MixingOverviewService::tr("Full-mix energy sits %1 dB heavier on the %2 channel.").arg(std::abs(st.overall.balanceDb), 0, 'f', 1).arg(sideName);
+            if (!ctx.activeLrImbalanceNames.isEmpty()) {
+                detail += " " + MixingOverviewService::tr("Likely contributors from static audit: %1.").arg(ctx.activeLrImbalanceNames.join(", "));
             }
             addMeasuredFinding({ "lr_balance_overall",
-                                 Category::EqBalance,
-                                 std::abs(st.overall.balanceDb) >= 3.0 ? Severity::Issue : Severity::Warning,
-                                 { TargetKind::MasterRack, -1, -1, tr("Measured Mix") },
-                                 tr("Overall mix leans %1 dB to the %2").arg(std::abs(st.overall.balanceDb), 0, 'f', 1).arg(sideName),
+                                 MixingOverviewService::Category::EqBalance,
+                                 std::abs(st.overall.balanceDb) >= 3.0 ? MixingOverviewService::Severity::Issue : MixingOverviewService::Severity::Warning,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Measured Mix") },
+                                 MixingOverviewService::tr("Overall mix leans %1 dB to the %2").arg(std::abs(st.overall.balanceDb), 0, 'f', 1).arg(sideName),
                                  detail,
-                                 tr("Check channel pan positions, stereo effects, and oscillator Pan Spread on active tracks.") });
+                                 MixingOverviewService::tr("Check channel pan positions, stereo effects, and oscillator Pan Spread on active tracks.") });
         }
 
         if (st.hasSectionBalance && std::abs(st.worstWindowBalanceDb) >= 2.5) {
-            const QString sideName { st.worstWindowBalanceDb > 0.0 ? tr("Left") : tr("Right") };
+            const QString sideName = st.worstWindowBalanceDb > 0.0 ? MixingOverviewService::tr("Left") : MixingOverviewService::tr("Right");
             const QString timeStr { formatSectionTime(st.worstWindowTimeSeconds) };
-            QString detail { tr("A sustained 3-second passage around %1 leans %2 dB to the %3.")
+            QString detail { MixingOverviewService::tr("A sustained 3-second passage around %1 leans %2 dB to the %3.")
                                .arg(timeStr)
                                .arg(std::abs(st.worstWindowBalanceDb), 0, 'f', 1)
                                .arg(sideName) };
             if (st.maxBalanceSwingDb >= 3.5) {
-                detail += " " + tr("Total L/R balance swing across sections reaches %1 dB.").arg(st.maxBalanceSwingDb, 0, 'f', 1);
+                detail += " " + MixingOverviewService::tr("Total L/R balance swing across sections reaches %1 dB.").arg(st.maxBalanceSwingDb, 0, 'f', 1);
             }
-            if (!activeLrImbalanceNames.isEmpty()) {
-                detail += " " + tr("Likely contributors from static audit: %1.").arg(activeLrImbalanceNames.join(", "));
+            if (!ctx.activeLrImbalanceNames.isEmpty()) {
+                detail += " " + MixingOverviewService::tr("Likely contributors from static audit: %1.").arg(ctx.activeLrImbalanceNames.join(", "));
             }
             addMeasuredFinding({ "lr_balance_section",
-                                 Category::EqBalance,
-                                 std::abs(st.worstWindowBalanceDb) >= 4.0 ? Severity::Issue : Severity::Warning,
-                                 { TargetKind::MasterRack, -1, -1, tr("Measured Mix") },
-                                 tr("Section around %1 leans %2 dB to the %3")
+                                 MixingOverviewService::Category::EqBalance,
+                                 std::abs(st.worstWindowBalanceDb) >= 4.0 ? MixingOverviewService::Severity::Issue : MixingOverviewService::Severity::Warning,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Measured Mix") },
+                                 MixingOverviewService::tr("Section around %1 leans %2 dB to the %3")
                                    .arg(timeStr)
                                    .arg(std::abs(st.worstWindowBalanceDb), 0, 'f', 1)
                                    .arg(sideName),
                                  detail,
-                                 tr("Inspect the instruments active at %1 for off-center panning or asymmetric Pan Spread.").arg(timeStr) });
+                                 MixingOverviewService::tr("Inspect the instruments active at %1 for off-center panning or asymmetric Pan Spread.").arg(timeStr) });
         }
 
-        const auto & ld { audioScan->loudness };
+        const auto & ld { ctx.audioScan->loudness };
         if (ld.integratedLoudness > -7.5f) {
             addMeasuredFinding({ "lufs_very_loud",
-                                 Category::MasterChain,
-                                 Severity::Warning,
-                                 { TargetKind::MasterRack, -1, -1, tr("Master Rack") },
-                                 tr("Integrated loudness is very hot (%1 LUFS)").arg(static_cast<double>(ld.integratedLoudness), 0, 'f', 1),
-                                 tr("Driving the master this hard leaves little headroom and increases limiter pumping/inter-sample distortion."),
-                                 tr("Ease master input drive or pull back channel faders if transient crunch is unintended.") });
+                                 MixingOverviewService::Category::MasterChain,
+                                 MixingOverviewService::Severity::Warning,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Master Rack") },
+                                 MixingOverviewService::tr("Integrated loudness is very hot (%1 LUFS)").arg(static_cast<double>(ld.integratedLoudness), 0, 'f', 1),
+                                 MixingOverviewService::tr("Driving the master this hard leaves little headroom and increases limiter pumping/inter-sample distortion."),
+                                 MixingOverviewService::tr("Ease master input drive or pull back channel faders if transient crunch is unintended.") });
         } else if (ld.integratedLoudness > -60.0f && ld.integratedLoudness < -24.0f) {
             addMeasuredFinding({ "lufs_very_quiet",
-                                 Category::GainStaging,
-                                 Severity::Info,
-                                 { TargetKind::MasterRack, -1, -1, tr("Master Rack") },
-                                 tr("Overall mix level is quiet (%1 LUFS)").arg(static_cast<double>(ld.integratedLoudness), 0, 'f', 1),
-                                 tr("Rendered mix sits well below typical mastering/playback targets (-14 to -9 LUFS)."),
-                                 tr("Raise master limiter threshold/makeup or use Gain Staging on quiet channels before export.") });
+                                 MixingOverviewService::Category::GainStaging,
+                                 MixingOverviewService::Severity::Info,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Master Rack") },
+                                 MixingOverviewService::tr("Overall mix level is quiet (%1 LUFS)").arg(static_cast<double>(ld.integratedLoudness), 0, 'f', 1),
+                                 MixingOverviewService::tr("Rendered mix sits well below typical mastering/playback targets (-14 to -9 LUFS)."),
+                                 MixingOverviewService::tr("Raise master limiter threshold/makeup or use Gain Staging on quiet channels before export.") });
         }
         if (ld.loudnessRange > 0.0f && ld.loudnessRange < 3.0f && ld.integratedLoudness > -20.0f) {
             addMeasuredFinding({ "lra_overcompressed",
-                                 Category::Dynamics,
-                                 Severity::Warning,
-                                 { TargetKind::MasterRack, -1, -1, tr("Master Rack") },
-                                 tr("Narrow loudness range (%1 LU) indicates heavy compression").arg(static_cast<double>(ld.loudnessRange), 0, 'f', 1),
-                                 tr("Little dynamic contrast remains between transients/sections and sustained elements."),
-                                 tr("Back off limiter drive, multiband compression, or excessive channel compression to restore dynamics.") });
+                                 MixingOverviewService::Category::Dynamics,
+                                 MixingOverviewService::Severity::Warning,
+                                 { MixingOverviewService::TargetKind::MasterRack, -1, -1, MixingOverviewService::tr("Master Rack") },
+                                 MixingOverviewService::tr("Narrow loudness range (%1 LU) indicates heavy compression").arg(static_cast<double>(ld.loudnessRange), 0, 'f', 1),
+                                 MixingOverviewService::tr("Little dynamic contrast remains between transients/sections and sustained elements."),
+                                 MixingOverviewService::tr("Back off limiter drive, multiband compression, or excessive channel compression to restore dynamics.") });
         }
 
-        for (const auto & dp : audioScan->devicePeaks) {
-            const auto aIt { auditsBySlot.find(dp.slot) };
-            if (aIt == auditsBySlot.end() || aIt->second.muted) {
+        for (const auto & dp : ctx.audioScan->devicePeaks) {
+            const auto aIt { ctx.auditsBySlot.find(dp.slot) };
+            if (aIt == ctx.auditsBySlot.end() || aIt->second.muted) {
                 continue;
             }
             const auto & a { aIt->second };
-            const TargetKind tk { a.isSubMixer ? TargetKind::SubMixer : TargetKind::Device };
+            const MixingOverviewService::TargetKind tk = a.isSubMixer ? MixingOverviewService::TargetKind::SubMixer : MixingOverviewService::TargetKind::Device;
             if (dp.clipped || dp.peakDb >= -0.1f) {
                 addMeasuredFinding({ "device_clipped",
-                                     Category::GainStaging,
-                                     Severity::Issue,
+                                     MixingOverviewService::Category::GainStaging,
+                                     MixingOverviewService::Severity::Issue,
                                      { tk, dp.slot, -1, a.label },
-                                     tr("%1 clipped during audio scan (%2 dBFS)").arg(a.label).arg(static_cast<double>(dp.peakDb), 0, 'f', 1),
-                                     tr("Channel output reached full scale (0 dBFS) during the 1x offline mix pass."),
-                                     tr("Lower Gain/Fader or tame peaks with a channel Limiter/Clipper before summing.") });
+                                     MixingOverviewService::tr("%1 clipped during audio scan (%2 dBFS)").arg(a.label).arg(static_cast<double>(dp.peakDb), 0, 'f', 1),
+                                     MixingOverviewService::tr("Channel output reached full scale (0 dBFS) during the 1x offline mix pass."),
+                                     MixingOverviewService::tr("Lower Gain/Fader or tame peaks with a channel Limiter/Clipper before summing.") });
             } else if (dp.peakDb >= -1.5f) {
                 addMeasuredFinding({ "device_peak_hot",
-                                     Category::GainStaging,
-                                     Severity::Warning,
+                                     MixingOverviewService::Category::GainStaging,
+                                     MixingOverviewService::Severity::Warning,
                                      { tk, dp.slot, -1, a.label },
-                                     tr("%1 peaks near full scale (%2 dBFS)").arg(a.label).arg(static_cast<double>(dp.peakDb), 0, 'f', 1),
-                                     tr("Channel peaks sit within 1.5 dB of 0 dBFS during the 1x offline mix pass."),
-                                     tr("Run Gain Stage or trim channel Gain slightly to preserve summing headroom.") });
+                                     MixingOverviewService::tr("%1 peaks near full scale (%2 dBFS)").arg(a.label).arg(static_cast<double>(dp.peakDb), 0, 'f', 1),
+                                     MixingOverviewService::tr("Channel peaks sit within 1.5 dB of 0 dBFS during the 1x offline mix pass."),
+                                     MixingOverviewService::tr("Run Gain Stage or trim channel Gain slightly to preserve summing headroom.") });
             }
         }
     }
 
-    // Sort findings: Issue -> Warning -> Info, then Category, then Slot
-    std::ranges::stable_sort(report.findings, [](const Finding & a, const Finding & b) {
+}
+
+void finalizeReport(AnalyzeContext & ctx)
+{
+    // Sort findings: Issue -> Warning -> Info, then MixingOverviewService::Category, then Slot
+    std::ranges::stable_sort(ctx.report.findings, [](const MixingOverviewService::Finding & a, const MixingOverviewService::Finding & b) {
         if (a.severity != b.severity) {
             return static_cast<int>(a.severity) > static_cast<int>(b.severity);
         }
@@ -2228,18 +2264,18 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
     });
 
     // Build per-channel rows and attach per-slot finding counts
-    for (const int slot : orderedSlots) {
-        const auto & a { auditsBySlot.at(slot) };
-        TrackRow row {};
+    for (const int slot : ctx.orderedSlots) {
+        const auto & a { ctx.auditsBySlot.at(slot) };
+        MixingOverviewService::TrackRow row;
         row.slot = slot;
         row.name = QString::fromStdString(a.device->name());
         row.typeName = a.typeName;
         row.trackNames = a.trackNames;
         if (a.ownerSubMixer >= 0) {
-            const auto it { auditsBySlot.find(a.ownerSubMixer) };
-            row.routedTo = it != auditsBySlot.end() ? QString::fromStdString(it->second.device->name()) : QString { "Slot %1" }.arg(a.ownerSubMixer + 1);
+            const auto it { ctx.auditsBySlot.find(a.ownerSubMixer) };
+            row.routedTo = it != ctx.auditsBySlot.end() ? QString::fromStdString(it->second.device->name()) : QString { "Slot %1" }.arg(a.ownerSubMixer + 1);
         } else {
-            row.routedTo = tr("Master");
+            row.routedTo = MixingOverviewService::tr("Master");
         }
         row.isSubMixer = a.isSubMixer;
         row.muted = a.muted;
@@ -2248,22 +2284,22 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
         row.pan = static_cast<double>(a.device->pan());
         row.width = static_cast<double>(a.device->width());
         row.hpfHz = a.effectiveHpfHz;
-        row.eqSummary = a.chain.eqMoves.isEmpty() ? tr("Flat") : a.chain.eqMoves.join(", ");
-        row.duckingSummary = a.chain.duckingSummary.isEmpty() ? tr("-") : a.chain.duckingSummary;
+        row.eqSummary = a.chain.eqMoves.isEmpty() ? MixingOverviewService::tr("Flat") : a.chain.eqMoves.join(", ");
+        row.duckingSummary = a.chain.duckingSummary.isEmpty() ? MixingOverviewService::tr("-") : a.chain.duckingSummary;
         for (const auto & eff : a.device->insertEffectRack().effects()) {
             if (eff && eff->enabled()) {
                 row.enabledInsertCount++;
             }
         }
         row.noteCount = a.usage.totalNotes;
-        if (const auto pkIt { peaksBySlot.find(slot) }; pkIt != peaksBySlot.end()) {
+        if (const auto pkIt { ctx.peaksBySlot.find(slot) }; pkIt != ctx.peaksBySlot.end()) {
             row.hasMeasuredPeak = true;
             row.peakDb = static_cast<double>(pkIt->second.peakDb);
             row.clipped = pkIt->second.clipped || pkIt->second.peakDb >= -0.1f;
         }
 
-        for (const auto & f : report.findings) {
-            if (f.target.deviceSlot == slot && (f.target.kind == TargetKind::Device || f.target.kind == TargetKind::SubMixer)) {
+        for (const auto & f : ctx.report.findings) {
+            if (f.target.deviceSlot == slot && (f.target.kind == MixingOverviewService::TargetKind::Device || f.target.kind == MixingOverviewService::TargetKind::SubMixer)) {
                 row.findingCount++;
                 if (!row.hasFindings || static_cast<int>(f.severity) > static_cast<int>(row.worstSeverity)) {
                     row.worstSeverity = f.severity;
@@ -2271,10 +2307,36 @@ MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanR
                 row.hasFindings = true;
             }
         }
-        report.tracks.push_back(std::move(row));
+        ctx.report.tracks.push_back(std::move(row));
     }
 
-    return report;
+}
+
+} // namespace
+
+MixingOverviewService::Report MixingOverviewService::analyze(const MixAudioScanResult * audioScan) const
+{
+    if (!m_deviceService) {
+        return {};
+    }
+
+    AnalyzeContext ctx;
+    ctx.deviceService = m_deviceService.get();
+    ctx.editorService = m_editorService.get();
+    ctx.mixerService = m_mixerService.get();
+    ctx.sideChainService = m_sideChainService.get();
+    ctx.automationService = m_automationService.get();
+    ctx.song = m_editorService ? m_editorService->song() : nullptr;
+    ctx.audioScan = audioScan;
+
+    collectSongPortUsage(ctx);
+    collectDeviceAudits(ctx);
+    auditPerDeviceRules(ctx);
+    auditAggregateAndInteractionRules(ctx);
+    auditMasterChainAndAudioScan(ctx);
+    finalizeReport(ctx);
+
+    return std::move(ctx.report);
 }
 
 } // namespace noteahead
