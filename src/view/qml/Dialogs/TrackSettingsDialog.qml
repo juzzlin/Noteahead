@@ -26,6 +26,7 @@ AnimatedDialog {
     title: "<strong>" + qsTr("Track settings for track %1: '%2'").arg(trackSettingsModel.trackIndex + 1).arg(editorService.trackName(trackSettingsModel.trackIndex)) + "</strong>"
     modal: true
     property bool _initializing: false
+    onVisibleChanged: trackSettingsModel.isEditing = visible
     readonly property string _tag: "TrackSettingsDialog"
     function setTrackIndex(trackIndex) {
         trackSettingsModel.trackIndex = trackIndex;

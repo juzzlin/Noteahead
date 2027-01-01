@@ -39,6 +39,8 @@ New features:
 
 Bug fixes:
 
+* Track Settings: a MIDI keyboard plays the port being set at once, not only after the dialog is closed
+
 Other:
 
 14.2.2

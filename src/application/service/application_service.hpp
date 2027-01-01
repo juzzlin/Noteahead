@@ -21,6 +21,7 @@
 #include <QUrl>
 #include <QVariantMap>
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <unordered_map>
@@ -32,6 +33,7 @@
 
 namespace noteahead {
 
+class ColumnSettings;
 class EditorService;
 class Instrument;
 class MidiNoteData;
@@ -158,6 +160,20 @@ public:
 
     Q_INVOKABLE void rejectUnsavedChangesDialog();
 
+    //! An instrument being edited, and the track it is for
+    struct EditedInstrument
+    {
+        quint64 trackIndex { 0 };
+        std::shared_ptr<Instrument> instrument;
+    };
+
+    using EditedInstrumentProvider = std::function<std::optional<EditedInstrument>()>;
+    //! Gives the instrument of the Track Settings dialog while it is open, so that it can be played
+    //! before it is saved.
+    void setEditedInstrumentProvider(EditedInstrumentProvider provider);
+    //! What a MIDI controller plays: the instrument being edited, or the one of the cursor's track
+    std::shared_ptr<Instrument> liveInstrument() const;
+
     Q_INVOKABLE void requestAllNotesOff();
     Q_INVOKABLE void stopAllLiveNotes();
     Q_INVOKABLE virtual void requestLiveMidiNoteOff(quint8 note);
@@ -274,6 +290,11 @@ private:
 
     bool m_editMode = false;
     QString m_requestedTemplatePath;
+
+    EditedInstrumentProvider m_editedInstrumentProvider;
+    std::optional<EditedInstrument> editedInstrument() const;
+    //! Settings of the cursor's column, or none if it is another track's instrument that is played
+    std::shared_ptr<ColumnSettings> liveColumnSettings() const;
 
     struct ActiveLiveNote
     {

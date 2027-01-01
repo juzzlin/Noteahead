@@ -193,6 +193,19 @@ void TrackSettingsModel::setTrackIndex(quint64 trackIndex)
     }
 }
 
+bool TrackSettingsModel::isEditing() const
+{
+    return m_isEditing;
+}
+
+void TrackSettingsModel::setIsEditing(bool isEditing)
+{
+    if (m_isEditing != isEditing) {
+        m_isEditing = isEditing;
+        emit isEditingChanged();
+    }
+}
+
 void TrackSettingsModel::setInstrumentData(const Instrument & instrument)
 {
     juzzlin::L(TAG).info() << "Setting instrument data: " << instrument.toString().toStdString();

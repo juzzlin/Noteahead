@@ -37,6 +37,7 @@ private slots:
     void test_stateMachineInteractions_shouldTriggerCorrectActions();
     void test_liveNoteLogic_shouldTriggerCorrectSignals();
     void test_livePlay_withColumnTranspose_shouldApplyTranspose();
+    void test_livePlay_instrumentBeingEdited_shouldPlayIt();
     void test_livePlay_withChordAutomation_shouldPlayChordNotes();
     void test_livePlay_withChordAutomationDelay_shouldPlayDelayedChordNote();
     void test_livePlay_fromMidiController_shouldApplyAllEffects();

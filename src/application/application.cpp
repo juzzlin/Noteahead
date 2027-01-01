@@ -948,7 +948,7 @@ void Application::connectMidiService()
     connect(m_midiService.get(), &MidiService::pitchBendReceived, this, [this](const auto &, const auto & value) {
         const auto track = m_editorService->position().track;
         const auto column = m_editorService->position().column;
-        if (const auto instrument = m_editorService->instrument(track); instrument) {
+        if (const auto instrument = m_applicationService->liveInstrument(); instrument) {
             juzzlin::L(TAG).debug() << "Pitch Bend " << value << " requested on instrument " << instrument->toString().toStdString();
             m_midiService->sendPitchBendData(instrument, { track, column, value });
         } else {
@@ -965,7 +965,7 @@ void Application::connectMidiService()
     connect(m_midiService.get(), &MidiService::controlChangeReceived, this, [this](const auto &, const auto & controller, const auto & value) {
         const auto track = m_editorService->position().track;
         const auto column = m_editorService->position().column;
-        if (const auto instrument = m_editorService->instrument(track); instrument) {
+        if (const auto instrument = m_applicationService->liveInstrument(); instrument) {
             juzzlin::L(TAG).debug() << "MIDI CC value " << std::hex << std::setfill('0') << value << " on controller " << std::hex << std::setfill('0') << controller << " requested on instrument " << instrument->toString().toStdString();
             m_midiService->sendCcData(instrument, { track, column, controller, value });
         } else {
@@ -1267,6 +1267,14 @@ void Application::connectEventSelectionModel()
 
 void Application::connectTrackSettingsModel()
 {
+    // A MIDI keyboard plays what the open dialog has, as the dialog's own keyboard does
+    m_applicationService->setEditedInstrumentProvider([this]() -> std::optional<ApplicationService::EditedInstrument> {
+        if (!m_trackSettingsModel->isEditing()) {
+            return {};
+        }
+        return ApplicationService::EditedInstrument { m_trackSettingsModel->trackIndex(), m_trackSettingsModel->toInstrument() };
+    });
+
     connect(m_trackSettingsModel.get(), &TrackSettingsModel::instrumentDataRequested, this, [this]() {
         if (const auto instrument = m_editorService->instrument(m_trackSettingsModel->trackIndex()); instrument) {
             m_trackSettingsModel->setInstrumentData(*instrument);

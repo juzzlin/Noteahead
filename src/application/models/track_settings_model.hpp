@@ -33,6 +33,9 @@ class TrackSettingsModel : public QObject
 
     Q_PROPERTY(quint64 trackIndex READ trackIndex WRITE setTrackIndex NOTIFY trackIndexChanged)
 
+    //! Whether the Track Settings dialog is open
+    Q_PROPERTY(bool isEditing READ isEditing WRITE setIsEditing NOTIFY isEditingChanged)
+
     Q_PROPERTY(QStringList availableMidiPorts READ availableMidiPorts NOTIFY availableMidiPortsChanged)
     Q_PROPERTY(QString portName READ portName WRITE setPortName NOTIFY portNameChanged)
 
@@ -85,6 +88,9 @@ public:
 
     quint64 trackIndex() const;
     void setTrackIndex(quint64 trackIndex);
+
+    bool isEditing() const;
+    void setIsEditing(bool isEditing);
 
     using InstrumentU = std::unique_ptr<Instrument>;
     InstrumentU toInstrument() const;
@@ -172,6 +178,7 @@ signals:
     void testSoundRequested(quint8 velocity);
 
     void trackIndexChanged();
+    void isEditingChanged();
 
     void sendMidiClockChanged();
     void sendTransportChanged();
@@ -236,6 +243,7 @@ private:
     std::vector<bool> m_applyDisabledStack;
 
     quint64 m_trackIndex { 0 };
+    bool m_isEditing { false };
 
     MidiCcSelectionModel * m_midiCcModel;
 };

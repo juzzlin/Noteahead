@@ -403,6 +403,37 @@ void ApplicationServiceTest::test_livePlay_withColumnTranspose_shouldApplyTransp
     QCOMPARE(offArgs.at(1).value<MidiNoteData>().note(), static_cast<uint8_t>(65));
 }
 
+void ApplicationServiceTest::test_livePlay_instrumentBeingEdited_shouldPlayIt()
+{
+    ApplicationService service;
+    const auto editorService = std::make_shared<MockEditorService>();
+    service.setEditorService(editorService);
+    const auto saved = std::make_shared<Instrument>("Saved Port");
+    editorService->setMockInstrument(0, saved);
+    editorService->setMockPosition({ 0, 0, 0, 0, 0 });
+
+    std::optional<ApplicationService::EditedInstrument> edited;
+    service.setEditedInstrumentProvider([&edited] { return edited; });
+    QCOMPARE(service.liveInstrument(), saved);
+
+    edited = { 0, std::make_shared<Instrument>("Edited Port") };
+    const auto first = edited->instrument;
+    QSignalSpy onSpy { &service, &ApplicationService::liveNoteOnRequested };
+    QSignalSpy offSpy { &service, &ApplicationService::liveNoteOffRequested };
+    service.requestLiveMidiNoteOn(60, 100);
+    QCOMPARE(onSpy.count(), 1);
+    QCOMPARE(onSpy.takeFirst().at(0).value<std::shared_ptr<Instrument>>(), first);
+
+    // The port is changed, or the dialog closed, with the key still down
+    edited = {};
+    service.requestLiveMidiNoteOff(60);
+    QCOMPARE(offSpy.count(), 1);
+    QCOMPARE(offSpy.takeFirst().at(0).value<std::shared_ptr<Instrument>>(), first);
+
+    service.requestLiveMidiNoteOn(60, 100);
+    QCOMPARE(onSpy.takeFirst().at(0).value<std::shared_ptr<Instrument>>(), saved);
+}
+
 void ApplicationServiceTest::test_livePlay_withChordAutomation_shouldPlayChordNotes()
 {
     ApplicationService service;

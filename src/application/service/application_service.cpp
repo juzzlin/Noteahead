@@ -438,13 +438,39 @@ void ApplicationService::importMidiFile(QUrl url, int importMode, int patternLen
     emit midiImportRequested(fileName, static_cast<MidiImportMode>(importMode), patternLength, quantizeNoteOn, quantizeNoteOff, connectMidiPorts);
 }
 
+void ApplicationService::setEditedInstrumentProvider(EditedInstrumentProvider provider)
+{
+    m_editedInstrumentProvider = std::move(provider);
+}
+
+std::optional<ApplicationService::EditedInstrument> ApplicationService::editedInstrument() const
+{
+    return m_editedInstrumentProvider ? m_editedInstrumentProvider() : std::nullopt;
+}
+
+std::shared_ptr<Instrument> ApplicationService::liveInstrument() const
+{
+    if (const auto edited = editedInstrument(); edited) {
+        return edited->instrument;
+    }
+    return m_editorService ? m_editorService->instrument(m_editorService->position().track) : nullptr;
+}
+
+std::shared_ptr<ColumnSettings> ApplicationService::liveColumnSettings() const
+{
+    const auto position = m_editorService->position();
+    if (const auto edited = editedInstrument(); edited && edited->trackIndex != position.track) {
+        return {};
+    }
+    return m_editorService->columnSettings(position.track, position.column);
+}
+
 void ApplicationService::requestLiveMidiNoteOn(quint8 rawNote, quint8 velocity)
 {
     if (!m_editorService) {
         return;
     }
-    const auto position = m_editorService->position();
-    const auto instrument = m_editorService->instrument(position.track);
+    const auto instrument = liveInstrument();
     if (!instrument) {
         juzzlin::L(TAG).info() << "No instrument set on track!";
         return;
@@ -454,7 +480,7 @@ void ApplicationService::requestLiveMidiNoteOn(quint8 rawNote, quint8 velocity)
         requestLiveMidiNoteOff(rawNote);
     }
 
-    const auto colSettings = m_editorService->columnSettings(position.track, position.column);
+    const auto colSettings = liveColumnSettings();
 
     const int instrumentTranspose { instrument->settings().transpose };
     const int columnTranspose { colSettings ? colSettings->transpose : 0 };
@@ -624,8 +650,8 @@ void ApplicationService::requestLiveMidiNoteOff(quint8 rawNote)
         if (!m_editorService) {
             return;
         }
-        if (const auto instrument = m_editorService->instrument(m_editorService->position().track); instrument) {
-            const auto colSettings = m_editorService->columnSettings(m_editorService->position().track, m_editorService->position().column);
+        if (const auto instrument = liveInstrument(); instrument) {
+            const auto colSettings = liveColumnSettings();
             const int totalTranspose { instrument->settings().transpose + (colSettings ? colSettings->transpose : 0) };
             const int transposed { static_cast<int>(rawNote) + totalTranspose };
             if (transposed >= 0 && transposed <= 127) {
