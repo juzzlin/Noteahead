@@ -17,6 +17,7 @@
 
 #include "../../contrib/SimpleLogger/src/simple_logger.hpp"
 #include "../../domain/tracker/instrument.hpp"
+#include "../../domain/tracker/song.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../plugins/devices/audio_track/audio_track_device.hpp"
 #include "audio_clip_service.hpp"
@@ -123,7 +124,7 @@ QString AudioClipRecordingService::armedText() const
 
 void AudioClipRecordingService::arm(quint64 trackIndex, quint64 columnIndex, AudioInputChannels channels)
 {
-    if (!ensureInternalDevice(trackIndex)) {
+    if (!ensureAudioDevice(trackIndex)) {
         return;
     }
     m_settingsService->setRecordingInputChannels(channels);
@@ -166,25 +167,44 @@ void AudioClipRecordingService::setArmedColumn(std::optional<ColumnId> column)
     emit armedColumnChanged();
 }
 
-bool AudioClipRecordingService::ensureInternalDevice(quint64 trackIndex)
+bool AudioClipRecordingService::playsExternalDevice(quint64 trackIndex) const
 {
-    if (const auto instrument = m_editorService->instrument(trackIndex); instrument && !instrument->midiAddress().portName().isEmpty()) {
-        if (m_deviceService->isInternalDevice(instrument->midiAddress().portName())) {
-            return true;
-        }
-        emit errorTextRequested(tr("The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument."));
-        return false;
-    }
+    const auto portName = m_editorService->instrumentPortName(trackIndex);
+    return !portName.isEmpty() && !m_deviceService->isInternalDevice(portName);
+}
+
+std::optional<size_t> AudioClipRecordingService::requireFreeSlot()
+{
     for (size_t slot = 0; slot < Constants::deviceRackSize(); slot++) {
         if (!m_deviceService->device(slot)) {
-            const auto name = Constants::internalDevicePortPrefix() + " " + QString::number(slot + 1);
-            m_deviceService->addDevice(slot, std::make_shared<AudioTrackDevice>(name.toStdString()));
-            m_editorService->setInstrumentPortName(trackIndex, name);
-            return true;
+            return slot;
         }
     }
     emit errorTextRequested(tr("The device rack has no free slot for an Audio Track device."));
-    return false;
+    return {};
+}
+
+bool AudioClipRecordingService::ensureAudioDevice(quint64 trackIndex)
+{
+    const auto portName = m_editorService->audioPortName(trackIndex);
+    const bool hasOwnDevice = portName != m_editorService->instrumentPortName(trackIndex);
+    // The instrument's own port is left alone even if its device is gone, as its notes are. The
+    // device of the clips is this service's doing, so it is replaced.
+    if (m_deviceService->isInternalDevice(portName) && (!hasOwnDevice || m_deviceService->device(portName.toStdString()))) {
+        return true;
+    }
+    const auto slot = requireFreeSlot();
+    if (!slot) {
+        return false;
+    }
+    const auto name = Constants::internalDevicePortPrefix() + " " + QString::number(*slot + 1);
+    m_deviceService->addDevice(*slot, std::make_shared<AudioTrackDevice>(name.toStdString()));
+    if (playsExternalDevice(trackIndex)) {
+        m_editorService->setAudioPortName(trackIndex, name);
+    } else {
+        m_editorService->setInstrumentPortName(trackIndex, name);
+    }
+    return true;
 }
 
 void AudioClipRecordingService::beginRun(quint64 songPosition, bool isLooping)
@@ -328,6 +348,8 @@ PatternAudioClipList AudioClipRecordingService::takeClips(const Take & take, con
         audioTake.loopTicks = run.tickCount;
     }
     audioTake.songStartSeconds = secondsBetween(captureStart, *run.start) + latencySeconds + m_settingsService->recordingLatencyCompensation() / 1000.0;
+    // What was heard was delayed already, and playback delays the clip once more
+    audioTake.songStartSeconds += static_cast<double>(m_editorService->song()->audioClipDelayTicks(take.column.first, take.column.second)) * run.timing.secondsPerTick();
     if (take.stop) {
         // The player is done with the song a little before its end is heard
         constexpr double lookaheadSeconds = 0.5;

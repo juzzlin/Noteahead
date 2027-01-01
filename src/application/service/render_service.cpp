@@ -104,7 +104,7 @@ void RenderService::renderIndividualTracks(const QString & directory)
     m_queue.clear();
     for (auto trackIndex : m_editorService->trackIndices()) {
         const auto portName = m_editorService->instrumentPortName(trackIndex);
-        if (!m_deviceService->isInternalDevice(portName)) {
+        if (!m_deviceService->isInternalDevice(portName) && !m_deviceService->isInternalDevice(m_editorService->audioPortName(trackIndex))) {
             juzzlin::L(TAG).info() << "Skipping track " << trackIndex << " (" << portName.toStdString() << ") because it is not an internal instrument";
             continue;
         }

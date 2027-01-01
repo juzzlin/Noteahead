@@ -450,7 +450,7 @@ QStringList DeviceRackController::trackNameList(int slotIndex) const
     if (const auto device = m_deviceService->device(static_cast<size_t>(slotIndex))) {
         const auto deviceName = QString::fromStdString(device->name());
         for (const auto index : m_editorService->trackIndices()) {
-            if (const auto portName = m_editorService->instrumentPortName(index); portName == deviceName) {
+            if (m_editorService->isTrackOnPort(index, deviceName)) {
                 trackNames << m_editorService->trackName(index);
             }
         }

@@ -73,16 +73,17 @@ public:
     AudioInputChannels inputChannels() const;
     bool isStereo() const;
     QString armedText() const;
-    //! Arms the column to record the input. A track without an instrument gets an Audio Track device
-    //! to play its clips.
+    //! Arms the column to record the input, see ensureAudioDevice().
     void arm(quint64 trackIndex, quint64 columnIndex, AudioInputChannels channels);
     Q_INVOKABLE void armInput1(quint64 trackIndex, quint64 columnIndex);
     Q_INVOKABLE void armInput2(quint64 trackIndex, quint64 columnIndex);
     Q_INVOKABLE void armStereo(quint64 trackIndex, quint64 columnIndex);
     Q_INVOKABLE void disarm();
-    //! Gives a track without an instrument an Audio Track device to play its clips. False, with an
-    //! error, if the track cannot play them.
-    bool ensureInternalDevice(quint64 trackIndex);
+    //! Whether the track plays an external MIDI device, whose notes still sound along with a take of it
+    bool playsExternalDevice(quint64 trackIndex) const;
+    //! Gives a track that cannot play audio clips an Audio Track device for them: as its instrument
+    //! if it has none, or beside its external MIDI device. False, with an error, if the rack is full.
+    bool ensureAudioDevice(quint64 trackIndex);
 
     //! The song is about to play from the position.
     void beginRun(quint64 songPosition, bool isLooping);
@@ -131,6 +132,8 @@ private:
     };
 
     void setArmedColumn(std::optional<ColumnId> column);
+    //! An empty slot of the device rack. Without one, tells the user so.
+    std::optional<size_t> requireFreeSlot();
     void stopRecording();
     //! The clips the take makes of the first @p frameCount frames of its file
     PatternAudioClipList takeClips(const Take & take, const QString & filePath, uint64_t frameCount, uint32_t sampleRate, TimePoint captureStart, double latencySeconds, bool isRunning) const;

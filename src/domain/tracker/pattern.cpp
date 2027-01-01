@@ -410,6 +410,16 @@ void Pattern::setInstrument(size_t trackIndex, InstrumentS instrument)
     trackByIndexThrow(trackIndex)->setInstrument(instrument);
 }
 
+QString Pattern::audioPortName(size_t trackIndex) const
+{
+    return trackByIndexThrow(trackIndex)->audioPortName();
+}
+
+void Pattern::setAudioPortName(size_t trackIndex, const QString & portName)
+{
+    trackByIndexThrow(trackIndex)->setAudioPortName(portName);
+}
+
 Pattern::ColumnSettingsS Pattern::columnSettings(size_t trackIndex, size_t columnIndex) const
 {
     return trackByIndexThrow(trackIndex)->columnSettings(columnIndex);

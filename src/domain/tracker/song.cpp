@@ -940,6 +940,20 @@ void Song::setInstrument(size_t trackIndex, InstrumentS instrument)
     masterPattern()->setInstrument(trackIndex, instrument);
 }
 
+QString Song::audioPortName(size_t trackIndex) const
+{
+    if (const auto portName = masterPattern()->audioPortName(trackIndex); !portName.isEmpty()) {
+        return portName;
+    }
+    const auto instrument = this->instrument(trackIndex);
+    return instrument ? instrument->midiAddress().portName() : QString {};
+}
+
+void Song::setAudioPortName(size_t trackIndex, const QString & portName)
+{
+    masterPattern()->setAudioPortName(trackIndex, portName);
+}
+
 Song::ColumnSettingsS Song::columnSettings(size_t trackIndex, size_t columnIndex) const
 {
     return masterPattern()->columnSettings(trackIndex, columnIndex);
@@ -1352,11 +1366,8 @@ void Song::updateTickToSongPositionMapping(size_t patternStartTick, size_t songP
     }
 }
 
-Song::EventList Song::applyInstrumentsOnEvents(EventListCR events) const
+std::chrono::milliseconds Song::delayOffset() const
 {
-    Song::EventList processedEvents;
-
-    // Find the most negative delay
     std::chrono::milliseconds delayOffset { 0 };
     for (auto && trackIndex : trackIndices()) {
         if (const auto instrument = this->instrument(trackIndex); instrument) {
@@ -1368,10 +1379,41 @@ Song::EventList Song::applyInstrumentsOnEvents(EventListCR events) const
             }
         }
     }
+    return delayOffset;
+}
+
+double Song::msPerTick() const
+{
+    return 60'000.0 / static_cast<double>(m_beatsPerMinute * m_linesPerBeat * m_ticksPerLine);
+}
+
+std::chrono::milliseconds Song::audioClipDelay(size_t trackIndex, size_t columnIndex) const
+{
+    // Moved as the notes are, so that the clip stays where it is against them
+    const auto instrument = this->instrument(trackIndex);
+    auto delay = instrument ? instrument->settings().timing.delay : std::chrono::milliseconds { 0 };
+    if (const auto colSettings = columnSettings(trackIndex, columnIndex)) {
+        delay += colSettings->delay;
+    }
+    return delay;
+}
+
+size_t Song::audioClipDelayTicks(size_t trackIndex, size_t columnIndex) const
+{
+    // By way of an event, so that it is rounded as in playback
+    Event event { 0 };
+    event.applyDelay(audioClipDelay(trackIndex, columnIndex) - delayOffset(), msPerTick());
+    return event.tick();
+}
+
+Song::EventList Song::applyInstrumentsOnEvents(EventListCR events) const
+{
+    Song::EventList processedEvents;
+    const auto delayOffset = this->delayOffset();
 
     juzzlin::L(TAG).info() << "Delay offset: " << delayOffset.count() << " ms";
 
-    const double msPerTick = 60'000.0 / static_cast<double>(m_beatsPerMinute * m_linesPerBeat * m_ticksPerLine);
+    const double msPerTick = this->msPerTick();
     for (auto && event : events) {
         if (event->type() == Event::Type::NoteData) {
             if (const auto noteData = event->noteData(); noteData) {
@@ -1396,13 +1438,10 @@ Song::EventList Song::applyInstrumentsOnEvents(EventListCR events) const
             }
         } else if (event->type() == Event::Type::AudioClipData) {
             if (const auto data = event->audioClipData(); data) {
-                event->setInstrument(instrument(data->track));
-                // Moved as the notes are, so that the clip stays where it is against them
-                auto delay = event->instrument() ? event->instrument()->settings().timing.delay : std::chrono::milliseconds { 0 };
-                if (const auto colSettings = columnSettings(data->track, data->column)) {
-                    delay += colSettings->delay;
-                }
-                event->applyDelay(delay - delayOffset, msPerTick);
+                const auto instrument = this->instrument(data->track);
+                const auto portName = audioPortName(data->track);
+                event->setInstrument(instrument && instrument->midiAddress().portName() == portName ? instrument : std::make_shared<Instrument>(portName));
+                event->applyDelay(audioClipDelay(data->track, data->column) - delayOffset, msPerTick);
             }
         } else if (event->type() == Event::Type::PitchBendData) {
             if (const auto data = event->pitchBendData(); data) {

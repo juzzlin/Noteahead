@@ -25,6 +25,7 @@
 #include "../../application/service/settings_service.hpp"
 #include "../../common/constants/audio_keys.hpp"
 #include "../../domain/tracker/instrument.hpp"
+#include "../../domain/tracker/song.hpp"
 #include "../../infra/audio/audio_engine.hpp"
 #include "../../infra/audio/backend/sndfile_reader.hpp"
 #include "../../infra/data_service.hpp"
@@ -118,14 +119,50 @@ void AudioClipRecordingServiceTest::test_arm_trackWithoutInstrument_shouldAddAnA
     QVERIFY(!f.deviceService->device(size_t { 1 }));
 }
 
-void AudioClipRecordingServiceTest::test_arm_externalInstrument_shouldRefuse()
+void AudioClipRecordingServiceTest::test_arm_externalInstrument_shouldKeepItAndAddADeviceForTheClips()
 {
     Fixture f;
     f.editorService->setInstrumentPortName(0, "USB MIDI 1");
     QSignalSpy spy { &f.service, &AudioClipRecordingService::errorTextRequested };
-    f.service.armInput1(0, 0);
-    QCOMPARE(spy.count(), 1);
-    QVERIFY(!f.service.armedColumn());
+    f.service.arm(0, 0, AudioInputChannels::Input1);
+    QVERIFY(f.service.isArmed(0, 0));
+    QCOMPARE(spy.count(), 0);
+    const auto devicePort = Constants::internalDevicePortPrefix() + " 1";
+    QCOMPARE(f.editorService->instrumentPortName(0), QString { "USB MIDI 1" });
+    QCOMPARE(f.editorService->audioPortName(0), devicePort);
+    QVERIFY(f.editorService->isTrackOnPort(0, devicePort));
+    QVERIFY(std::dynamic_pointer_cast<AudioTrackDevice>(f.deviceService->device(size_t { 0 })));
+
+    // The device is there already
+    f.service.arm(0, 0, AudioInputChannels::Input1);
+    QVERIFY(!f.deviceService->device(size_t { 1 }));
+}
+
+void AudioClipRecordingServiceTest::test_finishTake_delayedTrack_shouldPlayWhereItWasHeard()
+{
+    // A clip on a track delayed by 250 ms, two lines at 120 BPM and 4 lines per beat, plays two
+    // lines late, and so did the notes that were recorded
+    Fixture f;
+    f.editorService->setInstrumentPortName(0, "USB MIDI 1");
+    const auto instrument = std::make_shared<Instrument>(*f.editorService->instrument(0));
+    auto settings = instrument->settings();
+    settings.timing.delay = 250ms;
+    instrument->setSettings(settings);
+    f.editorService->setInstrument(0, instrument);
+    f.service.arm(0, 0, AudioInputChannels::Input1);
+    QCOMPARE(f.editorService->song()->audioClipDelayTicks(0, 0), 2 * f.editorService->ticksPerLine());
+
+    const auto filePath = f.writeAudioFile("take.wav", 2.0);
+    const TimePoint start { 10s };
+    f.service.beginRun(0, false);
+    f.service.beginTake(filePath);
+    f.service.setRunTimeline(start, f.patternTicks());
+    f.service.endTake(start + 2s, false);
+    f.service.finishTake(filePath, start, 0.0);
+    const auto clips = f.editorService->audioClips({ 0, 0, 0 });
+    QCOMPARE(clips.size(), size_t { 1 });
+    QCOMPARE(clips.front().line, size_t { 0 });
+    QCOMPARE(clips.front().startFrame, int64_t { 12000 });
 }
 
 void AudioClipRecordingServiceTest::test_arm_recordingAlreadyEnabled_shouldLeaveItEnabled()

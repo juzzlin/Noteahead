@@ -7775,6 +7775,9 @@ void XmlSerializationTest::test_toXmlFromXml_audioClips_shouldBeCorrect()
     };
     const auto editorServiceOut = makeEditorService();
     QVERIFY(!editorServiceOut->toXml().contains(Constants::NahdXml::xmlKeyAudioClips()));
+    QVERIFY(!editorServiceOut->toXml().contains(Constants::NahdXml::xmlKeyAudioPortName()));
+    editorServiceOut->setInstrumentPortName(2, "USB MIDI 1");
+    editorServiceOut->setAudioPortName(2, "Noteahead Internal Device 3");
 
     AudioClip first;
     first.id = 1;
@@ -7802,6 +7805,9 @@ void XmlSerializationTest::test_toXmlFromXml_audioClips_shouldBeCorrect()
     editorServiceIn->fromXml(editorServiceOut->toXml());
 
     QCOMPARE(editorServiceIn->audioClips({ 0, 2, 0 }), (AudioClipList { first, second }));
+    QCOMPARE(editorServiceIn->instrumentPortName(2), QString { "USB MIDI 1" });
+    QCOMPARE(editorServiceIn->audioPortName(2), QString { "Noteahead Internal Device 3" });
+    QVERIFY(editorServiceIn->audioPortName(1).isEmpty());
     QVERIFY(editorServiceIn->audioClips({ 0, 1, 0 }).empty());
 }
 

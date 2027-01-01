@@ -135,7 +135,7 @@ void CommandLineRenderService::fail(const QString & message)
 bool CommandLineRenderService::hasInternalTrack() const
 {
     for (auto && trackIndex : m_editorService->trackIndices()) {
-        if (m_deviceService->isInternalDevice(m_editorService->instrumentPortName(trackIndex))) {
+        if (m_deviceService->isInternalDevice(m_editorService->instrumentPortName(trackIndex)) || m_deviceService->isInternalDevice(m_editorService->audioPortName(trackIndex))) {
             return true;
         }
     }

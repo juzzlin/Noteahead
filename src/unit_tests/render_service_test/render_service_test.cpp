@@ -1721,6 +1721,24 @@ void RenderServiceTest::test_renderMaster_audioClips_takeOverPatternBoundary_sho
     QVERIFY2(worst < 0.002, qPrintable(QString::number(worst)));
 }
 
+void RenderServiceTest::test_renderMaster_audioClips_externalInstrument_shouldPlayThroughTheAudioPort()
+{
+    QTemporaryDir tempDir;
+    const auto filePath = writeSine(tempDir.filePath("take.wav"), 48000, 2.0);
+    const auto song = createAudioClipSong(8);
+    song->setInstrument(0, std::make_shared<Instrument>("USB MIDI 1"));
+    song->setAudioPortName(0, Constants::internalDevicePortPrefix() + " 1");
+    song->setAudioClips(0, 0, 0, { sineClip(filePath, 1, 0, 48000) });
+
+    const auto render = renderAudioClipSong(song, tempDir.filePath("render.wav"));
+    QVERIFY(render.sampleRate > 0);
+    float peak = 0.0f;
+    for (double seconds = 0.4; seconds < 0.5; seconds += 0.0001) {
+        peak = std::max(peak, std::abs(render.at(seconds)));
+    }
+    QVERIFY2(peak > 0.45f, qPrintable(QString::number(static_cast<double>(peak))));
+}
+
 void RenderServiceTest::test_renderMaster_audioClips_stereoFileOverPatterns_shouldComeOutUnchanged()
 {
     QTemporaryDir tempDir;

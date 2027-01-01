@@ -279,6 +279,11 @@ QString xmlKeyAutoNoteOffSyncDenominator()
     return "autoNoteOffSyncDenominator";
 }
 
+QString xmlKeyAudioPortName()
+{
+    return "audioPortName";
+}
+
 QString xmlKeyInstrument()
 {
     return "Instrument";

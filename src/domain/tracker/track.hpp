@@ -16,6 +16,8 @@
 #ifndef TRACK_HPP
 #define TRACK_HPP
 
+#include <QString>
+
 #include <memory>
 #include <optional>
 #include <vector>
@@ -99,6 +101,10 @@ public:
     using InstrumentS = std::shared_ptr<Instrument>;
     InstrumentS instrument() const;
     void setInstrument(InstrumentS instrument);
+    //! The port of the device that plays the track's audio clips, when it is not the instrument's:
+    //! an external MIDI device cannot play them. Empty otherwise.
+    QString audioPortName() const;
+    void setAudioPortName(const QString & portName);
 
     using ColumnSettingsS = std::shared_ptr<ColumnSettings>;
     ColumnSettingsS columnSettings(size_t columnIndex) const;
@@ -147,6 +153,7 @@ private:
     std::vector<ColumnS> m_deletedColumns;
 
     InstrumentS m_instrument;
+    QString m_audioPortName;
 };
 
 } // namespace noteahead

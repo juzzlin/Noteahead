@@ -1164,6 +1164,12 @@ void MixingAudit::collectSongPortUsage()
                 pu.hasNonDrumTrack = true;
             }
         }
+        if (const auto audioPort { m_editorService->audioPortName(tr.index) }; !audioPort.isEmpty() && audioPort != port) {
+            auto & pu { m_portUsage[audioPort] };
+            pu.trackIndices.insert(tr.index);
+            pu.anyUnmutedTrack |= !muted;
+            pu.hasNonDrumTrack = true;
+        }
     }
     for (const auto & row : overview.rows) {
         if (row.skipped) {

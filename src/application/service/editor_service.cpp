@@ -1156,6 +1156,24 @@ QString EditorService::instrumentPortName(quint64 trackIndex) const
     return {};
 }
 
+QString EditorService::audioPortName(quint64 trackIndex) const
+{
+    return m_song && m_song->hasTrack(trackIndex) ? m_song->audioPortName(trackIndex) : QString {};
+}
+
+void EditorService::setAudioPortName(quint64 trackIndex, const QString & portName)
+{
+    m_song->setAudioPortName(trackIndex, portName);
+
+    setIsModified(true);
+    emit instrumentChanged(trackIndex);
+}
+
+bool EditorService::isTrackOnPort(quint64 trackIndex, const QString & portName) const
+{
+    return instrumentPortName(trackIndex) == portName || audioPortName(trackIndex) == portName;
+}
+
 void EditorService::setInstrument(quint64 trackIndex, InstrumentS instrument)
 {
     m_song->setInstrument(trackIndex, instrument);

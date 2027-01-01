@@ -31,6 +31,8 @@ New features:
 
   - Audio over several patterns follows when the tempo changes
 
+  - Notes and audio can share a track, also one that plays an external MIDI device
+
 * Audio recording: add Edit => Clean up recordings... for moving recordings the project does not need to the trash
 
 * Audio Track: add a device for tracks that only play audio clips

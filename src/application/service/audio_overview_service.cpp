@@ -95,7 +95,7 @@ std::vector<int> AudioOverviewService::trackIndicesForDevice(int slotIndex) cons
     if (const auto device { m_deviceService->device(static_cast<size_t>(slotIndex)) }; device) {
         const auto deviceName { QString::fromStdString(device->name()) };
         for (const auto index : m_editorService->trackIndices()) {
-            if (m_editorService->instrumentPortName(index) == deviceName) {
+            if (m_editorService->isTrackOnPort(index, deviceName)) {
                 indices.push_back(static_cast<int>(index));
             }
         }

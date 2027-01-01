@@ -230,6 +230,11 @@ public:
     using InstrumentS = std::shared_ptr<Instrument>;
     InstrumentS instrument(size_t trackIndex) const;
     void setInstrument(size_t trackIndex, InstrumentS instrument);
+    //! The port the track's audio clips play through: its own for them if it has one, or the instrument's
+    QString audioPortName(size_t trackIndex) const;
+    void setAudioPortName(size_t trackIndex, const QString & portName);
+    //! How much later than written the column's audio clips play, by the delays of the song
+    size_t audioClipDelayTicks(size_t trackIndex, size_t columnIndex) const;
 
     using ColumnSettingsS = std::shared_ptr<ColumnSettings>;
     ColumnSettingsS columnSettings(size_t trackIndex, size_t columnIndex) const;
@@ -352,6 +357,10 @@ private:
     using ActiveNoteMap = std::map<TrackAndColumn, std::set<uint8_t>>;
     using EventListCR = const EventList &;
     EventList applyInstrumentsOnEvents(EventListCR events) const;
+    //! The most negative delay of the song, or zero: what everything is delayed by to make room for it
+    std::chrono::milliseconds delayOffset() const;
+    std::chrono::milliseconds audioClipDelay(size_t trackIndex, size_t columnIndex) const;
+    double msPerTick() const;
     EventList generateNoteOffsForActiveNotes(TrackAndColumn trackAndcolumn, size_t tick, ActiveNoteMap & activeNotes) const;
     EventList generateAutoNoteOffsForDanglingNotes(size_t tick, ActiveNoteMap & activeNotes) const;
     EventList generateChordAutomations(EventListCR eventList) const;

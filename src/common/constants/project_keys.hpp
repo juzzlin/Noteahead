@@ -88,6 +88,9 @@ QString xmlKeyAutoNoteOffOffset();
 QString xmlKeyAutoNoteOffSyncEnabled();
 QString xmlKeyAutoNoteOffSyncDenominator();
 
+//! The device that plays the audio clips of a track whose instrument cannot
+QString xmlKeyAudioPortName();
+
 QString xmlKeyInstrument();
 QString xmlKeyInstrumentSettings();
 

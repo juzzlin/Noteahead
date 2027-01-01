@@ -113,6 +113,8 @@ public:
     using InstrumentS = std::shared_ptr<Instrument>;
     InstrumentS instrument(size_t trackIndex) const;
     void setInstrument(size_t trackIndex, InstrumentS instrument);
+    QString audioPortName(size_t trackIndex) const;
+    void setAudioPortName(size_t trackIndex, const QString & portName);
 
     using ColumnSettingsS = std::shared_ptr<ColumnSettings>;
     ColumnSettingsS columnSettings(size_t trackIndex, size_t columnIndex) const;

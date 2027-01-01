@@ -510,6 +510,12 @@ public:
     using InstrumentS = std::shared_ptr<Instrument>;
     virtual InstrumentS instrument(quint64 trackIndex) const;
     virtual Q_INVOKABLE QString instrumentPortName(quint64 trackIndex) const;
+    //! The port the track's audio clips play through
+    Q_INVOKABLE virtual QString audioPortName(quint64 trackIndex) const;
+    //! Gives the track a device for its audio clips apart from its instrument
+    void setAudioPortName(quint64 trackIndex, const QString & portName);
+    //! Whether the track plays its notes or its audio clips through the port
+    bool isTrackOnPort(quint64 trackIndex, const QString & portName) const;
     virtual void setInstrument(quint64 trackIndex, InstrumentS instrument);
     //! Points the track at @p portName and keeps everything else its instrument has, or gives it a
     //! default instrument when it has none yet.

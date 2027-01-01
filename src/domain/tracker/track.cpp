@@ -154,6 +154,16 @@ void Track::setColumnSettings(size_t columnIndex, ColumnSettingsS settings)
     columnByIndexThrow(columnIndex)->setSettings(settings);
 }
 
+QString Track::audioPortName() const
+{
+    return m_audioPortName;
+}
+
+void Track::setAudioPortName(const QString & portName)
+{
+    m_audioPortName = portName;
+}
+
 Track::InstrumentSettingsS Track::instrumentSettingsAtPosition(const Position & position) const
 {
     return columnByIndexThrow(position.column)->instrumentSettings(position);
@@ -474,6 +484,10 @@ void Track::serializeToXml(ProjectWriter & writer) const
         writer.writeAttribute(Constants::NahdXml::xmlKeyColumnIndices(), indexStrings.join(","));
     }
 
+    if (!m_audioPortName.isEmpty()) {
+        writer.writeAttribute(Constants::NahdXml::xmlKeyAudioPortName(), m_audioPortName);
+    }
+
     if (m_instrument) {
         m_instrument->serializeToXml(writer);
     }
@@ -511,6 +525,7 @@ Track::TrackU Track::deserializeFromXml(ProjectReader & reader)
         }
         track->resetColumnOrder(indices, lineCount);
     }
+    track->setAudioPortName(Utils::Xml::readStringAttribute(reader, Constants::NahdXml::xmlKeyAudioPortName(), false).value_or(QString {}));
     while (!(reader.isEndElement() && !reader.name().compare(Constants::NahdXml::xmlKeyTrack()))) {
         juzzlin::L(TAG).trace() << "Track: Current element: " << reader.name().toString().toStdString();
         if (reader.isStartElement() && !reader.name().compare(Constants::NahdXml::xmlKeyColumns())) {
