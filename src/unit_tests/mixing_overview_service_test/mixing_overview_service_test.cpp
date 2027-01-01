@@ -237,6 +237,14 @@ const MixingOverviewService::Finding & findRule(const MixingOverviewService::Rep
     return *it;
 }
 
+MixAudioScanResult scanWithPeak(int slot, float peakDb)
+{
+    MixAudioScanResult scan {};
+    scan.isValid = true;
+    scan.devicePeaks.push_back({ slot, peakDb, peakDb - 8.0f, false });
+    return scan;
+}
+
 } // namespace
 
 void MixingOverviewServiceTest::test_cleanMix_shouldReportZeroIssuesAndWarnings()
@@ -1660,6 +1668,317 @@ void MixingOverviewServiceTest::test_audioScanMerge_shouldWarnOnBoxyMidAndStrong
     QCOMPARE(findRule(report, resRule).severity, MixingOverviewService::Severity::Warning);
     QVERIFY(findRule(report, resRule).measured);
     QVERIFY(findRule(report, resRule).suggestion.contains("50 Hz"));
+}
+
+void MixingOverviewServiceTest::test_gainCutBoostFight_shouldFlagInfo()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    fx.bindTrack(0, synth->name());
+    auto gain { std::make_shared<Gain>() };
+    gain->parameter(Constants::NahdXml::xmlKeyGain().toStdString())->get().setValue(1.0f);
+    synth->insertEffectRack().setEffect(0, gain);
+
+    // A healthy level rules out gain_stacked, which has priority
+    const auto scan { scanWithPeak(0, -12.0f) };
+    QVERIFY(!hasRule(fx.service->analyze(&scan), "gain_cut_boost_fight"));
+
+    synth->setGain(0.01f);
+    const auto report { fx.service->analyze(&scan) };
+    QVERIFY(hasRule(report, "gain_cut_boost_fight"));
+    QCOMPARE(findRule(report, "gain_cut_boost_fight").severity, MixingOverviewService::Severity::Info);
+    QCOMPARE(findRule(report, "gain_cut_boost_fight").target.deviceSlot, 0);
+}
+
+void MixingOverviewServiceTest::test_subMixerHot_shouldRequireTwoMembersAndNoLimiter()
+{
+    Fixture fx;
+    const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+    fx.deviceService->setDevice(2, subMixer);
+    subMixer->setVolume(1.0f);
+    fx.addStub(0, "Lead 1", Constants::synthDeviceName());
+    fx.addStub(1, "Lead 2", Constants::synthDeviceName());
+
+    fx.deviceService->addSubMixerMember(2, 0);
+    QVERIFY(!hasRule(fx.service->analyze(), "submixer_hot"));
+
+    fx.deviceService->addSubMixerMember(2, 1);
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "submixer_hot"));
+    QCOMPARE(findRule(report, "submixer_hot").severity, MixingOverviewService::Severity::Warning);
+    QCOMPARE(findRule(report, "submixer_hot").target.kind, MixingOverviewService::TargetKind::SubMixer);
+    QCOMPARE(findRule(report, "submixer_hot").target.deviceSlot, 2);
+
+    subMixer->insertEffectRack().setEffect(0, std::make_shared<TruePeakLimiter>());
+    QVERIFY(!hasRule(fx.service->analyze(), "submixer_hot"));
+}
+
+void MixingOverviewServiceTest::test_missingHpf_shouldScaleSeverityWithTrackCount()
+{
+    Fixture fx;
+    const auto addSynth = [&fx](int slot) {
+        const auto synth { fx.addStub(slot, "Synth " + std::to_string(slot), Constants::synthDeviceName()) };
+        fx.bindTrack(static_cast<size_t>(slot), synth->name());
+        return synth;
+    };
+
+    const auto first { addSynth(0) };
+    QVERIFY(!hasRule(fx.service->analyze(), "missing_hpf"));
+
+    addSynth(1);
+    const auto infoReport { fx.service->analyze() };
+    QVERIFY(hasRule(infoReport, "missing_hpf"));
+    QCOMPARE(findRule(infoReport, "missing_hpf").severity, MixingOverviewService::Severity::Info);
+    QCOMPARE(findRule(infoReport, "missing_hpf").target.deviceSlot, 0);
+
+    addSynth(2);
+    addSynth(3);
+    QCOMPARE(findRule(fx.service->analyze(), "missing_hpf").severity, MixingOverviewService::Severity::Warning);
+
+    auto eq { std::make_shared<Eq8BandParametric>() };
+    setEq8Band(*eq, 0, SvfFilter::Type::LowCut, 100.0, 0.0);
+    first->insertEffectRack().setEffect(0, eq);
+    const auto filteredReport { fx.service->analyze() };
+    QCOMPARE(findRule(filteredReport, "missing_hpf").severity, MixingOverviewService::Severity::Info);
+    QCOMPARE(findRule(filteredReport, "missing_hpf").target.deviceSlot, 1);
+}
+
+void MixingOverviewServiceTest::test_heavyMidDucking_shouldRequireHighPassAndOverlappingTrigger()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    fx.bindTrack(0, synth->name());
+    auto ducker { std::make_shared<AutoDucker>() };
+    synth->insertEffectRack().setEffect(1, ducker);
+    QVERIFY(!hasRule(fx.service->analyze(), "heavy_mid_ducking"));
+
+    auto eq { std::make_shared<Eq8BandParametric>() };
+    setEq8Band(*eq, 0, SvfFilter::Type::LowCut, 150.0, 0.0);
+    synth->insertEffectRack().setEffect(0, eq);
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "heavy_mid_ducking"));
+    QCOMPARE(findRule(report, "heavy_mid_ducking").severity, MixingOverviewService::Severity::Info);
+
+    // The trigger plays nothing, so nothing is ducked
+    fx.addStub(1, "Kick", Constants::kickSynthEdmDeviceName());
+    ducker->parameter(Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString())->get().setFromXml(1);
+    QVERIFY(!hasRule(fx.service->analyze(), "heavy_mid_ducking"));
+}
+
+void MixingOverviewServiceTest::test_bypassedInsertRack_shouldRequireEnabledEffect()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    synth->insertEffectRack().setEnabled(false);
+    QVERIFY(!hasRule(fx.service->analyze(), "bypassed_insert_rack"));
+
+    synth->insertEffectRack().setEffect(0, std::make_shared<Gain>());
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "bypassed_insert_rack"));
+    QCOMPARE(findRule(report, "bypassed_insert_rack").severity, MixingOverviewService::Severity::Info);
+
+    synth->insertEffectRack().setEnabled(true);
+    QVERIFY(!hasRule(fx.service->analyze(), "bypassed_insert_rack"));
+}
+
+void MixingOverviewServiceTest::test_compressorStacking_shouldCountTrackGroupAndMaster()
+{
+    Fixture fx;
+    const auto subMixer { std::make_shared<SubMixerDevice>("SubMixer 1") };
+    fx.deviceService->setDevice(1, subMixer);
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    fx.deviceService->addSubMixerMember(1, 0);
+
+    synth->insertEffectRack().setEffect(0, std::make_shared<Compressor>());
+    subMixer->insertEffectRack().setEffect(0, std::make_shared<Compressor>());
+    QVERIFY(!hasRule(fx.service->analyze(), "compressor_stacking"));
+
+    fx.deviceService->insertEffectRack().setEffect(0, std::make_shared<Compressor>());
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "compressor_stacking"));
+    QCOMPARE(findRule(report, "compressor_stacking").target.deviceSlot, 0);
+    QVERIFY(findRule(report, "compressor_stacking").detail.contains("Track (1) + Group (1) + Master (1)"));
+}
+
+void MixingOverviewServiceTest::test_unusedActiveDevice_shouldIgnoreMutedAndSidechainSources()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    fx.bindTrack(0, synth->name());
+    const auto unused { fx.addStub(1, "Synth 2", Constants::synthDeviceName()) };
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "unused_active_device"));
+    QCOMPARE(findRule(report, "unused_active_device").target.deviceSlot, 1);
+
+    unused->setMuted(true);
+    QVERIFY(!hasRule(fx.service->analyze(), "unused_active_device"));
+    unused->setMuted(false);
+
+    auto ducker { std::make_shared<AutoDucker>() };
+    ducker->parameter(Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString())->get().setFromXml(1);
+    synth->insertEffectRack().setEffect(0, ducker);
+    QVERIFY(!hasRule(fx.service->analyze(), "unused_active_device"));
+}
+
+void MixingOverviewServiceTest::test_noMasterLimiter_shouldRequireNotes()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    QVERIFY(!hasRule(fx.service->analyze(), "no_master_limiter"));
+
+    fx.bindTrack(0, synth->name());
+    const auto report { fx.service->analyze() };
+    QVERIFY(hasRule(report, "no_master_limiter"));
+    QVERIFY(!report.master.hasLimiter);
+
+    fx.deviceService->insertEffectRack().setEffect(0, std::make_shared<TruePeakLimiter>());
+    const auto limitedReport { fx.service->analyze() };
+    QVERIFY(!hasRule(limitedReport, "no_master_limiter"));
+    QVERIFY(limitedReport.master.hasLimiter);
+}
+
+void MixingOverviewServiceTest::test_audioScanMerge_shouldFlagHotAndClippedDevicePeaks()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+
+    const auto safeScan { scanWithPeak(0, -3.0f) };
+    const auto safeReport { fx.service->analyze(&safeScan) };
+    QVERIFY(!hasRule(safeReport, "device_peak_hot"));
+    QVERIFY(safeReport.tracks.front().hasMeasuredPeak);
+
+    const auto hotScan { scanWithPeak(0, -1.0f) };
+    const auto hotReport { fx.service->analyze(&hotScan) };
+    QVERIFY(hasRule(hotReport, "device_peak_hot"));
+    QVERIFY(findRule(hotReport, "device_peak_hot").measured);
+    QVERIFY(!hasRule(hotReport, "device_clipped"));
+
+    const auto clippedScan { scanWithPeak(0, 0.0f) };
+    const auto clippedReport { fx.service->analyze(&clippedScan) };
+    QVERIFY(hasRule(clippedReport, "device_clipped"));
+    QVERIFY(!hasRule(clippedReport, "device_peak_hot"));
+    QVERIFY(clippedReport.tracks.front().clipped);
+
+    synth->setMuted(true);
+    QVERIFY(!hasRule(fx.service->analyze(&clippedScan), "device_clipped"));
+}
+
+void MixingOverviewServiceTest::test_audioScanMerge_shouldFlagTruePeakBySeverity()
+{
+    Fixture fx;
+    const auto analyzeTruePeak = [&fx](float valueDb) {
+        MixAudioScanResult scan {};
+        scan.isValid = true;
+        MixAdvisor::Finding finding {};
+        finding.topic = MixAdvisor::Topic::TruePeak;
+        finding.valueDb = valueDb;
+        scan.advice.findings.push_back(finding);
+        return fx.service->analyze(&scan);
+    };
+
+    const auto report { analyzeTruePeak(-0.5f) };
+    QVERIFY(hasRule(report, "measured_true_peak"));
+    QCOMPARE(findRule(report, "measured_true_peak").severity, MixingOverviewService::Severity::Warning);
+    QCOMPARE(findRule(analyzeTruePeak(0.3f), "measured_true_peak").severity, MixingOverviewService::Severity::Issue);
+}
+
+void MixingOverviewServiceTest::test_audioScanMerge_shouldFlagLoudnessOutsideTargets()
+{
+    Fixture fx;
+    const auto analyzeLoudness = [&fx](float integratedLoudness) {
+        MixAudioScanResult scan {};
+        scan.isValid = true;
+        scan.loudness.integratedLoudness = integratedLoudness;
+        return fx.service->analyze(&scan);
+    };
+
+    const auto loudReport { analyzeLoudness(-6.0f) };
+    QVERIFY(hasRule(loudReport, "lufs_very_loud"));
+    QVERIFY(!hasRule(loudReport, "lufs_very_quiet"));
+
+    const auto normalReport { analyzeLoudness(-12.0f) };
+    QVERIFY(!hasRule(normalReport, "lufs_very_loud"));
+    QVERIFY(!hasRule(normalReport, "lufs_very_quiet"));
+
+    QVERIFY(hasRule(analyzeLoudness(-30.0f), "lufs_very_quiet"));
+    // Silence is not a quiet mix
+    QVERIFY(!hasRule(analyzeLoudness(-70.0f), "lufs_very_quiet"));
+}
+
+void MixingOverviewServiceTest::test_audioScanMerge_shouldFlagPhaseAndNarrowStereo()
+{
+    Fixture fx;
+    const auto analyzeStereo = [&fx](double correlation, double sideToMidRatio) {
+        MixAudioScanResult scan {};
+        scan.isValid = true;
+        scan.stereo.overall.hasEnergy = true;
+        scan.stereo.overall.correlation = correlation;
+        scan.stereo.overall.sideToMidRatio = sideToMidRatio;
+        return fx.service->analyze(&scan);
+    };
+
+    const auto antiPhaseReport { analyzeStereo(-0.3, 1.5) };
+    QVERIFY(hasRule(antiPhaseReport, "overall_phase_issue"));
+    QCOMPARE(findRule(antiPhaseReport, "overall_phase_issue").severity, MixingOverviewService::Severity::Issue);
+    QCOMPARE(findRule(analyzeStereo(0.1, 0.9), "overall_phase_issue").severity, MixingOverviewService::Severity::Warning);
+
+    const auto narrowReport { analyzeStereo(0.99, 0.05) };
+    QVERIFY(hasRule(narrowReport, "narrow_stereo_mix"));
+    QVERIFY(!hasRule(narrowReport, "overall_phase_issue"));
+
+    const auto healthyReport { analyzeStereo(0.7, 0.3) };
+    QVERIFY(!hasRule(healthyReport, "narrow_stereo_mix"));
+    QVERIFY(!hasRule(healthyReport, "overall_phase_issue"));
+}
+
+void MixingOverviewServiceTest::test_audioScanMerge_shouldIgnoreInvalidScan()
+{
+    Fixture fx;
+    fx.addStub(0, "Synth 1", Constants::synthDeviceName());
+    auto scan { scanWithPeak(0, 0.0f) };
+    scan.loudness.integratedLoudness = -6.0f;
+    scan.isValid = false;
+
+    const auto report { fx.service->analyze(&scan) };
+    QVERIFY(!report.audioScan.isValid);
+    QVERIFY(!report.tracks.front().hasMeasuredPeak);
+    QVERIFY(std::ranges::none_of(report.findings, [](const auto & f) { return f.measured; }));
+}
+
+void MixingOverviewServiceTest::test_report_shouldSortAndCountFindings()
+{
+    Fixture fx;
+    const auto synth { fx.addStub(0, "Synth 1", Constants::synthDeviceName()) };
+    fx.bindTrack(0, synth->name());
+    fx.addStub(1, "Synth 2", Constants::synthDeviceName()); // Info: unused
+    auto soloed { std::make_shared<Reverb>() };
+    soloed->parameter(Constants::NahdXml::xmlKeySolo().toStdString())->get().setValue(1.0f); // Warning
+    synth->insertEffectRack().setEffect(0, soloed);
+    auto ducker { std::make_shared<AutoDucker>() };
+    ducker->parameter(Constants::NahdXml::xmlKeySideChainSourceDevice().toStdString())->get().setFromXml(5); // Issue: empty slot
+    synth->insertEffectRack().setEffect(1, ducker);
+
+    const auto report { fx.service->analyze() };
+    QVERIFY(report.issueCount > 0);
+    QVERIFY(report.warningCount > 0);
+    QVERIFY(report.infoCount > 0);
+    QCOMPARE(report.issueCount + report.warningCount + report.infoCount, static_cast<int>(report.findings.size()));
+    QVERIFY(std::ranges::is_sorted(report.findings, std::ranges::greater {}, &MixingOverviewService::Finding::severity));
+
+    const auto & row { report.tracks.front() };
+    QCOMPARE(row.slot, 0);
+    QCOMPARE(row.worstSeverity, MixingOverviewService::Severity::Issue);
+    QCOMPARE(row.enabledInsertCount, 2);
+    QCOMPARE(row.findingCount, static_cast<int>(std::ranges::count_if(report.findings, [](const auto & f) { return f.target.deviceSlot == 0; })));
+}
+
+void MixingOverviewServiceTest::test_analyze_shouldReturnEmptyReportWithoutDeviceService()
+{
+    const MixingOverviewService service { {}, {}, {}, {} };
+    const auto report { service.analyze() };
+    QVERIFY(report.findings.empty());
+    QVERIFY(report.tracks.empty());
 }
 
 } // namespace noteahead

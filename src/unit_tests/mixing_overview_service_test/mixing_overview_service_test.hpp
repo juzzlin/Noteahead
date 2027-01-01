@@ -60,6 +60,21 @@ private slots:
     void test_midiCcAndPitchBend_missingTarget_shouldWarnAndRespectMappingsAndExternalPorts();
     void test_modulationSource_missingTarget_shouldWarnWithDeviceTarget();
     void test_controller_openFindingTarget_shouldEmitAutomationDialogSignals();
+    void test_gainCutBoostFight_shouldFlagInfo();
+    void test_subMixerHot_shouldRequireTwoMembersAndNoLimiter();
+    void test_missingHpf_shouldScaleSeverityWithTrackCount();
+    void test_heavyMidDucking_shouldRequireHighPassAndOverlappingTrigger();
+    void test_bypassedInsertRack_shouldRequireEnabledEffect();
+    void test_compressorStacking_shouldCountTrackGroupAndMaster();
+    void test_unusedActiveDevice_shouldIgnoreMutedAndSidechainSources();
+    void test_noMasterLimiter_shouldRequireNotes();
+    void test_audioScanMerge_shouldFlagHotAndClippedDevicePeaks();
+    void test_audioScanMerge_shouldFlagTruePeakBySeverity();
+    void test_audioScanMerge_shouldFlagLoudnessOutsideTargets();
+    void test_audioScanMerge_shouldFlagPhaseAndNarrowStereo();
+    void test_audioScanMerge_shouldIgnoreInvalidScan();
+    void test_report_shouldSortAndCountFindings();
+    void test_analyze_shouldReturnEmptyReportWithoutDeviceService();
 };
 
 } // namespace noteahead
