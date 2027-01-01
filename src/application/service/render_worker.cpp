@@ -159,11 +159,6 @@ void RenderWorker::render(const QString & fileName,
         const quint64 predictedFrames = static_cast<quint64>(std::llround(static_cast<double>(maxTick + 1) * samplesPerTick));
         const quint64 masterLatencyFrames = m_deviceService->masterLatencyFrames(static_cast<double>(sampleRate));
 
-        std::map<quint64, std::vector<EventS>> eventMap {};
-        for (auto && event : events) {
-            eventMap[event->tick()].push_back(event);
-        }
-
         // Normalizing is what needs two passes: the gain cannot be applied until the whole song has
         // been scanned for its peak, so the first pass goes to a float scratch file and the second
         // one applies the gain and encodes. Analyzing needs no such thing -- it reads the finished
@@ -204,31 +199,7 @@ void RenderWorker::render(const QString & fileName,
             }
         }
 
-        m_audioEngine->setBpm(static_cast<float>(timing.beatsPerMinute));
-        m_timing = timing;
-
-        // A render has to be a function of the project and nothing else: the same song must come out
-        // the same whatever the session did beforehand. Three things go into that, in this order.
-        //
-        // Notes first, so nothing is left ringing into the first tick.
-        m_deviceService->processMidiAllNotesOff();
-        // Then whatever MIDI CC left behind -- an automation from an earlier playback, a knob moved
-        // on a controller, a track's own settings from a previous take. Every parameter goes back
-        // to the value the project holds, which is the only state a render may start from.
-        m_deviceService->clearAutomation();
-        m_audioEngine->prime(sampleRate, options.oversampleFactor);
-        // And the audio itself: filters, delay lines, reverb tails.
-        m_audioEngine->reset();
-
-        // Now the song's own instrument settings, which are part of the project rather than of the
-        // session. Playback applies these when the song is rewound; a render always does.
-        // The events carry the instruments, so no extra plumbing is needed to find them.
-        std::set<const Instrument *> applied;
-        for (auto && event : events) {
-            if (auto && instrument = event->instrument(); instrument && applied.insert(instrument.get()).second) {
-                m_deviceService->applyInstrumentSettings(*instrument);
-            }
-        }
+        const auto eventMap = prepareOfflinePass(events, timing, sampleRate, options.oversampleFactor);
 
         double sampleCounter = 0.0;
         std::vector<double> audioBuffer {};
@@ -373,6 +344,7 @@ void RenderWorker::render(const QString & fileName,
         // with nothing happening in them are joined, and with 24 ticks to a line most of them qualify.
         const quint64 maxTicksPerBlock = std::max<quint64>(1, static_cast<quint64>(targetRenderBlockFrames / samplesPerTick));
 
+        auto nextEventIt = eventMap.begin();
         quint64 tick = 0;
         quint64 lastReportedProgressTick = 0;
         while (!isCanceled() && tick <= maxTick) {
@@ -380,18 +352,19 @@ void RenderWorker::render(const QString & fileName,
                 break;
             }
 
-            if (auto it = eventMap.find(tick); it != eventMap.end()) {
-                for (auto && event : it->second) {
+            if (nextEventIt != eventMap.end() && nextEventIt->first == tick) {
+                for (auto && event : nextEventIt->second) {
                     handleEvent(*event);
                 }
+                ++nextEventIt;
             }
 
             // How far the next event is, capped so one quiet stretch cannot become a single huge
             // block: the progress reporting and the trim clamp both want to be checked regularly.
-            quint64 tickSpan = 1;
-            while (tick + tickSpan <= maxTick && tickSpan < maxTicksPerBlock && !eventMap.contains(tick + tickSpan)) {
-                tickSpan++;
-            }
+            const quint64 nextEventTick = nextEventIt != eventMap.end() ? nextEventIt->first : (maxTick + 1);
+            const quint64 ticksToNextEvent = nextEventTick > tick ? (nextEventTick - tick) : 1;
+            const quint64 remainingTicks = (maxTick + 1) - tick;
+            const quint64 tickSpan = std::min({ maxTicksPerBlock, remainingTicks, ticksToNextEvent });
 
             sampleCounter += samplesPerTick * static_cast<double>(tickSpan);
             quint32 framesToProcess = static_cast<quint32>(sampleCounter);
@@ -401,16 +374,10 @@ void RenderWorker::render(const QString & fileName,
 
             if (framesToProcess > 0) {
                 const size_t totalSamples = static_cast<size_t>(framesToProcess) * 2;
-                if (audioBuffer.size() < totalSamples) {
-                    audioBuffer.resize(totalSamples);
+                processOfflineBlock(audioBuffer, framesToProcess, sampleRate, options.oversampleFactor);
+                if (finalBuffer.size() < totalSamples) {
                     finalBuffer.resize(totalSamples);
                 }
-
-                std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-                AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), framesToProcess, sampleRate };
-                audioContext.oversampleFactor = options.oversampleFactor;
-                audioContext.offline = true;
-                m_audioEngine->process(audioContext);
 
                 totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
                 sampleCounter -= static_cast<double>(framesToProcess);
@@ -435,15 +402,10 @@ void RenderWorker::render(const QString & fileName,
 
         if (!isCanceled() && finalFrames > 0) {
             const size_t totalSamples = static_cast<size_t>(finalFrames) * 2;
-            if (audioBuffer.size() < totalSamples) {
-                audioBuffer.resize(totalSamples);
+            processOfflineBlock(audioBuffer, finalFrames, sampleRate, options.oversampleFactor);
+            if (finalBuffer.size() < totalSamples) {
                 finalBuffer.resize(totalSamples);
             }
-            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), finalFrames, sampleRate };
-            audioContext.oversampleFactor = options.oversampleFactor;
-            audioContext.offline = true;
-            m_audioEngine->process(audioContext);
 
             totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
         }
@@ -458,15 +420,10 @@ void RenderWorker::render(const QString & fileName,
                 frames = static_cast<quint32>(std::min<quint64>(frames, audioEndFrames - totalFramesWritten));
             }
             const size_t totalSamples = static_cast<size_t>(frames) * 2;
-            if (audioBuffer.size() < totalSamples) {
-                audioBuffer.resize(totalSamples);
+            processOfflineBlock(audioBuffer, frames, sampleRate, options.oversampleFactor);
+            if (finalBuffer.size() < totalSamples) {
                 finalBuffer.resize(totalSamples);
             }
-            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
-            audioContext.oversampleFactor = options.oversampleFactor;
-            audioContext.offline = true;
-            m_audioEngine->process(audioContext);
             totalFramesWritten += convertAndPush(totalSamples, totalFramesWritten);
             latencyFramesOwed -= frames;
         }
@@ -680,25 +637,8 @@ void RenderWorker::scanMixOverview(const noteahead::RenderWorker::EventList & ev
     bool ok { false };
 
     try {
-        std::map<quint64, std::vector<EventS>> eventMap {};
-        for (const auto & event : events) {
-            eventMap[event->tick()].push_back(event);
-        }
-
-        m_audioEngine->setBpm(static_cast<float>(timing.beatsPerMinute));
-        m_timing = timing;
-        m_deviceService->processMidiAllNotesOff();
-        m_deviceService->clearAutomation();
         constexpr quint8 oversampleFactor { 1 };
-        m_audioEngine->prime(sampleRate, oversampleFactor);
-        m_audioEngine->reset();
-
-        std::set<const Instrument *> applied;
-        for (const auto & event : events) {
-            if (const auto & instrument { event->instrument() }; instrument && applied.insert(instrument.get()).second) {
-                m_deviceService->applyInstrumentSettings(*instrument);
-            }
-        }
+        const auto eventMap = prepareOfflinePass(events, timing, sampleRate, oversampleFactor);
 
         const double secondsPerTick { 60.0 / (static_cast<double>(timing.beatsPerMinute * timing.linesPerBeat * timing.ticksPerLine)) };
         const double samplesPerTick { secondsPerTick * static_cast<double>(sampleRate) };
@@ -759,14 +699,7 @@ void RenderWorker::scanMixOverview(const noteahead::RenderWorker::EventList & ev
             const quint32 framesToProcess { static_cast<quint32>(sampleCounter) };
             if (framesToProcess > 0) {
                 const size_t totalSamples { static_cast<size_t>(framesToProcess) * 2 };
-                if (audioBuffer.size() < totalSamples) {
-                    audioBuffer.resize(totalSamples);
-                }
-                std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-                AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), framesToProcess, sampleRate };
-                audioContext.oversampleFactor = oversampleFactor;
-                audioContext.offline = true;
-                m_audioEngine->process(audioContext);
+                processOfflineBlock(audioBuffer, framesToProcess, sampleRate, oversampleFactor);
                 processBlockOutput(totalSamples);
                 sampleCounter -= static_cast<double>(framesToProcess);
             }
@@ -783,14 +716,7 @@ void RenderWorker::scanMixOverview(const noteahead::RenderWorker::EventList & ev
         const quint32 finalFrames { static_cast<quint32>(std::round(sampleCounter)) };
         if (!isCanceled() && finalFrames > 0 && analyzedFrames < maxAnalyzeFrames) {
             const size_t totalSamples { static_cast<size_t>(finalFrames) * 2 };
-            if (audioBuffer.size() < totalSamples) {
-                audioBuffer.resize(totalSamples);
-            }
-            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), finalFrames, sampleRate };
-            audioContext.oversampleFactor = oversampleFactor;
-            audioContext.offline = true;
-            m_audioEngine->process(audioContext);
+            processOfflineBlock(audioBuffer, finalFrames, sampleRate, oversampleFactor);
             processBlockOutput(totalSamples);
         }
 
@@ -798,15 +724,8 @@ void RenderWorker::scanMixOverview(const noteahead::RenderWorker::EventList & ev
         latencyFramesToDrop = 0;
         while (!isCanceled() && latencyFramesOwed > 0 && analyzedFrames < maxAnalyzeFrames) {
             const quint32 frames { static_cast<quint32>(std::min(latencyFramesOwed, static_cast<quint64>(targetRenderBlockFrames))) };
-            const size_t totalSamples { static_cast<size_t>(frames) * 2 };
-            if (audioBuffer.size() < totalSamples) {
-                audioBuffer.resize(totalSamples);
-            }
-            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
-            audioContext.oversampleFactor = oversampleFactor;
-            audioContext.offline = true;
-            m_audioEngine->process(audioContext);
+            const size_t totalSamples = static_cast<size_t>(frames) * 2;
+            processOfflineBlock(audioBuffer, frames, sampleRate, oversampleFactor);
             processBlockOutput(totalSamples);
             latencyFramesOwed -= frames;
         }
@@ -922,24 +841,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         consumer->setCalibrationBypass(true);
     }
 
-    std::map<quint64, std::vector<EventS>> eventMap {};
-    for (const auto & event : events) {
-        eventMap[event->tick()].push_back(event);
-    }
-
-    m_audioEngine->setBpm(static_cast<float>(timing.beatsPerMinute));
-    m_timing = timing;
-    m_deviceService->processMidiAllNotesOff();
-    m_deviceService->clearAutomation();
-    m_audioEngine->prime(sampleRate, oversampleFactor);
-    m_audioEngine->reset();
-
-    std::set<const Instrument *> applied;
-    for (const auto & event : events) {
-        if (const auto & instrument { event->instrument() }; instrument && applied.insert(instrument.get()).second) {
-            m_deviceService->applyInstrumentSettings(*instrument);
-        }
-    }
+    const auto eventMap = prepareOfflinePass(events, timing, sampleRate, oversampleFactor);
 
     const double secondsPerTick { 60.0 / (static_cast<double>(timing.beatsPerMinute * timing.linesPerBeat * timing.ticksPerLine)) };
     const double samplesPerTick { secondsPerTick * static_cast<double>(sampleRate) };
@@ -987,14 +889,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
         const quint32 framesToProcess { static_cast<quint32>(sampleCounter) };
         if (framesToProcess > 0) {
             const size_t totalSamples { static_cast<size_t>(framesToProcess) * 2 };
-            if (audioBuffer.size() < totalSamples) {
-                audioBuffer.resize(totalSamples);
-            }
-            std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-            AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), framesToProcess, sampleRate };
-            audioContext.oversampleFactor = oversampleFactor;
-            audioContext.offline = true;
-            m_audioEngine->process(audioContext);
+            processOfflineBlock(audioBuffer, framesToProcess, sampleRate, oversampleFactor);
 
             appendBuffer(totalSamples);
             sampleCounter -= static_cast<double>(framesToProcess);
@@ -1012,14 +907,7 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     const quint32 finalFrames { static_cast<quint32>(std::round(sampleCounter)) };
     if (!isCanceled() && finalFrames > 0 && captured.size() < maxCaptureFloats) {
         const size_t totalSamples { static_cast<size_t>(finalFrames) * 2 };
-        if (audioBuffer.size() < totalSamples) {
-            audioBuffer.resize(totalSamples);
-        }
-        std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-        AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), finalFrames, sampleRate };
-        audioContext.oversampleFactor = oversampleFactor;
-        audioContext.offline = true;
-        m_audioEngine->process(audioContext);
+        processOfflineBlock(audioBuffer, finalFrames, sampleRate, oversampleFactor);
         appendBuffer(totalSamples);
     }
 
@@ -1027,15 +915,8 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     latencyFramesToDrop = 0;
     while (!isCanceled() && latencyFramesOwed > 0 && captured.size() < maxCaptureFloats) {
         const quint32 frames { static_cast<quint32>(std::min(latencyFramesOwed, static_cast<quint64>(targetRenderBlockFrames))) };
-        const size_t totalSamples { static_cast<size_t>(frames) * 2 };
-        if (audioBuffer.size() < totalSamples) {
-            audioBuffer.resize(totalSamples);
-        }
-        std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
-        AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
-        audioContext.oversampleFactor = oversampleFactor;
-        audioContext.offline = true;
-        m_audioEngine->process(audioContext);
+        const size_t totalSamples = static_cast<size_t>(frames) * 2;
+        processOfflineBlock(audioBuffer, frames, sampleRate, oversampleFactor);
         appendBuffer(totalSamples);
         latencyFramesOwed -= frames;
     }
@@ -1075,6 +956,52 @@ bool RenderWorker::runMasterCalibrationPass(const EventList & events,
     }
 
     return true;
+}
+
+std::map<quint64, std::vector<RenderWorker::EventS>> RenderWorker::prepareOfflinePass(const EventList & events,
+                                                                                      const Timing & timing,
+                                                                                      quint32 sampleRate,
+                                                                                      quint8 oversampleFactor)
+{
+    std::map<quint64, std::vector<EventS>> eventMap;
+    for (const auto & event : events) {
+        eventMap[event->tick()].push_back(event);
+    }
+
+    m_audioEngine->setBpm(static_cast<float>(timing.beatsPerMinute));
+    m_timing = timing;
+
+    // A render has to be a function of the project and nothing else: stop ringing notes, clear
+    // live automation/CC layers, prime/reset DSP state, then apply each instrument's initial settings.
+    m_deviceService->processMidiAllNotesOff();
+    m_deviceService->clearAutomation();
+    m_audioEngine->prime(sampleRate, oversampleFactor);
+    m_audioEngine->reset();
+
+    std::set<const Instrument *> applied;
+    for (const auto & event : events) {
+        if (const auto & instrument = event->instrument(); instrument && applied.insert(instrument.get()).second) {
+            m_deviceService->applyInstrumentSettings(*instrument);
+        }
+    }
+
+    return eventMap;
+}
+
+void RenderWorker::processOfflineBlock(std::vector<double> & audioBuffer,
+                                       quint32 frames,
+                                       quint32 sampleRate,
+                                       quint8 oversampleFactor)
+{
+    const size_t totalSamples = static_cast<size_t>(frames) * 2;
+    if (audioBuffer.size() < totalSamples) {
+        audioBuffer.resize(totalSamples);
+    }
+    std::fill(audioBuffer.begin(), audioBuffer.begin() + totalSamples, 0.0);
+    AudioContext audioContext { std::span(audioBuffer.data(), totalSamples), frames, sampleRate };
+    audioContext.oversampleFactor = oversampleFactor;
+    audioContext.offline = true;
+    m_audioEngine->process(audioContext);
 }
 
 std::optional<double> RenderWorker::noteBeatsOf(const Event & event) const

@@ -137,6 +137,14 @@ signals:
 
 private:
     void cleanupAfterRender();
+    std::map<quint64, std::vector<EventS>> prepareOfflinePass(const EventList & events,
+                                                              const Timing & timing,
+                                                              quint32 sampleRate,
+                                                              quint8 oversampleFactor);
+    void processOfflineBlock(std::vector<double> & audioBuffer,
+                             quint32 frames,
+                             quint32 sampleRate,
+                             quint8 oversampleFactor);
     bool runMasterCalibrationPass(const EventList & events,
                                   const Timing & timing,
                                   quint64 maxTick,
