@@ -731,6 +731,39 @@ AudioClipList AudioClipService::shownAudioClips(ColumnAddress columnAddress) con
     return m_drag && m_drag->columnAddress == columnAddress ? m_drag->shownClips : m_editorService->audioClips(columnAddress);
 }
 
+double AudioClipService::audioMeterLevel(quint64 patternIndex, quint64 trackIndex, quint64 columnIndex, quint64 line, double mixerGain)
+{
+    constexpr double MeterRangeDb { 60.0 };
+
+    const ColumnAddress columnAddress { patternIndex, trackIndex, columnIndex };
+    if (m_recording && std::ranges::find(m_recording->columns, columnAddress, &ColumnAudioClips::value_type::first) != m_recording->columns.end()) {
+        return 0.0; // The take is being recorded, not played
+    }
+
+    double amplitude = 0.0;
+    for (auto && clip : m_editorService->audioClips(columnAddress)) {
+        const auto framesPerLine = clip.framesPerLine(static_cast<double>(m_editorService->beatsPerMinute()), m_editorService->linesPerBeat());
+        const auto startLine = static_cast<double>(clip.line) + static_cast<double>(clip.delayTicks) / static_cast<double>(m_editorService->ticksPerLine());
+        // The part of the clip that is on the line, in frames from the start of the clip
+        const auto frameCount = static_cast<double>(clip.frameCount);
+        const auto first = std::max(0.0, (static_cast<double>(line) - startLine) * framesPerLine);
+        const auto last = std::min(frameCount, (static_cast<double>(line) + 1.0 - startLine) * framesPerLine);
+        if (first >= last) {
+            continue;
+        }
+        const auto audio = waveform(clip.filePath);
+        const auto startFrame = static_cast<double>(clip.startFrame);
+        if (const auto peak = audio ? audio->peak(startFrame + first, startFrame + last) : std::nullopt; peak) {
+            const auto fadeIn = clip.fadeInFrames ? std::min(1.0, last / static_cast<double>(clip.fadeInFrames)) : 1.0;
+            const auto fadeOut = clip.fadeOutFrames ? std::min(1.0, (frameCount - first) / static_cast<double>(clip.fadeOutFrames)) : 1.0;
+            const auto loudest = static_cast<double>(std::max(std::abs(peak->min), std::abs(peak->max)));
+            amplitude = std::max(amplitude, loudest * clip.gain() * std::min(fadeIn, fadeOut));
+        }
+    }
+    amplitude *= mixerGain;
+    return amplitude > 0.0 ? std::clamp(1.0 + 20.0 * std::log10(amplitude) / MeterRangeDb, 0.0, 1.0) : 0.0;
+}
+
 void AudioClipService::showRecording(const std::string & filePath, const WaveformPeakList & newPeaks, ColumnAudioClips columns)
 {
     if (!m_recording || m_recording->filePath != filePath) {

@@ -27,6 +27,8 @@ New features:
 
   - Drawn as waveforms in the Song Overview
 
+  - The volume meters of the columns show the audio as well
+
   - An audio file longer than the pattern can play on over the next ones, with patterns added to the song as needed
 
   - Audio over several patterns follows when the tempo changes

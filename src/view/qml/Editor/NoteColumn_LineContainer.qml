@@ -129,6 +129,8 @@ Item {
                 volumeMeter.trigger(level);
                 _flash(level);
             }
+            const mixerGain = mixerService.effectiveVelocity(_trackIndex, _index, 127) / 127;
+            volumeMeter.raise(audioClipService.audioMeterLevel(position.pattern, _trackIndex, _index, position.line, mixerGain));
         }
     }
     function _flash(level: double): void {

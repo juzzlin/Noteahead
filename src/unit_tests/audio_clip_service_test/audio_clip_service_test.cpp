@@ -33,6 +33,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <cmath>
+
 #include <sndfile.h>
 
 namespace noteahead {
@@ -692,6 +694,32 @@ void AudioClipServiceTest::test_waveform_missingFile_shouldHaveNoPeaks()
     const auto waveform = service.waveform(filePath);
     QVERIFY(waveform);
     QVERIFY(waveform->peaks.empty());
+}
+
+void AudioClipServiceTest::test_audioMeterLevel_shouldFollowTheAudioOnTheLine()
+{
+    const QTemporaryDir directory;
+    const auto editorService = makeEditorService();
+    AudioClipService service { editorService };
+    const auto filePath = writeAudioFile(directory);
+    QVERIFY(service.addAudioClip({ 0, 0, 0 }, 4, filePath));
+    QSignalSpy changedSpy { &service, &AudioClipService::waveformsChanged };
+    QCOMPARE(service.audioMeterLevel(0, 0, 0, 4, 1.0), 0.0);
+    QVERIFY(changedSpy.wait());
+
+    // The file peaks at 0.5, which is -6 dB of the 60 dB the meter covers
+    const auto level = service.audioMeterLevel(0, 0, 0, 4, 1.0);
+    QVERIFY(std::abs(level - (1.0 - 6.02 / 60.0)) < 0.001);
+    QVERIFY(std::abs(service.audioMeterLevel(0, 0, 0, 4, 0.1) - (level - 20.0 / 60.0)) < 0.001);
+    QCOMPARE(service.audioMeterLevel(0, 0, 0, 4, 0.0), 0.0);
+    QCOMPARE(service.audioMeterLevel(0, 0, 0, 3, 1.0), 0.0);
+    QCOMPARE(service.audioMeterLevel(0, 0, 0, 5, 1.0), 0.0);
+    QCOMPARE(service.audioMeterLevel(0, 1, 0, 4, 1.0), 0.0);
+
+    auto clips = editorService->audioClips({ 0, 0, 0 });
+    clips.at(0).gainTenths = -200;
+    editorService->setAudioClips({ 0, 0, 0 }, clips);
+    QVERIFY(std::abs(service.audioMeterLevel(0, 0, 0, 4, 1.0) - (level - 20.0 / 60.0)) < 0.001);
 }
 
 void AudioClipServiceTest::test_save_audioFileDeleted_shouldPlayTheAudioInTheProject()

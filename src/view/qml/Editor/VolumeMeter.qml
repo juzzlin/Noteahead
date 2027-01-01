@@ -57,6 +57,12 @@ Item {
             }
         }
     }
+    //! For a level that is told all the time, like that of audio: lower ones let the meter fall
+    function raise(normalizedVolume: double): void {
+        if (normalizedVolume > _animatedVolume) {
+            trigger(normalizedVolume);
+        }
+    }
     function trigger(normalizedVolume: double): void {
         if (normalizedVolume >= 0.0 && normalizedVolume <= 1.0) {
             _volume = normalizedVolume;

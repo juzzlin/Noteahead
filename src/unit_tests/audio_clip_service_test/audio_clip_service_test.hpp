@@ -54,6 +54,7 @@ private slots:
     void test_pasteColumnAllPatterns_shouldBringTheClipsOfEachPattern();
     void test_waveform_shouldHaveTheExtremesOfAllChannels();
     void test_waveform_missingFile_shouldHaveNoPeaks();
+    void test_audioMeterLevel_shouldFollowTheAudioOnTheLine();
     void test_save_audioFileDeleted_shouldPlayTheAudioInTheProject();
     void test_save_sameFileNames_shouldKeepThemApart();
     void test_save_repeated_shouldKeepTheProjectTheSame();

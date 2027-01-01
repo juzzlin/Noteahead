@@ -147,6 +147,11 @@ public:
     //! The clips of a column as they are to be drawn, a drag, a nudge or a recording included.
     AudioClipList shownAudioClips(ColumnAddress columnAddress) const;
 
+    //! How high a meter is to show the audio the song plays on a line, from 0 to 1 over the range of
+    //! the mixer's meters. @p mixerGain is the gain of the column and its track. 0 without audio, or
+    //! while its waveform is not read yet.
+    Q_INVOKABLE double audioMeterLevel(quint64 patternIndex, quint64 trackIndex, quint64 columnIndex, quint64 line, double mixerGain);
+
 signals:
     void shownAudioClipsChanged();
     //! Only for the clips of one column, in any of the patterns
