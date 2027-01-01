@@ -96,6 +96,7 @@ const auto windowSizeKey = "size";
 
 const auto accentColorKey = "accentColor";
 const auto cursorColorKey = "cursorColor";
+const auto audioClipColorKey = "audioClipColor";
 const auto spectrumPostColorKey = "spectrumPostColor";
 const auto spectrumPreColorKey = "spectrumPreColor";
 const auto themePresetsArrayKey = "themePresets";
@@ -1061,6 +1062,23 @@ void setCursorColor(QColor cursorColor)
     settings.endGroup();
 }
 
+QColor audioClipColor(QColor defaultAudioClipColor)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupTheme);
+    const auto color = settings.value(audioClipColorKey, defaultAudioClipColor).value<QColor>();
+    settings.endGroup();
+    return color;
+}
+
+void setAudioClipColor(QColor audioClipColor)
+{
+    QSettings settings;
+    settings.beginGroup(settingsGroupTheme);
+    settings.setValue(audioClipColorKey, audioClipColor);
+    settings.endGroup();
+}
+
 namespace {
 
 std::optional<QColor> optionalThemeColor(const char * key)
@@ -1113,6 +1131,7 @@ std::vector<ThemePreset> userThemePresets()
         presets.push_back({ .name = settings.value(nameKey).toString(),
                             .accentColor = color(accentColorKey),
                             .cursorColor = color(cursorColorKey),
+                            .audioClipColor = color(audioClipColorKey),
                             .paletteAccentBlend = integer(paletteAccentBlendKey),
                             .volumeMeterStyle = integer(volumeMeterStyleKey),
                             .noteAnimationStyle = integer(noteAnimationStyleKey),
@@ -1142,6 +1161,7 @@ void setUserThemePresets(const std::vector<ThemePreset> & presets)
         };
         write(accentColorKey, preset.accentColor);
         write(cursorColorKey, preset.cursorColor);
+        write(audioClipColorKey, preset.audioClipColor);
         write(paletteAccentBlendKey, preset.paletteAccentBlend);
         write(volumeMeterStyleKey, preset.volumeMeterStyle);
         write(noteAnimationStyleKey, preset.noteAnimationStyle);

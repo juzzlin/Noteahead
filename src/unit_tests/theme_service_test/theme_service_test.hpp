@@ -32,6 +32,7 @@ private slots:
     void test_cursorColor_setter_shouldUpdateGetterAndEmitSignal();
     void test_cursorColor_sameValue_shouldNotEmitSignal();
     void test_cursorColor_setter_shouldPersistAcrossInstances();
+    void test_audioClipColor_setter_shouldPersistAndFollowTheTheme();
 
     void test_spectrumColors_init_shouldFollowTheAccent();
     void test_spectrumColors_defaultAccent_shouldBeYellowAndOrange();

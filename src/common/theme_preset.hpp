@@ -33,6 +33,7 @@ struct ThemePreset
     QString name {};
     std::optional<QColor> accentColor {};
     std::optional<QColor> cursorColor {};
+    std::optional<QColor> audioClipColor {};
     std::optional<int> paletteAccentBlend {};
     std::optional<int> volumeMeterStyle {};
     std::optional<int> noteAnimationStyle {};

@@ -16240,6 +16240,10 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>Curseur :</translation>
     </message>
     <message>
+        <source>Audio:</source>
+        <translation>Audio :</translation>
+    </message>
+    <message>
         <source>Accent blend:</source>
         <translation>Fondu de l&apos;accentuation :</translation>
     </message>
@@ -16314,6 +16318,10 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
     <message>
         <source>Select Spectrum Pre Color</source>
         <translation>Choisir la couleur Pre du spectre</translation>
+    </message>
+    <message>
+        <source>Select Audio Color</source>
+        <translation>Choisir la couleur de l&apos;audio</translation>
     </message>
     <message>
         <source>Select Cursor Color</source>

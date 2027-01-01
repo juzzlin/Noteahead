@@ -16240,6 +16240,10 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>Cursor:</translation>
     </message>
     <message>
+        <source>Audio:</source>
+        <translation>Audio:</translation>
+    </message>
+    <message>
         <source>Accent blend:</source>
         <translation>Accentmenging:</translation>
     </message>
@@ -16314,6 +16318,10 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     <message>
         <source>Select Spectrum Pre Color</source>
         <translation>Spectrumkleur Pre kiezen</translation>
+    </message>
+    <message>
+        <source>Select Audio Color</source>
+        <translation>Audiokleur kiezen</translation>
     </message>
     <message>
         <source>Select Cursor Color</source>

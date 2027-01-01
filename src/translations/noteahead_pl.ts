@@ -16242,6 +16242,10 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
         <translation>Kursor:</translation>
     </message>
     <message>
+        <source>Audio:</source>
+        <translation>Dźwięk:</translation>
+    </message>
+    <message>
         <source>Accent blend:</source>
         <translation>Mieszanie akcentu:</translation>
     </message>
@@ -16316,6 +16320,10 @@ Pliki dźwiękowe pojawią się obok bieżącego pliku projektu.</translation>
     <message>
         <source>Select Spectrum Pre Color</source>
         <translation>Wybierz kolor Pre widma</translation>
+    </message>
+    <message>
+        <source>Select Audio Color</source>
+        <translation>Wybierz kolor dźwięku</translation>
     </message>
     <message>
         <source>Select Cursor Color</source>

@@ -80,6 +80,7 @@ Rectangle {
                 id: waveform
                 anchors.fill: parent
                 waveformData: rootItem.waveformData
+                accentColor: themeService.audioClipColor
                 playbackPosition: audioService.playbackPosition
                 showPlayhead: audioService.latestRecordingFileName && !audioService.isRecording
                 fileName: audioService.latestRecordingFileName ? audioService.latestRecordingFileName.split("/").pop() : ""

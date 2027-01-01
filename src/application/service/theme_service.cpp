@@ -95,6 +95,7 @@ QColor blendColor(const QColor & from, const QColor & to, double amount)
 ThemeService::ThemeService()
   : m_accentColor { Settings::accentColor(defaultAccentColor()) }
   , m_cursorColor { Settings::cursorColor(defaultCursorColor()) }
+  , m_audioClipColor { Settings::audioClipColor(defaultAudioClipColor()) }
   , m_spectrumPostColor { Settings::spectrumPostColor() }
   , m_spectrumPreColor { Settings::spectrumPreColor() }
   , m_userThemePresets { Settings::userThemePresets() }
@@ -335,13 +336,13 @@ const std::vector<ThemePreset> & ThemeService::factoryThemePresets()
     // those of effect presets. A spectrum color left out follows the accent: Init's do, and the
     // others name theirs where turning from the accent would land somewhere that clashes with it.
     static const std::vector<ThemePreset> presets {
-        { .name = "Init", .accentColor = defaultAccentColor(), .cursorColor = defaultCursorColor(), .paletteAccentBlend = defaultPaletteAccentBlend(), .volumeMeterStyle = Constants::defaultVolumeMeterStyle(), .noteAnimationStyle = Constants::defaultNoteAnimationStyle(), .spectrumPostColor = std::nullopt, .spectrumPreColor = std::nullopt },
-        { .name = "Ice", .accentColor = QColor { "#7fd4ff" }, .cursorColor = QColor { "#ff5577" }, .paletteAccentBlend = 25, .volumeMeterStyle = static_cast<int>(lines), .noteAnimationStyle = accentNotes, .spectrumPostColor = QColor { "#ffd75e" }, .spectrumPreColor = QColor { "#ff9a5e" } },
-        { .name = "Mono", .accentColor = QColor { "#d0d0d0" }, .cursorColor = QColor { "white" }, .paletteAccentBlend = 0, .volumeMeterStyle = static_cast<int>(lines), .noteAnimationStyle = accentNotes, .spectrumPostColor = QColor { "#a0a0a0" }, .spectrumPreColor = QColor { "#e8e8e8" } },
+        { .name = "Init", .accentColor = defaultAccentColor(), .cursorColor = defaultCursorColor(), .audioClipColor = defaultAudioClipColor(), .paletteAccentBlend = defaultPaletteAccentBlend(), .volumeMeterStyle = Constants::defaultVolumeMeterStyle(), .noteAnimationStyle = Constants::defaultNoteAnimationStyle(), .spectrumPostColor = std::nullopt, .spectrumPreColor = std::nullopt },
+        { .name = "Ice", .accentColor = QColor { "#7fd4ff" }, .cursorColor = QColor { "#ff5577" }, .audioClipColor = QColor { "#6ea8ff" }, .paletteAccentBlend = 25, .volumeMeterStyle = static_cast<int>(lines), .noteAnimationStyle = accentNotes, .spectrumPostColor = QColor { "#ffd75e" }, .spectrumPreColor = QColor { "#ff9a5e" } },
+        { .name = "Mono", .accentColor = QColor { "#d0d0d0" }, .cursorColor = QColor { "white" }, .audioClipColor = QColor { "#a0a0a0" }, .paletteAccentBlend = 0, .volumeMeterStyle = static_cast<int>(lines), .noteAnimationStyle = accentNotes, .spectrumPostColor = QColor { "#a0a0a0" }, .spectrumPreColor = QColor { "#e8e8e8" } },
         // The accent and palette the application had before mint
-        { .name = "Orange", .accentColor = QColor { "orange" }, .cursorColor = QColor { "red" }, .paletteAccentBlend = 0, .volumeMeterStyle = static_cast<int>(gradient), .noteAnimationStyle = gradientNotes, .spectrumPostColor = QColor { "#5ec8ff" }, .spectrumPreColor = QColor { "#b48cff" } },
-        { .name = "Rose", .accentColor = QColor { "#ff8fb1" }, .cursorColor = QColor { "#ffd166" }, .paletteAccentBlend = 35, .volumeMeterStyle = static_cast<int>(gradient), .noteAnimationStyle = gradientNotes, .spectrumPostColor = QColor { "#8fe3ff" }, .spectrumPreColor = QColor { "#c8a2ff" } },
-        { .name = "Violet", .accentColor = QColor { "#b69cff" }, .cursorColor = QColor { "#ff6b6b" }, .paletteAccentBlend = 25, .volumeMeterStyle = static_cast<int>(lines), .noteAnimationStyle = accentNotes, .spectrumPostColor = QColor { "#ffd36b" }, .spectrumPreColor = QColor { "#ff9f6b" } },
+        { .name = "Orange", .accentColor = QColor { "orange" }, .cursorColor = QColor { "red" }, .audioClipColor = QColor { "#4fb3d9" }, .paletteAccentBlend = 0, .volumeMeterStyle = static_cast<int>(gradient), .noteAnimationStyle = gradientNotes, .spectrumPostColor = QColor { "#5ec8ff" }, .spectrumPreColor = QColor { "#b48cff" } },
+        { .name = "Rose", .accentColor = QColor { "#ff8fb1" }, .cursorColor = QColor { "#ffd166" }, .audioClipColor = QColor { "#c8a2ff" }, .paletteAccentBlend = 35, .volumeMeterStyle = static_cast<int>(gradient), .noteAnimationStyle = gradientNotes, .spectrumPostColor = QColor { "#8fe3ff" }, .spectrumPreColor = QColor { "#c8a2ff" } },
+        { .name = "Violet", .accentColor = QColor { "#b69cff" }, .cursorColor = QColor { "#ff6b6b" }, .audioClipColor = QColor { "#6fc3e8" }, .paletteAccentBlend = 25, .volumeMeterStyle = static_cast<int>(lines), .noteAnimationStyle = accentNotes, .spectrumPostColor = QColor { "#ffd36b" }, .spectrumPreColor = QColor { "#ff9f6b" } },
     };
     return presets;
 }
@@ -395,6 +396,7 @@ void ThemeService::loadThemePreset(int index)
 
     setAccentColor(preset.accentColor.value_or(*init.accentColor));
     setCursorColor(preset.cursorColor.value_or(*init.cursorColor));
+    setAudioClipColor(preset.audioClipColor.value_or(*init.audioClipColor));
     setPaletteAccentBlend(preset.paletteAccentBlend.value_or(*init.paletteAccentBlend));
     setVolumeMeterStyle(preset.volumeMeterStyle.value_or(*init.volumeMeterStyle));
     setNoteAnimationStyle(preset.noteAnimationStyle.value_or(*init.noteAnimationStyle));
@@ -417,6 +419,7 @@ bool ThemeService::saveUserPreset(const QString & name)
     const ThemePreset preset { .name = name,
                                .accentColor = m_accentColor,
                                .cursorColor = m_cursorColor,
+                               .audioClipColor = m_audioClipColor,
                                .paletteAccentBlend = m_paletteAccentBlend,
                                .volumeMeterStyle = m_volumeMeterStyle,
                                .noteAnimationStyle = m_noteAnimationStyle,
@@ -568,9 +571,23 @@ QVariantList ThemeService::automationCurveColors() const
     return colors;
 }
 
-QColor ThemeService::audioClipColor() const
+QColor ThemeService::defaultAudioClipColor()
 {
     return QColor { "#4fb3d9" };
+}
+
+QColor ThemeService::audioClipColor() const
+{
+    return m_audioClipColor;
+}
+
+void ThemeService::setAudioClipColor(const QColor & audioClipColor)
+{
+    if (m_audioClipColor != audioClipColor) {
+        m_audioClipColor = audioClipColor;
+        Settings::setAudioClipColor(m_audioClipColor);
+        emit audioClipColorChanged();
+    }
 }
 
 QColor ThemeService::automationCurveCenterLineColor() const

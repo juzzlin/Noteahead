@@ -53,65 +53,25 @@ SectionBox {
 
                 // The group is already titled "Colors", so the labels only need to name the target.
                 // Equal preferred widths split the row into even cells, and centering the swatch in
-                // its cell puts the two boxes at 25% and 75% of the row regardless of label lengths.
+                // its cell spaces the boxes evenly regardless of label lengths.
                 RowLayout {
                     spacing: 10
                     Layout.fillWidth: true
 
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 0
-                        implicitHeight: Math.max(accentColorLabel.implicitHeight, accentColorPreview.height)
-                        Label {
-                            id: accentColorLabel
-                            text: qsTr("Accent:")
-                            color: themeService.mainMenuTextColor
-                            anchors.left: parent.left
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        Rectangle {
-                            id: accentColorPreview
-                            width: 40
-                            height: 20
-                            color: themeService.accentColor
-                            border.color: themeService.mainMenuTextColor
-                            border.width: 1
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.verticalCenter: parent.verticalCenter
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: accentColorDialog.open()
-                            }
-                        }
+                    ColorCell {
+                        label: qsTr("Accent:")
+                        swatchColor: themeService.accentColor
+                        onClicked: accentColorDialog.open()
                     }
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 0
-                        implicitHeight: Math.max(cursorColorLabel.implicitHeight, cursorColorPreview.height)
-                        Label {
-                            id: cursorColorLabel
-                            text: qsTr("Cursor:")
-                            color: themeService.mainMenuTextColor
-                            anchors.left: parent.left
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        Rectangle {
-                            id: cursorColorPreview
-                            width: 40
-                            height: 20
-                            color: themeService.cursorColor
-                            border.color: themeService.mainMenuTextColor
-                            border.width: 1
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.verticalCenter: parent.verticalCenter
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: cursorColorDialog.open()
-                            }
-                        }
+                    ColorCell {
+                        label: qsTr("Cursor:")
+                        swatchColor: themeService.cursorColor
+                        onClicked: cursorColorDialog.open()
+                    }
+                    ColorCell {
+                        label: qsTr("Audio:")
+                        swatchColor: themeService.audioClipColor
+                        onClicked: audioClipColorDialog.open()
                     }
                 }
 
@@ -255,12 +215,12 @@ SectionBox {
                 anchors.left: parent.left
                 anchors.right: parent.right
 
-                SpectrumColorCell {
+                ColorCell {
                     label: qsTr("Post:")
                     swatchColor: themeService.spectrumPostColor
                     onClicked: spectrumPostColorDialog.open()
                 }
-                SpectrumColorCell {
+                ColorCell {
                     label: qsTr("Pre:")
                     swatchColor: themeService.spectrumPreColor
                     onClicked: spectrumPreColorDialog.open()
@@ -296,8 +256,8 @@ SectionBox {
         }
     }
 
-    // A label and a swatch that opens a color dialog, laid out like the Colors group's cells
-    component SpectrumColorCell: Item {
+    // A label and a swatch that opens a color dialog, sharing its row evenly with the others
+    component ColorCell: Item {
         id: cell
         property alias label: cellLabel.text
         property alias swatchColor: swatch.color
@@ -324,6 +284,15 @@ SectionBox {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: cell.clicked()
             }
+        }
+    }
+
+    ColorDialog {
+        id: audioClipColorDialog
+        title: qsTr("Select Audio Color")
+        selectedColor: themeService.audioClipColor
+        onAccepted: {
+            themeService.audioClipColor = selectedColor
         }
     }
 

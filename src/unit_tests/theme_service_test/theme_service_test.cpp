@@ -123,6 +123,7 @@ void ThemeServiceTest::test_themePresets_init_shouldBeTheDefaults()
     QCOMPARE(init.name, QString { "Init" });
     QCOMPARE(*init.accentColor, ThemeService::defaultAccentColor());
     QCOMPARE(*init.cursorColor, ThemeService::defaultCursorColor());
+    QCOMPARE(*init.audioClipColor, ThemeService::defaultAudioClipColor());
     QCOMPARE(*init.paletteAccentBlend, ThemeService::defaultPaletteAccentBlend());
     QCOMPARE(*init.volumeMeterStyle, Constants::defaultVolumeMeterStyle());
     QCOMPARE(*init.noteAnimationStyle, Constants::defaultNoteAnimationStyle());
@@ -134,7 +135,7 @@ void ThemeServiceTest::test_themePresets_factory_shouldSetEverySetting()
     const auto & presets = ThemeService::factoryThemePresets();
     for (size_t i = 0; i < presets.size(); i++) {
         const auto & preset = presets.at(i);
-        QVERIFY2(preset.accentColor && preset.cursorColor && preset.paletteAccentBlend && preset.volumeMeterStyle && preset.noteAnimationStyle, qPrintable(preset.name));
+        QVERIFY2(preset.accentColor && preset.cursorColor && preset.audioClipColor && preset.paletteAccentBlend && preset.volumeMeterStyle && preset.noteAnimationStyle, qPrintable(preset.name));
         // Init follows the accent; every other theme names its own spectrum colors
         QVERIFY2(i == 0 || (preset.spectrumPostColor && preset.spectrumPreColor), qPrintable(preset.name));
         // Alphabetical after Init
@@ -214,14 +215,40 @@ void ThemeServiceTest::test_loadThemePreset_missingSetting_shouldFallBackToInit(
     Settings::setUserThemePresets({ { .name = "Old", .accentColor = QColor { "#abcdef" } } });
     ThemeService themeService;
     themeService.setCursorColor(QColor { "blue" });
+    themeService.setAudioClipColor(QColor { "blue" });
     themeService.setSpectrumPostColor(QColor { "blue" });
     themeService.loadThemePreset(static_cast<int>(ThemeService::factoryThemePresets().size()));
     QCOMPARE(themeService.accentColor(), QColor { "#abcdef" });
     QCOMPARE(themeService.cursorColor(), ThemeService::defaultCursorColor());
+    QCOMPARE(themeService.audioClipColor(), ThemeService::defaultAudioClipColor());
     QCOMPARE(themeService.paletteAccentBlend(), ThemeService::defaultPaletteAccentBlend());
     QVERIFY(themeService.spectrumPostColor() != QColor { "blue" });
     QVERIFY(themeService.deleteCurrentUserPreset());
     themeService.loadThemePreset(0);
+}
+
+void ThemeServiceTest::test_audioClipColor_setter_shouldPersistAndFollowTheTheme()
+{
+    const QColor color { "#ffb000" };
+    {
+        ThemeService themeService;
+        themeService.loadThemePreset(0);
+        const QSignalSpy spy { &themeService, &ThemeService::audioClipColorChanged };
+        themeService.setAudioClipColor(color);
+        themeService.setAudioClipColor(color);
+        QCOMPARE(spy.count(), 1);
+        QVERIFY(themeService.saveUserPreset("Audio"));
+        themeService.loadThemePreset(0);
+        QCOMPARE(themeService.audioClipColor(), ThemeService::defaultAudioClipColor());
+    }
+
+    ThemeService reloaded;
+    QCOMPARE(reloaded.audioClipColor(), ThemeService::defaultAudioClipColor());
+    reloaded.loadThemePreset(static_cast<int>(ThemeService::factoryThemePresets().size()));
+    QCOMPARE(reloaded.audioClipColor(), color);
+    QVERIFY(reloaded.deleteCurrentUserPreset());
+    QCOMPARE(ThemeService {}.audioClipColor(), color);
+    reloaded.loadThemePreset(0);
 }
 
 void ThemeServiceTest::test_cursorColor_unset_shouldReturnDefault()

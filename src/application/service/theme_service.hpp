@@ -85,7 +85,7 @@ class ThemeService : public QObject
     //! Colours automation curves cycle through, so several automations on one column stay apart.
     Q_PROPERTY(QVariantList automationCurveColors READ automationCurveColors NOTIFY automationCurveColorsChanged)
     Q_PROPERTY(QColor automationCurveCenterLineColor READ automationCurveCenterLineColor CONSTANT)
-    Q_PROPERTY(QColor audioClipColor READ audioClipColor CONSTANT)
+    Q_PROPERTY(QColor audioClipColor READ audioClipColor WRITE setAudioClipColor NOTIFY audioClipColorChanged)
     Q_PROPERTY(QColor noteColumnTextColor READ noteColumnTextColor CONSTANT)
     Q_PROPERTY(QColor noteColumnTextColorEmpty READ noteColumnTextColorEmpty CONSTANT)
     //! Dim gray, so a neighboring pattern peeked in the offset area reads as a subordinate glimpse.
@@ -181,6 +181,8 @@ public:
     QVariantList automationCurveColors() const;
     QColor automationCurveCenterLineColor() const;
     QColor audioClipColor() const;
+    void setAudioClipColor(const QColor & audioClipColor);
+    static QColor defaultAudioClipColor();
     QColor noteColumnTextColor() const;
     QColor noteColumnTextColorEmpty() const;
     QColor noteColumnTextColorGhost() const;
@@ -200,6 +202,7 @@ public:
 signals:
     void accentColorChanged();
     void cursorColorChanged();
+    void audioClipColorChanged();
     void spectrumColorsChanged();
     void themePresetsChanged();
     void paletteAccentBlendChanged();
@@ -223,6 +226,7 @@ private:
 
     QColor m_accentColor;
     QColor m_cursorColor;
+    QColor m_audioClipColor;
     std::optional<QColor> m_spectrumPostColor;
     std::optional<QColor> m_spectrumPreColor;
 

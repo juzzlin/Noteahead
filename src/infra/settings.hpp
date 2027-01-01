@@ -193,6 +193,9 @@ void setAccentColor(QColor accentColor);
 QColor cursorColor(QColor defaultCursorColor);
 void setCursorColor(QColor cursorColor);
 
+QColor audioClipColor(QColor defaultAudioClipColor);
+void setAudioClipColor(QColor audioClipColor);
+
 //! The user's own themes, in the order they were saved in.
 std::vector<ThemePreset> userThemePresets();
 void setUserThemePresets(const std::vector<ThemePreset> & presets);

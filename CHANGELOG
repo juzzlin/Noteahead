@@ -29,6 +29,8 @@ New features:
 
   - The volume meters of the columns show the audio as well
 
+  - The color of the audio is part of the theme
+
   - An audio file longer than the pattern can play on over the next ones, with patterns added to the song as needed
 
   - Audio over several patterns follows when the tempo changes

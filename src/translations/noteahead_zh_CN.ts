@@ -16238,6 +16238,10 @@ Audio files will appear next to the current project file.</source>
         <translation>光标：</translation>
     </message>
     <message>
+        <source>Audio:</source>
+        <translation>音频：</translation>
+    </message>
+    <message>
         <source>Accent blend:</source>
         <translation>强调色混合：</translation>
     </message>
@@ -16312,6 +16316,10 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Select Spectrum Pre Color</source>
         <translation>选择频谱 Pre 颜色</translation>
+    </message>
+    <message>
+        <source>Select Audio Color</source>
+        <translation>选择音频颜色</translation>
     </message>
     <message>
         <source>Select Cursor Color</source>
