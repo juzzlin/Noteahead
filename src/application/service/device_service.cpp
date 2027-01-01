@@ -687,10 +687,10 @@ void DeviceService::prepareAudioClips(const std::vector<std::string> & filePaths
     m_audioClipLibrary->prepare(filePaths);
 }
 
-void DeviceService::playAudioClip(const QString & portName, const AudioClipEventData & data, double gain, std::optional<uint64_t> frame)
+void DeviceService::playAudioClip(const QString & portName, const AudioClipEventData & data, double gain, std::optional<uint64_t> frame, bool muted)
 {
     if (const auto dev = deviceForPort(portName); dev) {
-        const AudioClipPlayer::Start start { { data.track, data.column }, m_audioClipLibrary->source(data.clip.filePath), data.clip.startFrame, data.clip.frameCount, gain * data.clip.gain(), data.clip.fadeInFrames, data.clip.fadeOutFrames };
+        const AudioClipPlayer::Start start { { data.track, data.column }, m_audioClipLibrary->source(data.clip.filePath), data.clip.startFrame, data.clip.frameCount, gain * data.clip.gain(), data.clip.fadeInFrames, data.clip.fadeOutFrames, muted };
         if (frame) {
             Device::ScheduledEvent event;
             event.type = Device::ScheduledEvent::Type::AudioClipStart;
@@ -703,10 +703,10 @@ void DeviceService::playAudioClip(const QString & portName, const AudioClipEvent
     }
 }
 
-void DeviceService::stopAudioClip(const QString & portName, size_t track, size_t column)
+void DeviceService::setAudioClipMuted(const QString & portName, size_t track, size_t column, bool muted)
 {
     if (const auto dev = deviceForPort(portName); dev) {
-        dev->stopAudioClip({ track, column });
+        dev->setAudioClipMuted({ track, column }, muted);
     }
 }
 

@@ -33,6 +33,8 @@ private slots:
     void test_playAudioClip_sameColumn_shouldReplaceTheClip();
     void test_scheduledAudioClip_shouldStartOnItsFrame();
     void test_stopAudioClips_shouldFadeOut();
+    void test_setAudioClipMuted_unmuted_shouldPlayOnFromWhereItWouldBe();
+    void test_setAudioClipMuted_scheduled_shouldStartMuted();
     void test_resetAudio_shouldSilenceAtOnce();
 };
 

@@ -59,6 +59,7 @@ public:
         double gain { 1.0 };
         uint64_t fadeInFrames { 0 };
         uint64_t fadeOutFrames { 0 };
+        bool muted { false };
     };
 
     //! Where the fades of a clip have its level at @p position, 0..1. All in the file's frames.
@@ -67,6 +68,8 @@ public:
     //! What the column was playing fades out under the new clip.
     void start(const Start & start);
     void stop(const Column & column);
+    //! A muted clip plays on in silence, so that it is where it should be once it is heard again.
+    void setMuted(const Column & column, bool muted);
     void stopAll();
     //! Silences everything at once, without the fade.
     void reset();
@@ -93,6 +96,9 @@ private:
         double gain { 1.0 };
         //! The fade that hides an edge, 0..1, on its way to one or, when stopping, to zero
         double fade { 1.0 };
+        bool muted { false };
+        //! On its way to zero when muted, or else to one
+        double muteLevel { 1.0 };
         bool stopping { false };
         bool active { false };
     };

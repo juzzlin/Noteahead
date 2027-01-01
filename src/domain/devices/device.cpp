@@ -1371,10 +1371,15 @@ void Device::playAudioClip(const AudioClipPlayer::Start & start)
     m_audioClipPlayer.start(start);
 }
 
-void Device::stopAudioClip(const AudioClipPlayer::Column & column)
+void Device::setAudioClipMuted(const AudioClipPlayer::Column & column, bool muted)
 {
     const std::lock_guard<std::recursive_mutex> lock { m_mutex };
-    m_audioClipPlayer.stop(column);
+    m_audioClipPlayer.setMuted(column, muted);
+    for (auto && event : m_scheduledEvents) {
+        if (event.type == ScheduledEvent::Type::AudioClipStart && event.audioClip.column == column) {
+            event.audioClip.muted = muted;
+        }
+    }
 }
 
 void Device::stopAudioClips()

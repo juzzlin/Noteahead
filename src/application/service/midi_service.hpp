@@ -82,8 +82,8 @@ public:
 
     //! Audio clips play on internal devices only. See DeviceService.
     void prepareAudioClips(const std::vector<std::string> & filePaths);
-    void playAudioClip(InstrumentW instrument, const AudioClipEventData & data, double gain, std::optional<std::chrono::steady_clock::time_point> when);
-    void stopAudioClip(InstrumentW instrument, size_t track, size_t column);
+    virtual void playAudioClip(InstrumentW instrument, const AudioClipEventData & data, double gain, std::optional<std::chrono::steady_clock::time_point> when, bool muted);
+    virtual void setAudioClipMuted(InstrumentW instrument, size_t track, size_t column, bool muted);
     void stopAudioClips();
 
     //! Plays a note at the moment it is written for, rather than whenever the next block starts.

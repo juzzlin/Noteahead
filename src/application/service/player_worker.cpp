@@ -98,13 +98,12 @@ void PlayerWorker::checkMixerState()
             return false;
         });
     }
-    std::erase_if(m_activeAudioClips, [&](const ActiveAudioClip & clip) {
-        if (!m_mixerService->shouldColumnPlay(clip.track, clip.column)) {
-            m_midiService->stopAudioClip(clip.instrument, clip.track, clip.column);
-            return true;
+    for (auto && clip : m_activeAudioClips) {
+        if (const bool muted = !m_mixerService->shouldColumnPlay(clip.track, clip.column); clip.muted != muted) {
+            clip.muted = muted;
+            m_midiService->setAudioClipMuted(clip.instrument, clip.track, clip.column, muted);
         }
-        return false;
-    });
+    }
 }
 
 void PlayerWorker::play()
@@ -207,10 +206,11 @@ void PlayerWorker::handleEvent(const Event & event, std::optional<std::chrono::s
                 }
             }
         } else if constexpr (std::is_same_v<T, AudioClipEventData>) {
-            if (auto && instrument = event.instrument(); instrument && shouldEventPlay(data.track, data.column)) {
-                m_midiService->playAudioClip(instrument, data, m_mixerService->effectiveVelocity(data.track, data.column, 127) / 127.0, when);
+            if (auto && instrument = event.instrument(); instrument) {
+                const bool muted = !shouldEventPlay(data.track, data.column);
+                m_midiService->playAudioClip(instrument, data, m_mixerService->effectiveVelocity(data.track, data.column, 127) / 127.0, when, muted);
                 std::erase_if(m_activeAudioClips, [&data](const ActiveAudioClip & clip) { return clip.track == data.track && clip.column == data.column; });
-                m_activeAudioClips.push_back({ instrument, data.track, data.column });
+                m_activeAudioClips.push_back({ instrument, data.track, data.column, muted });
             }
         } else if constexpr (std::is_same_v<T, MidiCcData>) {
             if (event.instrument()) {

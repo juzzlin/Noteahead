@@ -58,6 +58,8 @@ void AudioClipPlayer::start(const Start & start)
     voice.gain = start.gain;
     // The start of a file is where its sound starts, and fading it in would soften the attack
     voice.fade = start.startFrame > 0 ? 0.0 : 1.0;
+    voice.muted = start.muted;
+    voice.muteLevel = start.muted ? 0.0 : 1.0;
     voice.stopping = false;
     voice.active = true;
 }
@@ -67,6 +69,15 @@ void AudioClipPlayer::stop(const Column & column)
     for (auto && voice : m_voices) {
         if (voice.active && voice.column == column) {
             voice.stopping = true;
+        }
+    }
+}
+
+void AudioClipPlayer::setMuted(const Column & column, bool muted)
+{
+    for (auto && voice : m_voices) {
+        if (voice.active && voice.column == column) {
+            voice.muted = muted;
         }
     }
 }
@@ -141,10 +152,11 @@ void AudioClipPlayer::process(std::span<double> buffer, uint32_t frameCount, uin
                 voice.active = false;
                 break;
             }
-            const double gain = voice.gain * voice.fade * fadeLevel(voice.position, voice.startFrame, voice.endFrame, voice.fadeInFrames, voice.fadeOutFrames);
+            const double gain = voice.gain * voice.fade * voice.muteLevel * fadeLevel(voice.position, voice.startFrame, voice.endFrame, voice.fadeInFrames, voice.fadeOutFrames);
             buffer[frame * 2] += sampleAt(*voice.source, voice.position, 0) * gain * leftGain;
             buffer[frame * 2 + 1] += sampleAt(*voice.source, voice.position, rightChannel) * gain * rightGain;
             voice.fade = voice.stopping ? std::max(0.0, voice.fade - fadeStep) : std::min(1.0, voice.fade + fadeStep);
+            voice.muteLevel = voice.muted ? std::max(0.0, voice.muteLevel - fadeStep) : std::min(1.0, voice.muteLevel + fadeStep);
             voice.position += step;
         }
     }

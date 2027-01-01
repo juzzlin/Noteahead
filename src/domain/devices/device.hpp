@@ -355,7 +355,8 @@ public:
     //! Plays an audio clip of the track the device is on, together with what the device itself plays
     //! and through the same inserts and sends. Called off the audio thread.
     void playAudioClip(const AudioClipPlayer::Start & start);
-    void stopAudioClip(const AudioClipPlayer::Column & column);
+    //! Applies to what the column is playing and to what is queued for it.
+    void setAudioClipMuted(const AudioClipPlayer::Column & column, bool muted);
     void stopAudioClips();
     bool hasActiveAudioClips() const;
 

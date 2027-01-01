@@ -245,17 +245,17 @@ void MidiService::prepareAudioClips(const std::vector<std::string> & filePaths)
     }
 }
 
-void MidiService::playAudioClip(InstrumentW instrument, const AudioClipEventData & data, double gain, std::optional<std::chrono::steady_clock::time_point> when)
+void MidiService::playAudioClip(InstrumentW instrument, const AudioClipEventData & data, double gain, std::optional<std::chrono::steady_clock::time_point> when, bool muted)
 {
     if (const auto instr = instrument.lock(); instr && m_deviceService) {
-        m_deviceService->playAudioClip(instr->midiAddress().portName(), data, gain, when ? m_deviceService->frameForTime(*when) : std::nullopt);
+        m_deviceService->playAudioClip(instr->midiAddress().portName(), data, gain, when ? m_deviceService->frameForTime(*when) : std::nullopt, muted);
     }
 }
 
-void MidiService::stopAudioClip(InstrumentW instrument, size_t track, size_t column)
+void MidiService::setAudioClipMuted(InstrumentW instrument, size_t track, size_t column, bool muted)
 {
     if (const auto instr = instrument.lock(); instr && m_deviceService) {
-        m_deviceService->stopAudioClip(instr->midiAddress().portName(), track, column);
+        m_deviceService->setAudioClipMuted(instr->midiAddress().portName(), track, column, muted);
     }
 }
 

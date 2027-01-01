@@ -36,6 +36,8 @@ private slots:
     void test_stop_askedFor_shouldResetTheControllers();
     void test_mixerChange_shouldStopNotes();
     void test_columnMute_shouldStopActiveNote();
+    void test_columnMute_audioClip_shouldPlayOnMuted();
+    void test_columnMute_audioClipStartsMuted_shouldBeHeardOnceUnmuted();
     void test_noteOff_soloedElsewhere_shouldNotBeSent();
     void test_noteOff_mutedWhileSounding_shouldBeSentOnce();
     void test_lookahead_externalInstruments_shouldStayZero();

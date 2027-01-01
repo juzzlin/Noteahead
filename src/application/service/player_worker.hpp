@@ -151,12 +151,14 @@ private:
 
     std::map<InstrumentS, std::vector<ActiveNote>> m_activeNotes;
 
-    //! The last clip started in each column, so that muting the column silences it.
+    //! The last clip started in each column. A muted one plays on unheard, so that it is there when
+    //! the column is unmuted.
     struct ActiveAudioClip
     {
         InstrumentS instrument;
         size_t track;
         size_t column;
+        bool muted;
     };
 
     std::vector<ActiveAudioClip> m_activeAudioClips;

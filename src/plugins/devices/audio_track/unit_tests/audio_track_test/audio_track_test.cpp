@@ -162,6 +162,48 @@ void AudioTrackTest::test_stopAudioClips_shouldFadeOut()
     QVERIFY(!device.hasActiveAudioClips());
 }
 
+void AudioTrackTest::test_setAudioClipMuted_unmuted_shouldPlayOnFromWhereItWouldBe()
+{
+    auto source = std::make_shared<AudioClipSource>();
+    source->channels = 1;
+    source->sampleRate = SampleRate;
+    for (size_t i = 0; i < 4000; i++) {
+        source->samples.push_back(static_cast<float>(i) / 4000.0f);
+    }
+    AudioTrackDevice device { "Audio Track" };
+    device.playAudioClip({ { 0, 0 }, source, 0, 4000, 1.0 });
+    render(device, 1000);
+
+    device.setAudioClipMuted({ 0, 0 }, true);
+    auto buffer = render(device, 1000);
+    QVERIFY(buffer[60 * 2] > 0.0 && buffer[60 * 2] < 1060.0 / 4000.0);
+    QVERIFY(isNear(buffer[FadeFrames * 2], 0.0));
+    QVERIFY(device.hasActiveAudioClips());
+
+    device.setAudioClipMuted({ 0, 1 }, false); // Another column
+    QVERIFY(isNear(render(device, 500)[499 * 2], 0.0));
+
+    device.setAudioClipMuted({ 0, 0 }, false);
+    buffer = render(device, 1000);
+    QVERIFY(isNear(buffer[0], 0.0));
+    QVERIFY(isNear(buffer[FadeFrames * 2], static_cast<double>(source->samples.at(2500 + FadeFrames))));
+}
+
+void AudioTrackTest::test_setAudioClipMuted_scheduled_shouldStartMuted()
+{
+    AudioTrackDevice device { "Audio Track" };
+    Device::ScheduledEvent event;
+    event.type = Device::ScheduledEvent::Type::AudioClipStart;
+    event.frame = 100;
+    event.audioClip = { { 0, 0 }, constantSource(4000, 0.5f, 0.5f), 0, 4000, 1.0 };
+    device.scheduleMidiEvent(event);
+    device.setAudioClipMuted({ 0, 0 }, true);
+    const auto buffer = render(device, 512);
+    QVERIFY(std::ranges::all_of(buffer, [](double sample) { return isNear(sample, 0.0); }));
+    device.setAudioClipMuted({ 0, 0 }, false);
+    QVERIFY(isNear(render(device, 512, 512)[FadeFrames * 2], 0.5));
+}
+
 void AudioTrackTest::test_resetAudio_shouldSilenceAtOnce()
 {
     AudioTrackDevice device { "Audio Track" };

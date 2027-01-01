@@ -87,6 +87,20 @@ public:
         releaseAllNotesCallCount++;
     }
 
+    //! The mute state of each clip start and change, in order
+    std::vector<bool> startedClipMutes;
+    std::vector<bool> changedClipMutes;
+
+    void playAudioClip(InstrumentW, const AudioClipEventData &, double, std::optional<std::chrono::steady_clock::time_point>, bool muted) override
+    {
+        startedClipMutes.push_back(muted);
+    }
+
+    void setAudioClipMuted(InstrumentW, size_t, size_t, bool muted) override
+    {
+        changedClipMutes.push_back(muted);
+    }
+
     std::optional<double> lastNoteBeats;
 
     void playNote(InstrumentW, MidiNoteDataCR data) override
@@ -329,6 +343,46 @@ void PlayerWorkerTest::test_columnMute_shouldStopActiveNote()
     // Assert
     QCOMPARE(context.midiService->stopNoteCallCount, 1);
     QCOMPARE(context.midiService->stopAllNotesCallCount, 0);
+}
+
+void PlayerWorkerTest::test_columnMute_audioClip_shouldPlayOnMuted()
+{
+    auto context = createWorkerContext();
+    context.mixerService->setTrackIndices({ 0 });
+    context.mixerService->setColumnIndices(0, { 0, 1 });
+    Event event { 0, AudioClipEventData { 0, 0, {} } };
+    event.setInstrument(makeInstrument());
+    context.worker.test_handleEvent(event);
+
+    context.mixerService->muteColumn(0, 1, true); // Another column
+    context.worker.callCheckMixerState();
+    QVERIFY(context.midiService->changedClipMutes.empty());
+
+    context.mixerService->muteColumn(0, 0, true);
+    context.worker.callCheckMixerState();
+    context.worker.callCheckMixerState();
+    context.mixerService->muteColumn(0, 0, false);
+    context.worker.callCheckMixerState();
+
+    QCOMPARE(context.midiService->startedClipMutes, (std::vector<bool> { false }));
+    QCOMPARE(context.midiService->changedClipMutes, (std::vector<bool> { true, false }));
+}
+
+void PlayerWorkerTest::test_columnMute_audioClipStartsMuted_shouldBeHeardOnceUnmuted()
+{
+    auto context = createWorkerContext();
+    context.mixerService->setTrackIndices({ 0 });
+    context.mixerService->setColumnIndices(0, { 0 });
+    context.mixerService->muteTrack(0, true);
+    Event event { 0, AudioClipEventData { 0, 0, {} } };
+    event.setInstrument(makeInstrument());
+
+    context.worker.test_handleEvent(event);
+    context.mixerService->muteTrack(0, false);
+    context.worker.callCheckMixerState();
+
+    QCOMPARE(context.midiService->startedClipMutes, (std::vector<bool> { true }));
+    QCOMPARE(context.midiService->changedClipMutes, (std::vector<bool> { false }));
 }
 
 void PlayerWorkerTest::test_playback_shouldSendMidiEvents()
