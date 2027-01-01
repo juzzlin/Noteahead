@@ -5,13 +5,26 @@ Release date:
 
 New features:
 
+Bug fixes:
+
+Other:
+
+14.2.2
+======
+
+Release date:
+
+Fri, 01 Jan 2027 14:03:17 +0200
+
+New features:
+
 * Mixer: add a Cancel button next to Ok to revert Gain, Fader, Pan, Width, Mute, and Solo changes made while the dialog was open
 
 Bug fixes:
 
-* Speech V2: apply phase dispersion before drive saturation and calibrate driven-voice makeup gain so Monster, Demon, and Cyborg do not peak excessively above natural voices
-
-* Speech V2: stop Phrase and Line utterances on note-off and clear per-note beat lengths after note-on so live BPM-synced playback does not inherit stale song note durations
+* Speech V2 
+  - apply phase dispersion before drive saturation and calibrate driven-voice makeup gain so Monster, Demon, and Cyborg do not peak excessively above natural voices
+  - stop Phrase and Line utterances on note-off and clear per-note beat lengths after note-on so live BPM-synced playback does not inherit stale song note durations
 
 Other:
 
