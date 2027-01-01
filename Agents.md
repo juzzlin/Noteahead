@@ -48,7 +48,7 @@ Adherence to these standards is mandatory for all contributions:
 - **Implementation Location**: All implementation MUST reside in `.cpp` files. Headers MUST only contain declarations.
 
 ### C++ Specifics
-- **Initialization**: Use `=` for initializing local normal variables (e.g., `int i = 0;`). Use braced initializers `{}` only for class instantiations to avoid narrowing conversions and the "most vexing parse".
+- **Initialization**: Use `=` instead of `{}` for local variable and struct member initializations (e.g., `int i = 0;`). Use braced initializers `{}` only when instantiating a class where legacy `()` would otherwise have been used (avoiding narrowing conversions and the "most vexing parse").
 - **Namespace**: All code belongs in the `noteahead` namespace.
 - **Formatting**: Strictly follow the project's `.clang-format` located in the root.
 - **Header Guards**: Use `#ifndef FILENAME_HPP` style instead of `#pragma once`.
