@@ -1080,8 +1080,8 @@
         <translation>Peruuta</translation>
     </message>
     <message>
-        <source>Plays the audio clips on its track.</source>
-        <translation>Toistaa raitansa ääniklipit.</translation>
+        <source>Plays the audio clips on its track. Record them with the record button in the toolbar, or import them from the Audio clips menu of a column.</source>
+        <translation>Toistaa raitansa ääniklipit. Nauhoita niitä työkalupalkin nauhoituspainikkeella tai tuo niitä sarakkeen Ääniklipit-valikosta.</translation>
     </message>
     <message>
         <source>Gain</source>
@@ -1115,8 +1115,8 @@
         <translation>Aloita toisto</translation>
     </message>
     <message>
-        <source>Enable audio recording</source>
-        <translation>Ota äänen nauhoitus käyttöön</translation>
+        <source>Record the input to a separate file whenever the song plays. To record onto a track, use the record button in the toolbar.</source>
+        <translation>Nauhoita sisääntulo erilliseen tiedostoon aina, kun kappale soi. Raidalle nauhoitetaan työkalupalkin nauhoituspainikkeella.</translation>
     </message>
 </context>
 <context>
@@ -9368,18 +9368,6 @@
         <translation>Ääniklipit</translation>
     </message>
     <message>
-        <source>Record from input 1</source>
-        <translation>Nauhoita sisääntulosta 1</translation>
-    </message>
-    <message>
-        <source>Record from input 2</source>
-        <translation>Nauhoita sisääntulosta 2</translation>
-    </message>
-    <message>
-        <source>Record in stereo from inputs 1+2</source>
-        <translation>Nauhoita stereona sisääntuloista 1+2</translation>
-    </message>
-    <message>
         <source>Disarm recording</source>
         <translation>Poista nauhoitusvalmius</translation>
     </message>
@@ -9470,6 +9458,10 @@
     <message>
         <source>Automation</source>
         <translation>Automaatio</translation>
+    </message>
+    <message>
+        <source>Record audio...</source>
+        <translation>Nauhoita ääntä...</translation>
     </message>
     <message>
         <source>Add MIDI CC automation...</source>
@@ -10045,6 +10037,10 @@
     <message>
         <source>Stop</source>
         <translation>Pysäytä</translation>
+    </message>
+    <message>
+        <source>Record audio...</source>
+        <translation>Nauhoita ääntä...</translation>
     </message>
     <message>
         <source>Rewind</source>
@@ -10623,7 +10619,7 @@
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Master</source>
@@ -14541,6 +14537,100 @@
     </message>
 </context>
 <context>
+    <name>RecordAudioDialog</name>
+    <message>
+        <source>Record Audio</source>
+        <translation>Nauhoita ääntä</translation>
+    </message>
+    <message>
+        <source>Current column</source>
+        <translation>Nykyinen sarake</translation>
+    </message>
+    <message>
+        <source>New column on this track</source>
+        <translation>Uusi sarake tälle raidalle</translation>
+    </message>
+    <message>
+        <source>New audio track</source>
+        <translation>Uusi ääniraita</translation>
+    </message>
+    <message>
+        <source>Onto:</source>
+        <translation>Kohde:</translation>
+    </message>
+    <message>
+        <source>Input:</source>
+        <translation>Sisääntulo:</translation>
+    </message>
+    <message>
+        <source>Input 1</source>
+        <translation>Sisääntulo 1</translation>
+    </message>
+    <message>
+        <source>Input 2</source>
+        <translation>Sisääntulo 2</translation>
+    </message>
+    <message>
+        <source>Stereo, inputs 1+2</source>
+        <translation>Stereo, sisääntulot 1+2</translation>
+    </message>
+    <message>
+        <source>Count-in:</source>
+        <translation>Alkulaskenta:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 iskua</translation>
+    </message>
+    <message>
+        <source>The track keeps playing its notes on the MIDI device, also along with the recording. On a column of its own, the audio can be muted apart from the notes.</source>
+        <translation>Raita soittaa nuottinsa edelleen MIDI-laitteella, myös nauhoituksen rinnalla. Omassa sarakkeessaan äänen voi mykistää erikseen nuoteista.</translation>
+    </message>
+    <message>
+        <source>The song plays from the current position and records until you stop it. Arm only opens the input, so that you can check its level first; playing the song then records.</source>
+        <translation>Kappale soi nykyisestä kohdasta ja nauhoittaa, kunnes pysäytät sen. ”Vain valmius” avaa pelkän sisääntulon, jotta voit ensin tarkistaa sen tason; kappaleen toisto nauhoittaa sen jälkeen.</translation>
+    </message>
+    <message>
+        <source>Save the project first: recordings are stored next to it.</source>
+        <translation>Tallenna projekti ensin: nauhoitukset tallennetaan sen viereen.</translation>
+    </message>
+    <message>
+        <source>Save as...</source>
+        <translation>Tallenna nimellä...</translation>
+    </message>
+    <message>
+        <source>Disarm</source>
+        <translation>Poista valmius</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Nauhoita</translation>
+    </message>
+    <message>
+        <source>Arm only</source>
+        <translation>Vain valmius</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
+    <name>RecordButton</name>
+    <message>
+        <source>Armed for recording: %1</source>
+        <translation>Valmiina nauhoitukseen: %1</translation>
+    </message>
+    <message>
+        <source>Record audio onto a track</source>
+        <translation>Nauhoita ääntä raidalle</translation>
+    </message>
+</context>
+<context>
     <name>RecordingFilesDialog</name>
     <message>
         <source>Clean up recordings</source>
@@ -16422,6 +16512,14 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Ctrl + + / Ctrl + -</source>
         <translation>Ctrl + + / Ctrl + -</translation>
+    </message>
+    <message>
+        <source>F7</source>
+        <translation>F7</translation>
+    </message>
+    <message>
+        <source>Record audio onto a track</source>
+        <translation>Nauhoita ääntä raidalle</translation>
     </message>
     <message>
         <source>Zoom the editor in or out</source>
@@ -23506,8 +23604,8 @@ Heittomerkki merkitsee painollisen tavun: A&apos;merica</translation>
         <translation>%1: sisääntulot 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
-        <translation>Raita soittaa ulkoista MIDI-laitetta, joka ei voi toistaa ääniklippejä. Käytä raitaa, jolla on sisäinen laite tai ei soitinta.</translation>
+        <source>Audio</source>
+        <translation>Ääni</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>

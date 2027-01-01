@@ -1080,8 +1080,8 @@
         <translation>取消</translation>
     </message>
     <message>
-        <source>Plays the audio clips on its track.</source>
-        <translation>播放其轨道上的音频片段。</translation>
+        <source>Plays the audio clips on its track. Record them with the record button in the toolbar, or import them from the Audio clips menu of a column.</source>
+        <translation>播放其轨道上的音频片段。可使用工具栏中的录制按钮录制，或从列的“音频片段”菜单导入。</translation>
     </message>
     <message>
         <source>Gain</source>
@@ -1115,8 +1115,8 @@
         <translation>开始播放</translation>
     </message>
     <message>
-        <source>Enable audio recording</source>
-        <translation>启用音频录制</translation>
+        <source>Record the input to a separate file whenever the song plays. To record onto a track, use the record button in the toolbar.</source>
+        <translation>每次播放歌曲时，将输入录制到单独的文件。要录制到轨道，请使用工具栏中的录制按钮。</translation>
     </message>
 </context>
 <context>
@@ -9367,18 +9367,6 @@
         <translation>音频片段</translation>
     </message>
     <message>
-        <source>Record from input 1</source>
-        <translation>从输入 1 录制</translation>
-    </message>
-    <message>
-        <source>Record from input 2</source>
-        <translation>从输入 2 录制</translation>
-    </message>
-    <message>
-        <source>Record in stereo from inputs 1+2</source>
-        <translation>从输入 1+2 录制立体声</translation>
-    </message>
-    <message>
         <source>Disarm recording</source>
         <translation>取消录制准备</translation>
     </message>
@@ -9469,6 +9457,10 @@
     <message>
         <source>Automation</source>
         <translation>自动化</translation>
+    </message>
+    <message>
+        <source>Record audio...</source>
+        <translation>录制音频...</translation>
     </message>
     <message>
         <source>Add MIDI CC automation...</source>
@@ -10044,6 +10036,10 @@
     <message>
         <source>Stop</source>
         <translation>停止</translation>
+    </message>
+    <message>
+        <source>Record audio...</source>
+        <translation>录制音频...</translation>
     </message>
     <message>
         <source>Rewind</source>
@@ -10622,7 +10618,7 @@
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <source>Master</source>
@@ -14540,6 +14536,100 @@
     </message>
 </context>
 <context>
+    <name>RecordAudioDialog</name>
+    <message>
+        <source>Record Audio</source>
+        <translation>录制音频</translation>
+    </message>
+    <message>
+        <source>Current column</source>
+        <translation>当前列</translation>
+    </message>
+    <message>
+        <source>New column on this track</source>
+        <translation>此轨道上的新列</translation>
+    </message>
+    <message>
+        <source>New audio track</source>
+        <translation>新建音频轨道</translation>
+    </message>
+    <message>
+        <source>Onto:</source>
+        <translation>录制到：</translation>
+    </message>
+    <message>
+        <source>Input:</source>
+        <translation>输入：</translation>
+    </message>
+    <message>
+        <source>Input 1</source>
+        <translation>输入 1</translation>
+    </message>
+    <message>
+        <source>Input 2</source>
+        <translation>输入 2</translation>
+    </message>
+    <message>
+        <source>Stereo, inputs 1+2</source>
+        <translation>立体声，输入 1+2</translation>
+    </message>
+    <message>
+        <source>Count-in:</source>
+        <translation>预备拍：</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 拍</translation>
+    </message>
+    <message>
+        <source>The track keeps playing its notes on the MIDI device, also along with the recording. On a column of its own, the audio can be muted apart from the notes.</source>
+        <translation>轨道仍会在 MIDI 设备上演奏其音符，与录音同时发声。将音频放在单独的列中，即可将其与音符分开静音。</translation>
+    </message>
+    <message>
+        <source>The song plays from the current position and records until you stop it. Arm only opens the input, so that you can check its level first; playing the song then records.</source>
+        <translation>歌曲从当前位置开始播放并录制，直到您停止。“仅准备”只打开输入，以便先检查电平；随后播放歌曲即会录制。</translation>
+    </message>
+    <message>
+        <source>Save the project first: recordings are stored next to it.</source>
+        <translation>请先保存项目：录音将存储在项目旁边。</translation>
+    </message>
+    <message>
+        <source>Save as...</source>
+        <translation>另存为...</translation>
+    </message>
+    <message>
+        <source>Disarm</source>
+        <translation>取消准备</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>录制</translation>
+    </message>
+    <message>
+        <source>Arm only</source>
+        <translation>仅准备</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>RecordButton</name>
+    <message>
+        <source>Armed for recording: %1</source>
+        <translation>已准备录制：%1</translation>
+    </message>
+    <message>
+        <source>Record audio onto a track</source>
+        <translation>将音频录制到轨道</translation>
+    </message>
+</context>
+<context>
     <name>RecordingFilesDialog</name>
     <message>
         <source>Clean up recordings</source>
@@ -16420,6 +16510,14 @@ Audio files will appear next to the current project file.</source>
     <message>
         <source>Ctrl + + / Ctrl + -</source>
         <translation>Ctrl + + / Ctrl + -</translation>
+    </message>
+    <message>
+        <source>F7</source>
+        <translation>F7</translation>
+    </message>
+    <message>
+        <source>Record audio onto a track</source>
+        <translation>将音频录制到轨道</translation>
     </message>
     <message>
         <source>Zoom the editor in or out</source>
@@ -23494,8 +23592,8 @@ An apostrophe marks the stressed syllable: A&apos;merica</source>
         <translation>%1：输入 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
-        <translation>该轨道使用外部 MIDI 设备，无法播放音频片段。请使用带有内部设备或没有乐器的轨道。</translation>
+        <source>Audio</source>
+        <translation>音频</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>

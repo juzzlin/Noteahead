@@ -1080,8 +1080,8 @@
         <translation>Annuleren</translation>
     </message>
     <message>
-        <source>Plays the audio clips on its track.</source>
-        <translation>Speelt de audioclips op zijn track af.</translation>
+        <source>Plays the audio clips on its track. Record them with the record button in the toolbar, or import them from the Audio clips menu of a column.</source>
+        <translation>Speelt de audioclips op zijn track af. Neem ze op met de opnameknop in de werkbalk, of importeer ze via het menu ‘Audioclips’ van een kolom.</translation>
     </message>
     <message>
         <source>Gain</source>
@@ -1115,8 +1115,8 @@
         <translation>Afspelen starten</translation>
     </message>
     <message>
-        <source>Enable audio recording</source>
-        <translation>Audio-opname inschakelen</translation>
+        <source>Record the input to a separate file whenever the song plays. To record onto a track, use the record button in the toolbar.</source>
+        <translation>Neemt de ingang op in een apart bestand telkens als de song speelt. Gebruik de opnameknop in de werkbalk om op een track op te nemen.</translation>
     </message>
 </context>
 <context>
@@ -9368,18 +9368,6 @@
         <translation>Audioclips</translation>
     </message>
     <message>
-        <source>Record from input 1</source>
-        <translation>Opnemen van ingang 1</translation>
-    </message>
-    <message>
-        <source>Record from input 2</source>
-        <translation>Opnemen van ingang 2</translation>
-    </message>
-    <message>
-        <source>Record in stereo from inputs 1+2</source>
-        <translation>In stereo opnemen van ingangen 1+2</translation>
-    </message>
-    <message>
         <source>Disarm recording</source>
         <translation>Opname uitschakelen</translation>
     </message>
@@ -9470,6 +9458,10 @@
     <message>
         <source>Automation</source>
         <translation>Automatisering</translation>
+    </message>
+    <message>
+        <source>Record audio...</source>
+        <translation>Audio opnemen...</translation>
     </message>
     <message>
         <source>Add MIDI CC automation...</source>
@@ -10045,6 +10037,10 @@
     <message>
         <source>Stop</source>
         <translation>Stoppen</translation>
+    </message>
+    <message>
+        <source>Record audio...</source>
+        <translation>Audio opnemen...</translation>
     </message>
     <message>
         <source>Rewind</source>
@@ -10623,7 +10619,7 @@
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Annuleren</translation>
+        <translation>Annuleren</translation>
     </message>
     <message>
         <source>Master</source>
@@ -14541,6 +14537,100 @@
     </message>
 </context>
 <context>
+    <name>RecordAudioDialog</name>
+    <message>
+        <source>Record Audio</source>
+        <translation>Audio opnemen</translation>
+    </message>
+    <message>
+        <source>Current column</source>
+        <translation>Huidige kolom</translation>
+    </message>
+    <message>
+        <source>New column on this track</source>
+        <translation>Nieuwe kolom op deze track</translation>
+    </message>
+    <message>
+        <source>New audio track</source>
+        <translation>Nieuwe audiotrack</translation>
+    </message>
+    <message>
+        <source>Onto:</source>
+        <translation>Naar:</translation>
+    </message>
+    <message>
+        <source>Input:</source>
+        <translation>Ingang:</translation>
+    </message>
+    <message>
+        <source>Input 1</source>
+        <translation>Ingang 1</translation>
+    </message>
+    <message>
+        <source>Input 2</source>
+        <translation>Ingang 2</translation>
+    </message>
+    <message>
+        <source>Stereo, inputs 1+2</source>
+        <translation>Stereo, ingangen 1+2</translation>
+    </message>
+    <message>
+        <source>Count-in:</source>
+        <translation>Aftellen:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Uit</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 tellen</translation>
+    </message>
+    <message>
+        <source>The track keeps playing its notes on the MIDI device, also along with the recording. On a column of its own, the audio can be muted apart from the notes.</source>
+        <translation>De track blijft zijn noten op het MIDI-apparaat spelen, ook samen met de opname. In een eigen kolom kan de audio los van de noten worden gedempt.</translation>
+    </message>
+    <message>
+        <source>The song plays from the current position and records until you stop it. Arm only opens the input, so that you can check its level first; playing the song then records.</source>
+        <translation>De song speelt vanaf de huidige positie en neemt op tot je hem stopt. ‘Alleen klaarzetten’ opent de ingang, zodat je eerst het niveau kunt controleren; daarna neemt het afspelen van de song op.</translation>
+    </message>
+    <message>
+        <source>Save the project first: recordings are stored next to it.</source>
+        <translation>Sla eerst het project op: opnamen worden ernaast bewaard.</translation>
+    </message>
+    <message>
+        <source>Save as...</source>
+        <translation>Opslaan als...</translation>
+    </message>
+    <message>
+        <source>Disarm</source>
+        <translation>Uitschakelen</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Opnemen</translation>
+    </message>
+    <message>
+        <source>Arm only</source>
+        <translation>Alleen klaarzetten</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuleren</translation>
+    </message>
+</context>
+<context>
+    <name>RecordButton</name>
+    <message>
+        <source>Armed for recording: %1</source>
+        <translation>Klaar voor opname: %1</translation>
+    </message>
+    <message>
+        <source>Record audio onto a track</source>
+        <translation>Audio opnemen op een track</translation>
+    </message>
+</context>
+<context>
     <name>RecordingFilesDialog</name>
     <message>
         <source>Clean up recordings</source>
@@ -16422,6 +16512,14 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
     <message>
         <source>Ctrl + + / Ctrl + -</source>
         <translation>Ctrl + + / Ctrl + -</translation>
+    </message>
+    <message>
+        <source>F7</source>
+        <translation>F7</translation>
+    </message>
+    <message>
+        <source>Record audio onto a track</source>
+        <translation>Audio opnemen op een track</translation>
     </message>
     <message>
         <source>Zoom the editor in or out</source>
@@ -23506,8 +23604,8 @@ Een apostrof markeert de beklemtoonde lettergreep: A&apos;merica</translation>
         <translation>%1: ingangen 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
-        <translation>De track speelt een extern MIDI-apparaat, dat geen audioclips kan afspelen. Gebruik een track met een intern apparaat of zonder instrument.</translation>
+        <source>Audio</source>
+        <translation>Audio</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>

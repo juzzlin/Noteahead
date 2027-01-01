@@ -1080,8 +1080,8 @@
         <translation>Cancelar</translation>
     </message>
     <message>
-        <source>Plays the audio clips on its track.</source>
-        <translation>Reproduce los clips de audio de su pista.</translation>
+        <source>Plays the audio clips on its track. Record them with the record button in the toolbar, or import them from the Audio clips menu of a column.</source>
+        <translation>Reproduce los clips de audio de su pista. Grábalos con el botón de grabación de la barra de herramientas o impórtalos desde el menú «Clips de audio» de una columna.</translation>
     </message>
     <message>
         <source>Gain</source>
@@ -1115,8 +1115,8 @@
         <translation>Iniciar reproducción</translation>
     </message>
     <message>
-        <source>Enable audio recording</source>
-        <translation>Activar grabación de audio</translation>
+        <source>Record the input to a separate file whenever the song plays. To record onto a track, use the record button in the toolbar.</source>
+        <translation>Graba la entrada en un archivo aparte cada vez que se reproduce la canción. Para grabar en una pista, usa el botón de grabación de la barra de herramientas.</translation>
     </message>
 </context>
 <context>
@@ -9368,18 +9368,6 @@
         <translation>Clips de audio</translation>
     </message>
     <message>
-        <source>Record from input 1</source>
-        <translation>Grabar de la entrada 1</translation>
-    </message>
-    <message>
-        <source>Record from input 2</source>
-        <translation>Grabar de la entrada 2</translation>
-    </message>
-    <message>
-        <source>Record in stereo from inputs 1+2</source>
-        <translation>Grabar en estéreo de las entradas 1+2</translation>
-    </message>
-    <message>
         <source>Disarm recording</source>
         <translation>Desarmar la grabación</translation>
     </message>
@@ -9470,6 +9458,10 @@
     <message>
         <source>Automation</source>
         <translation>Automatización</translation>
+    </message>
+    <message>
+        <source>Record audio...</source>
+        <translation>Grabar audio...</translation>
     </message>
     <message>
         <source>Add MIDI CC automation...</source>
@@ -10045,6 +10037,10 @@
     <message>
         <source>Stop</source>
         <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Record audio...</source>
+        <translation>Grabar audio...</translation>
     </message>
     <message>
         <source>Rewind</source>
@@ -10623,7 +10619,7 @@
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Cancelar</translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <source>Master</source>
@@ -14541,6 +14537,100 @@
     </message>
 </context>
 <context>
+    <name>RecordAudioDialog</name>
+    <message>
+        <source>Record Audio</source>
+        <translation>Grabar audio</translation>
+    </message>
+    <message>
+        <source>Current column</source>
+        <translation>Columna actual</translation>
+    </message>
+    <message>
+        <source>New column on this track</source>
+        <translation>Nueva columna en esta pista</translation>
+    </message>
+    <message>
+        <source>New audio track</source>
+        <translation>Nueva pista de audio</translation>
+    </message>
+    <message>
+        <source>Onto:</source>
+        <translation>Destino:</translation>
+    </message>
+    <message>
+        <source>Input:</source>
+        <translation>Entrada:</translation>
+    </message>
+    <message>
+        <source>Input 1</source>
+        <translation>Entrada 1</translation>
+    </message>
+    <message>
+        <source>Input 2</source>
+        <translation>Entrada 2</translation>
+    </message>
+    <message>
+        <source>Stereo, inputs 1+2</source>
+        <translation>Estéreo, entradas 1+2</translation>
+    </message>
+    <message>
+        <source>Count-in:</source>
+        <translation>Cuenta previa:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 pulsos</translation>
+    </message>
+    <message>
+        <source>The track keeps playing its notes on the MIDI device, also along with the recording. On a column of its own, the audio can be muted apart from the notes.</source>
+        <translation>La pista sigue tocando sus notas en el dispositivo MIDI, también junto con la grabación. En una columna propia, el audio se puede silenciar por separado de las notas.</translation>
+    </message>
+    <message>
+        <source>The song plays from the current position and records until you stop it. Arm only opens the input, so that you can check its level first; playing the song then records.</source>
+        <translation>La canción se reproduce desde la posición actual y se graba hasta que la detengas. «Solo armar» abre la entrada para que puedas comprobar antes su nivel; al reproducir la canción después, se graba.</translation>
+    </message>
+    <message>
+        <source>Save the project first: recordings are stored next to it.</source>
+        <translation>Guarda primero el proyecto: las grabaciones se guardan junto a él.</translation>
+    </message>
+    <message>
+        <source>Save as...</source>
+        <translation>Guardar como...</translation>
+    </message>
+    <message>
+        <source>Disarm</source>
+        <translation>Desarmar</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Grabar</translation>
+    </message>
+    <message>
+        <source>Arm only</source>
+        <translation>Solo armar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>RecordButton</name>
+    <message>
+        <source>Armed for recording: %1</source>
+        <translation>Armada para grabar: %1</translation>
+    </message>
+    <message>
+        <source>Record audio onto a track</source>
+        <translation>Grabar audio en una pista</translation>
+    </message>
+</context>
+<context>
     <name>RecordingFilesDialog</name>
     <message>
         <source>Clean up recordings</source>
@@ -16422,6 +16512,14 @@ Los archivos de audio aparecerán junto al archivo del proyecto actual.</transla
     <message>
         <source>Ctrl + + / Ctrl + -</source>
         <translation>Ctrl + + / Ctrl + -</translation>
+    </message>
+    <message>
+        <source>F7</source>
+        <translation>F7</translation>
+    </message>
+    <message>
+        <source>Record audio onto a track</source>
+        <translation>Grabar audio en una pista</translation>
     </message>
     <message>
         <source>Zoom the editor in or out</source>
@@ -23506,8 +23604,8 @@ Un apóstrofo marca la sílaba tónica: A&apos;merica</translation>
         <translation>%1: entradas 1+2</translation>
     </message>
     <message>
-        <source>The track plays an external MIDI device, which cannot play audio clips. Use a track with an internal device or no instrument.</source>
-        <translation>La pista usa un dispositivo MIDI externo, que no puede reproducir clips de audio. Usa una pista con un dispositivo interno o sin instrumento.</translation>
+        <source>Audio</source>
+        <translation>Audio</translation>
     </message>
     <message>
         <source>The device rack has no free slot for an Audio Track device.</source>
