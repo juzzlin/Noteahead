@@ -35,7 +35,7 @@ New features:
 
   - Audio over several patterns follows when the tempo changes
 
-  - Start from the record button in the toolbar or F7: choose the track, the input and the count-in
+  - Start from the record button in the toolbar or F7: choose the target, the device, the input and the count-in
 
   - Notes and audio can share a track, also one that plays an external MIDI device
 

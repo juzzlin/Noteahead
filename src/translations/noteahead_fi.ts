@@ -780,6 +780,25 @@
     </message>
 </context>
 <context>
+    <name>AudioInputDeviceSelector</name>
+    <message>
+        <source>Device selection is managed by JACK routing</source>
+        <translation>JACK-reititys hallitsee laitevalintaa</translation>
+    </message>
+    <message>
+        <source>Select audio input device</source>
+        <translation>Valitse äänen sisääntulolaite</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Päivitä</translation>
+    </message>
+    <message>
+        <source>Refresh input device list</source>
+        <translation>Päivitä sisääntulolaitteiden luettelo</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -14555,8 +14574,12 @@
         <translation>Uusi ääniraita</translation>
     </message>
     <message>
-        <source>Onto:</source>
+        <source>Target:</source>
         <translation>Kohde:</translation>
+    </message>
+    <message>
+        <source>Device:</source>
+        <translation>Laite:</translation>
     </message>
     <message>
         <source>Input:</source>
@@ -15801,16 +15824,8 @@ Audio files will appear next to the current project file.</source>
         <translation>JACK-reititys hallitsee laitevalintaa</translation>
     </message>
     <message>
-        <source>Select audio input device</source>
-        <translation>Valitse äänen sisääntulolaite</translation>
-    </message>
-    <message>
         <source>Refresh</source>
         <translation>Päivitä</translation>
-    </message>
-    <message>
-        <source>Refresh input device list</source>
-        <translation>Päivitä sisääntulolaitteiden luettelo</translation>
     </message>
     <message>
         <source>Count-in before recording:</source>

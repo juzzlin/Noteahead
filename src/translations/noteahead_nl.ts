@@ -780,6 +780,25 @@
     </message>
 </context>
 <context>
+    <name>AudioInputDeviceSelector</name>
+    <message>
+        <source>Device selection is managed by JACK routing</source>
+        <translation>De apparaatselectie wordt beheerd door JACK-routering</translation>
+    </message>
+    <message>
+        <source>Select audio input device</source>
+        <translation>Audio-invoerapparaat selecteren</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Vernieuwen</translation>
+    </message>
+    <message>
+        <source>Refresh input device list</source>
+        <translation>Lijst met invoerapparaten vernieuwen</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -14555,8 +14574,12 @@
         <translation>Nieuwe audiotrack</translation>
     </message>
     <message>
-        <source>Onto:</source>
-        <translation>Naar:</translation>
+        <source>Target:</source>
+        <translation>Doel:</translation>
+    </message>
+    <message>
+        <source>Device:</source>
+        <translation>Apparaat:</translation>
     </message>
     <message>
         <source>Input:</source>
@@ -15801,16 +15824,8 @@ De audiobestanden verschijnen naast het huidige projectbestand.</translation>
         <translation>De apparaatselectie wordt beheerd door JACK-routering</translation>
     </message>
     <message>
-        <source>Select audio input device</source>
-        <translation>Audio-invoerapparaat selecteren</translation>
-    </message>
-    <message>
         <source>Refresh</source>
         <translation>Vernieuwen</translation>
-    </message>
-    <message>
-        <source>Refresh input device list</source>
-        <translation>Lijst met invoerapparaten vernieuwen</translation>
     </message>
     <message>
         <source>Count-in before recording:</source>

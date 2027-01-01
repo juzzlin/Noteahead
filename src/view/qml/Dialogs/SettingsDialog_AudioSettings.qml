@@ -145,43 +145,13 @@ SectionBox {
                 // Not gated on the checkbox above it. That one is about recording the input while
                 // the song plays; which input is chosen is a separate question, and the sampler
                 // records from it whether or not the song recorder is ever switched on.
-                GridLayout {
-                    Layout.fillWidth: true
-                    columns: 3
+                RowLayout {
+                    spacing: 10
                     Label {
                         text: qsTr("Device:")
-                        Layout.fillWidth: true
                     }
-                    ComboBox {
-                        id: audioInputDeviceComboBox
+                    AudioInputDeviceSelector {
                         Layout.fillWidth: true
-                        enabled: settingsService.audioBackend !== 3
-                        model: audioSettingsModel.inputDevices
-                        textRole: "name"
-                        valueRole: "id"
-                        ToolTip.delay: Constants.toolTipDelay
-                        ToolTip.timeout: Constants.toolTipTimeout
-                        ToolTip.visible: hovered
-                        ToolTip.text: settingsService.audioBackend === 3 ? qsTr("Device selection is managed by JACK routing") : qsTr("Select audio input device")
-                        Component.onCompleted: {
-                            currentIndex = indexOfValue(audioSettingsModel.selectedInputDeviceId);
-                        }
-                        onActivated: {
-                            audioSettingsModel.selectedInputDeviceId = currentValue;
-                        }
-                        Connections {
-                            target: audioSettingsModel
-                            function onInputDevicesChanged() {
-                                audioInputDeviceComboBox.currentIndex = audioInputDeviceComboBox.indexOfValue(audioSettingsModel.selectedInputDeviceId);
-                            }
-                        }
-                    }
-                    AppButton {
-                        text: qsTr("Refresh")
-                        enabled: settingsService.audioBackend !== 3
-                        onClicked: audioSettingsModel.refreshInputDevices()
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Refresh input device list")
                     }
                 }
 

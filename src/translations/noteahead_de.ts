@@ -780,6 +780,25 @@
     </message>
 </context>
 <context>
+    <name>AudioInputDeviceSelector</name>
+    <message>
+        <source>Device selection is managed by JACK routing</source>
+        <translation>Die Geräteauswahl wird durch das JACK-Routing verwaltet</translation>
+    </message>
+    <message>
+        <source>Select audio input device</source>
+        <translation>Audio-Eingabegerät auswählen</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Refresh input device list</source>
+        <translation>Liste der Eingabegeräte aktualisieren</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -14555,8 +14574,12 @@
         <translation>Neue Audiospur</translation>
     </message>
     <message>
-        <source>Onto:</source>
+        <source>Target:</source>
         <translation>Ziel:</translation>
+    </message>
+    <message>
+        <source>Device:</source>
+        <translation>Gerät:</translation>
     </message>
     <message>
         <source>Input:</source>
@@ -15801,16 +15824,8 @@ Die Audiodateien erscheinen neben der aktuellen Projektdatei.</translation>
         <translation>Die Geräteauswahl wird durch das JACK-Routing verwaltet</translation>
     </message>
     <message>
-        <source>Select audio input device</source>
-        <translation>Audio-Eingabegerät auswählen</translation>
-    </message>
-    <message>
         <source>Refresh</source>
         <translation>Aktualisieren</translation>
-    </message>
-    <message>
-        <source>Refresh input device list</source>
-        <translation>Liste der Eingabegeräte aktualisieren</translation>
     </message>
     <message>
         <source>Count-in before recording:</source>

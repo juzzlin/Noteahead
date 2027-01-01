@@ -61,6 +61,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Components/AppButton.qml
     ${QML_BASE_DIR}/Components/AppTabBar.qml
     ${QML_BASE_DIR}/Components/AppTabButton.qml
+    ${QML_BASE_DIR}/Components/AudioInputDeviceSelector.qml
     ${QML_BASE_DIR}/Components/AutoGainSwitch.qml
     ${QML_BASE_DIR}/Components/AutomationCurveView.qml
     ${QML_BASE_DIR}/Components/AutomationRowHeading.qml

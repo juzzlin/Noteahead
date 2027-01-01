@@ -59,10 +59,16 @@ AnimatedDialog {
             rowSpacing: 10
             Layout.fillWidth: true
             Label {
-                text: qsTr("Onto:")
+                text: qsTr("Target:")
             }
             ComboBox {
                 id: trackComboBox
+                Layout.fillWidth: true
+            }
+            Label {
+                text: qsTr("Device:")
+            }
+            AudioInputDeviceSelector {
                 Layout.fillWidth: true
             }
             Label {

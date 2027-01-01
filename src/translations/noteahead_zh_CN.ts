@@ -780,6 +780,25 @@
     </message>
 </context>
 <context>
+    <name>AudioInputDeviceSelector</name>
+    <message>
+        <source>Device selection is managed by JACK routing</source>
+        <translation>设备选择由 JACK 路由管理</translation>
+    </message>
+    <message>
+        <source>Select audio input device</source>
+        <translation>选择音频输入设备</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Refresh input device list</source>
+        <translation>刷新输入设备列表</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -14554,8 +14573,12 @@
         <translation>新建音频轨道</translation>
     </message>
     <message>
-        <source>Onto:</source>
+        <source>Target:</source>
         <translation>录制到：</translation>
+    </message>
+    <message>
+        <source>Device:</source>
+        <translation>设备：</translation>
     </message>
     <message>
         <source>Input:</source>
@@ -14579,7 +14602,7 @@
     </message>
     <message>
         <source>Off</source>
-        <translation>关闭</translation>
+        <translation>关</translation>
     </message>
     <message>
         <source>%1 beats</source>
@@ -15799,16 +15822,8 @@ Audio files will appear next to the current project file.</source>
         <translation>设备选择由 JACK 路由管理</translation>
     </message>
     <message>
-        <source>Select audio input device</source>
-        <translation>选择音频输入设备</translation>
-    </message>
-    <message>
         <source>Refresh</source>
         <translation>刷新</translation>
-    </message>
-    <message>
-        <source>Refresh input device list</source>
-        <translation>刷新输入设备列表</translation>
     </message>
     <message>
         <source>Count-in before recording:</source>

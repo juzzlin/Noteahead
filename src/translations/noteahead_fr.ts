@@ -780,6 +780,25 @@
     </message>
 </context>
 <context>
+    <name>AudioInputDeviceSelector</name>
+    <message>
+        <source>Device selection is managed by JACK routing</source>
+        <translation>La sélection de l&apos;appareil est gérée par le routage JACK</translation>
+    </message>
+    <message>
+        <source>Select audio input device</source>
+        <translation>Sélectionner le périphérique d&apos;entrée audio</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <source>Refresh input device list</source>
+        <translation>Actualiser la liste des périphériques d&apos;entrée</translation>
+    </message>
+</context>
+<context>
     <name>AudioOverviewDialog</name>
     <message>
         <source>Audio Overview</source>
@@ -14555,8 +14574,12 @@
         <translation>Nouvelle piste audio</translation>
     </message>
     <message>
-        <source>Onto:</source>
+        <source>Target:</source>
         <translation>Destination :</translation>
+    </message>
+    <message>
+        <source>Device:</source>
+        <translation>Appareil :</translation>
     </message>
     <message>
         <source>Input:</source>
@@ -15801,16 +15824,8 @@ Les fichiers audio apparaîtront à côté du fichier de projet actuel.</transla
         <translation>La sélection de l&apos;appareil est gérée par le routage JACK</translation>
     </message>
     <message>
-        <source>Select audio input device</source>
-        <translation>Sélectionner le périphérique d&apos;entrée audio</translation>
-    </message>
-    <message>
         <source>Refresh</source>
         <translation>Actualiser</translation>
-    </message>
-    <message>
-        <source>Refresh input device list</source>
-        <translation>Actualiser la liste des périphériques d&apos;entrée</translation>
     </message>
     <message>
         <source>Count-in before recording:</source>
