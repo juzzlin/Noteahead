@@ -3035,38 +3035,6 @@
         <translation>Efectos de inserción de %1</translation>
     </message>
     <message>
-        <source>Move Up</source>
-        <translation>Mover arriba</translation>
-    </message>
-    <message>
-        <source>Move Down</source>
-        <translation>Mover abajo</translation>
-    </message>
-    <message>
-        <source>Move to Top</source>
-        <translation>Mover al principio</translation>
-    </message>
-    <message>
-        <source>Move to Bottom</source>
-        <translation>Mover al final</translation>
-    </message>
-    <message>
-        <source>Export Settings...</source>
-        <translation>Exportar ajustes...</translation>
-    </message>
-    <message>
-        <source>Import Settings...</source>
-        <translation>Importar ajustes...</translation>
-    </message>
-    <message>
-        <source>Slot %1: %2 %3</source>
-        <translation>Ranura %1: %2 %3</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>Gestionar</translation>
-    </message>
-    <message>
         <source>How much of this goes to each global send effect. Click a send&apos;s name to open it.</source>
         <translation>Cuánto de esto va a cada efecto de envío global. Haz clic en el nombre de un envío para abrirlo.</translation>
     </message>
@@ -4854,6 +4822,49 @@
     <message>
         <source>Enable/disable the effect</source>
         <translation>Activar o desactivar el efecto</translation>
+    </message>
+</context>
+<context>
+    <name>EffectRackListView</name>
+    <message>
+        <source>Move Up</source>
+        <translation>Mover arriba</translation>
+    </message>
+    <message>
+        <source>Move Down</source>
+        <translation>Mover abajo</translation>
+    </message>
+    <message>
+        <source>Move to Top</source>
+        <translation>Mover al principio</translation>
+    </message>
+    <message>
+        <source>Move to Bottom</source>
+        <translation>Mover al final</translation>
+    </message>
+    <message>
+        <source>Export Settings...</source>
+        <translation>Exportar ajustes...</translation>
+    </message>
+    <message>
+        <source>Import Settings...</source>
+        <translation>Importar ajustes...</translation>
+    </message>
+    <message>
+        <source>Slot %1: %2 %3</source>
+        <translation>Ranura %1: %2 %3</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Cadena</translation>
+    </message>
+    <message>
+        <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
+        <translation>Añade efectos después de este envío para moldear lo que retorna. El envío en sí sigue manteniendo la señal seca fuera del retorno.</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>Gestionar</translation>
     </message>
 </context>
 <context>
@@ -10027,46 +10038,6 @@
     <message>
         <source>Master Effect Rack</source>
         <translation>Rack de efectos máster</translation>
-    </message>
-    <message>
-        <source>Move Up</source>
-        <translation>Mover arriba</translation>
-    </message>
-    <message>
-        <source>Move Down</source>
-        <translation>Mover abajo</translation>
-    </message>
-    <message>
-        <source>Move to Top</source>
-        <translation>Mover al principio</translation>
-    </message>
-    <message>
-        <source>Move to Bottom</source>
-        <translation>Mover al final</translation>
-    </message>
-    <message>
-        <source>Export Settings...</source>
-        <translation>Exportar ajustes...</translation>
-    </message>
-    <message>
-        <source>Import Settings...</source>
-        <translation>Importar ajustes...</translation>
-    </message>
-    <message>
-        <source>Slot %1: %2 %3</source>
-        <translation>Ranura %1: %2 %3</translation>
-    </message>
-    <message>
-        <source>Chain</source>
-        <translation>Cadena</translation>
-    </message>
-    <message>
-        <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
-        <translation>Añade efectos después de este envío para moldear lo que retorna. El envío en sí sigue manteniendo la señal seca fuera del retorno.</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>Gestionar</translation>
     </message>
     <message>
         <source>Insert Effects</source>

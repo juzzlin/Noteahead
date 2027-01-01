@@ -3035,38 +3035,6 @@
         <translation>%1 – insert-efektit</translation>
     </message>
     <message>
-        <source>Move Up</source>
-        <translation>Siirrä ylös</translation>
-    </message>
-    <message>
-        <source>Move Down</source>
-        <translation>Siirrä alas</translation>
-    </message>
-    <message>
-        <source>Move to Top</source>
-        <translation>Siirrä ylimmäksi</translation>
-    </message>
-    <message>
-        <source>Move to Bottom</source>
-        <translation>Siirrä alimmaksi</translation>
-    </message>
-    <message>
-        <source>Export Settings...</source>
-        <translation>Vie asetukset...</translation>
-    </message>
-    <message>
-        <source>Import Settings...</source>
-        <translation>Tuo asetukset...</translation>
-    </message>
-    <message>
-        <source>Slot %1: %2 %3</source>
-        <translation>Paikka %1: %2 %3</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>Hallinta</translation>
-    </message>
-    <message>
         <source>How much of this goes to each global send effect. Click a send&apos;s name to open it.</source>
         <translation>Kuinka paljon tästä menee kuhunkin yleiseen lähtöefektiin. Avaa lähtö napsauttamalla sen nimeä.</translation>
     </message>
@@ -4854,6 +4822,49 @@
     <message>
         <source>Enable/disable the effect</source>
         <translation>Ota efekti käyttöön tai pois</translation>
+    </message>
+</context>
+<context>
+    <name>EffectRackListView</name>
+    <message>
+        <source>Move Up</source>
+        <translation>Siirrä ylös</translation>
+    </message>
+    <message>
+        <source>Move Down</source>
+        <translation>Siirrä alas</translation>
+    </message>
+    <message>
+        <source>Move to Top</source>
+        <translation>Siirrä ylimmäksi</translation>
+    </message>
+    <message>
+        <source>Move to Bottom</source>
+        <translation>Siirrä alimmaksi</translation>
+    </message>
+    <message>
+        <source>Export Settings...</source>
+        <translation>Vie asetukset...</translation>
+    </message>
+    <message>
+        <source>Import Settings...</source>
+        <translation>Tuo asetukset...</translation>
+    </message>
+    <message>
+        <source>Slot %1: %2 %3</source>
+        <translation>Paikka %1: %2 %3</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ketju</translation>
+    </message>
+    <message>
+        <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
+        <translation>Lisää efektejä tämän lähdön jälkeen muokataksesi sen paluusignaalia. Itse lähtö pitää edelleen kuivan signaalin poissa paluusta.</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>Hallinta</translation>
     </message>
 </context>
 <context>
@@ -10027,46 +10038,6 @@
     <message>
         <source>Master Effect Rack</source>
         <translation>Masterin efektiräkki</translation>
-    </message>
-    <message>
-        <source>Move Up</source>
-        <translation>Siirrä ylös</translation>
-    </message>
-    <message>
-        <source>Move Down</source>
-        <translation>Siirrä alas</translation>
-    </message>
-    <message>
-        <source>Move to Top</source>
-        <translation>Siirrä ylimmäksi</translation>
-    </message>
-    <message>
-        <source>Move to Bottom</source>
-        <translation>Siirrä alimmaksi</translation>
-    </message>
-    <message>
-        <source>Export Settings...</source>
-        <translation>Vie asetukset...</translation>
-    </message>
-    <message>
-        <source>Import Settings...</source>
-        <translation>Tuo asetukset...</translation>
-    </message>
-    <message>
-        <source>Slot %1: %2 %3</source>
-        <translation>Paikka %1: %2 %3</translation>
-    </message>
-    <message>
-        <source>Chain</source>
-        <translation>Ketju</translation>
-    </message>
-    <message>
-        <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
-        <translation>Lisää efektejä tämän lähdön jälkeen muokataksesi sen paluusignaalia. Itse lähtö pitää edelleen kuivan signaalin poissa paluusta.</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>Hallinta</translation>
     </message>
     <message>
         <source>Insert Effects</source>

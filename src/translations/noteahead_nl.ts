@@ -3035,38 +3035,6 @@
         <translation>%1 insert-effecten</translation>
     </message>
     <message>
-        <source>Move Up</source>
-        <translation>Omhoog</translation>
-    </message>
-    <message>
-        <source>Move Down</source>
-        <translation>Omlaag</translation>
-    </message>
-    <message>
-        <source>Move to Top</source>
-        <translation>Naar boven</translation>
-    </message>
-    <message>
-        <source>Move to Bottom</source>
-        <translation>Naar beneden</translation>
-    </message>
-    <message>
-        <source>Export Settings...</source>
-        <translation>Instellingen exporteren...</translation>
-    </message>
-    <message>
-        <source>Import Settings...</source>
-        <translation>Instellingen importeren...</translation>
-    </message>
-    <message>
-        <source>Slot %1: %2 %3</source>
-        <translation>Slot %1: %2 %3</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>Beheren</translation>
-    </message>
-    <message>
         <source>How much of this goes to each global send effect. Click a send&apos;s name to open it.</source>
         <translation>Hoeveel hiervan naar elk globaal send-effect gaat. Klik op de naam van een send om het te openen.</translation>
     </message>
@@ -4854,6 +4822,49 @@
     <message>
         <source>Enable/disable the effect</source>
         <translation>Effect in- of uitschakelen</translation>
+    </message>
+</context>
+<context>
+    <name>EffectRackListView</name>
+    <message>
+        <source>Move Up</source>
+        <translation>Omhoog</translation>
+    </message>
+    <message>
+        <source>Move Down</source>
+        <translation>Omlaag</translation>
+    </message>
+    <message>
+        <source>Move to Top</source>
+        <translation>Naar boven</translation>
+    </message>
+    <message>
+        <source>Move to Bottom</source>
+        <translation>Naar beneden</translation>
+    </message>
+    <message>
+        <source>Export Settings...</source>
+        <translation>Instellingen exporteren...</translation>
+    </message>
+    <message>
+        <source>Import Settings...</source>
+        <translation>Instellingen importeren...</translation>
+    </message>
+    <message>
+        <source>Slot %1: %2 %3</source>
+        <translation>Slot %1: %2 %3</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Keten</translation>
+    </message>
+    <message>
+        <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
+        <translation>Voeg na deze send effecten toe om het retoursignaal te vormen. De send zelf blijft degene die het droge signaal uit de return houdt.</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>Beheren</translation>
     </message>
 </context>
 <context>
@@ -10027,46 +10038,6 @@
     <message>
         <source>Master Effect Rack</source>
         <translation>Master-effectenrek</translation>
-    </message>
-    <message>
-        <source>Move Up</source>
-        <translation>Omhoog</translation>
-    </message>
-    <message>
-        <source>Move Down</source>
-        <translation>Omlaag</translation>
-    </message>
-    <message>
-        <source>Move to Top</source>
-        <translation>Naar boven</translation>
-    </message>
-    <message>
-        <source>Move to Bottom</source>
-        <translation>Naar beneden</translation>
-    </message>
-    <message>
-        <source>Export Settings...</source>
-        <translation>Instellingen exporteren...</translation>
-    </message>
-    <message>
-        <source>Import Settings...</source>
-        <translation>Instellingen importeren...</translation>
-    </message>
-    <message>
-        <source>Slot %1: %2 %3</source>
-        <translation>Slot %1: %2 %3</translation>
-    </message>
-    <message>
-        <source>Chain</source>
-        <translation>Keten</translation>
-    </message>
-    <message>
-        <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
-        <translation>Voeg na deze send effecten toe om het retoursignaal te vormen. De send zelf blijft degene die het droge signaal uit de return houdt.</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>Beheren</translation>
     </message>
     <message>
         <source>Insert Effects</source>

@@ -74,6 +74,7 @@ set(QML_SOURCE_FILES
     ${QML_BASE_DIR}/Components/EffectEnabledCheckBox.qml
     ${QML_BASE_DIR}/Components/EffectParameterKnob.qml
     ${QML_BASE_DIR}/Components/EffectPresetRow.qml
+    ${QML_BASE_DIR}/Components/EffectRackListView.qml
     ${QML_BASE_DIR}/Components/EffectSendsView.qml
     ${QML_BASE_DIR}/Components/EqCurveView.qml
     ${QML_BASE_DIR}/Components/FilterKnob.qml

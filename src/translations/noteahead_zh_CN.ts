@@ -3034,38 +3034,6 @@
         <translation>%1 插入效果</translation>
     </message>
     <message>
-        <source>Move Up</source>
-        <translation>上移</translation>
-    </message>
-    <message>
-        <source>Move Down</source>
-        <translation>下移</translation>
-    </message>
-    <message>
-        <source>Move to Top</source>
-        <translation>移到顶部</translation>
-    </message>
-    <message>
-        <source>Move to Bottom</source>
-        <translation>移到底部</translation>
-    </message>
-    <message>
-        <source>Export Settings...</source>
-        <translation>导出设置...</translation>
-    </message>
-    <message>
-        <source>Import Settings...</source>
-        <translation>导入设置...</translation>
-    </message>
-    <message>
-        <source>Slot %1: %2 %3</source>
-        <translation>插槽 %1：%2 %3</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>管理</translation>
-    </message>
-    <message>
         <source>How much of this goes to each global send effect. Click a send&apos;s name to open it.</source>
         <translation>该信号发送到各个全局发送效果的量。点击发送名称即可打开对应效果。</translation>
     </message>
@@ -4853,6 +4821,49 @@
     <message>
         <source>Enable/disable the effect</source>
         <translation>启用或禁用效果</translation>
+    </message>
+</context>
+<context>
+    <name>EffectRackListView</name>
+    <message>
+        <source>Move Up</source>
+        <translation>上移</translation>
+    </message>
+    <message>
+        <source>Move Down</source>
+        <translation>下移</translation>
+    </message>
+    <message>
+        <source>Move to Top</source>
+        <translation>移到顶部</translation>
+    </message>
+    <message>
+        <source>Move to Bottom</source>
+        <translation>移到底部</translation>
+    </message>
+    <message>
+        <source>Export Settings...</source>
+        <translation>导出设置...</translation>
+    </message>
+    <message>
+        <source>Import Settings...</source>
+        <translation>导入设置...</translation>
+    </message>
+    <message>
+        <source>Slot %1: %2 %3</source>
+        <translation>插槽 %1：%2 %3</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>效果链</translation>
+    </message>
+    <message>
+        <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
+        <translation>在此发送之后添加效果器，以塑形其返回信号。发送效果本身仍保持将干声排除在返回之外。</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>管理</translation>
     </message>
 </context>
 <context>
@@ -10026,46 +10037,6 @@
     <message>
         <source>Master Effect Rack</source>
         <translation>主效果架</translation>
-    </message>
-    <message>
-        <source>Move Up</source>
-        <translation>上移</translation>
-    </message>
-    <message>
-        <source>Move Down</source>
-        <translation>下移</translation>
-    </message>
-    <message>
-        <source>Move to Top</source>
-        <translation>移到顶部</translation>
-    </message>
-    <message>
-        <source>Move to Bottom</source>
-        <translation>移到底部</translation>
-    </message>
-    <message>
-        <source>Export Settings...</source>
-        <translation>导出设置...</translation>
-    </message>
-    <message>
-        <source>Import Settings...</source>
-        <translation>导入设置...</translation>
-    </message>
-    <message>
-        <source>Slot %1: %2 %3</source>
-        <translation>插槽 %1：%2 %3</translation>
-    </message>
-    <message>
-        <source>Chain</source>
-        <translation>效果链</translation>
-    </message>
-    <message>
-        <source>Add effects after this send, to shape what it returns. The send itself stays the one that keeps the dry signal out of the return.</source>
-        <translation>在此发送之后添加效果器，以塑形其返回信号。发送效果本身仍保持将干声排除在返回之外。</translation>
-    </message>
-    <message>
-        <source>Manage</source>
-        <translation>管理</translation>
     </message>
     <message>
         <source>Insert Effects</source>
